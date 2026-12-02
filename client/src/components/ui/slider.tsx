@@ -12,7 +12,7 @@ function Slider({
   thumbAriaLabel,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
-  /** つまみ（role="slider" を持つ要素）の名前。Root に付けた aria-label はつまみに届かない */
+  /** つまみ（role="slider"を持つ要素）の名前。Rootに付けたaria-labelはつまみに届かない */
   thumbAriaLabel?: string;
 }) {
   const _values = React.useMemo(
