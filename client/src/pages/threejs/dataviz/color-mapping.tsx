@@ -149,9 +149,9 @@ export default function DatavizColorMappingPage() {
       <CodeBlock
         language="ts"
         title="辺の上で、しきい値をまたぐ位置を求める"
-        code={`// 端の値 vs, vr（しきい値を引いたもの）の符号が違えば、その辺をまたいでいる
+        code={`// 端の値vs, vr（しきい値を引いたもの）の符号が違えば、その辺をまたいでいる
 if ((vs < 0) !== (vr < 0)) {
-  const k = vs / (vs - vr);          // 0〜1：s から r へどれだけ進んだ所か
+  const k = vs / (vs - vr);          // 0〜1：sからrへどれだけ進んだ所か
   const x = xs + (xr - xs) * k;      // 位置も同じ比で補間する
 }`}
       />
@@ -159,7 +159,7 @@ if ((vs < 0) !== (vr < 0)) {
       <div className="mt-8">
         <CodingChallenge
           title="2色の間を補間する"
-          description="t（0〜1）に応じて、浅い色 SHALLOW から深い色 DEEP へ変わる色を作ってください。THREE.Color の lerp を使います。"
+          description="左から右へ、浅い色SHALLOWから深い色DEEPへ変わる10色を並べます。lerpの2つ目の引数に、0〜1の割合を渡してください。"
           preview
           initialCode={`const SHALLOW = new THREE.Color('#f2e2b0');
 const DEEP = new THREE.Color('#162f5c');
@@ -170,15 +170,15 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 for (let i = 0; i < 10; i++) {
   const t = i / 9;
-  const c = SHALLOW.clone().___(DEEP, t);
+  const c = SHALLOW.clone().lerp(DEEP, ___);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: c }));
   m.position.set(i + 0.5, 0.5, 0);
   scene.add(m);
 }
 renderer.render(scene, camera);`}
           answer={`const c = SHALLOW.clone().lerp(DEEP, t);`}
-          keywords={["lerp"]}
-          hints={["Color の lerp(相手の色, 割合) は、自分自身を相手の色へ割合ぶん近づけます。元の色を変えないよう clone() してから呼びます"]}
+          keywords={["lerp(DEEP, t)"]}
+          hints={["lerp(相手の色, 割合)は、自分の色を相手の色へ割合ぶん近づけます。割合はループの中で0〜1に変わるtです"]}
         />
       </div>
 
