@@ -1,14 +1,76 @@
 import { describe, expect, it, vi } from "vitest";
-import { handleVitePreloadError } from "./vite-preload-error";
+import {
+  PRELOAD_RELOAD_COOLDOWN_MS,
+  PRELOAD_RELOAD_KEY,
+  handleVitePreloadError,
+} from "./vite-preload-error";
+
+function createStorage(initial: Record<string, string> = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  };
+}
+
+const preloadError = () => new Event("vite:preloadError", { cancelable: true });
 
 describe("handleVitePreloadError", () => {
-  it("prevents the preload error and reloads the page", () => {
-    const event = new Event("vite:preloadError", { cancelable: true });
+  it("初回はエラーを抑止して再読込し、時刻を残す", () => {
+    const event = preloadError();
     const reload = vi.fn();
+    const storage = createStorage();
 
-    handleVitePreloadError(event, reload);
+    const reloaded = handleVitePreloadError(event, { reload, storage, now: () => 100_000 });
 
+    expect(reloaded).toBe(true);
     expect(event.defaultPrevented).toBe(true);
     expect(reload).toHaveBeenCalledOnce();
+    expect(storage.getItem(PRELOAD_RELOAD_KEY)).toBe("100000");
+  });
+
+  it("再読込の直後に再発したら再読込せず、エラーを通常の処理へ渡す", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+    const storage = createStorage({ [PRELOAD_RELOAD_KEY]: "100000" });
+
+    const reloaded = handleVitePreloadError(event, {
+      reload,
+      storage,
+      now: () => 100_000 + PRELOAD_RELOAD_COOLDOWN_MS - 1,
+    });
+
+    expect(reloaded).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("時間を置いた再発は再び自動で復旧させる", () => {
+    const reload = vi.fn();
+    const storage = createStorage({ [PRELOAD_RELOAD_KEY]: "100000" });
+
+    const reloaded = handleVitePreloadError(preloadError(), {
+      reload,
+      storage,
+      now: () => 100_000 + PRELOAD_RELOAD_COOLDOWN_MS,
+    });
+
+    expect(reloaded).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("ストレージが使えなければ再読込しない", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+    const storage = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: vi.fn(),
+    };
+
+    expect(handleVitePreloadError(event, { reload, storage })).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
   });
 });
