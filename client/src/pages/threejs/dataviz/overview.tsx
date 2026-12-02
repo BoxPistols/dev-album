@@ -2,7 +2,9 @@ import { Link } from "wouter";
 import PageLayout from "@/features/threejs/PageLayout";
 import WhyNowBox from "@/components/WhyNowBox";
 import InfoBox from "@/components/InfoBox";
-import CodePreview from "@/components/CodePreview";
+import { useState } from "react";
+import ParameterSlider from "@/features/threejs/ParameterSlider";
+import Demo from "./Demo";
 import Quiz from "@/components/Quiz";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS, LIGHTS } from "./snippets";
 
@@ -19,7 +21,7 @@ const PAGES: { path: string; title: string; learn: string }[] = [
   { path: "/threejs/dataviz/workflow", title: "業務の画面に組み込む", learn: "データの重ね合わせ・判定・モックAPI" },
 ];
 
-const DEMO = `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${DEPTH_COLORS}${LIGHTS}
+const demo = (exag: number) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN.replace('const EXAG = 6;', `const EXAG = ${exag};`)}${DEPTH_COLORS}${LIGHTS}
 // ---- 組み立て：地形に水深の色を塗り、薄い水面を重ねる ----
 const terrain = buildTerrain(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
 paintByDepth(terrain.geometry);
@@ -33,6 +35,7 @@ scene.add(water);
 `;
 
 export default function DatavizOverviewPage() {
+  const [exag, setExag] = useState(6);
   return (
     <PageLayout>
       <h1 className="mb-6">計測データを3Dで読む</h1>
@@ -70,9 +73,13 @@ export default function DatavizOverviewPage() {
       <h2 className="text-2xl font-bold mb-4">この編で組み立てるもの</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         下のプレビューは、2〜3ページ目の内容だけで作った地形です。ドラッグで回し、ホイールで寄れます。
-        コードは書き換えられるので、<code>EXAG</code>（高さの強調）を変えてみてください。
+        「高さの強調」を変えると、深さの方向だけが伸び縮みします。
       </p>
-      <CodePreview title="この編の出発点：水深で色分けした地形" previewHeight={420} code={DEMO} />
+      <Demo
+        title="この編の出発点：水深で色分けした地形"
+        code={demo(exag)}
+        controls={<ParameterSlider label="高さの強調" value={exag} min={1} max={16} step={1} unit="倍" onChange={setExag} />}
+      />
 
       <h2 className="text-2xl font-bold mt-10 mb-4">各ページで学ぶこと</h2>
       <ol className="space-y-2 mb-8">

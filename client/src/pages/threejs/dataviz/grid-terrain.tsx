@@ -2,7 +2,9 @@ import PageLayout from "@/features/threejs/PageLayout";
 import WhyNowBox from "@/components/WhyNowBox";
 import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
-import CodePreview from "@/components/CodePreview";
+import { useState } from "react";
+import ParameterSlider from "@/features/threejs/ParameterSlider";
+import Demo, { Toggle } from "./Demo";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import { STAGE, HARBOR_DATA, LIGHTS } from "./snippets";
@@ -31,11 +33,10 @@ scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xd8481c, size
 scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({ color: 0x222222 })));
 `;
 
-const TERRAIN = `${STAGE}${HARBOR_DATA}${LIGHTS}
-// ---- 書き換えて試す ----
-const EXAG = 6;            // 高さの強調。1にすると実際の縮尺（とても平たい）
-const FLAT = false;        // trueで面ごとの陰影（法線の違いが見える）
-const WIRE = false;        // trueで三角形の辺を表示
+const terrain = (exag: number, flat: boolean, wire: boolean) => `${STAGE}${HARBOR_DATA}${LIGHTS}
+const EXAG = ${exag};            // 高さの強調。1にすると実際の縮尺（とても平たい）
+const FLAT = ${flat};        // trueで面ごとの陰影（法線の違いが見える）
+const WIRE = ${wire};        // trueで三角形の辺を表示
 
 const M_PER_UNIT = 100;    // 3Dの1単位 = 100m
 const geo = new THREE.BufferGeometry();
@@ -60,6 +61,9 @@ scene.add(new THREE.Mesh(geo, mat));
 `;
 
 export default function DatavizGridTerrainPage() {
+  const [exag, setExag] = useState(6);
+  const [flat, setFlat] = useState(false);
+  const [wire, setWire] = useState(false);
   return (
     <PageLayout>
       <h1 className="mb-6">格子データから地形を作る</h1>
@@ -94,7 +98,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         <code>BufferGeometry</code>は、頂点の位置を並べた配列（<code>position</code>）と、どの3つの頂点で三角形を作るかを並べた配列（<code>index</code>）でできています。
         格子の1マスは、2つの三角形で埋めます。下の4×4の例で、赤い点が頂点、黒い線が三角形の辺です。
       </p>
-      <CodePreview title="4×4の格子を三角形でつなぐ" previewHeight={360} code={SMALL_GRID} />
+      <Demo title="4×4の格子を三角形でつなぐ" code={SMALL_GRID} />
 
       <InfoBox type="warning" title="頂点を並べる順番で、面の表と裏が決まる">
         <p>
@@ -120,7 +124,19 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         値のない目（ここでは陸）は<code>NaN</code>で表し、描くときに決まった高さに置き換えます。
         <code>0</code>で表すと「深さ0mの海」と区別できなくなるためです。
       </p>
-      <CodePreview title="港の地形：EXAG・FLAT・WIRE を書き換えて試す" previewHeight={440} code={TERRAIN} />
+      <Demo
+        title="港の地形"
+        code={terrain(exag, flat, wire)}
+        controls={
+          <>
+            <ParameterSlider label="高さの強調" value={exag} min={1} max={16} step={1} unit="倍" onChange={setExag} />
+            <div className="flex flex-wrap gap-2">
+              <Toggle label="面ごとの陰影（flatShading）" value={flat} onChange={setFlat} />
+              <Toggle label="三角形の辺（wireframe）" value={wire} onChange={setWire} />
+            </div>
+          </>
+        }
+      />
 
       <InfoBox type="info" title="仕様では「なめらかな面」、見え方は格子の細かさしだい">
         <p>
