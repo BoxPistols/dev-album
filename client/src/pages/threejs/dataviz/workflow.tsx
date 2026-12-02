@@ -8,7 +8,8 @@ import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo from "./Demo";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, LIGHTS } from "./snippets";
 
-const LAB_URL = "https://github.com/BoxPistols/dev-album-lab";
+const VIEWER_REPO = "https://github.com/BoxPistols/seabed-3d-viewer";
+const VIEWER_DEMO = "https://boxpistols.github.io/seabed-3d-viewer/";
 
 const fusion = (days: number) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${LIGHTS}
 const DAYS = ${days};   // 漁船が計測した日数
@@ -148,11 +149,13 @@ export function pickSource(hasBoat: boolean, hasSurvey: boolean): Source {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">完成形</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        この編で作った部品をすべて組み合わせ、Reactの画面（区画の判定・漁場選び・データ収集・業務台帳・区画比較）にまとめた完成形を、演習用のリポジトリに置いています。
+        この編で作った部品を組み合わせ、Reactの画面（色・陰影・水中の表現・断面・計測の記録）にまとめた完成形を、公開リポジトリに置いています。
         各ページの内容が、完成形のどのファイルに当たるかは、そのリポジトリのREADMEの対応表にまとめています。
       </p>
       <p className="mb-6">
-        <a href={LAB_URL} target="_blank" rel="noreferrer" className="text-primary underline">dev-album-lab（演習用リポジトリ）</a>
+        <a href={VIEWER_DEMO} target="_blank" rel="noreferrer" className="text-primary underline">海底地形3Dビューア（デモ）</a>
+        <span className="text-muted-foreground"> / </span>
+        <a href={VIEWER_REPO} target="_blank" rel="noreferrer" className="text-primary underline">seabed-3d-viewer（リポジトリ）</a>
       </p>
 
       <div className="mt-8">
