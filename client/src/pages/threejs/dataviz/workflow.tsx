@@ -70,7 +70,8 @@ const panel = document.createElement('div');
 panel.style.cssText = 'position:fixed;left:8px;top:8px;padding:8px 10px;background:rgba(255,255,255,.9);border-radius:6px;font:12px/1.6 sans-serif;color:#222';
 const pct = (k) => Math.round(source.filter((s, i) => s === k && !Number.isNaN(depth[i])).length / depth.filter((d) => !Number.isNaN(d)).length * 100);
 panel.innerHTML = '<b>' + zone.name + '</b>：' + (min === Infinity ? '計測なし' : '最浅 ' + min.toFixed(1) + 'm／必要 ' + zone.need + 'm' + (min < zone.need ? '（下回る）' : '（確保）')) +
-  '<br>■漁船 ' + pct(SRC.BOAT) + '%　■測量船のみ ' + pct(SRC.SURVEY) + '%　■推定 ' + pct(SRC.ESTIMATE) + '%';
+  '<br>' + [['漁船', SRC.BOAT], ['測量船のみ', SRC.SURVEY], ['推定', SRC.ESTIMATE]].map(([label, k]) =>
+    '<span style="display:inline-block;width:10px;height:10px;margin:0 4px 0 8px;background:#' + COLORS[k].getHexString() + '"></span>' + label + ' ' + pct(k) + '%').join('');
 document.body.appendChild(panel);
 `;
 
