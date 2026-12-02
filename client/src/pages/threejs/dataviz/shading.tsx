@@ -7,31 +7,22 @@ import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo, { Toggle } from "./Demo";
-import { STAGE, HARBOR_DATA, BUILD_TERRAIN } from "./snippets";
+import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS } from "./snippets";
 
-const lit = (sunHeight: number, hemi: number, colored: boolean) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}
+const lit = (sunHeight: number, hemi: number, colored: boolean) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${DEPTH_COLORS}
 const SUN_HEIGHT = ${sunHeight};   // 太陽の高さ（度）。低いほど起伏の陰が長くなる
 const HEMI = ${hemi};           // 空と地面から来る柔らかい光の強さ
-const COLORED = ${colored};      // 水深の色を付けるか（陰影だけを見るときは false）
+const COLORED = ${colored};      // 水深の色を付けるか（陰影だけを見るときはfalse）
 
-const mat = new THREE.MeshStandardMaterial({ color: 0xc9d2d4, roughness: 0.95, vertexColors: COLORED });
+// 頂点色は材質の色に掛け算されるので、色を付けるときは材質を白にする
+const mat = new THREE.MeshStandardMaterial({ color: COLORED ? 0xffffff : 0xc9d2d4, roughness: 0.95, vertexColors: COLORED });
 const terrain = buildTerrain(mat);
-if (COLORED) {
-  const STOPS = ['#f2e2b0', '#9fdccb', '#45b0cc', '#2577b3', '#1b4a86'].map((h) => new THREE.Color(h));
-  const col = new Float32Array(N * N * 3), c = new THREE.Color();
-  for (let i = 0; i < N * N; i++) {
-    const d = depth[i];
-    if (Number.isNaN(d)) c.set('#cfcfcc');
-    else { const t = Math.min(1, d / 26) * 4, k = Math.min(3, Math.floor(t)); c.copy(STOPS[k]).lerp(STOPS[k + 1], t - k); }
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  terrain.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
-}
+if (COLORED) paintByDepth(terrain.geometry);
 scene.add(terrain);
 
 // 空（上）と地面（下）の色で、全体をうっすら照らす光
 scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, HEMI));
-// 太陽：向きだけを持つ光。position は「どちらから来るか」を表す
+// 太陽：向きだけを持つ光。positionは「どちらから来るか」を表す
 const sun = new THREE.DirectionalLight(0xffffff, 2.6);
 const a = SUN_HEIGHT * Math.PI / 180;
 sun.position.set(-Math.cos(a) * 10, Math.sin(a) * 10, 3);
@@ -99,7 +90,7 @@ export default function DatavizShadingPage() {
       </p>
       <CodeBlock language="glsl" title="拡散光の基本の式（ランバート反射）" code={`明るさ = 光の色 × 面の色 × max(0, dot(n, l))
 // n：面の法線（長さ1）、l：面から光へ向かう向き（長さ1）
-// 真上から当たると dot = 1（最も明るい）、真横からだと 0（光が当たらない）`} />
+// 真上から当たるとdot = 1（最も明るい）、真横からだと0（光が当たらない）`} />
 
       <h3 className="text-xl font-bold mt-8 mb-3">2種類の光を組み合わせる</h3>
       <ul className="list-disc pl-6 text-muted-foreground space-y-1 mb-4">
@@ -132,7 +123,7 @@ sun.castShadow = true;               // 2. 光が影を作る
 boat.castShadow = true;              // 3. 影を落とす物
 terrain.receiveShadow = true;        // 4. 影を受ける物（地形は両方）`} />
       <Demo
-        title="影の有無・解像度・bias を変える"
+        title="影の有無・解像度・biasを変える"
         code={shadowed(castOn, mapSize, bias, helper)}
         controls={
           <>
@@ -204,7 +195,7 @@ sun.castShadow = true;`}
         <Quiz
           question="地形の上に細かい縞模様が出ました。まず試す対策はどれでしょうか？"
           options={[
-            { label: "shadow.bias を少し負の値にする", correct: true },
+            { label: "shadow.biasを少し負の値にする", correct: true },
             { label: "光の強さを上げる" },
             { label: "影を撮る範囲を広げる" },
           ]}

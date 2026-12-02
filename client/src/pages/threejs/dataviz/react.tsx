@@ -36,7 +36,7 @@ export default function DatavizReactPage() {
           <tbody>
             <tr className="border-t border-border"><td className="p-2">React（状態）</td><td className="p-2">選んだ区画・表示の設定・入力中の値</td><td className="p-2">画面を描き直す</td></tr>
             <tr className="border-t border-border"><td className="p-2">3Dのクラス</td><td className="p-2">レンダラー・シーン・カメラ・描画ループ・形と材質</td><td className="p-2">必要な所だけ作り直すか、値を差し替える</td></tr>
-            <tr className="border-t border-border"><td className="p-2">シェーダー</td><td className="p-2">画素ごとの色の計算</td><td className="p-2">uniform の値を受け取る</td></tr>
+            <tr className="border-t border-border"><td className="p-2">シェーダー</td><td className="p-2">画素ごとの色の計算</td><td className="p-2">uniformの値を受け取る</td></tr>
           </tbody>
         </table>
       </div>
@@ -46,10 +46,10 @@ export default function DatavizReactPage() {
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">作成と破棄、値の受け渡し</h2>
-      <CodeBlock language="tsx" title="useSeabedScene：Reactと3Dの境目（このページで実際に動いているコード）" code={`export function useSeabedScene(canvasRef, options) {
+      <CodeBlock language="tsx" title="useSeabedScene：Reactと3Dの境目（実際のコードから、記録とエラー処理を省いた要点）" code={`export function useSeabedScene(canvasRef, options) {
   const sceneRef = useRef<SeabedScene | null>(null);
   const latest = useRef(options);
-  latest.current = options;              // 最新の値を ref に写す
+  latest.current = options;              // 最新の値をrefに写す
 
   // 1. 画面に出たら作り、消えるときに捨てる（依存を空にして、作り直さない）
   useEffect(() => {
@@ -106,7 +106,7 @@ export default function DatavizReactPage() {
         JavaScriptの物はガベージコレクションで消えますが、GPUに送った頂点や画像は<code>dispose()</code>を呼ぶまで残ります。
       </p>
 
-      <h2 className="text-2xl font-bold mt-10 mb-4">React Three Fiber とどう使い分けるか</h2>
+      <h2 className="text-2xl font-bold mt-10 mb-4">React Three Fiberとどう使い分けるか</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <Link href="/threejs/practical/r3f-basics" className="text-primary underline">React Three Fiber（R3F）</Link>は、3Dの物をJSXで書き、作成と破棄を自動で行います。
         どちらにも向き不向きがあります。
@@ -126,11 +126,11 @@ export default function DatavizReactPage() {
         <Quiz
           question="スライダーで高さの強調を変えるたびに、レンダラーごと作り直されていました。直し方として合うものはどれでしょうか？"
           options={[
-            { label: "作成の useEffect の依存配列に、強調の値を入れる" },
-            { label: "作成の effect は依存を空にし、別の effect で update に値だけを渡す", correct: true },
-            { label: "レンダラーを useState に入れておく" },
+            { label: "作成のuseEffectの依存配列に、強調の値を入れる" },
+            { label: "作成のeffectは依存を空にし、別のeffectでupdateに値だけを渡す", correct: true },
+            { label: "レンダラーをuseStateに入れておく" },
           ]}
-          explanation="作成の effect の依存に値を入れると、値が変わるたびに破棄と作成が走ります。作成は1回にし、値の受け渡しは別の effect で行います。レンダラーを状態に入れても、作り直しは防げません。"
+          explanation="作成のeffectの依存に値を入れると、値が変わるたびに破棄と作成が走ります。作成は1回にし、値の受け渡しは別のeffectで行います。レンダラーを状態に入れても、作り直しは防げません。"
         />
       </div>
     </PageLayout>

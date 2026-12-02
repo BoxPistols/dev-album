@@ -533,7 +533,7 @@ export const searchIndex: Record<string, string[]> = {
     '頂点色',
     'カラーマップ',
     '色の補間',
-    '色空間 sRGB',
+    '色空間sRGB',
     '凡例',
     '等深線',
     'マーチングスクエア',
@@ -577,13 +577,13 @@ export const searchIndex: Record<string, string[]> = {
   ],
   '/threejs/dataviz/react': [
     'ReactとThree.js',
-    'useEffect 作成と破棄',
+    'useEffect作成と破棄',
     'Strict Mode',
     'React Three Fiberとの使い分け',
   ],
   '/threejs/dataviz/performance': [
     'renderer.info',
-    'fps 計測',
+    'fps計測',
     'ドローコール',
     'dispose',
     'GPUメモリ',
@@ -594,8 +594,8 @@ export const searchIndex: Record<string, string[]> = {
     'データの重ね合わせ',
     '区画の判定',
     'モックAPI',
-    '409 競合',
-    '422 入力エラー',
+    '409競合',
+    '422入力エラー',
   ],
 
   // ===== claude-code-manual =====

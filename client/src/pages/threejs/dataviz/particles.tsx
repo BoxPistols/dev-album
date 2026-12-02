@@ -10,7 +10,7 @@ import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS, LIGHTS } from "./snipp
 
 const snowDemo = (count: number, onGpu: boolean, rays: boolean, additive: boolean) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${DEPTH_COLORS}${LIGHTS}
 const COUNT = ${count};      // 粒の数
-const ON_GPU = ${onGpu};     // true：落ちる動きを頂点シェーダーで計算 / false：毎フレーム JavaScript で計算
+const ON_GPU = ${onGpu};     // true：落ちる動きを頂点シェーダーで計算 / false：毎フレームJavaScriptで計算
 const RAYS = ${rays};       // 光の筋
 const ADDITIVE = ${additive};   // 光の筋を加算合成にする
 
@@ -19,7 +19,7 @@ const terrain = buildTerrain(new THREE.MeshStandardMaterial({ vertexColors: true
 paintByDepth(terrain.geometry);
 scene.add(terrain);
 
-// ---- 粒（マリンスノー）：Points は「頂点を点として描く」物 ----
+// ---- 粒（マリンスノー）：Pointsは「頂点を点として描く」物 ----
 const DEPTH_UNITS = 1.6;
 const pos = new Float32Array(COUNT * 3), seed = new Float32Array(COUNT);
 for (let i = 0; i < COUNT; i++) {
@@ -40,7 +40,7 @@ const mat = new THREE.ShaderMaterial({
     varying float vA;
     void main() {
       vec3 p = position;
-      // GPU で動かす：初めの位置と時刻から、今の位置を毎回計算する（mod で上へ戻す）
+      // GPUで動かす：初めの位置と時刻から、今の位置を毎回計算する（modで上へ戻す）
       if (uGpu > 0.5) p.y = -mod(-p.y + uTime * (0.04 + seed * 0.08), uDepth);
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
@@ -82,7 +82,7 @@ if (RAYS) {
   }
 }
 
-// ---- 1フレームの JavaScript 側の処理時間を表示する ----
+// ---- 1フレームのJavaScript側の処理時間を表示する ----
 const info = document.createElement('div');
 info.style.cssText = 'position:fixed;left:8px;top:8px;padding:4px 8px;background:rgba(255,255,255,.85);border-radius:4px;font:12px sans-serif;color:#222';
 document.body.appendChild(info);
@@ -90,7 +90,7 @@ let acc = 0, frames = 0;
 onFrame.push((t) => {
   const t0 = performance.now();
   uniforms.uTime.value = t;
-  if (!ON_GPU) {   // CPU で動かす：全部の粒の位置を書き換えて、GPU へ送り直す
+  if (!ON_GPU) {   // CPUで動かす：全部の粒の位置を書き換えて、GPUへ送り直す
     const a = geo.attributes.position;
     for (let i = 0; i < COUNT; i++) {
       let y = a.getY(i) - (0.04 + seed[i] * 0.08) / 60;
@@ -151,7 +151,7 @@ export default function DatavizParticlesPage() {
         CPUで動かすと、毎フレーム全部の粒の位置を書き換え、配列をGPUへ送り直します。
         GPUで動かす場合は、最初の位置と時刻（<code>uniform</code>）だけを渡し、頂点シェーダーが今の位置を計算します。送り直す物がないので、粒を増やしてもJavaScriptの時間は増えません。
       </p>
-      <CodeBlock language="glsl" title="上から下へ落ちて、底まで行ったら上に戻る" code={`// mod(a, b) は a を b で割った余り。時刻とともに増える値を、0〜深さの範囲に折り返す
+      <CodeBlock language="glsl" title="上から下へ落ちて、底まで行ったら上に戻る" code={`// mod(a, b) はaをbで割った余り。時刻とともに増える値を、0〜深さの範囲に折り返す
 p.y = -mod(-p.y + uTime * speed, uDepth);`} />
       <InfoBox type="info" title="向いているもの、向いていないもの">
         <p>
@@ -173,11 +173,11 @@ p.y = -mod(-p.y + uTime * speed, uDepth);`} />
         <Quiz
           question="10万個の粒を、時刻に合わせて上下に揺らしたい。軽い方法はどれでしょうか？"
           options={[
-            { label: "毎フレーム、全部の粒の y を JavaScript で書き換える" },
-            { label: "時刻を uniform で渡し、頂点シェーダーで y を計算する", correct: true },
-            { label: "粒ごとに Mesh を作って position を動かす" },
+            { label: "毎フレーム、全部の粒のyをJavaScriptで書き換える" },
+            { label: "時刻をuniformで渡し、頂点シェーダーでyを計算する", correct: true },
+            { label: "粒ごとにMeshを作ってpositionを動かす" },
           ]}
-          explanation="時刻だけを渡せば、位置の計算は GPU が頂点ごとに並列で行います。粒ごとに Mesh を作ると描画の命令が10万回になり、最も重くなります。"
+          explanation="時刻だけを渡せば、位置の計算はGPUが頂点ごとに並列で行います。粒ごとにMeshを作ると描画の命令が10万回になり、最も重くなります。"
         />
       </div>
     </PageLayout>

@@ -27,14 +27,14 @@ document.body.appendChild(chart);
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 function hitAt(e) {
-  // 1. 画面の座標を -1〜1 の範囲（正規化デバイス座標）に直す。上が +1
+  // 1. 画面の座標を -1〜1の範囲（正規化デバイス座標）に直す。上が +1
   ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   // 2. カメラから、その点を通る線（レイ）を作る
   raycaster.setFromCamera(ndc, camera);
   // 3. 地形との交点を近い順に得る
   const hit = raycaster.intersectObject(terrain)[0];
   if (!hit) return null;
-  // 4. 交点の x・z を、格子の目の番号に直す
+  // 4. 交点のx・zを、格子の目の番号に直す
   const ix = Math.round((hit.point.x / SIZE + 0.5) * (N - 1));
   const iz = Math.round((hit.point.z / SIZE + 0.5) * (N - 1));
   return { point: hit.point, ix, iz, d: depth[iz * N + ix] };
@@ -57,7 +57,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   const x = Math.round(h.ix / (N - 1) * 1000), north = Math.round((1 - h.iz / (N - 1)) * 1000);
   readout.textContent = Number.isNaN(h.d) ? '陸地' : '東 ' + x + 'm・北 ' + north + 'm・水深 ' + h.d.toFixed(1) + 'm';
   if (!e.shiftKey) return;
-  if (!first) { first = h; readout.textContent += '（断面の始点。もう一度 Shift+クリック）'; return; }
+  if (!first) { first = h; readout.textContent += '（断面の始点。もう一度Shift+クリック）'; return; }
   drawSection(first, h); first = null;
 });
 
@@ -155,8 +155,8 @@ const d = depth[iz * N + ix];   // 高さの強調で伸ばした値ではなく
         <Quiz
           question="高さの強調を6倍から12倍に変えたら、クリックで表示される水深も2倍になってしまいました。原因はどれでしょうか？"
           options={[
-            { label: "交点の y（表示上の高さ）から水深を計算している", correct: true },
-            { label: "Raycaster の精度が足りない" },
+            { label: "交点のy（表示上の高さ）から水深を計算している", correct: true },
+            { label: "Raycasterの精度が足りない" },
             { label: "カメラの位置が変わった" },
           ]}
           explanation="表示上の高さは強調の倍率で変わります。交点からは格子の番号だけを求め、水深は元のデータから読むと、表示の倍率に左右されません。"

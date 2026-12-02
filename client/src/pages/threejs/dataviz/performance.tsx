@@ -20,11 +20,16 @@ export default function DatavizPerformancePage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [copied, setCopied] = useState(false);
   const latest = useRef<SeabedStats | null>(null);
+  // 最後に届いた計測値の条件。画面の条件と一致するまで記録ボタンを押せなくする
+  const [measured, setMeasured] = useState("");
+  const ready = measured === `${resolution}-${shadows}`;
 
   const record = () => {
     const s = latest.current;
     if (!s) return;
-    setRows((r) => [...r, { resolution, shadows, fps: s.fps, frameMs: s.frameMs, calls: s.calls, triangles: s.triangles }]);
+    // 行の条件は、画面の選択ではなく計測値と一緒に届いた条件を使う（切り替え直後の古い数値を新しい条件で残さない）
+    if (s.resolution !== resolution || s.shadows !== shadows) return;
+    setRows((r) => [...r, { resolution: s.resolution, shadows: s.shadows, fps: s.fps, frameMs: s.frameMs, calls: s.calls, triangles: s.triangles }]);
   };
   const markdown = () => [
     `測定環境：${navigator.userAgent}／画面 ${window.innerWidth}×${window.innerHeight}・倍率 ${window.devicePixelRatio}`,
@@ -57,7 +62,7 @@ export default function DatavizPerformancePage() {
             <tr className="border-t border-border"><td className="p-2">描画の処理時間</td><td className="p-2"><code>render()</code>の前後で<code>performance.now()</code></td><td className="p-2">CPU側で描画の命令を組み立てる時間</td></tr>
             <tr className="border-t border-border"><td className="p-2">ドローコール</td><td className="p-2"><code>renderer.info.render.calls</code></td><td className="p-2">物の数・材質の数・影（光の側から描き直す分）</td></tr>
             <tr className="border-t border-border"><td className="p-2">三角形</td><td className="p-2"><code>renderer.info.render.triangles</code></td><td className="p-2">格子の細かさ</td></tr>
-            <tr className="border-t border-border"><td className="p-2">GPU上の形</td><td className="p-2"><code>renderer.info.memory.geometries</code></td><td className="p-2">dispose の書き忘れ（増え続けるならメモリの漏れ）</td></tr>
+            <tr className="border-t border-border"><td className="p-2">GPU上の形</td><td className="p-2"><code>renderer.info.memory.geometries</code></td><td className="p-2">disposeの書き忘れ（増え続けるならメモリの漏れ）</td></tr>
           </tbody>
         </table>
       </div>
@@ -74,12 +79,12 @@ export default function DatavizPerformancePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Toggle label="影" value={shadows} onChange={setShadows} />
-          <button type="button" onClick={record} className="text-sm px-3 py-1.5 rounded-md border border-primary text-foreground font-semibold inline-flex items-center gap-1.5 hover:bg-primary/10 transition-colors duration-150">
-            <Plus size={14} className="text-primary" aria-hidden="true" />この条件で記録
+          <button type="button" onClick={record} disabled={!ready} className="text-sm px-3 py-1.5 rounded-md border border-primary text-foreground font-semibold inline-flex items-center gap-1.5 hover:bg-primary/10 transition-colors duration-150 disabled:opacity-50">
+            <Plus size={14} className="text-primary" aria-hidden="true" />{ready ? "この条件で記録" : "計測中…"}
           </button>
         </div>
       </div>
-      <SeabedViewer options={{ resolution, exag: 6, shadows, wireframe: false }} onStats={(s) => { latest.current = s; }} height={340} />
+      <SeabedViewer options={{ resolution, exag: 6, shadows, wireframe: false }} onStats={(s) => { latest.current = s; setMeasured(`${s.resolution}-${s.shadows}`); }} height={340} />
 
       <div className="mt-4 mb-8">
         <div className="flex items-center gap-2 mb-2">
@@ -151,13 +156,13 @@ canvas.addEventListener('webglcontextrestored', () => {
 
       <div className="mt-8">
         <Quiz
-          question="fps が低いのに、render() の前後で測った処理時間は1msと短い状態です。まず疑う所はどれでしょうか？"
+          question="fpsが低いのに、render() の前後で測った処理時間は1msと短い状態です。まず疑う所はどれでしょうか？"
           options={[
-            { label: "JavaScript の計算が重い" },
-            { label: "GPU 側の負荷（画素ごとの計算・影・解像度）", correct: true },
+            { label: "JavaScriptの計算が重い" },
+            { label: "GPU側の負荷（画素ごとの計算・影・解像度）", correct: true },
             { label: "ネットワークの遅さ" },
           ]}
-          explanation="render() の時間は CPU が命令を組み立てる時間です。ここが短いのに fps が低いなら、GPU が描くのに時間がかかっています。影を切る、ピクセル比を下げる、などで fps が上がるかを確かめます。"
+          explanation="render() の時間はCPUが命令を組み立てる時間です。ここが短いのにfpsが低いなら、GPUが描くのに時間がかかっています。影を切る、ピクセル比を下げる、などでfpsが上がるかを確かめます。"
         />
       </div>
     </PageLayout>

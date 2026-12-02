@@ -22,13 +22,13 @@ floorMat.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\\nvarying vec3 vWorld;')
     .replace('#include <project_vertex>', '#include <project_vertex>\\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  // フラグメントシェーダー：標準の計算がすべて終わった後（dithering_fragment の後）に色を足し引きする
+  // フラグメントシェーダー：標準の計算がすべて終わった後（dithering_fragmentの後）に色を足し引きする
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\\nvarying vec3 vWorld;\\nuniform float uTime, uCaustics, uDim, uMaxY;')
     .replace('#include <dithering_fragment>', \`#include <dithering_fragment>
       if (vWorld.y < 0.0) {
-        float d = clamp(vWorld.y / uMaxY, 0.0, 1.0);           // 0：水面近く 〜 1：いちばん深い
-        // 光の揺らぎ：座標を少しずつずらしながら sin・cos を重ね、網目の明るい線を作る
+        float d = clamp(vWorld.y / uMaxY, 0.0, 1.0);           // 0：水面近く 〜1：いちばん深い
+        // 光の揺らぎ：座標を少しずつずらしながらsin・cosを重ね、網目の明るい線を作る
         vec2 p = vWorld.xz * 4.5; float c = 0.0;
         for (int i = 0; i < 3; i++) { p += vec2(sin(p.y * 1.7 + uTime * 0.7), cos(p.x * 1.3 - uTime * 0.6)) * 0.55; c += abs(sin(p.x) * cos(p.y)); }
         c = pow(1.0 - clamp(c / 3.0, 0.0, 1.0), 5.0) * 0.45 * (1.0 - d * 0.8);
@@ -42,7 +42,7 @@ const terrain = buildTerrain(floorMat);
 paintByDepth(terrain.geometry);
 scene.add(terrain);
 
-// ---- 水面：ShaderMaterial で波・映り込み・透け具合を計算する ----
+// ---- 水面：ShaderMaterialで波・映り込み・透け具合を計算する ----
 const waterGeo = new THREE.PlaneGeometry(SIZE, SIZE, 120, 120).rotateX(-Math.PI / 2);
 const waterMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -138,7 +138,7 @@ export default function DatavizUnderwaterPage() {
         Three.jsのシェーダーは<code>#include &lt;名前&gt;</code>という部品の集まりなので、その部品の前後に自分の処理を差し込みます。
       </p>
       <CodeBlock language="js" title="差し込む場所の考え方" code={`material.onBeforeCompile = (shader) => {
-  shader.uniforms.uTime = shared.uTime;                  // 自分の uniform を足す
+  shader.uniforms.uTime = shared.uTime;                  // 自分のuniformを足す
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <dithering_fragment>',                     // 色の計算がすべて終わった後
     '#include <dithering_fragment>\\n  gl_FragColor.rgb += …;'   // ここで色を足し引きする
@@ -169,11 +169,11 @@ export default function DatavizUnderwaterPage() {
         <Quiz
           question="海底の色を、光や影の計算はそのままに、深さに応じて少し暗くしたい。合う方法はどれでしょうか？"
           options={[
-            { label: "ShaderMaterial で光と影の計算から書き直す" },
-            { label: "MeshStandardMaterial の onBeforeCompile で、色の計算の後に一行足す", correct: true },
+            { label: "ShaderMaterialで光と影の計算から書き直す" },
+            { label: "MeshStandardMaterialのonBeforeCompileで、色の計算の後に一行足す", correct: true },
             { label: "頂点色を暗くした別の地形を重ねる" },
           ]}
-          explanation="onBeforeCompile なら、標準のマテリアルが持つ光・影・霧の計算を残したまま、必要な処理だけを足せます。ただし差し込む部品の名前は版によって変わることがあるので、版を上げたときに確かめます。"
+          explanation="onBeforeCompileなら、標準のマテリアルが持つ光・影・霧の計算を残したまま、必要な処理だけを足せます。ただし差し込む部品の名前は版によって変わることがあるので、版を上げたときに確かめます。"
         />
       </div>
     </PageLayout>

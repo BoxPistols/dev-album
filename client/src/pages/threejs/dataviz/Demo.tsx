@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import CodePreview from "@/components/CodePreview";
+import { buildThreePreviewHtml } from "@/lib/preview";
+import { useTheme, isDarkTheme } from "@/contexts/ThemeContext";
 import CodeBlock from "@/components/CodeBlock";
 import { Check } from "lucide-react";
 
@@ -13,10 +14,13 @@ interface DemoProps {
   controls?: ReactNode;
 }
 
-// 長いデモはコード欄と同じ高さまでプレビューが伸びて縦長になるので、3Dは決まった高さで見せ、
-// 全コードは折りたたみで読めるようにする。操作で値が変わったら、少し待ってからプレビューを作り直す
+// 長いデモをCodePreviewに渡すと、プレビューがコード欄と同じ高さまで伸びて縦長になる。
+// 3Dは指定した高さのiframeで見せ、全コードは折りたたみで読めるようにする。
+// 操作で値が変わったら、少し待ってからプレビューを作り直す
 export default function Demo({ title, code, height = 300, controls }: DemoProps) {
   const [shown, setShown] = useState(code);
+  const { theme } = useTheme();
+  const dark = isDarkTheme(theme);
   useEffect(() => {
     const timer = window.setTimeout(() => setShown(code), 300);
     return () => window.clearTimeout(timer);
@@ -24,7 +28,17 @@ export default function Demo({ title, code, height = 300, controls }: DemoProps)
   return (
     <div className="mb-8">
       {controls && <div className="space-y-3 mb-3 p-4 bg-card border border-border rounded-lg">{controls}</div>}
-      <CodePreview key={shown} title={title} previewOnly previewHeight={height} code={shown} />
+      <div className="rounded-lg overflow-hidden border border-border">
+        <div className="px-3 py-1.5 text-xs text-muted-foreground bg-muted border-b border-border">{title}</div>
+        <iframe
+          key={shown}
+          srcDoc={buildThreePreviewHtml(shown, dark)}
+          sandbox="allow-scripts allow-same-origin"
+          title={`プレビュー: ${title}`}
+          className="block w-full border-0"
+          style={{ height }}
+        />
+      </div>
       <details className="mt-2 group">
         <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground py-1">このデモの全コードを見る</summary>
         <CodeBlock language="js" title={title} code={code} />

@@ -11,7 +11,7 @@ import { STAGE, HARBOR_DATA, BUILD_TERRAIN } from "./snippets";
 
 const depthShader = (band: number, sweep: boolean) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}
 const BAND = ${band};       // 光らせる水深（m）
-const SWEEP = ${sweep};     // true で帯を時間とともに動かす（uniform を毎フレーム書き換える）
+const SWEEP = ${sweep};     // trueで帯を時間とともに動かす（uniformを毎フレーム書き換える）
 
 // 1. 頂点ごとの値（attribute）：水深を、形とは別の配列として渡す
 const terrain = buildTerrain(null);
@@ -51,7 +51,7 @@ terrain.material = new THREE.ShaderMaterial({
       gl_FragColor = vec4(col, 1.0);
     }\`,
 });
-// 法線を視点の空間へ直す行列は、カメラが動くたびに Three.js が更新して渡す
+// 法線を視点の空間へ直す行列は、カメラが動くたびにThree.jsが更新して渡す
 terrain.material.uniforms.uSun.value.transformDirection(camera.matrixWorldInverse);
 scene.add(terrain);
 
@@ -117,7 +117,7 @@ export default function DatavizGlslBasicsPage() {
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">種類</th><th className="p-2 text-left">値の単位</th><th className="p-2 text-left">例</th><th className="p-2 text-left">変えるには</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2"><code>attribute</code></td><td className="p-2">頂点ごと</td><td className="p-2">位置・法線・水深</td><td className="p-2">配列を書き換えて GPU へ送り直す（重い）</td></tr>
+            <tr className="border-t border-border"><td className="p-2"><code>attribute</code></td><td className="p-2">頂点ごと</td><td className="p-2">位置・法線・水深</td><td className="p-2">配列を書き換えてGPUへ送り直す（重い）</td></tr>
             <tr className="border-t border-border"><td className="p-2"><code>uniform</code></td><td className="p-2">全体で1つ</td><td className="p-2">時刻・光の向き・しきい値</td><td className="p-2"><code>uniforms.x.value = …</code>（軽い）</td></tr>
             <tr className="border-t border-border"><td className="p-2"><code>varying</code></td><td className="p-2">頂点→画素</td><td className="p-2">補間された水深・法線</td><td className="p-2">頂点シェーダーで代入する</td></tr>
           </tbody>
@@ -128,13 +128,13 @@ export default function DatavizGlslBasicsPage() {
         前のページの頂点色がなめらかにつながったのも、この仕組みです。
       </p>
 
-      <h2 className="text-2xl font-bold mt-10 mb-4">ShaderMaterial で地形を塗る</h2>
+      <h2 className="text-2xl font-bold mt-10 mb-4">ShaderMaterialで地形を塗る</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         水深を<code>attribute</code>で渡し、フラグメントシェーダーで色と陰影を計算します。さらに「指定した水深の帯」を<code>uniform</code>で渡して光らせます。
         「帯を動かす」をオンにすると、形を作り直さずに<code>uniform</code>だけを毎フレーム書き換えて動かします。
       </p>
       <Demo
-        title="水深の帯を uniform で光らせる"
+        title="水深の帯をuniformで光らせる"
         code={depthShader(band, sweep)}
         controls={
           <>
@@ -143,7 +143,7 @@ export default function DatavizGlslBasicsPage() {
           </>
         }
       />
-      <CodeBlock language="glsl" title="Three.js が自動で用意してくれる値（ShaderMaterial の場合）" code={`// 頂点シェーダーで、宣言なしで使える
+      <CodeBlock language="glsl" title="Three.jsが自動で用意してくれる値（ShaderMaterialの場合）" code={`// 頂点シェーダーで、宣言なしで使える
 attribute vec3 position;          // 頂点の位置
 attribute vec3 normal;            // 頂点の法線
 attribute vec2 uv;                // テクスチャ座標
@@ -151,7 +151,7 @@ uniform mat4 modelViewMatrix;     // 物体の座標 → カメラから見た�
 uniform mat4 projectionMatrix;    // カメラから見た座標 → 画面の座標
 uniform mat3 normalMatrix;        // 法線をカメラから見た向きへ直す
 uniform vec3 cameraPosition;      // カメラの位置（ワールド座標）`} />
-      <InfoBox type="info" title="RawShaderMaterial との違い">
+      <InfoBox type="info" title="RawShaderMaterialとの違い">
         <p>
           <code>ShaderMaterial</code>は上の値を自動で宣言してくれます。<code>RawShaderMaterial</code>は何も足さないので、すべて自分で宣言します。
           最初は<code>ShaderMaterial</code>で始めると、書く量が少なく済みます。
@@ -179,8 +179,8 @@ uniform vec3 cameraPosition;      // カメラの位置（ワールド座標）`
 
       <div className="mt-8">
         <CodingChallenge
-          title="uv で色を塗る"
-          description="フラグメントシェーダーで、板の左から右へ（uv の x が 0→1）、青から白へ変わる色を塗ってください。vUv は頂点シェーダーから渡しています。"
+          title="uvで色を塗る"
+          description="フラグメントシェーダーで、板の左から右へ（uvのxが0→1）、青から白へ変わる色を塗ってください。vUvは頂点シェーダーから渡しています。"
           preview
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -203,7 +203,7 @@ scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
 renderer.render(scene, camera);`}
           answer={`gl_FragColor = vec4(mix(blue, white, vUv.x), 1.0);`}
           keywords={["vUv.x"]}
-          hints={["mix(a, b, t) は t が0なら a、1なら b。左右で変えたいので、uv の横の成分を使います"]}
+          hints={["mix(a, b, t) はtが0ならa、1ならb。左右で変えたいので、uvの横の成分を使います"]}
         />
       </div>
 
@@ -211,11 +211,11 @@ renderer.render(scene, camera);`}
         <Quiz
           question="画面上のスライダーで「光らせる水深」を変えるたびに、なめらかに表示を変えたい。どの方法が軽いでしょうか？"
           options={[
-            { label: "水深の attribute をすべて書き直して送る" },
-            { label: "uniform の値だけを書き換える", correct: true },
-            { label: "ShaderMaterial を作り直す" },
+            { label: "水深のattributeをすべて書き直して送る" },
+            { label: "uniformの値だけを書き換える", correct: true },
+            { label: "ShaderMaterialを作り直す" },
           ]}
-          explanation="uniform は数値1つを GPU に渡すだけなので、毎フレーム書き換えても負荷はほとんどありません。attribute の書き直しは頂点の数だけ送り直しになり、マテリアルの作り直しはシェーダーのコンパイルからやり直しになります。"
+          explanation="uniformは数値1つをGPUに渡すだけなので、毎フレーム書き換えても負荷はほとんどありません。attributeの書き直しは頂点の数だけ送り直しになり、マテリアルの作り直しはシェーダーのコンパイルからやり直しになります。"
         />
       </div>
     </PageLayout>

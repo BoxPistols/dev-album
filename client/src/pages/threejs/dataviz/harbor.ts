@@ -4,6 +4,7 @@ import * as THREE from "three";
 
 /** 架空の港の水深（m）。陸はNaN。n×nの格子を行ごとに並べる */
 export function makeHarborDepth(n: number): Float32Array {
+  if (n < 2) throw new RangeError(`格子は2以上が必要です（n=${n}）`);
   const hash = (x: number, y: number) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
   const smooth = (x: number, y: number) => {
     const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
@@ -32,7 +33,7 @@ const STOPS = ["#f2e2b0", "#9fdccb", "#45b0cc", "#2577b3", "#1b4a86", "#162f5c"]
 const LAND = new THREE.Color("#cfcfcc");
 
 export interface SeabedOptions { resolution: number; exag: number; shadows: boolean; wireframe: boolean; }
-export interface SeabedStats { fps: number; frameMs: number; calls: number; triangles: number; geometries: number; }
+export interface SeabedStats { resolution: number; shadows: boolean; fps: number; frameMs: number; calls: number; triangles: number; geometries: number; }
 
 const SIZE = 10;
 
@@ -81,6 +82,7 @@ export class SeabedScene {
     if (next.resolution !== prev.resolution || next.exag !== prev.exag) this.buildTerrain();
     if (next.wireframe !== prev.wireframe && this.terrain) this.terrain.material.wireframe = next.wireframe;
     if (next.shadows !== prev.shadows) this.applyShadows();
+    this.frames = 0; this.acc = 0; this.last = performance.now();   // 前の条件の数値を混ぜない
   }
 
   /** 使い終わったら必ず呼ぶ。GPUのメモリと描画ループ・監視を片付ける */
@@ -148,6 +150,8 @@ export class SeabedScene {
     if (now - this.last > 500) {
       const info = this.renderer.info;
       this.onStats({
+        resolution: this.opts.resolution,
+        shadows: this.opts.shadows,
         fps: Math.round(this.frames * 1000 / (now - this.last)),
         frameMs: this.acc / this.frames,
         calls: info.render.calls,

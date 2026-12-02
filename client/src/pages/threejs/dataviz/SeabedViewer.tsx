@@ -13,10 +13,19 @@ interface SeabedViewerProps {
 export default function SeabedViewer({ options, onStats, onEvent, height = 320 }: SeabedViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stats, setStats] = useState<SeabedStats | null>(null);
+  const [failed, setFailed] = useState(false);
   useSeabedScene(canvasRef, options, {
     onStats: (s) => { setStats(s); onStats?.(s); },
     onEvent,
+    onError: () => setFailed(true),
   });
+  if (failed) {
+    return (
+      <div className="rounded-lg border border-border bg-muted grid place-items-center text-sm text-muted-foreground p-6 text-center" style={{ height }}>
+        この環境ではWebGLが使えないため、3Dを表示できません。本文とコードはそのまま読めます。
+      </div>
+    );
+  }
   return (
     <div className="relative rounded-lg overflow-hidden border border-border" style={{ height }}>
       <canvas ref={canvasRef} className="block w-full h-full" aria-label="架空の港の海底地形（ゆっくり回転する3D表示）" />

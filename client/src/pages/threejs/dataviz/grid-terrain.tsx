@@ -86,7 +86,7 @@ export default function DatavizGridTerrainPage() {
         code={`type DepthGrid = {
   width: number;          // 横の目の数
   height: number;         // 縦の目の数
-  values: Float32Array;   // 行ごとに並べた水深（m）。値がない目は NaN
+  values: Float32Array;   // 行ごとに並べた水深（m）。値がない目はNaN
   spacing: number;        // 目の間隔（m）
 };
 
@@ -149,7 +149,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       <div className="mt-8">
         <CodingChallenge
           title="1マスを2つの三角形にする"
-          description="格子の1マスの4頂点 a（左上）・b（右上）・c（左下）・d（右下）から、2つの三角形を index に入れてください。上から見て反時計回りになる順で並べます。"
+          description="格子の1マスの4頂点a（左上）・b（右上）・c（左下）・d（右下）から、2つの三角形をindexに入れてください。上から見て反時計回りになる順で並べます。"
           preview
           initialCode={`const n = 3;
 const pos = [];
@@ -186,7 +186,7 @@ renderer.render(scene, camera);`}
           question="頂点の高さを書き換えたあと、陰影が古いままになりました。足りない処理はどれでしょうか？"
           options={[
             { label: "renderer.render() をもう一度呼ぶ" },
-            { label: "position.needsUpdate = true と computeVertexNormals() を呼ぶ", correct: true },
+            { label: "position.needsUpdate = trueとcomputeVertexNormals() を呼ぶ", correct: true },
             { label: "マテリアルを作り直す" },
           ]}
           explanation="GPUに送り直す印（needsUpdate）を立て、新しい形に合わせて法線を計算し直す必要があります。マテリアルを作り直す必要はありません。"
