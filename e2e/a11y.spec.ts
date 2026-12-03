@@ -53,6 +53,11 @@ const PAGES = [
   // p5.jsマニュアル。ブランド色と、スケッチのプレビュー枠（iframe）を含む
   { path: "/p5js", name: "p5.js Home" },
   { path: "/p5js/basics/first-sketch", name: "p5.js（ブランド色・スケッチのプレビュー）" },
+  // Three.jsのデータ可視化編。スライダー・切り替えボタン・表・ページ内に直接描く3D・記録の一覧を含む
+  { path: "/threejs/dataviz/overview", name: "データ可視化編（全体像・プレビュー）" },
+  { path: "/threejs/dataviz/shading", name: "データ可視化編（スライダーと切り替え）" },
+  { path: "/threejs/dataviz/react", name: "データ可視化編（ページ内の3D・記録の一覧）" },
+  { path: "/threejs/dataviz/performance", name: "データ可視化編（計測と表）" },
 ] as const;
 
 // ThemeContext は html に付与するクラスでテーマを切り替える（dark / dark+dark-soft）

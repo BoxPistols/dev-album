@@ -180,6 +180,17 @@ const ThreejsTerrain = lazy(() => import("./pages/threejs/game-dev/terrain"));
 const ThreejsPhysics = lazy(() => import("./pages/threejs/game-dev/physics"));
 const ThreejsGameCamera = lazy(() => import("./pages/threejs/game-dev/camera"));
 const ThreejsHudGameloop = lazy(() => import("./pages/threejs/game-dev/hud-gameloop"));
+const ThreejsDatavizOverview = lazy(() => import("./pages/threejs/dataviz/overview"));
+const ThreejsDatavizGridTerrain = lazy(() => import("./pages/threejs/dataviz/grid-terrain"));
+const ThreejsDatavizColorMapping = lazy(() => import("./pages/threejs/dataviz/color-mapping"));
+const ThreejsDatavizShading = lazy(() => import("./pages/threejs/dataviz/shading"));
+const ThreejsDatavizGlslBasics = lazy(() => import("./pages/threejs/dataviz/glsl-basics"));
+const ThreejsDatavizUnderwater = lazy(() => import("./pages/threejs/dataviz/underwater"));
+const ThreejsDatavizParticles = lazy(() => import("./pages/threejs/dataviz/particles"));
+const ThreejsDatavizPicking = lazy(() => import("./pages/threejs/dataviz/picking"));
+const ThreejsDatavizReact = lazy(() => import("./pages/threejs/dataviz/react"));
+const ThreejsDatavizPerformance = lazy(() => import("./pages/threejs/dataviz/performance"));
+const ThreejsDatavizWorkflow = lazy(() => import("./pages/threejs/dataviz/workflow"));
 
 // ── Claude Code マニュアル (40ページ) ──
 // ClaudeCodeHome は /claude-code が CmWelcome (step 1) に統合されたため削除
@@ -646,6 +657,17 @@ function App() {
                 <Route path="/threejs/game-dev/physics" component={ThreejsPhysics} />
                 <Route path="/threejs/game-dev/camera" component={ThreejsGameCamera} />
                 <Route path="/threejs/game-dev/hud-gameloop" component={ThreejsHudGameloop} />
+                <Route path="/threejs/dataviz/overview" component={ThreejsDatavizOverview} />
+                <Route path="/threejs/dataviz/grid-terrain" component={ThreejsDatavizGridTerrain} />
+                <Route path="/threejs/dataviz/color-mapping" component={ThreejsDatavizColorMapping} />
+                <Route path="/threejs/dataviz/shading" component={ThreejsDatavizShading} />
+                <Route path="/threejs/dataviz/glsl-basics" component={ThreejsDatavizGlslBasics} />
+                <Route path="/threejs/dataviz/underwater" component={ThreejsDatavizUnderwater} />
+                <Route path="/threejs/dataviz/particles" component={ThreejsDatavizParticles} />
+                <Route path="/threejs/dataviz/picking" component={ThreejsDatavizPicking} />
+                <Route path="/threejs/dataviz/react" component={ThreejsDatavizReact} />
+                <Route path="/threejs/dataviz/performance" component={ThreejsDatavizPerformance} />
+                <Route path="/threejs/dataviz/workflow" component={ThreejsDatavizWorkflow} />
 
                 {/* === Claude Code マニュアル === */}
                 {/* 学び方マニュアル */}
