@@ -7,8 +7,9 @@ import {
 import vercelConfig from "../../../vercel.json";
 
 describe("isAuthorizedCron", () => {
-  it("CRON_SECRETが未設定なら通す", () => {
-    expect(isAuthorizedCron(undefined, undefined)).toBe(true);
+  it("CRON_SECRETが未設定なら拒む", () => {
+    expect(isAuthorizedCron(undefined, undefined)).toBe(false);
+    expect(isAuthorizedCron("Bearer ", "")).toBe(false);
   });
 
   it("設定されていれば、Bearerの値が一致したときだけ通す", () => {

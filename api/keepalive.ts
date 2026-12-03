@@ -7,7 +7,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!isAuthorizedCron(req.headers.authorization, process.env.CRON_SECRET?.trim())) {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret) {
+    // 設定漏れに気づけるようログに残す。このままではRedisが休止する
+    console.error("[keepalive] CRON_SECRETが未設定のため実行しません。Vercelの環境変数に設定してください。");
+    return res.status(503).json({ ok: false, error: "cron_secret_not_configured" });
+  }
+  if (!isAuthorizedCron(req.headers.authorization, secret)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
