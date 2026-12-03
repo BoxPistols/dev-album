@@ -22,7 +22,8 @@ export default function DatavizPerformancePage() {
   const latest = useRef<SeabedStats | null>(null);
   // 最後に届いた計測値の条件。画面の条件と一致するまで記録ボタンを押せなくする
   const [measured, setMeasured] = useState("");
-  const ready = measured === `${resolution}-${shadows}`;
+  const [failed, setFailed] = useState(false);
+  const ready = !failed && measured === `${resolution}-${shadows}`;
 
   const record = () => {
     const s = latest.current;
@@ -80,11 +81,11 @@ export default function DatavizPerformancePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Toggle label="影" value={shadows} onChange={setShadows} />
           <button type="button" onClick={record} disabled={!ready} className="text-sm px-3 py-1.5 rounded-md border border-primary text-foreground font-semibold inline-flex items-center gap-1.5 hover:bg-primary/10 transition-colors duration-150 disabled:opacity-50">
-            <Plus size={14} className="text-primary" aria-hidden="true" />{ready ? "この条件で記録" : "計測中…"}
+            <Plus size={14} className="text-primary" aria-hidden="true" />{failed ? "計測できません" : ready ? "この条件で記録" : "計測中…"}
           </button>
         </div>
       </div>
-      <SeabedViewer options={{ resolution, exag: 6, shadows, wireframe: false }} onStats={(s) => { latest.current = s; setMeasured(`${s.resolution}-${s.shadows}`); }} height={340} />
+      <SeabedViewer options={{ resolution, exag: 6, shadows, wireframe: false }} onStats={(s) => { latest.current = s; setMeasured(`${s.resolution}-${s.shadows}`); }} onError={() => setFailed(true)} height={340} />
 
       <div className="mt-4 mb-8">
         <div className="flex items-center gap-2 mb-2">
@@ -116,7 +117,7 @@ export default function DatavizPerformancePage() {
         <p>
           <code>requestAnimationFrame</code>は画面の更新に合わせて呼ばれるので、120Hzの画面では最大120fps、60Hzでは60fpsが上限です。
           タブが裏に回ると止まり、ノートPCは電源の設定で上限を下げることがあります。fpsの数字は、測った条件と一緒に残します。
-          また、ここで測る「描画の処理時間」はCPUが命令を組み立てる時間で、GPUが実際に描く時間は含みません。fpsが低いのに処理時間が短いときは、GPU側（画素の計算や影）が重いと考えます。
+          また、ここで測る「描画の処理時間」はCPUが命令を組み立てる時間で、GPUが実際に描く時間は含みません。fpsが低いのに処理時間が短いときは、GPU側（画素の計算や影）が重い可能性があります。ただしフレームの時間には<code>render()</code>以外のJavaScriptやブラウザーの処理も入るので、それらが軽いことを開発者ツールのPerformanceパネルで確かめてから、GPU側を疑います。
         </p>
       </InfoBox>
 
@@ -156,13 +157,13 @@ canvas.addEventListener('webglcontextrestored', () => {
 
       <div className="mt-8">
         <Quiz
-          question="fpsが低いのに、render() の前後で測った処理時間は1msと短い状態です。まず疑う所はどれでしょうか？"
+          question="fpsが低いのに、render() の前後で測った処理時間は1msと短い状態です。開発者ツールで見ると、render() 以外のJavaScriptも軽いことが分かっています。次に疑う所はどれでしょうか？"
           options={[
             { label: "JavaScriptの計算が重い" },
             { label: "GPU側の負荷（画素ごとの計算・影・解像度）", correct: true },
             { label: "ネットワークの遅さ" },
           ]}
-          explanation="render() の時間はCPUが命令を組み立てる時間です。ここが短いのにfpsが低いなら、GPUが描くのに時間がかかっています。影を切る、ピクセル比を下げる、などでfpsが上がるかを確かめます。"
+          explanation="render() の時間はCPUが命令を組み立てる時間です。ここもほかのJavaScriptも軽いのにfpsが低いなら、GPUが描くのに時間がかかっている可能性が高くなります。影を切る、ピクセル比を下げる、などでfpsが上がるかを確かめます。"
         />
       </div>
     </PageLayout>

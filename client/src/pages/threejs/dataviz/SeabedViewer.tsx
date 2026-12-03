@@ -6,18 +6,19 @@ interface SeabedViewerProps {
   options: SeabedOptions;
   onStats?: (s: SeabedStats) => void;
   onEvent?: (message: string) => void;
+  onError?: () => void;
   height?: number;
 }
 
 // ページの中に直接描く3Dの枠。計測値を右上に重ねて出す
-export default function SeabedViewer({ options, onStats, onEvent, height = 320 }: SeabedViewerProps) {
+export default function SeabedViewer({ options, onStats, onEvent, onError, height = 320 }: SeabedViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stats, setStats] = useState<SeabedStats | null>(null);
   const [failed, setFailed] = useState(false);
   useSeabedScene(canvasRef, options, {
     onStats: (s) => { setStats(s); onStats?.(s); },
     onEvent,
-    onError: () => setFailed(true),
+    onError: () => { setFailed(true); onError?.(); },
   });
   if (failed) {
     return (
