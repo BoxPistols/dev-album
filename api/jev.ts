@@ -91,7 +91,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       todayUtc(),
       estimateTokens(text + QUESTIONS_TEXT),
     );
-    remaining = Number.isFinite(result.remaining) ? result.remaining : null;
+    // 数えられなかったとき（Redisの障害）は残り回数を返さない。上限値を返すと、減らない残量が表示される
+    remaining =
+      result.enforced && Number.isFinite(result.remaining)
+        ? result.remaining
+        : null;
     limit = Number.isFinite(result.limit) ? result.limit : null;
     globalKill = result.globalKill;
     allowed = result.allowed;
