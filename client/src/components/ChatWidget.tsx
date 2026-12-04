@@ -272,9 +272,11 @@ export default function ChatWidget() {
                 title={mode === "ai" ? "AI 接続中" : "FAQ モード"}
               />
               {/* 残量バッジ: tier quota を消費する層 (anonymous) でのみ表示 */}
+              {/* BYOKへ切り替えた直後は、保存済みの匿名枠が残っていても出さない */}
               {quota.remaining !== null &&
                 quota.tier &&
-                quota.tier !== "byok" && (
+                quota.tier !== "byok" &&
+                !chatSettings.userApiKey && (
                   <span
                     className="text-[12px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-medium"
                     title={`tier: ${quota.tier}${quota.limit !== null ? ` / limit: ${quota.limit}` : ""}`}

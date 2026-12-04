@@ -59,6 +59,8 @@ export function useChatApi() {
   const [quota, setQuota] = useState<QuotaInfo>(INITIAL_QUOTA);
   const [location] = useLocation();
   const abortRef = useRef<AbortController | null>(null);
+  // 送信のたびに進める。送信より遅れて届いた残量の読み取りで、新しい値を上書きしないため
+  const sendSeqRef = useRef(0);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -80,6 +82,7 @@ export function useChatApi() {
 
       try {
         setIsStreaming(true);
+        sendSeqRef.current += 1;
 
         const controller = new AbortController();
         abortRef.current = controller;
@@ -255,12 +258,13 @@ export function useChatApi() {
   const refreshQuota = useCallback(async () => {
     // BYOKは回数制限の対象外なので読まない
     if (userApiKey) return;
+    const seq = sendSeqRef.current;
     try {
       const response = await fetch("/api/chat", {
         method: "GET",
         headers: clientIdHeaders(),
       });
-      if (!response.ok) return;
+      if (!response.ok || seq !== sendSeqRef.current) return;
       setQuota(parseQuotaHeaders(response.headers));
     } catch {
       // 読めなくても送信時に更新されるので、表示を出さないままにする
