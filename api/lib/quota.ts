@@ -164,6 +164,47 @@ export function decideQuota(
   return { allowed: underHard && (byIp || byFloor), remaining };
 }
 
+function quotaKeys(tier: Tier, ip: string, client: string, day: string) {
+  const sid = sessionKey(ip, client);
+  return {
+    ipReqKey: `chat:${tier}:ip:${ipKey(ip)}:${day}:requests`,
+    reqKey: `chat:${tier}:${sid}:${day}:requests`,
+    tokKey: `chat:${tier}:${sid}:${day}:tokens`,
+    globalKey: `chat:global:${day}:tokens`,
+  };
+}
+
+/**
+ * 枠を消費せずに残り回数だけを読む（チャットを開いた時点で残量を表示するため）。
+ * 使った回数nのあとの残りは、消費時と同じdecideQuotaにnを渡して求まる
+ */
+export async function peekQuota(
+  redis: Redis,
+  ip: string,
+  client: string,
+  day: string,
+): Promise<{ remaining: number; limit: number; enforced: boolean }> {
+  const limit = TIER_CAPS.anonymous;
+  const { ipReqKey, reqKey } = quotaKeys("anonymous", ip, client, day);
+  try {
+    const [ipCount, clientCount] = await redis.mget<(number | null)[]>(ipReqKey, reqKey);
+    const { remaining } = decideQuota(
+      Number(ipCount ?? 0),
+      Number(clientCount ?? 0),
+      limit,
+      CLIENT_FLOOR,
+      IP_HARD_CAP,
+    );
+    return { remaining, limit, enforced: true };
+  } catch (error) {
+    console.error(
+      "[quota] Redisのエラーのため、残り回数を読めませんでした:",
+      error instanceof Error ? error.message : String(error),
+    );
+    return { remaining: limit, limit, enforced: false };
+  }
+}
+
 /**
  * INCR / INCRBY は各コマンド単体で atomic。カウンタの単調増加は保証されるので、
  * cap 判定の正しさは複数コマンド間の atomicity に依存しない。EXPIRE は idempotent
@@ -188,11 +229,7 @@ export async function consumeQuota(
   }
 
   const limit = TIER_CAPS[tier];
-  const sid = sessionKey(ip, client);
-  const ipReqKey = `chat:${tier}:ip:${ipKey(ip)}:${day}:requests`;
-  const reqKey = `chat:${tier}:${sid}:${day}:requests`;
-  const tokKey = `chat:${tier}:${sid}:${day}:tokens`;
-  const globalKey = `chat:global:${day}:tokens`;
+  const { ipReqKey, reqKey, tokKey, globalKey } = quotaKeys(tier, ip, client, day);
 
   try {
     const ipCount = Number(await redis.incr(ipReqKey));
