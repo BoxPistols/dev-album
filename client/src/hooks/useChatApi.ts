@@ -250,6 +250,23 @@ export function useChatApi() {
     ],
   );
 
+  // チャットを開いた時点で残り回数を出す。枠は消費しない（GET /api/chat）
+  const { userApiKey } = chatSettings;
+  const refreshQuota = useCallback(async () => {
+    // BYOKは回数制限の対象外なので読まない
+    if (userApiKey) return;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "GET",
+        headers: clientIdHeaders(),
+      });
+      if (!response.ok) return;
+      setQuota(parseQuotaHeaders(response.headers));
+    } catch {
+      // 読めなくても送信時に更新されるので、表示を出さないままにする
+    }
+  }, [userApiKey]);
+
   const cancelStream = useCallback(() => {
     abortRef.current?.abort();
   }, []);
@@ -264,6 +281,7 @@ export function useChatApi() {
     mode,
     chatSettings,
     quota,
+    refreshQuota,
   };
 }
 

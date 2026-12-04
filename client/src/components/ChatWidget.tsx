@@ -49,6 +49,7 @@ export default function ChatWidget() {
     mode,
     chatSettings,
     quota,
+    refreshQuota,
   } = useChatApi();
   const { size, handleResizeStart } = useChatResize();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -61,6 +62,11 @@ export default function ChatWidget() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // パネルを開いたときに残り回数を読む（送信前から表示するため）
+  useEffect(() => {
+    if (open) void refreshQuota();
+  }, [open, refreshQuota]);
 
   // パネルを開いたときにフォーカス
   useEffect(() => {
