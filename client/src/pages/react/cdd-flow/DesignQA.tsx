@@ -723,7 +723,7 @@ jobs:
               },
               {
                 title: "Storybook Test Runner",
-                url: "https://storybook.js.org/docs/writing-tests/integrations/test-runner",
+                url: "https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide",
                 description:
                   "テストランナーの公式ドキュメント。a11y テストとの連携方法。",
               },
