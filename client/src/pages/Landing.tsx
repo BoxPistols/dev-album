@@ -6,7 +6,7 @@ import {
   pages,
   type ManualId,
 } from "@/lib/navigation";
-import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush } from "lucide-react";
+import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server } from "lucide-react";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
 import AboutSiteMaking from "@/components/AboutSiteMaking";
@@ -33,6 +33,7 @@ const manualIcons: Record<ManualId, React.ReactNode> = {
   api: <Network size={20} />,
   vue: <Triangle size={20} />,
   go: <Gauge size={20} />,
+  "laravel-rust": <Server size={20} />,
   infra: <Cloud size={20} />,
   devflow: <Workflow size={20} />,
 };
@@ -136,6 +137,15 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
       "構造体 / インターフェース / ジェネリクス",
       "エラー処理 / goroutine / channel",
       "go test / net/http",
+    ],
+  },
+  "laravel-rust": {
+    tagline: "ベータのLaravel Rustで顧客管理の業務アプリを作り、つまずきと型が止めた誤りを記録しながら本番まで進める",
+    topics: [
+      "laravel new / SQLite / Inertia + React",
+      "モデル / マイグレーション / ファクトリー",
+      "リソースのルート / 入力チェック / ページ送り",
+      "ログイン / CSV / キュー / デプロイ（予定）",
     ],
   },
   infra: {

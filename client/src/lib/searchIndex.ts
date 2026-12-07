@@ -1215,6 +1215,17 @@ export const searchIndex: Record<string, string[]> = {
   '/go/practice/testing': ['テスト', '最初のテストを書く', 't.Errorfとt.Fatalfの違い', 'テーブル駆動テストとサブテスト', 'go testを実行する', 'ベンチマークとExample', '-raceでデータ競合を見つける', 'testing', 't.Run', 't.Helper', 'b.Loop', '-cover', 'Vitest', 'table-driven test'],
   '/go/practice/http-server': ['net/httpでJSON API', '作るAPIとファイル構成', 'JSONと構造体タグ', 'ストアをsync.Mutexで守る', 'ServeMuxのパターンでルーティングする', 'http.Serverにタイムアウトを設定して起動する', 'curlで叩いてみる', 'httptestでハンドラをテストする', 'PathValue', 'encoding/json', 'httptest', 'ReadHeaderTimeout', 'REST API', 'TODO'],
 
+  // ===== laravel-rust-manual =====
+  '/laravel-rust': [
+    'このマニュアルについて', 'Laravel Rust', 'Laravel for Rust', 'Rust', 'Laravel', 'ベータ', '業務アプリ', 'PHPとの対応',
+  ],
+  '/laravel-rust/build/hello-world': [
+    'Hello World', 'Laravel CLI', 'laravel new', 'laravel dev', 'laravel migrate', 'route:list', 'SQLite', 'PostgreSQL', '.env', 'Cargo.toml', 'database-sqlite', 'cargo test', '#[laravel::test]', '500',
+  ],
+  '/laravel-rust/build/customers': [
+    '顧客管理のCRUD', 'マイグレーション', '#[model]', 'ファクトリー', 'resource!', 'ページ送り', 'paginate', 'appends', '絞り込み', '#[laravel::query]', '#[laravel::input]', 'fills', 'Valid', '入力チェック', 'unique', 'ignore', '.message()', 'Inertia', 'noValidate', 'CRUD',
+  ],
+
   // ===== devflow-manual =====
   '/devflow': [
     'このマニュアルについて', '開発フロー', 'チーム', 'DesignOps', 'カリキュラム', 'アジャイル',

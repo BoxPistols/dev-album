@@ -1,4 +1,4 @@
-export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'infra' | 'devflow';
+export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'laravel-rust' | 'infra' | 'devflow';
 
 export interface ManualInfo {
   id: ManualId;
@@ -116,6 +116,14 @@ export const manuals: ManualInfo[] = [
     description: 'TypeScript経験者向けに、Goの文法・並行処理・標準ライブラリでのAPI実装を学ぶ',
     icon: 'Go',
     color: '#00ADD8',
+  },
+  {
+    id: 'laravel-rust',
+    title: 'Laravel Rust入門',
+    shortTitle: 'Laravel Rust',
+    description: 'ベータのLaravel Rustで、業務アプリを1本、Hello Worldから本番まで作る',
+    icon: 'LR',
+    color: '#F87171',
   },
   {
     id: 'infra',
@@ -253,6 +261,10 @@ export const sections: SectionInfo[] = [
   { id: 'go-types', title: '型とインターフェース', manualId: 'go' },
   { id: 'go-concurrency', title: '並行処理', manualId: 'go' },
   { id: 'go-practice', title: '実践', manualId: 'go' },
+
+  // === Laravel Rustマニュアル ===
+  { id: 'lr-intro', title: 'はじめに', manualId: 'laravel-rust' },
+  { id: 'lr-build', title: '業務アプリを作る', manualId: 'laravel-rust' },
 
   // === p5.jsマニュアル ===
   { id: 'p5-intro', title: 'はじめに', manualId: 'p5js' },
@@ -656,6 +668,11 @@ export const pages: PageInfo[] = [
   { step: 12, path: '/go/practice/modules-tooling', title: 'モジュールと標準ツール', sectionId: 'go-practice', manualId: 'go' },
   { step: 13, path: '/go/practice/testing', title: 'テスト', sectionId: 'go-practice', manualId: 'go' },
   { step: 14, path: '/go/practice/http-server', title: 'net/httpでJSON API', sectionId: 'go-practice', manualId: 'go' },
+
+  // ── Laravel Rustマニュアル ──
+  { step: 1, path: '/laravel-rust', title: 'このマニュアルについて', sectionId: 'lr-intro', manualId: 'laravel-rust' },
+  { step: 2, path: '/laravel-rust/build/hello-world', title: 'Hello World', sectionId: 'lr-build', manualId: 'laravel-rust' },
+  { step: 3, path: '/laravel-rust/build/customers', title: '顧客管理のCRUD', sectionId: 'lr-build', manualId: 'laravel-rust' },
 
   // ===========================
   // p5.jsマニュアル

@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-08-laravel-rust-customers",
+    date: "2026-12-08",
+    title: "Laravel Rust入門：顧客管理のCRUD",
+    description:
+      "顧客の一覧・絞り込み・ページ送り・登録・編集・削除を、マイグレーションからテストまで通して作るページを追加しました。",
+    category: "feature",
+    link: "/laravel-rust/build/customers",
+  },
+  {
+    id: "2026-12-08-laravel-rust-hello-world",
+    date: "2026-12-08",
+    title: "Laravel Rust入門：Hello World",
+    description:
+      "Laravel CLIでアプリを作り、データベースをSQLiteに切り替えて起動するまでの手順を、つまずいた点とともに追加しました。",
+    category: "feature",
+    link: "/laravel-rust/build/hello-world",
+  },
+  {
+    id: "2026-12-08-laravel-rust-manual",
+    date: "2026-12-08",
+    title: "Laravel Rust入門マニュアルを追加",
+    description:
+      "ベータのLaravel Rustで、業務アプリを1本、Hello Worldから本番まで作るマニュアルを始めました。",
+    category: "feature",
+    link: "/laravel-rust",
+  },
+  {
     id: "2026-12-02-threejs-dataviz-overview",
     date: "2026-12-02",
     title: "計測データを3Dで読む",

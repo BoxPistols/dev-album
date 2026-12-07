@@ -371,6 +371,9 @@ const GoContextSync = lazy(() => import("./pages/go/concurrency/ContextSync"));
 const GoModulesTooling = lazy(() => import("./pages/go/practice/ModulesTooling"));
 const GoTesting = lazy(() => import("./pages/go/practice/Testing"));
 const GoHttpServer = lazy(() => import("./pages/go/practice/HttpServer"));
+const LaravelRustHome = lazy(() => import("./pages/laravel-rust/Home"));
+const LaravelRustHelloWorld = lazy(() => import("./pages/laravel-rust/build/HelloWorld"));
+const LaravelRustCustomers = lazy(() => import("./pages/laravel-rust/build/Customers"));
 
 // === バックエンド / インフラ / DevOps マニュアル ===
 const InfraHome = lazy(() => import("./pages/infra/Home"));
@@ -935,6 +938,9 @@ function App() {
                 <Route path="/go/practice/modules-tooling" component={GoModulesTooling} />
                 <Route path="/go/practice/testing" component={GoTesting} />
                 <Route path="/go/practice/http-server" component={GoHttpServer} />
+                <Route path="/laravel-rust" component={LaravelRustHome} />
+                <Route path="/laravel-rust/build/hello-world" component={LaravelRustHelloWorld} />
+                <Route path="/laravel-rust/build/customers" component={LaravelRustCustomers} />
 
                 {/* === バックエンド / インフラ / DevOps マニュアル === */}
                 <Route path="/infra" component={InfraHome} />

@@ -32,13 +32,14 @@ describe("navigation データ整合性", () => {
       "api",
       "vue",
       "go",
+      "laravel-rust",
       "infra",
       "devflow",
     ]);
   });
 
   it("総ページ数", () => {
-    expect(pages.length).toBe(412);
+    expect(pages.length).toBe(415);
   });
 
   it("マニュアル別ページ数", () => {
@@ -53,6 +54,7 @@ describe("navigation データ整合性", () => {
     expect(getManualPages("api").length).toBe(41);
     expect(getManualPages("vue").length).toBe(22);
     expect(getManualPages("go").length).toBe(14);
+    expect(getManualPages("laravel-rust").length).toBe(3);
     expect(getManualPages("infra").length).toBe(34);
     expect(getManualPages("devflow").length).toBe(21);
   });
@@ -106,6 +108,7 @@ describe("navigation データ整合性", () => {
       "api",
       "vue",
       "go",
+      "laravel-rust",
       "infra",
       "devflow",
     ];
