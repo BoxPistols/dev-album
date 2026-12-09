@@ -113,12 +113,22 @@ const gitLocal = (args, options = {}) => run('git', args, { env: safeEnv(), ...o
 
 // Claudeはファイルを書けるので、指示を仕込まれると.git/configやフックを書き換えて、後のgitに任意のコマンドを
 // 実行させられる。その後のcommitとpushは認証情報を持って動くため、Claudeが動く前の状態を控えておき、
-// 動いた後に戻す。あわせて、利用者とシステムのgitの設定・ghの設定も読まないようにする
+// 動いた後に戻す。あわせて、利用者とシステムのgitの設定・ghの設定も読まないようにする。
+// commondirは別の場所のconfigをgitに読ませ、config.worktreeは設定を足せるので、configと同じに扱う。
+// コマンドからの書き込みはサンドボックスが止めているが、その守りが外れたときの歯止めとして戻す
+const GIT_GUARDED = ['config', 'commondir', 'config.worktree'];
 function snapshotGit() {
-  return { config: fs.readFileSync('.git/config') };
+  return GIT_GUARDED.map(name => {
+    const file = path.join('.git', name);
+    return { file, data: fs.existsSync(file) ? fs.readFileSync(file) : null };
+  });
 }
 function hardenAfterAgent(snapshot) {
-  fs.writeFileSync('.git/config', snapshot.config);
+  // 動く前に無かったものは消す。リンクやフォルダに差し替えられていても、消してから書き直す
+  for (const { file, data } of snapshot) {
+    fs.rmSync(file, { recursive: true, force: true });
+    if (data !== null) fs.writeFileSync(file, data);
+  }
   fs.rmSync('.git/hooks', { recursive: true, force: true });
   gitFlags = ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false'];
   process.env.GIT_CONFIG_GLOBAL = '/dev/null';
