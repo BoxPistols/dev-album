@@ -18,16 +18,12 @@ on:
   pull_request_review:
     types: [submitted]
 
-# 同じissue・PRへの依頼は順に処理する。途中で止めると半端な変更が残るので、取り消さない
-concurrency:
-  group: claude-mention-${{ github.event.issue.number || github.event.pull_request.number }}
-  cancel-in-progress: false
-
 jobs:
   claude:
-    # リポジトリに書き込める人の依頼だけを受ける
+    # リポジトリに書き込める人の依頼だけを受ける。@claude-reviewは自動レビューの呼び出しなので、ここでは受けない
     if: |
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')
+        && !contains(github.event.comment.body, '@claude-review')
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
@@ -35,6 +31,12 @@ jobs:
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    # 同じissue・PRへの依頼は順に処理する。途中で止めると半端な変更が残るので、取り消さない。
+    # 組はジョブに付ける。ワークフローに付けると、@claudeを含まないコメント（ほかのレビューの行コメントなど）の回も
+    # 同じ組に入り、待っている依頼を取り消してしまう
+    concurrency:
+      group: claude-mention-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -63,6 +65,26 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Prepare command sandbox
+        if: env.HAS_AUTH == 'true'
+        run: |
+          set -euo pipefail
+          # Claudeが実行するコマンドは、認証情報を見せないためにサンドボックス（bubblewrapとsocat）の中で動く。
+          # 無いとコマンドが1つも実行できない
+          sudo apt-get install -y --no-install-recommends socat bubblewrap >/dev/null \
+            || { sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends socat bubblewrap >/dev/null; }
+          # Ubuntu 24.04は、権限のないユーザー名前空間をAppArmorで止めている。bubblewrapが使うので外す
+          sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0 || true
+          # Ubuntuのbubblewrap用プロファイルは、bubblewrapの中で権限を全部落とす。サンドボックスは中でもう1段
+          # 名前空間を作ってseccompをかけるので、このプロファイルが載っていると起動できない
+          nested() { bwrap --unshare-user --unshare-pid --ro-bind / / --proc /proc unshare --user --map-root-user true; }
+          if ! nested 2>/dev/null; then
+            for profile in /etc/apparmor.d/bwrap-userns-restrict; do
+              [ -f "$profile" ] && sudo apparmor_parser -R "$profile"
+            done
+          fi
+          nested && echo "sandbox: ok"
+
       - name: Run Claude (Agent SDK)
         if: env.HAS_AUTH == 'true'
         env:
@@ -73,13 +95,18 @@ jobs:
           MAX_TURNS: ${{ vars.CLAUDE_MENTION_MAX_TURNS || '40' }}
           MAX_BUDGET_USD: ${{ vars.CLAUDE_MENTION_MAX_BUDGET_USD || '3' }}
           ALLOWED_BASH: ${{ vars.CLAUDE_MENTION_ALLOWED_BASH }}
+          ALLOWED_DOMAINS: ${{ vars.CLAUDE_MENTION_ALLOWED_DOMAINS }}
+          INSTALL: ${{ vars.CLAUDE_MENTION_INSTALL }}
           EXTRA: ${{ vars.CLAUDE_MENTION_EXTRA }}
           # package.jsonのpackageManagerに合うpnpm・yarnを、確認の入力なしで取ってくる
           COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
         run: |
           set -euo pipefail
-          # pnpm・yarnはcorepackで用意する。リポジトリの依存は、Claudeが必要なときだけ入れる
+          # pnpm・yarnはcorepackで用意する。リポジトリの依存は、Claudeが動く前にスクリプトが入れる
+          # （サンドボックスの中からはネットワークに出られず、node_modules/.binにも書けない）
           corepack enable || true
+          if [ -f pnpm-lock.yaml ]; then pnpm --version >/dev/null || true; fi
+          if [ -f yarn.lock ]; then yarn --version >/dev/null || true; fi
           # SDKはリポジトリの依存と分けて入れる
           WORK="$RUNNER_TEMP/claude-mention"
           mkdir -p "$WORK"

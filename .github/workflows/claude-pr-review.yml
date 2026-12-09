@@ -13,15 +13,20 @@ on:
   pull_request:
     # synchronize（push）とlabeledは、変数のTRIGGERとラベルで絞る。絞られた回はジョブごと飛び、分数を使わない
     types: [opened, ready_for_review, reopened, synchronize, labeled]
+  # PRのコメントに@claude-reviewと書くと、そのPRをレビューする。コメントで動く回は、既定のブランチにあるこのファイルで動く
+  issue_comment:
+    types: [created]
 
 # レビューする回だけを同じ組にまとめ、古い回を止める。レビューしない回（ほかのラベルの付与、TRIGGER=openでのpush）は
 # 実行ごとの組に入れる。同じ組にすると、飛ばされるだけの回が動いているレビューを取り消してしまう
 concurrency:
   group: >-
-    claude-pr-review-${{ github.event.pull_request.number }}-${{
-      (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'ready_for_review'
-        || (github.event.action == 'synchronize' && vars.CLAUDE_REVIEW_TRIGGER == 'push')
-        || (github.event.action == 'labeled' && github.event.label.name == 'claude-review'))
+    claude-pr-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{
+      ((github.event_name == 'pull_request' && (
+          github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'ready_for_review'
+          || (github.event.action == 'synchronize' && vars.CLAUDE_REVIEW_TRIGGER == 'push')
+          || (github.event.action == 'labeled' && github.event.label.name == 'claude-review')))
+        || (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude-review')))
       && 'review' || github.run_id
     }}
   cancel-in-progress: true
@@ -29,17 +34,24 @@ concurrency:
 jobs:
   review:
     # Draft・Bot・フォーク（SecretとOIDCが渡らない）・no-claude-reviewラベルは飛ばす。
-    # 開いたときはTRIGGERがlabel以外、pushはTRIGGER=pushのときだけ、claude-reviewラベルを付けたときは常に動く
+    # 開いたときはTRIGGERがlabel以外、pushはTRIGGER=pushのときだけ、claude-reviewラベルを付けたときは常に動く。
+    # @claude-reviewのコメントは、リポジトリに書き込める人のものだけを受け、Draftやno-claude-reviewラベルのPRでも動く
+    # （フォークからのPRは、設定のステップで飛ばす）
     if: >-
-      github.event.pull_request.draft == false
-      && github.event.pull_request.user.type != 'Bot'
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && !contains(github.event.pull_request.labels.*.name, 'no-claude-review')
-      && (
-        ((github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'ready_for_review') && vars.CLAUDE_REVIEW_TRIGGER != 'label')
-        || (github.event.action == 'synchronize' && vars.CLAUDE_REVIEW_TRIGGER == 'push')
-        || (github.event.action == 'labeled' && github.event.label.name == 'claude-review')
-      )
+      (github.event_name == 'pull_request'
+        && github.event.pull_request.draft == false
+        && github.event.pull_request.user.type != 'Bot'
+        && github.event.pull_request.head.repo.full_name == github.repository
+        && !contains(github.event.pull_request.labels.*.name, 'no-claude-review')
+        && (
+          ((github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'ready_for_review') && vars.CLAUDE_REVIEW_TRIGGER != 'label')
+          || (github.event.action == 'synchronize' && vars.CLAUDE_REVIEW_TRIGGER == 'push')
+          || (github.event.action == 'labeled' && github.event.label.name == 'claude-review')
+        ))
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && contains(github.event.comment.body, '@claude-review')
+        && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -56,8 +68,9 @@ jobs:
         id: cfg
         if: env.HAS_AUTH == 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
           ADDITIONS: ${{ github.event.pull_request.additions }}
           DELETIONS: ${{ github.event.pull_request.deletions }}
           ENGINE: ${{ vars.CLAUDE_REVIEW_ENGINE || 'api' }}
@@ -72,6 +85,18 @@ jobs:
           EXTRA: ${{ vars.CLAUDE_REVIEW_EXTRA }}
         run: |
           set -euo pipefail
+          # コメントで呼ばれた回は、イベントにPRの中身が無いので取りに行く。
+          # フォークからのPRは飛ばす（コメントで動く回にはSecretが渡るので、外から来た差分を扱わない）
+          if [ -z "$ADDITIONS" ]; then
+            INFO="$(gh api "repos/${REPO}/pulls/${PR}" --jq '[.additions, .deletions, .head.repo.full_name] | @tsv')"
+            ADDITIONS="$(printf '%s' "$INFO" | cut -f1)"
+            DELETIONS="$(printf '%s' "$INFO" | cut -f2)"
+            if [ "$(printf '%s' "$INFO" | cut -f3)" != "$REPO" ]; then
+              echo "::notice::フォークからのPRのため、レビューを飛ばします"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           CHANGED=$((ADDITIONS + DELETIONS))
           # 大きすぎる差分は費用が読めないので飛ばす。claude-reviewラベルでも同じ上限がかかる
           if [ "$CHANGED" -gt "$MAX_LINES" ]; then
@@ -140,7 +165,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
           CLAUDE_MD_PATH: ${{ github.workspace }}/CLAUDE.md
           MODEL: ${{ vars.CLAUDE_REVIEW_MODEL || 'claude-opus-5-5' }}
           EFFORT: ${{ vars.CLAUDE_REVIEW_EFFORT || 'medium' }}
