@@ -29,7 +29,7 @@ concurrency:
 jobs:
   review:
     # Draft・Bot・フォーク（SecretとOIDCが渡らない）・no-claude-reviewラベルは飛ばす。
-    # 開いたときは TRIGGER が label 以外、pushは TRIGGER=push のときだけ、claude-reviewラベルを付けたときは常に動く
+    # 開いたときはTRIGGERがlabel以外、pushはTRIGGER=pushのときだけ、claude-reviewラベルを付けたときは常に動く
     if: >-
       github.event.pull_request.draft == false
       && github.event.pull_request.user.type != 'Bot'
@@ -104,13 +104,13 @@ jobs:
             if [ -n "$FOCUS" ]; then FOCUS_LINE="- 特に次の観点を見る: ${FOCUS}"; fi
             PROMPT="リポジトリ ${REPO} のPR #${PR} をレビューする。
 
-          - gh pr view と gh pr diff で題・本文・差分を読む。CLAUDE.mdがあれば読み、その規則に従う
+          - 「gh pr view」と「gh pr diff」で題・本文・差分を読む。CLAUDE.mdがあれば読み、その規則に従う
           - 指摘する重要度は ${LEVEL}
           - 確信の持てないもの、差分の外にある既存の問題、linterが拾うものは指摘しない
           - 指摘は最大${MAX_COMMENTS}件。重要度の高い順に選ぶ
           ${FOCUS_LINE}
-          - 指摘は mcp__github_inline_comment__create_inline_comment で該当の行に1件ずつ投稿する。冒頭に重要度（high/medium/low）を書き、課題と直し方だけを短く書く。直し方が数行で完結するときだけ suggestion ブロックを付ける
-          - 指摘が無ければ gh pr comment で「指摘はありません」と1行だけ投稿する
+          - 指摘は「mcp__github_inline_comment__create_inline_comment」で該当の行に1件ずつ投稿する。冒頭に重要度（high/medium/low）を書き、課題と直し方だけを短く書く。直し方が数行で完結するときだけsuggestionブロックを付ける
+          - 指摘が無ければ「gh pr comment」で「指摘はありません」と1行だけ投稿する
           - ${LANG_NAME}で書く。絵文字と署名は付けない
           ${EXTRA}"
             TOOLS="Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment"
