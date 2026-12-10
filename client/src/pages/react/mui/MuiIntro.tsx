@@ -50,7 +50,7 @@ export default function MuiIntro() {
             <h2 className="text-2xl font-bold text-foreground mb-4">MUI とは</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
               MUI（旧称 Material-UI）は、Google の Material Design ガイドラインに基づいた React コンポーネントライブラリです。
-              GitHubのリポジトリは2014年に作られました。<code>@mui/material</code>のnpmダウンロード数は2026年10月の1か月で約4,300万回でした。
+              GitHubのリポジトリは2014年に作られました。<code>@mui/material</code>のnpmダウンロード数は2026年10月の1か月で約5,800万回でした。
             </p>
 
             <CodeBlock

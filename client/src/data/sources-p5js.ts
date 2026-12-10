@@ -465,13 +465,23 @@ export const P5JS_SOURCES: Source[] = [
     usedBy: ["/p5js/publish/share"],
   },
   {
+    id: "processing-foundation-pcd",
+    title: "Processing Foundation",
+    url: "https://processingfoundation.org/",
+    kind: "official-post",
+    verifiedAt: "2026-12-11",
+    quotes: [
+      "Processing Community Day (PCD) is a global network of community-led events that bring together the open-source community to celebrate art, code, and creative tools.",
+    ],
+    usedBy: ["/p5js/publish/share"],
+  },
+  {
     id: "processing-org",
     title: "Processing",
     url: "https://processing.org/",
     kind: "official-post",
-    verifiedAt: "2026-11-21",
+    verifiedAt: "2026-12-11",
     quotes: [
-      "we will celebrate together around the world, through events organized by local communities.",
       "Since 2001, it's been where artists, designers, researchers, and learners go to bring ideas to life with code.",
     ],
     usedBy: ["/p5js", "/p5js/publish/share"],

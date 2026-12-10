@@ -14,7 +14,7 @@
 //   - http から https への昇格だけの違い（同上）
 //   - クエリが付いただけのもの（?hl=en 等。取得側の都合で付くものを本文に焼き付けない）
 //   - リダイレクト先が別ホストのログイン画面や検索結果に見えるもの（内容が変わっている）
-//   - 別ホストへ飛んでクエリが付いたもの（署名と期限の付いた配布用 URL。本文に書くと期限で切れる）
+//   - 別ホストへ飛んでクエリが付いたもの（署名と期限の付いた配布用URL。本文に書くと期限で切れる）
 
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -94,8 +94,8 @@ async function stripAddedLocale(from, to) {
 function looksUnrelated(from, to) {
   if (/\/(login|signin|sign_in|auth)\b/i.test(to)) return true;
   if (/[?&](q|query|search)=/i.test(to)) return true;
-  // 別のホストへ飛び、元に無いクエリが付いたものは、期限つきの配布用 URL のことが多い。
-  // 実際に踏んだ: laravel.com/install.sh が、署名と期限の付いたリリース資産の URL へ飛ぶ
+  //別のホストへ飛び、元に無いクエリが付いたものは、期限つきの配布用URLのことが多い。
+  //実際に踏んだ: laravel.com/install.shが、署名と期限の付いたリリース資産のURLへ飛ぶ
   try {
     const a = new URL(from);
     const b = new URL(to);

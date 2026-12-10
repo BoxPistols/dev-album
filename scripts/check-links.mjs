@@ -127,8 +127,8 @@ function trimTrailing(url) {
 function extractUrls(text) {
   // 全角の括弧・句読点も終端として扱う。半角だけを見ていると
   // 「https://github.com）にログインします。」がまるごと URL になる
-  // 半角の閉じ括弧はいったん URL に含めて拾い、対になる開き括弧が無いぶんだけ後で落とす。
-  // 終端として扱うと、Wikipedia の「.../Square_wave_(waveform)」が括弧の手前で切れて 404 になる
+  //半角の閉じ括弧はいったんURLに含めて拾い、対になる開き括弧が無いぶんだけ後で落とす。
+  //終端として扱うと、Wikipediaの「.../Square_wave_(waveform)」が括弧の手前で切れて404になる
   const raw = text.match(/https:\/\/[^\s"'`\\<>）（「」、。，．§]+/g) ?? [];
   return raw
     .map((u) => trimTrailing(decodeEntities(u)))
@@ -291,8 +291,8 @@ async function main() {
   // 400 / 401 はサーバーが応答している＝ホストは生きている。認証が要る API や
   // MCP エンドポイントを教材が例示しているケースで、リンク切れではない。
   const BLOCKED_STATUSES = new Set([400, 401, 403, 405, 429]);
-  // 中間証明書を送ってこないサーバーは、ブラウザでは開けるのに Node では証明書の検証で落ちる
-  // （ブラウザは足りない証明書を自分で取りに行く。docs.f5.com で実際に踏んだ）。
+  //中間証明書を送ってこないサーバーは、ブラウザでは開けるのにNodeでは証明書の検証で落ちる
+  //（ブラウザは足りない証明書を自分で取りに行く。docs.f5.comで実際に踏んだ）。
   // ページが無いわけではないので、切れている側に数えず、手で確かめる側に回す。
   const isIncompleteChain = (c) =>
     c.status === 0 && c.code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE";
