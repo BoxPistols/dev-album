@@ -277,7 +277,7 @@ pnpm test src/lib/editor-validation.test.ts   # 全チャレンジコードの�
 
 E2E は `playwright.config.ts` の既定ポート 3400 を使い、その値を dev サーバへ明示的に渡す（`pnpm dev` の既定は乱数なので、渡さないと待ち受け側とずれる）。3400 が他プロジェクトに使われている場合は、そのサーバを再利用して誤った結果になるため、`PORT=3401 pnpm test:e2e` のように空きポートを指定する。
 
-CI（`.github/workflows/ci.yml`）は`verify`（型 → 単体 → ビルド）、`e2e`（Playwrightの全スペック）、`p5`（p5.jsのスケッチの実行検査）の3ジョブ。
+CI（`.github/workflows/ci.yml`）は`verify`（型 → 単体 → ビルド）、`e2e`（Playwrightの全スペック。2つに分けて並べて走らせる）、`p5`（p5.jsのスケッチの実行検査）の3ジョブ。
 
 ## デプロイ
 
