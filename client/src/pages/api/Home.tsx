@@ -13,6 +13,7 @@ import {
   Database,
   Keyboard,
 } from "lucide-react";
+import { modKey } from "@/lib/keyLabels";
 
 const sectionCards = [
   {
@@ -98,13 +99,15 @@ const sectionCards = [
   },
 ];
 
-const shortcuts = [
-  { keys: ["←", "→"], label: "前後のページに移動" },
-  { keys: ["B"], label: "ブックマーク" },
-  { keys: ["T"], label: "テーマ切り替え" },
-];
-
 export default function Home() {
+  // KeyboardNav.tsxが受け付けるキーと同じ組み合わせを書く。修飾キーは閲覧中のOSの表記に合わせる
+  const mod = modKey();
+  const shortcuts = [
+    { keys: [`${mod}+←`, `${mod}+→`], label: "前後のページに移動" },
+    { keys: [`${mod}+K`], label: "ページ検索" },
+    { keys: [`${mod}+Shift+D`], label: "テーマ切り替え" },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
