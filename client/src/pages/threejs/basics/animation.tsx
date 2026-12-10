@@ -164,6 +164,10 @@ function animate() {
             <code>Timer</code> は <code>update()</code> で内部状態を進めるため、
             1 フレーム内で <code>getDelta()</code> を何度呼んでも同じ値を返します。
           </p>
+          <p className="mt-2">
+            このサイトのプレビューはThree.js 0.160.1の本体だけを読み込んでいて、<code>Timer</code>は入っていません。
+            プレビューの中で<code>new THREE.Timer()</code>と書くとエラーになるので、このページのコードは<code>Clock</code>のまま試してください。
+          </p>
         </InfoBox>
       </div>
 
