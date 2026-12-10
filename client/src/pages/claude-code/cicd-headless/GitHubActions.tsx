@@ -74,7 +74,7 @@ export default function GitHubActions() {
 on:
   issue_comment:
     types: [created]
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
   issues:
     types: [opened, labeled]
@@ -85,7 +85,7 @@ jobs:
     if: |
       (github.event_name == 'issue_comment' &&
        contains(github.event.comment.body, '@claude')) ||
-      github.event_name == 'pull_request_target' ||
+      github.event_name == 'pull_request' ||
       github.event_name == 'issues'
     runs-on: ubuntu-latest
     permissions:
@@ -124,12 +124,12 @@ if: |
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <h3 className="text-lg font-bold mb-2">pull_request_target — 自動レビュー</h3>
+                <h3 className="text-lg font-bold mb-2">pull_request — 自動レビュー</h3>
                 <p className="text-sm text-muted-foreground mb-3">
                   PR のオープンや更新時に自動でコードレビューを実行します。<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs">prompt</code> パラメータでレビュー指示を渡せます。
                 </p>
                 <CodeBlock language="yaml" code={`on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 steps:
@@ -227,8 +227,8 @@ if: |
   issues: write         # Issue へのコメント投稿`} />
               </div>
 
-              <InfoBox type="warning" title="pull_request_target の注意点">
-                <code>pull_request_target</code> はベースブランチのコンテキストで実行されるため、フォークからの PR でもシークレットにアクセスできます。信頼できないリポジトリでは <code>if</code> 条件でフィルタリングしてください。
+              <InfoBox type="warning" title="フォークからのPRとpull_request_target">
+                <code>pull_request</code>では、フォークからのPRにシークレットが渡らないため、自動レビューは動きません。<code>pull_request_target</code>はベースブランチのコンテキストで実行され、フォークからのPRでもシークレットにアクセスできます。ただしGitHubは2026年12月2日から、公開リポジトリではこのイベントを既定で止めています。使うにはActionsのイベントポリシーでの許可が要り、フォーク側のコードをチェックアウトして実行しない構成にします。
               </InfoBox>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -268,7 +268,7 @@ if: |
                 </p>
                 <CodeBlock language="yaml" code={`name: PR Review
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 jobs:
@@ -329,14 +329,15 @@ jobs:
             previewType="terminal"
             title="GitHub Actions ワークフローを書こう"
             description="Claude Code の claude-code-action を使った GitHub Actions ワークフローファイルの基本構成を YAML で書いてください。PR レビューと Issue 対応の両方に対応するトリガー設定を含めましょう。"
-            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（PRコメント）\n    types: [created]\n  ___:  # ← ここを埋める（PRオープン・更新）\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request_target' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
-            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  pull_request_target:\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request_target' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（PRコメント）\n    types: [created]\n  ___:  # ← ここを埋める（PRオープン・更新）\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  pull_request:\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
             hints={[
-              'トリガーは issue_comment, pull_request_target, issues の3種類',
+              'トリガーはissue_comment、pull_request、issuesの3種類',
               'permissions には contents: read, pull-requests: write, issues: write が必要',
               'アクションは anthropics/claude-code-action@v1 を使用',
             ]}
-            keywords={['issue_comment', 'pull_request_target', 'claude-code-action']}
+            // コロンまで含めて照合する。部分一致の判定なので、'pull_request'だけだとpull_request_targetも通ってしまう
+            keywords={['issue_comment:', 'pull_request:', 'claude-code-action']}
           />
 
         <PageNavigation />

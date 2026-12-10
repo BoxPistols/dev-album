@@ -383,8 +383,9 @@ export default function SecretsPermissions() {
                       fork の PR は secret を読めない（安全のため）
                     </td>
                     <td className="px-4 py-3 text-muted-foreground align-top">
-                      コードを実行しない用途で <code>pull_request_target</code>{" "}
-                      を使う
+                      コードを実行しない用途で
+                      <code>pull_request_target</code>
+                      を使う（公開リポジトリでは、Actionsのイベントポリシーでの許可が要る）
                     </td>
                   </tr>
                   <tr className="border-t border-border">
@@ -438,7 +439,7 @@ export default function SecretsPermissions() {
                 { label: "GITHUB_TOKEN の有効期限が切れているから" },
                 { label: "リポジトリで Actions が無効化されているから" },
               ]}
-              explanation="fork の PR で secret を渡すと、悪意あるコードに秘密が漏れる恐れがあります。そのため GitHub は fork からの pull_request を読み取り専用・secret なしで実行します。ベース権限が要る用途は、fork のコードを実行しない前提で pull_request_target に限定して使います。"
+              explanation="forkのPRでsecretを渡すと、悪意あるコードに秘密が漏れる恐れがあります。そのためGitHubはforkからのpull_requestを読み取り専用・secretなしで実行します。ベース権限が要る用途は、forkのコードを実行しない前提でpull_request_targetに限定して使います。公開リポジトリでは2026年12月2日からpull_request_targetが既定で止められているので、使うにはActionsのイベントポリシーでの許可も要ります。"
             />
           </section>
 

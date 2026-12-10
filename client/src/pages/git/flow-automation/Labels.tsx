@@ -137,7 +137,9 @@ ci:
               title=".github/workflows/labeler.yml（実行するワークフロー）"
               code={`name: Labeler
 
-on: [pull_request_target]
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 jobs:
   label:
@@ -151,14 +153,17 @@ jobs:
 
             <InfoBox
               type="warning"
-              title="pull_request_target はフォークでも書き込めるが、注意も要る"
+              title="公開リポジトリではpull_request_targetが既定で止められる"
             >
-              ラベル付けは、フォークからの PR にも付けたいため{" "}
-              <code>pull_request_target</code> を使います。これは
-              ベースリポジトリの権限で走るため書き込みができますが、 その代わり
+              以前は、フォークからのPRにもラベルを付けるために
+              <code>pull_request_target</code>
+              を使うのが定番でした。ベースリポジトリの権限で走り、書き込みができるためです。GitHubは2026年12月2日から、公開リポジトリではこのイベントを既定で止めています。許可のポリシーが無いと、ワークフローは実行されません。そのため上の例は
+              <code>pull_request</code>
+              で動かしています。この場合、フォークからのPRには書き込みのトークンが渡らず、ラベルは付きません。フォークからのPRにも付けたいときは、リポジトリの管理者がActionsのイベントポリシーで
+              <code>pull_request_target</code>
+              を許可したうえで、
               <strong>フォーク側のコードを実行しない</strong>
-              構成にするのが安全です。labeler のようにチェックアウトして
-              ビルドしない用途に限定して使います。
+              構成にします。
             </InfoBox>
           </section>
 
@@ -217,14 +222,14 @@ jobs:
 
           <section>
             <Quiz
-              question="フォークからの PR にも変更パスに応じたラベルを自動で付けたい。labeler ワークフローのトリガーとして適切なのはどれ？"
+              question="公開リポジトリで、リポジトリのブランチから出したPRに、変更パスに応じたラベルを自動で付けたい。追加の設定なしに動くlabelerのトリガーはどれ？"
               options={[
                 { label: "push" },
-                { label: "pull_request_target", correct: true },
+                { label: "pull_request", correct: true },
+                { label: "pull_request_target" },
                 { label: "schedule" },
-                { label: "workflow_dispatch" },
               ]}
-              explanation="通常の pull_request トリガーは、フォークからの PR では書き込み権限のあるトークンが渡らず、ラベルを付けられません。pull_request_target はベースリポジトリの権限で走るためラベル付けができます。ただしフォーク側のコードを実行しない用途（labeler など）に限定して使うのが安全です。"
+              explanation="pull_requestは、同じリポジトリのブランチからのPRなら、permissionsでpull-requests: writeを付ければラベルを付けられます。pull_request_targetはベースリポジトリの権限で走るので、フォークからのPRにも書き込めます。ただし公開リポジトリでは2026年12月2日から既定で止められていて、Actionsのイベントポリシーで許可しないと動きません。"
             />
           </section>
 
