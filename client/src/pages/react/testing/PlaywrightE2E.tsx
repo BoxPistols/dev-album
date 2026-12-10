@@ -319,7 +319,7 @@ test("critical / serious な a11y 違反がない", async ({ page }) => {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 p5
               </code>
-              （p5.jsのスケッチを実ブラウザで動かす検査）で、すべてが緑になってからマージする運用にしている。この運用を守っているのは規約で、GitHubのブランチ保護で必須チェックに指定しているわけではない。
+              （p5.jsのスケッチを実ブラウザで動かす検査）で、すべてが成功してからマージする運用にしている。この運用を守っているのは規約で、GitHubのブランチ保護で必須チェックに指定しているわけではない。
               E2Eは単体テストより遅く揺れやすいので、CIでは再試行を2回まで許し、失敗時だけレポートを成果物として残している（
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 playwright.config.ts

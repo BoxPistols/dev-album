@@ -146,7 +146,7 @@ jobs:
       - name: 依存をインストール
         run: pnpm install --frozen-lockfile
 
-      - name: Playwright ブラウザを準備
+      - name: Playwrightのブラウザを準備
         run: pnpm exec playwright install --with-deps chromium
 
       - name: p5.jsのスケッチの実行検査
