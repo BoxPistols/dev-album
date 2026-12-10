@@ -191,6 +191,10 @@ const ThreejsDatavizPicking = lazy(() => import("./pages/threejs/dataviz/picking
 const ThreejsDatavizReact = lazy(() => import("./pages/threejs/dataviz/react"));
 const ThreejsDatavizPerformance = lazy(() => import("./pages/threejs/dataviz/performance"));
 const ThreejsDatavizWorkflow = lazy(() => import("./pages/threejs/dataviz/workflow"));
+const ThreejsOceanGerstner = lazy(() => import("./pages/threejs/ocean/gerstner"));
+const ThreejsOceanNormals = lazy(() => import("./pages/threejs/ocean/normals"));
+const ThreejsOceanColor = lazy(() => import("./pages/threejs/ocean/color"));
+const ThreejsOceanFinish = lazy(() => import("./pages/threejs/ocean/finish"));
 
 // ── Claude Code マニュアル (40ページ) ──
 // ClaudeCodeHome は /claude-code が CmWelcome (step 1) に統合されたため削除
@@ -668,6 +672,10 @@ function App() {
                 <Route path="/threejs/dataviz/react" component={ThreejsDatavizReact} />
                 <Route path="/threejs/dataviz/performance" component={ThreejsDatavizPerformance} />
                 <Route path="/threejs/dataviz/workflow" component={ThreejsDatavizWorkflow} />
+                <Route path="/threejs/ocean/gerstner" component={ThreejsOceanGerstner} />
+                <Route path="/threejs/ocean/normals" component={ThreejsOceanNormals} />
+                <Route path="/threejs/ocean/color" component={ThreejsOceanColor} />
+                <Route path="/threejs/ocean/finish" component={ThreejsOceanFinish} />
 
                 {/* === Claude Code マニュアル === */}
                 {/* 学び方マニュアル */}

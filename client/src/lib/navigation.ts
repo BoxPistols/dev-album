@@ -190,6 +190,7 @@ export const sections: SectionInfo[] = [
   { id: 'practical', title: '実践編', manualId: 'threejs' },
   { id: 'game-dev', title: '開発編', manualId: 'threejs' },
   { id: 'dataviz', title: 'データ可視化編', manualId: 'threejs' },
+  { id: 'ocean', title: '海のシェーダー編', manualId: 'threejs' },
 
   // === Claude Code マニュアル ===
   { id: 'getting-started', title: 'はじめに', manualId: 'claude-code', part: 'basic', colorScheme: 'claude', description: 'ガイドの目的と前提条件' },
@@ -473,6 +474,10 @@ export const pages: PageInfo[] = [
   { step: 32, path: '/threejs/dataviz/react', title: 'ReactとThree.jsの分担', sectionId: 'dataviz', manualId: 'threejs' },
   { step: 33, path: '/threejs/dataviz/performance', title: '測って軽くする', sectionId: 'dataviz', manualId: 'threejs' },
   { step: 34, path: '/threejs/dataviz/workflow', title: '業務の画面に組み込む', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 35, path: '/threejs/ocean/gerstner', title: 'Gerstner波で海面を作る', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 36, path: '/threejs/ocean/normals', title: '波の法線と光', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 37, path: '/threejs/ocean/color', title: '海の色・空・泡', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 38, path: '/threejs/ocean/finish', title: '細部と仕上げ', sectionId: 'ocean', manualId: 'threejs' },
 
   // ===========================
   // Claude Code マニュアル (40ページ)
