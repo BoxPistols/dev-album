@@ -449,8 +449,7 @@ renderer.render(scene, camera);`}
           keywords={['BackSide', 'PlaneGeometry(']}
           hints={[
             'THREE.BackSide を使うと球体の内側がレンダリングされます',
-            '地面は PlaneGeometry(幅, 奥行き) で作成します',
-            '地面は rotation.x = -Math.PI / 2 で水平に配置します',
+            '地面はPlaneGeometry(幅, 奥行き)で作成し、rotation.x = -Math.PI / 2で水平に配置します',
           ]}
           preview
         />

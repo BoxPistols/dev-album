@@ -61,6 +61,8 @@ const PAGES = [
   { path: "/threejs/dataviz/shading", name: "データ可視化編（スライダーと切り替え）" },
   { path: "/threejs/dataviz/react", name: "データ可視化編（ページ内の3D・記録の一覧）" },
   { path: "/threejs/dataviz/performance", name: "データ可視化編（計測と表）" },
+  // 海のシェーダー編。3択の切り替え・スライダー・表・チャレンジを含む
+  { path: "/threejs/ocean/normals", name: "海のシェーダー編（切り替えと表）" },
 ] as const;
 
 // ThemeContext は html に付与するクラスでテーマを切り替える（dark / dark+dark-soft）

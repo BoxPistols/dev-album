@@ -597,6 +597,38 @@ export const searchIndex: Record<string, string[]> = {
     '409競合',
     '422入力エラー',
   ],
+  '/threejs/ocean/gerstner': [
+    'Gerstner波',
+    'ゲルストナー波',
+    '海面',
+    '波長と速さ',
+    '尖り具合',
+    '波の重ね合わせ',
+  ],
+  '/threejs/ocean/normals': [
+    '法線',
+    'dFdx dFdy',
+    '式の微分',
+    '有限差分',
+    '法線の可視化',
+  ],
+  '/threejs/ocean/color': [
+    '空のグラデーション',
+    '映り込み',
+    'reflect',
+    '泡',
+    'トーンマッピング',
+    '色空間',
+    'outputColorSpace',
+  ],
+  '/threejs/ocean/finish': [
+    'GLSLのノイズ',
+    'fbm',
+    'さざ波',
+    'prefers-reduced-motion',
+    'FFTの海',
+    'Water Sky',
+  ],
 
   // ===== claude-code-manual =====
   '/claude-code': ['対象となるエンジニア', '学習のロードマップ', 'ガイドの特徴', '準備はよろしいですか'],

@@ -20,6 +20,51 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-10-threejs-ocean-gerstner",
+    date: "2026-12-10",
+    title: "Gerstner波で海面を作る",
+    description:
+      "Three.jsマニュアルに「海のシェーダー編」を追加した。頂点を横にも動かして峰の尖った波を作り、向きと波長の違う波を重ねて外洋の海面にする。",
+    category: "feature",
+    link: "/threejs/ocean/gerstner",
+  },
+  {
+    id: "2026-12-10-threejs-ocean-normals",
+    date: "2026-12-10",
+    title: "波の法線と光",
+    description:
+      "頂点を動かした後の法線を、画素の差分・式の微分・有限差分の3つの方法で求め、陰影の違いを切り替えて見比べる。",
+    category: "feature",
+    link: "/threejs/ocean/normals",
+  },
+  {
+    id: "2026-12-10-threejs-ocean-color",
+    date: "2026-12-10",
+    title: "海の色・空・泡",
+    description:
+      "空をシェーダーで描いて海面に映し、波の峰に泡を足す。ShaderMaterialの出力にトーンマッピングと色空間の変換をかける方法も扱う。",
+    category: "feature",
+    link: "/threejs/ocean/color",
+  },
+  {
+    id: "2026-12-10-threejs-ocean-finish",
+    date: "2026-12-10",
+    title: "細部と仕上げ",
+    description:
+      "GLSLで書いたノイズでさざ波を足し、分割数と解像度の負荷を数値で確かめる。動きを減らす設定への対応と、FFTの海やaddonsへの進み方もまとめた。",
+    category: "feature",
+    link: "/threejs/ocean/finish",
+  },
+  {
+    id: "2026-12-10-threejs-animation-timer-note",
+    date: "2026-12-10",
+    title: "アニメーション: Timerがプレビューで使えないことを注記",
+    description:
+      "このサイトのプレビュー（Three.js 0.160.1）にはTimerが入っていないので、プレビューではClockを使うことを書き足した。",
+    category: "fix",
+    link: "/threejs/basics/animation",
+  },
+  {
     id: "2026-12-10-claude-code-github-actions-pull-request",
     date: "2026-12-10",
     title: "Claude CodeのGitHub Actions連携の例をpull_requestに直した",
