@@ -1,11 +1,13 @@
 name: Labeler
 
-# pull_request_target を使う理由:
-# フォークからの PR では通常の pull_request トリガーに書き込み権限のあるトークンが
-# 渡らず、ラベルを付けられない。pull_request_target はベースリポジトリの権限で走るため
-# ラベル付けができる。labeler はフォーク側のコードを checkout・実行しないので安全。
+# pull_request_targetを使わない理由:
+# GitHubは2026-12-02から、公開リポジトリのpull_request_targetを既定で止めている
+# （許可のポリシーが無いと、ジョブが始まる前に起動に失敗する）。
+# 許可のポリシーを足すより、権限の弱いpull_requestで動かす。
+# フォークからのPRには書き込みのトークンが渡らないのでラベルは付かないが、
+# その場合も失敗にせず終わらせる（continue-on-error）。
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -15,8 +17,10 @@ permissions:
 jobs:
   label:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      # タグでなくコミットで固定する（v7.0.0）。2026-12-03から起動に失敗していて、原因の切り分けを兼ねる
+      # タグでなくコミットで固定する（v7.0.0）
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        continue-on-error: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
         with:
           configuration-path: .github/labeler.yml
