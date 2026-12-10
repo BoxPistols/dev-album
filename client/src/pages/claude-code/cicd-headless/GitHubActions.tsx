@@ -336,7 +336,8 @@ jobs:
               'permissions には contents: read, pull-requests: write, issues: write が必要',
               'アクションは anthropics/claude-code-action@v1 を使用',
             ]}
-            keywords={['issue_comment', 'pull_request', 'claude-code-action']}
+            // コロンまで含めて照合する。部分一致の判定なので、'pull_request'だけだとpull_request_targetも通ってしまう
+            keywords={['issue_comment:', 'pull_request:', 'claude-code-action']}
           />
 
         <PageNavigation />
