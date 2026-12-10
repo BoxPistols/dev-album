@@ -500,6 +500,38 @@
   --sidebar-ring: #F0ABFC;
 }
 
+/* Laravel Rust: Laravelのロゴに近い赤。git（ローズ）より朱に寄せ、ai-ml（琥珀）とも色相を分ける */
+[data-manual="laravel-rust"] {
+  --primary: #B91C1C;
+  --primary-foreground: #F9FAFB;
+  --sidebar-primary: #B91C1C;
+  --sidebar-primary-foreground: #F9FAFB;
+  --accent: #B91C1C;
+  --accent-foreground: #F9FAFB;
+  --ring: #B91C1C;
+  --sidebar-ring: #B91C1C;
+}
+.dark[data-manual="laravel-rust"] {
+  --primary: #F87171;
+  --primary-foreground: #2A0A0A;
+  --sidebar-primary: #F87171;
+  --sidebar-primary-foreground: #2A0A0A;
+  --accent: #F87171;
+  --accent-foreground: #2A0A0A;
+  --ring: #F87171;
+  --sidebar-ring: #F87171;
+}
+.dark-soft[data-manual="laravel-rust"] {
+  --primary: #FFA89F;
+  --primary-foreground: #282A36;
+  --sidebar-primary: #FFA89F;
+  --sidebar-primary-foreground: #282A36;
+  --accent: #FFA89F;
+  --accent-foreground: #282A36;
+  --ring: #FFA89F;
+  --sidebar-ring: #FFA89F;
+}
+
 /* ── セクション別ブランドカラー ──
    マニュアルの中の一部だけが別の製品を扱う場合に、そのセクションでだけ primary を差し替える
    （<html data-section="..."> を useManualTheme フックが付ける）。data-manual より後に書き、

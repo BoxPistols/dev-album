@@ -66,6 +66,7 @@ client/src/
     ├── vue/        Vue / Nuxt マニュアル
     ├── go/         Goマニュアル
     ├── p5js/       p5.js / ジェネラティブアートマニュアル
+    ├── laravel-rust/ Laravel Rustマニュアル（アプリ本体は tutorials/laravel-rust/）
     ├── infra/      インフラマニュアル
     ├── devflow/    開発フローマニュアル
     ├── Training.tsx  UI トレーニング
@@ -135,6 +136,7 @@ client/src/
 | vue | #047253 | #42B883 | #50FA7B |
 | go | #006C84 | #00ADD8 | #8BE9FD |
 | p5js | #A21CAF | #E879F9 | #F0ABFC |
+| laravel-rust | #B91C1C | #F87171 | #FFA89F |
 
 `infra` / `devflow` は上書きを持たず既定の primary を使う。色は現在地の手がかりであり、情報伝達は番号・アイコン・テキストで行う（色だけに依存しない）。
 
