@@ -307,7 +307,7 @@ test("critical / serious な a11y 違反がない", async ({ page }) => {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 .github/workflows/ci.yml
               </code>{" "}
-              は2つのジョブで構成されている。
+              は3つのジョブで構成されている。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 verify
               </code>
@@ -315,7 +315,11 @@ test("critical / serious な a11y 違反がない", async ({ page }) => {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 e2e
               </code>
-              （Playwrightの全スペック。axeによるa11y検査を3テーマぶん含む）で、両方が緑になってからマージする運用にしている。この運用を守っているのは規約で、GitHubのブランチ保護で必須チェックに指定しているわけではない。
+              （Playwrightの全スペック。axeによるa11y検査を3テーマぶん含む）と
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                p5
+              </code>
+              （p5.jsのスケッチを実ブラウザで動かす検査）で、すべてが緑になってからマージする運用にしている。この運用を守っているのは規約で、GitHubのブランチ保護で必須チェックに指定しているわけではない。
               E2Eは単体テストより遅く揺れやすいので、CIでは再試行を2回まで許し、失敗時だけレポートを成果物として残している（
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 playwright.config.ts

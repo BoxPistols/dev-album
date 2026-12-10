@@ -64,6 +64,17 @@ jobs:
       HAS_AUTH: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID != '' || secrets.ANTHROPIC_API_KEY != '' }}
 
     steps:
+      # コメントやラベルで頼まれたのに認証が無いときは、黙って終わらずにPRへ理由を返す
+      - name: Tell missing key
+        if: env.HAS_AUTH != 'true' && (github.event_name == 'issue_comment' || github.event.action == 'labeled')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          gh api "repos/${REPO}/issues/${PR}/comments" \
+            -f body="APIキー（リポジトリのSecret: ANTHROPIC_API_KEY）が未登録のため、Claudeのレビューは動きません。" >/dev/null || true
+
       - name: Build review settings
         id: cfg
         if: env.HAS_AUTH == 'true'
@@ -71,6 +82,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          ACTION: ${{ github.event.action }}
           ADDITIONS: ${{ github.event.pull_request.additions }}
           DELETIONS: ${{ github.event.pull_request.deletions }}
           ENGINE: ${{ vars.CLAUDE_REVIEW_ENGINE || 'api' }}
@@ -85,6 +97,14 @@ jobs:
           EXTRA: ${{ vars.CLAUDE_REVIEW_EXTRA }}
         run: |
           set -euo pipefail
+          # 飛ばした理由を、実行の通知とPRのコメントの両方に出す。pushのたびに動く回では、コメントが増えるので通知だけにする。
+          # 文面に@claudeを含めない（含めると、このコメントがもう一度ワークフローを起動する）
+          tell_skip() {
+            echo "::notice::$1"
+            if [ "${ACTION:-}" != "synchronize" ]; then
+              gh api "repos/${REPO}/issues/${PR}/comments" -f body="$1" >/dev/null || true
+            fi
+          }
           # コメントで呼ばれた回は、イベントにPRの中身が無いので取りに行く。
           # フォークからのPRは飛ばす（コメントで動く回にはSecretが渡るので、外から来た差分を扱わない）
           if [ -z "$ADDITIONS" ]; then
@@ -92,7 +112,7 @@ jobs:
             ADDITIONS="$(printf '%s' "$INFO" | cut -f1)"
             DELETIONS="$(printf '%s' "$INFO" | cut -f2)"
             if [ "$(printf '%s' "$INFO" | cut -f3)" != "$REPO" ]; then
-              echo "::notice::フォークからのPRのため、レビューを飛ばします"
+              tell_skip "フォークからのPRのため、Claudeのレビューを飛ばしました。"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -100,7 +120,7 @@ jobs:
           CHANGED=$((ADDITIONS + DELETIONS))
           # 大きすぎる差分は費用が読めないので飛ばす。claude-reviewラベルでも同じ上限がかかる
           if [ "$CHANGED" -gt "$MAX_LINES" ]; then
-            echo "::notice::変更が${CHANGED}行で、上限（CLAUDE_REVIEW_MAX_LINES=${MAX_LINES}）を超えたためレビューを飛ばします"
+            tell_skip "変更が${CHANGED}行で、上限の${MAX_LINES}行を超えているため、Claudeのレビューを飛ばしました。上限は、リポジトリの変数CLAUDE_REVIEW_MAX_LINESで変えられます。"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -183,7 +203,7 @@ jobs:
           cp .github/scripts/claude-pr-review.mjs "$WORK/"
           cd "$WORK"
           echo '{"private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund --silent @anthropic-ai/sdk@0.76.0
+          npm install --no-audit --no-fund --silent @anthropic-ai/sdk@1.19.0
           node claude-pr-review.mjs
 
       - name: Run Claude review
