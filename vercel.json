@@ -1,12 +1,24 @@
 {
-  "buildCommand": "vite build",
+  "buildCommand": "pnpm build:client",
   "outputDirectory": "dist/public",
   "trailingSlash": false,
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
     { "source": "/((?!assets/|vendor/).*)", "destination": "/" }
   ],
-  "crons": [
-    { "path": "/api/keepalive", "schedule": "17 18 * * *" }
-  ]
+  "headers": [
+    {
+      "source": "/(.*)\\.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+      ]
+    }
+  ],
+  "crons": [{ "path": "/api/keepalive", "schedule": "17 18 * * *" }]
 }

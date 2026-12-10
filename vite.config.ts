@@ -70,6 +70,9 @@ export default defineConfig({
         // ルート別に prerender した <route>/index.html はクローラー向けなので precache しない。
         // オフライン時の画面遷移は navigateFallback（既定の index.html、precache 済み）が受ける
         globIgnores: ["vendor/**", "*/**/index.html"],
+        // 書き出したMarkdownとllms.txtは、ブラウザで開いてもファイルそのものを返す。
+        // 外さないと、Service Workerが画面遷移とみなしてindex.htmlを返す
+        navigateFallbackDenylist: [/\.md$/, /^\/llms\.txt$/],
         runtimeCaching: [
           {
             // ページチャンク: 一度訪れたページはオフラインでも開ける

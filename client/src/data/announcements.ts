@@ -20,6 +20,14 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-11-content-export-llms-skills",
+    date: "2026-12-11",
+    title: "各ページの本文をMarkdownで配る（llms.txtとAgent Skills）",
+    description:
+      "ページのURLの末尾に.mdを付けると、本文をMarkdownで取得できる。目次は/llms.txt、分野ごとの全文は/llms-full/<分野>.mdにある。コードブロック、理解度チェックの正解と解説、演習の解答例を含む。ReactとUXデザインだけのように、選んだ分野のAgent Skillを作るスクリプトも足した（READMEの「AIエージェントへの配布」）。",
+    category: "feature",
+  },
+  {
     id: "2026-12-11-monthly-api-credits",
     date: "2026-12-11",
     title: "Max・Ultra・Teamプランの月次APIクレジットの説明を足した",
