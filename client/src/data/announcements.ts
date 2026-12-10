@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-10-manual-home-shortcut-hints",
+    date: "2026-12-10",
+    title: "マニュアルのトップのショートカット案内を実際のキーに直した",
+    description:
+      "API設計・AI/ML・開発フロー・インフラ・Go・Vue/Nuxtのトップにあるキーボードショートカットの案内が、実際には動かないキーを示していたので、ページ送り・ページ検索・テーマ切り替えの実際のキーに直した。",
+    category: "fix",
+    link: "/go",
+  },
+  {
     id: "2026-12-08-laravel-rust-customers",
     date: "2026-12-08",
     title: "Laravel Rust入門：顧客管理のCRUD",
