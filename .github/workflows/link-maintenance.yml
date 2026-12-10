@@ -54,11 +54,11 @@ jobs:
     # 727 URL を 3 回ぶん（確認・書き換え時の確認・再確認）取りに行く。実測で 1 回 5 分
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: pnpm
