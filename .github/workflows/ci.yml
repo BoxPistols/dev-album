@@ -90,6 +90,8 @@ jobs:
   # 「ビルドが通る ≠ 正しく描画される」ため、実描画での検証を型/単体と別ジョブで回す。
   e2e:
     runs-on: ubuntu-latest
+    # 10分を超えたら落として気づけるようにする。超えるようになったら、スペックを--shardで分ける
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -113,11 +115,6 @@ jobs:
       - name: E2E 検査（a11y 3テーマ含む全スペック）
         run: pnpm test:e2e
 
-      # p5.jsマニュアルの全スケッチを実ブラウザで走らせ、描画時のエラーを検出する。
-      # 型検査・単体テスト・ビルドは「スケッチが文字列として正しい」ことまでしか見ない
-      - name: p5.jsのスケッチの実行検査
-        run: pnpm check:p5 --fake-media
-
       # 失敗時のみレポートを残す（CI 固有の失敗をローカルで追跡できるようにする）
       - name: Playwright レポートを保存
         if: failure()
@@ -126,3 +123,31 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # p5.jsマニュアルの全スケッチを実ブラウザで走らせ、描画時のエラーを検出する。
+  # 型検査・単体テスト・ビルドは「スケッチが文字列として正しい」ことまでしか見ない。
+  # e2eと同じジョブで順に走らせると合わせて16分かかるので、別のジョブにして並べる。
+  # 検査は自分でサーバーを立てるので、e2eの結果には依存しない
+  p5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 依存をインストール
+        run: pnpm install --frozen-lockfile
+
+      - name: Playwrightのブラウザを準備
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: p5.jsのスケッチの実行検査
+        run: pnpm check:p5 --fake-media
