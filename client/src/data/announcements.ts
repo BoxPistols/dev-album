@@ -65,6 +65,60 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/threejs/basics/animation",
   },
   {
+    id: "2026-12-10-claude-code-github-actions-pull-request",
+    date: "2026-12-10",
+    title: "Claude CodeのGitHub Actions連携の例をpull_requestに直した",
+    description:
+      "GitHubが2026年12月2日から公開リポジトリのpull_request_targetを既定で止めたので、自動レビューの例と課題の答えをpull_requestに変え、フォークからのPRの扱いを注意書きに書いた。",
+    category: "fix",
+    link: "/claude-code/ci-cd/github-actions",
+  },
+  {
+    id: "2026-12-10-git-labeler-pull-request",
+    date: "2026-12-10",
+    title: "ラベルの自動化の例をpull_requestに直した",
+    description:
+      "labelerの例がpull_request_targetを前提にしていて、公開リポジトリではそのままでは動かないので、pull_requestの例に変え、許可のポリシーが要ることを注意書きとクイズに反映した。自動テスト・リファレンス・Secretsと権限のページにも同じ注記を足した。",
+    category: "fix",
+    link: "/git/flow-automation/labels",
+  },
+  {
+    id: "2026-12-10-manual-home-shortcut-hints",
+    date: "2026-12-10",
+    title: "マニュアルのトップのショートカット案内を実際のキーに直した",
+    description:
+      "API設計・AI/ML・開発フロー・インフラ・Go・Vue/Nuxtのトップにあるキーボードショートカットの案内が、実際には動かないキーを示していたので、ページ送り・ページ検索・テーマ切り替えの実際のキーに直した。",
+    category: "fix",
+    link: "/go",
+  },
+  {
+    id: "2026-12-08-laravel-rust-customers",
+    date: "2026-12-08",
+    title: "Laravel Rust入門：顧客管理のCRUD",
+    description:
+      "顧客の一覧・絞り込み・ページ送り・登録・編集・削除を、マイグレーションからテストまで通して作るページを追加しました。",
+    category: "feature",
+    link: "/laravel-rust/build/customers",
+  },
+  {
+    id: "2026-12-08-laravel-rust-hello-world",
+    date: "2026-12-08",
+    title: "Laravel Rust入門：Hello World",
+    description:
+      "Laravel CLIでアプリを作り、データベースをSQLiteに切り替えて起動するまでの手順を、つまずいた点とともに追加しました。",
+    category: "feature",
+    link: "/laravel-rust/build/hello-world",
+  },
+  {
+    id: "2026-12-08-laravel-rust-manual",
+    date: "2026-12-08",
+    title: "Laravel Rust入門マニュアルを追加",
+    description:
+      "ベータのLaravel Rustで、業務アプリを1本、Hello Worldから本番まで作るマニュアルを始めました。",
+    category: "feature",
+    link: "/laravel-rust",
+  },
+  {
     id: "2026-12-02-threejs-dataviz-overview",
     date: "2026-12-02",
     title: "計測データを3Dで読む",

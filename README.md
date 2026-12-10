@@ -77,6 +77,7 @@ pnpm dev
 | API 設計 / OpenAPI 入門 | REST API 設計、OpenAPI/Swagger、API 検証 |
 | Vue 3 / Nuxt 入門 | Composition API、Pinia、Nuxt |
 | Go入門 | 文法、構造体とインターフェース、goroutine、go test、net/http |
+| Laravel Rust入門 | Laravel CLI、SQLite、モデルとマイグレーション、入力チェック、業務アプリのCRUD |
 | バックエンド / インフラ / DevOps 入門 | ホスティング、エッジ、BaaS、DB、BFF、CI/CD |
 | 開発フロー / チーム / DesignOps 入門 | アジャイル、スクラム、コードレビュー、DesignOps |
 
@@ -105,6 +106,7 @@ client/src/
     ├── git/ react/ claude-code/ threejs/     マニュアル別ページ
     ├── ai-ml/ ux-design/ api/ vue/          〃
     ├── go/ p5js/ infra/ devflow/            〃
+    ├── laravel-rust/                         〃
     ├── Training.tsx     UI トレーニング
     ├── Landing.tsx      LP
     └── BugReport.tsx    バグ報告ページ
@@ -208,6 +210,7 @@ CSS 変数ベース。Light / Dark（高コントラスト）/ Dracula（ソフ�
 | `vue` | #047253 | #42B883 | #50FA7B |
 | `go` | #006C84 | #00ADD8 | #8BE9FD |
 | `p5js` | #A21CAF | #E879F9 | #F0ABFC |
+| `laravel-rust` | #B91C1C | #F87171 | #FFA89F |
 
 `infra` / `devflow` は上書きを持たず、既定の `--primary` を使う。
 
@@ -242,7 +245,7 @@ pnpm test src/lib/editor-validation.test.ts   # 全チャレンジコードの�
 
 E2E は `playwright.config.ts` の既定ポート 3400 を使い、その値を dev サーバへ明示的に渡す（`pnpm dev` の既定は乱数なので、渡さないと待ち受け側とずれる）。3400 が他プロジェクトに使われている場合は、そのサーバを再利用して誤った結果になるため、`PORT=3401 pnpm test:e2e` のように空きポートを指定する。
 
-CI（`.github/workflows/ci.yml`）は `verify`（型 → 単体 → ビルド）と `e2e`（Playwright 全スペック）の 2 ジョブ。
+CI（`.github/workflows/ci.yml`）は`verify`（型 → 単体 → ビルド）、`e2e`（Playwrightの全スペック）、`p5`（p5.jsのスケッチの実行検査）の3ジョブ。
 
 ## デプロイ
 

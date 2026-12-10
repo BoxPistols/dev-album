@@ -115,7 +115,7 @@ export default function Reference() {
                 [
                   "pull_request_target",
                   "ベースリポジトリの権限で実行。labeler など書き込みが要る処理向け",
-                  "書き込み権限あり（フォークのコードは実行しない）",
+                  "書き込み権限あり（フォークのコードは実行しない）。公開リポジトリでは2026年12月2日から既定で止められ、ポリシーでの許可が要る",
                 ],
                 [
                   "workflow_dispatch",
