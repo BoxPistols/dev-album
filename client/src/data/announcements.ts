@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-11-monthly-api-credits",
+    date: "2026-12-11",
+    title: "Max・Ultra・Teamプランの月次APIクレジットの説明を足した",
+    description:
+      "Cursor + Cline導入のページに、Consoleの組織をプランに連携すると毎月のAPIクレジットをClaude APIの利用に使えることを足した。対象のプランと、使い切ったときの扱いも書いた。",
+    category: "update",
+    link: "/git/ai-agent/cursor-cline",
+  },
+  {
+    id: "2026-12-11-actions-versions",
+    date: "2026-12-11",
+    title: "GitHub Actionsのコード例のバージョンをそろえた",
+    description:
+      "ページによってv4とv7が混ざっていたactions/checkoutとactions/setup-nodeをv7に、pnpm/action-setupをv6にそろえた。2026年12月時点で最新のメジャーバージョン。",
+    category: "update",
+    link: "/git/github-actions/intro",
+  },
+  {
     id: "2026-12-10-threejs-ocean-gerstner",
     date: "2026-12-10",
     title: "Gerstner波で海面を作る",

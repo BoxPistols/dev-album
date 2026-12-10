@@ -60,7 +60,7 @@ export default function SecretsCd() {
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: デプロイ
         run: ./scripts/deploy.sh
         env:
@@ -108,7 +108,7 @@ jobs:
     permissions:
       contents: write  # このジョブだけリリース作成のため書き込み可
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./scripts/release.sh`}
             />
 
@@ -141,7 +141,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./scripts/deploy.sh
         env:
           TARGET_URL: \${{ vars.STAGING_URL }}
@@ -153,7 +153,7 @@ jobs:
     environment: production   # 承認者を必須にできる（保護環境）
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./scripts/deploy.sh
         env:
           TARGET_URL: \${{ vars.PRODUCTION_URL }}
@@ -202,7 +202,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::123456789012:role/deploy
@@ -255,7 +255,7 @@ jobs:
     runs-on: ubuntu-latest
     ___: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Deploy
         run: ./scripts/deploy.sh
         env:
@@ -265,7 +265,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Deploy
         run: ./scripts/deploy.sh
         env:

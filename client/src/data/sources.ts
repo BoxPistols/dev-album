@@ -854,6 +854,21 @@ export const CURATED_SOURCES: Source[] = [
     note: "/vendor/mui-material-5.18.0.umd.min.jsを読むプレビュー24件が描画され、consoleエラーは0件。containedのhoverのboxShadowとSwitchの名前も確認した。UMDはversionを公開しないので、版はファイル名で判断している",
     usedBy: [MUI_INTRO, MUI_COMPONENTS, MUI_CUSTOMIZATION],
   },
+  {
+    id: "claude-monthly-api-credits",
+    title: "Monthly API credits for Max, Ultra, and Team plans",
+    url: "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+    kind: "official-docs",
+    verifiedAt: "2026-12-11",
+    quotes: [
+      "Available on Max, Ultra, and Team plans, including discounted Team plans. Free, Pro, and Enterprise plans aren't eligible.",
+      "To claim your credit, you link a Claude Console organization to your plan.",
+      "New subscribers can claim once they've been on an eligible plan for seven days.",
+      "You don't need to add a card on Claude Platform to claim or use the credit.",
+      "API requests stop until your next monthly credits arrive.",
+    ],
+    usedBy: ["/git/ai-agent/cursor-cline"],
+  },
 ];
 
 /** 手書き + 監査から機械生成した分をあわせたもの。check:sources はこれを照合する */
