@@ -4,8 +4,10 @@ import {
   decideQuota,
   ipKey,
   normalizeClientIp,
+  peekQuota,
   secondsUntilReset,
   sessionKey,
+  TIER_CAPS,
 } from "../../../api/lib/quota";
 import { readClientId } from "../../../api/lib/clientId";
 
@@ -153,5 +155,37 @@ describe("secondsUntilReset", () => {
     const s = secondsUntilReset();
     expect(s).toBeGreaterThanOrEqual(1);
     expect(s).toBeLessThanOrEqual(86400);
+  });
+});
+
+describe("peekQuota", () => {
+  const limit = TIER_CAPS.anonymous;
+
+  it("まだ使っていなければ上限そのまま。読むだけで数えない", async () => {
+    const redis = { mget: vi.fn(async () => [null, null]), incr: vi.fn() };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 必要なメソッドだけの偽物
+    const r = await peekQuota(redis as any, "203.0.113.5", "UA", "2026-12-04");
+    expect(r).toEqual({ remaining: limit, limit, enforced: true });
+    expect(redis.incr).not.toHaveBeenCalled();
+  });
+
+  it("2回使ったあとは、消費したときに返す残りと同じ値になる", async () => {
+    const redis = { mget: vi.fn(async () => [2, 2]) };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 必要なメソッドだけの偽物
+    const r = await peekQuota(redis as any, "203.0.113.5", "UA", "2026-12-04");
+    expect(r.remaining).toBe(limit - 2);
+  });
+
+  it("Redisのエラーでは数えられていない扱いにする", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const redis = {
+      mget: vi.fn(async () => {
+        throw new Error("down");
+      }),
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 必要なメソッドだけの偽物
+    const r = await peekQuota(redis as any, "203.0.113.5", "UA", "2026-12-04");
+    expect(r.enforced).toBe(false);
+    error.mockRestore();
   });
 });

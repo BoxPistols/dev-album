@@ -6,6 +6,7 @@ import {
   extractClientIp,
   getRedis,
   nextUtcMidnightEpoch,
+  peekQuota,
   QUOTA_POLICY_URL,
   secondsUntilReset,
   TIER_CAPS,
@@ -72,6 +73,28 @@ function setCommonHeaders(
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // GET: 枠を消費せずに残り回数だけを返す。チャットを開いた時点で残量を表示するため
+  if (req.method === "GET") {
+    res.setHeader("Cache-Control", "no-store");
+    const redis = getRedis();
+    if (!redis) {
+      setCommonHeaders(res, "anonymous", null, TIER_CAPS.anonymous, false);
+      return res.status(200).json({ ok: true });
+    }
+    const ip = extractClientIp(req.headers["x-forwarded-for"]);
+    const ua = String(req.headers["user-agent"] ?? "unknown");
+    const client = readClientId(req.headers[CLIENT_ID_HEADER]) ?? `ua:${ua}`;
+    const peek = await peekQuota(redis, ip, client, todayUtc());
+    setCommonHeaders(
+      res,
+      "anonymous",
+      peek.enforced ? peek.remaining : null,
+      peek.limit,
+      peek.enforced,
+    );
+    return res.status(200).json({ ok: true });
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }

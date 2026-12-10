@@ -45,6 +45,12 @@ export function apiDevPlugin(): Plugin {
       server.middlewares.use(
         "/api/chat",
         async (req: IncomingMessage, res: ServerResponse) => {
+          // 本番のGETは残り回数を返す。devには利用枠が無いので、ヘッダーなしで返す（残量は表示されない）
+          if (req.method === "GET") {
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ ok: true }));
+            return;
+          }
           if (req.method !== "POST") {
             res.writeHead(405, { "Content-Type": "application/json" });
             res.end(JSON.stringify({ error: "Method not allowed" }));
