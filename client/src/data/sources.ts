@@ -863,6 +863,7 @@ export const CURATED_SOURCES: Source[] = [
     quotes: [
       "Available on Max, Ultra, and Team plans, including discounted Team plans. Free, Pro, and Enterprise plans aren't eligible.",
       "To claim your credit, you link a Claude Console organization to your plan.",
+      "New subscribers can claim once they've been on an eligible plan for seven days.",
       "You don't need to add a card on Claude Platform to claim or use the credit.",
       "API requests stop until your next monthly credits arrive.",
     ],
