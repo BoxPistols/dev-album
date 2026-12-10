@@ -130,8 +130,8 @@ renderer.toneMappingExposure = 1.0;                   // 全体の明るさ`} />
         色の数値を調整するときは、先にこの変換を入れておきます。変換なしで色を合わせてから後で足すと、すべての色を決め直すことになります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        この2つの部品の名前は、このサイトのプレビューが使うThree.js 0.160のものです。色空間の部品は、以前の版では<code>encodings_fragment</code>という名前でした。
-        版を上げたときは、名前が変わっていないかを確かめます。
+        この2つの部品の名前は、このサイトのプレビューが使うThree.js 0.160のものです。色空間の部品は、以前のバージョンでは<code>encodings_fragment</code>という名前でした。
+        バージョンを上げたときは、名前が変わっていないかを確かめます。
       </p>
 
       <div className="mt-8">
