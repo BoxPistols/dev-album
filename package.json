@@ -5,7 +5,10 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
+    "build": "pnpm build:client && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
+    "build:client": "vite build && pnpm export:content",
+    "export:content": "tsx scripts/export-content.ts",
+    "build:skill": "tsx scripts/build-skill.ts",
     "start": "NODE_ENV=production node dist/index.js",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
@@ -30,6 +33,7 @@
     "check:links": "node scripts/check-links.mjs",
     "fix:links": "node scripts/fix-redirected-links.mjs",
     "check:prerender": "node scripts/check-prerender.mjs",
+    "check:content-export": "tsx scripts/check-content-export.mjs",
     "check:freshness": "tsx scripts/check-source-freshness.mjs",
     "check:prose": "node scripts/check-prose.mjs",
     "check:p5": "tsx scripts/check-p5-sketches.mjs"

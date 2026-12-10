@@ -175,6 +175,38 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 - 拒否: `rm -rf /`、`git push --force`
 - リポジトリに載せるのはプロジェクトスコープの最小限のみ。これは**セキュリティ境界ではなく**、実効的な防御は CI ゲートとレビューが担う（[ARCHITECTURE.md](./ARCHITECTURE.md) 参照）。
 
+## AIエージェントへの配布（llms.txt / Skills）
+
+各ページの本文をMarkdownとして配っている。ビルドのあとに全ページを描画し、`dist/public`に書き出す（仕様は[specs/content-export.md](specs/content-export.md)）。
+
+| 取得するもの | 場所 |
+|---|---|
+| 目次（全ページのMarkdownへのリンク） | https://dev-album.vercel.app/llms.txt |
+| 1ページぶんのMarkdown | ページのURLの末尾に`.md`を付ける（例: https://dev-album.vercel.app/react/state-events/use-state.md ） |
+| 分野ごとの全文 | `https://dev-album.vercel.app/llms-full/<manualId>.md`（例: https://dev-album.vercel.app/llms-full/react.md ） |
+
+Markdownには、コードブロック、理解度チェックの正解と解説、コーディング演習の解答例が入る。動くプレビューは入らない。
+
+選んだ分野だけのAgent Skill（`SKILL.md`と`references/*.md`）を手元で作れる。
+
+```bash
+pnpm build:client   # vite buildのあとにMarkdownを書き出す
+
+# ReactとUXデザインの全ページ
+pnpm build:skill --name dev-album-react-ux --manual react,ux-design
+
+# デザインシステムに関わるページだけ（セクションとパスの前方一致で選ぶ）
+pnpm build:skill --name dev-album-design-system \
+  --section design-tokens \
+  --path /react/architecture/design-system,/ux-design/ui-design
+
+pnpm build:skill --help
+```
+
+出力先は`dist/skills/<名前>/`（`--out`で変えられる）。できたフォルダを`~/.claude/skills/`か、プロジェクトの`.claude/skills/`に置くと、Claude CodeがSkillとして読む。指定できる分野（`manualId`）とセクション（`sectionId`）は[`client/src/lib/navigation.ts`](client/src/lib/navigation.ts)にある。
+
+書き出したMarkdownの検査は`pnpm check:content-export`（全ページぶんあるか、コードブロックが閉じているか、HTMLやJSXの断片が残っていないか）。CIの`verify`でもビルドの直後に走る。
+
 ## デザインシステム
 
 ### カラートークン
@@ -254,7 +286,7 @@ Vercel に自動デプロイ（main push で発火）。
 ```json
 // vercel.json
 {
-  "buildCommand": "vite build",
+  "buildCommand": "pnpm build:client",
   "outputDirectory": "dist/public",
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },

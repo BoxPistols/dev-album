@@ -65,6 +65,11 @@ jobs:
       - name: ビルド
         run: pnpm build
 
+      # ビルドが書き出したMarkdown（llms.txtとSkillsの元）が全ページぶん揃い、崩れていないことを確かめる。
+      # 読むのはdist/publicだけなので、ビルドの直後に置く
+      - name: 書き出したMarkdownの検査
+        run: pnpm check:content-export
+
       # Storybook は本体のビルドとは別の解決経路（.storybook/main.ts の alias、
       # stories の glob、framework preset）を通るため、pnpm build が通っても壊れうる。
       # 実際に main.ts の alias が別リポジトリの絶対パスのまま放置され、
