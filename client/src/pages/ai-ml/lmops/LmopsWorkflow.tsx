@@ -561,7 +561,7 @@ print(f"合計トークン: {message.usage.input_tokens + message.usage.output_t
               links={[
                 {
                   title: 'Anthropic API Documentation',
-                  url: 'https://platform.claude.com/docs/en/intro',
+                  url: 'https://platform.claude.com/docs/en/home',
                   description: 'Claude API の公式ドキュメント。料金体系、モデル仕様の詳細。',
                 },
                 {

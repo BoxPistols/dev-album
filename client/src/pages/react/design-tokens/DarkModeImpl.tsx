@@ -1059,7 +1059,7 @@ grep -rn 'text-\\[#' src/`}
                 {
                   title:
                     "A Complete Guide to Dark Mode on the Web - CSS-Tricks",
-                  url: "https://css-tricks.com/a-complete-guide-to-dark-mode-on-the-web/",
+                  url: "https://css-tricks.com/light-dark-modes-css-guide/",
                   description:
                     "CSS 変数、メディアクエリ、JavaScript による切替の包括ガイド",
                 },

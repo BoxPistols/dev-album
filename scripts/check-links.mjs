@@ -111,12 +111,27 @@ function decodeEntities(url) {
     .replace(/&amp;/g, "&");
 }
 
+/** 末尾の句読点と、対になる開き括弧の無い閉じ括弧を落とす */
+function trimTrailing(url) {
+  let u = url;
+  for (;;) {
+    const before = u;
+    u = u.replace(/[.,;:]+$/, "");
+    if (u.endsWith(")") && u.split(")").length > u.split("(").length) {
+      u = u.slice(0, -1);
+    }
+    if (u === before) return u;
+  }
+}
+
 function extractUrls(text) {
   // 全角の括弧・句読点も終端として扱う。半角だけを見ていると
   // 「https://github.com）にログインします。」がまるごと URL になる
-  const raw = text.match(/https:\/\/[^\s"'`)\\<>）（「」、。，．§]+/g) ?? [];
+  // 半角の閉じ括弧はいったん URL に含めて拾い、対になる開き括弧が無いぶんだけ後で落とす。
+  // 終端として扱うと、Wikipedia の「.../Square_wave_(waveform)」が括弧の手前で切れて 404 になる
+  const raw = text.match(/https:\/\/[^\s"'`\\<>）（「」、。，．§]+/g) ?? [];
   return raw
-    .map((u) => decodeEntities(u).replace(/[.,;:]+$/, ""))
+    .map((u) => trimTrailing(decodeEntities(u)))
     .filter((u) => /^https:\/\/[a-zA-Z0-9]/.test(u));
 }
 
@@ -165,7 +180,11 @@ async function head(url, ua = UA) {
     }
     return { status: res.status, finalUrl: res.url };
   } catch (err) {
-    return { status: 0, error: err.name === "AbortError" ? "timeout" : err.message };
+    return {
+      status: 0,
+      error: err.name === "AbortError" ? "timeout" : err.message,
+      code: err.cause?.code,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -272,9 +291,15 @@ async function main() {
   // 400 / 401 はサーバーが応答している＝ホストは生きている。認証が要る API や
   // MCP エンドポイントを教材が例示しているケースで、リンク切れではない。
   const BLOCKED_STATUSES = new Set([400, 401, 403, 405, 429]);
-  const blocked = checked.filter((c) => BLOCKED_STATUSES.has(c.status));
+  // 中間証明書を送ってこないサーバーは、ブラウザでは開けるのに Node では証明書の検証で落ちる
+  // （ブラウザは足りない証明書を自分で取りに行く。docs.f5.com で実際に踏んだ）。
+  // ページが無いわけではないので、切れている側に数えず、手で確かめる側に回す。
+  const isIncompleteChain = (c) =>
+    c.status === 0 && c.code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE";
+  const isBlocked = (c) => BLOCKED_STATUSES.has(c.status) || isIncompleteChain(c);
+  const blocked = checked.filter(isBlocked);
   const broken = checked.filter(
-    (c) => !BLOCKED_STATUSES.has(c.status) && (c.status === 0 || c.status >= 400),
+    (c) => !isBlocked(c) && (c.status === 0 || c.status >= 400),
   );
   const redirected = checked.filter(
     (c) =>
@@ -295,7 +320,7 @@ async function main() {
     if (blocked.length) {
       console.log(`## 自動アクセスを拒否された（手で開いて確認する） (${blocked.length})\n`);
       for (const b of blocked) {
-        console.log(`  ? ${b.status}  ${b.url}`);
+        console.log(`  ? ${b.status || b.code}  ${b.url}`);
         for (const f of b.files) console.log(`      ${f}`);
       }
       console.log("");
