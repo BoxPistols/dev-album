@@ -74,7 +74,7 @@ jobs:
 
       # story 単位の a11y 検査は chromium で実描画するのでブラウザ本体が要る
       - name: Playwright ブラウザを準備
-        run: pnpm exec playwright install --with-deps chromium
+        run: bash .github/scripts/install-playwright-browser.sh
 
       # addon-a11y のパネルは目視でしか気づけない。preview の a11y.test を "error" に
       # して story ごとにテストとして走らせ、違反が入った時点で赤にする。
@@ -109,7 +109,7 @@ jobs:
 
       # Playwright のブラウザ本体と OS 依存を用意する（chromium のみ）
       - name: Playwright ブラウザを準備
-        run: pnpm exec playwright install --with-deps chromium
+        run: bash .github/scripts/install-playwright-browser.sh
 
       # playwright.config の webServer が dev サーバを自動起動して検査する
       - name: E2E 検査（a11y 3テーマ含む全スペック）
@@ -147,7 +147,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Playwrightのブラウザを準備
-        run: pnpm exec playwright install --with-deps chromium
+        run: bash .github/scripts/install-playwright-browser.sh
 
       - name: p5.jsのスケッチの実行検査
         run: pnpm check:p5 --fake-media
