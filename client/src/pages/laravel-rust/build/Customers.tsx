@@ -317,7 +317,7 @@ pub struct NewCustomer {
         max_length(255).message("会社名は:max文字以内で入力してください。")
     )]
     pub company_name: String,
-    // contact_name は company_name と同じ形なので省略
+    // contact_nameはcompany_nameと同じ形なので省略
     #[transform(lowercase)]
     #[validate(
         required.message("メールアドレスを入力してください。"),
