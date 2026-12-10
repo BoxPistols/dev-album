@@ -1,0 +1,94 @@
+name: Laravel Rustのチュートリアル
+
+# 各stepの.github/workflows/ci.ymlは`laravel new`が作るもので、リポジトリの
+# 直下に無いためGitHub Actionsには拾われない。stepのアプリが壊れていないことは
+# このワークフローで確かめる。
+# Rustのビルドは重いので、チュートリアルを触ったPRだけで走らせる。mainへのpushでは
+# 走らせない（PRで検証済みの内容をもう一度ビルドすることになる）
+on:
+  pull_request:
+    paths:
+      - "tutorials/laravel-rust/**"
+      - ".github/workflows/tutorials-laravel-rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorials-laravel-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # stepのフォルダを数えて次のジョブへ渡す。一覧を手で書くと、stepを足したときに
+  # 書き忘れても気づけない
+  steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      dirs: ${{ steps.list.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tutorials/laravel-rust
+
+      - id: list
+        working-directory: tutorials/laravel-rust
+        run: echo "dirs=$(ls -d step-*/ | tr -d '/' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: steps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJson(needs.steps.outputs.dirs) }}
+    defaults:
+      run:
+        working-directory: tutorials/laravel-rust/${{ matrix.dir }}
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      # .cargo/config.tomlのbuild-dirは手元で複数のアプリが共有する場所を指す。
+      # CIではキャッシュの対象になるtarget/へ戻す
+      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
+      # .envはコミットしないので、教材の.envと同じ接続先をここで渡す
+      DB_CONNECTION: sqlite
+      DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # 短く終わるフロントの検査を先に済ませ、落ちるならRustのビルドの前に落とす
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tutorials/laravel-rust/${{ matrix.dir }}/package-lock.json
+
+      - name: フロントの依存をインストール
+        run: npm ci
+
+      - name: 型チェック
+        run: npm run types:check
+
+      - name: フロントの整形とlint
+        run: npm run check
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Rustの整形
+        run: cargo fmt --check
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tutorials/laravel-rust/${{ matrix.dir }}
+          cache-on-failure: true
+
+      - name: テスト
+        run: cargo test
