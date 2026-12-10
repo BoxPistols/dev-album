@@ -4,7 +4,7 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
-    { "source": "/(.*)", "destination": "/" }
+    { "source": "/((?!assets/|vendor/).*)", "destination": "/" }
   ],
   "crons": [
     { "path": "/api/keepalive", "schedule": "17 18 * * *" }
