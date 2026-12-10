@@ -59,6 +59,10 @@ export function useChatApi() {
   const [quota, setQuota] = useState<QuotaInfo>(INITIAL_QUOTA);
   const [location] = useLocation();
   const abortRef = useRef<AbortController | null>(null);
+  // 送信のたびに進める。送信より遅れて届いた残量の読み取りで、新しい値を上書きしないため
+  const sendSeqRef = useRef(0);
+  // 送信中に始めた読み取りは、送信が枠を消費する前の値を返しうるので行わない
+  const sendingRef = useRef(false);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -80,6 +84,8 @@ export function useChatApi() {
 
       try {
         setIsStreaming(true);
+        sendSeqRef.current += 1;
+        sendingRef.current = true;
 
         const controller = new AbortController();
         abortRef.current = controller;
@@ -237,6 +243,7 @@ export function useChatApi() {
         }
       } finally {
         setIsStreaming(false);
+        sendingRef.current = false;
         abortRef.current = null;
       }
     },
@@ -249,6 +256,24 @@ export function useChatApi() {
       chatSettings,
     ],
   );
+
+  // チャットを開いた時点で残り回数を出す。枠は消費しない（GET /api/chat）
+  const { userApiKey } = chatSettings;
+  const refreshQuota = useCallback(async () => {
+    // BYOKは回数制限の対象外なので読まない
+    if (userApiKey || sendingRef.current) return;
+    const seq = sendSeqRef.current;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "GET",
+        headers: clientIdHeaders(),
+      });
+      if (!response.ok || seq !== sendSeqRef.current) return;
+      setQuota(parseQuotaHeaders(response.headers));
+    } catch {
+      // 読めなくても送信時に更新されるので、表示を出さないままにする
+    }
+  }, [userApiKey]);
 
   const cancelStream = useCallback(() => {
     abortRef.current?.abort();
@@ -264,6 +289,7 @@ export function useChatApi() {
     mode,
     chatSettings,
     quota,
+    refreshQuota,
   };
 }
 
