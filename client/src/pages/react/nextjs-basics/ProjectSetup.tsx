@@ -84,9 +84,8 @@ npx create-next-app@latest my-next-app --yes --no-cache-components`}
 
             <InfoBox type="info" title="create-next-appの--webpackは生成物を変えなかった">
               <p>
-                仕様では、公式のcreate-next-appリファレンスに<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--turbopack</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--webpack</code>が載っていて、生成する<code className="text-sm bg-muted px-1.5 py-0.5 rounded">package.json</code>に反映すると書かれています。
+                公式のcreate-next-appリファレンスには、2026年11月の時点で<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--turbopack</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--webpack</code>が載っていましたが、2026年12月11日の時点では表から外れ、バンドラーの切り替えは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--rspack</code>だけが載っています。
                 実測では、16.4.5の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">--help</code>にどちらも無く、付けてもエラーにならず、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">package.json</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code>は既定と同じでした。
-                理由は公式の説明が見当たらず、確認できていません。
                 また生成される<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code>はTailwindを<code className="text-sm bg-muted px-1.5 py-0.5 rounded">@tailwindcss/turbopack</code>のローダーで処理します。
                 そのため<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next build --webpack</code>はビルド自体は成功しますが、実測ではユーティリティクラスのCSSが生成されませんでした。
                 webpackへ切り替えるときはTailwindの設定も変える必要があります。

@@ -286,7 +286,7 @@ curl -sS https://api.typesafe.ai/v1/models \\
                   {
                     step: "2",
                     label: "AI GatewayのAPIキーを発行する",
-                    desc: "ダッシュボードかCLI（vercel ai-gateway api-keys create）。キーごとに予算上限（--limit）と更新周期（--refresh-period）を付けられる。2026-09-20時点のVercelのドキュメントは、--limitが使えるのはVercel CLI v59.13.0以降で、それより前の版では非推奨の--budgetを使うとしている",
+                    desc: "ダッシュボードかCLI（vercel ai-gateway api-keys create）。キーごとに予算上限（--amount）と更新周期（--refresh-period）を付けられる。2026-12-11時点のVercelのドキュメントでは、上限の指定は--amountになっている（2026-09-20時点では--limitだった）。手元のCLIが古いときは、--helpで使えるオプションを確かめる",
                   },
                   {
                     step: "3",
@@ -321,7 +321,7 @@ curl -sS https://api.typesafe.ai/v1/models \\
             <CodeBlock
               language="bash"
               title="予算上限付きのキーをCLIで作る（Vercel公式ドキュメントの例を元に、キーの名前だけ変えたもの）"
-              code={`vercel ai-gateway api-keys create --name jev-dev --limit 10 --refresh-period monthly`}
+              code={`vercel ai-gateway api-keys create --name jev-dev --amount 10 --refresh-period monthly`}
             />
             <p className="text-muted-foreground mt-6 mb-4 leading-relaxed">
               Vercelは、TypeSafeのAPIと同じ形で呼べる互換API（ベースURLは{" "}
@@ -520,7 +520,7 @@ const result = await client.systemOne({
                 {
                   title: "Vercel Docs — vercel ai-gateway（CLI）",
                   url: "https://vercel.com/docs/cli/ai-gateway",
-                  description: "api-keys createの--limitと--refresh-period。",
+                  description: "api-keys createの--amountと--refresh-period。",
                 },
                 {
                   title: "Vercel Docs — AI Gateway API keys",

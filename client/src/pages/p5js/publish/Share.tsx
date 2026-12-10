@@ -555,8 +555,7 @@ export default function Share() {
                       Processing Community Day
                     </th>
                     <td className="p-3">
-                      各地のコミュニティが開く集まり。Processingの公式サイトは「events
-                      organized by local communities」と書いている
+                      各地のコミュニティが開く集まり。Processing Foundationの公式サイトは「a global network of community-led events」と書いている
                     </td>
                   </tr>
                   <tr className="border-t border-border">
@@ -1152,7 +1151,7 @@ function draw() {
                 },
                 {
                   title: "Creative Commons: About CC Licenses",
-                  url: "https://creativecommons.org/share-your-work/cclicenses/",
+                  url: "https://creativecommons.org/cc-licenses/",
                   description: "6種類のCCライセンスと、4つの要素の意味",
                 },
                 {

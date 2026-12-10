@@ -225,8 +225,8 @@ export default function CursorCline() {
 
           <InfoBox type="info" title="API キーはどこで取得する？">
             Anthropic の API キーは
-            <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 font-medium ml-1">
-              platform.claude.com/settings/keys
+            <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 font-medium ml-1">
+              platform.claude.com/keys/api-keys
             </a>
             {' '}で取得します。Claude CodeはPro / Max / Ultra / Team / Enterprise / Consoleのいずれのアカウントでも使えますが、Pro / Max / UltraのサブスクリプションにはAPIキーが付きません。CursorやClineから呼び出すには、Console（Developer Platform）側でAPIキーと従量課金を用意します。
             Max・Ultra・Teamプランには毎月のAPIクレジットがあり、Consoleの組織をプランに連携すると、支払い方法を登録しなくてもClaude APIの利用に使えます（Free・Pro・Enterpriseは対象外です）。APIキーは引き続きConsoleで発行します。クレジットを使い切ると、購入したクレジットが無いかぎり、次の付与までAPIの要求は止まります。
