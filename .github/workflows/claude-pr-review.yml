@@ -155,7 +155,7 @@ jobs:
 
       - name: Checkout repository
         if: env.HAS_AUTH == 'true' && steps.cfg.outputs.skip == 'false'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
 
@@ -188,7 +188,7 @@ jobs:
 
       - name: Run Claude review
         if: env.HAS_AUTH == 'true' && steps.cfg.outputs.skip == 'false' && steps.cfg.outputs.engine != 'api'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
