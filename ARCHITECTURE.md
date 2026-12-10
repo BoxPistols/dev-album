@@ -18,7 +18,7 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 ## アーキテクチャ
 
 - クライアントは React 19 + TypeScript + Vite の SPA。ルーティングは wouter。ホスティングは Vercel（SPA の静的配信 + `api/` の Vercel Functions）。
-- サーバレス API: `api/chat.ts` が AI チャットの代理エンドポイント（OpenAI / Gemini、Redis によるクォータ制御）。`vercel.json` が `/api/:path*` を関数へ、残りを SPA へ rewrite する。`server/index.ts`（Express）はローカル/代替の静的配信サーバで、Vercel 本番の主経路ではない。
+- サーバレスAPI: `api/chat.ts`がAIチャットの代理エンドポイント（OpenAI / Gemini、Redisによるクォータ制御）。`vercel.json`が`/api/:path*`を関数へ、残りをSPAへrewriteする。`api/keepalive.ts`は`vercel.json`の`crons`から1日1回呼ばれ、Upstashの無料プランが使われない期間に回数制限のRedisを止めないよう書き込みを1件送る（`CRON_SECRET`が必須。未設定なら実行せず、Vercel Cron以外からは呼べない）。`server/index.ts`（Express）はローカル/代替の静的配信サーバで、Vercel本番の主経路ではない。
 - Jevの代理エンドポイント: `api/jev.ts`。質問はサーバ固定で、利用枠はチャットと共用する（[specs/jev-live-triage.md](./specs/jev-live-triage.md)）。
 - 教材ページは `client/src/pages/<manual>/<section>/*.tsx`。ページ・セクション・ステップの一覧は `client/src/lib/navigation.ts` が単一の真実として持ち、`App.tsx` のルートと対応する。
 - ライブプレビュー基盤: 学習者のコードを Sucrase でブラウザ内トランスパイルし、iframe 内で描画する（JSX / terminal / config / markdown / threejs を `resolvePreviewType()` で判定）。

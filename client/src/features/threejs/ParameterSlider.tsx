@@ -31,6 +31,7 @@ export default function ParameterSlider({
         max={max}
         step={step}
         onValueChange={([v]: number[]) => onChange(v)}
+        thumbAriaLabel={label}
         className="flex-1"
       />
       <span className="min-w-[60px] text-right text-sm font-mono text-foreground">

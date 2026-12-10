@@ -189,6 +189,7 @@ export const sections: SectionInfo[] = [
   { id: 'applied', title: '応用編', manualId: 'threejs' },
   { id: 'practical', title: '実践編', manualId: 'threejs' },
   { id: 'game-dev', title: '開発編', manualId: 'threejs' },
+  { id: 'dataviz', title: 'データ可視化編', manualId: 'threejs' },
 
   // === Claude Code マニュアル ===
   { id: 'getting-started', title: 'はじめに', manualId: 'claude-code', part: 'basic', colorScheme: 'claude', description: 'ガイドの目的と前提条件' },
@@ -461,6 +462,17 @@ export const pages: PageInfo[] = [
   { step: 21, path: '/threejs/game-dev/physics', title: '飛行物理シミュレーション', sectionId: 'game-dev', manualId: 'threejs' },
   { step: 22, path: '/threejs/game-dev/camera', title: 'カメラ追従と視点切替', sectionId: 'game-dev', manualId: 'threejs' },
   { step: 23, path: '/threejs/game-dev/hud-gameloop', title: 'HUD・スコア・ゲームループ', sectionId: 'game-dev', manualId: 'threejs' },
+  { step: 24, path: '/threejs/dataviz/overview', title: '計測データを3Dで読む', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 25, path: '/threejs/dataviz/grid-terrain', title: '格子データから地形を作る', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 26, path: '/threejs/dataviz/color-mapping', title: '値を色で表す', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 27, path: '/threejs/dataviz/shading', title: '陰影と影で起伏を読ませる', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 28, path: '/threejs/dataviz/glsl-basics', title: 'GLSL入門', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 29, path: '/threejs/dataviz/underwater', title: '水面と水中の表現', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 30, path: '/threejs/dataviz/particles', title: '粒子と光の筋', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 31, path: '/threejs/dataviz/picking', title: 'クリックで読む・断面', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 32, path: '/threejs/dataviz/react', title: 'ReactとThree.jsの分担', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 33, path: '/threejs/dataviz/performance', title: '測って軽くする', sectionId: 'dataviz', manualId: 'threejs' },
+  { step: 34, path: '/threejs/dataviz/workflow', title: '業務の画面に組み込む', sectionId: 'dataviz', manualId: 'threejs' },
 
   // ===========================
   // Claude Code マニュアル (40ページ)

@@ -20,6 +20,105 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-02-threejs-dataviz-overview",
+    date: "2026-12-02",
+    title: "計測データを3Dで読む",
+    description:
+      "Three.jsマニュアルに「データ可視化編」を追加した。架空の港の海底地形を題材に、格子データを3Dにする所から性能の測り方まで、素のThree.jsで順に組み立てる。",
+    category: "feature",
+    link: "/threejs/dataviz/overview",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-grid-terrain",
+    date: "2026-12-02",
+    title: "格子データから地形を作る",
+    description:
+      "BufferGeometryの頂点と三角形、法線、高さの強調、値のない目の扱いを、4×4の格子と港の地形で試せる。",
+    category: "feature",
+    link: "/threejs/dataviz/grid-terrain",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-color-mapping",
+    date: "2026-12-02",
+    title: "値を色で表す",
+    description:
+      "頂点色・色の補間・色空間による明るさのずれ・凡例・等深線（マーチングスクエア）を扱う。",
+    category: "feature",
+    link: "/threejs/dataviz/color-mapping",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-shading",
+    date: "2026-12-02",
+    title: "陰影と影で起伏を読ませる",
+    description:
+      "法線と光の向きで決まる陰影と、シャドウマップの解像度・biasによる見え方の違いを、スライダーで比べられる。",
+    category: "feature",
+    link: "/threejs/dataviz/shading",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-glsl-basics",
+    date: "2026-12-02",
+    title: "GLSL入門",
+    description:
+      "ShaderMaterialで地形を塗り、attribute・uniform・varyingの違いと、頂点シェーダーで形を動かす方法を扱う。",
+    category: "feature",
+    link: "/threejs/dataviz/glsl-basics",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-underwater",
+    date: "2026-12-02",
+    title: "水面と水中の表現",
+    description:
+      "波とフレネルの水面、onBeforeCompileで標準マテリアルに足す光の揺らぎと深さの減光、水中の霧を1つずつ切り替えて比べられる。",
+    category: "feature",
+    link: "/threejs/dataviz/underwater",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-particles",
+    date: "2026-12-02",
+    title: "粒子と光の筋",
+    description:
+      "Pointsの粒と加算合成の光の筋を扱い、粒の動きをCPUとGPUで計算したときの処理時間を比べられる。",
+    category: "feature",
+    link: "/threejs/dataviz/particles",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-picking",
+    date: "2026-12-02",
+    title: "クリックで読む・断面",
+    description:
+      "Raycasterで画面の点を格子の目に直し、水深の読み取りと断面図を作る。",
+    category: "feature",
+    link: "/threejs/dataviz/picking",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-react",
+    date: "2026-12-02",
+    title: "ReactとThree.jsの分担",
+    description:
+      "3Dの側をクラスにまとめ、作成・値の受け渡し・破棄だけをReactから呼ぶhookを、ページの中で動かして確かめられる。",
+    category: "feature",
+    link: "/threejs/dataviz/react",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-performance",
+    date: "2026-12-02",
+    title: "測って軽くする",
+    description:
+      "格子の細かさと影を変えてfps・ドローコール・三角形を測り、結果をMarkdownの表としてコピーできる。",
+    category: "feature",
+    link: "/threejs/dataviz/performance",
+  },
+  {
+    id: "2026-12-02-threejs-dataviz-workflow",
+    date: "2026-12-02",
+    title: "業務の画面に組み込む",
+    description:
+      "新しさと正確さの違うデータの重ね合わせ、区画の判定、モックAPIの422と409の扱いを扱う。",
+    category: "feature",
+    link: "/threejs/dataviz/workflow",
+  },
+  {
     id: "2026-11-21-chat-quota-per-ip",
     date: "2026-11-21",
     title: "AIチャットとJevの利用枠を、IPアドレスごとに数えるようにした",
