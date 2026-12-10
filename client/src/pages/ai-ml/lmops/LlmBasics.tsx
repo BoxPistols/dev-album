@@ -595,7 +595,7 @@ print(message.content[0].text)`}
               links={[
                 {
                   title: 'Anthropic API Documentation',
-                  url: 'https://platform.claude.com/docs/en/intro',
+                  url: 'https://platform.claude.com/docs/en/home',
                   description: 'Claude API の公式ドキュメント。認証、エンドポイント、パラメータの詳細。',
                 },
                 {

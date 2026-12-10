@@ -423,7 +423,7 @@ Service Service  Service`}
                 },
                 {
                   title: "nginx - Reverse Proxy",
-                  url: "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/",
+                  url: "https://docs.f5.com/nginx/admin-guide/web-server/reverse-proxy/",
                   description:
                     "API Gateway の土台となるリバースプロキシの設定リファレンス",
                 },

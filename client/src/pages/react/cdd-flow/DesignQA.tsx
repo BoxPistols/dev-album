@@ -722,10 +722,10 @@ jobs:
                 description: "axe-core が検出するルールの全一覧と説明。",
               },
               {
-                title: "Storybook Test Runner",
-                url: "https://storybook.js.org/docs/writing-tests/integrations/test-runner",
+                title: "Storybook Test RunnerからVitestアドオンへの移行ガイド",
+                url: "https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide",
                 description:
-                  "テストランナーの公式ドキュメント。a11y テストとの連携方法。",
+                  "テストランナーの公式ドキュメントの移設先。Vitestアドオンへ移る手順。",
               },
             ]}
           />

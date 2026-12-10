@@ -225,8 +225,8 @@ export default function CursorCline() {
 
           <InfoBox type="info" title="API キーはどこで取得する？">
             Anthropic の API キーは
-            <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 font-medium ml-1">
-              platform.claude.com/settings/keys
+            <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 font-medium ml-1">
+              platform.claude.com/keys/api-keys
             </a>
             {' '}で取得します。Claude CodeはPro / Max / Ultra / Team / Enterprise / Consoleのいずれのアカウントでも使えますが、Pro / Max / UltraのサブスクリプションにはAPIキーが付きません。CursorやClineから呼び出すには、Console（Developer Platform）側でAPIキーと従量課金を用意します。
             Gemini の API キーを使えば、無料枠でも利用可能です。
