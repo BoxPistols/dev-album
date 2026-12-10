@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-10-claude-code-github-actions-pull-request",
+    date: "2026-12-10",
+    title: "Claude CodeのGitHub Actions連携の例をpull_requestに直した",
+    description:
+      "GitHubが2026年12月2日から公開リポジトリのpull_request_targetを既定で止めたので、自動レビューの例と課題の答えをpull_requestに変え、フォークからのPRの扱いを注意書きに書いた。",
+    category: "fix",
+    link: "/claude-code/ci-cd/github-actions",
+  },
+  {
+    id: "2026-12-10-git-labeler-pull-request",
+    date: "2026-12-10",
+    title: "ラベルの自動化の例をpull_requestに直した",
+    description:
+      "labelerの例がpull_request_targetを前提にしていて、公開リポジトリではそのままでは動かないので、pull_requestの例に変え、許可のポリシーが要ることを注意書きとクイズに反映した。自動テスト・リファレンス・Secretsと権限のページにも同じ注記を足した。",
+    category: "fix",
+    link: "/git/flow-automation/labels",
+  },
+  {
     id: "2026-12-10-manual-home-shortcut-hints",
     date: "2026-12-10",
     title: "マニュアルのトップのショートカット案内を実際のキーに直した",
