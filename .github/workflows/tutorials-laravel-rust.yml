@@ -28,7 +28,7 @@ jobs:
     outputs:
       dirs: ${{ steps.list.outputs.dirs }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: tutorials/laravel-rust
@@ -58,7 +58,7 @@ jobs:
       DB_CONNECTION: sqlite
       DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
