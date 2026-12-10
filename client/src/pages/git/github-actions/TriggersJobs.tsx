@@ -111,20 +111,20 @@ export default function TriggersJobs() {
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm run lint
 
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm test
 
   build:
     needs: [lint, test]   # lint と test の両方が成功したら走る
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm run build`}
             />
 
@@ -156,7 +156,7 @@ export default function TriggersJobs() {
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./scripts/deploy.sh`}
             />
 
@@ -193,8 +193,8 @@ export default function TriggersJobs() {
       matrix:
         node-version: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: \${{ matrix.node-version }}
           cache: npm
@@ -315,8 +315,8 @@ export default function TriggersJobs() {
       ___:
         node-version: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: \${{ matrix.node-version }}
       - run: npm ci && npm test
@@ -324,7 +324,7 @@ export default function TriggersJobs() {
     ___: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm run build`}
               answer={`jobs:
   test:
@@ -333,8 +333,8 @@ export default function TriggersJobs() {
       matrix:
         node-version: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: \${{ matrix.node-version }}
       - run: npm ci && npm test
@@ -342,7 +342,7 @@ export default function TriggersJobs() {
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm run build`}
               hints={[
                 "複数条件へ展開する定義のキーは matrix",

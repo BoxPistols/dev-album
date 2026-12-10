@@ -106,10 +106,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: リポジトリを取得
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node をセットアップ
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -140,8 +140,8 @@ jobs:
                   name: "verify",
                   runsOn: "ubuntu-latest",
                   steps: [
-                    { kind: "uses", label: "actions/checkout@v4" },
-                    { kind: "uses", label: "actions/setup-node@v4" },
+                    { kind: "uses", label: "actions/checkout@v7" },
+                    { kind: "uses", label: "actions/setup-node@v7" },
                     { kind: "run", label: "npm ci" },
                     { kind: "run", label: "npm run lint" },
                     { kind: "run", label: "npm test" },
@@ -202,7 +202,7 @@ jobs:
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   手順の並び。<code>uses</code> は公開アクションの再利用（
-                  <code>actions/checkout@v4</code> など）、<code>run</code>{" "}
+                  <code>actions/checkout@v7</code> など）、<code>run</code>{" "}
                   はシェルコマンドの実行です。step は上から順に走り、 どれか 1
                   つでも失敗するとジョブは止まります。
                 </p>
@@ -271,8 +271,8 @@ jobs:
   lint:
     runs-on: ___
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install
@@ -287,8 +287,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Install

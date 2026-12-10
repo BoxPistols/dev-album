@@ -141,8 +141,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: \${{ inputs.node-version }}
           cache: npm
@@ -183,8 +183,8 @@ description: チェックアウトと Node セットアップと依存インス�
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version: 20
         cache: npm
@@ -260,7 +260,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm test`}
             />
           </section>
@@ -332,7 +332,7 @@ jobs:
               language="yaml"
               title="タグ指定と SHA 固定"
               code={`# タグ指定（読みやすいが中身は変わりうる）
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 
 # SHA 固定（中身が変わらない・監査しやすい）
 - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1`}

@@ -162,7 +162,7 @@ export default function Intro() {
                   name: "lint",
                   runsOn: "ubuntu-latest",
                   steps: [
-                    { kind: "uses", label: "actions/checkout@v4" },
+                    { kind: "uses", label: "actions/checkout@v7" },
                     { kind: "run", label: "npm run lint" },
                   ],
                 },
@@ -170,12 +170,17 @@ export default function Intro() {
                   name: "test",
                   runsOn: "ubuntu-latest",
                   steps: [
-                    { kind: "uses", label: "actions/checkout@v4" },
+                    { kind: "uses", label: "actions/checkout@v7" },
                     { kind: "run", label: "npm test" },
                   ],
                 },
               ]}
             />
+            <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
+              この編のコード例にある<code>actions/checkout@v7</code>と
+              <code>actions/setup-node@v7</code>は、2026年12月時点で最新のメジャーバージョンです。
+              メジャーバージョンは更新されるので、採用するときは各アクションのREADMEで現行のバージョンを確かめてください。
+            </p>
           </section>
 
           <section>

@@ -276,11 +276,11 @@ export default function Reference() {
               headers={["アクション", "用途"]}
               rows={[
                 [
-                  "actions/checkout@v4",
+                  "actions/checkout@v7",
                   "リポジトリをランナーへ取り出す。ほぼ全ジョブの最初の step",
                 ],
                 [
-                  "actions/setup-node@v4",
+                  "actions/setup-node@v7",
                   "Node.js のセットアップ。cache: npm で依存キャッシュも兼ねる",
                 ],
                 [
@@ -459,7 +459,7 @@ export default function Reference() {
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == '___'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm test
       - name: 失敗時にログを保存
         if: ___()
@@ -472,7 +472,7 @@ export default function Reference() {
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci && npm test
       - name: 失敗時にログを保存
         if: failure()
