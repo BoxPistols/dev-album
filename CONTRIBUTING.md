@@ -47,7 +47,7 @@ PR には `.github/labeler.yml` により変更パスからラベルが自動付
 ## レビューとマージ
 
 - レビューを受けずに `main` へ入れない（自作自演マージをしない）。
-- CIがすべて成功していることを、マージの前提にする。`.github/workflows/ci.yml`は3ジョブ構成で、`verify`（型チェック / Unitテスト / ビルド）、`e2e`（Playwrightの全スペック。axe-coreによるa11y検査を3テーマぶん含む。2つに分けて並べて走らせる）、`p5`（p5.jsのスケッチの実行検査）のすべてが対象。
+- CIがすべて成功していることを、マージの前提にする。`.github/workflows/ci.yml`は3ジョブ構成で、`verify`（型チェック / Unitテスト / ビルド）、`e2e`（Playwrightの全スペック。axe-coreによるa11y検査を3テーマぶん含む。2つに分けて並べて走らせる）、`p5`（p5.jsのスケッチの実行検査。同じく2つに分ける）のすべてが対象。
 - `.github/CODEOWNERS` で指名された担当のレビューを尊重する。
 
 > 注意: これらを**技術的に強制**するには、GitHub 側で `main` のブランチ保護またはルールセットを別途設定する必要がある（`Require a pull request before merging` / `Require review from Code Owners` / CI を必須ステータスチェックに指定）。`.github/CODEOWNERS` はレビュー依頼を自動化するだけで、それ単体ではマージを止めない。この設定手順自体が教材「マージガバナンス」の題材。

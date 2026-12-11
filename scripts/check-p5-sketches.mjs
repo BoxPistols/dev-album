@@ -11,6 +11,7 @@
 //   CHROMIUM_PATH=/path/to/chrome pnpm check:p5   既定のブラウザが無い環境
 //   pnpm check:p5 --jobs=1             並べて走らせる本数（既定は4）。重いスケッチの調査は1にする
 //   pnpm check:p5 --fake-media         カメラ・マイクを擬似デバイスで許可して走らせる
+//   pnpm check:p5 --shard=1/2          全スケッチを2組に分けた1組目だけ検査（CIで並べて走らせる用）
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -28,17 +29,30 @@ const fakeMedia = args.includes('--fake-media');
 const jobs = Math.max(1, Number(args.find((a) => a.startsWith('--jobs='))?.slice('--jobs='.length)) || 4);
 const filters = args.filter((a) => !a.startsWith('--'));
 
+// --shard=N/M。形が違うときは黙って全件にせず止める（CIで検査が減ったことに気づけなくなる）
+const shardArg = args.find((a) => a.startsWith('--shard='))?.slice('--shard='.length);
+const shard = shardArg ? shardArg.match(/^(\d+)\/(\d+)$/)?.slice(1).map(Number) : null;
+if (shardArg && !(shard && shard[1] >= 1 && shard[0] >= 1 && shard[0] <= shard[1])) {
+  console.error(`--shardの指定が不正です: ${shardArg}（例: --shard=1/2）`);
+  process.exit(1);
+}
+
 const files = listPageFiles(PAGES_DIR).filter(
   (f) => filters.length === 0 || filters.some((x) => f.includes(x)),
 );
 
-const targets = [];
+const allTargets = [];
 for (const file of files) {
   const src = fs.readFileSync(file, 'utf8');
   for (const sketch of extractSketches(src)) {
-    targets.push({ file: path.relative(PAGES_DIR, file), ...sketch });
+    allTargets.push({ file: path.relative(PAGES_DIR, file), ...sketch });
   }
 }
+
+// 重いスケッチは同じ章に固まるので、前半・後半で切らずに1件おきに振り分ける
+const targets = shard
+  ? allTargets.filter((_, i) => i % shard[1] === shard[0] - 1)
+  : allTargets;
 
 if (targets.length === 0) {
   console.error('検査対象のスケッチが0件です');
@@ -156,5 +170,6 @@ await Promise.all(
 await browser.close();
 server.close();
 
-console.log(`\n${targets.length} 件中 ${targets.length - failures.length} 件が正常`);
+const scope = shard ? `（全${allTargets.length}件のうち${shard[0]}/${shard[1]}組目）` : '';
+console.log(`\n${targets.length} 件中 ${targets.length - failures.length} 件が正常${scope}`);
 process.exit(failures.length > 0 ? 1 : 0);
