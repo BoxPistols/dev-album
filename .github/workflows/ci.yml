@@ -143,7 +143,13 @@ jobs:
   # 検査は自分でサーバーを立てるので、e2eの結果には依存しない
   p5:
     runs-on: ubuntu-latest
+    # 検査だけで5〜9分かかり、遅い回が10分で打ち切られていたので、スケッチを2組に分けて並べる。
+    # ジョブのキーはp5のままで、チェック名がp5 (1)とp5 (2)になる
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -163,4 +169,4 @@ jobs:
         run: bash .github/scripts/install-playwright-browser.sh
 
       - name: p5.jsのスケッチの実行検査
-        run: pnpm check:p5 --fake-media
+        run: pnpm check:p5 --fake-media --shard=${{ matrix.shard }}/${{ strategy.job-total }}
