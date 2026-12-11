@@ -423,6 +423,7 @@ export function StyledPage() {
                 子要素の選択には <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-child()</code> ではなく
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-of-type()</code> を使います。
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code> とレジストリが必要だったのは v6.0〜v6.2 です。
+                v7（2026年12月時点でアルファ）はインラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトに置くレジストリ経由でスタイルを出す方式になります。
               </p>
             </InfoBox>
           </section>

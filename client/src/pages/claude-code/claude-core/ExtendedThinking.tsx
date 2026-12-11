@@ -77,7 +77,7 @@ export default function ExtendedThinking() {
 # モデル選択メニューを表示
 > /model`} language="bash" />
             <p className="text-xs text-muted-foreground mt-4">
-              エイリアス（opus / sonnet / haiku / fable）は、その時点で推奨されるバージョンに解決されます。特定バージョンに固定したい場合は完全名（claude-sonnet-4-6等）を指定します。最上位のFable（<code>--model fable</code>。2026年11月時点ではFable 5.1に解決される。Claude apps gatewayのセッションではFable 5に解決されるので、5.1を使うには <code>claude-fable-5-1</code> を指定する）は長時間の自律タスク向けで、既定モデルではありません。
+              エイリアス（opus / sonnet / haiku / fable）は、その時点で推奨されるバージョンに解決されます。特定バージョンに固定したい場合は完全名（claude-sonnet-4-6等）を指定します。最上位のFable（<code>--model fable</code>。2026年12月時点ではFable 5.2に解決される。Claude apps gatewayのセッションではFable 5に解決されるので、5.2を使うには<code>/model claude-fable-5-2</code>を指定する）は長時間の自律タスク向けで、既定モデルではありません。
             </p>
           </section>
 
@@ -93,8 +93,8 @@ export default function ExtendedThinking() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
                 { level: 'low', desc: '最小限の推論。短く影響範囲が限定されたタスク向き。', color: 'emerald' },
-                { level: 'medium', desc: '範囲の明確な日常の実装向き。Opus 5.5 / Sonnet 5.5 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', color: 'blue' },
-                { level: 'high', desc: '多くのモデルの既定値（Opus 5.5・Sonnet 5.5・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', color: 'purple' },
+                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', color: 'blue' },
+                { level: 'high', desc: '多くのモデルの既定値（Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', color: 'purple' },
               ].map(item => (
                 <div key={item.level} className={`p-4 rounded-xl border border-${item.color}-200 dark:border-${item.color}-900 bg-${item.color}-50 dark:bg-${item.color}-950/20`}>
                   <div className="flex items-center gap-2 mb-2">

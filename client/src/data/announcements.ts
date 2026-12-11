@@ -20,6 +20,51 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-11-claude-code-permission-plan",
+    date: "2026-12-11",
+    title: "パーミッションモードとプランモードの説明を、現行の公式ドキュメントに合わせた",
+    description:
+      "defaultモードで確認なしに動くのは、作業ディレクトリ内の読み取りと、サブエージェントの起動のような承認の要らない操作。bypassPermissionsにも自動承認されない例外がある。プランモードで止められるのはファイルツールによる編集で、計画中のシェルコマンドはファイルを変えることがある。クリティカルパスへの削除は、実行前に対象を確かめられないものを分類器が判断する。",
+    category: "fix",
+    link: "/claude-code/claude-core/permission-modes",
+  },
+  {
+    id: "2026-12-11-claude-code-computer-use",
+    date: "2026-12-11",
+    title: "computer useの利用条件を直した",
+    description:
+      "research previewの表記を外した。CLIではmacOS 14以降と対話セッションが要る。Pro / Max / Ultraで使え、Team / Enterpriseは公開ベータ（v2.1.336以降、Ownerが組織で有効にする）。作業中の問いでTurn onを選ぶと、/mcpで無効にしたプロジェクトを除く全プロジェクトで有効になる。",
+    category: "fix",
+    link: "/claude-code/best-practices/browser-verification",
+  },
+  {
+    id: "2026-12-11-claude-code-ide-shortcuts",
+    date: "2026-12-11",
+    title: "VS Code拡張のショートカットと、Shift+Enterの対応状況を直した",
+    description:
+      "Focus InputはWindowsがAlt+Y、LinuxがCtrl+Esc。Open in New TabはWindowsがShift+Alt+Y。Shift+Enterが設定なしで動く一覧からApple Terminalを外し、Windows Terminalは1.25以降とした。",
+    category: "fix",
+    link: "/claude-code/ide-agent-teams/ide-integration",
+  },
+  {
+    id: "2026-12-11-claude-code-fable-skills-sessions",
+    date: "2026-12-11",
+    title: "Fable 5.2、スキルのmodelとeffort、セッションの同時再開の説明を直した",
+    description:
+      "fableエイリアスはFable 5.2に解決され、effortの既定はmedium。スキルのmodelは自分が/nameで起動したターンに効き、effortは現在のターンの残りに効く。同じセッションを同時に再開すると片方のメッセージが欠けることがあるので、--fork-sessionで分ける。.claude/rules/の循環リンクの記述は、公式ドキュメントから消えたので外した。LMOpsのモデル比較の表にはFableの行を足した。",
+    category: "fix",
+    link: "/claude-code/claude-core/extended-thinking",
+  },
+  {
+    id: "2026-12-11-storybook-11-test-runner",
+    date: "2026-12-11",
+    title: "Storybook 11でtest-runnerが使えない件と、styled-components v7の変更を追記した",
+    description:
+      "@storybook/test-runnerはStorybook 11に対応しておらず、Vitest addon（@storybook/addon-vitest）への移行が案内されている。styled-components v7（2026年12月時点でアルファ）は、インラインのstyleタグをやめてレジストリ経由に変わる。",
+    category: "fix",
+    link: "/react/storybook/structure",
+  },
+  {
     id: "2026-12-11-content-export-llms-skills",
     date: "2026-12-11",
     title: "各ページの本文をMarkdownで配る（llms.txtとAgent Skills）",

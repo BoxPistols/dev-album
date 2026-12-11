@@ -393,9 +393,15 @@ print(response.content)`}
                   </tr>
                   <tr className="bg-card">
                     <td className="py-3 px-4 font-medium text-foreground">Opus</td>
+                    <td className="py-3 px-4 text-muted-foreground">高性能</td>
+                    <td className="py-3 px-4 text-muted-foreground">高価</td>
+                    <td className="py-3 px-4 text-muted-foreground">複雑な推論、分析、創造的タスク</td>
+                  </tr>
+                  <tr className="bg-card">
+                    <td className="py-3 px-4 font-medium text-foreground">Fable</td>
                     <td className="py-3 px-4 text-muted-foreground">最高性能</td>
                     <td className="py-3 px-4 text-muted-foreground">最も高価</td>
-                    <td className="py-3 px-4 text-muted-foreground">複雑な推論、分析、創造的タスク</td>
+                    <td className="py-3 px-4 text-muted-foreground">要求の厳しい推論、長時間の自律的な作業</td>
                   </tr>
                 </tbody>
               </table>

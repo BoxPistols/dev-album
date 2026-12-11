@@ -102,8 +102,8 @@ export default function ExplorePlanCodeCommit() {
               をステータスバーに <code>⏸ plan mode on</code>{" "}
               と表示されるまで押すか、起動時にフラグで指定します。プランモード中の
               Claude はファイルを読んで調査しますが、
-              <strong>ソースコードの編集は計画を承認するまでブロック</strong>
-              されます。
+              <strong>ファイルツールによる編集は、編集か計画を承認するまで通常はブロック</strong>
+              されます。計画中に実行されるシェルコマンドは、ファイルを変えることがあります。
             </p>
             <CodeBlock
               code={`# 起動時からプランモードに入る

@@ -463,9 +463,9 @@
   "claim": "3D シーン内にテキストを表示するコンポーネントです。 SDF（Signed Distance Field）ベースのレンダリングにより、 どのズームレベルでも鮮明に表示されます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://github.com/pmndrs/drei/blob/master/docs/abstractions/text.mdx",
-  "quote": "Hi-quality text rendering w/ signed distance fields (SDF) and antialiasing, using [troika-3d-text](https://github.com/protectwise/troika/tree/master/packages/troika-3d-text). All of troikas props are valid! Text is suspense-based!",
+  "quote": "High-quality text rendering w/ signed distance fields (SDF) and antialiasing, using [troika-3d-text](https://github.com/protectwise/troika/tree/master/packages/troika-3d-text). All of troikas props are valid! Text is suspense-based!",
   "correction": "",
-  "evidence": "drei 公式ドキュメント原文 (raw.githubusercontent.com/pmndrs/drei/master/docs/abstractions/text.mdx) で SDF ベースであることを逐語確認。実装 src/core/Text.tsx も `import { Text as TextMeshImpl, preloadFont } from 'troika-three-text'` で troika を使い、props に sdfGlyphSize / debugSDF を持つ。troika-three-text README 冒頭も「provides high quality text rendering in Three.js scenes, using signed distance fields (SDF) and antialiasing using standard derivatives」。ただし『どのズームレベルでも鮮明』という文言は一次情報には無く SDF の一般的性質からの言い換え。troika の sdfGlyphSize の説明は「Larger sizes can improve the quality of glyph rendering by increasing the sharpness of corners and preventing loss of very thin lines」と品質が SDF サイズ依存であることを述べている点は留意（描画方式が SDF である点のみ CONFIRMED）。"
+  "evidence": "drei 公式ドキュメント原文 (raw.githubusercontent.com/pmndrs/drei/master/docs/abstractions/text.mdx) で SDF ベースであることを逐語確認。実装 src/core/Text.tsx も `import { Text as TextMeshImpl, preloadFont } from 'troika-three-text'` で troika を使い、props に sdfGlyphSize / debugSDF を持つ。troika-three-text README 冒頭も「provides high quality text rendering in Three.js scenes, using signed distance fields (SDF) and antialiasing using standard derivatives」。ただし『どのズームレベルでも鮮明』という文言は一次情報には無く SDF の一般的性質からの言い換え。troika の sdfGlyphSize の説明は「Larger sizes can improve the quality of glyph rendering by increasing the sharpness of corners and preventing loss of very thin lines」と品質が SDF サイズ依存であることを述べている点は留意（描画方式が SDF である点のみ CONFIRMED）。 2026-12-11再照合: 冒頭の語がHi-qualityからHigh-qualityに変わっただけで、SDFによる描画という内容は同じ。"
  },
  {
   "file": "threejs/practical/r3f-drei.tsx",
@@ -481,9 +481,9 @@
   "claim": "PresentationControls - ドラッグで回転するプレゼン向けコントロール",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://github.com/pmndrs/drei/blob/master/docs/controls/presentation-controls.mdx",
-  "quote": "Semi-OrbitControls with spring-physics, polar zoom and snap-back, for presentational purposes. These controls do not turn the camera but will spin their contents. They will not suddenly come to rest when they reach limits like OrbitControls do, but rather smoothly anticipate stopping position.\n\n```jsx\n<PresentationControls\n  enabled={true} // the controls can be disabled by setting this to false\n  global={false} // Spin globally or by dragging the model",
+  "quote": "Semi-OrbitControls with damping, polar zoom and snap-back, for presentational purposes. These controls do not turn the camera but will spin their contents. They will not suddenly come to rest when they reach limits like OrbitControls do, but rather smoothly anticipate stopping position. [...] global={false} // Spin globally or by dragging the model",
   "correction": "",
-  "evidence": "drei 公式ドキュメント docs/controls/presentation-controls.mdx を raw 取得。「for presentational purposes」＝プレゼン向け、「will spin their contents」および prop 注記「Spin globally or by dragging the model」＝ドラッグで回転、を逐語確認。実体は src/web/PresentationControls.tsx（src/core 配下ではない）で、src/web/index.ts の 6 行目 `export * from './PresentationControls'` により現行 master でもエクスポート済み。なお回転するのはカメラではなく中身（These controls do not turn the camera）である点は教材の記述と矛盾しない。"
+  "evidence": "drei 公式ドキュメント docs/controls/presentation-controls.mdx を raw 取得。「for presentational purposes」＝プレゼン向け、「will spin their contents」および prop 注記「Spin globally or by dragging the model」＝ドラッグで回転、を逐語確認。実体は src/web/PresentationControls.tsx（src/core 配下ではない）で、src/web/index.ts の 6 行目 `export * from './PresentationControls'` により現行 master でもエクスポート済み。なお回転するのはカメラではなく中身（These controls do not turn the camera）である点は教材の記述と矛盾しない。 2026-12-11再照合: spring-physicsの語がdampingに変わり、例のconfigがdampingのpropに置き換わった。プレゼン向けで中身をドラッグして回すという内容は同じ。"
  },
  {
   "file": "threejs/practical/portfolio-scene.tsx",
@@ -1219,9 +1219,9 @@
   "claim": "styled-components は JavaScript のランタイムで CSS を生成するため、\n                Server Component では使用できません。",
   "verdict": "REFUTED",
   "sourceUrl": "https://styled-components.com/docs/advanced",
-  "quote": "styled-components now natively supports React Server Components (RSC) with zero configuration.",
+  "quote": "styled-components natively supports React Server Components (RSC) without needing 'use client' on styled component modules. [...] In v6.3-v6.7, server components emit inline <style> tags automatically. In v7, server component styles route through your style registry (ServerStyleSheet + StyleSheetManager) with no inline <style> tags",
   "correction": "styled-components v6.3.0（npm 公開日 2026-01-10、現行は 6.5.3）以降は React Server Components をゼロ設定でネイティブサポートし、`'use client'` もレジストリも不要になった。公式ドキュメントは RSC での挙動として「No `'use client'` directive required」「CSS is automatically injected inline via `<style>` tags」を挙げ、`ThemeProvider` が pass-through になる等の制約を列挙している。`'use client'` とレジストリが必須だったのは v6.0〜v6.2。したがって「Server Component では使用できません」は現行版では成り立たない（Next.js 公式の CSS-in-JS ガイドからも、かつてあった「CSS-in-JS libraries which require runtime JavaScript are not currently supported in Server Components」の一文は削除されている）。",
-  "evidence": "https://styled-components.com/docs/advanced を curl -sL で取得し、HTML からタグを除去して #react-server-components 節を逐語確認（「styled-components now natively supports React Server Components (RSC) with zero configuration.」「No 'use client' directive required」「React Server Components (v6.3.0+)」）。npm view styled-components version → 6.5.3、npm view styled-components time で 6.3.0 の公開日 2026-01-10 を確認。Next.js 側は https://nextjs.org/docs/app/guides/css-in-js.md（v16.3.1）を取得し、現行の警告文が「Using CSS-in-JS with newer React features like Server Components and Streaming requires library authors to support the latest version of React」だけになっていること、および https://raw.githubusercontent.com/vercel/next.js/v15.0.0/docs/02-app/01-building-your-application/05-styling/04-css-in-js.mdx にあった「**Warning:** CSS-in-JS libraries which require runtime JavaScript are not currently supported in Server Components.」が現行 canary（https://raw.githubusercontent.com/vercel/next.js/canary/docs/01-app/02-guides/css-in-js.mdx）で削除済みであることを差分で確認した。"
+  "evidence": "https://styled-components.com/docs/advanced を curl -sL で取得し、HTML からタグを除去して #react-server-components 節を逐語確認（「styled-components now natively supports React Server Components (RSC) with zero configuration.」「No 'use client' directive required」「React Server Components (v6.3.0+)」）。npm view styled-components version → 6.5.3、npm view styled-components time で 6.3.0 の公開日 2026-01-10 を確認。Next.js 側は https://nextjs.org/docs/app/guides/css-in-js.md（v16.3.1）を取得し、現行の警告文が「Using CSS-in-JS with newer React features like Server Components and Streaming requires library authors to support the latest version of React」だけになっていること、および https://raw.githubusercontent.com/vercel/next.js/v15.0.0/docs/02-app/01-building-your-application/05-styling/04-css-in-js.mdx にあった「**Warning:** CSS-in-JS libraries which require runtime JavaScript are not currently supported in Server Components.」が現行 canary（https://raw.githubusercontent.com/vercel/next.js/canary/docs/01-app/02-guides/css-in-js.mdx）で削除済みであることを差分で確認した。 2026-12-11再照合: 「with zero configuration」の語が消え、v6.3〜v6.7はインラインのstyleタグを自動で出し、v7（2026-12-11時点でアルファ。npmのlatestは6.7.0）はルートレイアウトのレジストリ経由に変わると書かれている。Server Componentで使えるという反証は有効。教材の「レジストリが必要だったのはv6.0〜v6.2」にv7の扱いを足した。"
  },
  {
   "file": "react/nextjs-css/CssModulesSc.tsx",
@@ -1768,8 +1768,8 @@
   "claim": "React 公式も「複雑な state ロジックには useReducer を推奨」しています。",
   "verdict": "UNDETERMINED",
   "sourceUrl": "https://react.dev/learn/extracting-state-logic-into-a-reducer",
-  "quote": "We recommend using a reducer if you often encounter bugs due to incorrect state updates in some component, and want to introduce more structure to its code. You don't have to use reducers for everything: feel free to mix and match! You can even `useState` and `useReducer` in the same component.",
-  "evidence": "candidateSource の記事本文を公式リポジトリ reactjs/react.dev の src/content/learn/extracting-state-logic-into-a-reducer.md から curl で取得し grep で確認（ページ自体も HTTP 200）。現行 react.dev が明示的に「推奨する」と書いているのは『バグが頻発し構造を入れたいとき』という条件で、『複雑な state ロジック』を推奨条件として名指しした文はない。近い記述は比較節の 'Readability: `useState` is very easy to read when the state updates are simple. When they get more complex, they can bloat your component's code and make it difficult to scan. In this case, `useReducer` lets you cleanly separate the _how_ of update logic from the _what happened_ of event handlers.' で、複雑化した場合の利点には触れるが「推奨」の語は使っていない。一方、旧公式ドキュメント legacy.reactjs.org/docs/hooks-reference.html（HTTP 200、更新停止済みのアーカイブ）には 'useReducer is usually preferable to useState when you have complex state logic that involves multiple sub-values or when the next state depends on the previous one.' があり、主張の趣旨に一致する。現行公式の逐語では裏が取れず、旧公式アーカイブでのみ一致するため、鉤括弧付きの引用形式が現行公式の記述として正しいかは確定できない。",
+  "quote": "We recommend using a reducer if you often encounter bugs due to incorrect state updates in some component, and want to introduce more structure to its code. You don't have to use reducers for everything: feel free to mix and match! You can even use `useState` and `useReducer` in the same component.",
+  "evidence": "candidateSource の記事本文を公式リポジトリ reactjs/react.dev の src/content/learn/extracting-state-logic-into-a-reducer.md から curl で取得し grep で確認（ページ自体も HTTP 200）。現行 react.dev が明示的に「推奨する」と書いているのは『バグが頻発し構造を入れたいとき』という条件で、『複雑な state ロジック』を推奨条件として名指しした文はない。近い記述は比較節の 'Readability: `useState` is very easy to read when the state updates are simple. When they get more complex, they can bloat your component's code and make it difficult to scan. In this case, `useReducer` lets you cleanly separate the _how_ of update logic from the _what happened_ of event handlers.' で、複雑化した場合の利点には触れるが「推奨」の語は使っていない。一方、旧公式ドキュメント legacy.reactjs.org/docs/hooks-reference.html（HTTP 200、更新停止済みのアーカイブ）には 'useReducer is usually preferable to useState when you have complex state logic that involves multiple sub-values or when the next state depends on the previous one.' があり、主張の趣旨に一致する。現行公式の逐語では裏が取れず、旧公式アーカイブでのみ一致するため、鉤括弧付きの引用形式が現行公式の記述として正しいかは確定できない。 2026-12-11再照合: 最後の文にuseの語が補われただけで、内容は同じ。",
   "correction": ""
  },
  {
@@ -2470,18 +2470,18 @@
   "claim": "Claude Code は prompt cache を自動的に利用する。毎回同じ prefix（CLAUDE.md、@import 群、Skills）を 読み込むセッションでは、キャッシュ読み取りは通常の入力トークンより 大幅に安価になり、レイテンシも下がる。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/prompt-caching",
-  "quote": "Claude Code manages prompt caching automatically. [...] Prompt caching makes Claude Code faster and more cost-efficient. [...] Tokens served from cache on this turn, billed at the model's cached token rate, below the standard input rate",
+  "quote": "Prompt caching makes Claude Code faster and more cost-efficient. [...] Claude Code handles prompt caching for you, unless you disable it. [...] Tokens served from cache on this turn, billed at the model's cached token rate, below the standard input rate",
   "correction": "",
-  "evidence": "WebFetch で https://code.claude.com/docs/en/prompt-caching を取得。「Claude Code handles prompt caching for you, unless you disable it」「Prompt caching makes Claude Code faster and more cost-efficient」および Check cache performance 節の表から、自動利用・約10%の単価・高速化が逐語で確認できた。補足（教材の括弧書きへの留保）: 同ページの層の表では安定プレフィックスは「System prompt」と「Project context（CLAUDE.md, auto memory, unscoped rules）」で、Skills はプレフィックスに入らない。「Skills and commands inject their instructions as user messages at the point of invocation」とあり、Skill 呼び出しはキャッシュを壊さず末尾に追記される。主張の核（自動キャッシュ・大幅に安価・低レイテンシ）は正しいが、括弧内の「Skills」は prefix の構成要素としては不正確。 2026-11-07再照合: cache_read_input_tokensの説明から「roughly 10%」が消え、料金ページ参照に変わった。自動利用と割安さは成り立つ（料金ページで0.1倍以下）が、prefixの構成とCLAUDE.md編集の記述は現行と違う。"
+  "evidence": "WebFetch で https://code.claude.com/docs/en/prompt-caching を取得。「Claude Code handles prompt caching for you, unless you disable it」「Prompt caching makes Claude Code faster and more cost-efficient」および Check cache performance 節の表から、自動利用・約10%の単価・高速化が逐語で確認できた。補足（教材の括弧書きへの留保）: 同ページの層の表では安定プレフィックスは「System prompt」と「Project context（CLAUDE.md, auto memory, unscoped rules）」で、Skills はプレフィックスに入らない。「Skills and commands inject their instructions as user messages at the point of invocation」とあり、Skill 呼び出しはキャッシュを壊さず末尾に追記される。主張の核（自動キャッシュ・大幅に安価・低レイテンシ）は正しいが、括弧内の「Skills」は prefix の構成要素としては不正確。 2026-11-07再照合: cache_read_input_tokensの説明から「roughly 10%」が消え、料金ページ参照に変わった。自動利用と割安さは成り立つ（料金ページで0.1倍以下）が、prefixの構成とCLAUDE.md編集の記述は現行と違う。 2026-12-11再照合: 「manages prompt caching automatically」の文が「handles prompt caching for you, unless you disable it」に変わった。自動で使われ、読み取りが割安という内容は同じ。"
  },
  {
   "file": "claude-code/claude-core/ContextEngineering.tsx",
   "claim": "キャッシュヒット率や使用量の内訳は /usage で確認できる。",
-  "verdict": "UNDETERMINED",
-  "sourceUrl": "https://code.claude.com/docs/en/costs",
-  "quote": "The Session block at the top of `/usage` shows detailed token usage statistics for your current session.  [...]  Usage by model:\n   claude-sonnet-4-6:  1.2k input, 5.3k output, 940.0k cache read, 50.0k cache write ($0.55)",
+  "verdict": "CONFIRMED",
+  "sourceUrl": "https://code.claude.com/docs/en/prompt-caching",
+  "quote": "For a per-session summary, run `/usage`. After the main conversation's first response, Claude Code adds a `Prompt cache (main)` line to the Session block, showing the session's hit ratio, miss count, and whether the cache is warm right now.",
   "correction": "",
-  "evidence": "curl で https://code.claude.com/docs/en/costs.md、https://code.claude.com/docs/en/commands.md を取得し grep、加えて https://code.claude.com/docs/en/prompt-caching を WebFetch。「使用量の内訳」の部分は確認できる（`/usage` は cache read / cache write のトークン数を含む Session ブロックを表示し、Pro/Max/Team/Enterprise では skill・subagent・plugin・MCP サーバー別の Attribution と、cache misses 等の Behavior flags を表示する）。一方「キャッシュヒット率」は一次情報で裏が取れない: `/usage` の出力に率（%）としてのヒット率の記載は無くトークン数のみで、公式の「Check cache performance」節は「The most direct way to watch them live is a statusline script that reads the `current_usage` object」と statusline / OpenTelemetry を案内し `/usage` に言及していない。率そのものは表示されない可能性が高いが、cache read/write 数から導出はできるため誤りとも断定できない。実機の TUI で `/usage` 画面を目視確認していないため UNDETERMINED とした。"
+  "evidence": "curl で https://code.claude.com/docs/en/costs.md、https://code.claude.com/docs/en/commands.md を取得し grep、加えて https://code.claude.com/docs/en/prompt-caching を WebFetch。「使用量の内訳」の部分は確認できる（`/usage` は cache read / cache write のトークン数を含む Session ブロックを表示し、Pro/Max/Team/Enterprise では skill・subagent・plugin・MCP サーバー別の Attribution と、cache misses 等の Behavior flags を表示する）。一方「キャッシュヒット率」は一次情報で裏が取れない: `/usage` の出力に率（%）としてのヒット率の記載は無くトークン数のみで、公式の「Check cache performance」節は「The most direct way to watch them live is a statusline script that reads the `current_usage` object」と statusline / OpenTelemetry を案内し `/usage` に言及していない。率そのものは表示されない可能性が高いが、cache read/write 数から導出はできるため誤りとも断定できない。実機の TUI で `/usage` 画面を目視確認していないため UNDETERMINED とした。 2026-12-11再照合: costsの「The Session block at the top of /usage」の文は書き直された。prompt-cachingに、/usageのSessionブロックがキャッシュのhit ratioとmiss countを出すと明記された（v2.1.251以降）ので、当時は裏が取れなかった「キャッシュヒット率」も確認できる。出典をprompt-cachingへ移し、判定をCONFIRMEDにした。教材の現在の文は使用量の内訳だけを述べていて、修正は不要。"
  },
  {
   "file": "claude-code/claude-core/ContextManagement.tsx",
@@ -2497,9 +2497,9 @@
   "claim": "high / 既定値。トークン消費と知能のバランス。大半のタスクに適する。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/model-config",
-  "quote": "The model's default effort: `high` on every model that supports effort, except that Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium` and Opus 4.7 defaults to `xhigh`. [...] | `high` | Work where verification matters or edge cases are likely, such as fixing a bug in an existing codebase. The default on every model except Opus 5.5, Sonnet 5.5, Haiku 5.5, and Opus 4.7 |",
+  "quote": "The model's default effort: Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium`, and Opus 4.7 defaults to `xhigh`. Other models in the effort levels table default to `high`. [...] | `high` | Work where verification matters or edge cases are likely, such as fixing a bug in an existing codebase. The default on the other models in the effort table |",
   "correction": "",
-  "evidence": "WebFetch で https://code.claude.com/docs/en/model-config を取得し「Adjust effort level」「Choose an effort level」節を確認。`high` = 「Balances token usage and intelligence」＝「トークン消費と知能のバランス」、「The default suits most coding tasks」＝「大半のタスクに適する」に一致。API 側 https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の表も「| `high` (default) | Claude almost always thinks. Provides deep reasoning on complex tasks. |」で既定を裏付ける。批判点への回答: 入力の why にある「Fable 5・Opus 4.7 以降は xhigh が既定」は公式と食い違う。xhigh 既定は Opus 4.7 のみで、Fable 5 / Opus 4.8 / Opus 5 / Sonnet 5 はいずれも既定 high（ただし Fable 5・Opus 4.8・Opus 4.7 は初回起動時にモデル既定を保持する hold がある）。本 claim 側（high が既定）が正しく、SlashCommands.tsx 側の記述を要修正。 2026-11-07再照合: highが既定なのはOpus 5.5 / Sonnet 5.5 / Haiku 5.5 / Opus 4.7以外のモデルに限られ、既定モデルのOpus 5.5はmediumになった。highの説明も「バランス」から検証重視の作業向けに変わった。"
+  "evidence": "WebFetch で https://code.claude.com/docs/en/model-config を取得し「Adjust effort level」「Choose an effort level」節を確認。`high` = 「Balances token usage and intelligence」＝「トークン消費と知能のバランス」、「The default suits most coding tasks」＝「大半のタスクに適する」に一致。API 側 https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の表も「| `high` (default) | Claude almost always thinks. Provides deep reasoning on complex tasks. |」で既定を裏付ける。批判点への回答: 入力の why にある「Fable 5・Opus 4.7 以降は xhigh が既定」は公式と食い違う。xhigh 既定は Opus 4.7 のみで、Fable 5 / Opus 4.8 / Opus 5 / Sonnet 5 はいずれも既定 high（ただし Fable 5・Opus 4.8・Opus 4.7 は初回起動時にモデル既定を保持する hold がある）。本 claim 側（high が既定）が正しく、SlashCommands.tsx 側の記述を要修正。 2026-11-07再照合: highが既定なのはOpus 5.5 / Sonnet 5.5 / Haiku 5.5 / Opus 4.7以外のモデルに限られ、既定モデルのOpus 5.5はmediumになった。highの説明も「バランス」から検証重視の作業向けに変わった。 2026-12-11再照合: mediumが既定のモデルにFable 5.2が加わった。教材のmediumとhighの説明にFable 5.2を足し、fableエイリアスの解決先もFable 5.2に直した。"
  },
  {
   "file": "claude-code/claude-core/ExtendedThinking.tsx",
@@ -2524,18 +2524,18 @@
   "claim": "xhigh より深い推論。Fable 5 / Opus 4.7 以降などで利用可能。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/model-config",
-  "quote": "| Fable 5.1 and Fable 5 | `low`, `medium`, `high`, `xhigh`, `max` |\n| Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7 | `low`, `medium`, `high`, `xhigh`, `max` |",
+  "quote": "| Fable models | `low`, `medium`, `high`, `xhigh`, `max` |\n| Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7 | `low`, `medium`, `high`, `xhigh`, `max` |",
   "correction": "",
-  "evidence": "公式ドキュメントの effort レベル表で、max を持つのは Fable 5 と Opus 5 / Sonnet 5 / Opus 4.8 / Opus 4.7。Opus 4.6 と Sonnet 4.6 は low / medium / high / max（xhigh なし）。フラグメント付き URL では Markdown 原文を取得できないため sourceUrl をページ本体に差し替えた。 2026-11-07再照合: Fable 5.1と5.5世代が表に加わったが、xhighがFable 5やOpus 4.7以降で使える点は同じ。"
+  "evidence": "公式ドキュメントの effort レベル表で、max を持つのは Fable 5 と Opus 5 / Sonnet 5 / Opus 4.8 / Opus 4.7。Opus 4.6 と Sonnet 4.6 は low / medium / high / max（xhigh なし）。フラグメント付き URL では Markdown 原文を取得できないため sourceUrl をページ本体に差し替えた。 2026-11-07再照合: Fable 5.1と5.5世代が表に加わったが、xhighがFable 5やOpus 4.7以降で使える点は同じ。 2026-12-11再照合: 表のFableの行が「Fable 5.1 and Fable 5」から「Fable models」にまとめられた。xhighとmaxを使えるモデルは同じ。"
  },
  {
   "file": "claude-code/claude-intro/ClaudeCodeIntro.tsx",
   "claim": "VS Code サイドバー/タブパネル、インラインdiff表示、チェックポイントによるロールバック。Cmd+Esc でフォーカス切替。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://code.claude.com/docs/en/ide-integrations",
-  "quote": "Install and configure the Claude Code extension for VS Code. Get AI coding assistance with inline diffs, @-mentions, plan review, and keyboard shortcuts.\n\n[...]\n\n* **Secondary sidebar**: the right side of the window. Keeps Claude visible while you code.\n* **Primary sidebar**: the left sidebar with icons for Explorer, Search, etc.\n* **Editor area**: opens Claude as a tab alongside your files. Useful for side tasks.\n\n[...]\n\nThe VS Code extension supports checkpoints, which track Claude's file edits and let you rewind to a previous state. Hover over any message to reveal the rewind button, then choose from three options:\n\n[...]\n\nSome shortcuts depend on which panel is \"focused\" (receiving keyboard input). When your cursor is in a code file, the editor is focused. When your cursor is in Claude's prompt box, Claude is focused. Use `Cmd+Esc` / `Ctrl+Esc` to toggle between them.",
+  "sourceUrl": "https://code.claude.com/docs/en/vs-code-guide",
+  "quote": "| 4 | Chat panel | Read your conversation with Claude, in an editor tab or a sidebar | [...] When Claude asks permission to edit a text file, as it does in Manual mode, a diff opens in the editor. [...] To undo Claude's file edits, go to the chat panel, hover over the message you sent before them, click its curved arrow button, and select Rewind code to here.",
   "correction": "",
-  "evidence": "curl -sL https://code.claude.com/docs/en/ide-integrations.md で raw markdown を取得（52108 bytes）。4 要素を個別に照合した。(1) サイドバー/タブパネル: \"Choose where Claude lives\" 節（行 165-169）に Secondary sidebar / Primary sidebar / Editor area (tab) が列挙され、設定 `preferredLocation` も既定 `panel` で \"`sidebar` (right) or `panel` (new tab)\"（行 344）。(2) インライン diff: ページ description（行 7）に \"inline diffs\"。本文 \"Review changes\"（行 81）では \"shows a side-by-side comparison of the original and proposed changes\" と表現される。(3) チェックポイント: \"Rewind with checkpoints\"（行 370-372）+ 機能比較表で Checkpoints は VS Code Extension も Yes（行 366）。(4) Cmd+Esc: 行 254 の本文と、ショートカット表 \"| Focus Input | `Cmd+Esc` (Mac) / `Ctrl+Esc` (Windows/Linux) | Toggle focus between editor and Claude |\"（行 262）。"
+  "evidence": "curl -sL https://code.claude.com/docs/en/ide-integrations.md で raw markdown を取得（52108 bytes）。4 要素を個別に照合した。(1) サイドバー/タブパネル: \"Choose where Claude lives\" 節（行 165-169）に Secondary sidebar / Primary sidebar / Editor area (tab) が列挙され、設定 `preferredLocation` も既定 `panel` で \"`sidebar` (right) or `panel` (new tab)\"（行 344）。(2) インライン diff: ページ description（行 7）に \"inline diffs\"。本文 \"Review changes\"（行 81）では \"shows a side-by-side comparison of the original and proposed changes\" と表現される。(3) チェックポイント: \"Rewind with checkpoints\"（行 370-372）+ 機能比較表で Checkpoints は VS Code Extension も Yes（行 366）。(4) Cmd+Esc: 行 254 の本文と、ショートカット表 \"| Focus Input | `Cmd+Esc` (Mac) / `Ctrl+Esc` (Windows/Linux) | Toggle focus between editor and Claude |\"（行 262）。 2026-12-11再照合: ide-integrationsの転送先のvs-codeが導入の概要だけになり、使い方はvs-code-guide、ショートカットはvs-code-settingsへ分かれた。サイドバーとタブ、diff、チェックポイントでの巻き戻しはvs-code-guideで確認した。Cmd+EscのFocus Inputはvs-code-settingsの表にある。"
  },
  {
   "file": "claude-code/claude-intro/SlashCommands.tsx",
@@ -2551,9 +2551,9 @@
   "claim": "同じセッションを複数ターミナルで再開すると、両方のメッセージが時系列に交互記録される（壊れないが混在する）。並列なら claude --continue --fork-session で分岐推奨。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/sessions#branch-a-session",
-  "quote": "If you resume the same session in two terminals without forking, messages from both interleave into one transcript. [...] From the command line, combine --continue or --resume with --fork-session",
+  "quote": "If you resume the same session in two terminals or two `claude -p` runs at the same time, both write to one transcript. When you resume that session later, messages from one of them can be missing. To keep both conversations, add `--fork-session` to each `claude` command.",
   "correction": "",
-  "evidence": "curl -sL https://code.claude.com/docs/en/sessions.md（26127 bytes）の \"Branch a session\" 節。行 160 が「複数ターミナルで同一セッションを fork せず再開すると両方のメッセージが 1 つの transcript に交互に混ざる」を逐語で述べており、主張の中核と一致。分岐コマンドも行 145-149 に `claude --continue --fork-session` がコードブロックで示されている。cli-reference.md 行 90 の `--fork-session` 説明 \"When resuming, create a new session ID instead of reusing the original (use with `--resume` or `--continue`)\" も裏づけ。なお「壊れないが」「時系列に」は原文に無い補足表現だが、\"interleave into one transcript\"（破損ではなく 1 本の transcript への混在）と矛盾しない範囲の言い換えと判断した。「推奨」は編集上の助言であり事実主張ではない。"
+  "evidence": "curl -sL https://code.claude.com/docs/en/sessions.md（26127 bytes）の \"Branch a session\" 節。行 160 が「複数ターミナルで同一セッションを fork せず再開すると両方のメッセージが 1 つの transcript に交互に混ざる」を逐語で述べており、主張の中核と一致。分岐コマンドも行 145-149 に `claude --continue --fork-session` がコードブロックで示されている。cli-reference.md 行 90 の `--fork-session` 説明 \"When resuming, create a new session ID instead of reusing the original (use with `--resume` or `--continue`)\" も裏づけ。なお「壊れないが」「時系列に」は原文に無い補足表現だが、\"interleave into one transcript\"（破損ではなく 1 本の transcript への混在）と矛盾しない範囲の言い換えと判断した。「推奨」は編集上の助言であり事実主張ではない。 2026-12-11再照合: 「両方のメッセージが1つの記録に交互に入る」という文が、「同じ記録に両方が書き込み、後で再開すると片方のメッセージが欠けることがある」に変わった。教材の「壊れないが混在する」を現行の説明に直した。"
  },
  {
   "file": "claude-code/claude-intro/SlashCommands.tsx",
@@ -2928,10 +2928,10 @@
   "file": "vue/nuxt-server/ServerApi.tsx",
   "claim": "useFetch / useAsyncData は Vue の setup スコープで動く composable です。 イベントハンドラやループの中で呼ぶと正しく動きません。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://github.com/nuxt/nuxt/blob/main/docs/1.getting-started/10.data-fetching.md",
+  "sourceUrl": "https://github.com/nuxt/nuxt/blob/main/docs/1.getting-started/12.data-fetching.md",
   "quote": "The `useFetch` composable is meant to be invoked in setup method or called directly at the top level of a function in lifecycle hooks, otherwise you should use [`$fetch` method](/docs/4.x/getting-started/data-fetching#fetch).",
   "correction": "",
-  "evidence": "gh api で docs/1.getting-started/10.data-fetching.md を取得し 329 行を確認。use-fetch.md 15 行にも \"`useFetch` is a composable meant to be called directly in a setup function, plugin, or route middleware.\" とある（公式は setup に加えてプラグイン・ルートミドルウェアも許容範囲として挙げている）。教材の InfoBox（MiddlewarePlugins ではなく ServerApi.tsx 463-468 行）は「そうした場面では $fetch を使う」と結んでおり、公式の \"otherwise you should use $fetch method\" と一致する。なお「ループの中で呼ぶと」の部分に直接触れた公式記述は見つからなかった（イベントハンドラ＝setup 外という点は上記で裏が取れている）。"
+  "evidence": "gh api で docs/1.getting-started/10.data-fetching.md を取得し 329 行を確認。use-fetch.md 15 行にも \"`useFetch` is a composable meant to be called directly in a setup function, plugin, or route middleware.\" とある（公式は setup に加えてプラグイン・ルートミドルウェアも許容範囲として挙げている）。教材の InfoBox（MiddlewarePlugins ではなく ServerApi.tsx 463-468 行）は「そうした場面では $fetch を使う」と結んでおり、公式の \"otherwise you should use $fetch method\" と一致する。なお「ループの中で呼ぶと」の部分に直接触れた公式記述は見つからなかった（イベントハンドラ＝setup 外という点は上記で裏が取れている）。 2026-12-11再照合: docsの番号の振り直しで、ファイルが10.data-fetching.mdから12.data-fetching.mdへ移った。文は同じ。"
  },
  {
   "file": "vue/nuxt-server/RenderingModes.tsx",
@@ -2973,19 +2973,19 @@
   "file": "react/storybook/SbIntro.tsx",
   "claim": "Storybook 8 では play 関数を使って、ユーザー操作のシミュレーションとアサーションが可能です。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://storybook.js.org/docs/8/writing-stories/play-function",
-  "quote": "Play functions are small snippets of code executed after the story renders. Enabling you to interact with your components and test scenarios that otherwise required user intervention.",
+  "sourceUrl": "https://storybook.js.org/docs/writing-stories/play-function",
+  "quote": "Play functions are small snippets of code executed after the story renders. They enable you to interact with your components and test scenarios that otherwise require user intervention.",
   "correction": "",
-  "evidence": "v8 ドキュメント https://storybook.js.org/docs/8/writing-stories/play-function（HTTP 200）に上記記述。同ページのサンプルは import { userEvent, within } from '@storybook/test'; で、教材のインポート元と一致。アサーション面は https://storybook.js.org/docs/8/api/csf の「When the story renders in the UI, Storybook executes each step defined in the play function and runs the assertions without the need for user interaction.」で確認。教材が使う4シンボルの実在は一次成果物で確認: npm pack @storybook/test@8.6.14 → dist/index.d.ts の export 一覧に expect, fn, userEvent, within が含まれる（within/userEvent/expect は declare const も確認）。SB8 ブログにも「Storybook 8 also integrates Vite’s testing package, Vitest, as part of our new framework: @storybook/test.」とある。"
+  "evidence": "v8 ドキュメント https://storybook.js.org/docs/8/writing-stories/play-function（HTTP 200）に上記記述。同ページのサンプルは import { userEvent, within } from '@storybook/test'; で、教材のインポート元と一致。アサーション面は https://storybook.js.org/docs/8/api/csf の「When the story renders in the UI, Storybook executes each step defined in the play function and runs the assertions without the need for user interaction.」で確認。教材が使う4シンボルの実在は一次成果物で確認: npm pack @storybook/test@8.6.14 → dist/index.d.ts の export 一覧に expect, fn, userEvent, within が含まれる（within/userEvent/expect は declare const も確認）。SB8 ブログにも「Storybook 8 also integrates Vite’s testing package, Vitest, as part of our new framework: @storybook/test.」とある。 2026-12-11再照合: Storybookの最新が11になり、/docs/8/のURLは404になった。バージョンの無い現行のURLへ移した。2文目の書き出しと時制が変わっただけで、play関数の説明は同じ。"
  },
  {
   "file": "react/storybook/SbIntro.tsx",
   "claim": "また、Storybook の Connect 機能により、Figma のコンポーネントと Storybook の Story を直接リンクすることもできます。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://storybook.js.org/docs/8/sharing/design-integrations",
+  "sourceUrl": "https://storybook.js.org/docs/sharing/design-integrations",
   "quote": "Storybook Connect is a Figma plugin that allows you to embed component stories in Figma. It’s powered by Storybook embeds and Chromatic, a publishing tool created by the Storybook team.",
   "correction": "",
-  "evidence": "https://storybook.js.org/docs/8/sharing/design-integrations（HTTP 200）に上記。見出し「Link stories to Figma components」直下に「Link stories to Figma components, variants, and instances.」とあり、Story と Figma コンポーネントの直接リンクは確認できる。最新版ドキュメント https://storybook.js.org/docs/sharing/design-integrations にも同一記述が残っており、機能は現行でも存続。注記として、これは Storybook 本体の機能ではなく Chromatic 製の Figma プラグインで、同ページに「Before we begin, you must have a Storybook published to Chromatic. It provides the index, versions, and access control that back the plugin.」という前提条件がある。教材が「Storybook の Connect 機能」とだけ書くと Chromatic への公開が必須である点が伝わらない。"
+  "evidence": "https://storybook.js.org/docs/8/sharing/design-integrations（HTTP 200）に上記。見出し「Link stories to Figma components」直下に「Link stories to Figma components, variants, and instances.」とあり、Story と Figma コンポーネントの直接リンクは確認できる。最新版ドキュメント https://storybook.js.org/docs/sharing/design-integrations にも同一記述が残っており、機能は現行でも存続。注記として、これは Storybook 本体の機能ではなく Chromatic 製の Figma プラグインで、同ページに「Before we begin, you must have a Storybook published to Chromatic. It provides the index, versions, and access control that back the plugin.」という前提条件がある。教材が「Storybook の Connect 機能」とだけ書くと Chromatic への公開が必須である点が伝わらない。 2026-12-11再照合: /docs/8/のURLが404になったので、バージョンの無い現行のURLへ移した。文は同じ。"
  },
  {
   "file": "react/storybook/SbIntro.tsx",
@@ -3000,10 +3000,10 @@
   "file": "react/storybook/SbIntro.tsx",
   "claim": "コンポーネントは iframe 内でレンダリングされるため、アプリ本体のスタイルの影響を受けません。",
   "verdict": "UNDETERMINED",
-  "sourceUrl": "https://storybook.js.org/docs/8/configure/story-rendering",
+  "sourceUrl": "https://storybook.js.org/docs/configure/story-rendering",
   "quote": "In Storybook, your stories render in a particular “preview” iframe (also called the Canvas) inside the larger Storybook web application.",
   "correction": "",
-  "evidence": "前半（Canvas が preview iframe である）は https://storybook.js.org/docs/8/configure/story-rendering（HTTP 200）の上記文で逐語確認できる。後半「アプリ本体のスタイルの影響を受けません」を述べた一次情報は見つからなかったため確定できない。むしろ https://storybook.js.org/docs/8/configure/styling-and-css（HTTP 200）は iframe 境界を別方向から説明していて「Storybook will inject these tags into the preview iframe where your components render, not the Storybook Manager UI.」（＝分離しているのは Storybook の Manager UI との間）とあり、さらに「Usually, it is best to try and replicate what your application does with styling in Storybook’s configuration.」「To add global CSS for all your stories, import it in .storybook/preview.ts」と、アプリのスタイルは自動で入らない代わりに明示 import すれば preview iframe に注入されると書かれている。つまり iframe が遮断しているのは Manager UI 側であり、アプリのグローバル CSS は preview.ts で import した瞬間に適用される。因果の説明として正確かどうかは一次情報から確定できない。"
+  "evidence": "前半（Canvas が preview iframe である）は https://storybook.js.org/docs/8/configure/story-rendering（HTTP 200）の上記文で逐語確認できる。後半「アプリ本体のスタイルの影響を受けません」を述べた一次情報は見つからなかったため確定できない。むしろ https://storybook.js.org/docs/8/configure/styling-and-css（HTTP 200）は iframe 境界を別方向から説明していて「Storybook will inject these tags into the preview iframe where your components render, not the Storybook Manager UI.」（＝分離しているのは Storybook の Manager UI との間）とあり、さらに「Usually, it is best to try and replicate what your application does with styling in Storybook’s configuration.」「To add global CSS for all your stories, import it in .storybook/preview.ts」と、アプリのスタイルは自動で入らない代わりに明示 import すれば preview iframe に注入されると書かれている。つまり iframe が遮断しているのは Manager UI 側であり、アプリのグローバル CSS は preview.ts で import した瞬間に適用される。因果の説明として正確かどうかは一次情報から確定できない。 2026-12-11再照合: /docs/8/のURLが404になったので、バージョンの無い現行のURLへ移した。文は同じ。"
  },
  {
   "file": "react/storybook/SbSetup.tsx",
@@ -3018,19 +3018,19 @@
   "file": "react/storybook/SbSetup.tsx",
   "claim": "next/image / 使用不可 / 自動的にモック化される",
   "verdict": "REFUTED",
-  "sourceUrl": "https://storybook.js.org/docs/8/get-started/frameworks/nextjs",
+  "sourceUrl": "https://storybook.js.org/docs/get-started/frameworks/nextjs",
   "quote": "This framework allows you to use Next.js's next/image with no configuration.",
   "correction": "@storybook/nextjs で next/image は「自動的にモック化される」のではなく、設定なしでそのまま使える（ローカル画像・リモート画像とも対応）。同ドキュメントの「Built-in mocked modules」で自動モックが提供されると明記されているのは @storybook/nextjs/cache.mock / headers.mock / navigation.mock / router.mock の4つで、next/image は含まれない（next/link も一覧に無く、v8 の同ページに next/link の記述自体が無い）。表の Next.js 列は「モック化」ではなく「設定なしで利用可能（画像最適化は Storybook 側の実装に差し替わる）」が正確。next/navigation は自動モックで正しいが、コンポーネントの Story 側に parameters の nextjs.appDirectory: true が必要という条件が付く。",
-  "evidence": "https://storybook.js.org/docs/8/get-started/frameworks/nextjs（HTTP 200）を取得。見出し「Next.js's Image component」直下に上記の文があり、続けて「Local images are supported.」「Remote images are supported.」。一方、同ページの見出し「Built-in mocked modules」には「This framework provides mocks for many of Next.js' internal modules:」に続いて @storybook/nextjs/cache.mock / @storybook/nextjs/headers.mock / @storybook/nextjs/navigation.mock / @storybook/nextjs/router.mock の4件のみが列挙される。ページ全文を \"next/link\" で grep しても 0 件。実パッケージ（npm pack @storybook/nextjs@8.6.14）の dist には images/ と next-image-loader-stub.js があり、next/image は webpack ローダとコンテキストによる差し替え（画像は実際に描画される）で、ドキュメントが言う mock とは別カテゴリ。「使用不可」とする React+Vite 列については一次情報に記述がなく、今回の判定対象外。"
+  "evidence": "https://storybook.js.org/docs/8/get-started/frameworks/nextjs（HTTP 200）を取得。見出し「Next.js's Image component」直下に上記の文があり、続けて「Local images are supported.」「Remote images are supported.」。一方、同ページの見出し「Built-in mocked modules」には「This framework provides mocks for many of Next.js' internal modules:」に続いて @storybook/nextjs/cache.mock / @storybook/nextjs/headers.mock / @storybook/nextjs/navigation.mock / @storybook/nextjs/router.mock の4件のみが列挙される。ページ全文を \"next/link\" で grep しても 0 件。実パッケージ（npm pack @storybook/nextjs@8.6.14）の dist には images/ と next-image-loader-stub.js があり、next/image は webpack ローダとコンテキストによる差し替え（画像は実際に描画される）で、ドキュメントが言う mock とは別カテゴリ。「使用不可」とする React+Vite 列については一次情報に記述がなく、今回の判定対象外。 2026-12-11再照合: /docs/8/のURLが404になったので、バージョンの無い現行のURLへ移した。文は同じで、反証は有効。"
  },
  {
   "file": "react/storybook/SbSetup.tsx",
   "claim": "キャッシュの問題: npx storybook@latest upgrade --force または node_modules/.cache/storybook を削除",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://storybook.js.org/docs/8/api/cli-options",
+  "sourceUrl": "https://storybook.js.org/docs/api/cli-options",
   "quote": "Force the upgrade, skipping autoblockers check.",
   "correction": "",
-  "evidence": "フラグの実在: https://storybook.js.org/docs/8/api/cli-options（HTTP 200）の upgrade セクションに「-f, --force」があり説明が上記、用例が「storybook upgrade --force」。キャッシュディレクトリのパス: npm pack @storybook/core@8.6.14 で取り出した dist/common/index.js の resolvePathInStorybookCache 実装が findCacheDirectory({name:'storybook'})（= <root>/node_modules/.cache/storybook）で、見つからない場合も join(process.cwd(),'node_modules','.cache','storybook') にフォールバックする。よって教材の 2 つの値（--force フラグ、node_modules/.cache/storybook）はどちらも正しい。ただし --force の公式な意味は「autoblockers チェックのスキップ」であってキャッシュの破棄ではない点は一次情報と用途の説明がずれているので、文言を「アップグレードが autoblocker で止まる場合は --force」に分けた方が正確。"
+  "evidence": "フラグの実在: https://storybook.js.org/docs/8/api/cli-options（HTTP 200）の upgrade セクションに「-f, --force」があり説明が上記、用例が「storybook upgrade --force」。キャッシュディレクトリのパス: npm pack @storybook/core@8.6.14 で取り出した dist/common/index.js の resolvePathInStorybookCache 実装が findCacheDirectory({name:'storybook'})（= <root>/node_modules/.cache/storybook）で、見つからない場合も join(process.cwd(),'node_modules','.cache','storybook') にフォールバックする。よって教材の 2 つの値（--force フラグ、node_modules/.cache/storybook）はどちらも正しい。ただし --force の公式な意味は「autoblockers チェックのスキップ」であってキャッシュの破棄ではない点は一次情報と用途の説明がずれているので、文言を「アップグレードが autoblocker で止まる場合は --force」に分けた方が正確。 2026-12-11再照合: /docs/8/のURLが404になったので、バージョンの無い現行のURLへ移した。upgradeの--forceの説明は同じ。"
  },
  {
   "file": "react/storybook/SbStructure.tsx",
@@ -3045,10 +3045,10 @@
   "file": "react/storybook/SbStructure.tsx",
   "claim": "CI では @storybook/test-runner で play 関数を自動実行できます。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://storybook.js.org/docs/8/writing-tests/test-runner",
-  "quote": "Storybook test runner turns all of your stories into executable tests. It is powered by Jest and Playwright.\nFor those without a play function: it verifies whether the story renders without any errors.\nFor those with a play function: it also checks for errors in the play function and that all assertions passed.\nThese tests run in a live browser and can be executed via the command line or your CI server.",
+  "sourceUrl": "https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide",
+  "quote": "The test-runner is incompatible with Storybook 11. Follow this guide to replace it with the Vitest addon. [...] The test-runner required a running Storybook instance to test your stories, because it visited each one, executed the play function, and listened for results.",
   "correction": "",
-  "evidence": "https://storybook.js.org/docs/8/writing-tests/test-runner（HTTP 200）の冒頭に上記。インストール手順も「npm install @storybook/test-runner --save-dev」で、パッケージ名が教材の記述と一致。同ページに「Set up CI to run tests / You can also configure the test-runner to run tests on a CI environment.」という節があり、CI 実行も明記されている。パッケージの実在は npm view @storybook/test-runner version → 0.24.4 で確認。"
+  "evidence": "https://storybook.js.org/docs/8/writing-tests/test-runner（HTTP 200）の冒頭に上記。インストール手順も「npm install @storybook/test-runner --save-dev」で、パッケージ名が教材の記述と一致。同ページに「Set up CI to run tests / You can also configure the test-runner to run tests on a CI environment.」という節があり、CI 実行も明記されている。パッケージの実在は npm view @storybook/test-runner version → 0.24.4 で確認。 2026-12-11再照合: /docs/8/writing-tests/test-runnerは、test-runnerからVitest addonへの移行案内へ転送される。test-runnerがplay関数を実行することは今も書かれているが、Storybook 11では使えない。教材にStorybook 10までの手段であることと、11ではVitest addonを使うことを足した。Storybook 8当時の説明は https://raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/writing-tests/test-runner.mdx に同じ文で残っている。"
  },
  {
   "file": "react/deploy/Vercel.tsx",
@@ -3136,9 +3136,9 @@
   "claim": "無料の Hobby プランは個人開発や検証に十分な範囲を提供しますが、 帯域・ビルド時間・関数の実行時間に上限があります。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://vercel.com/docs/plans/hobby",
-  "quote": "The Hobby plan is free and aimed at developers with personal projects, and small-scale applications. [...] In most cases, if you exceed your usage limits on the Hobby plan, you will have to wait until 30 days have passed before you can use the feature again.",
+  "quote": "The Hobby plan is free and includes a generous set of features on a per month basis: [...] In most cases, if you exceed your usage limits on the Hobby plan, you will have to wait until 30 days have passed before you can use the feature again.",
   "correction": "",
-  "evidence": "https://vercel.com/docs/plans/hobby.md を curl で取得（HTTP 200）し冒頭文を逐語確認（無料であること、個人プロジェクト向けであること）。3 つの上限項目は https://vercel.com/docs/limits.md（HTTP 200）で個別に確認した。帯域: Usage summary 表の「| Fast Data Transfer   | 100 GB      | 1 TB        |」（Hobby / Pro）。ビルド時間: 「| [Build Time per Deployment](#build-time-per-deployment) (Minutes) | 45 | 45 | 45 |」。関数の実行時間: 「| Vercel Function maximum duration | 300s (5 minutes) | 300s (default) - configurable up to 800s; extended max duration up to 1800s (30 minutes, beta) |」で Hobby は 300s が default かつ maximum（https://vercel.com/docs/functions/limitations.md の Max duration 表でも同値）。教材本文の「プランや設定で延ばせるものの無制限ではありません」も Pro/Enterprise の 800s/1800s 記述と整合する。補足: 同ドキュメントには「As stated in the [fair use guidelines](/docs/limits/fair-use-guidelines#commercial-usage), the Hobby plan restricts users to non-commercial, personal use only.」とあり、Hobby は非商用限定である点は教材に書かれていない。 2026-08-23 に https://vercel.com/docs/plans/hobby を取得し直し、無料・個人向けである点に加えて「使用量の上限を超えると 30 日待つ」という上限の存在を述べた文を確認して引用を取り直した。元の引用は 'It offers a generous set of features ... on a per month basis:' とコロンで終わり、上限に一切触れていなかった。"
+  "evidence": "https://vercel.com/docs/plans/hobby.md を curl で取得（HTTP 200）し冒頭文を逐語確認（無料であること、個人プロジェクト向けであること）。3 つの上限項目は https://vercel.com/docs/limits.md（HTTP 200）で個別に確認した。帯域: Usage summary 表の「| Fast Data Transfer   | 100 GB      | 1 TB        |」（Hobby / Pro）。ビルド時間: 「| [Build Time per Deployment](#build-time-per-deployment) (Minutes) | 45 | 45 | 45 |」。関数の実行時間: 「| Vercel Function maximum duration | 300s (5 minutes) | 300s (default) - configurable up to 800s; extended max duration up to 1800s (30 minutes, beta) |」で Hobby は 300s が default かつ maximum（https://vercel.com/docs/functions/limitations.md の Max duration 表でも同値）。教材本文の「プランや設定で延ばせるものの無制限ではありません」も Pro/Enterprise の 800s/1800s 記述と整合する。補足: 同ドキュメントには「As stated in the [fair use guidelines](/docs/limits/fair-use-guidelines#commercial-usage), the Hobby plan restricts users to non-commercial, personal use only.」とあり、Hobby は非商用限定である点は教材に書かれていない。 2026-08-23 に https://vercel.com/docs/plans/hobby を取得し直し、無料・個人向けである点に加えて「使用量の上限を超えると 30 日待つ」という上限の存在を述べた文を確認して引用を取り直した。元の引用は 'It offers a generous set of features ... on a per month basis:' とコロンで終わり、上限に一切触れていなかった。 2026-12-11再照合: 冒頭の文から「aimed at developers with personal projects」が消え、月ごとの無料の範囲を並べる書き方に変わった。無料であることと、上限を超えると使えなくなることは同じ。"
  },
  {
   "file": "infra/hosting/Vercel.tsx",
@@ -3451,9 +3451,9 @@
   "claim": "TurboSnap\n                を有効にすると、変更の影響を受けるコンポーネントだけをテスト対象にできます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://www.chromatic.com/docs/turbosnap",
-  "quote": "TurboSnap is an advanced Chromatic feature that speeds up [UI Tests](/docs#test-how-uis-look--function). It analyzes your project's Git history and builder's [dependency graph](https://webpack.js.org/concepts/dependency-graph/) to identify which components and their dependencies have changed. It intelligently captures snapshots only of the stories associated with those changes. For the rest, it copies over the snapshots from baselines that didn't change.",
+  "quote": "TurboSnap is an advanced Chromatic feature that speeds up UI Tests by skipping stories that your code changes could not have affected. It analyzes your project's Git history and builder's dependency graph to find which files changed since the last build and which stories depend on them. Chromatic captures new snapshots for those stories. For every other story, it reuses the snapshot from the story's baseline.",
   "correction": "",
-  "evidence": "https://chromatic.com/docs/llms/turbosnap.txt を取得して冒頭を引用（https://www.chromatic.com/docs/turbosnap は curl で HTTP 200）。「変更の影響を受けるコンポーネントだけ」は引用第 2〜3 文と一致する。有効化方法も https://chromatic.com/docs/llms/turbosnap/setup.txt の「Enable TurboSnap by running Chromatic's CLI with the `--only-changed` option.」で確認済み。補足（教材の断定を覆すものではない）: 実際の粒度は story file 単位で、依存グラフ経由の変更も対象になる。また preview.js から import されるファイル、Storybook 設定、静的フォルダ、lockfile 不整合を伴う package.json 変更などでは全件再撮影になる（同ページ「Full rebuilds」節）。公式は「configuration is more complicated」として導入直後の利用を勧めていない旨も明記している。"
+  "evidence": "https://chromatic.com/docs/llms/turbosnap.txt を取得して冒頭を引用（https://www.chromatic.com/docs/turbosnap は curl で HTTP 200）。「変更の影響を受けるコンポーネントだけ」は引用第 2〜3 文と一致する。有効化方法も https://chromatic.com/docs/llms/turbosnap/setup.txt の「Enable TurboSnap by running Chromatic's CLI with the `--only-changed` option.」で確認済み。補足（教材の断定を覆すものではない）: 実際の粒度は story file 単位で、依存グラフ経由の変更も対象になる。また preview.js から import されるファイル、Storybook 設定、静的フォルダ、lockfile 不整合を伴う package.json 変更などでは全件再撮影になる（同ページ「Full rebuilds」節）。公式は「configuration is more complicated」として導入直後の利用を勧めていない旨も明記している。 2026-12-11再照合: 導入の段落が書き直された。変更の影響を受けるストーリーだけを撮り直すという内容は同じ。"
  },
  {
   "file": "react/accessibility/TableDesign.tsx",
@@ -3738,10 +3738,10 @@
   "file": "claude-code/ide-agent-teams/IdeIntegration.tsx",
   "claim": "Cmd+Esc (macOS) / Claude Code パネルを開く / 閉じる",
   "verdict": "REFUTED",
-  "sourceUrl": "https://code.claude.com/docs/en/vs-code",
-  "quote": "Some shortcuts depend on which panel is \"focused\" (receiving keyboard input). When your cursor is in a code file, the editor is focused. When your cursor is in Claude's prompt box, Claude is focused. Use `Cmd+Esc` / `Ctrl+Esc` to toggle between them.",
+  "sourceUrl": "https://code.claude.com/docs/en/vs-code-settings",
+  "quote": "| Focus Input | Cmd+Esc (Mac) / Alt+Y (Windows) / Ctrl+Esc (Linux) | Toggle focus between editor and Claude | - |",
   "correction": "VS Code 拡張では `Cmd+Esc` / `Ctrl+Esc` のコマンド名は「Focus Input」で、動作は「エディタと Claude の間でフォーカスを切り替える」。パネルの開閉ではない（開閉に相当するのは Open in Side Bar / Open in New Tab (`Cmd+Shift+Esc`) などの別コマンド）。なお JetBrains プラグインでは同じキーが quick launch として \"open Claude Code directly from your editor\" に割り当てられているので、IDE によって意味が違う点も併記が要る。",
-  "evidence": "https://code.claude.com/docs/en/vs-code（curl 200）本文を取得し「VS Code commands and shortcuts」表を確認。Focus Input = Toggle focus between editor and Claude、Open in New Tab = `Cmd+Shift+Esc`。トラブルシュート節にも \"open the VS Code Keyboard Shortcuts editor (`Cmd+K Cmd+S`), search for `Claude Code: Focus input`\" とありコマンド名が Focus input であることを裏取り。対比として https://code.claude.com/docs/en/jetbrains.md には \"**Quick launch**: use `Cmd+Esc` (Mac) or `Ctrl+Esc` (Windows/Linux) to open Claude Code directly from your editor\" とある。該当箇所は IdeIntegration.tsx 82 行目で、VS Code セクション（JetBrains セクションは 98 行目以降）内にあるため VS Code の仕様が適用される。"
+  "evidence": "https://code.claude.com/docs/en/vs-code（curl 200）本文を取得し「VS Code commands and shortcuts」表を確認。Focus Input = Toggle focus between editor and Claude、Open in New Tab = `Cmd+Shift+Esc`。トラブルシュート節にも \"open the VS Code Keyboard Shortcuts editor (`Cmd+K Cmd+S`), search for `Claude Code: Focus input`\" とありコマンド名が Focus input であることを裏取り。対比として https://code.claude.com/docs/en/jetbrains.md には \"**Quick launch**: use `Cmd+Esc` (Mac) or `Ctrl+Esc` (Windows/Linux) to open Claude Code directly from your editor\" とある。該当箇所は IdeIntegration.tsx 82 行目で、VS Code セクション（JetBrains セクションは 98 行目以降）内にあるため VS Code の仕様が適用される。 2026-12-11再照合: ショートカットの表がvs-code-settingsへ移った。Focus Inputがフォーカスの切り替えであるという反証は有効。Windowsの割り当てがAlt+Yに変わったので、教材の表の「Ctrl+Esc (Windows/Linux)」を直した。"
  },
  {
   "file": "claude-code/ide-agent-teams/IdeIntegration.tsx",
@@ -3757,9 +3757,9 @@
   "claim": "iTerm2 / Terminal.app / VS Code ターミナルそれぞれに\n# 対応した設定が自動で適用される",
   "verdict": "REFUTED",
   "sourceUrl": "https://code.claude.com/docs/en/terminal-config",
-  "quote": "| Ghostty, Kitty, iTerm2, WezTerm, Warp, Apple Terminal, Windows Terminal | Works without setup |\n| Other terminals that support the kitty keyboard protocol, such as foot and Alacritty 0.16 or later | Works without setup. Requires Claude Code v2.1.269 or later |\n| VS Code, Cursor, Devin Desktop, Alacritty before 0.16, Zed | Run `/terminal-setup` once |\n| gnome-terminal, JetBrains IDEs such as PyCharm and Android Studio | Not available; use Ctrl+J or `\\` then Enter |",
+  "quote": "| Ghostty, Kitty, iTerm2, WezTerm, Warp, Windows Terminal 1.25 or later | Works without setup | [...] | VS Code, Cursor, Devin Desktop, Alacritty before 0.16, Zed | Run `/terminal-setup` once | [...] | gnome-terminal, Windows Terminal before 1.25, JetBrains IDEs such as PyCharm and Android Studio | Not available;",
   "correction": "この記述は直前の「Shift+Enter で改行入力を有効化」というコメントと同じコードブロック内にあるが、Shift+Enter は iTerm2 と Apple Terminal (Terminal.app) では設定なしで既に動作する。`/terminal-setup` が Shift+Enter のキーバインドを書き込むのは VS Code / Cursor / Devin Desktop / Alacritty / Zed。iTerm2 で `/terminal-setup` が行うのはクリップボードアクセス許可（Settings → General → Selection）、Apple Terminal で行うのは Option as Meta の有効化とベルの無効化で、いずれも Shift+Enter の設定ではない。また対応ターミナルの列挙としても不足で、gnome-terminal と JetBrains IDE のターミナルでは Shift+Enter 自体が利用できず Ctrl+J か `\\` + Enter を使う。",
-  "evidence": "https://code.claude.com/docs/en/terminal-config.md を curl 取得（200）。24〜30 行目の表で対応状況を確認。32 行目に \"For VS Code, Cursor, Devin Desktop, Alacritty, and Zed, `/terminal-setup` writes Shift+Enter and other keybindings into the terminal's configuration file.\"、iTerm2 タブに \"Running `/terminal-setup` in iTerm2 enables \\\"Applications in terminal may access clipboard\\\" under Settings → General → Selection so the `/copy` command can write to your system clipboard.\"、Apple Terminal タブに \"That prompt runs `/terminal-setup` for you, which enables Option as Meta and turns off the audible bell in your Apple Terminal profile.\" と、ターミナルごとに適用内容が異なることが明記されている。 2026-11-07再照合: 表にkittyキーボードプロトコル対応端末の行が増えAlacrittyが0.16で分かれたが反証は有効で、教材の誤りは修正済み。ただし修正後の文のAlacrittyの扱いが古い。"
+  "evidence": "https://code.claude.com/docs/en/terminal-config.md を curl 取得（200）。24〜30 行目の表で対応状況を確認。32 行目に \"For VS Code, Cursor, Devin Desktop, Alacritty, and Zed, `/terminal-setup` writes Shift+Enter and other keybindings into the terminal's configuration file.\"、iTerm2 タブに \"Running `/terminal-setup` in iTerm2 enables \\\"Applications in terminal may access clipboard\\\" under Settings → General → Selection so the `/copy` command can write to your system clipboard.\"、Apple Terminal タブに \"That prompt runs `/terminal-setup` for you, which enables Option as Meta and turns off the audible bell in your Apple Terminal profile.\" と、ターミナルごとに適用内容が異なることが明記されている。 2026-11-07再照合: 表にkittyキーボードプロトコル対応端末の行が増えAlacrittyが0.16で分かれたが反証は有効で、教材の誤りは修正済み。ただし修正後の文のAlacrittyの扱いが古い。 2026-12-11再照合: 対応表からApple Terminalが外れ、Windows Terminalは1.25以降が設定なし、それより前は使えない側に分かれた。VS Codeなどで/terminal-setupが要るという反証は有効。当時の訂正のうちApple Terminalで設定なしに動くとした部分は、現行の表では裏づけられない。教材の対応状況の説明を現行の表に合わせた。"
  },
  {
   "file": "claude-code/ide-agent-teams/IdeIntegration.tsx",
@@ -3919,9 +3919,9 @@
   "claim": "キーボードで Cmd + L を押すと、右側にAIチャットパネルが開きます。 ここに日本語で質問を入力するだけです。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://cursor.com/docs/reference/keyboard-shortcuts.md",
-  "quote": "| Cmd L or Cmd K  | Toggle Sidepanel (unless bound to mode) |",
+  "quote": "| Cmd L / Ctrl L or Cmd K / Ctrl K | Toggle Sidepanel (unless bound to mode) |",
   "correction": "",
-  "evidence": "https://cursor.com/docs/reference/keyboard-shortcuts.md を curl 取得（HTTP 200, 4699 bytes）し General テーブルの Cmd L 行を確認。教材は OSToggle で Windows に Ctrl + L を出すが、これも https://cursor.com/help/ai-features/inline-edit.md（curl 200）の「select code and press Cmd + L on Mac (Ctrl + L on Windows/Linux). This opens Agent with your selected code as context.」で裏付けられる。サイドパネルがチャット/Agent の場所であることは https://cursor.com/docs/agent/overview.md（curl 200）の「Access in sidepane with Cmd+I.」で確認。公式に記載がなく断定できない付随的な点が 3 つあるので教材側の取扱い注意として記す: (a)パネルが「右側」に出るという位置は公式ドキュメントに記述がなく、VS Code 同様にユーザーが移動できる。(b)公式が Agent パネルを開く手順として案内する既定キーは Cmd + I / Ctrl + I で、Cmd L 行には \"(unless bound to mode)\" の但し書きが付く。(c)コード選択中の Cmd L は Code Selection & Context 表では \"Add selection to new chat\" としても定義されている。 （2026-08-23 再照合）HTML 版には Markdown の表行がそのまま現れないため、同じ内容を返す .md 版へ出典を移した。 2026-11-07再照合: Cmd KもCmd Lと同じ操作に割り当てられたが、Cmd Lの説明は成り立つ。"
+  "evidence": "https://cursor.com/docs/reference/keyboard-shortcuts.md を curl 取得（HTTP 200, 4699 bytes）し General テーブルの Cmd L 行を確認。教材は OSToggle で Windows に Ctrl + L を出すが、これも https://cursor.com/help/ai-features/inline-edit.md（curl 200）の「select code and press Cmd + L on Mac (Ctrl + L on Windows/Linux). This opens Agent with your selected code as context.」で裏付けられる。サイドパネルがチャット/Agent の場所であることは https://cursor.com/docs/agent/overview.md（curl 200）の「Access in sidepane with Cmd+I.」で確認。公式に記載がなく断定できない付随的な点が 3 つあるので教材側の取扱い注意として記す: (a)パネルが「右側」に出るという位置は公式ドキュメントに記述がなく、VS Code 同様にユーザーが移動できる。(b)公式が Agent パネルを開く手順として案内する既定キーは Cmd + I / Ctrl + I で、Cmd L 行には \"(unless bound to mode)\" の但し書きが付く。(c)コード選択中の Cmd L は Code Selection & Context 表では \"Add selection to new chat\" としても定義されている。 （2026-08-23 再照合）HTML 版には Markdown の表行がそのまま現れないため、同じ内容を返す .md 版へ出典を移した。 2026-11-07再照合: Cmd KもCmd Lと同じ操作に割り当てられたが、Cmd Lの説明は成り立つ。 2026-12-11再照合: cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、表にWindowsのキーが併記された。Cmd Lでサイドパネルを開く操作は同じ。URLは転送元のまま据え置いた。"
  },
  {
   "file": "git/ai-agent/CursorCline.tsx",
@@ -3937,18 +3937,18 @@
   "claim": "チャットパネルで「Agent」モードを選択すると、 複数ファイルにまたがる変更を AI が自律的に行ってくれます。 Claude Code に近い体験がエディタ内で得られます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://cursor.com/help/ai-features/agent",
-  "quote": "Agent is Cursor's AI assistant. It searches your codebase, edits multiple files, runs terminal commands, and fixes errors on its own.",
+  "quote": "Agent is Grok Build's AI assistant. It searches your codebase, edits multiple files, runs terminal commands, and fixes errors on its own.",
   "correction": "",
-  "evidence": "https://cursor.com/help/ai-features/agent.md を curl 取得（HTTP 200, 4812 bytes。ページ本体も 200）。見出しが「# Agent mode」でモード名が実在し、モードピッカーのドロップダウン（または Shift + Tab）で選択できること、複数ファイルを自律的に編集することが明記されている。同ページのモード比較表にも「| **Agent** | Building features, refactoring, fixing bugs | Yes |」があり、Ask / Plan / Debug と並ぶ選択肢として定義されている。裏取りとして https://cursor.com/docs/agent/overview.md の「Agent is Cursor's assistant that can complete complex coding tasks independently, run terminal commands, and edit code.」、https://cursor.com/docs/reference/keyboard-shortcuts.md の Chat 表の「| Shift Tab | Rotate between Agent modes |」を確認。注記: 公式の呼称は「Agent panel」で教材の「チャットパネル」とは名称が異なる。末尾の「Claude Code に近い体験」は比較評価であり真偽判定の対象外とした。"
+  "evidence": "https://cursor.com/help/ai-features/agent.md を curl 取得（HTTP 200, 4812 bytes。ページ本体も 200）。見出しが「# Agent mode」でモード名が実在し、モードピッカーのドロップダウン（または Shift + Tab）で選択できること、複数ファイルを自律的に編集することが明記されている。同ページのモード比較表にも「| **Agent** | Building features, refactoring, fixing bugs | Yes |」があり、Ask / Plan / Debug と並ぶ選択肢として定義されている。裏取りとして https://cursor.com/docs/agent/overview.md の「Agent is Cursor's assistant that can complete complex coding tasks independently, run terminal commands, and edit code.」、https://cursor.com/docs/reference/keyboard-shortcuts.md の Chat 表の「| Shift Tab | Rotate between Agent modes |」を確認。注記: 公式の呼称は「Agent panel」で教材の「チャットパネル」とは名称が異なる。末尾の「Claude Code に近い体験」は比較評価であり真偽判定の対象外とした。 2026-12-11再照合: cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、製品名の表記がGrok Buildに変わった。Agentが複数ファイルを自律的に編集するという内容は同じ。"
  },
  {
   "file": "react/storybook/SbFigma.tsx",
   "claim": "Figma で対象フレームを右クリックし「Copy link to selection」で URL を取得できます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server",
-  "quote": "right-click the frame or layer you want design context for and select Copy link to selection.",
+  "quote": "Open the file, right-click a frame, and select Copy link to selection.",
   "correction": "",
-  "evidence": "curl -sL -A 'Mozilla/5.0 ... Chrome/120.0' で https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server を取得（HTTP 200）し、本文の「Example: Get design context」節に該当記述を確認。同じメニュー名は https://help.figma.com/hc/en-us/articles/35281350665623-Figma-MCP-collection-How-to-set-up-the-Figma-remote-MCP-server でも「Right click on a layer. Choose copy link to selection . You can also copy the URL to that layer from your browser's address bar. This will include the node ID for the object in your file.」として現行表記で存在する。右クリックで出す手順・メニュー名とも一致。なお help.figma.com は既定 UA だと接続がタイムアウトするためブラウザ UA を明示して取得した。 2026-11-07再照合: 文面が変わったが、Copy link to selectionの操作は同じ。"
+  "evidence": "curl -sL -A 'Mozilla/5.0 ... Chrome/120.0' で https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server を取得（HTTP 200）し、本文の「Example: Get design context」節に該当記述を確認。同じメニュー名は https://help.figma.com/hc/en-us/articles/35281350665623-Figma-MCP-collection-How-to-set-up-the-Figma-remote-MCP-server でも「Right click on a layer. Choose copy link to selection . You can also copy the URL to that layer from your browser's address bar. This will include the node ID for the object in your file.」として現行表記で存在する。右クリックで出す手順・メニュー名とも一致。なお help.figma.com は既定 UA だと接続がタイムアウトするためブラウザ UA を明示して取得した。 2026-11-07再照合: 文面が変わったが、Copy link to selectionの操作は同じ。 2026-12-11再照合: 記事が「Get started with the Figma MCP server」に書き直された。フレームを右クリックしてCopy link to selectionを選ぶ操作は同じ。"
  },
  {
   "file": "react/design-tokens/TokensPractice.tsx",
@@ -3991,9 +3991,9 @@
   "claim": "Claude Code から Figma のデザインデータを直接読み取り、コンポーネントコードを生成する。Dev Mode の情報を AI が解釈してコードに変換する。",
   "verdict": "UNDETERMINED",
   "sourceUrl": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server",
-  "quote": "It gives AI agents the design context they need to generate code from your Figma files [...] Select a Figma frame and turn it into code. [...] Pull variables, components, and layout data into your IDE.",
+  "quote": "The Figma MCP server connects Figma to your MCP client: the AI tool you use, like Claude Code, Cursor, or VS Code. [...] Read from Figma: Get the components, variables, and layout details in your designs, so the code it generates matches how your UI is actually built.",
   "correction": "",
-  "evidence": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server を curl（HTTP 200）で取得。前半（Claude Code から Figma のデザインデータを読み取ってコードを生成する）は上記の逐語記述で裏付けられる。しかし後半「Dev Mode の情報を AI が解釈してコードに変換する」を支える記述は同記事に無い: 本文中の Dev Mode は左ナビゲーションのリンク語としてしか出現せず（grep で本文ヒット 0）、機能説明は一貫して「Get design context and code from your Figma designs, FigJam, and Make files」という MCP サーバー自身の枠で書かれている。加えて提供条件も一致しない — MCP は「The remote server is available on all seats and plans.」に対し、Dev Mode は「Available on all paid plans / Requires a Full or a Dev seat」（https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode）。よって Dev Mode 経由という機構の断定は一次情報で確認できず、明確な否定文も無いため UNDETERMINED とした。教材側は後半の文を削るか「MCP サーバーが返す design context を AI が解釈してコードに変換する」に置き換えるのが安全。 2026-11-07再照合: 対応クライアントの文は消えて対応表と一覧へ移り、Claude Codeは今も載っていて、教材本文はdesign contextの説明に更新済み。"
+  "evidence": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server を curl（HTTP 200）で取得。前半（Claude Code から Figma のデザインデータを読み取ってコードを生成する）は上記の逐語記述で裏付けられる。しかし後半「Dev Mode の情報を AI が解釈してコードに変換する」を支える記述は同記事に無い: 本文中の Dev Mode は左ナビゲーションのリンク語としてしか出現せず（grep で本文ヒット 0）、機能説明は一貫して「Get design context and code from your Figma designs, FigJam, and Make files」という MCP サーバー自身の枠で書かれている。加えて提供条件も一致しない — MCP は「The remote server is available on all seats and plans.」に対し、Dev Mode は「Available on all paid plans / Requires a Full or a Dev seat」（https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode）。よって Dev Mode 経由という機構の断定は一次情報で確認できず、明確な否定文も無いため UNDETERMINED とした。教材側は後半の文を削るか「MCP サーバーが返す design context を AI が解釈してコードに変換する」に置き換えるのが安全。 2026-11-07再照合: 対応クライアントの文は消えて対応表と一覧へ移り、Claude Codeは今も載っていて、教材本文はdesign contextの説明に更新済み。 2026-12-11再照合: 記事が「Get started with the Figma MCP server」に書き直された。Claude Codeからデザインを読んでコードを作る点は今も書かれているが、Dev Modeの情報を解釈するという記述は現行にも無く、判定は変えない。"
  },
  {
   "file": "ux-design/for-designers/DesignTokensForDesigners.tsx",
@@ -4117,9 +4117,9 @@
   "claim": "バッククォートで囲んだ `@README` は import されず、ただの文字列として扱われる。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://docs.claude.com/en/docs/claude-code/memory",
-  "quote": "Import parsing skips Markdown code spans and fenced code blocks. To mention a path in your CLAUDE.md without importing it, wrap it in backticks: writing `` `@README` `` keeps the text literal, while `@README` outside backticks imports the file.",
+  "quote": "Import parsing skips Markdown code spans and fenced code blocks. To mention a path in your CLAUDE.md without importing it, wrap it in backticks: writing `` `@README.md` `` keeps the text literal, while `@README.md` outside backticks imports the file.",
   "correction": "",
-  "evidence": "同じく memory.md の「Import additional files」セクション。`@README` という具体例まで公式原文と一致しており、バッククォート内は literal として扱われる（import されない）と明記されている。ページ内の直前行で「maximum depth of four hops」も確認でき、教材本文の「最大 4 ホップ」記述とも整合する。"
+  "evidence": "同じく memory.md の「Import additional files」セクション。`@README` という具体例まで公式原文と一致しており、バッククォート内は literal として扱われる（import されない）と明記されている。ページ内の直前行で「maximum depth of four hops」も確認でき、教材本文の「最大 4 ホップ」記述とも整合する。 2026-12-11再照合: 例のパスが@READMEから@README.mdに変わっただけで、バッククォートの中はimportされないという内容は同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/AgentDocs.tsx",
@@ -4252,9 +4252,9 @@
   "claim": "echo \"description: $name\"\n    echo \"alwaysApply: true\"",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://cursor.com/docs/context/rules",
-  "quote": "Each rule is an .mdc file that you can name anything you want. Project rules must use the .mdc extension. A plain .md file in .cursor/rules is ignored by the rules system because it has no frontmatter to specify description, globs, and alwaysApply. If you prefer plain markdown, use AGENTS.md instead.",
+  "quote": "is ignored by the rules system because it has no frontmatter to specify description, globs, and alwaysApply. [...] Each rule is a markdown file with frontmatter metadata and content.",
   "correction": "",
-  "evidence": "https://cursor.com/docs/context/rules を curl で取得（HTTP 200, 517568 bytes）し、script/style を除去してテキスト抽出。「Rule file structure」節に上記 quote、続く「Rule anatomy」節に「Each rule is a markdown file with frontmatter metadata and content. Control how rules are applied from the type dropdown which changes properties description, globs, alwaysApply.」および「Under the hood, the three frontmatter fields interact to determine when a rule is included:」に続く alwaysApply / description / globs の対応表がある。教材が .mdc の frontmatter に書き出す `description:` と `alwaysApply: true` は、いずれも一次情報に記載された正式なキー名であり、alwaysApply: true は「Always Apply / Apply to every chat session」に対応する。なお同ページには globs という 3 つ目のキーもあり、パス限定のルールを書く場合はそちらが必要になる（教材の主張自体は否定されない）。 2026-08-23 に再照合。cursor.com/docs/context/rules は一括実行では取得できないことがあるが、単体で取り直すと 200 が返り、引用は逐語で存在した（.mdc の frontmatter が description / globs / alwaysApply を指定する記述）。引用は据え置く。"
+  "evidence": "https://cursor.com/docs/context/rules を curl で取得（HTTP 200, 517568 bytes）し、script/style を除去してテキスト抽出。「Rule file structure」節に上記 quote、続く「Rule anatomy」節に「Each rule is a markdown file with frontmatter metadata and content. Control how rules are applied from the type dropdown which changes properties description, globs, alwaysApply.」および「Under the hood, the three frontmatter fields interact to determine when a rule is included:」に続く alwaysApply / description / globs の対応表がある。教材が .mdc の frontmatter に書き出す `description:` と `alwaysApply: true` は、いずれも一次情報に記載された正式なキー名であり、alwaysApply: true は「Always Apply / Apply to every chat session」に対応する。なお同ページには globs という 3 つ目のキーもあり、パス限定のルールを書く場合はそちらが必要になる（教材の主張自体は否定されない）。 2026-08-23 に再照合。cursor.com/docs/context/rules は一括実行では取得できないことがあるが、単体で取り直すと 200 が返り、引用は逐語で存在した（.mdc の frontmatter が description / globs / alwaysApply を指定する記述）。引用は据え置く。 2026-12-11再照合: cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、ターミナルUIが.grok/rules/の.mdを読むという説明が間に加わった。.mdcのルールがdescription、globs、alwaysApplyのfrontmatterを持つ点は同じ。描画後のHTMLではファイル名の前後に空白が入るので、ファイル名を含まない部分を引いた。"
  },
  {
   "file": "api/quality/Observability.tsx",
@@ -4522,9 +4522,9 @@
   "claim": "S3 互換のオブジェクトストレージ。画像やファイルの保存に使い、外向き転送（egress）料金がかからないのが特徴。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://developers.cloudflare.com/r2/pricing/",
-  "quote": "There are no charges for egress bandwidth for any storage class.",
+  "quote": "There are no charges for egress for any storage class.",
   "correction": "",
-  "evidence": "2つの構成要素を別々の一次情報で確認した。(1) egress 無料: https://developers.cloudflare.com/r2/pricing/ を curl で取得（HTTP 200）し、Overview に quote の一文を確認。料金表でも『Egress (data transfer to Internet)』が Standard / Infrequent Access の両方で 'Free' と記載され、脚注に『Egressing directly from R2, including via the Workers API, S3 API, and r2.dev domains does not incur data transfer (egress) charges and is free. If you connect other metered services to an R2 bucket, you may be charged by those services.』とある（他の従量サービスを繋いだ場合はそちら側で課金され得るという但し書き付き）。(2) S3 互換のオブジェクトストレージ: https://developers.cloudflare.com/r2/api/s3/api/index.md に『R2 implements the S3 API to allow users and their applications to migrate with ease. When comparing to AWS S3, Cloudflare has removed some API operations' features and added others.』とあり、S3 API 実装であること（および完全互換ではなく差分があること）を確認。https://developers.cloudflare.com/r2/index.md では『Object storage for all your data.』『Cloudflare R2 Storage allows developers to store large amounts of unstructured data without the costly egress bandwidth fees associated with typical cloud storage services.』と記載。教材の記述はいずれも一次情報の範囲内。 2026-08-23 に https://developers.cloudflare.com/r2/pricing/ を取得し直して全文を確認した。'S3' の語は左ナビのリンク名（S3 API compatibility、S3 SDKs 等）と脚注の 'Egressing directly from R2, including via the Workers API, S3 API, and r2.dev domains does not incur data transfer (egress) charges and is free.' にしか現れず、『S3 互換のオブジェクトストレージ』を述べる本文は無い。オブジェクトストレージである旨の記述もこのページには無い。"
+  "evidence": "2つの構成要素を別々の一次情報で確認した。(1) egress 無料: https://developers.cloudflare.com/r2/pricing/ を curl で取得（HTTP 200）し、Overview に quote の一文を確認。料金表でも『Egress (data transfer to Internet)』が Standard / Infrequent Access の両方で 'Free' と記載され、脚注に『Egressing directly from R2, including via the Workers API, S3 API, and r2.dev domains does not incur data transfer (egress) charges and is free. If you connect other metered services to an R2 bucket, you may be charged by those services.』とある（他の従量サービスを繋いだ場合はそちら側で課金され得るという但し書き付き）。(2) S3 互換のオブジェクトストレージ: https://developers.cloudflare.com/r2/api/s3/api/index.md に『R2 implements the S3 API to allow users and their applications to migrate with ease. When comparing to AWS S3, Cloudflare has removed some API operations' features and added others.』とあり、S3 API 実装であること（および完全互換ではなく差分があること）を確認。https://developers.cloudflare.com/r2/index.md では『Object storage for all your data.』『Cloudflare R2 Storage allows developers to store large amounts of unstructured data without the costly egress bandwidth fees associated with typical cloud storage services.』と記載。教材の記述はいずれも一次情報の範囲内。 2026-08-23 に https://developers.cloudflare.com/r2/pricing/ を取得し直して全文を確認した。'S3' の語は左ナビのリンク名（S3 API compatibility、S3 SDKs 等）と脚注の 'Egressing directly from R2, including via the Workers API, S3 API, and r2.dev domains does not incur data transfer (egress) charges and is free.' にしか現れず、『S3 互換のオブジェクトストレージ』を述べる本文は無い。オブジェクトストレージである旨の記述もこのページには無い。 2026-12-11再照合: 「egress bandwidth」が「egress」に変わっただけで、内容は同じ。"
  },
  {
   "file": "infra/hosting/Comparison.tsx",
@@ -4909,9 +4909,9 @@
   "claim": "e.key ではなく e.code を使う - キーボード配列（QWERTY / AZERTY 等）に依存しない",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code",
-  "quote": "The KeyboardEvent.code property represents a physical key on the keyboard (as opposed to the character generated by pressing the key). In other words, this property returns a value that isn't altered by keyboard layout or the state of the modifier keys.",
+  "quote": "The code read-only property of the KeyboardEvent interface represents a physical key on the keyboard (as opposed to the character generated by pressing the key). In other words, this property returns a value that isn't altered by keyboard layout or the state of the modifier keys.",
   "correction": "",
-  "evidence": "curl -sL で https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code を取得（HTTP 200）し、冒頭定義を逐語抽出。'isn't altered by keyboard layout' が教材の「キーボード配列に依存しない」に直接対応する。教材側の実コード（client/src/pages/threejs/game-dev/aircraft.tsx:202,205 の keys.current[e.code]）も e.code を使っており記述と整合している。"
+  "evidence": "curl -sL で https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code を取得（HTTP 200）し、冒頭定義を逐語抽出。'isn't altered by keyboard layout' が教材の「キーボード配列に依存しない」に直接対応する。教材側の実コード（client/src/pages/threejs/game-dev/aircraft.tsx:202,205 の keys.current[e.code]）も e.code を使っており記述と整合している。 2026-12-11再照合: 書き出しが「The code read-only property of the KeyboardEvent interface」に変わっただけで、内容は同じ。"
  },
  {
   "file": "threejs/game-dev/hud-gameloop.tsx",
@@ -5089,9 +5089,9 @@
   "claim": "アクセス頻度が高い一般的な用途のデフォルト。取り出し料金がかからず、レイテンシも低い。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
-  "quote": "For performance-sensitive use cases (those that require millisecond access time) and frequently accessed data, Amazon S3 provides the following storage classes: S3 Standard (STANDARD) - The default storage class. If you don't specify the storage class when you upload an object, Amazon S3 assigns the S3 Standard storage class.",
+  "quote": "For performance-sensitive use cases (those that require millisecond access time) and frequently accessed data, Amazon S3 provides the following storage classes: S3 Standard (STANDARD) - The default storage class. Amazon S3 assigns the S3 Standard storage class when you don't specify a storage class on upload and you haven't set a different default storage class for the bucket.",
   "correction": "",
-  "evidence": "S3 ユーザーガイドのストレージクラス比較表を取得。S3 Standard は「Frequently accessed data (more than once a month) with millisecond access」で Other considerations が None、対して S3 Standard-IA には「Per-GB retrieval fees apply.」が明記されており、Standard に取り出し料金がないことが対比で確認できる。 2026-08-23 に https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html を取得し直し、「Storage classes for frequently accessed objects」節の導入文から S3 Standard の項目までを逐語で取り直した。元の引用は \"The default storage class. If you\" で文の途中で切れており、既定クラスであること以外（アクセス頻度が高い用途向け・ミリ秒アクセス）を裏づけていなかった。取り出し料金については、S3 Standard の行が比較表の \"Other considerations\" 欄で \"None\" になっているだけで、地の文の記述は無い（\"no retrieval fees\" と書かれているのは S3 Intelligent-Tiering の側）。"
+  "evidence": "S3 ユーザーガイドのストレージクラス比較表を取得。S3 Standard は「Frequently accessed data (more than once a month) with millisecond access」で Other considerations が None、対して S3 Standard-IA には「Per-GB retrieval fees apply.」が明記されており、Standard に取り出し料金がないことが対比で確認できる。 2026-08-23 に https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html を取得し直し、「Storage classes for frequently accessed objects」節の導入文から S3 Standard の項目までを逐語で取り直した。元の引用は \"The default storage class. If you\" で文の途中で切れており、既定クラスであること以外（アクセス頻度が高い用途向け・ミリ秒アクセス）を裏づけていなかった。取り出し料金については、S3 Standard の行が比較表の \"Other considerations\" 欄で \"None\" になっているだけで、地の文の記述は無い（\"no retrieval fees\" と書かれているのは S3 Intelligent-Tiering の側）。 2026-12-11再照合: 2文目に、バケットの既定のストレージクラスを変えていない場合という条件が加わった。S3 Standardが既定という内容は同じ。"
  },
  {
   "file": "infra/aws/StorageCdn.tsx",
@@ -5106,10 +5106,10 @@
   "file": "infra/aws/CostOps.tsx",
   "claim": "Well-Architected フレームワークは、AWS 上のシステムを点検するための設計指針です。次の6 本柱の観点で構成を見直すことで、 コスト・信頼性・セキュリティなどのバランスを意識した設計に近づけます。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html",
-  "quote": "When architecting technology solutions, if you neglect the six pillars of operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability, it can become challenging to build a system that delivers on your expectations and requirements.",
+  "sourceUrl": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html",
+  "quote": "The AWS Well-Architected Framework is based on the following six pillars: [...] | Operational excellence | [...] | Security | [...] | Reliability | [...] | Performance efficiency | [...] | Cost optimization | [...] | Sustainability |",
   "correction": "",
-  "evidence": "AWS Well-Architected Framework 公式ドキュメントの「The pillars of the framework」を取得。引用に続けて「security, reliability, performance efficiency, cost optimization, and sustainability」と 6 本柱が列挙され、教材の 6 項目（運用上の優秀性／セキュリティ／信頼性／パフォーマンス効率／コスト最適化／持続可能性）と一致する。 2026-08-23 に再照合。元の引用は if で始まり主節が落ちた断片だったので、6 本柱を列挙する 1 文の全体へ取り直した。"
+  "evidence": "AWS Well-Architected Framework 公式ドキュメントの「The pillars of the framework」を取得。引用に続けて「security, reliability, performance efficiency, cost optimization, and sustainability」と 6 本柱が列挙され、教材の 6 項目（運用上の優秀性／セキュリティ／信頼性／パフォーマンス効率／コスト最適化／持続可能性）と一致する。 2026-08-23 に再照合。元の引用は if で始まり主節が落ちた断片だったので、6 本柱を列挙する 1 文の全体へ取り直した。 2026-12-11再照合: the-pillars-of-the-framework.htmlが404になった。6本の柱の一覧は同じガイドのDefinitionsのページにあるので、そこへ移した。6項目は教材と同じ。"
  },
  {
   "file": "infra/aws/CostOps.tsx",
@@ -5233,9 +5233,9 @@
   "claim": "Surface tones: ダークモードの背景は純黒\n                    (#000000) ではなく、 微妙に色味を持たせた暗色（#1C1B1F\n                    など）を推奨する",
   "verdict": "REFUTED",
   "sourceUrl": "https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/PaletteTokens.kt",
-  "quote": "inline val Neutral6: Color […] get() = Color(red = 20, green = 18, blue = 24)",
+  "quote": "// Color(red = 20, green = 18, blue = 24)\ninline val Neutral6: Color\n    get() = Color(0xFF141218)",
   "correction": "現行 M3 ベースラインのダークテーマ surface は #141218（Neutral6 = rgb(20,18,24)）。#1C1B1F は旧版の値なので #141218 に直す。",
-  "evidence": "Google 公式実装 androidx.compose.material3 の ColorDarkTokens.kt が Surface = PaletteTokens.Neutral6 を返し、PaletteTokens.kt の Neutral6 が rgb(20,18,24)=#141218。同ファイルの Neutral10 は rgb(29,27,32)=#1D1B20 で、#1C1B1F はどのロールにも一致しない。"
+  "evidence": "Google 公式実装 androidx.compose.material3 の ColorDarkTokens.kt が Surface = PaletteTokens.Neutral6 を返し、PaletteTokens.kt の Neutral6 が rgb(20,18,24)=#141218。同ファイルの Neutral10 は rgb(29,27,32)=#1D1B20 で、#1C1B1F はどのロールにも一致しない。 2026-12-11再照合: 色の書き方がColor(red, green, blue)から16進のColor(0xFF141218)に変わり、RGBの値はコメントに残った。Neutral6が#141218であることは同じで、反証は有効。"
  },
  {
   "file": "react/design-tokens/WhyDarkMode.tsx",
@@ -5251,9 +5251,9 @@
   "claim": "│  System Tokens（テーマ全体の共通値）             │\n│  例: --md-sys-color-primary: #6750A4             │",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/PaletteTokens.kt",
-  "quote": "inline val Primary40: Color […] get() = Color(red = 103, green = 80, blue = 164)",
+  "quote": "// Color(red = 103, green = 80, blue = 164)\ninline val Primary40: Color\n    get() = Color(0xFF6750A4)",
   "correction": "",
-  "evidence": "M3 ベースラインの light primary は Primary40 = rgb(103,80,164) = #6750A4 で一致。CSS カスタムプロパティ名 --md-sys-color-primary も material-web の docs/theming/color.md に Primary | `--md-sys-color-primary` として実在する。"
+  "evidence": "M3 ベースラインの light primary は Primary40 = rgb(103,80,164) = #6750A4 で一致。CSS カスタムプロパティ名 --md-sys-color-primary も material-web の docs/theming/color.md に Primary | `--md-sys-color-primary` として実在する。 2026-12-11再照合: 色の書き方が16進のColor(0xFF6750A4)に変わり、RGBの値はコメントに残った。Primary40が#6750A4であることは同じ。"
  },
  {
   "file": "git/github-actions/Reference.tsx",
@@ -6565,9 +6565,9 @@
   "claim": "Haiku 高速、軽量 最も安価 / Sonnet バランス型 中程度 / Opus 最高性能 最も高価",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md",
-  "quote": "Use appropriate models: Choose Haiku for simple tasks, Sonnet for most production workloads, and Opus for the most complex reasoning",
+  "quote": "| Claude Fable 5.2 | $8 / MTok | [...] | Claude Opus 5.5 | $4 / MTok | [...] | Claude Sonnet 5.5 | $2 / MTok | [...] | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok |",
   "correction": "",
-  "evidence": "Anthropic 公式 pricing の Model pricing 表を取得。Base Input / Output は Claude Haiku 4.5 が $1 / $5、Claude Sonnet 5 が $2 / $10、Claude Opus 5 が $5 / $25 で、Haiku < Sonnet < Opus の順位は現行世代でも成立している。 2026-08-23 に https://platform.claude.com/docs/en/about-claude/pricing.md を取得し直し、Cost optimization strategies 節に 3 モデルの使い分けを 1 文で並べた記述が在ることを確認して引用を取り直した。元の引用は表セル | Claude Haiku 4.5 の断片で、速度・性能・価格の序列を何も裏づけていなかった。"
+  "evidence": "Anthropic 公式 pricing の Model pricing 表を取得。Base Input / Output は Claude Haiku 4.5 が $1 / $5、Claude Sonnet 5 が $2 / $10、Claude Opus 5 が $5 / $25 で、Haiku < Sonnet < Opus の順位は現行世代でも成立している。 2026-08-23 に https://platform.claude.com/docs/en/about-claude/pricing.md を取得し直し、Cost optimization strategies 節に 3 モデルの使い分けを 1 文で並べた記述が在ることを確認して引用を取り直した。元の引用は表セル | Claude Haiku 4.5 の断片で、速度・性能・価格の序列を何も裏づけていなかった。 2026-12-11再照合: Cost optimization strategiesの文が「Opus 5.5から始め、effortを下げるかSonnet 5.5やHaiku 5.5を試す」に変わり、3モデルの使い分けを並べた文は消えた。料金表ではHaiku、Sonnet、Opusの順に高く、その上にFableがある。教材の表はOpusを最高性能で最も高価としていたので、Opusの行を直し、Fableの行を足した。"
  },
  {
   "file": "ai-ml/ai-overview/Landscape.tsx",
@@ -6699,19 +6699,19 @@
   "file": "api/data-modeling/DesignFlow.tsx",
   "claim": "|| はちょうど 1、o{ は 0 以上の多、 |{ は 1 以上の多。 USER ||--o{ ORDER は「ユーザー 1 に対して注文 0 件以上」、つまり 1:N を 表します。}o--o{ は両端が多なので N:M です。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md",
+  "sourceUrl": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/syntax/entityRelationshipDiagram.md",
   "quote": "|     `}o`     |     `o{`      | Zero or more (no upper limit) |",
   "correction": "",
-  "evidence": "Mermaid 公式ドキュメントのソース Markdown を取得。カーディナリティ表は `||`=Exactly one、`}o`/`o{`=Zero or more、`}|`/`|{`=One or more。よって USER ||--o{ ORDER は 1 対 0 以上（1:N）、}o--o{ は両端 0 以上（N:M）で教材の説明と一致する。「The outermost character represents a maximum value, and the innermost character represents a minimum value.」も同ページにある。"
+  "evidence": "Mermaid 公式ドキュメントのソース Markdown を取得。カーディナリティ表は `||`=Exactly one、`}o`/`o{`=Zero or more、`}|`/`|{`=One or more。よって USER ||--o{ ORDER は 1 対 0 以上（1:N）、}o--o{ は両端 0 以上（N:M）で教材の説明と一致する。「The outermost character represents a maximum value, and the innermost character represents a minimum value.」も同ページにある。 2026-12-11再照合: リポジトリの構成変更で、文書がpackages/mermaid/src/docsからpackages/docsへ移った。表の行は同じ。"
  },
  {
   "file": "api/data-modeling/ErDiagram.tsx",
   "claim": "||--|| = 1対1（両端とも「ちょうど1」） / ||--o{ = 1対多（一方はちょうど1、他方は0以上の多） / ||--|{ = 1対多（他方は1以上の多。最低1件は必要） / }o--o{ = 多対多（両端とも0以上の多）",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md",
+  "sourceUrl": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/syntax/entityRelationshipDiagram.md",
   "quote": "|    `\\|\\|`    |    `\\|\\|`     | Exactly one                   |",
   "correction": "",
-  "evidence": "同表より ||--|| は両端 Exactly one（1 対 1）、||--o{ は Exactly one と Zero or more（1 対多）、||--|{ は Exactly one と One or more（最低 1 件の 1 対多）、}o--o{ は両端 Zero or more（多対多）。教材の 4 行すべてが公式表と一致する。"
+  "evidence": "同表より ||--|| は両端 Exactly one（1 対 1）、||--o{ は Exactly one と Zero or more（1 対多）、||--|{ は Exactly one と One or more（最低 1 件の 1 対多）、}o--o{ は両端 Zero or more（多対多）。教材の 4 行すべてが公式表と一致する。 2026-12-11再照合: リポジトリの構成変更で、文書がpackages/mermaid/src/docsからpackages/docsへ移った。表の行は同じ。"
  },
  {
   "file": "api/data-modeling/ErDiagram.tsx",
@@ -7825,9 +7825,9 @@
   "claim": "OpenTelemetry は、アプリと監視ツールの間に立つ共通の語彙です。 アプリは OTel の形でデータを出し、 送り先（Datadog でも Grafana でも）は後から選べます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://raw.githubusercontent.com/DataDog/documentation/master/hugo/content/en/opentelemetry/_index.md",
-  "quote": "[OpenTelemetry][1] (OTel) provides standardized protocols for collecting and routing telemetry data. Datadog supports multiple ways to collect and analyze telemetry data from OpenTelemetry-instrumented applications, whether you're using existing Datadog infrastructure or prefer a vendor-neutral setup. [...] Flexibility and choice: Use standardized instrumentation while maintaining freedom to adapt as your technology needs evolve.",
+  "quote": "Keep your OpenTelemetry instrumentation: Adopt Datadog OpenTelemetry (DDOT) components one at a time, or send data over the OpenTelemetry Protocol (OTLP) from upstream OpenTelemetry SDKs and Collectors. [...] DDOT components send standard OTLP, so you can also send your data to other OTLP-compatible backends.",
   "correction": "",
-  "evidence": "Datadog 公式ドキュメントリポジトリのソース Markdown を取得。OpenTelemetry で計装したアプリのトレース・メトリクス・ログを Datadog に取り込めること、直接の OTLP 取り込み経路があることが記載されており、教材の「送り先は後から選べる」という説明と整合する。 2026-08-23 に https://raw.githubusercontent.com/DataDog/documentation/master/hugo/content/en/opentelemetry/_index.md を取得し直し、Overview 冒頭の 2 文（標準化されたプロトコル／ベンダー中立の構成も選べる）と Why OpenTelemetry with Datadog? の Flexibility and choice の一文を確認して引用を取り直した。元の引用は Datadog へ送る手段を選べるという 1 文だけで、送り先を選べる一般則が引用に無かった。冒頭文の [1] は出典（Hugo の Markdown 原文）にある参照リンク記法で、こちらで足した装飾ではない。"
+  "evidence": "Datadog 公式ドキュメントリポジトリのソース Markdown を取得。OpenTelemetry で計装したアプリのトレース・メトリクス・ログを Datadog に取り込めること、直接の OTLP 取り込み経路があることが記載されており、教材の「送り先は後から選べる」という説明と整合する。 2026-08-23 に https://raw.githubusercontent.com/DataDog/documentation/master/hugo/content/en/opentelemetry/_index.md を取得し直し、Overview 冒頭の 2 文（標準化されたプロトコル／ベンダー中立の構成も選べる）と Why OpenTelemetry with Datadog? の Flexibility and choice の一文を確認して引用を取り直した。元の引用は Datadog へ送る手段を選べるという 1 文だけで、送り先を選べる一般則が引用に無かった。冒頭文の [1] は出典（Hugo の Markdown 原文）にある参照リンク記法で、こちらで足した装飾ではない。 2026-12-11再照合: 概要が書き直され、DatadogのOpenTelemetry配布物（DDOT）を勧める構成になった。「Flexibility and choice」の文は消えたが、OpenTelemetryの計装を保ったまま送れることと、OTLP対応のほかの送り先へも送れることは今も書かれている。"
  },
  {
   "file": "react/accessibility/SemanticAria.tsx",

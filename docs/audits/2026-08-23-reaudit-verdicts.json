@@ -571,9 +571,9 @@
   "claim": "1. 探索（関連コードを読み理解する）/ 2. 計画（実装計画を作り承認を得る）/ 3. コード（計画に沿って実装・検証）/ 4. コミット（コミットと PR 作成）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Claude reads files, runs shell commands to explore, and writes a plan, but does not edit your source. [...] Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing.",
+  "quote": "Claude reads files, runs shell commands to explore, and writes a plan. [...] Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing.",
   "correction": "",
-  "evidence": "best-practices.md の 4 ステップ（Explore / Plan / Implement / Commit）と各ステップの説明を照合。第 4 ステップがコミットと PR 作成であることを確認した。 2026-11-07再照合: 探索から実装までの流れはpermission-modesが裏づけ、コミットとPRはcommon-workflowsに別途あるが、4段に分けた公式の手順としての記述は無い。"
+  "evidence": "best-practices.md の 4 ステップ（Explore / Plan / Implement / Commit）と各ステップの説明を照合。第 4 ステップがコミットと PR 作成であることを確認した。 2026-11-07再照合: 探索から実装までの流れはpermission-modesが裏づけ、コミットとPRはcommon-workflowsに別途あるが、4段に分けた公式の手順としての記述は無い。 2026-12-11再照合: 1文目から「but does not edit your source」が外れた。探索、計画、承認後に編集という流れは同じ。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -589,9 +589,9 @@
   "claim": "プランモード中の Claude はファイルを読んで調査しますが、ソースコードの編集は計画を承認するまでブロックされます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Claude reads files, runs shell commands to explore, and writes a plan, but does not edit your source. Except in interactive terminal sessions with bypass permissions available, edits stay blocked until you approve the plan.",
+  "quote": "Claude reads files, runs shell commands to explore, and writes a plan. Edits through Claude's file tools are usually blocked until you approve the edit or the plan, but a shell command that runs during planning can change your files.",
   "correction": "",
-  "evidence": "permission-modes.md の plan モード節。bypass permissions が使えるセッションだけが例外である旨も原文にあるが、本文の一般則としての記述は一致する。 2026-11-07再照合: 例外の対象が「対話ターミナルセッション」に絞られただけで主張は同じ。"
+  "evidence": "permission-modes.md の plan モード節。bypass permissions が使えるセッションだけが例外である旨も原文にあるが、本文の一般則としての記述は一致する。 2026-11-07再照合: 例外の対象が「対話ターミナルセッション」に絞られただけで主張は同じ。 2026-12-11再照合: 止められるのはClaudeのファイルツールによる編集で、それも「通常は」と限定され、計画中に走るシェルコマンドはファイルを変えうると明記された。教材の「ソースコードの編集は計画を承認するまでブロック」をこの範囲に直した。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -616,9 +616,9 @@
   "claim": "Yes, and use auto mode: 承認して auto モードで実装開始（auto モードが使えない環境では「Yes, auto-accept edits」表示）／ Yes, manually approve edits: 承認して、編集は 1 件ずつ自分で確認しながら進める ／ No, keep planning: プランモードに留まり、計画の修正点を伝える",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Yes, and use auto mode: approve and start in auto mode. If auto mode isn't available to your session, for example because your organization turned it off, this option reads Yes, auto-accept edits.",
+  "quote": "Yes, and use auto mode: approve and start in auto mode. If auto mode isn't available to your session, this option reads Yes, auto-accept edits.",
   "correction": "",
-  "evidence": "permission-modes.md の「Review and approve a plan」節。3 択（Yes, and use auto mode / Yes, manually approve edits / No, keep planning）と、auto が使えないときの表示差し替えを確認した。 2026-11-07再照合: 文が言い換えられただけで選択肢の内容は同じ。"
+  "evidence": "permission-modes.md の「Review and approve a plan」節。3 択（Yes, and use auto mode / Yes, manually approve edits / No, keep planning）と、auto が使えないときの表示差し替えを確認した。 2026-11-07再照合: 文が言い換えられただけで選択肢の内容は同じ。 2026-12-11再照合: 組織が無効にした場合という例示が消え、bypass permissionsで始めたセッションでの表示が足された。教材の3択の説明は成り立つ。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -679,9 +679,9 @@
   "claim": "アプローチに確信が持てない、変更が複数ファイルにまたがる、触るコードに馴染みがない、のいずれかに当てはまるタスク。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/desktop",
-  "quote": "Claude reads files and runs commands to explore, then proposes a plan without editing your source code. Good for complex tasks where you want to review the approach first.",
+  "quote": "Claude reads files and runs commands to explore, then proposes a plan before starting the work. Good for complex tasks where you want to review the approach first.",
   "correction": "",
-  "evidence": "best-practices.md の同 Callout と一致。3 条件の内容と順序も同じ。 2026-11-07再照合: 3条件の文は消え、現行で残るのは複雑なタスクでアプローチを先に確認するという説明で、複数ファイルはcommunications-kitの勧めに見えるのみ。"
+  "evidence": "best-practices.md の同 Callout と一致。3 条件の内容と順序も同じ。 2026-11-07再照合: 3条件の文は消え、現行で残るのは複雑なタスクでアプローチを先に確認するという説明で、複数ファイルはcommunications-kitの勧めに見えるのみ。 2026-12-11再照合: 「without editing your source code」が「before starting the work」に変わった。複雑なタスクでアプローチを先に確認するという説明は同じ。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -697,9 +697,9 @@
   "claim": "Claude Code 101（公式ラーニングパス）https://academy.claude.com/ja/courses/claude-code-101",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://academy.claude.com/courses/claude-code-101",
-  "quote": "Claude Code 101 An agentic coding tool that lives in your terminal. Learn what Claude Code is, how it works, and the core workflows for getting real work done with it.",
+  "quote": "Claude Code 101 Use Claude Code on your codebase, so tasks that took an afternoon can fit in one session.",
   "correction": "",
-  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。ページ内で参照している /ja/ 版は HTTP 200 を返すが本文が JS 描画のため平文化できず、内容照合は英語版で行った。"
+  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。ページ内で参照している /ja/ 版は HTTP 200 を返すが本文が JS 描画のため平文化できず、内容照合は英語版で行った。 2026-12-11再照合: コースの紹介文が変わった。コースは現存し、題も同じ。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -724,9 +724,9 @@
   "claim": "default / 読み取りのみ / すべての操作を自分でレビューしたい、機微な作業（表示名は Manual）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "default | Reads only | Reviewing every action yourself, sensitive work",
+  "quote": "| `default` | File reads inside your working directories and other actions that need no approval, such as starting a subagent | Sensitive work, unfamiliar code |",
   "correction": "",
-  "evidence": "permission-modes.md の Available modes 表の default 行と一致。表示名については同ページに「The mode that reviews every action is named Manual in the CLI」とある。"
+  "evidence": "permission-modes.md の Available modes 表の default 行と一致。表示名については同ページに「The mode that reviews every action is named Manual in the CLI」とある。 2026-12-11再照合: 表のdefaultの行が、Reads onlyから「作業ディレクトリ内の読み取りと、承認の要らない操作」に、用途が「機微な作業、馴染みのないコード」に変わった。教材の表の行を合わせた。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -769,9 +769,9 @@
   "claim": "bypassPermissions / すべて（チェックなし） / 隔離済みコンテナ・VM 限定",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "bypassPermissions mode disables permission prompts and safety checks so tool calls execute immediately, including writes to protected paths.",
+  "quote": "`bypassPermissions` mode disables most permission prompts and safety checks so tool calls execute immediately, including writes to protected paths. [...] | `bypassPermissions` | Everything, with a few exceptions | Isolated containers and VMs only |",
   "correction": "",
-  "evidence": "permission-modes.md の bypassPermissions 節。表の該当行は「bypassPermissions | Everything | Isolated containers and VMs only」。なお同ページには「どのモードでも自動承認しない操作」の一覧があり、bypassPermissions でも例外なく素通りするわけではない点は原文に留保がある。"
+  "evidence": "permission-modes.md の bypassPermissions 節。表の該当行は「bypassPermissions | Everything | Isolated containers and VMs only」。なお同ページには「どのモードでも自動承認しない操作」の一覧があり、bypassPermissions でも例外なく素通りするわけではない点は原文に留保がある。 2026-12-11再照合: 「disables permission prompts」が「disables most permission prompts」に、表が「Everything, with a few exceptions」に変わり、どのモードでも自動承認しない操作があると明記された。教材の「すべて（チェックなし）」を直した。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -787,9 +787,9 @@
   "claim": "auto を user settings で既定にする場合は ~/.claude/settings.json に書きます（プロジェクトの .claude/settings.json からは auto は効きません）。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "the setting is likely in .claude/settings.json or .claude/settings.local.json. auto doesn't take effect from those files. Move it to ~/.claude/settings.json.",
+  "quote": "If you set `\"auto\"` or `\"bypassPermissions\"` in `.claude/settings.json` or `.claude/settings.local.json`, the value doesn't take effect.",
   "correction": "",
-  "evidence": "permission-modes.md のトラブルシュート節。「those files」は直前の .claude/settings.json と .claude/settings.local.json を指す。 2026-11-07再照合: バージョンの記述が外れただけで、プロジェクト設定のautoが効かない点は同じ。"
+  "evidence": "permission-modes.md のトラブルシュート節。「those files」は直前の .claude/settings.json と .claude/settings.local.json を指す。 2026-11-07再照合: バージョンの記述が外れただけで、プロジェクト設定のautoが効かない点は同じ。 2026-12-11再照合: トラブルシュートの文が、開始モードの決まり方の説明へ移って言い換えられた。プロジェクトの設定のautoが効かない点は同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -805,36 +805,36 @@
   "claim": "auto モードが使える環境では、計画中のシェルコマンドは確認プロンプトの代わりに分類器（classifier）がレビューします（useAutoModeDuringPlan 設定、既定で有効）。承認されたコマンドは実行され、拒否されたものはブロックされます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Auto mode available and the useAutoModeDuringPlan setting on, which it is by default: the classifier reviews shell commands other than critical-path removals instead of prompting you. Approved commands run, and rejected ones are blocked.",
+  "quote": "Auto mode available and the `useAutoModeDuringPlan` setting on, which it is by default: the classifier reviews shell commands other than some critical-path removals instead of prompting you. [...] | `plan` | Reads, plus classifier-approved commands when auto mode is available | Exploring a codebase before changing it |",
   "correction": "",
-  "evidence": "permission-modes.md の plan モード節と一致。設定名と既定値も同じ。 2026-11-07再照合: 分類器のレビュー対象からクリティカルパスの削除が除かれ、bypass permissionsが使える対話ターミナルセッションでは分類器も確認も適用されないと現行は明記している。"
+  "evidence": "permission-modes.md の plan モード節と一致。設定名と既定値も同じ。 2026-11-07再照合: 分類器のレビュー対象からクリティカルパスの削除が除かれ、bypass permissionsが使える対話ターミナルセッションでは分類器も確認も適用されないと現行は明記している。 2026-12-11再照合: 除外の対象が「some critical-path removals」に変わり、「Approved commands run, and rejected ones are blocked.」の文は消えた。分類器が承認したコマンドが確認なしで走ることはモードの表に残る。教材の除外の説明に「一部の」を足した。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
   "claim": "独立した分類器モデルが各アクションを実行前にレビューし、依頼を超えたエスカレーション、未知のインフラへのアクセス、読み込んだ敵対的コンテンツに操られた形跡のある操作をブロックします。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "A separate classifier model reviews actions before they run, blocking anything that escalates beyond your request, targets unrecognized infrastructure, or appears driven by hostile content Claude read.",
+  "quote": "A separate classifier model reviews actions before they run and blocks the ones it judges risky. It looks for actions that go beyond your request, target unrecognized infrastructure, or follow hostile content Claude read.",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節と一致。ブロック対象の 3 分類も同じ。"
+  "evidence": "permission-modes.md の auto モード節と一致。ブロック対象の 3 分類も同じ。 2026-12-11再照合: 1文が2文に分かれて言い換えられた。止める対象の3分類は同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
   "claim": "settings.json の ask ルールに該当する操作は auto モードでも確認を求めます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Explicit ask rules still force a prompt.",
+  "quote": "Claude Code doesn't auto-approve the following in any mode, including `bypassPermissions` [...] Tools matched by an explicit ask rule",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節。クリティカルパス削除の表にも「If an explicit ask rule matches the command, Claude Code asks you even in auto mode.」とある。"
+  "evidence": "permission-modes.md の auto モード節。クリティカルパス削除の表にも「If an explicit ask rule matches the command, Claude Code asks you even in auto mode.」とある。 2026-12-11再照合: 「Explicit ask rules still force a prompt.」の文は消え、どのモードでも自動承認しない操作の一覧に、明示のaskルールに一致するツールが挙がっている。autoモードでも確認を求める点は同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
   "claim": "rm -rf / や rm -rf ~ のようなクリティカルパスへの削除は分類器が個別にレビューします。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "By default, the classifier doesn't review recognized rm and rmdir critical-path removals, such as rm -rf / or rm -rf ~. [...] auto | Asks you to approve it in the terminal, with a time limit. Elsewhere, denies it",
+  "quote": "In auto mode, the classifier can approve or block a removal when Claude Code can't check its target before the command runs [...] For a critical-path removal the classifier doesn't decide, the outcome depends on your permission mode: [...] | `auto` | Asks you to approve it in the terminal, with a time limit. Elsewhere, denies it |",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。"
+  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。 2026-12-11再照合: 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -850,9 +850,9 @@
   "claim": "auto モードにはプラン・組織設定・モデル・プロバイダの条件があります（Anthropic API では Opus 4.6 以降 / Sonnet 4.6 以降 / Fable 5）。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Plan: All plans. [...] Model: on the Anthropic API and Claude Platform on AWS, Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model.",
+  "quote": "Plan: All plans. [...] Anthropic API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed): Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード要件。要件は Plan / Organization / Model / Provider の 4 見出しで並んでおり、ページの列挙と対応する。Bedrock 等では Sonnet 5 / Opus 4.7 以降 / Fable 5 と別条件になる点も原文にある。 2026-11-07再照合: 対象モデルにHaiku 5.5が加わってFable 5がFableモデル全般に広がり、プランの条件はAll plansになった。"
+  "evidence": "permission-modes.md の auto モード要件。要件は Plan / Organization / Model / Provider の 4 見出しで並んでおり、ページの列挙と対応する。Bedrock 等では Sonnet 5 / Opus 4.7 以降 / Fable 5 と別条件になる点も原文にある。 2026-11-07再照合: 対象モデルにHaiku 5.5が加わってFable 5がFableモデル全般に広がり、プランの条件はAll plansになった。 2026-12-11再照合: 要件の見出しがProvider and modelにまとまり、Anthropic APIと同じ条件のプロバイダにClaude Models on Google Cloud（Anthropic managed）が加わった。Anthropic APIでの対象モデルは同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -940,9 +940,9 @@
   "claim": "長いファイルもすべて読み込まれますが、重要な指示がノイズに埋もれて遵守率が下がるためです。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "Longer files consume more context and reduce adherence. [...] Claude gets the whole of each CLAUDE.md file that loads at launch, as long as the file is 4 MiB or smaller. Claude Code skips a file over 4 MiB and loads none of it.",
+  "quote": "Longer files consume more context and reduce adherence. [...] Claude Code skips a file over 4 MiB.",
   "correction": "",
-  "evidence": "memory.md の auto memory 節。全文ロードは 4 MiB までという上限が原文にあるが、200 行前後という文脈での「長いファイルもすべて読み込まれる」は成り立つ。遵守率低下は「Longer files consume more context and reduce adherence.」が根拠。 2026-11-07再照合: 全文が読まれるのは起動時に読むCLAUDE.mdで4 MiB以下のときに限られ、超えると全く読まれず、オンデマンドのファイルはより小さい上限で先頭だけになる。"
+  "evidence": "memory.md の auto memory 節。全文ロードは 4 MiB までという上限が原文にあるが、200 行前後という文脈での「長いファイルもすべて読み込まれる」は成り立つ。遵守率低下は「Longer files consume more context and reduce adherence.」が根拠。 2026-11-07再照合: 全文が読まれるのは起動時に読むCLAUDE.mdで4 MiB以下のときに限られ、超えると全く読まれず、オンデマンドのファイルはより小さい上限で先頭だけになる。 2026-12-11再照合: 4 MiB以下なら全文が載るという文は消え、4 MiBを超えるファイルは読み飛ばすという文だけが残った。長いと遵守が下がるという根拠の文は同じ。"
  },
  {
   "file": "claude-code/claude-core/ProjectRules.tsx",
@@ -994,9 +994,9 @@
   "claim": ".claude/rules/ はシンボリックリンクに対応しています。共通ルールを 1 箇所で保守し、各プロジェクトからリンクできます（循環リンクは検出されて適切に処理されます）。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "The .claude/rules/ directory supports symlinks, so you can maintain a shared set of rules and link them into multiple projects. Circular symlinks are detected and handled gracefully. [...] Claude Code treats a symlink whose target is outside your working directory like an external import. The linked rules don't load until you approve external imports for the project, and after that only the ones without a paths field load.",
+  "quote": "The `.claude/rules/` directory supports symlinks, so you can maintain a shared set of rules and link them into multiple projects. Claude Code treats a symlink whose target is outside your working directory like an external import. The linked rules don't load until you approve external imports for the project, and after that only the ones without a `paths` field load.",
   "correction": "",
-  "evidence": "memory.md の「Share rules across projects with symlinks」節と一致。ページの ln -s 例 2 本も原文の例と同じ。 2026-11-07再照合: symlink対応と循環検出は同じだが、作業ディレクトリ外を指すリンクは承認するまで読み込まれず、承認後もpathsなしのルールだけが読まれるようになった。"
+  "evidence": "memory.md の「Share rules across projects with symlinks」節と一致。ページの ln -s 例 2 本も原文の例と同じ。 2026-11-07再照合: symlink対応と循環検出は同じだが、作業ディレクトリ外を指すリンクは承認するまで読み込まれず、承認後もpathsなしのルールだけが読まれるようになった。 2026-12-11再照合: 「Circular symlinks are detected and handled gracefully.」の文が一次情報から消えた。教材の循環リンクの括弧書きも外した。symlinkに対応する点と、作業ディレクトリ外を指すリンクの扱いは同じ。"
  },
  {
   "file": "claude-code/claude-core/ProjectRules.tsx",
@@ -1012,18 +1012,18 @@
   "claim": "公式が明記しているとおり、CLAUDE.md と同じく rules は Claude が読むガイダンスであって、Claude Code が強制する設定ではありません。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "Claude treats them as context, not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead.",
+  "quote": "Claude treats CLAUDE.md files and auto memory as context. They aren't enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead.",
   "correction": "",
-  "evidence": "memory.md 冒頭の「CLAUDE.md vs auto memory」節と一致。"
+  "evidence": "memory.md 冒頭の「CLAUDE.md vs auto memory」節と一致。 2026-12-11再照合: 1文が2文に分かれ、対象がCLAUDE.mdとauto memoryと明記された。強制する設定ではないという内容は同じ。"
  },
  {
   "file": "claude-code/claude-core/ProjectRules.tsx",
   "claim": "Hooks はイベントで決定的に発火し、exit 2 で操作をブロックできる。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/hooks",
-  "quote": "Exit with code 2 to block the action. [...] If your hook is meant to enforce a policy, use `exit 2`.",
+  "quote": "Exit with code 2 to block the action. [...] To enforce a policy, use `exit 2`.",
   "correction": "",
-  "evidence": "hooks.md の Exit code 節。イベント別の表でも PreToolUse は exit 2 でツール呼び出しをブロックすると明記されている。 2026-11-07再照合: 「only exit code that blocks」の文が消え、exit 2の説明節の冒頭に同じ内容が書かれている。"
+  "evidence": "hooks.md の Exit code 節。イベント別の表でも PreToolUse は exit 2 でツール呼び出しをブロックすると明記されている。 2026-11-07再照合: 「only exit code that blocks」の文が消え、exit 2の説明節の冒頭に同じ内容が書かれている。 2026-12-11再照合: 2文目が「To enforce a policy, use exit 2.」に短くなっただけで、内容は同じ。"
  },
  {
   "file": "claude-code/claude-core/ProjectRules.tsx",
@@ -1048,9 +1048,9 @@
   "claim": "Personal は ~/.claude/skills/<name>/SKILL.md で自分の全プロジェクト、Project は .claude/skills/<name>/SKILL.md でそのプロジェクトのみ、Plugin は <plugin>/skills/<name>/SKILL.md でプラグインを有効にした場所、Enterprise は managed settings 配下で組織の全ユーザー",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/skills",
-  "quote": "| Enterprise | `.claude/skills/<skill-name>/SKILL.md` in the managed settings directory | All users on machines where your organization deploys it |\n| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine, but not Cowork or cloud sessions |\n| Project | `.claude/skills/<skill-name>/SKILL.md` | Sessions in this repository, but not cloud threads in a project. Commit it so your team gets it too | [...] | Plugin | `<plugin>/skills/<skill-name>/SKILL.md` | Wherever the plugin is enabled, as `/plugin-name:skill-name` |",
+  "quote": "| Enterprise | `.claude/skills/<skill-name>/SKILL.md` in the managed settings directory | All users on machines where your organization deploys it |\n| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine, but not Cowork or cloud sessions |\n| Project | `.claude/skills/<skill-name>/SKILL.md` | Sessions in this repository. For a project's cloud threads, check which threads load it. Commit it so your team gets it too | [...] | Plugin | `<plugin>/skills/<skill-name>/SKILL.md` | Wherever the plugin is enabled, as `/plugin-name:skill-name` |",
   "correction": "",
-  "evidence": "skills.md の「Where skills live」表 4 行と一致。原文のプレースホルダは <skill-name>、ページは <name> と略している。 2026-11-07再照合: 表にNestedなどの行と細かな適用範囲が足されたが、4種類の場所と対象は教材と同じ。"
+  "evidence": "skills.md の「Where skills live」表 4 行と一致。原文のプレースホルダは <skill-name>、ページは <name> と略している。 2026-11-07再照合: 表にNestedなどの行と細かな適用範囲が足されたが、4種類の場所と対象は教材と同じ。 2026-12-11再照合: Projectの行のクラウドのスレッドの扱いが、対象外から「どのスレッドが読むかを確かめる」に変わった。4種類の場所と対象は教材と同じ。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
@@ -1075,9 +1075,9 @@
   "claim": ".claude/commands/deploy.md と .claude/skills/deploy/SKILL.md が両方あるときはスキルが優先されます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/skills",
-  "quote": "A file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both create `/deploy` and work the same way. [...] | A skill and a file in `.claude/commands/` | The skill |",
+  "quote": "For example, move `.claude/commands/deploy.md` to `.claude/skills/deploy/SKILL.md`. The folder name becomes the command, so you still type `/deploy`. [...] | A skill and a file in `.claude/commands/` | The skill |",
   "correction": "",
-  "evidence": "skills.md の同節と一致。例示するファイル名も同じ。 2026-11-07再照合: 同名時の優先が例文から同名解決の表へ移ったが、スキルが勝つ点は同じ。"
+  "evidence": "skills.md の同節と一致。例示するファイル名も同じ。 2026-11-07再照合: 同名時の優先が例文から同名解決の表へ移ったが、スキルが勝つ点は同じ。 2026-12-11再照合: 両方が/deployを作るという例文は、コマンドをスキルへ移す案内の文に変わった。同名のときにスキルが優先される点は同名解決の表で同じ。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
@@ -1156,9 +1156,9 @@
   "claim": "スキル本文に $ARGUMENTS が無い場合、Claude Code は入力を ARGUMENTS: <入力> として本文末尾に追記します。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/skills",
-  "quote": "If you invoke a skill with arguments but no placeholder in the skill's content receives one, Claude Code appends `ARGUMENTS: <your input>` to the end of the skill content so Claude still sees what you typed.",
+  "quote": "If you invoke a skill with arguments but no placeholder in the skill's content receives one, Claude Code appends `ARGUMENTS: <your input>` to the end of the skill content.",
   "correction": "",
-  "evidence": "skills.md の同節と一致。 2026-11-07再照合: 追記の条件が「$ARGUMENTSがない」から「引数を受け取るプレースホルダーがない」に広がり、$1や名前付き引数も数えるようになった。"
+  "evidence": "skills.md の同節と一致。 2026-11-07再照合: 追記の条件が「$ARGUMENTSがない」から「引数を受け取るプレースホルダーがない」に広がり、$1や名前付き引数も数えるようになった。 2026-12-11再照合: 文末の「so Claude still sees what you typed」が消えただけで、内容は同じ。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
@@ -1210,18 +1210,18 @@
   "claim": "allowed-tools はスキルを起動したターンの間だけツールを事前承認します（次のメッセージでクリア）。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/skills",
-  "quote": "allowed-tools | No | Tools Claude can use without asking permission during the turn that invokes this skill. The grant clears when you send your next message.",
+  "quote": "| `allowed-tools` | No | Tools Claude can temporarily use without asking permission once this skill is invoked. [...] Duration: in the main conversation, the grant clears when you send a message after the turn that invokes the skill ends.",
   "correction": "",
-  "evidence": "skills.md の frontmatter 表と一致。"
+  "evidence": "skills.md の frontmatter 表と一致。 2026-12-11再照合: 表の説明が短くなり、承認が消える時点は「Pre-approve tools for a skill」節に移った。起動したターンのあと、次のメッセージで消える点は同じ。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
   "claim": "model / effort はそのスキルの実行中だけの上書きです。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/skills",
-  "quote": "| `model` | No | Model to use when this skill is active. The override applies for the rest of the current turn and isn't saved to settings. The session model resumes when you send your next prompt.",
+  "quote": "| `model` | No | Model for the turn when you run this skill with `/name`. Accepts `/model` values, or `inherit` for the active model. When Claude runs the skill, the session keeps its model. [...] | `effort` | No | Effort level for the rest of the current turn.",
   "correction": "",
-  "evidence": "skills.md の frontmatter 表。model は「現在のターンの残り」まで効き、次のプロンプトでセッションのモデルに戻る。effort も「Effort level when this skill is active.」で同じ扱い。 2026-11-07再照合: 語尾と文の区切りが変わっただけで、そのターン限りの上書きである点は同じ。"
+  "evidence": "skills.md の frontmatter 表。model は「現在のターンの残り」まで効き、次のプロンプトでセッションのモデルに戻る。effort も「Effort level when this skill is active.」で同じ扱い。 2026-11-07再照合: 語尾と文の区切りが変わっただけで、そのターン限りの上書きである点は同じ。 2026-12-11再照合: modelが効くのは自分が/nameで起動したターンに限られ、Claudeが起動したときはセッションのモデルのままになると明記された。effortは現在のターンの残りに効く。教材の「実行中だけの上書き」をこの範囲に直した。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
@@ -1255,9 +1255,9 @@
   "claim": "エージェントスキル入門（公式ラーニングパス）https://academy.claude.com/ja/courses/introduction-to-agent-skills",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://academy.claude.com/courses/introduction-to-agent-skills",
-  "quote": "Introduction to agent skills Build, configure, and share skills in Claude Code - reusable markdown instructions that Claude applies automatically to matching tasks.",
+  "quote": "Introduction to agent skills Teach Claude Code your standards once with skills, so it applies them consistently.",
   "correction": "",
-  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。/ja/ 版は HTTP 200 だが本文が JS 描画のため平文化できず、内容照合は英語版で行った。"
+  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。/ja/ 版は HTTP 200 だが本文が JS 描画のため平文化できず、内容照合は英語版で行った。 2026-12-11再照合: コースの紹介文が変わった。コースは現存し、題も同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/FileMap.tsx",
@@ -1336,9 +1336,9 @@
   "claim": "MEMORY.md（自動メモリ） / ~/.claude/projects/<project>/memory/ / 毎セッションの開始時（先頭 200 行 / 25KB まで）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "The first 200 lines of MEMORY.md, or the first 25KB, whichever comes first, are loaded at the start of every conversation.",
+  "quote": "While auto memory is on, the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start.",
   "correction": "",
-  "evidence": "memory.md の auto memory 節と一致。保存先も「Each project gets its own memory directory at ~/.claude/projects/<project>/memory/.」と同じ。"
+  "evidence": "memory.md の auto memory 節と一致。保存先も「Each project gets its own memory directory at ~/.claude/projects/<project>/memory/.」と同じ。 2026-12-11再照合: auto memoryが有効なあいだという条件が文頭に付き、言い回しが変わった。先頭200行または25KBをセッション開始時に読む点は同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/FileMap.tsx",
@@ -1363,9 +1363,9 @@
   "claim": "作業ディレクトリより上の階層にある CLAUDE.md も、ルート側から順にすべて載ります。逆に下の階層にあるものは起動時には載らず、Claude がそのディレクトリのファイルを読んだ時点で追加されます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "Across the directory tree, content is ordered from the filesystem root down to your working directory. [...] Claude also discovers CLAUDE.md and CLAUDE.local.md files in subdirectories under your current working directory. Instead of loading them at launch, Claude Code loads each one once Claude reads, writes, or edits another file in that subdirectory.",
+  "quote": "Across the directory tree, content is ordered from the highest directory down to your working directory [...] Claude also discovers CLAUDE.md and CLAUDE.local.md files in subdirectories under your current working directory. Instead of loading them at launch, Claude Code loads each one once Claude reads, writes, or edits another file in that subdirectory.",
   "correction": "",
-  "evidence": "memory.md の「How CLAUDE.md files load」節と一致。 2026-11-07再照合: 上の階層の順序は同じだが、下の階層の読み込み契機が読み取りだけでなく書き込みと編集にも広がった。"
+  "evidence": "memory.md の「How CLAUDE.md files load」節と一致。 2026-11-07再照合: 上の階層の順序は同じだが、下の階層の読み込み契機が読み取りだけでなく書き込みと編集にも広がった。 2026-12-11再照合: 順序の起点が「the filesystem root」から「the highest directory」に変わり、親をたどるときファイルシステムのルート直下は読まないと明記された。上の階層から順に載り、下の階層は後から載るという内容は同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/FileMap.tsx",
@@ -1480,9 +1480,9 @@
   "claim": "4. 第三者の目: 検証サブエージェントや、自分の発見を自分で反証する動的ワークフロー。作業したエージェントと採点するエージェントを分離する。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/best-practices",
-  "quote": "By someone who didn't write the code: in the terminal, `/code-review` reviews the diff in a fresh subagent that never saw your conversation. It isn't swayed by the reasoning that produced the code.",
+  "quote": "By someone who didn't write the code: in the terminal, `/code-review` reviews the diff in a fresh subagent that hasn't seen your conversation.",
   "correction": "",
-  "evidence": "best-practices.md の同節と一致。 2026-11-07再照合: 作業者と採点者を分ける内容は残るが、best-practicesから動的ワークフローの記述は消え、workflowsの説明は独立したエージェント同士のレビューになっている。"
+  "evidence": "best-practices.md の同節と一致。 2026-11-07再照合: 作業者と採点者を分ける内容は残るが、best-practicesから動的ワークフローの記述は消え、workflowsの説明は独立したエージェント同士のレビューになっている。 2026-12-11再照合: 「that never saw your conversation」が「that hasn't seen your conversation」に変わり、続く1文が消えた。作業者と別のサブエージェントがレビューする内容は同じ。"
  },
  {
   "file": "claude-code/best-practices/VerificationAndTrust.tsx",
@@ -1498,9 +1498,9 @@
   "claim": "バグ検出なら同梱の /code-review（差分を新しいサブエージェントでレビュー）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/best-practices",
-  "quote": "in the terminal, `/code-review` reviews the diff in a fresh subagent that never saw your conversation.",
+  "quote": "in the terminal, `/code-review` reviews the diff in a fresh subagent that hasn't seen your conversation.",
   "correction": "",
-  "evidence": "best-practices.md の「Add an adversarial review step」節と一致。 2026-11-07再照合: 文は変わったが、差分を新しいサブエージェントでレビューする内容は同じで、同梱スキルである点はcode-review-localに書かれている。"
+  "evidence": "best-practices.md の「Add an adversarial review step」節と一致。 2026-11-07再照合: 文は変わったが、差分を新しいサブエージェントでレビューする内容は同じで、同梱スキルである点はcode-review-localに書かれている。 2026-12-11再照合: 「that never saw your conversation」が「that hasn't seen your conversation」に変わっただけ。"
  },
  {
   "file": "claude-code/best-practices/VerificationAndTrust.tsx",
@@ -1624,18 +1624,18 @@
   "claim": "ビルトイン MCP サーバー computer-use として提供される（既定は無効）。/mcp のサーバー一覧の computer-use を選び Enable。設定はプロジェクト単位で永続化されるので、初回に一度だけ。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/computer-use",
-  "quote": "Computer use is available as a built-in MCP server called computer-use. It's off by default until you enable it. […] The setting persists per project, so you only do this once for each project where you want computer use.",
+  "quote": "Computer use is available as a built-in MCP server called `computer-use`. It's off by default until you enable it. If Claude Code asks Turn on computer use? during a task, choose Turn on to allow it in all your projects except any where you've disabled it in `/mcp`.",
   "correction": "",
-  "evidence": "computer-use.md の「Enable computer use」節と一致。"
+  "evidence": "computer-use.md の「Enable computer use」節と一致。 2026-12-11再照合: 「設定はプロジェクトごとに残るので1度だけ」という文が消え、作業中の問いにTurn onと答えると、/mcpで無効にしたプロジェクトを除く全プロジェクトで有効になると書かれた。教材のコード例のコメントを直した。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
   "claim": "computer use は macOS の research preview で、Pro / Max プランが必要です（Team / Enterprise では利用不可）。対話セッション専用で、-p の非対話モードでは使えません。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/computer-use",
-  "quote": "Computer use is a research preview on macOS that requires a Pro, Max, or Ultra plan. It is not available on Team or Enterprise plans. It requires an interactive session, so it is not available in non-interactive mode with the `-p` flag.",
+  "quote": "In the CLI, computer use requires macOS 14 or later and an interactive session. Computer use is available for Pro, Max, and Ultra plans, and in public beta for Team and Enterprise plans. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.",
   "correction": "",
-  "evidence": "computer-use.md 冒頭の Note と一致。 2026-11-07再照合: 必要なプランにUltraが加わった。"
+  "evidence": "computer-use.md 冒頭の Note と一致。 2026-11-07再照合: 必要なプランにUltraが加わった。 2026-12-11再照合: research previewの表記が消え、TeamとEnterpriseは公開ベータで使えるようになった（v2.1.336以降、Ownerが組織で有効にする）。macOS 14以降と対話セッションが要る点は残る。教材の制約の説明を直した。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
@@ -1669,9 +1669,9 @@
   "claim": "Chrome 連携にはサイト単位の権限管理がある。信頼できるサイトに限定する。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/chrome",
-  "quote": "Site-level permissions are inherited from the Chrome extension. Manage permissions in the Chrome extension settings to control which sites Claude can browse, click, and type on.",
+  "quote": "To let Claude act on a site, approve it when Claude Code asks.",
   "correction": "",
-  "evidence": "chrome.md の「Manage site permissions」節と一致。"
+  "evidence": "chrome.md の「Manage site permissions」節と一致。 2026-12-11再照合: 権限をChrome拡張から引き継ぐという文は消え、「Manage site permissions」節はサイトごとにClaude Codeの問いへ承認する説明になった。サイト単位で許可する点は同じ。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
@@ -1750,9 +1750,9 @@
   "claim": "権限のルールを強制するのはモデルではなく Claude Code 側。プロンプトや CLAUDE.md では許可範囲は変わらない",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permissions",
-  "quote": "Permission rules are enforced by Claude Code, not by the model. Instructions in your prompt or CLAUDE.md shape what Claude tries to do, but they don't change what Claude Code allows.",
+  "quote": "Permission rules are enforced by Claude Code, not by the model. Instructions in your prompt or CLAUDE.md shape what Claude tries to do, but they don't change these rules.",
   "correction": "",
-  "evidence": "公式 permissions を取得して逐語で確認した。既存カード「ファイル操作とコマンド実行にパーミッション制御。意図しない破壊的操作を防止。」の裏づけでもある。"
+  "evidence": "公式 permissions を取得して逐語で確認した。既存カード「ファイル操作とコマンド実行にパーミッション制御。意図しない破壊的操作を防止。」の裏づけでもある。 2026-12-11再照合: 文末が「what Claude Code allows」から「these rules」に変わっただけで、内容は同じ。"
  },
  {
   "file": "claude-code/getting-started/WhyClaudeCode.tsx",
@@ -2101,9 +2101,9 @@
   "claim": "画像や動画などのファイルをアップロード・配信する仕組み。アクセス制御や CDN 配信を含めて提供される。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://supabase.com/docs/guides/storage/cdn/fundamentals",
-  "quote": "All assets uploaded to Supabase Storage are cached on a Content Delivery Network (CDN) to improve the latency for users all around the world.",
+  "quote": "Supabase Storage caches every object you upload on a Content Delivery Network (CDN), to lower latency for users around the world.",
   "correction": "",
-  "evidence": "L26 の baasFeatures[2].description。Supabase Storage の CDN ガイドを取得し逐語照合（OK）。アクセス制御は Storage 概要の「Fine-grained Access Control」で裏づけ。監査が付記していた「CDN の有無はプラン依存」は Smart CDN の話で、こちらは「Smart CDN caching is automatically enabled for Pro Plan and above」。素の CDN キャッシュは全プランに掛かるため、本文の記述は成立する。"
+  "evidence": "L26 の baasFeatures[2].description。Supabase Storage の CDN ガイドを取得し逐語照合（OK）。アクセス制御は Storage 概要の「Fine-grained Access Control」で裏づけ。監査が付記していた「CDN の有無はプラン依存」は Smart CDN の話で、こちらは「Smart CDN caching is automatically enabled for Pro Plan and above」。素の CDN キャッシュは全プランに掛かるため、本文の記述は成立する。 2026-12-11再照合: ページが書き直され、文面が変わった。アップロードしたファイルがCDNでキャッシュされる点は同じ。"
  },
  {
   "file": "infra/baas/WhatIsBaas.tsx",
@@ -2173,9 +2173,9 @@
   "claim": "PostgreSQL ベースのオープンソース BaaS。認証・DB・ストレージ・Edge Functions を網羅",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://supabase.com/docs",
-  "quote": "Supabase provides a full Postgres database for every project with Realtime functionality, database backups, extensions, and more.",
+  "quote": "Supabase is a Postgres development platform.",
   "correction": "",
-  "evidence": "L370-371 の ReferenceLinks description。https://supabase.com/docs を取得し逐語照合（OK）。同ページに Auth / Storage / Realtime / Edge Functions の節が並ぶ。ただし「オープンソース」の語はこのページには無く、別出典が要る。"
+  "evidence": "L370-371 の ReferenceLinks description。https://supabase.com/docs を取得し逐語照合（OK）。同ページに Auth / Storage / Realtime / Edge Functions の節が並ぶ。ただし「オープンソース」の語はこのページには無く、別出典が要る。 2026-12-11再照合: https://supabase.com/docs のMarkdownが、文書全体の索引（/docs/markdown/sitemap.md）を返すようになった。冒頭にPostgresの開発基盤と書かれ、索引にAuth、Storage、Edge Functions、Realtimeの各節が並ぶ。"
  },
  {
   "file": "infra/database/Relational.tsx",
@@ -2254,9 +2254,9 @@
   "claim": "全部成功するか、全部取り消すか。途中までの状態を残さない。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
-  "quote": "The intermediate states between the steps are not visible to other concurrent transactions, and if some failure occurs that prevents the transaction from completing, then none of the steps",
+  "quote": "The intermediate states between the steps are not visible to other concurrent transactions, and if an error occurs that prevents the transaction from completing, then none of the steps",
   "correction": "",
-  "evidence": "L303 の Atomicity カード。PostgreSQL の Transactions を取得し逐語照合（OK）。同節冒頭の「The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.」が all-or-nothing を明示する。L469 の Quiz2 explanation も同じ主張で、ページ内で矛盾がないことを確認した。"
+  "evidence": "L303 の Atomicity カード。PostgreSQL の Transactions を取得し逐語照合（OK）。同節冒頭の「The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.」が all-or-nothing を明示する。L469 の Quiz2 explanation も同じ主張で、ページ内で矛盾がないことを確認した。 2026-12-11再照合: currentの文書で「some failure」が「an error」に変わっただけで、内容は同じ。"
  },
  {
   "file": "infra/database/Relational.tsx",
@@ -2343,10 +2343,10 @@
   "file": "infra/bff/ApiGateway.tsx",
   "claim": "リバースプロキシは クライアントからのリクエストを受け、背後のサーバーへ中継して 結果を返す中間サーバーで、nginx や Envoy が代表例です。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/",
-  "quote": "When NGINX proxies a request, it: Sends the request to a specified proxy server Fetches the response Sends the response back to the client.",
+  "sourceUrl": "https://raw.githubusercontent.com/nginx/documentation/main/content/nginx/admin-guide/web-server/reverse-proxy.md",
+  "quote": "When NGINX proxies a request, it: [...] Sends the request to a specified proxy server [...] Fetches the response [...] Sends the response back to the client.",
   "correction": "",
-  "evidence": "L135-138。ページ L424 がリンクしている nginx の Reverse Proxy 管理ガイドを取得し逐語照合（OK）。"
+  "evidence": "L135-138。ページ L424 がリンクしている nginx の Reverse Proxy 管理ガイドを取得し逐語照合（OK）。 2026-12-11再照合: docs.nginx.comがdocs.f5.comへ転送されるようになり、転送先は証明書チェーンが不完全で検査の取得処理から読めない。文書の原文を持つ公式リポジトリnginx/documentationのMarkdownへ移した。箇条書きの番号をまたぐので断片に分けた。文は同じ。"
  },
  {
   "file": "infra/bff/ApiGateway.tsx",

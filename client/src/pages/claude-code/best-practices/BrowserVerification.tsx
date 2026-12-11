@@ -129,17 +129,17 @@ $ claude --chrome
               code={`# ビルトイン MCP サーバー computer-use として提供される（既定は無効）
 > /mcp
 # サーバー一覧の computer-use を選び Enable
-# 設定はプロジェクト単位で永続化されるので、初回に一度だけ
+# 作業中に「Turn on computer use?」と聞かれてTurn onを選ぶと、/mcpで無効にしたプロジェクトを除く全プロジェクトで有効になる
 
 # 指示の例
 > モーダルが小さいウィンドウで見切れる。
 > ウィンドウをリサイズして再現し、スクショを撮って CSS を直して`}
               language="bash"
             />
-            <InfoBox type="warning" title="research preview の制約">
-              computer use は <strong>macOS の research preview</strong> で、
-              <strong>Pro / Max / Ultraプランが必要</strong>です（Team / Enterprise
-              では利用不可）。対話セッション専用で、<code>-p</code>{" "}
+            <InfoBox type="warning" title="利用の条件と制約">
+              CLIのcomputer useには<strong>macOS 14以降</strong>が必要です。
+              <strong>Pro / Max / Ultraプラン</strong>で使え、Team / Enterpriseでは公開ベータです（Claude Code v2.1.336以降で、Ownerが組織で有効にする必要があります）。
+              対話セッション専用で、<code>-p</code>{" "}
               の非対話モードでは使えません。同時に動かせるのは 1
               セッションのみで、Claude
               の作業中は承認したアプリ以外の表示中のアプリが隠されます（ターミナルは表示されたまま残り、スクリーンショットからも除外されます）。

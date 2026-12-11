@@ -80,8 +80,8 @@ code --install-extension anthropic.claude-code
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {[
                         ['Cmd+Esc (macOS)', 'Focus Input: エディタと Claude の間でフォーカスを切り替える'],
-                        ['Ctrl+Esc (Windows/Linux)', 'Focus Input: エディタと Claude の間でフォーカスを切り替える'],
-                        ['Cmd+Shift+Esc / Ctrl+Shift+Esc', 'Open in New Tab: 新しい会話をエディタタブとして開く'],
+                        ['Alt+Y (Windows) / Ctrl+Esc (Linux)', 'Focus Input: エディタとClaudeの間でフォーカスを切り替える'],
+                        ['Cmd+Shift+Esc (macOS) / Shift+Alt+Y (Windows) / Ctrl+Shift+Esc (Linux)', 'Open in New Tab: 新しい会話をエディタタブとして開く'],
                         ['Cmd+Shift+P → "Claude"', 'Claude Code コマンドの一覧を表示'],
                       ].map(([key, desc]) => (
                         <tr key={key} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
@@ -159,10 +159,10 @@ claude /terminal-setup
                 デフォルトでは Enter でプロンプトが送信されます。改行を入れるには Ctrl+J、または <code>\</code> を打ってから Enter。この 2 つはどのターミナルでも設定なしで動きます。
               </p>
               <p className="mb-2">
-                Shift+Enterはターミナルによって対応が分かれます。Ghostty / Kitty / iTerm2 / WezTerm / Warp / Apple Terminal / Windows Terminalは設定なしで動作。VS Code / Cursor / Devin Desktop / Alacritty 0.16より前 / Zedは<code>/terminal-setup</code>を1度実行します。Alacritty 0.16以降などkittyキーボードプロトコル対応の端末は、Claude Code v2.1.269以降なら設定なしで動作します。
+                Shift+Enterはターミナルによって対応が分かれます。Ghostty / Kitty / iTerm2 / WezTerm / Warp / Windows Terminal 1.25以降は設定なしで動作。VS Code / Cursor / Devin Desktop / Alacritty 0.16より前 / Zedは<code>/terminal-setup</code>を1度実行します。Alacritty 0.16以降などkittyキーボードプロトコル対応の端末は、Claude Code v2.1.269以降なら設定なしで動作します。
               </p>
               <p>
-                gnome-terminal と JetBrains IDE（PyCharm / Android Studio 等）のターミナルでは Shift+Enter を使えないため、Ctrl+J か <code>\</code> + Enter を使います。
+                gnome-terminal、1.25より前のWindows Terminal、JetBrains IDE（PyCharm / Android Studio等）のターミナルではShift+Enterを使えないため、Ctrl+Jか<code>\</code> + Enterを使います。
               </p>
             </InfoBox>
           </section>
