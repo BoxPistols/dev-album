@@ -30,10 +30,12 @@ const jobs = Math.max(1, Number(args.find((a) => a.startsWith('--jobs='))?.slice
 const filters = args.filter((a) => !a.startsWith('--'));
 
 // --shard=N/M。形が違うときは黙って全件にせず止める（CIで検査が減ったことに気づけなくなる）
-const shardArg = args.find((a) => a.startsWith('--shard='))?.slice('--shard='.length);
+// 値が空（--shard=）や=なし（--shard）も、指定したつもりの誤りとして同じく止める
+const shardFlag = args.find((a) => a === '--shard' || a.startsWith('--shard='));
+const shardArg = shardFlag?.slice('--shard='.length);
 const shard = shardArg ? shardArg.match(/^(\d+)\/(\d+)$/)?.slice(1).map(Number) : null;
-if (shardArg && !(shard && shard[1] >= 1 && shard[0] >= 1 && shard[0] <= shard[1])) {
-  console.error(`--shardの指定が不正です: ${shardArg}（例: --shard=1/2）`);
+if (shardFlag !== undefined && !(shard && shard[1] >= 1 && shard[0] >= 1 && shard[0] <= shard[1])) {
+  console.error(`--shardの指定が不正です: ${shardFlag}（例: --shard=1/2）`);
   process.exit(1);
 }
 
