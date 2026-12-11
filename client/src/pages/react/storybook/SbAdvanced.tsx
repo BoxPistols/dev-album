@@ -580,7 +580,7 @@ export default config;`}
               test-runner は、すべてのストーリーが正常にレンダリングされるかを自動テストします。
               Playwright を使って実際のブラウザ上でテストを実行するため、
               レンダリングエラーやランタイムエラーを検出できます。
-              Storybook 11はtest-runnerに対応しておらず、Vitest addon（<code>@storybook/addon-vitest</code>）への移行が案内されています。
+              Storybook 11はtest-runnerに対応していません。以下の手順はStorybook 10以前のもので、11ではVitest addonを<code>npx storybook add @storybook/addon-vitest</code>で導入し、公式の移行ガイド（Migrating to Vitest addon from test-runner）に沿って置き換えます。
             </p>
 
             <CodeBlock

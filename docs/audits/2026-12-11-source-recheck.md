@@ -12,7 +12,7 @@ Issue #188（定期検査の失敗）を受けて、`check:verdicts`、`check:ve
 |---|---|---|
 | 文面だけが変わった | 46 | 逐語の引用を取り直した。本文は変えていない |
 | URLが移った | 12 | 移設先か、同じ内容を持つ別の一次情報へ移し、引用を取り直した |
-| 主張が成り立たなくなった | 15 | 本文を直し、引用を取り直した。うち2件はURLも移した |
+| 主張が成り立たなくなった | 15 | 本文を直し、引用を取り直した。うち3件はURLも移した |
 | 一次情報から消えた | 1 | 本文の主張を外し、同じ項目の残りの主張を裏づける引用に取り直した |
 
 ## 到達不能の扱い
@@ -30,7 +30,11 @@ Issue #188（定期検査の失敗）を受けて、`check:verdicts`、`check:ve
 | www.pgadmin.org | 最初の実行で取得失敗 | 再実行で一致した。一時的なものとして据え置いた |
 | dora.devのPDF、eur-lex.europa.eu（2件） | 最後の全件の実行だけ取得失敗（中断、HTTP 202） | 1つ前の全件の実行では取得でき、引用も一致していた。一時的なものとして据え置いた |
 
-据え置いた取得失敗は、5%以内なら検査を赤にしない。修正後の全件の実行は、`check:verdicts`が照合838件で不一致0件と取得失敗9 URL、`check:verdicts:low`が照合90件で不一致0件と取得失敗0 URL、`check:verdicts:reaudit`が照合418件で不一致0件と取得失敗1 URL。
+据え置いた取得失敗は、5%以内なら検査を赤にしない。修正後の全件の実行は、`check:verdicts`が照合840件で不一致0件と取得失敗8 URL、`check:verdicts:low`が照合90件で不一致0件と取得失敗0 URL、`check:verdicts:reaudit`が照合418件で不一致0件と取得失敗1 URL。
+
+## レビューを受けた引用の取り直し
+
+PR #242のレビューで、中略でつないだ断片が3つ以上ある引用と、表のセルだけを抜いた引用が、引用の書式の決まり（`.claude/skills/evidence-check/SKILL.md`）に合わないと指摘された。今回取り直した引用のうち該当する7件を、連続した原文1本か、2箇所までに直した。`check:quote-fragments`が文の途中から始まると判定した1件（`claude-code/multi-ai-architecture/SingleSourceOfTruth.tsx`）も、連続した2文に取り直した。`ai-ml/lmops/LmopsWorkflow.tsx`の項目は、料金表のセルの抜き出しをやめ、choosing-a-modelのModel selection matrixの連続した4行へ出典ごと移した。
 
 ## 主な一次情報の変更
 
@@ -67,7 +71,7 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 
 | 登録元 | 件数 | 本文は成立 | 本文を修正 | 一次情報から消えた | うちURLを移した |
 |---|---|---|---|---|---|
-| 08-16-medium | 37 | 30 | 7 | 0 | 13 |
+| 08-16-medium | 37 | 30 | 7 | 0 | 14 |
 | 08-16-low | 2 | 2 | 0 | 0 | 0 |
 | 08-23-reaudit | 35 | 26 | 8 | 1 | 1 |
 
@@ -81,11 +85,11 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 | check:verdicts | `threejs/practical/r3f-drei.tsx` | 引用を取り直した | spring-physicsの語がdampingに変わり、例のconfigがdampingのpropに置き換わった。プレゼン向けで中身をドラッグして回すという内容は同じ。 |
 | check:verdicts | `react/nextjs-css/CssModulesSc.tsx` | 引用を取り直した。本文を直した | 「with zero configuration」の語が消え、v6.3〜v6.7はインラインのstyleタグを自動で出し、v7（2026-12-11時点でアルファ。npmのlatestは6.7.0）はルートレイアウトのレジストリ経由に変わると書かれている。Server Componentで使えるという反証は有効。教材の「レジストリが必要だったのはv6.0〜v6.2」にv7の扱いを足した。 |
 | check:verdicts | `react/hooks-deep/UseReducer.tsx` | 引用を取り直した | 最後の文にuseの語が補われただけで、内容は同じ。 |
-| check:verdicts | `claude-code/claude-core/ContextEngineering.tsx` | 引用を取り直した | 「manages prompt caching automatically」の文が「handles prompt caching for you, unless you disable it」に変わった。自動で使われ、読み取りが割安という内容は同じ。 |
+| check:verdicts | `claude-code/claude-core/ContextEngineering.tsx` | 引用を取り直した | 「manages prompt caching automatically」の文が「handles prompt caching for you, unless you disable it」に変わった。自動で使われ、読み取りが割安という内容は同じ。 引用は、自動で扱う文と、読み取りが割安という文の2箇所にした。 |
 | check:verdicts | `claude-code/claude-core/ContextEngineering.tsx` | URLを移し、引用を取り直した。判定をCONFIRMEDにした | costsの「The Session block at the top of /usage」の文は書き直された。prompt-cachingに、/usageのSessionブロックがキャッシュのhit ratioとmiss countを出すと明記された（v2.1.251以降）ので、当時は裏が取れなかった「キャッシュヒット率」も確認できる。出典をprompt-cachingへ移し、判定をCONFIRMEDにした。教材の現在の文は使用量の内訳だけを述べていて、修正は不要。 |
 | check:verdicts | `claude-code/claude-core/ExtendedThinking.tsx` | 引用を取り直した。本文を直した | mediumが既定のモデルにFable 5.2が加わった。教材のmediumとhighの説明にFable 5.2を足し、fableエイリアスの解決先もFable 5.2に直した。 |
 | check:verdicts | `claude-code/claude-core/TokenOptimization.tsx` | 引用を取り直した | 表のFableの行が「Fable 5.1 and Fable 5」から「Fable models」にまとめられた。xhighとmaxを使えるモデルは同じ。 |
-| check:verdicts | `claude-code/claude-intro/ClaudeCodeIntro.tsx` | URLを移し、引用を取り直した | ide-integrationsの転送先のvs-codeが導入の概要だけになり、使い方はvs-code-guide、ショートカットはvs-code-settingsへ分かれた。サイドバーとタブ、diff、チェックポイントでの巻き戻しはvs-code-guideで確認した。Cmd+EscのFocus Inputはvs-code-settingsの表にある。 |
+| check:verdicts | `claude-code/claude-intro/ClaudeCodeIntro.tsx` | URLを移し、引用を取り直した | ide-integrationsの転送先のvs-codeが導入の概要だけになり、使い方はvs-code-guide、ショートカットはvs-code-settingsへ分かれた。サイドバーとタブ、diff、チェックポイントでの巻き戻しはvs-code-guideで確認した。Cmd+EscのFocus Inputはvs-code-settingsの表にある。 引用はdiffと巻き戻しの2箇所にした。Chat panelをエディタのタブかサイドバーで開けることは、同じページの画面の説明の表にある。 |
 | check:verdicts | `claude-code/claude-intro/SlashCommands.tsx` | 引用を取り直した。本文を直した | 「両方のメッセージが1つの記録に交互に入る」という文が、「同じ記録に両方が書き込み、後で再開すると片方のメッセージが欠けることがある」に変わった。教材の「壊れないが混在する」を現行の説明に直した。 |
 | check:verdicts | `vue/nuxt-server/ServerApi.tsx` | URLを移し、引用を取り直した | docsの番号の振り直しで、ファイルが10.data-fetching.mdから12.data-fetching.mdへ移った。文は同じ。 |
 | check:verdicts | `react/storybook/SbIntro.tsx` | URLを移し、引用を取り直した | Storybookの最新が11になり、/docs/8/のURLは404になった。バージョンの無い現行のURLへ移した。2文目の書き出しと時制が変わっただけで、play関数の説明は同じ。 |
@@ -97,20 +101,20 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 | check:verdicts | `infra/hosting/Vercel.tsx` | 引用を取り直した | 冒頭の文から「aimed at developers with personal projects」が消え、月ごとの無料の範囲を並べる書き方に変わった。無料であることと、上限を超えると使えなくなることは同じ。 |
 | check:verdicts | `react/cdd-flow/DesignCodeSync.tsx` | 引用を取り直した | 導入の段落が書き直された。変更の影響を受けるストーリーだけを撮り直すという内容は同じ。 |
 | check:verdicts | `claude-code/ide-agent-teams/IdeIntegration.tsx` | URLを移し、引用を取り直した。本文を直した | ショートカットの表がvs-code-settingsへ移った。Focus Inputがフォーカスの切り替えであるという反証は有効。Windowsの割り当てがAlt+Yに変わったので、教材の表の「Ctrl+Esc (Windows/Linux)」を直した。 |
-| check:verdicts | `claude-code/ide-agent-teams/IdeIntegration.tsx` | 引用を取り直した。本文を直した | 対応表からApple Terminalが外れ、Windows Terminalは1.25以降が設定なし、それより前は使えない側に分かれた。VS Codeなどで/terminal-setupが要るという反証は有効。当時の訂正のうちApple Terminalで設定なしに動くとした部分は、現行の表では裏づけられない。教材の対応状況の説明を現行の表に合わせた。 |
+| check:verdicts | `claude-code/ide-agent-teams/IdeIntegration.tsx` | 引用を取り直した。本文を直した | 対応表からApple Terminalが外れ、Windows Terminalは1.25以降が設定なし、それより前は使えない側に分かれた。VS Codeなどで/terminal-setupが要るという反証は有効。当時の訂正のうちApple Terminalで設定なしに動くとした部分は、現行の表では裏づけられない。教材の対応状況の説明を現行の表に合わせた。 引用は表の連続した4行にした。 |
 | check:verdicts | `git/ai-agent/CursorCline.tsx` | 引用を取り直した | cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、表にWindowsのキーが併記された。Cmd Lでサイドパネルを開く操作は同じ。URLは転送元のまま据え置いた。 |
 | check:verdicts | `git/ai-agent/CursorCline.tsx` | 引用を取り直した | cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、製品名の表記がGrok Buildに変わった。Agentが複数ファイルを自律的に編集するという内容は同じ。 |
 | check:verdicts | `react/storybook/SbFigma.tsx` | 引用を取り直した | 記事が「Get started with the Figma MCP server」に書き直された。フレームを右クリックしてCopy link to selectionを選ぶ操作は同じ。 |
 | check:verdicts | `ux-design/prototyping/FigmaPrototype.tsx` | 引用を取り直した | 記事が「Get started with the Figma MCP server」に書き直された。Claude Codeからデザインを読んでコードを作る点は今も書かれているが、Dev Modeの情報を解釈するという記述は現行にも無く、判定は変えない。 |
 | check:verdicts | `claude-code/multi-ai-architecture/AgentDocs.tsx` | 引用を取り直した | 例のパスが@READMEから@README.mdに変わっただけで、バッククォートの中はimportされないという内容は同じ。 |
-| check:verdicts | `claude-code/multi-ai-architecture/SingleSourceOfTruth.tsx` | 引用を取り直した | cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、ターミナルUIが.grok/rules/の.mdを読むという説明が間に加わった。.mdcのルールがdescription、globs、alwaysApplyのfrontmatterを持つ点は同じ。描画後のHTMLではファイル名の前後に空白が入るので、ファイル名を含まない部分を引いた。 |
+| check:verdicts | `claude-code/multi-ai-architecture/SingleSourceOfTruth.tsx` | 引用を取り直した | cursor.comの文書はdocs.grok.comのGrok Buildの文書へ転送されるようになり、ターミナルUIが.grok/rules/の.mdを読むという説明が間に加わった。.mdcのルールがdescription、globs、alwaysApplyのfrontmatterを持つ点は同じ。描画後のHTMLではファイル名の前後に空白が入るので、ファイル名を含まない部分を引いた。 引用は、文の途中から始まらない連続した2文（Rule anatomyの冒頭）に替えた。 |
 | check:verdicts | `infra/hosting/CloudflarePages.tsx` | 引用を取り直した | 「egress bandwidth」が「egress」に変わっただけで、内容は同じ。 |
 | check:verdicts | `threejs/game-dev/aircraft.tsx` | 引用を取り直した | 書き出しが「The code read-only property of the KeyboardEvent interface」に変わっただけで、内容は同じ。 |
 | check:verdicts | `infra/aws/StorageCdn.tsx` | 引用を取り直した | 2文目に、バケットの既定のストレージクラスを変えていない場合という条件が加わった。S3 Standardが既定という内容は同じ。 |
-| check:verdicts | `infra/aws/CostOps.tsx` | URLを移し、引用を取り直した | the-pillars-of-the-framework.htmlが404になった。6本の柱の一覧は同じガイドのDefinitionsのページにあるので、そこへ移した。6項目は教材と同じ。 |
+| check:verdicts | `infra/aws/CostOps.tsx` | URLを移し、引用を取り直した | the-pillars-of-the-framework.htmlが404になった。6本の柱の一覧は同じガイドのDefinitionsのページにあるので、そこへ移した。6項目は教材と同じ。 引用は表の前の1文にした。続く表の行は、Operational excellence、Security、Reliability、Performance efficiency、Cost optimization、Sustainabilityの6つ。 |
 | check:verdicts | `react/design-tokens/WhyDarkMode.tsx` | 引用を取り直した | 色の書き方がColor(red, green, blue)から16進のColor(0xFF141218)に変わり、RGBの値はコメントに残った。Neutral6が#141218であることは同じで、反証は有効。 |
 | check:verdicts | `react/design-tokens/TokensPractice.tsx` | 引用を取り直した | 色の書き方が16進のColor(0xFF6750A4)に変わり、RGBの値はコメントに残った。Primary40が#6750A4であることは同じ。 |
-| check:verdicts | `ai-ml/lmops/LmopsWorkflow.tsx` | 引用を取り直した。本文を直した | Cost optimization strategiesの文が「Opus 5.5から始め、effortを下げるかSonnet 5.5やHaiku 5.5を試す」に変わり、3モデルの使い分けを並べた文は消えた。料金表ではHaiku、Sonnet、Opusの順に高く、その上にFableがある。教材の表はOpusを最高性能で最も高価としていたので、Opusの行を直し、Fableの行を足した。 |
+| check:verdicts | `ai-ml/lmops/LmopsWorkflow.tsx` | URLを移し、引用を取り直した。本文を直した | Cost optimization strategiesの文が「Opus 5.5から始め、effortを下げるかSonnet 5.5やHaiku 5.5を試す」に変わり、3モデルの使い分けを並べた文は消えた。料金表ではHaiku、Sonnet、Opusの順に高く、その上にFableがある。教材の表はOpusを最高性能で最も高価としていたので、Opusの行を直し、Fableの行を足した。 引用は、choosing-a-modelのModel selection matrixの連続した4行に替え、出典もそこへ移した（最高の能力がFable 5.2、最も低いレイテンシと価格がHaiku 5.5）。価格の順はpricingの表で確かめた。 |
 | check:verdicts | `api/data-modeling/DesignFlow.tsx` | URLを移し、引用を取り直した | リポジトリの構成変更で、文書がpackages/mermaid/src/docsからpackages/docsへ移った。表の行は同じ。 |
 | check:verdicts | `api/data-modeling/ErDiagram.tsx` | URLを移し、引用を取り直した | リポジトリの構成変更で、文書がpackages/mermaid/src/docsからpackages/docsへ移った。表の行は同じ。 |
 | check:verdicts | `infra/observability/Monitoring.tsx` | 引用を取り直した | 概要が書き直され、DatadogのOpenTelemetry配布物（DDOT）を勧める構成になった。「Flexibility and choice」の文は消えたが、OpenTelemetryの計装を保ったまま送れることと、OTLP対応のほかの送り先へも送れることは今も書かれている。 |
@@ -127,7 +131,7 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 | check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した。本文を直した | 除外の対象が「some critical-path removals」に変わり、「Approved commands run, and rejected ones are blocked.」の文は消えた。分類器が承認したコマンドが確認なしで走ることはモードの表に残る。教材の除外の説明に「一部の」を足した。 |
 | check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した | 1文が2文に分かれて言い換えられた。止める対象の3分類は同じ。 |
 | check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した | 「Explicit ask rules still force a prompt.」の文は消え、どのモードでも自動承認しない操作の一覧に、明示のaskルールに一致するツールが挙がっている。autoモードでも確認を求める点は同じ。 |
-| check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した。本文を直した | 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。 |
+| check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した。本文を直した | 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。 引用は、分類器が決める場合の文と、モードごとの表のautoの行の2箇所にした。 |
 | check:verdicts:reaudit | `claude-code/claude-core/PermissionModes.tsx` | 引用を取り直した | 要件の見出しがProvider and modelにまとまり、Anthropic APIと同じ条件のプロバイダにClaude Models on Google Cloud（Anthropic managed）が加わった。Anthropic APIでの対象モデルは同じ。 |
 | check:verdicts:reaudit | `claude-code/claude-core/ProjectRules.tsx` | 引用を取り直した | 4 MiB以下なら全文が載るという文は消え、4 MiBを超えるファイルは読み飛ばすという文だけが残った。長いと遵守が下がるという根拠の文は同じ。 |
 | check:verdicts:reaudit | `claude-code/claude-core/ProjectRules.tsx` | 引用を取り直した。本文の主張を外した | 「Circular symlinks are detected and handled gracefully.」の文が一次情報から消えた。教材の循環リンクの括弧書きも外した。symlinkに対応する点と、作業ディレクトリ外を指すリンクの扱いは同じ。 |
@@ -137,7 +141,7 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 | check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した | 両方が/deployを作るという例文は、コマンドをスキルへ移す案内の文に変わった。同名のときにスキルが優先される点は同名解決の表で同じ。 |
 | check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した | 文末の「so Claude still sees what you typed」が消えただけで、内容は同じ。 |
 | check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した | 表の説明が短くなり、承認が消える時点は「Pre-approve tools for a skill」節に移った。起動したターンのあと、次のメッセージで消える点は同じ。 |
-| check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した。本文を直した | modelが効くのは自分が/nameで起動したターンに限られ、Claudeが起動したときはセッションのモデルのままになると明記された。effortは現在のターンの残りに効く。教材の「実行中だけの上書き」をこの範囲に直した。 |
+| check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した。本文を直した | modelが効くのは自分が/nameで起動したターンに限られ、Claudeが起動したときはセッションのモデルのままになると明記された。effortは現在のターンの残りに効く。教材の「実行中だけの上書き」をこの範囲に直した。 同じ表には、context: forkを付けたときはmodelもeffortもフォークしたサブエージェントに効くとある。教材の例はcontext: forkを付けているので、この区別も足した。 |
 | check:verdicts:reaudit | `claude-code/agent-extensions/SkillsDeepDive.tsx` | 引用を取り直した | コースの紹介文が変わった。コースは現存し、題も同じ。 |
 | check:verdicts:reaudit | `claude-code/multi-ai-architecture/FileMap.tsx` | 引用を取り直した | auto memoryが有効なあいだという条件が文頭に付き、言い回しが変わった。先頭200行または25KBをセッション開始時に読む点は同じ。 |
 | check:verdicts:reaudit | `claude-code/multi-ai-architecture/FileMap.tsx` | 引用を取り直した | 順序の起点が「the filesystem root」から「the highest directory」に変わり、親をたどるときファイルシステムのルート直下は読まないと明記された。上の階層から順に載り、下の階層は後から載るという内容は同じ。 |
@@ -150,4 +154,4 @@ Storybookの講座は8から10の記述が混在している。11への全面的
 | check:verdicts:reaudit | `infra/baas/WhatIsBaas.tsx` | 引用を取り直した | ページが書き直され、文面が変わった。アップロードしたファイルがCDNでキャッシュされる点は同じ。 |
 | check:verdicts:reaudit | `infra/baas/WhatIsBaas.tsx` | 引用を取り直した | https://supabase.com/docs のMarkdownが、文書全体の索引（/docs/markdown/sitemap.md）を返すようになった。冒頭にPostgresの開発基盤と書かれ、索引にAuth、Storage、Edge Functions、Realtimeの各節が並ぶ。 |
 | check:verdicts:reaudit | `infra/database/Relational.tsx` | 引用を取り直した | currentの文書で「some failure」が「an error」に変わっただけで、内容は同じ。 |
-| check:verdicts:reaudit | `infra/bff/ApiGateway.tsx` | URLを移し、引用を取り直した | docs.nginx.comがdocs.f5.comへ転送されるようになり、転送先は証明書チェーンが不完全で検査の取得処理から読めない。文書の原文を持つ公式リポジトリnginx/documentationのMarkdownへ移した。箇条書きの番号をまたぐので断片に分けた。文は同じ。 |
+| check:verdicts:reaudit | `infra/bff/ApiGateway.tsx` | URLを移し、引用を取り直した | docs.nginx.comがdocs.f5.comへ転送されるようになり、転送先は証明書チェーンが不完全で検査の取得処理から読めない。文書の原文を持つ公式リポジトリnginx/documentationのMarkdownへ移した。箇条書きは原文の行のまま、連続した1本で引いた。文は同じ。 |

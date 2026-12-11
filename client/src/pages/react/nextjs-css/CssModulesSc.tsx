@@ -278,7 +278,7 @@ export function Card({ title, description, image, featured }: CardProps) {
             <p className="text-foreground/80 mb-4 leading-relaxed">
               styled-components は CSS-in-JS ライブラリの代表格です。
               JavaScript 内で CSS を記述し、スタイル付きのコンポーネントを作成します。
-              Next.js App Router では、v6.2 以前は SSR 用のレジストリが必要でした。v6.3.0 以降はゼロ設定で RSC に対応します（詳細は下の InfoBox）。
+              Next.js App Routerでは、v6.2以前はSSR用のレジストリが必要でした。v6.3〜v6.7はゼロ設定でRSCに対応します（v7の扱いを含め、詳細は下のInfoBox）。
             </p>
 
             <CodeBlock
@@ -413,8 +413,8 @@ export function StyledPage() {
 
             <InfoBox type="info" title="Server Component での styled-components">
               <p>
-                styled-components は v6.3.0 以降、React Server Components をゼロ設定でサポートします。
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code> もレジストリも不要で、
+                styled-componentsはv6.3.0以降、React Server Componentsをサポートします。
+                v6.3〜v6.7では<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>もレジストリも不要で、
                 CSS はインラインの <code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code> タグとして注入されます。
                 ただし RSC ではコンテキストが使えないため
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">ThemeProvider</code> は pass-through になり、
@@ -423,7 +423,7 @@ export function StyledPage() {
                 子要素の選択には <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-child()</code> ではなく
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-of-type()</code> を使います。
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code> とレジストリが必要だったのは v6.0〜v6.2 です。
-                v7（2026年12月時点でアルファ）はインラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトに置くレジストリ経由でスタイルを出す方式になります。
+                v7（2026年12月時点でアルファ）は<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>が不要なまま、インラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<html>'}</code>を包むレジストリ経由でスタイルを出す方式になります。
               </p>
             </InfoBox>
           </section>
@@ -518,7 +518,7 @@ export function EmotionExample() {
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">styled-components</td>
                     <td className="p-3 text-green-600 font-medium">対応（v6.3.0 以降）</td>
-                    <td className="p-3 text-foreground/80">不要（ゼロ設定）</td>
+                    <td className="p-3 text-foreground/80">v6.3〜v6.7は不要、v7は必要</td>
                     <td className="p-3 text-foreground/80">やや大きい</td>
                   </tr>
                   <tr className="border-b border-border">

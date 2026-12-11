@@ -257,7 +257,7 @@ context: fork        # フォークしたサブエージェントで実行
 agent: Explore       # 使用するサブエージェントタイプ（任意）
 background: false    # true（既定）ならバックグラウンド実行
 allowed-tools: Bash(npm audit *) Read Grep
-model: haiku         # 自分が/nameで起動したターンのモデル（任意）
+model: haiku         # context: forkではフォークしたサブエージェントのモデル（任意）
 ---`}
               language="markdown"
             />
@@ -266,6 +266,7 @@ model: haiku         # 自分が/nameで起動したターンのモデル（任�
               はスキルを起動したターンの間だけツールを事前承認します（次のメッセージでクリア）。
               <code>model</code>は自分が<code>/name</code>で起動したターンのモデルを指定し（Claudeが起動したときはセッションのモデルのまま）、
               <code>effort</code>は現在のターンの残りに効きます。
+              上の例のように<code>context: fork</code>を付けたときは、どちらもメインの会話ではなく、フォークしたサブエージェントに効きます。
             </p>
           </section>
 

@@ -832,9 +832,9 @@
   "claim": "rm -rf / や rm -rf ~ のようなクリティカルパスへの削除は分類器が個別にレビューします。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "In auto mode, the classifier can approve or block a removal when Claude Code can't check its target before the command runs [...] For a critical-path removal the classifier doesn't decide, the outcome depends on your permission mode: [...] | `auto` | Asks you to approve it in the terminal, with a time limit. Elsewhere, denies it |",
+  "quote": "In auto mode, the classifier can approve or block a removal when Claude Code can't check its target before the command runs [...] | `auto` | Asks you to approve it in the terminal, with a time limit. Elsewhere, denies it |",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。 2026-12-11再照合: 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。"
+  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。 2026-12-11再照合: 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。 引用は、分類器が決める場合の文と、モードごとの表のautoの行の2箇所にした。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -1221,7 +1221,7 @@
   "sourceUrl": "https://code.claude.com/docs/en/skills",
   "quote": "| `model` | No | Model for the turn when you run this skill with `/name`. Accepts `/model` values, or `inherit` for the active model. When Claude runs the skill, the session keeps its model. [...] | `effort` | No | Effort level for the rest of the current turn.",
   "correction": "",
-  "evidence": "skills.md の frontmatter 表。model は「現在のターンの残り」まで効き、次のプロンプトでセッションのモデルに戻る。effort も「Effort level when this skill is active.」で同じ扱い。 2026-11-07再照合: 語尾と文の区切りが変わっただけで、そのターン限りの上書きである点は同じ。 2026-12-11再照合: modelが効くのは自分が/nameで起動したターンに限られ、Claudeが起動したときはセッションのモデルのままになると明記された。effortは現在のターンの残りに効く。教材の「実行中だけの上書き」をこの範囲に直した。"
+  "evidence": "skills.md の frontmatter 表。model は「現在のターンの残り」まで効き、次のプロンプトでセッションのモデルに戻る。effort も「Effort level when this skill is active.」で同じ扱い。 2026-11-07再照合: 語尾と文の区切りが変わっただけで、そのターン限りの上書きである点は同じ。 2026-12-11再照合: modelが効くのは自分が/nameで起動したターンに限られ、Claudeが起動したときはセッションのモデルのままになると明記された。effortは現在のターンの残りに効く。教材の「実行中だけの上書き」をこの範囲に直した。 同じ表には、context: forkを付けたときはmodelもeffortもフォークしたサブエージェントに効くとある。教材の例はcontext: forkを付けているので、この区別も足した。"
  },
  {
   "file": "claude-code/agent-extensions/SkillsDeepDive.tsx",
@@ -2344,9 +2344,9 @@
   "claim": "リバースプロキシは クライアントからのリクエストを受け、背後のサーバーへ中継して 結果を返す中間サーバーで、nginx や Envoy が代表例です。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://raw.githubusercontent.com/nginx/documentation/main/content/nginx/admin-guide/web-server/reverse-proxy.md",
-  "quote": "When NGINX proxies a request, it: [...] Sends the request to a specified proxy server [...] Fetches the response [...] Sends the response back to the client.",
+  "quote": "When NGINX proxies a request, it:\n\n1. Sends the request to a specified proxy server\n1. Fetches the response\n1. Sends the response back to the client.",
   "correction": "",
-  "evidence": "L135-138。ページ L424 がリンクしている nginx の Reverse Proxy 管理ガイドを取得し逐語照合（OK）。 2026-12-11再照合: docs.nginx.comがdocs.f5.comへ転送されるようになり、転送先は証明書チェーンが不完全で検査の取得処理から読めない。文書の原文を持つ公式リポジトリnginx/documentationのMarkdownへ移した。箇条書きの番号をまたぐので断片に分けた。文は同じ。"
+  "evidence": "L135-138。ページ L424 がリンクしている nginx の Reverse Proxy 管理ガイドを取得し逐語照合（OK）。 2026-12-11再照合: docs.nginx.comがdocs.f5.comへ転送されるようになり、転送先は証明書チェーンが不完全で検査の取得処理から読めない。文書の原文を持つ公式リポジトリnginx/documentationのMarkdownへ移した。箇条書きは原文の行のまま、連続した1本で引いた。文は同じ。"
  },
  {
   "file": "infra/bff/ApiGateway.tsx",
