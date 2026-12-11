@@ -20,6 +20,51 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-11-claude-code-permission-plan",
+    date: "2026-12-11",
+    title: "パーミッションモードとプランモードの説明を、現行の公式ドキュメントに合わせた",
+    description:
+      "defaultとbypassPermissionsで確認なしに動く範囲、プランモードで止められる編集の範囲、クリティカルパスへの削除の扱いを直した。プランモード中でも、シェルコマンドはファイルを変えることがある。",
+    category: "fix",
+    link: "/claude-code/claude-core/permission-modes",
+  },
+  {
+    id: "2026-12-11-claude-code-computer-use",
+    date: "2026-12-11",
+    title: "computer useの利用条件を直した",
+    description:
+      "ブラウザ検証のページで、research previewの表記を外し、Team / Enterpriseでも公開ベータで使えることを書いた。有効化の範囲と、必要なmacOSのバージョンも現行に合わせた。",
+    category: "fix",
+    link: "/claude-code/best-practices/browser-verification",
+  },
+  {
+    id: "2026-12-11-claude-code-ide-shortcuts",
+    date: "2026-12-11",
+    title: "VS Code拡張のショートカットと、Shift+Enterの対応状況を直した",
+    description:
+      "IDE連携のページで、Focus InputとOpen in New TabのWindowsとLinuxの割り当てを直した。Shift+Enterが設定なしで動くターミナルの一覧も、現行の表に合わせた。",
+    category: "fix",
+    link: "/claude-code/ide-agent-teams/ide-integration",
+  },
+  {
+    id: "2026-12-11-claude-code-fable-skills-sessions",
+    date: "2026-12-11",
+    title: "Fable 5.2、スキルのmodelとeffort、セッションの同時再開の説明を直した",
+    description:
+      "fableエイリアスの解決先をFable 5.2にし、スキルのmodelとeffortが効く範囲、同じセッションを同時に再開したときの挙動を現行の説明に合わせた。公式ドキュメントから消えた循環リンクの記述を外し、LMOpsのモデル比較の表にFableの行を足した。",
+    category: "fix",
+    link: "/claude-code/claude-core/extended-thinking",
+  },
+  {
+    id: "2026-12-11-storybook-11-test-runner",
+    date: "2026-12-11",
+    title: "Storybook 11でtest-runnerが使えない件と、styled-components v7の変更を追記した",
+    description:
+      "Storybookのページに、test-runnerがStorybook 11に対応せず、Vitest addonへの移行が案内されていることを追記した。styled-componentsのページには、v7（2026年12月時点でアルファ）でレジストリ経由に変わることを追記した。",
+    category: "fix",
+    link: "/react/storybook/structure",
+  },
+  {
     id: "2026-12-11-content-export-llms-skills",
     date: "2026-12-11",
     title: "各ページの本文をMarkdownで配る（llms.txtとAgent Skills）",

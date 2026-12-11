@@ -71,8 +71,8 @@ export default function PermissionModes() {
                   {[
                     [
                       "default",
-                      "読み取りのみ",
-                      "すべての操作を自分でレビューしたい、機微な作業（表示名は Manual）",
+                      "作業ディレクトリ内の読み取りと、承認の要らない操作（サブエージェントの起動など）",
+                      "機微な作業、馴染みのないコード（表示名はManual）",
                     ],
                     [
                       "acceptEdits",
@@ -96,7 +96,7 @@ export default function PermissionModes() {
                     ],
                     [
                       "bypassPermissions",
-                      "すべて（チェックなし）",
+                      "すべて（一部の例外を除く）",
                       "隔離済みコンテナ・VM 限定",
                     ],
                   ].map(([mode, what, when]) => (
@@ -166,7 +166,7 @@ $ claude --permission-mode acceptEdits
               コミット」のページで扱っています。
             </p>
             <InfoBox type="info" title="プランモード中のコマンド実行">
-              autoモードが使える環境では、計画中のシェルコマンド（クリティカルパスのrm / rmdirを除く）は確認プロンプトの代わりに分類器（classifier）がレビューします（
+              autoモードが使える環境では、計画中のシェルコマンド（クリティカルパスへの一部のrm / rmdirを除く）は確認プロンプトの代わりに分類器（classifier）がレビューします（
               <code>useAutoModeDuringPlan</code>
               設定、既定で有効）。承認されたコマンドは実行され、拒否されたものはブロックされます。
               bypass permissionsが使える対話ターミナルセッションでは、分類器も確認プロンプトも適用されません。
@@ -193,7 +193,7 @@ $ claude --permission-mode acceptEdits
                   settings.json の <code>ask</code> ルールに該当する操作は auto
                   モードでも確認を求めます。<code>rm -rf /</code> や{" "}
                   <code>rm -rf ~</code>
-                  のようなクリティカルパスへの削除は、既定では分類器のレビュー対象外です。ターミナルでは時間制限付きで確認を求め、それ以外の環境では拒否します。
+                  のようなクリティカルパスへの削除は、ターミナルでは時間制限付きで確認を求め、それ以外の環境では拒否します。実行前に対象を確かめられない削除は、分類器が承認か拒否を決めます。
                 </p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">

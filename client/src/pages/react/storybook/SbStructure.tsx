@@ -516,6 +516,7 @@ await expect(mockFn).toHaveBeenCalledWith(arg);`}
                 play 関数は Storybook 上でブラウザレンダリングされたコンポーネントをテストします。
                 視覚的な確認とテストを同時に行えるのが利点です。
                 CI では <code>@storybook/test-runner</code> で play 関数を自動実行できます。
+                Storybook 11では<code>@storybook/test-runner</code>を使えず、Vitest addon（<code>@storybook/addon-vitest</code>）への移行が案内されています。
               </p>
             </InfoBox>
 

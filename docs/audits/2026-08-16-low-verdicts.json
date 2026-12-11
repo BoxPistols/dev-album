@@ -652,9 +652,9 @@
     "claim": "さらに Firebase は Google Cloud の一部であり、 BigQuery などへ自然に拡張できます。",
     "verdict": "CONFIRMED",
     "sourceUrl": "https://firebase.google.com/docs/projects/learn-more",
-    "quote": "A Firebase project is actually just a Google Cloud project that has additional Firebase-specific configurations and services enabled for it. [...] You can use products and APIs from both Firebase and Google Cloud in the project.",
+    "quote": "A Firebase project is actually just a Google Cloud project that has additional *Firebase-specific* configurations and services enabled for it. [...] You can use products and APIs from both Firebase and Google Cloud in the project.",
     "correction": "",
-    "evidence": "Firebase プロジェクトの公式解説ページを取得し、Firebase プロジェクト＝Google Cloud プロジェクトである旨と、BigQuery へのエクスポートが用意されている旨を確認した。 2026-08-23 に https://firebase.google.com/docs/projects/learn-more を取得し直し、Google Cloud / BigQuery を全文検索した。Key Point に「A Firebase project is actually just a Google Cloud project ...」、その直後の箇条書きに「You can use products and APIs from both Firebase and Google Cloud in the project.」がある。BigQuery という語は左サイドナビの「Export data to BigQuery」というリンク文字列にしか現れず、本文の散文には無い。"
+    "evidence": "Firebase プロジェクトの公式解説ページを取得し、Firebase プロジェクト＝Google Cloud プロジェクトである旨と、BigQuery へのエクスポートが用意されている旨を確認した。 2026-08-23 に https://firebase.google.com/docs/projects/learn-more を取得し直し、Google Cloud / BigQuery を全文検索した。Key Point に「A Firebase project is actually just a Google Cloud project ...」、その直後の箇条書きに「You can use products and APIs from both Firebase and Google Cloud in the project.」がある。BigQuery という語は左サイドナビの「Export data to BigQuery」というリンク文字列にしか現れず、本文の散文には無い。 2026-12-11再照合: 取得されるMarkdownの原文でFirebase-specificが強調の記号で囲まれるようになった。文は同じ。"
   },
   {
     "file": "infra/devops/Containers.tsx",
@@ -751,9 +751,9 @@
     "claim": "main / develop / feature / release / hotfix の複数ブランチ",
     "verdict": "CONFIRMED",
     "sourceUrl": "https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow",
-    "quote": "Instead of a single main branch, this workflow uses two branches to record the history of the project. The main branch stores the official release history, and the develop branch serves as an integration branch for features. […] Feature branches? [feature/] 10 Release branches? [release/] 11 Hotfix branches? [hotfix/]",
+    "quote": "Instead of a single main branch, this workflow uses two branches to record the history of the project. The main branch stores the official release history, and the develop branch serves as an integration branch for features. […] Feature branches? [feature/] Release branches? [release/] Hotfix branches? [hotfix/]",
     "correction": "",
-    "evidence": "候補出典の Atlassian Gitflow ページを取得し、main / develop の 2 本と supporting branch prefix（feature/ release/ hotfix/ support/）が git flow init の対話出力として示されているのを確認した。原典 https://nvie.com/posts/a-successful-git-branching-model/ も取得したが、こちらは 2010 年当時の呼称で master / develop と書かれている（master → main は現在の一般的な呼称変更で、Atlassian の現行ドキュメントは main を採用）。教材の 5 ブランチ列挙は現行の説明として妥当。"
+    "evidence": "候補出典の Atlassian Gitflow ページを取得し、main / develop の 2 本と supporting branch prefix（feature/ release/ hotfix/ support/）が git flow init の対話出力として示されているのを確認した。原典 https://nvie.com/posts/a-successful-git-branching-model/ も取得したが、こちらは 2010 年当時の呼称で master / develop と書かれている（master → main は現在の一般的な呼称変更で、Atlassian の現行ドキュメントは main を採用）。教材の 5 ブランチ列挙は現行の説明として妥当。 2026-12-11再照合: git flow initの出力例から行番号が消えただけで、内容は同じ。"
   },
   {
     "file": "devflow/devops/Branching.tsx",

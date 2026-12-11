@@ -257,15 +257,16 @@ context: fork        # フォークしたサブエージェントで実行
 agent: Explore       # 使用するサブエージェントタイプ（任意）
 background: false    # true（既定）ならバックグラウンド実行
 allowed-tools: Bash(npm audit *) Read Grep
-model: haiku         # このスキル実行中だけのモデル上書き（任意）
+model: haiku         # context: forkではフォークしたサブエージェントのモデル（任意）
 ---`}
               language="markdown"
             />
             <p className="text-sm text-muted-foreground mt-4">
               <code>allowed-tools</code>{" "}
               はスキルを起動したターンの間だけツールを事前承認します（次のメッセージでクリア）。
-              <code>model</code> / <code>effort</code>{" "}
-              はそのスキルの実行中だけの上書きです。
+              <code>model</code>は自分が<code>/name</code>で起動したターンのモデルを指定し（Claudeが起動したときはセッションのモデルのまま）、
+              <code>effort</code>は現在のターンの残りに効きます。
+              上の例のように<code>context: fork</code>を付けたときは、どちらもメインの会話ではなく、フォークしたサブエージェントに効きます。
             </p>
           </section>
 

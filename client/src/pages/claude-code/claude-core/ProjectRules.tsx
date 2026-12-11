@@ -231,7 +231,7 @@ paths:
             <p className="leading-relaxed mb-4 text-muted-foreground">
               <code>.claude/rules/</code>{" "}
               はシンボリックリンクに対応しています。共通ルールを 1
-              箇所で保守し、各プロジェクトからリンクできます（循環リンクは検出されて適切に処理されます）。
+              箇所で保守し、各プロジェクトからリンクできます。
             </p>
             <CodeBlock
               code={`# ディレクトリごとリンクする
