@@ -168,6 +168,13 @@ function installDependencies() {
   if (has('pnpm-lock.yaml')) {
     command = ['pnpm', 'install', '--frozen-lockfile', '--ignore-scripts', '--ignore-pnpmfile'];
   } else if (has('yarn.lock')) {
+    // yarnは、設定に書かれたリポジトリの中のJS（yarnPath・plugins・古いyarnのyarn-path）を読み込んで実行する。
+    // --ignore-scriptsでは止まらないので、その設定があるリポジトリでは入れない
+    const read = file => (has(file) ? fs.readFileSync(file, 'utf8') : '');
+    if (/^\s*(yarnPath|plugins)\s*:/m.test(read('.yarnrc.yml')) || /^\s*yarn-path\s/m.test(read('.yarnrc'))) {
+      console.log('::notice::yarnの設定がリポジトリの中のJSを読み込むため、依存を入れません');
+      return 'skipped';
+    }
     command = has('.yarnrc.yml')
       ? ['yarn', 'install', '--immutable', '--mode=skip-build']
       : ['yarn', 'install', '--frozen-lockfile', '--ignore-scripts'];
@@ -188,7 +195,7 @@ function installDependencies() {
   }
   try {
     run(command[0], command.slice(1), {
-      env: safeEnv(),
+      env: { ...safeEnv(), YARN_IGNORE_PATH: '1' },
       timeout: 240000,
       maxBuffer: 64 * 1024 * 1024,
     });
