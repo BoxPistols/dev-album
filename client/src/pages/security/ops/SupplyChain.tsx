@@ -1,4 +1,3 @@
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -8,6 +7,7 @@ import LineReview from "@/features/security/ui/LineReview";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   PageHeader,
   Section,
   TD_CLASS,
@@ -214,7 +214,7 @@ export default function SupplyChain() {
                 </>,
               ]}
             />
-            <CodeBlock
+            <ExampleCode
               code={`# pnpm-workspace.yaml（minimumReleaseAgeはpnpm 10.16.0以降）
 # 公開から1日（分単位）たっていないバージョンを入れない
 minimumReleaseAge: 1440
@@ -223,6 +223,7 @@ onlyBuiltDependencies:
   - esbuild`}
               language="yaml"
               title="pnpmの設定例"
+              kind="project"
             />
           </Section>
 

@@ -85,6 +85,9 @@ function SourceLink({
  * 機械照合した出典（issue 49 の試行ページのみ）は既定で閉じた開閉ブロックに入れる。
  * 件数が多いページで本文の読みを妨げないため。
  */
+/** これを超える件数の出典は、本文の読みを妨げないよう既定で閉じる */
+const OPEN_LIMIT = 3;
+
 export default function PageSources({
   path,
   title = "このページの出典",
@@ -96,25 +99,51 @@ export default function PageSources({
   const linked = sources.filter((s) => s.url);
   const measured = sources.filter((s) => s.kind === "measured");
 
+  const linkedList = linked.length > 0 && (
+    <ul className="space-y-2">
+      {linked.map((s) => (
+        <li key={s.id}>
+          <SourceLink source={s} />
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div className="rounded-xl border border-border bg-muted/40 p-5 my-6">
-      <div className="flex items-center gap-2 mb-3">
-        <BookOpen
-          size={16}
-          aria-hidden="true"
-          className="text-muted-foreground"
-        />
-        <span className="text-sm font-bold text-foreground">{title}</span>
-      </div>
-
-      {linked.length > 0 && (
-        <ul className="space-y-2">
-          {linked.map((s) => (
-            <li key={s.id}>
-              <SourceLink source={s} />
-            </li>
-          ))}
-        </ul>
+      {linked.length > OPEN_LIMIT ? (
+        // 出典が多いページでは件数だけを見せ、開いたときに一覧を出す
+        <details className="group">
+          <summary className="flex items-center gap-2 px-2 py-1.5 -mx-2 rounded-lg cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-muted transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <ChevronRight
+              size={14}
+              aria-hidden="true"
+              className="flex-shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-90"
+            />
+            <BookOpen
+              size={16}
+              aria-hidden="true"
+              className="text-muted-foreground"
+            />
+            <span className="text-sm font-bold text-foreground">{title}</span>
+            <span className="text-xs text-muted-foreground">
+              {linked.length}件（開いて表示）
+            </span>
+          </summary>
+          <div className="mt-3">{linkedList}</div>
+        </details>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 mb-3">
+            <BookOpen
+              size={16}
+              aria-hidden="true"
+              className="text-muted-foreground"
+            />
+            <span className="text-sm font-bold text-foreground">{title}</span>
+          </div>
+          {linkedList}
+        </>
       )}
 
       {measured.length > 0 && (

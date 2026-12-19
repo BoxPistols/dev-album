@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, FileText, FolderOpen, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { pathTraversal } from "@/features/security/labs/pathTraversal";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -71,7 +73,56 @@ export default function PathTraversal() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
-              <CodeBlock
+              <AttackFlow
+                caption="パストラバーサルの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "攻撃者",
+                    text: (
+                      <>
+                        ファイル名に <Code>../</Code> を入れて送る
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "ファイル名を公開ディレクトリのパスにつなぐ",
+                    mark: "danger",
+                  },
+                  {
+                    icon: FolderOpen,
+                    actor: "ファイル",
+                    text: "公開ディレクトリの外の設定ファイルを読む",
+                  },
+                  {
+                    icon: FileText,
+                    actor: "結果",
+                    text: "データベースのパスワードがダウンロードされる",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "攻撃者", text: "同じ値を送る" },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "パスを解決したあとで、公開ディレクトリの中かを確かめる",
+                    mark: "safe",
+                  },
+                  {
+                    icon: FolderOpen,
+                    actor: "ファイル",
+                    text: "外を指すので読まない",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "エラーを返し、設定ファイルは出ない",
+                  },
+                ]}
+              />
+              <ExampleCode
                 code={`const MANUAL_DIR = '/srv/app/public/manuals';
 app.get('/download', (req, res) => {
   const file = path.join(MANUAL_DIR, req.query.file);
@@ -176,7 +227,7 @@ app.get('/download', (req, res) => {
               <p>
                 入力の形を調べるのではなく、ファイルシステムと同じ規則で解決した結果を調べます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`const resolved = path.resolve(MANUAL_DIR, req.query.file);
 if (!resolved.startsWith(MANUAL_DIR + '/')) {
   return res.status(404).send('説明書が見つかりません');

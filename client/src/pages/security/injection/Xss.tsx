@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, Globe, Server, User, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { xssReflected, xssStored } from "@/features/security/labs/xss";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -68,10 +70,65 @@ export default function Xss() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
+              <AttackFlow
+                caption="保存型XSSの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "攻撃者",
+                    text: (
+                      <>
+                        レビューに <Code>&lt;script&gt;</Code>{" "}
+                        を含む文を投稿する
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "保存した文をそのままHTMLにつないで返す",
+                    mark: "danger",
+                  },
+                  {
+                    icon: Globe,
+                    actor: "被害者のブラウザ",
+                    text: "文の中のタグをスクリプトとして実行する",
+                  },
+                  {
+                    icon: User,
+                    actor: "結果",
+                    text: "ページを開いた人の権限で、攻撃者のスクリプトが動く",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "攻撃者", text: "同じ文を投稿する" },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: (
+                      <>
+                        表示するときに <Code>&lt;</Code> <Code>&amp;</Code>{" "}
+                        などを文字参照に変える
+                      </>
+                    ),
+                    mark: "safe",
+                  },
+                  {
+                    icon: Globe,
+                    actor: "被害者のブラウザ",
+                    text: "タグを文字として表示する",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "スクリプトは実行されない",
+                  },
+                ]}
+              />
               <p>
                 次のコードは、レビューの本文をそのままHTMLにつないでいます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`html += '<li><b>' + review.name + '</b> ' + review.body + '</li>';`}
                 language="js"
                 title="入力をHTMLにつないでいる"
@@ -264,7 +321,7 @@ export default function Xss() {
                 のように埋め込んだ値を自動で符号化します。普段の書き方では、この演習の欠陥は起きません。
                 残るのは、HTMLをそのまま入れる機能を使ったときです。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`// 入力がHTMLとして解釈される。信頼できない値を入れない
 <div dangerouslySetInnerHTML={{ __html: review.body }} />
 
@@ -276,8 +333,8 @@ export default function Xss() {
               <p>
                 <Code>href</Code>{" "}
                 に利用者のURLを入れる場合、属性値の文字列はJSXが符号化します。
-                <Code>javascript:</Code>{" "}
-                で始まるURLはReact DOMが実行されない値に置き換えますが、これは符号化とは別の仕組みで、対象も{" "}
+                <Code>javascript:</Code> で始まるURLはReact
+                DOMが実行されない値に置き換えますが、これは符号化とは別の仕組みで、対象も{" "}
                 <Code>javascript:</Code>{" "}
                 だけです。許可するスキームをhttpsなどに限る検証は、アプリ側で行います。
                 サーバー側で組み立てたHTML文字列や、Markdownを変換したHTMLは、符号化が自動では入らない場所です。

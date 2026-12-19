@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, Cookie, Globe, Server, User } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { csrf } from "@/features/security/labs/csrf";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -73,11 +75,56 @@ export default function Csrf() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
+              <AttackFlow
+                caption="CSRFの流れ"
+                vulnerable={[
+                  {
+                    icon: User,
+                    actor: "被害者（ショップにログイン中）",
+                    text: "攻撃者が用意したページを開く",
+                  },
+                  {
+                    icon: Globe,
+                    actor: "攻撃者のページ",
+                    text: "ショップあてのフォームを自動で送信する",
+                  },
+                  {
+                    icon: Cookie,
+                    actor: "被害者のブラウザ",
+                    text: "ショップのCookieを付けて送る",
+                  },
+                  {
+                    icon: Server,
+                    actor: "ショップのサーバー",
+                    text: "本人の操作と区別せず、メールアドレスを変える",
+                    mark: "danger",
+                  },
+                ]}
+                fixed={[
+                  { icon: User, actor: "被害者", text: "同じページを開く" },
+                  {
+                    icon: Globe,
+                    actor: "攻撃者のページ",
+                    text: "同じフォームを送信する",
+                  },
+                  {
+                    icon: Server,
+                    actor: "ショップのサーバー",
+                    text: "トークンと送信元のサイトを確かめ、別のサイトからの変更を断る",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "メールアドレスは変わらない",
+                  },
+                ]}
+              />
               <p>
                 攻撃者は、自分のサイト <Code>evil.example</Code>{" "}
                 に次のようなフォームを置きます。被害者がこのページを開くと、フォームが送信されます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`<form method="post" action="https://shop.example/settings/email">
   <input type="hidden" name="email" value="attacker@evil.example">
 </form>`}

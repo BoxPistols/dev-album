@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-19-security-visual-guide",
+    date: "2026-12-19",
+    title: "Webセキュリティ入門に攻撃の流れの図と演習の手順を追加した",
+    description:
+      "各演習ページで、攻撃が通るときと直したあとの流れを図で比べられる。コードには「読むための例」「自分のプロジェクトで使う例」の印を付け、演習はインストール不要でページの中のエディタで書き換えることを先頭に示した。出典が多いページでは一覧を閉じて表示する。",
+    category: "update",
+    link: "/security/injection/sql-injection",
+  },
+  {
     id: "2026-12-19-security-manual",
     date: "2026-12-19",
     title: "Webセキュリティ入門のマニュアルを追加した",
