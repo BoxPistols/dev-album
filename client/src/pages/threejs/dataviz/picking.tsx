@@ -4,7 +4,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
-import Demo from "./Demo";
+import Demo from "@/features/threejs/Demo";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS, LIGHTS } from "./snippets";
 
 const PICK = `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${DEPTH_COLORS}${LIGHTS}

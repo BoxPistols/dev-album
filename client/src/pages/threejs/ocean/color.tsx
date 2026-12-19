@@ -6,7 +6,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo, { Toggle } from "../dataviz/Demo";
+import Demo, { Toggle } from "@/features/threejs/Demo";
 import { OCEAN_STAGE, oceanScene } from "./snippets";
 
 const sea = (reflect: boolean, foam: boolean, foamAt: number, tone: boolean) => `${OCEAN_STAGE}

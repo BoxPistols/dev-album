@@ -20,7 +20,7 @@ Three.jsマニュアルに「海のシェーダー編」を新設する。外洋
 1. `client/src/lib/navigation.ts` にSectionInfo 1件とPageInfo 4件を追加
 2. `client/src/lib/navigation.test.ts` の総ページ数とthreejsのページ数を更新
 3. `client/src/App.tsx` にlazy importとRouteを4件追加
-4. `client/src/pages/threejs/ocean/*.tsx` と共通のコード片 `snippets.ts` を作る（データ可視化編の `Demo`・`STAGE` を使う）
+4. `client/src/pages/threejs/ocean/*.tsx` と共通のコード片 `snippets.ts` を作る（`client/src/features/threejs/`の`Demo`・`STAGE`を使う）
 5. `client/src/lib/searchIndex.ts` に検索語を追加
 6. `client/src/data/announcements.ts` の先頭にお知らせを追加（1ページ1件）
 7. `e2e/a11y.spec.ts` に代表ページを1件追加

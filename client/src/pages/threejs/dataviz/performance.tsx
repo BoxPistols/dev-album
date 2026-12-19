@@ -7,7 +7,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import SeabedViewer from "./SeabedViewer";
-import { Toggle } from "./Demo";
+import { Toggle } from "@/features/threejs/Demo";
 import type { SeabedStats } from "./harbor";
 
 const RESOLUTIONS = [64, 128, 256, 512] as const;
