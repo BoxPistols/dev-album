@@ -532,6 +532,37 @@
   --sidebar-ring: #FFA89F;
 }
 
+[data-manual="security"] {
+  --primary: #3B5878;
+  --primary-foreground: #F9FAFB;
+  --sidebar-primary: #3B5878;
+  --sidebar-primary-foreground: #F9FAFB;
+  --accent: #3B5878;
+  --accent-foreground: #F9FAFB;
+  --ring: #3B5878;
+  --sidebar-ring: #3B5878;
+}
+.dark[data-manual="security"] {
+  --primary: #9DB7D6;
+  --primary-foreground: #0B1320;
+  --sidebar-primary: #9DB7D6;
+  --sidebar-primary-foreground: #0B1320;
+  --accent: #9DB7D6;
+  --accent-foreground: #0B1320;
+  --ring: #9DB7D6;
+  --sidebar-ring: #9DB7D6;
+}
+.dark-soft[data-manual="security"] {
+  --primary: #B3C8E6;
+  --primary-foreground: #282A36;
+  --sidebar-primary: #B3C8E6;
+  --sidebar-primary-foreground: #282A36;
+  --accent: #B3C8E6;
+  --accent-foreground: #282A36;
+  --ring: #B3C8E6;
+  --sidebar-ring: #B3C8E6;
+}
+
 /* ── セクション別ブランドカラー ──
    マニュアルの中の一部だけが別の製品を扱う場合に、そのセクションでだけ primary を差し替える
    （<html data-section="..."> を useManualTheme フックが付ける）。data-manual より後に書き、

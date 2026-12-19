@@ -67,6 +67,7 @@ client/src/
     ├── go/         Goマニュアル
     ├── p5js/       p5.js / ジェネラティブアートマニュアル
     ├── laravel-rust/ Laravel Rustマニュアル（アプリ本体は tutorials/laravel-rust/）
+    ├── security/   Webセキュリティマニュアル（演習の模擬環境は features/security/）
     ├── infra/      インフラマニュアル
     ├── devflow/    開発フローマニュアル
     ├── Training.tsx  UI トレーニング
@@ -137,6 +138,7 @@ client/src/
 | go | #006C84 | #00ADD8 | #8BE9FD |
 | p5js | #A21CAF | #E879F9 | #F0ABFC |
 | laravel-rust | #B91C1C | #F87171 | #FFA89F |
+| security | #3B5878 | #9DB7D6 | #B3C8E6 |
 
 `infra` / `devflow` は上書きを持たず既定の primary を使う。色は現在地の手がかりであり、情報伝達は番号・アイコン・テキストで行う（色だけに依存しない）。
 

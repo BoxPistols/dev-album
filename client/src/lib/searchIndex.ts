@@ -1258,6 +1258,27 @@ export const searchIndex: Record<string, string[]> = {
     '顧客管理のCRUD', 'マイグレーション', '#[model]', 'ファクトリー', 'resource!', 'ページ送り', 'paginate', 'appends', '絞り込み', '#[laravel::query]', '#[laravel::input]', 'fills', 'Valid', '入力チェック', 'unique', 'ignore', '.message()', 'Inertia', 'noValidate', 'CRUD',
   ],
 
+  // ===== security-manual =====
+  '/security': ['このマニュアルについて', 'Webセキュリティ', 'セキュリティ', 'ホワイトハッカー', '模擬演習', 'ハンズオン', 'OWASP'],
+  '/security/intro/overview': ['セキュリティの全体像', 'OWASP Top 10:2025', 'CIA', '機密性', '完全性', '可用性', 'リスク', '脅威', '脆弱性', 'KEV', 'CWE'],
+  '/security/intro/law-ethics': ['法律と倫理', '不正アクセス禁止法', '不正指令電磁的記録', 'Coinhive', '脆弱性の届出', 'IPA', 'JPCERT', '責任ある開示', 'バグバウンティ'],
+  '/security/basics/http-session': ['HTTPとセッション', 'Cookie', 'Set-Cookie', 'HttpOnly', 'Secure', 'SameSite', 'セッションID', 'ステートレス'],
+  '/security/basics/origin-site': ['オリジンとサイト', '同一オリジンポリシー', 'CORS', 'Fetch Metadata', 'Sec-Fetch-Site', 'SameSite', 'スキーム', 'eTLD+1'],
+  '/security/injection/sql-injection': ['SQLインジェクション', 'プレースホルダ', 'UNION', 'information_schema', 'ログインの突破', 'CWE-89', 'A05 Injection'],
+  '/security/injection/xss': ['クロスサイトスクリプティング', 'XSS', '保存型', '反射型', 'DOM型', 'エスケープ', '符号化', 'CSP', 'Content-Security-Policy', 'dangerouslySetInnerHTML', 'textContent', 'CWE-79'],
+  '/security/injection/os-command': ['OSコマンドインジェクション', 'シェル', 'execFile', 'exec', 'spawn', '許可リスト', 'SSTI', 'CWE-78'],
+  '/security/access/idor': ['IDOR', 'BOLA', '認可', '認証', 'アクセス制御', 'A01 Broken Access Control', '403', '404', 'マスアサインメント', 'CVE-2025-29927', 'CWE-639'],
+  '/security/access/path-traversal': ['パストラバーサル', 'ディレクトリトラバーサル', '../', 'path.resolve', 'path.join', '正規化', 'アップロード', 'CWE-22'],
+  '/security/access/csrf': ['CSRF', 'クロスサイトリクエストフォージェリ', 'CSRFトークン', 'Fetch Metadata', 'Sec-Fetch-Site', 'Origin', 'SameSite', 'CWE-352'],
+  '/security/access/ssrf': ['SSRF', 'サーバーサイドリクエストフォージェリ', 'メタデータ', '169.254.169.254', 'IMDSv2', 'DNSリバインディング', 'リダイレクト', 'Webhook', 'CWE-918'],
+  '/security/auth/session': ['セッション管理', 'セッション固定', 'セッションハイジャック', 'regenerate', '__Host-', 'HttpOnly', 'ログアウト', 'CWE-384'],
+  '/security/auth/jwt': ['JWT', 'JSON Web Token', '署名', 'alg none', 'HS256', 'jwt.verify', 'jwt.decode', 'exp', 'クレーム', 'CWE-347'],
+  '/security/auth/passwords': ['パスワードの保存', 'ハッシュ', 'ソルト', 'ストレッチング', 'Argon2id', 'bcrypt', 'scrypt', 'PBKDF2', 'パスキー', '多要素認証', 'クレデンシャルスタッフィング'],
+  '/security/ops/supply-chain': ['サプライチェーン', '依存関係', 'npm', 'lockfile', 'xz', 'polyfill.io', 'tj-actions', 'Shai-Hulud', 'SBOM', 'provenance', 'GitHub Actions'],
+  '/security/ops/ai-agents': ['AIエージェント', 'プロンプトインジェクション', 'LLM Top 10', 'MCP', '間接プロンプトインジェクション', 'EchoLeak', '最小権限', '人の確認'],
+  '/security/ops/logging-errors': ['ログとエラー', '監視', 'エラーメッセージ', 'スタックトレース', 'ログインジェクション', '個人情報', 'A09'],
+  '/security/ops/lifecycle': ['設計から運用まで', '脅威モデリング', 'セキュリティヘッダー', 'HSTS', '脆弱性診断', 'インシデント対応', 'パッチ', 'KEV'],
+
   // ===== devflow-manual =====
   '/devflow': [
     'このマニュアルについて', '開発フロー', 'チーム', 'DesignOps', 'カリキュラム', 'アジャイル',

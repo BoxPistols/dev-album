@@ -53,6 +53,9 @@ const PAGES = [
   // Laravel Rustマニュアル。ブランド色・表・画像を含む
   { path: "/laravel-rust", name: "Laravel Rust Home" },
   { path: "/laravel-rust/build/customers", name: "Laravel Rust（ブランド色・表・画像）" },
+  { path: "/security", name: "Security Home" },
+  { path: "/security/injection/sql-injection", name: "Security（演習・エディタ・通信の表示）" },
+  { path: "/security/access/csrf", name: "Security（表・演習）" },
   // p5.jsマニュアル。ブランド色と、スケッチのプレビュー枠（iframe）を含む
   { path: "/p5js", name: "p5.js Home" },
   { path: "/p5js/basics/first-sketch", name: "p5.js（ブランド色・スケッチのプレビュー）" },

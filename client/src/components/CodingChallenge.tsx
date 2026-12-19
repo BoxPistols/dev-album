@@ -207,14 +207,16 @@ export function detectLanguage(code: string): 'tsx' | 'css' | 'bash' | 'markup' 
 }
 
 /** シンタックスハイライト付きエディタ */
-function HighlightedEditor({
+export function HighlightedEditor({
   code,
   onChange,
   minHeight = 160,
+  ariaLabel = 'チャレンジのコードエディタ',
 }: {
   code: string;
   onChange: (v: string) => void;
   minHeight?: number;
+  ariaLabel?: string;
 }) {
   const highlightRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -262,7 +264,7 @@ function HighlightedEditor({
         ref={textareaRef}
         value={code}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="チャレンジのコードエディタ"
+        aria-label={ariaLabel}
         onScroll={handleScroll}
         onKeyDown={(e) => {
           if (e.key === 'Tab') {

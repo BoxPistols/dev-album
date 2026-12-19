@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-19-security-manual",
+    date: "2026-12-19",
+    title: "Webセキュリティ入門のマニュアルを追加した",
+    description:
+      "SQLインジェクション、XSS、IDOR、CSRF、SSRF、JWTなどの模擬演習で、入力がサーバーの中でどう解釈されるかを観察し、コードを直してテストで確かめられる。概論、法律と倫理、サプライチェーン、AIとプロンプトインジェクションも扱う。",
+    category: "feature",
+    link: "/security",
+  },
+  {
     id: "2026-12-11-claude-code-permission-plan",
     date: "2026-12-11",
     title: "パーミッションモードとプランモードの説明を、現行の公式ドキュメントに合わせた",
