@@ -55,8 +55,7 @@ export default function JevAdvanced() {
               信頼度ゲート — 3つの出口
             </h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              STEP 18では「自動 / 本人に確認」の2
-              分岐でした。公式ドキュメントのConfidenceのページは、confidence
+              STEP 18では、担当チームの判定のconfidenceにしきい値（0.8）を置き、緊急度には中間の帯（0.3〜0.7）を設けて、自動処理（auto）と人の確認（review）の2つに分けました。公式ドキュメントのConfidenceのページは、confidence
               を高・中・低の3つの帯に分ける形を出発点として示しています。高は自動で進め、中は確認やレビューを挟み、低は人に回すか別のシステムに任せます。ここでは、中間の帯をLLM
               に回す例を作ります。
             </p>
@@ -99,9 +98,10 @@ export default function JevAdvanced() {
             </div>
             <CodeBlock
               language="ts"
-              title="3分岐のゲート"
-              code={`type Route = "auto" | "escalate" | "review";
+              title="lib/gate.ts"
+              code={`export type Route = "auto" | "escalate" | "review";
 
+// 上のしきい値以上は自動、下のしきい値未満は人、その間はLLMに回す
 export function gate(confidence: number, upper = 0.85, lower = 0.5): Route {
   if (confidence >= upper) return "auto";
   if (confidence >= lower) return "escalate";
@@ -119,6 +119,8 @@ export function gate(confidence: number, upper = 0.85, lower = 0.5): Route {
             <p className="text-muted-foreground mb-6 leading-relaxed">
               JevをLLM
               の前に置くか後ろに置くかで、役割が変わります。両方使う構成もあります。
+              下の2つは、STEP 18で作ったjev-appsのlib/にそのまま置けるファイルです。クライアントはSTEP
+              18のroute.tsと同じく、関数の中でcreateClient()を呼んで作ります。
             </p>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="rounded-xl border border-border bg-card p-5">
@@ -131,18 +133,32 @@ export function gate(confidence: number, upper = 0.85, lower = 0.5): Route {
                 </p>
                 <CodeBlock
                   language="ts"
-                  code={`const { answers } = await jev.systemOne({
-  state: { message },
-  questions: {
-    kind: choice("What does the user need?", {
-      faq: "Answered by an existing help article",
-      account: "Requires looking up their account",
-      complex: "Needs a written explanation",
-    }),
-  },
-});
-if (answers.kind.choice === "complex") {
-  // ここで初めてLLMを呼ぶ
+                  title="lib/need.ts"
+                  code={`import { TypeSafeClient, choice } from "@typesafe-ai/sdk";
+
+function createClient() {
+  return new TypeSafeClient({ timeout: 5000, retry: { maxRetries: 0 } });
+}
+
+export type Need = "faq" | "account" | "complex";
+
+// 問い合わせを分類し、LLMを呼ぶ必要があるかを決める
+export async function classifyNeed(message: string): Promise<Need> {
+  const client = createClient();
+  const { answers } = await client.systemOne({
+    state: { message },
+    questions: {
+      kind: choice("What does the user need?", {
+        faq: "Answered by an existing help article",
+        account: "Requires looking up their account",
+        complex: "Needs a written explanation",
+      }),
+    },
+  });
+  if (answers.kind.choice === "complex") {
+    // ここで初めてLLMを呼ぶ
+  }
+  return answers.kind.choice;
 }`}
                 />
               </div>
@@ -157,20 +173,32 @@ if (answers.kind.choice === "complex") {
                 </p>
                 <CodeBlock
                   language="ts"
-                  code={`const { answers } = await jev.systemOne({
-  state: { question, sources, draft },
-  questions: {
-    grounded: noul(
-      "Is every claim in draft supported by sources?"
-    ),
-    refusal_needed: noul(
-      "Should this question be declined per policy?"
-    ),
-    quality: score("Rate the draft", [
-      "Unusable", "Needs edits", "Ready to send",
-    ]),
-  },
-});`}
+                  title="lib/check-draft.ts"
+                  code={`import { TypeSafeClient, noul, score } from "@typesafe-ai/sdk";
+
+function createClient() {
+  return new TypeSafeClient({ timeout: 5000, retry: { maxRetries: 0 } });
+}
+
+// LLMが書いた回答（draft）を、公開前に採点する
+export async function checkDraft(question: string, sources: string[], draft: string) {
+  const client = createClient();
+  const { answers } = await client.systemOne({
+    state: { question, sources, draft },
+    questions: {
+      grounded: noul(
+        "Is every claim in draft supported by sources?"
+      ),
+      refusal_needed: noul(
+        "Should this question be declined per policy?"
+      ),
+      quality: score("Rate the draft", [
+        "Unusable", "Needs edits", "Ready to send",
+      ]),
+    },
+  });
+  return answers;
+}`}
                 />
               </div>
             </div>
@@ -246,8 +274,8 @@ if (answers.kind.choice === "complex") {
             </div>
             <CodeBlock
               language="ts"
-              title="しきい値ごとの自動処理率と正解率を出す"
-              code={`interface Row { predicted: string; expected: string; confidence: number }
+              title="lib/sweep.ts（しきい値ごとの自動処理率と正解率を出す）"
+              code={`export type Row = { predicted: string; expected: string; confidence: number };
 
 export function sweep(rows: Row[], thresholds: number[]) {
   return thresholds.map((t) => {

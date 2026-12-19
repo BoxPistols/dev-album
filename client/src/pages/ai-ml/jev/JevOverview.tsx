@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { Scale, GitCompare, ListChecks, HelpCircle } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
@@ -385,17 +386,31 @@ console.log(response.answers.category.choice);`}
               <HelpCircle className="text-primary" size={28} />
               このセクションの進み方
             </h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              ゴールは、STEP 18で作るNext.jsのプロジェクト「jev-apps」1つの中に、Jevを呼ぶ5本のアプリ（/triage・/chart・/dashboard・/design・/flight）をそろえ、ブラウザで動かすことです。
+              STEP 25で、そのプロジェクトを公開し、修了チェックで仕上がりを確かめます。
+            </p>
             <div className="rounded-xl border border-border bg-card p-6">
               <div className="space-y-3">
                 {[
                   {
+                    step: "12",
+                    label: "Jevとは — System One",
+                    desc: "文章を生成しないモデルの位置づけと、LLMとの使い分け（このページ）",
+                  },
+                  {
+                    step: "13",
+                    label: "アカウント登録とAPIキー",
+                    desc: "アカウントを作り、APIキーを発行して安全に保管する。以降のSTEPはこのキーを使う",
+                  },
+                  {
                     step: "14",
-                    label: "開発環境の構築",
-                    desc: "APIキー、Node.js / Pythonの公式SDK、最初の呼び出し",
+                    label: "Jevの開発環境構築",
+                    desc: "Node.js / Pythonの公式SDKを入れ、最初の呼び出しを通す",
                   },
                   {
                     step: "15",
-                    label: "3つの質問型と確率の読み方",
+                    label: "3つの質問型と確率",
                     desc: "noul / choice / scoreの応答の形と、confidenceの意味",
                   },
                   {
@@ -405,42 +420,52 @@ console.log(response.answers.category.choice);`}
                   },
                   {
                     step: "17",
-                    label: "サンプルアプリのアイデア20",
-                    desc: "Jevで何が作れるかを一覧で見て、講座で作る5つを選ぶ",
+                    label: "アプリのアイデア20",
+                    desc: "Jevで何が作れるかを一覧で見て、講座で作る5本の位置づけをつかむ",
                   },
                   {
                     step: "18",
-                    label: "サンプルアプリ1: 家計簿の自動仕分け",
-                    desc: "日常生活の題材。Next.jsのRoute HandlerとReactで支出をカテゴリに仕分ける",
+                    label: "1. 問い合わせの選別",
+                    desc: "jev-appsを作成し、担当チームと緊急度を判定して、confidenceで自動処理（auto）と人の確認（review）に分ける",
                   },
                   {
                     step: "19",
-                    label: "サンプルアプリ2: UI文言チェッカー",
-                    desc: "デザイナー向け。ライティング指針に照らして文言を3分岐する",
+                    label: "2. 図の自動選択",
+                    desc: "手元のデータから、折れ線・棒・散布・積み上げ帯のどれで見せるかを選び、図を切り替える。決めきれないときは利用者に尋ねる",
                   },
                   {
                     step: "20",
-                    label: "サンプルアプリ3: ユーザーの声の分類ボード",
-                    desc: "プロダクト作り向け。複数の声を1リクエストで評価し、深刻さ順に並べる",
+                    label: "3. 画面の自動強調",
+                    desc: "20個の指標を1リクエストでまとめて採点し、いま見るべきものを前に出す。判定できないときは元の並びのまま表示する",
                   },
                   {
                     step: "21",
-                    label: "サンプルアプリ4: 診療所の受付振り分け",
-                    desc: "医療現場向け。診断はせず受付業務だけを判定し、緊急の兆候は人へ",
+                    label: "4. デザイン案の探索",
+                    desc: "コードが作ったボタンの案を観点ごとに採点し、重みを掛けて順位を決める。決められないときは「決められない」と返す",
                   },
                   {
                     step: "22",
-                    label: "サンプルアプリ5: マーケティングの反応分析",
-                    desc: "一括評価して個別の次の行動とキャンペーン別の集計を出す",
+                    label: "5. フライトの自動操縦",
+                    desc: "飛行中に判断を繰り返して機体を操縦する。判定できないときは直前の操作を保つ",
                   },
                   {
                     step: "23",
-                    label: "応用",
-                    desc: "信頼度ゲート、LLMとの組み合わせ、評価、Jevでは扱えないこと",
+                    label: "応用: 信頼度ゲート",
+                    desc: "confidenceの帯で人・LLMに回す設計、LLMとの組み合わせ、評価",
+                  },
+                  {
+                    step: "24",
+                    label: "既存アプリへの導入",
+                    desc: "動いているアプリに後から足す前に、入れる価値があるかを測ってから組み込む",
+                  },
+                  {
+                    step: "25",
+                    label: "公開と修了チェック",
+                    desc: "jev-appsを公開し、5本のアプリがそろったかをチェックリストで確かめる",
                   },
                 ].map((item) => (
                   <div key={item.step} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-12 text-xs font-bold text-primary mt-0.5">
+                    <span className="flex-shrink-0 w-16 text-xs font-bold text-primary mt-0.5">
                       STEP {item.step}
                     </span>
                     <div>
@@ -455,6 +480,24 @@ console.log(response.answers.category.choice);`}
                 ))}
               </div>
             </div>
+            <InfoBox type="info" title="前提として用意するもの">
+              <ul className="space-y-1">
+                <li>- Node.js 22以上（SDK @typesafe-ai/sdk 0.7.0が求めるバージョン）</li>
+                <li>- STEP 13で発行するJevのAPIキー</li>
+                <li>
+                  - Next.jsのApp RouterとRoute Handlerの基本。STEP 18〜22はapp/api/&lt;アプリ名&gt;/route.ts
+                  にサーバー側の処理を書きます。初めての場合は{" "}
+                  <Link href="/react/nextjs-basics/project-setup" className="text-primary underline">
+                    Next.jsプロジェクト作成
+                  </Link>
+                  と{" "}
+                  <Link href="/react/nextjs-practice/route-handlers" className="text-primary underline">
+                    Route Handlers
+                  </Link>
+                  を先に読むと進めやすくなります
+                </li>
+              </ul>
+            </InfoBox>
             <InfoBox type="warning" title="一次情報の扱いについて">
               本セクションのAPIの記述は、TypeSafe AIが公開している公式
               SDK（npmの @typesafe-ai/sdk、PyPIのtypesafe-sdk）に

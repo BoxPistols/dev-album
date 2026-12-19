@@ -768,6 +768,10 @@ export const searchIndex: Record<string, string[]> = {
     'Jev', '導入', '既存アプリ', '置き換え', 'LLMの置き換え', 'ガードレール', '振り分け',
     '測り方', '基準', 'しきい値', 'フォールバック', '段階導入', 'opt-in', '入れない判断',
   ],
+  '/ai-ml/jev/jev-deploy': [
+    'Jev', 'デプロイ', 'Vercel', '環境変数', 'TYPESAFE_API_KEY', '本番', '公開',
+    '回数制限', 'Origin', '予算上限', '修了チェック', '振り返り', '次に学ぶこと',
+  ],
 
   // ===== ux-design-manual =====
   '/ux-design': [

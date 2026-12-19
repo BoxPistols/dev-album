@@ -335,8 +335,8 @@ for (const m of models) {
             </h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
               JavaScript SDK（@typesafe-ai/sdk
-              0.6.0）の既定値を型定義から起こします。Python SDK（typesafe-sdk
-              0.7.0）も1回のHTTP操作のタイムアウトは10.0
+              0.7.0）の既定値を型定義から起こします。Python SDK（typesafe-sdk
+              0.7.6）も1回のHTTP操作のタイムアウトは10.0
               秒ですが、リトライの上限の持ち方が違います。Python
               は初回の試行と待ち時間を含むリトライ全体の時間予算（RetryPolicy.timeout、既定30.0
               秒）を持ち、JavaScriptは1
@@ -350,7 +350,7 @@ for (const m of models) {
                       項目
                     </th>
                     <th className="text-left py-3 px-4 font-bold text-foreground">
-                      既定値（@typesafe-ai/sdk 0.6.0）
+                      既定値（@typesafe-ai/sdk 0.7.0）
                     </th>
                   </tr>
                 </thead>
