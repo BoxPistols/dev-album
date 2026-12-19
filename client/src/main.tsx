@@ -1,3 +1,5 @@
+// ストレージを遮断したブラウザーでも起動できるよう、ほかのどのモジュールより先に評価する
+import "./lib/install-storage-fallback";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
