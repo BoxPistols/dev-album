@@ -178,7 +178,14 @@ describe("miniSql", () => {
     expect(
       db().query("SELECT name FROM products LIMIT 1 OFFSET 1").rows,
     ).toEqual([{ name: "ペン" }]);
-    for (const tail of ["LIMIT 1.5", "LIMIT -1", "LIMIT 1 OFFSET 0.5"]) {
+    for (const tail of [
+      "LIMIT 1.5",
+      "LIMIT -1",
+      "LIMIT 1 OFFSET 0.5",
+      "LIMIT 1.0",
+      "LIMIT 1 OFFSET 0.0",
+      "LIMIT 1.2.3",
+    ]) {
       expect(() => db().query(`SELECT name FROM products ${tail}`)).toThrow(
         /構文エラー/,
       );

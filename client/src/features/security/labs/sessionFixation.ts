@@ -108,6 +108,11 @@ function sessionCookieName(state: LabState): string {
   return state.sites[SHOP]?.sessionCookieName ?? "sid";
 }
 
+/** サーバーが読む名前のクエリーでIDを渡すログインのURL。Cookie名を変えた場合もURLからの受け付けを検査できる */
+function loginUrlWithId(state: LabState, value: string): string {
+  return `${LOGIN_URL}?${encodeURIComponent(sessionCookieName(state))}=${encodeURIComponent(value)}`;
+}
+
 function userIdOf(
   state: LabState,
   actor: "attacker" | "victim",
@@ -288,7 +293,7 @@ export const sessionFixation: Scenario = {
       run: async (lab) => {
         const sid = await attackerSid(lab);
         await lab.navigate("victim", {
-          url: `${LOGIN_URL}?sid=${sid}`,
+          url: loginUrlWithId(await lab.state(), sid),
           initiator: null,
         });
         const state = await lab.state();
@@ -345,7 +350,10 @@ export const sessionFixation: Scenario = {
       label: "自分で決めたIDをURLで渡しても、ログイン後のセッションに使えない",
       run: async (lab) => {
         const chosen = "chosen-by-attacker-0002";
-        await victimOpensAndLogsIn(lab, `${LOGIN_URL}?sid=${chosen}`);
+        await victimOpensAndLogsIn(
+          lab,
+          loginUrlWithId(await lab.state(), chosen),
+        );
         await lab.setCookie("attacker", sidCookie(await lab.state(), chosen));
         await lab.navigate("attacker", `${SHOP}/mypage`);
         const state = await lab.state();

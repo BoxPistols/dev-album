@@ -405,9 +405,9 @@ class Parser {
   private numberLiteral(): number {
     const token = this.peek();
     if (token?.type !== "number") throw this.syntaxError();
+    // LIMIT / OFFSETは数字だけの字句（0以上の整数）だけを受け付ける。1.0も断る
+    if (!/^[0-9]+$/.test(token.text)) throw this.syntaxError();
     const value = Number(token.text);
-    // LIMIT / OFFSETは0以上の整数だけを受け付ける
-    if (!Number.isInteger(value) || value < 0) throw this.syntaxError();
     this.pos++;
     return value;
   }

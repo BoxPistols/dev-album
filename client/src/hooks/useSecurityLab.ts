@@ -21,7 +21,14 @@ export interface ActorPage {
 interface SavedProgress {
   code: string;
   achieved: string[];
-  defended: boolean;
+  /** すべてのテストに通ったコード。下書きがこれと同じあいだだけ「防御 完了」と表示する */
+  defendedCode: string | null;
+}
+
+/** テストの結果と、そのとき試したコード */
+interface TestRun {
+  code: string;
+  outcomes: TestOutcome[];
 }
 
 const STORAGE_PREFIX = "security-lab:";
@@ -38,19 +45,28 @@ function load(id: string, fallback: string): SavedProgress {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + id);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SavedProgress>;
+      const parsed = JSON.parse(raw) as Partial<SavedProgress> & {
+        defended?: unknown;
+      };
+      const code = typeof parsed.code === "string" ? parsed.code : fallback;
       return {
-        code: typeof parsed.code === "string" ? parsed.code : fallback,
+        code,
         achieved: Array.isArray(parsed.achieved)
           ? parsed.achieved.map(String)
           : [],
-        defended: parsed.defended === true,
+        // 以前の記録（defended: true）は、保存されていたコードで通ったものとして読む
+        defendedCode:
+          typeof parsed.defendedCode === "string"
+            ? parsed.defendedCode
+            : parsed.defended === true
+              ? code
+              : null,
       };
     }
   } catch {
     // 読めない記録は無視して最初から始める
   }
-  return { code: fallback, achieved: [], defended: false };
+  return { code: fallback, achieved: [], defendedCode: null };
 }
 
 /**
@@ -67,7 +83,7 @@ export function useSecurityLab(scenario: Scenario) {
   /** いまサーバーで動いているコード */
   const [running, setRunning] = useState(saved.code);
   const [achieved, setAchieved] = useState<string[]>(saved.achieved);
-  const [defended, setDefended] = useState(saved.defended);
+  const [defendedCode, setDefendedCode] = useState(saved.defendedCode);
   const [state, setState] = useState<LabState | null>(null);
   const [pages, setPages] = useState<Record<Actor, ActorPage>>({
     attacker: { url: scenario.startUrl.attacker ?? "", response: null },
@@ -76,7 +92,10 @@ export function useSecurityLab(scenario: Scenario) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [compileError, setCompileError] = useState<string | null>(null);
-  const [tests, setTests] = useState<TestOutcome[] | null>(null);
+  const [testRun, setTestRun] = useState<TestRun | null>(null);
+  // 結果は試したコードにひも付ける。テストのあとで書き換えたら、古い結果は今の下書きのものとして出さない
+  const tests = testRun && testRun.code === draft ? testRun.outcomes : null;
+  const defended = defendedCode !== null && defendedCode === draft;
 
   /** いまのマウントの印。アンマウントでnullになり、StrictModeの再マウントでは別の印になる */
   const mountRef = useRef<object | null>(null);
@@ -84,10 +103,9 @@ export function useSecurityLab(scenario: Scenario) {
   const generationRef = useRef(0);
   const [generation, setGeneration] = useState(0);
 
-  // 結果が戻った時点で、呼び出したときと同じマウントのままかを確かめる窓口を返す
-  const backend = (): LabBackend => {
-    const owner = mountRef.current;
-    if (!owner) throw new LabDisposedError();
+  // 呼び出す時点と結果が戻った時点の両方で、ownerのマウントのままかを確かめる窓口を返す
+  const backend = (owner: object | null = mountRef.current): LabBackend => {
+    if (!owner || mountRef.current !== owner) throw new LabDisposedError();
     backendRef.current ??= createBackend();
     const target = backendRef.current;
     const own = <T>(promise: Promise<T>): Promise<T> =>
@@ -127,16 +145,16 @@ export function useSecurityLab(scenario: Scenario) {
         JSON.stringify({
           code: draft,
           achieved,
-          defended,
+          defendedCode,
         } satisfies SavedProgress),
       );
     } catch {
       // 保存できない環境（プライベートブラウズなど）では記録を残さない
     }
-  }, [scenario.id, draft, achieved, defended]);
+  }, [scenario.id, draft, achieved, defendedCode]);
 
-  const refresh = useCallback(async () => {
-    const snapshot = await backend().snapshot();
+  const refresh = useCallback(async (owner?: object | null) => {
+    const snapshot = await backend(owner).snapshot();
     setState(snapshot.state);
     setGeneration(generationRef.current);
     setAchieved((previous) =>
@@ -145,7 +163,7 @@ export function useSecurityLab(scenario: Scenario) {
     return snapshot.state;
   }, []);
 
-  const openStart = useCallback(async () => {
+  const openStart = useCallback(async (owner?: object | null) => {
     const next: Record<Actor, ActorPage> = {
       attacker: { url: scenario.startUrl.attacker ?? "", response: null },
       victim: { url: scenario.startUrl.victim ?? "", response: null },
@@ -153,11 +171,11 @@ export function useSecurityLab(scenario: Scenario) {
     for (const actor of scenario.actors) {
       const url = scenario.startUrl[actor];
       if (!url) continue;
-      const result = await backend().request(actor, { url });
+      const result = await backend(owner).request(actor, { url });
       next[actor] = { url: result.url, response: result.response };
     }
     setPages(next);
-    await refresh();
+    await refresh(owner);
   }, [scenario, refresh]);
 
   /**
@@ -167,7 +185,7 @@ export function useSecurityLab(scenario: Scenario) {
   const lastGoodRef = useRef<string | null>(null);
 
   const guard = useCallback(
-    async <T>(run: () => Promise<T>): Promise<T | undefined> => {
+    async <T>(run: (owner: object) => Promise<T>): Promise<T | undefined> => {
       const owner = mountRef.current;
       if (!owner) return undefined;
       const stale = (e: unknown) =>
@@ -175,7 +193,7 @@ export function useSecurityLab(scenario: Scenario) {
       setBusy(true);
       setError(null);
       try {
-        return await run();
+        return await run(owner);
       } catch (e) {
         // 画面を離れたことによる中断は、時間切れとして作り直さない
         if (stale(e)) return undefined;
@@ -184,11 +202,14 @@ export function useSecurityLab(scenario: Scenario) {
         if (e instanceof LabTimeoutError) {
           const fallback = lastGoodRef.current ?? scenario.vulnerableCode;
           try {
-            const result = await backend().init(scenario.id, fallback);
+            // 復旧の途中で再マウントされても、古い操作が新しいマウントの窓口を使わないようownerを渡す
+            const result = await backend(owner).init(scenario.id, fallback);
+            if (mountRef.current !== owner) return undefined;
             generationRef.current += 1;
             setRunning(fallback);
             setCompileError(result.compileError ?? null);
-            await openStart();
+            await openStart(owner);
+            if (mountRef.current !== owner) return undefined;
             lastGoodRef.current = fallback;
           } catch (recoverError) {
             if (stale(recoverError)) return undefined;
@@ -208,12 +229,12 @@ export function useSecurityLab(scenario: Scenario) {
   /** 世界を作り直す。codeを渡すとそのコードでサーバーを動かす */
   const restart = useCallback(
     (code: string) =>
-      guard(async () => {
-        const result = await backend().init(scenario.id, code);
+      guard(async (owner) => {
+        const result = await backend(owner).init(scenario.id, code);
         generationRef.current += 1;
         setRunning(code);
         setCompileError(result.compileError ?? null);
-        await openStart();
+        await openStart(owner);
         lastGoodRef.current = code;
       }),
     [guard, scenario.id, openStart],
@@ -227,8 +248,8 @@ export function useSecurityLab(scenario: Scenario) {
 
   const navigate = useCallback(
     (actor: Actor, init: BrowserRequestInit) =>
-      guard(async () => {
-        const result = await backend().request(actor, {
+      guard(async (owner) => {
+        const result = await backend(owner).request(actor, {
           initiator:
             init.initiator === undefined
               ? pages[actor].url || null
@@ -239,7 +260,7 @@ export function useSecurityLab(scenario: Scenario) {
           ...previous,
           [actor]: { url: result.url, response: result.response },
         }));
-        await refresh();
+        await refresh(owner);
         return result;
       }),
     [guard, pages, refresh],
@@ -247,9 +268,9 @@ export function useSecurityLab(scenario: Scenario) {
 
   const victim = useCallback(
     (actionId: string, input: string) =>
-      guard(async () => {
-        await backend().victim(actionId, input);
-        const latest = await refresh();
+      guard(async (owner) => {
+        await backend(owner).victim(actionId, input);
+        const latest = await refresh(owner);
         const last = [...latest.network]
           .reverse()
           .find(
@@ -275,9 +296,9 @@ export function useSecurityLab(scenario: Scenario) {
 
   const runTests = useCallback(
     () =>
-      guard(async () => {
+      guard(async (owner) => {
         const code = draft;
-        const outcomes = await backend().runTests(scenario.id, code);
+        const outcomes = await backend(owner).runTests(scenario.id, code);
         // テスト中に書き換えたら、結果は今の下書きのものではないので使わない
         if (draftRef.current !== code) {
           setError(
@@ -285,8 +306,8 @@ export function useSecurityLab(scenario: Scenario) {
           );
           return undefined;
         }
-        setTests(outcomes);
-        if (outcomes.every((o) => o.pass)) setDefended(true);
+        setTestRun({ code, outcomes });
+        if (outcomes.every((o) => o.pass)) setDefendedCode(code);
         return outcomes;
       }),
     [guard, scenario.id, draft],
@@ -294,9 +315,9 @@ export function useSecurityLab(scenario: Scenario) {
 
   const resetAll = useCallback(() => {
     setDraft(scenario.vulnerableCode);
-    setTests(null);
+    setTestRun(null);
     setAchieved([]);
-    setDefended(false);
+    setDefendedCode(null);
     void restart(scenario.vulnerableCode);
   }, [scenario.vulnerableCode, restart]);
 

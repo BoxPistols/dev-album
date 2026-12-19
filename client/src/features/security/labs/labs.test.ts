@@ -75,6 +75,19 @@ describe("画面からの操作（Workerなしの窓口）", () => {
     expect(outcomes.find((o) => o.id === "unknown-url")?.pass).toBe(true);
   });
 
+  it("__Host-sidへ名前を変えてURLからのIDを受け付けると、URLのテストで落ちる", async () => {
+    // URLのテストが ?sid= に固定されていると、改名後の受け付けを見逃す
+    const scenario = SCENARIOS.find((s) => s.id === "session-fixation");
+    expect(scenario).toBeTruthy();
+    if (!scenario) return;
+    const code = scenario.solutionCode
+      .replace("app.session({", "app.session({\n  name: '__Host-sid',")
+      .replace("idFromQuery: false", "idFromQuery: true");
+    expect(code).toContain("idFromQuery: true");
+    const outcomes = await createDirectBackend().runTests(scenario.id, code);
+    expect(outcomes.find((o) => o.id === "url-sid")?.pass).toBe(false);
+  });
+
   it("コードの構文エラーを知らせる", async () => {
     const backend = createDirectBackend();
     const result = await backend.init(
