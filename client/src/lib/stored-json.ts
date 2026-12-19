@@ -1,4 +1,4 @@
-import { readStorage, writeStorage } from "./storage-fallback";
+import { writeStorage } from "./storage-fallback";
 
 export interface StoredJson<T> {
   /** useSyncExternalStoreに渡す購読 */
@@ -60,7 +60,15 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
       }
       const saved = json !== undefined && writeStorage(key, json);
       // 書けなければ今のストレージの中身を覚えておき、それが外から変わるまで手元の値を返す
-      storedRaw = saved ? (json as string) : readStorage(key);
+      if (saved) {
+        storedRaw = json as string;
+      } else {
+        try {
+          storedRaw = localStorage.getItem(key);
+        } catch {
+          // 読めなければ最後に見た中身のままにする（読み取りが戻ったとき、古い保存値で上書きしないように）
+        }
+      }
       value = next;
       listeners.forEach((listener) => listener());
       return saved;
