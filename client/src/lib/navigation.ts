@@ -1,4 +1,4 @@
-export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'laravel-rust' | 'infra' | 'devflow';
+export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'laravel-rust' | 'security' | 'infra' | 'devflow';
 
 export interface ManualInfo {
   id: ManualId;
@@ -124,6 +124,14 @@ export const manuals: ManualInfo[] = [
     description: 'ベータのLaravel Rustで、業務アプリを1本、Hello Worldから本番まで作る',
     icon: 'LR',
     color: '#F87171',
+  },
+  {
+    id: 'security',
+    title: 'Webセキュリティ入門',
+    shortTitle: 'セキュリティ',
+    description: '模擬環境で攻撃の仕組みを観察し、コードを直してテストで防御を確かめる',
+    icon: '⛨',
+    color: '#64748B',
   },
   {
     id: 'infra',
@@ -266,6 +274,14 @@ export const sections: SectionInfo[] = [
   // === Laravel Rustマニュアル ===
   { id: 'lr-intro', title: 'はじめに', manualId: 'laravel-rust' },
   { id: 'lr-build', title: '業務アプリを作る', manualId: 'laravel-rust' },
+
+  // === Webセキュリティマニュアル ===
+  { id: 'sec-intro', title: 'はじめに', manualId: 'security', description: '全体像・用語・法律と倫理' },
+  { id: 'sec-basics', title: 'Webの仕組みと境界', manualId: 'security', description: 'HTTP・Cookie・セッション・オリジンとサイト' },
+  { id: 'sec-injection', title: '入力が命令になる', manualId: 'security', description: 'SQL・HTML・OSコマンドへの注入' },
+  { id: 'sec-access', title: '境界を越える', manualId: 'security', description: '認可の欠落・パストラバーサル・CSRF・SSRF' },
+  { id: 'sec-auth', title: '認証とセッション', manualId: 'security', description: 'セッション管理・トークン・パスワードの保存' },
+  { id: 'sec-ops', title: '作る過程と運用', manualId: 'security', description: '依存関係・AI・ログと例外・設計から運用まで' },
 
   // === p5.jsマニュアル ===
   { id: 'p5-intro', title: 'はじめに', manualId: 'p5js' },
@@ -679,6 +695,27 @@ export const pages: PageInfo[] = [
   { step: 1, path: '/laravel-rust', title: 'このマニュアルについて', sectionId: 'lr-intro', manualId: 'laravel-rust' },
   { step: 2, path: '/laravel-rust/build/hello-world', title: 'Hello World', sectionId: 'lr-build', manualId: 'laravel-rust' },
   { step: 3, path: '/laravel-rust/build/customers', title: '顧客管理のCRUD', sectionId: 'lr-build', manualId: 'laravel-rust' },
+
+  // ── Webセキュリティマニュアル ──
+  { step: 1, path: '/security', title: 'このマニュアルについて', sectionId: 'sec-intro', manualId: 'security' },
+  { step: 2, path: '/security/intro/overview', title: '概論: 脆弱性はどこで生まれるか', sectionId: 'sec-intro', manualId: 'security' },
+  { step: 3, path: '/security/intro/law-ethics', title: '法律と倫理', sectionId: 'sec-intro', manualId: 'security' },
+  { step: 4, path: '/security/basics/http-session', title: 'HTTPとCookieとセッション', sectionId: 'sec-basics', manualId: 'security' },
+  { step: 5, path: '/security/basics/origin-site', title: 'オリジンとサイト', sectionId: 'sec-basics', manualId: 'security' },
+  { step: 6, path: '/security/injection/sql-injection', title: 'SQLインジェクション', sectionId: 'sec-injection', manualId: 'security' },
+  { step: 7, path: '/security/injection/xss', title: 'クロスサイトスクリプティング', sectionId: 'sec-injection', manualId: 'security' },
+  { step: 8, path: '/security/injection/os-command', title: 'OSコマンドインジェクション', sectionId: 'sec-injection', manualId: 'security' },
+  { step: 9, path: '/security/access/idor', title: '認可の欠落（IDOR）', sectionId: 'sec-access', manualId: 'security' },
+  { step: 10, path: '/security/access/path-traversal', title: 'パストラバーサル', sectionId: 'sec-access', manualId: 'security' },
+  { step: 11, path: '/security/access/csrf', title: 'CSRF', sectionId: 'sec-access', manualId: 'security' },
+  { step: 12, path: '/security/access/ssrf', title: 'SSRF', sectionId: 'sec-access', manualId: 'security' },
+  { step: 13, path: '/security/auth/session', title: 'セッション管理とセッション固定', sectionId: 'sec-auth', manualId: 'security' },
+  { step: 14, path: '/security/auth/jwt', title: 'JWTの検証', sectionId: 'sec-auth', manualId: 'security' },
+  { step: 15, path: '/security/auth/passwords', title: 'パスワードの保存', sectionId: 'sec-auth', manualId: 'security' },
+  { step: 16, path: '/security/ops/supply-chain', title: 'ソフトウェアサプライチェーン', sectionId: 'sec-ops', manualId: 'security' },
+  { step: 17, path: '/security/ops/ai-agents', title: 'AIとプロンプトインジェクション', sectionId: 'sec-ops', manualId: 'security' },
+  { step: 18, path: '/security/ops/logging-errors', title: 'ログと例外処理', sectionId: 'sec-ops', manualId: 'security' },
+  { step: 19, path: '/security/ops/lifecycle', title: '設計から運用まで', sectionId: 'sec-ops', manualId: 'security' },
 
   // ===========================
   // p5.jsマニュアル

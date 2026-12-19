@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { Code2, CheckCircle2, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
 import { Highlight, themes } from 'prism-react-renderer';
 import {
@@ -207,17 +207,22 @@ export function detectLanguage(code: string): 'tsx' | 'css' | 'bash' | 'markup' 
 }
 
 /** シンタックスハイライト付きエディタ */
-function HighlightedEditor({
+export function HighlightedEditor({
   code,
   onChange,
   minHeight = 160,
+  ariaLabel = 'チャレンジのコードエディタ',
 }: {
   code: string;
   onChange: (v: string) => void;
   minHeight?: number;
+  ariaLabel?: string;
 }) {
   const highlightRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Escの直後のTab1回はフォーカス移動に使う（Tabをインデントに使うと、キーボードだけでは抜けられないため）
+  const escapedRef = useRef(false);
+  const hintId = useId();
   const language = detectLanguage(code);
   const editorHeight = Math.max(minHeight, (code.split('\n').length + 1) * 20.8 + 32);
 
@@ -229,6 +234,7 @@ function HighlightedEditor({
   };
 
   return (
+    <div>
     <div className="relative" style={{ height: editorHeight }}>
       {/* ハイライト層 */}
       <div
@@ -262,10 +268,20 @@ function HighlightedEditor({
         ref={textareaRef}
         value={code}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="チャレンジのコードエディタ"
+        aria-label={ariaLabel}
+        aria-describedby={hintId}
         onScroll={handleScroll}
+        onBlur={() => { escapedRef.current = false; }}
         onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            escapedRef.current = true;
+            return;
+          }
+          const escaped = escapedRef.current;
+          escapedRef.current = false;
           if (e.key === 'Tab') {
+            // Escの直後はブラウザ既定のフォーカス移動に任せる
+            if (escaped) return;
             e.preventDefault();
             const ta = e.currentTarget;
             const start = ta.selectionStart;
@@ -293,6 +309,10 @@ function HighlightedEditor({
         className="absolute inset-0 w-full h-full py-4 px-5 font-mono text-sm leading-relaxed bg-transparent text-transparent caret-white resize-none focus:outline-none selection:bg-blue-500/30 overflow-auto z-10 whitespace-pre"
         style={{ tabSize: 2 }}
       />
+    </div>
+    <p id={hintId} className="border-t border-border bg-muted px-3 py-1.5 text-xs text-muted-foreground">
+      Tabでインデント。EscのあとTabで次の操作へ移動
+    </p>
     </div>
   );
 }

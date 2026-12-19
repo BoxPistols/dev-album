@@ -6,7 +6,7 @@ import {
   pages,
   type ManualId,
 } from "@/lib/navigation";
-import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server } from "lucide-react";
+import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server, ShieldCheck } from "lucide-react";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
 import AboutSiteMaking from "@/components/AboutSiteMaking";
@@ -34,6 +34,7 @@ const manualIcons: Record<ManualId, React.ReactNode> = {
   vue: <Triangle size={20} />,
   go: <Gauge size={20} />,
   "laravel-rust": <Server size={20} />,
+  security: <ShieldCheck size={20} />,
   infra: <Cloud size={20} />,
   devflow: <Workflow size={20} />,
 };
@@ -146,6 +147,15 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
       "モデル / マイグレーション / ファクトリー",
       "リソースのルート / 入力チェック / ページ送り",
       "ログイン / CSV / キュー / デプロイ（予定）",
+    ],
+  },
+  security: {
+    tagline: "模擬環境で攻撃が成立する仕組みをサーバーの中から観察し、コードを直してテストで防御を確かめる",
+    topics: [
+      "OWASP Top 10:2025 / 法律と倫理",
+      "SQLインジェクション / XSS / OSコマンド",
+      "IDOR / パストラバーサル / CSRF / SSRF",
+      "セッション / JWT / サプライチェーン / AI",
     ],
   },
   infra: {

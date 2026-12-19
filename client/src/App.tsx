@@ -379,6 +379,25 @@ const GoHttpServer = lazy(() => import("./pages/go/practice/HttpServer"));
 const LaravelRustHome = lazy(() => import("./pages/laravel-rust/Home"));
 const LaravelRustHelloWorld = lazy(() => import("./pages/laravel-rust/build/HelloWorld"));
 const LaravelRustCustomers = lazy(() => import("./pages/laravel-rust/build/Customers"));
+const SecurityHome = lazy(() => import("./pages/security/Home"));
+const SecurityOverview = lazy(() => import("./pages/security/intro/Overview"));
+const SecurityLawEthics = lazy(() => import("./pages/security/intro/LawEthics"));
+const SecurityHttpSession = lazy(() => import("./pages/security/basics/HttpSession"));
+const SecurityOriginSite = lazy(() => import("./pages/security/basics/OriginSite"));
+const SecuritySqlInjection = lazy(() => import("./pages/security/injection/SqlInjection"));
+const SecurityXss = lazy(() => import("./pages/security/injection/Xss"));
+const SecurityOsCommand = lazy(() => import("./pages/security/injection/OsCommand"));
+const SecurityIdor = lazy(() => import("./pages/security/access/Idor"));
+const SecurityPathTraversal = lazy(() => import("./pages/security/access/PathTraversal"));
+const SecurityCsrf = lazy(() => import("./pages/security/access/Csrf"));
+const SecuritySsrf = lazy(() => import("./pages/security/access/Ssrf"));
+const SecuritySession = lazy(() => import("./pages/security/auth/Session"));
+const SecurityJwt = lazy(() => import("./pages/security/auth/Jwt"));
+const SecurityPasswords = lazy(() => import("./pages/security/auth/Passwords"));
+const SecuritySupplyChain = lazy(() => import("./pages/security/ops/SupplyChain"));
+const SecurityAiAgents = lazy(() => import("./pages/security/ops/AiAgents"));
+const SecurityLoggingErrors = lazy(() => import("./pages/security/ops/LoggingErrors"));
+const SecurityLifecycle = lazy(() => import("./pages/security/ops/Lifecycle"));
 
 // === バックエンド / インフラ / DevOps マニュアル ===
 const InfraHome = lazy(() => import("./pages/infra/Home"));
@@ -951,6 +970,25 @@ function App() {
                 <Route path="/laravel-rust" component={LaravelRustHome} />
                 <Route path="/laravel-rust/build/hello-world" component={LaravelRustHelloWorld} />
                 <Route path="/laravel-rust/build/customers" component={LaravelRustCustomers} />
+                <Route path="/security" component={SecurityHome} />
+                <Route path="/security/intro/overview" component={SecurityOverview} />
+                <Route path="/security/intro/law-ethics" component={SecurityLawEthics} />
+                <Route path="/security/basics/http-session" component={SecurityHttpSession} />
+                <Route path="/security/basics/origin-site" component={SecurityOriginSite} />
+                <Route path="/security/injection/sql-injection" component={SecuritySqlInjection} />
+                <Route path="/security/injection/xss" component={SecurityXss} />
+                <Route path="/security/injection/os-command" component={SecurityOsCommand} />
+                <Route path="/security/access/idor" component={SecurityIdor} />
+                <Route path="/security/access/path-traversal" component={SecurityPathTraversal} />
+                <Route path="/security/access/csrf" component={SecurityCsrf} />
+                <Route path="/security/access/ssrf" component={SecuritySsrf} />
+                <Route path="/security/auth/session" component={SecuritySession} />
+                <Route path="/security/auth/jwt" component={SecurityJwt} />
+                <Route path="/security/auth/passwords" component={SecurityPasswords} />
+                <Route path="/security/ops/supply-chain" component={SecuritySupplyChain} />
+                <Route path="/security/ops/ai-agents" component={SecurityAiAgents} />
+                <Route path="/security/ops/logging-errors" component={SecurityLoggingErrors} />
+                <Route path="/security/ops/lifecycle" component={SecurityLifecycle} />
 
                 {/* === バックエンド / インフラ / DevOps マニュアル === */}
                 <Route path="/infra" component={InfraHome} />
