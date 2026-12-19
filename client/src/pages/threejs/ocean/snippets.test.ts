@@ -10,16 +10,20 @@ const CASES = BOOLEANS.flatMap((reflect) =>
   BOOLEANS.flatMap((foam) => BOOLEANS.flatMap((tone) => RIPPLES.map((ripple) => ({ reflect, foam, tone, ripple })))),
 );
 const build = (options: (typeof CASES)[number]) => oceanScene({ segments: 128, steep: 0.8, foamAt: 0.6, ...options });
+// it.eachの$キーは、直後に日本語が続くと展開されない。題名は自分で組み立てる
+const label = ({ reflect, foam, tone, ripple }: (typeof CASES)[number]) => `映り込み:${reflect} 泡:${foam} 色の変換:${tone} さざ波:${ripple}`;
 const count = (code: string, word: string) => code.split(word).length - 1;
 
 describe("oceanScene", () => {
-  it.each(CASES)("JavaScriptとして読める（映り込み$reflect・泡$foam・色の変換$tone・さざ波$ripple）", (options) => {
-    expect(() => new vm.Script(OCEAN_STAGE + build(options))).not.toThrow();
-  });
+  for (const options of CASES) {
+    it(`JavaScriptとして読める（${label(options)}）`, () => {
+      expect(() => new vm.Script(OCEAN_STAGE + build(options))).not.toThrow();
+    });
 
-  it.each(CASES)("ブロックコメントを含まない（$reflect・$foam・$tone・$ripple）", (options) => {
-    expect(build(options)).not.toContain("/*");
-  });
+    it(`ブロックコメントを含まない（${label(options)}）`, () => {
+      expect(build(options)).not.toContain("/*");
+    });
+  }
 
   it("さざ波を省くと、ノイズのコードを入れない", () => {
     const code = build({ reflect: true, foam: true, tone: true, ripple: undefined });
@@ -29,9 +33,9 @@ describe("oceanScene", () => {
   });
 
   it.each([
-    { ripple: true, value: 1 },
-    { ripple: false, value: 0 },
-  ])("さざ波に$rippleを渡すと、ノイズのコードを入れて強さを$valueにする", ({ ripple, value }) => {
+    [true, 1],
+    [false, 0],
+  ])("さざ波に%sを渡すと、ノイズのコードを入れて強さを%sにする", (ripple, value) => {
     const code = build({ reflect: true, foam: true, tone: true, ripple });
     expect(code).toContain("const NOISE_GLSL");
     expect(code).toContain("fragmentShader: SKY_GLSL + NOISE_GLSL + `");
