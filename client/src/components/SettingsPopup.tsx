@@ -75,13 +75,13 @@ export default function SettingsPopup() {
       removeFromStorage('bookmarked-pages');
       removeFromStorage('completed-pages');
       // メモを削除
+      // 先にキーを集めてから消す（削除に失敗しても同じキーを見続けないように）
+      const noteKeys: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key?.startsWith('page-note:')) {
-          removeFromStorage(key);
-          i--; // 削除したのでインデックスを調整
-        }
+        if (key?.startsWith('page-note:')) noteKeys.push(key);
       }
+      noteKeys.forEach((key) => removeFromStorage(key));
       window.location.reload();
     }
   };

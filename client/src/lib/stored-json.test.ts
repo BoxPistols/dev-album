@@ -57,4 +57,12 @@ describe("createStoredJson", () => {
     store.save(["/a"]);
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it("JSONにできない値でも例外を出さず、タブの中では値を保つ", () => {
+    const store = createStoredJson<{ self?: unknown }>("cyclic", {});
+    const cyclic: { self?: unknown } = {};
+    cyclic.self = cyclic;
+    expect(store.save(cyclic)).toBe(false);
+    expect(store.getSnapshot()).toBe(cyclic);
+  });
 });

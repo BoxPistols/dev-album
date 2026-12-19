@@ -45,10 +45,16 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
       return value;
     },
     save(next) {
-      const json = JSON.stringify(next);
-      const saved = writeStorage(key, json);
+      // JSONにできない値（循環参照など）も、保存の失敗として扱う
+      let json: string | undefined;
+      try {
+        json = JSON.stringify(next);
+      } catch {
+        json = undefined;
+      }
+      const saved = json !== undefined && writeStorage(key, json);
       // 書けなければ今のストレージの中身を覚えておき、それが外から変わるまで手元の値を返す
-      storedRaw = saved ? json : readStorage(key);
+      storedRaw = saved ? (json as string) : readStorage(key);
       value = next;
       listeners.forEach((listener) => listener());
       return saved;
