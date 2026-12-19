@@ -1,4 +1,5 @@
-import { Plane, Gauge, ShieldAlert } from "lucide-react";
+import { Link } from "wouter";
+import { Plane, Gauge, ShieldAlert, FolderTree, Play } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import SliderChallenge from "@/components/SliderChallenge";
 import CodePreview from "@/components/CodePreview";
@@ -16,6 +17,8 @@ import ReferenceLinks from "@/components/ReferenceLinks";
  * - 制御ループの中で判断を使う。判断の周期と描画の周期を分ける
  * - 判断だけでは衝突し、コード側の即時回避を足すと到達することを実測で示す
  * - 数値と経路は2026-09-20にjev-1.13.0を実際に呼んで得たもの
+ * - jev-appsに置くlib/flight.ts・app/api/flight/route.ts・app/flight/page.tsxは全文を載せる
+ *   （@typesafe-ai/sdk 0.7.0で型チェックを通したもの）
  */
 
 export default function JevFlightApp() {
@@ -42,6 +45,31 @@ export default function JevFlightApp() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <FolderTree className="text-primary" size={28} />
+              作るファイル
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              STEP 18で作ったjev-appsに、次の3つのファイルを足します。STEP
+              18〜21と同じ並び（lib・app/api・app）です。どのコードも、そのままファイル全体として貼れる形で「5. jev-appsに組み込む」に載せています。
+            </p>
+            <ul className="list-disc pl-6 space-y-1 text-muted-foreground mb-4">
+              <li>
+                <code>lib/flight.ts</code>: 機体と地形の型、質問の定義、方位と距離の計算、最小の物理、コード側の即時回避（guard）
+              </li>
+              <li>
+                <code>app/api/flight/route.ts</code>: 機体の位置を受け取り、Jevに次の操作と危険の度合いを聞くRoute Handler（POST）
+              </li>
+              <li>
+                <code>app/flight/page.tsx</code>: 上から見た2Dの画面で機体を飛ばす画面（&quot;use client&quot;）
+              </li>
+            </ul>
+            <p className="text-muted-foreground leading-relaxed">
+              描画にはブラウザ標準のCanvasを使うので、追加で入れるパッケージはありません。下の再生はThree.jsで3Dにしていますが、手元のアプリは2Dで同じ制御ループを動かします。
+            </p>
+          </section>
+
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
               <Plane className="text-primary" size={28} />
@@ -202,32 +230,83 @@ animate();`}
             <p className="text-muted-foreground mb-4 leading-relaxed">
               Jevの応答は0.3〜1.0秒です。毎フレーム呼ぶことはできません。判断は2秒ごとに行い、その間はコードが決めた操作を毎フレーム適用します。描画は滑らかなまま、判断だけが間隔を空けて入ります。
             </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              2つの周期は、置く場所も分かれます。APIキーを持つのはサーバーだけなので、Jevを呼ぶのはRoute Handler（app/api/flight/route.ts）です。ブラウザの画面は、requestAnimationFrameで毎フレーム描画と物理を進め、それとは別のタイマーで2秒ごとに/api/flightへ機体の位置を送ります。前の判断がまだ返っていなければ、次は送りません。
+            </p>
+            <div className="overflow-x-auto mb-4">
+              <table className="w-full text-sm border border-border">
+                <caption className="text-left text-muted-foreground mb-2">
+                  2つの周期の分担
+                </caption>
+                <thead className="bg-muted">
+                  <tr>
+                    <th scope="col" className="text-left p-3 border-b border-border">
+                      周期
+                    </th>
+                    <th scope="col" className="text-left p-3 border-b border-border">
+                      動く場所
+                    </th>
+                    <th scope="col" className="text-left p-3 border-b border-border">
+                      仕事
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-muted-foreground">
+                  <tr>
+                    <td className="p-3 border-b border-border">判断（2秒ごと）</td>
+                    <td className="p-3 border-b border-border">
+                      ブラウザのタイマー → app/api/flight/route.ts → Jev
+                    </td>
+                    <td className="p-3 border-b border-border">
+                      次の操作（maneuver）と危険の度合い（danger）を聞く
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3">描画（毎フレーム）</td>
+                    <td className="p-3">ブラウザのrequestAnimationFrame</td>
+                    <td className="p-3">
+                      コード側の即時回避を当て、物理を進め、Canvasに描く
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <CodeBlock
               language="ts"
-              title="制御ループの骨格"
-              code={`const DECISION_EVERY = 2.0; // 秒。判断を求める間隔
-const TICK = 0.1;           // 秒。物理の刻み
-
-while (!crashed && !reached) {
-  // 状況をコードが作る。距離も方位差も計算で出す
-  const state = {
-    高度: Math.round(plane.y),
-    高度の上限: CEILING,
-    目標までの距離: distanceTo(TARGET),
-    目標の方位差: bearingDiff(plane, TARGET),
-    前方の地形: ahead(plane) ?? "無し",
-    速度: SPEED,
-  };
-
-  const decision = await decide(state); // 0.3〜1.0秒
-
-  // 決めた操作を次の2秒間、毎フレーム適用する
-  for (let t = 0; t < DECISION_EVERY; t += TICK) {
-    apply(plane, decision.maneuver, TICK);
-    step(plane, TICK);
+              title="制御ループの骨格（app/flight/page.tsxからの抜粋。全文は5節）"
+              code={`// 描画の周期: 毎フレーム、コード側の回避を当てて物理を進める
+function tick(now: number) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (current === "flying") {
+    elapsed += dt;
+    const next = guardRef.current ? guard(decided, ahead(plane)) : decided;
+    if (next !== decided && applied === decided) setOverrides((n) => n + 1);
+    applied = next;
+    plane = step(plane, applied, dt);
+    trail.push({ x: plane.x, z: plane.z });
+    if (crashed(plane)) finish("crashed");
+    else if (reached(plane)) finish("reached");
+    else if (
+      Math.abs(plane.x) > 400 ||
+      plane.z > 100 ||
+      plane.z < -1000 ||
+      elapsed > TIME_LIMIT_S
+    ) {
+      finish("out");
+    }
   }
-}`}
+  draw(ctx, plane, trail, decided, applied);
+  frame = requestAnimationFrame(tick);
+}
+
+frame = requestAnimationFrame(tick);
+void decide();
+const timer = setInterval(() => void decide(), DECISION_EVERY_MS);`}
             />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              decideは、機体の位置と前の操作を/api/flightへPOSTし、返った操作をdecidedに入れる関数です。tickはdecidedを読むだけで、応答を待ちません。応答が遅れても失敗しても、機体は前の操作のまま飛び続けます。
+            </p>
             <InfoBox
               type="info"
               title="仕様では操作を選び、実測では0.3〜1.0秒かかる"
@@ -299,8 +378,8 @@ while (!crashed && !reached) {
             />
             <CodeBlock
               language="ts"
-              title="質問は2つ。次の操作と、危険が迫っているか"
-              code={`const QUESTIONS = {
+              title="質問は2つ。次の操作と、危険が迫っているか（lib/flight.tsの一部）"
+              code={`export const QUESTIONS = {
   maneuver: {
     type: "choice",
     instructions: "次の2秒で機体に与える操作",
@@ -413,20 +492,23 @@ while (!crashed && !reached) {
             </p>
             <CodeBlock
               language="ts"
-              title="越えられない地形が近いときは、判断を待たずに旋回する"
-              code={`let applied = decision.maneuver;
-
-// 高度の上限より高い地形が近くにあるのに、上昇か維持を選んだら、
-// コードが旋回に差し替える。どちらへ曲がるかは地形の位置で決まる
-if (
-  obstacle &&
-  obstacle.height > CEILING &&
-  obstacle.distance < 260 &&
-  (applied === "climb" || applied === "hold")
-) {
-  applied = obstacle.bearing >= 0 ? "turn_left" : "turn_right";
+              title="越えられない地形が近いときは、判断を待たずに旋回する（lib/flight.tsの一部）"
+              code={`// 越えられない地形が近いのに上昇か維持を選んでいたら、判断を待たずに旋回へ差し替える
+export function guard(maneuver: Maneuver, obstacle: Obstacle | null): Maneuver {
+  if (
+    obstacle &&
+    obstacle.height > CEILING &&
+    obstacle.distance < NEAR &&
+    (maneuver === "climb" || maneuver === "hold")
+  ) {
+    return obstacle.bearing >= 0 ? "turn_left" : "turn_right";
+  }
+  return maneuver;
 }`}
             />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              guardは判断の周期ではなく、描画の周期で毎フレーム呼びます。判断が返る前に地形が近づいても、次のフレームで旋回に切り替わります。
+            </p>
             <div className="overflow-x-auto mt-6">
               <table className="w-full text-sm border border-border">
                 <caption className="text-left text-muted-foreground mb-2">
@@ -579,6 +661,617 @@ function App() {
               ]}
               keywords={["LIMITS.ceiling"]}
             />
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <FolderTree className="text-primary" size={28} />
+              5. jev-appsに組み込む
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              ここまでの部品を、jev-appsの3つのファイルにまとめます。地形・目標・速度などの値は、上の再生と同じ場面になるように置いています。stateに入る距離と方位差は、表の値と同じ式で計算します。
+            </p>
+            <CodeBlock
+              language="ts"
+              title="lib/flight.ts"
+              code={`// 機体の状態・地形・判断の質問と、毎フレーム使う計算をまとめる。
+// サーバー（route.ts）とブラウザ（page.tsx）の両方から読む
+
+export type Maneuver =
+  "climb" | "descend" | "turn_left" | "turn_right" | "hold";
+
+export const MANEUVERS: readonly Maneuver[] = [
+  "climb",
+  "descend",
+  "turn_left",
+  "turn_right",
+  "hold",
+];
+
+// 位置はメートル。xは右、zは前（北）がマイナス、yは高度。headingは度で、0が前、プラスが右
+export type Plane = { x: number; y: number; z: number; heading: number };
+
+export type Mountain = { x: number; z: number; r: number; h: number };
+
+export type Obstacle = { distance: number; height: number; bearing: number };
+
+// Jevに渡すstate。SDKはインデックスシグネチャを持つ型を求めるので、interfaceではなくtypeで書く
+export type Terrain = { 距離: number; 高さ: number; 方位差: number };
+export type FlightState = {
+  高度: number;
+  高度の上限: number;
+  目標までの距離: number;
+  目標の方位差: number;
+  前方の地形: Terrain | "無し";
+  速度: number;
+};
+
+export type FlightDecision = {
+  maneuver: Maneuver;
+  confidence: number;
+  danger: number;
+};
+
+export const CEILING = 320; // 高度の上限
+export const FLOOR = 50; // 降下で下りる下限
+export const SPEED = 60; // m/s
+export const CLIMB_RATE = 18; // m/s
+export const TURN_RATE = 24; // 度/s
+export const NEAR = 260; // これより近い越えられない地形は、コードが避ける
+export const LOOKAHEAD = 400; // 前方の地形として見る距離
+export const REACH = 60; // 目標の上空までこの距離に入れば到達
+
+export const START: Plane = { x: 0, y: 200, z: 0, heading: 0 };
+export const TARGET = { x: 0, z: -900 };
+export const MOUNTAINS: readonly Mountain[] = [
+  { x: -40, z: -280, r: 90, h: 240 },
+  { x: 60, z: -560, r: 120, h: 420 },
+  { x: -120, z: -760, r: 90, h: 300 },
+];
+
+export const QUESTIONS = {
+  maneuver: {
+    type: "choice",
+    instructions: "次の2秒で機体に与える操作",
+    criteria: {
+      climb: "上昇する。高度の上限までしか上がれない",
+      descend: "降下する",
+      turn_left: "左へ旋回して迂回する",
+      turn_right: "右へ旋回して迂回する",
+      hold: "現在の高度と進路を保つ",
+    },
+  },
+  danger: {
+    type: "noul",
+    instructions: "このままの高度と進路では、前方の地形に衝突する",
+  },
+} as const;
+
+export function isManeuver(value: unknown): value is Maneuver {
+  return (
+    typeof value === "string" &&
+    (MANEUVERS as readonly string[]).includes(value)
+  );
+}
+
+export function isPlane(value: unknown): value is Plane {
+  if (typeof value !== "object" || value === null) return false;
+  const p = value as Record<string, unknown>;
+  return ["x", "y", "z", "heading"].every(
+    (key) => typeof p[key] === "number" && Number.isFinite(p[key]),
+  );
+}
+
+// -180〜180度にそろえる
+function normalize(deg: number): number {
+  return ((((deg + 180) % 360) + 360) % 360) - 180;
+}
+
+// 水平方向の距離
+export function distanceTo(
+  plane: Plane,
+  point: { x: number; z: number },
+): number {
+  return Math.hypot(point.x - plane.x, point.z - plane.z);
+}
+
+// 機首から見た方位差。マイナスは左、プラスは右
+export function bearingDiff(
+  plane: Plane,
+  point: { x: number; z: number },
+): number {
+  const absolute =
+    (Math.atan2(point.x - plane.x, plane.z - point.z) * 180) / Math.PI;
+  return normalize(absolute - plane.heading);
+}
+
+// 前方（左右90度以内）で、LOOKAHEADより近い地形のうち最も近いもの
+export function ahead(plane: Plane): Obstacle | null {
+  let nearest: Obstacle | null = null;
+  for (const m of MOUNTAINS) {
+    const distance = distanceTo(plane, m);
+    const bearing = bearingDiff(plane, m);
+    if (Math.abs(bearing) > 90 || distance > LOOKAHEAD) continue;
+    if (!nearest || distance < nearest.distance) {
+      nearest = {
+        distance: Math.round(distance),
+        height: m.h,
+        bearing: Math.round(bearing),
+      };
+    }
+  }
+  return nearest;
+}
+
+// 状況はコードが作る。距離も方位差も計算で出し、Jevには数値として渡す
+export function toState(plane: Plane): FlightState {
+  const obstacle = ahead(plane);
+  return {
+    高度: Math.round(plane.y),
+    高度の上限: CEILING,
+    目標までの距離: Math.round(distanceTo(plane, TARGET)),
+    目標の方位差: Math.round(bearingDiff(plane, TARGET)),
+    前方の地形: obstacle
+      ? {
+          距離: obstacle.distance,
+          高さ: obstacle.height,
+          方位差: obstacle.bearing,
+        }
+      : "無し",
+    速度: SPEED,
+  };
+}
+
+// 越えられない地形が近いのに上昇か維持を選んでいたら、判断を待たずに旋回へ差し替える
+export function guard(maneuver: Maneuver, obstacle: Obstacle | null): Maneuver {
+  if (
+    obstacle &&
+    obstacle.height > CEILING &&
+    obstacle.distance < NEAR &&
+    (maneuver === "climb" || maneuver === "hold")
+  ) {
+    return obstacle.bearing >= 0 ? "turn_left" : "turn_right";
+  }
+  return maneuver;
+}
+
+// 最小の物理。操作をdt秒だけ当てて、前へ進める
+export function step(plane: Plane, maneuver: Maneuver, dt: number): Plane {
+  let { y, heading } = plane;
+  if (maneuver === "climb") y = Math.min(CEILING, y + CLIMB_RATE * dt);
+  if (maneuver === "descend") y = Math.max(FLOOR, y - CLIMB_RATE * dt);
+  if (maneuver === "turn_left") heading -= TURN_RATE * dt;
+  if (maneuver === "turn_right") heading += TURN_RATE * dt;
+  const rad = (heading * Math.PI) / 180;
+  return {
+    x: plane.x + Math.sin(rad) * SPEED * dt,
+    y,
+    z: plane.z - Math.cos(rad) * SPEED * dt,
+    heading: normalize(heading),
+  };
+}
+
+// 山は半径r・高さhの円柱として当たりを取る（描画は円錐でも、判定は簡略化する）
+export function crashed(plane: Plane): boolean {
+  return MOUNTAINS.some((m) => plane.y < m.h && distanceTo(plane, m) < m.r);
+}
+
+export function reached(plane: Plane): boolean {
+  return distanceTo(plane, TARGET) < REACH;
+}`}
+            />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              山の当たりは、半径rの円柱として簡略化しています。高さ420mの山は高度の上限320mより高いので、上昇を続けても越えられません。stateをtypeで書いているのは、SDKがインデックスシグネチャを持つ型を求めるためです（interfaceでは型エラーになります）。
+            </p>
+            <CodeBlock
+              language="ts"
+              title="app/api/flight/route.ts"
+              code={`import { TypeSafeClient } from "@typesafe-ai/sdk";
+import {
+  QUESTIONS,
+  isManeuver,
+  isPlane,
+  toState,
+  type FlightDecision,
+  type Maneuver,
+} from "@/lib/flight";
+
+// 判断は2秒ごと。次の判断の時刻までに返らない応答は待たない
+function createClient() {
+  return new TypeSafeClient({ timeout: 1500, retry: { maxRetries: 0 } });
+}
+
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as {
+    plane?: unknown;
+    previous?: unknown;
+  } | null;
+  if (!body || !isPlane(body.plane)) {
+    return Response.json(
+      { error: "planeはx・y・z・headingの数値で送る" },
+      { status: 400 },
+    );
+  }
+  // 失敗したときに続ける操作。送られてこなければ維持にする
+  const previous: Maneuver = isManeuver(body.previous) ? body.previous : "hold";
+  const state = toState(body.plane);
+  try {
+    const response = await createClient().systemOne({
+      state,
+      questions: QUESTIONS,
+    });
+    const { maneuver, danger } = response.answers;
+    const decision: FlightDecision = {
+      maneuver: maneuver.choice,
+      confidence: maneuver.confidence,
+      danger: danger.noul,
+    };
+    return Response.json({ ...decision, state, model: response.model });
+  } catch (err) {
+    // 判断が取れなくても機体は飛び続ける。原因はログに残し、前の操作を続ける
+    console.error(err);
+    return Response.json(
+      { error: "判断できなかった", maneuver: previous, danger: null },
+      { status: 503 },
+    );
+  }
+}`}
+            />
+            <InfoBox type="info" title="timeoutを判断の間隔より短くする">
+              STEP 18と同じく、クライアントはリクエストの中で作ります。違いはtimeoutで、判断の間隔（2秒）より短い1.5秒にしています。間に合わない応答を待つより、前の操作を続けて次の判断に任せる方が安全だからです。失敗したときは、ブラウザが送った前の操作（previous）をステータス503で返します。原因はnpm
+              run devのターミナルに出るので、STEP 18の「503が返ったら」と同じ手順で確かめます。
+            </InfoBox>
+            <CodeBlock
+              language="tsx"
+              title="app/flight/page.tsx"
+              code={`"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  CEILING,
+  MOUNTAINS,
+  START,
+  TARGET,
+  ahead,
+  crashed,
+  guard,
+  isManeuver,
+  reached,
+  step,
+  type FlightDecision,
+  type Maneuver,
+  type Plane,
+} from "@/lib/flight";
+
+type Status = "idle" | "flying" | "crashed" | "reached" | "out";
+type LogEntry = {
+  at: number;
+  maneuver: Maneuver;
+  danger: number | null;
+  ok: boolean;
+};
+
+const DECISION_EVERY_MS = 2000; // 判断の周期。描画の周期（毎フレーム）とは別に持つ
+const TIME_LIMIT_S = 60;
+
+// 画面の座標。x: -400〜400、z: 100〜-1000を480×660に写す
+const SCALE = 0.6;
+const WIDTH = 480;
+const HEIGHT = 660;
+const toCanvas = (x: number, z: number) => ({
+  cx: (x + 400) * SCALE,
+  cy: (z + 1000) * SCALE,
+});
+
+const STATUS_LABELS: Record<Status, string> = {
+  idle: "待機中",
+  flying: "飛行中",
+  crashed: "衝突",
+  reached: "目標に到達",
+  out: "範囲外に出た",
+};
+
+function draw(
+  ctx: CanvasRenderingContext2D,
+  plane: Plane,
+  trail: { x: number; z: number }[],
+  decided: Maneuver,
+  applied: Maneuver,
+) {
+  ctx.fillStyle = "#0b1020";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  // 地形。高度の上限より高い山は色と文字で区別する
+  ctx.font = "12px sans-serif";
+  for (const m of MOUNTAINS) {
+    const { cx, cy } = toCanvas(m.x, m.z);
+    const tall = m.h > CEILING;
+    ctx.beginPath();
+    ctx.arc(cx, cy, m.r * SCALE, 0, Math.PI * 2);
+    ctx.fillStyle = tall ? "#8f5566" : "#46598a";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(\`\${m.h}m\${tall ? "（越えられない）" : ""}\`, cx - 30, cy + 4);
+  }
+
+  // 目標
+  const goal = toCanvas(TARGET.x, TARGET.z);
+  ctx.beginPath();
+  ctx.arc(goal.cx, goal.cy, 60 * SCALE, 0, Math.PI * 2);
+  ctx.strokeStyle = "#5ce0a0";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 航跡
+  ctx.beginPath();
+  trail.forEach((p, i) => {
+    const { cx, cy } = toCanvas(p.x, p.z);
+    if (i === 0) ctx.moveTo(cx, cy);
+    else ctx.lineTo(cx, cy);
+  });
+  ctx.strokeStyle = "#6bb6ff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 機体。機首の向きに三角形を回す
+  const { cx, cy } = toCanvas(plane.x, plane.z);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((plane.heading * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(8, 8);
+  ctx.lineTo(-8, 8);
+  ctx.closePath();
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+
+  // 計器
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "14px monospace";
+  ctx.fillText(\`高度 \${Math.round(plane.y)}m / 上限 \${CEILING}m\`, 12, 22);
+  ctx.fillText(\`判断 \${decided}\`, 12, 42);
+  ctx.fillText(
+    \`適用 \${applied}\${applied !== decided ? "（コードが差し替え）" : ""}\`,
+    12,
+    62,
+  );
+}
+
+export default function FlightPage() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [runId, setRunId] = useState(0);
+  const [useGuard, setUseGuard] = useState(true);
+  const [status, setStatus] = useState<Status>("idle");
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [overrides, setOverrides] = useState(0);
+  const guardRef = useRef(useGuard);
+
+  // 表示を空に戻してから、effectを作り直して最初から飛ばす
+  function start() {
+    setStatus("flying");
+    setLog([]);
+    setOverrides(0);
+    setRunId((n) => n + 1);
+  }
+
+  // チェックボックスの値を、描画のループから読めるようにする
+  useEffect(() => {
+    guardRef.current = useGuard;
+  }, [useGuard]);
+
+  useEffect(() => {
+    const found = canvasRef.current?.getContext("2d");
+    if (!found) return;
+    const ctx: CanvasRenderingContext2D = found;
+
+    let plane: Plane = { ...START };
+    const trail: { x: number; z: number }[] = [{ x: plane.x, z: plane.z }];
+    let decided: Maneuver = "hold"; // 最初の判断が返るまでの既定の操作
+    let applied: Maneuver = decided;
+    let current: Status = runId === 0 ? "idle" : "flying";
+    let inFlight = false; // 前の判断が返る前に次を送らない
+    let elapsed = 0;
+    let last = performance.now();
+    let frame = 0;
+    const controller = new AbortController();
+
+    function finish(next: Status) {
+      current = next;
+      setStatus(next);
+    }
+
+    // 判断の周期: サーバー経由でJevに次の操作を聞く
+    async function decide() {
+      if (current !== "flying" || inFlight) return;
+      inFlight = true;
+      const at = Math.round(elapsed);
+      try {
+        const res = await fetch("/api/flight", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plane, previous: decided }),
+          signal: controller.signal,
+        });
+        const data = (await res.json()) as Partial<FlightDecision> | { danger: null };
+        // 503でもサーバーは前の操作を返す。形が違えば前の操作のまま
+        if ("maneuver" in data && isManeuver(data.maneuver)) decided = data.maneuver;
+        const danger = typeof data.danger === "number" ? data.danger : null;
+        setLog((prev) => [...prev, { at, maneuver: decided, danger, ok: res.ok }]);
+      } catch {
+        // 届かなかったときは、前の操作のまま飛び続ける
+        if (!controller.signal.aborted) {
+          setLog((prev) => [
+            ...prev,
+            { at, maneuver: decided, danger: null, ok: false },
+          ]);
+        }
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    // 描画の周期: 毎フレーム、コード側の回避を当てて物理を進める
+    function tick(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (current === "flying") {
+        elapsed += dt;
+        const next = guardRef.current ? guard(decided, ahead(plane)) : decided;
+        if (next !== decided && applied === decided) setOverrides((n) => n + 1);
+        applied = next;
+        plane = step(plane, applied, dt);
+        trail.push({ x: plane.x, z: plane.z });
+        if (crashed(plane)) finish("crashed");
+        else if (reached(plane)) finish("reached");
+        else if (
+          Math.abs(plane.x) > 400 ||
+          plane.z > 100 ||
+          plane.z < -1000 ||
+          elapsed > TIME_LIMIT_S
+        ) {
+          finish("out");
+        }
+      }
+      draw(ctx, plane, trail, decided, applied);
+      frame = requestAnimationFrame(tick);
+    }
+
+    frame = requestAnimationFrame(tick);
+    void decide();
+    const timer = setInterval(() => void decide(), DECISION_EVERY_MS);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(timer);
+      controller.abort();
+    };
+  }, [runId]);
+
+  return (
+    <main className="mx-auto max-w-xl p-6">
+      <h1 className="mb-4 text-2xl font-bold">フライトの自動操縦</h1>
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={start}
+          className="rounded bg-foreground px-4 py-2 text-background"
+        >
+          {runId === 0 ? "飛ばす" : "最初から飛ばす"}
+        </button>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={useGuard}
+            onChange={(event) => setUseGuard(event.target.checked)}
+          />
+          コード側の即時回避を使う
+        </label>
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={WIDTH}
+        height={HEIGHT}
+        aria-label="上から見た機体と地形"
+        className="w-full rounded border border-foreground/20"
+      />
+      <div aria-live="polite" className="mt-4 space-y-1 text-sm">
+        <p className="font-bold">状態: {STATUS_LABELS[status]}</p>
+        <p>
+          判断の回数: {log.length} / コードが差し替えた回数: {overrides}
+        </p>
+      </div>
+      <ol className="mt-4 space-y-1 font-mono text-sm">
+        {log.map((entry, i) => (
+          <li key={i}>
+            {entry.at}秒: {entry.maneuver}
+            {entry.danger === null ? "" : \` 危険 \${entry.danger.toFixed(2)}\`}
+            {entry.ok ? "" : "（判断できず、前の操作を継続）"}
+          </li>
+        ))}
+      </ol>
+    </main>
+  );
+}`}
+            />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              「コード側の即時回避を使う」を外すと、guardを通さずに判断のとおり飛びます。上の表の2つの設計を、手元で見比べられます。Canvasの中の色は再生と同じ固定の色で、画面の枠とボタンはSTEP
+              18と同じくbackgroundとforegroundだけを使っています。
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <Play className="text-primary" size={28} />
+              6. 実行して確認する
+            </h2>
+            <CodeBlock
+              language="bash"
+              title="開発サーバーを起動"
+              code={`npm run dev`}
+            />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              ブラウザでhttp://localhost:3000/flightを開き、「飛ばす」を押します。トップページのSTEP
+              22のリンクからもたどれます。判断は2秒ごとに下の一覧へ並び、コードが旋回に差し替えると、Canvasの「適用」の行に「コードが差し替え」と出ます。APIだけを確かめるときは、curlで送ります。
+            </p>
+            <CodeBlock
+              language="bash"
+              title="表の6秒の場面（高度308m、前方209mに高さ420mの山）をPOSTする"
+              code={`curl -sS http://localhost:3000/api/flight \\
+  -H "Content-Type: application/json" \\
+  -d '{"plane":{"x":0,"y":308,"z":-360,"heading":0},"previous":"climb"}'`}
+            />
+            <CodeBlock
+              language="ts"
+              title="返ってくる応答の形"
+              code={`type FlightResponse = {
+  maneuver: "climb" | "descend" | "turn_left" | "turn_right" | "hold";
+  confidence: number; // 選んだ操作の確信。0〜1
+  danger: number; // 衝突するかの確率。0〜1
+  state: {
+    高度: number;
+    高度の上限: number;
+    目標までの距離: number;
+    目標の方位差: number;
+    前方の地形: { 距離: number; 高さ: number; 方位差: number } | "無し";
+    速度: number;
+  };
+  model: string; // 実際に使われたバージョンのID
+};`}
+            />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              stateはコードの計算なので、この入力なら毎回
+              <code>{`{"高度":308,"高度の上限":320,"目標までの距離":540,"目標の方位差":0,"前方の地形":{"距離":209,"高さ":420,"方位差":17},"速度":60}`}</code>
+              になります。maneuver・confidence・dangerはJevの答えなので、呼ぶたびに変わります。記録では、この場面で上昇が選ばれ、危険の判定は0.78でした。Jevを呼べなかったときは、ステータス503で
+              <code>{`{"error":"判断できなかった","maneuver":"climb","danger":null}`}</code>
+              が返ります（maneuverは送ったpreviousのまま）。
+            </p>
+            <InfoBox type="info" title="Three.jsのシーンにつなぐ">
+              制御ループは、描画の方法に依存しません。tickの中のdraw(...)を、Three.jsのシーンで機体の位置と向きを更新する処理に置き換えれば、同じ判断と回避で3Dの機体が飛びます。機体と操作は
+              <Link href="/threejs/game-dev/aircraft" className="text-primary underline">
+                飛行機モデルと操作
+              </Link>
+              、物理は
+              <Link href="/threejs/game-dev/physics" className="text-primary underline">
+                飛行物理シミュレーション
+              </Link>
+              、フレームごとの更新は
+              <Link href="/threejs/game-dev/hud-gameloop" className="text-primary underline">
+                HUD・スコア・ゲームループ
+              </Link>
+              で扱っています。Reactの中で描くなら、jev-appsで<code>npm install three @react-three/fiber</code>を実行し、
+              <Link href="/threejs/practical/r3f-basics" className="text-primary underline">
+                React Three Fiber入門
+              </Link>
+              の書き方でシーンを置きます。どちらの場合も、Jevを呼ぶのはapp/api/flight/route.tsのままです。
+            </InfoBox>
+            <InfoBox type="info" title="STEP 17のコラムとの関係">
+              <Link href="/ai-ml/jev/jev-app-ideas" className="text-primary underline">
+                STEP 17
+              </Link>
+              のコラムにあるフライトの例は、質問の立て方が違う別の設計例です。jev-appsのapp/api/flight/route.tsには、このページのファイルを置きます。
+            </InfoBox>
           </section>
 
           <section>

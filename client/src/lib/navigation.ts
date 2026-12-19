@@ -565,6 +565,7 @@ export const pages: PageInfo[] = [
   { step: 22, path: '/ai-ml/jev/jev-flight-app', title: '5. フライトの自動操縦', sectionId: 'jev', manualId: 'ai-ml' },
   { step: 23, path: '/ai-ml/jev/jev-advanced', title: '応用: 信頼度ゲート', sectionId: 'jev', manualId: 'ai-ml' },
   { step: 24, path: '/ai-ml/jev/jev-adoption', title: '既存アプリへの導入', sectionId: 'jev', manualId: 'ai-ml' },
+  { step: 25, path: '/ai-ml/jev/jev-deploy', title: '公開と修了チェック', sectionId: 'jev', manualId: 'ai-ml' },
 
   // ===========================
   // UX デザインマニュアル (15ページ)

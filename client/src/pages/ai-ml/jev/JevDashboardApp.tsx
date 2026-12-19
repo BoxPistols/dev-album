@@ -44,6 +44,30 @@ export default function JevDashboardApp() {
 
         <div className="space-y-12 mt-8">
           <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">0. 前提</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              STEP 18で作ったjev-appsプロジェクトに、ダッシュボードのファイルを足します。.env.localのキーとSDKはSTEP 18のものをそのまま使います。
+            </p>
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-4">
+              作るファイル
+            </h3>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              どのコードも、そのままファイル全体として貼れる形で載せています。3つそろうと動きます。
+            </p>
+            <ul className="list-disc pl-6 space-y-1 text-muted-foreground mb-4">
+              <li>
+                <code>lib/dashboard.ts</code>: 指標と採点の型、段の決め方（bandOf）、並べ方（rank）、動作確認用の20指標（SAMPLE_METRICS）。「3. 同点が並んだらコードが決める」で載せる
+              </li>
+              <li>
+                <code>app/api/dashboard/route.ts</code>: 20問を1リクエストで送るRoute Handler（POST）。「2. 20問を1リクエストで送る」で載せる
+              </li>
+              <li>
+                <code>app/dashboard/page.tsx</code>: 採点を受け取り、段ごとにカードを並べる画面。「4. 実行して確認する」で載せる
+              </li>
+            </ul>
+          </section>
+
+          <section>
             <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
               <LayoutGrid className="text-primary" size={28} />
               1. 画面が組み替わる
@@ -215,40 +239,95 @@ function App() {
             <p className="text-muted-foreground mt-4 leading-relaxed">
               1,000件まで押すと、1問ずつでは11分ほどかかり、まとめれば15秒ほどで終わります。料金はどちらも$0.02に届きません。差が出るのは料金より待ち時間のほうです。判断をループの中や一覧の全件に置いてよいかどうかは、この桁を見てから決めます。
             </p>
+            <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
+              Route Handlerは、roleとmetricsを受け取り、指標ごとに質問を1つ作って1回のsystemOneで送ります。クライアントの作り方と失敗時の扱いは、STEP 18のapp/api/triage/route.tsと同じ形です。
+            </p>
             <CodeBlock
               language="ts"
-              title="app/api/dashboard/route.ts（質問を指標の数だけ作る）"
+              title="app/api/dashboard/route.ts"
               code={`import { TypeSafeClient, type Questions } from "@typesafe-ai/sdk";
+import { isMetric, rank, type Metric, type Scores } from "@/lib/dashboard";
 
 // criteriaは「2つ以上の組」であることを型が要求する。as constを外すとstring[]になり、
 // Questionsに代入できない
 const LEVELS = ["今は見なくてよい", "気に留める程度", "すぐ見るべき"] as const;
 
-const questions: Questions = Object.fromEntries(
-  metrics.map((m) => [
-    m.id,
-    {
-      type: "score" as const,
-      instructions: \`指標「\${m.name}」を今すぐ確認すべき度合い\`,
-      criteria: LEVELS,
-    },
-  ]),
-);
+// timeoutは1回あたりの値。リトライを止めて、待ち時間の上限を5秒にする
+function createClient() {
+  return new TypeSafeClient({ timeout: 5000, retry: { maxRetries: 0 } });
+}
 
-const state = {
-  役割: role,
-  指標: metrics.map((m) => ({
-    id: m.id, 名前: m.name, 単位: m.unit, 現在: m.current, 前日: m.previous,
-  })),
-};
+export async function POST(request: Request) {
+  // JSONでない本文や、形の違うroleとmetricsも400で返す
+  const body = (await request.json().catch(() => null)) as {
+    role?: unknown;
+    metrics?: unknown;
+  } | null;
+  const role = body?.role;
+  const metrics = body?.metrics;
+  if (typeof role !== "string" || role.length === 0 || role.length > 200) {
+    return Response.json({ error: "roleは1〜200文字で送る" }, { status: 400 });
+  }
+  if (
+    !Array.isArray(metrics) ||
+    metrics.length === 0 ||
+    metrics.length > 50 ||
+    !metrics.every(isMetric)
+  ) {
+    return Response.json(
+      { error: "metricsは1〜50件のMetricの配列で送る" },
+      { status: 400 },
+    );
+  }
+  const list: Metric[] = metrics;
+  // idは質問の名前と答えのキーになるので、重なりがあれば受け付けない
+  if (new Set(list.map((m) => m.id)).size !== list.length) {
+    return Response.json({ error: "metricsのidは重ならないようにする" }, { status: 400 });
+  }
 
-const res = await client.systemOne({ state, questions });
-const scores: Record<string, { score: number; confidence: number }> = {};
-for (const m of metrics) {
-  const answer = res.answers[m.id];
-  // 質問を動的に組むと答えの型が広がるので、使う前に種類を確かめる
-  if (answer.type !== "score") continue;
-  scores[m.id] = { score: answer.score, confidence: answer.confidence };
+  // 指標ごとに質問を1つ作り、1回の呼び出しにまとめる
+  const questions: Questions = Object.fromEntries(
+    list.map((m) => [
+      m.id,
+      {
+        type: "score" as const,
+        instructions: \`指標「\${m.name}」を今すぐ確認すべき度合い\`,
+        criteria: LEVELS,
+      },
+    ]),
+  );
+
+  const state = {
+    役割: role,
+    指標: list.map((m) => ({
+      id: m.id,
+      名前: m.name,
+      単位: m.unit,
+      現在: m.current,
+      前日: m.previous,
+    })),
+  };
+
+  try {
+    const response = await createClient().systemOne({ state, questions });
+    const scores: Scores = {};
+    for (const m of list) {
+      const answer = response.answers[m.id];
+      // 質問を動的に組むと答えの型が広がるので、使う前に種類を確かめる
+      if (answer?.type !== "score")
+        throw new Error(\`scoreの答えが無い: \${m.id}\`);
+      scores[m.id] = { score: answer.score, confidence: answer.confidence };
+    }
+    // 並び・段はlib/dashboard.tsの規則で決める。Jevが返すのは点だけ
+    return Response.json({ ranked: rank(list, scores), model: response.model });
+  } catch (err) {
+    // 原因はサーバーのログに残し、応答は元の並びのまま返す
+    console.error(err);
+    return Response.json(
+      { error: "採点できなかった", metrics: list },
+      { status: 503 },
+    );
+  }
 }`}
             />
           </section>
@@ -261,12 +340,48 @@ for (const m of metrics) {
             <p className="text-muted-foreground mb-4 leading-relaxed">
               障害の当日を採点すると、エラー率、応答時間p95、未処理の問い合わせ、初回表示、処理待ちの5件が上限の2.0で並びました。scoreには上限があるので、深刻さが上限を超えても点は増えません。どれを一番上に置くかは、コードが決めます。
             </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              lib/dashboard.tsは、Jevを呼ばない純粋な関数と型だけを持ちます。rankは点の高い順に並べ、同点なら前日からの変化率（changeRatio）の大きい順にします。SAMPLE_METRICSは「1. 画面が組み替わる」と同じ20指標で、障害の当日の値をcurrent、平常時の値をpreviousに置いています。
+            </p>
             <CodeBlock
               language="ts"
-              title="lib/dashboard.ts（同点のときの並べ方）"
-              code={`/** 表示の段。しきい値はコードが持つ */
+              title="lib/dashboard.ts"
+              code={`/** 1枚のカードに出す指標。currentが今日、previousが前日の値 */
+export type Metric = {
+  id: string;
+  name: string;
+  unit: string;
+  current: number;
+  previous: number;
+};
+
+/** Jevの採点。キーは指標のid */
+export type Scores = Record<string, { score: number; confidence: number }>;
+
+/** 表示の段 */
+export type Band = "now" | "soon" | "later";
+
+/** 採点と変化率を足した、並べ替え済みの1件 */
+export type Ranked = Metric & {
+  score: number;
+  confidence: number;
+  changeRatio: number;
+  band: Band;
+};
+
+/** /api/dashboardの応答。失敗したときは元の並びのmetricsが返る */
+export type DashboardResponse =
+  { ranked: Ranked[]; model: string } | { error: string; metrics: Metric[] };
+
+/** 表示の段。しきい値はコードが持つ */
 export const BAND_NOW = 1.5;
 export const BAND_SOON = 0.8;
+
+export function bandOf(score: number): Band {
+  if (score >= BAND_NOW) return "now";
+  if (score >= BAND_SOON) return "soon";
+  return "later";
+}
 
 export function changeRatio(m: Metric): number {
   if (m.previous === 0) return m.current === 0 ? 0 : 1;
@@ -287,7 +402,124 @@ export function rank(metrics: Metric[], scores: Scores): Ranked[] {
       band: bandOf(scores[m.id].score),
     }))
     .sort((a, b) => b.score - a.score || b.changeRatio - a.changeRatio);
-}`}
+}
+
+/** リクエストの本文から受け取った値がMetricの形をしているか */
+export function isMetric(value: unknown): value is Metric {
+  if (typeof value !== "object" || value === null) return false;
+  const m = value as Record<string, unknown>;
+  return (
+    typeof m.id === "string" &&
+    typeof m.name === "string" &&
+    typeof m.unit === "string" &&
+    Number.isFinite(m.current) &&
+    Number.isFinite(m.previous)
+  );
+}
+
+/** 画面に出す値。例: 7.4%、2,100ms */
+export function formatValue(m: Metric): string {
+  return \`\${m.current.toLocaleString("ja-JP")}\${m.unit}\`;
+}
+
+/**
+ * 動作確認用の20指標。currentは「障害の当日」、previousは「平常時」の値を前日として置いた
+ * （STEP 20の「1. 画面が組み替わる」と同じ値）
+ */
+export const SAMPLE_METRICS: Metric[] = [
+  {
+    id: "error_rate",
+    name: "エラー率",
+    unit: "%",
+    current: 7.4,
+    previous: 0.21,
+  },
+  {
+    id: "latency_p95",
+    name: "応答時間p95",
+    unit: "ms",
+    current: 2100,
+    previous: 280,
+  },
+  { id: "revenue", name: "売上", unit: "万円/日", current: 190, previous: 412 },
+  { id: "queue", name: "処理待ち", unit: "件", current: 240, previous: 18 },
+  {
+    id: "retention_7d",
+    name: "7日継続率",
+    unit: "%",
+    current: 40.9,
+    previous: 41.2,
+  },
+  {
+    id: "open_tickets",
+    name: "未処理の問い合わせ",
+    unit: "件",
+    current: 148,
+    previous: 23,
+  },
+  { id: "churn", name: "解約率", unit: "%", current: 2.1, previous: 1.8 },
+  {
+    id: "signup_completion",
+    name: "登録完了率",
+    unit: "%",
+    current: 11.5,
+    previous: 34.2,
+  },
+  { id: "refunds", name: "返金", unit: "件/週", current: 17, previous: 4 },
+  {
+    id: "paid_conversion",
+    name: "有料転換",
+    unit: "件/日",
+    current: 6,
+    previous: 21,
+  },
+  {
+    id: "signups",
+    name: "新規登録",
+    unit: "件/日",
+    current: 140,
+    previous: 312,
+  },
+  {
+    id: "dau",
+    name: "日次利用者数",
+    unit: "人",
+    current: 6100,
+    previous: 9800,
+  },
+  {
+    id: "bug_reports",
+    name: "不具合報告",
+    unit: "件/日",
+    current: 63,
+    previous: 9,
+  },
+  { id: "trials", name: "試用開始", unit: "件/日", current: 41, previous: 88 },
+  {
+    id: "mau",
+    name: "月間利用者数",
+    unit: "人",
+    current: 48100,
+    previous: 48200,
+  },
+  { id: "nps", name: "推奨度", unit: "点", current: 31, previous: 34 },
+  {
+    id: "deploys",
+    name: "デプロイ回数",
+    unit: "回/週",
+    current: 14,
+    previous: 12,
+  },
+  { id: "disk_free", name: "空き容量", unit: "%", current: 9, previous: 62 },
+  {
+    id: "first_paint",
+    name: "初回表示",
+    unit: "秒",
+    current: 6.2,
+    previous: 1.4,
+  },
+  { id: "cpu", name: "CPU使用率", unit: "%", current: 92, previous: 38 },
+];`}
             />
             <CodeBlock
               language="json"
@@ -304,9 +536,193 @@ export function rank(metrics: Metric[], scores: Scores): Ranked[] {
           </section>
 
           <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">
+              4. 実行して確認する
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              画面はSAMPLE_METRICSを持っていて、「採点する」を押すと20指標を/api/dashboardへPOSTします。採点が返れば「すぐ見る」「気に留める」「あとで」の段に分け、「すぐ見る」のカードを2枚分の幅で大きく出します。採点できなかったときは、元の並びのカードをそのまま出します。
+            </p>
+            <CodeBlock
+              language="tsx"
+              title="app/dashboard/page.tsx"
+              code={`"use client";
+
+import { useState } from "react";
+import {
+  SAMPLE_METRICS,
+  formatValue,
+  type Band,
+  type DashboardResponse,
+  type Metric,
+  type Ranked,
+} from "@/lib/dashboard";
+
+const ROLE = "Webサービスの運用担当";
+
+const BANDS: { band: Band; label: string; big: boolean }[] = [
+  { band: "now", label: "すぐ見る", big: true },
+  { band: "soon", label: "気に留める", big: false },
+  { band: "later", label: "あとで", big: false },
+];
+
+function MetricCard({ metric, big }: { metric: Metric; big: boolean }) {
+  return (
+    <div
+      className={\`rounded border border-foreground/20 \${big ? "col-span-2 p-4" : "p-3"}\`}
+    >
+      <p className="text-xs opacity-70">{metric.name}</p>
+      <p className={\`font-bold \${big ? "text-2xl" : "text-base"}\`}>
+        {formatValue(metric)}
+      </p>
+    </div>
+  );
+}
+
+function RankedCard({ item, big }: { item: Ranked; big: boolean }) {
+  return (
+    <div
+      className={\`rounded border border-foreground/20 \${big ? "col-span-2 p-4" : "p-3"}\`}
+    >
+      <p className="text-xs opacity-70">{item.name}</p>
+      <p className={\`font-bold \${big ? "text-2xl" : "text-base"}\`}>
+        {formatValue(item)}
+      </p>
+      <p className="font-mono text-xs opacity-70">
+        見るべき度 {item.score.toFixed(2)}・変化 {item.changeRatio.toFixed(2)}倍
+      </p>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const [ranked, setRanked] = useState<Ranked[] | null>(null);
+  const [model, setModel] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function score() {
+    setLoading(true);
+    setRanked(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/dashboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: ROLE, metrics: SAMPLE_METRICS }),
+      });
+      const data = (await res.json()) as DashboardResponse | { error: string };
+      if (!res.ok || !("ranked" in data)) {
+        setError("error" in data ? data.error : \`HTTP \${res.status}\`);
+        return;
+      }
+      setRanked(data.ranked);
+      setModel(data.model);
+    } catch {
+      // サーバーに届かなかったときも、元の並びのカードは出したままにする
+      setError("サーバーに届かなかった");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-4xl p-6">
+      <h1 className="mb-2 text-2xl font-bold">画面の自動強調</h1>
+      <p className="mb-4 text-sm opacity-70">
+        役割: {ROLE}
+        。20個の指標を1リクエストで採点し、見るべき順に並べ替えます。
+      </p>
+      <button
+        type="button"
+        onClick={() => void score()}
+        disabled={loading}
+        className="mb-6 rounded bg-foreground px-4 py-2 text-background disabled:opacity-50"
+      >
+        {loading ? "採点中…" : "採点する"}
+      </button>
+
+      <div aria-live="polite">
+        {error && (
+          <p className="mb-4 rounded border border-foreground/20 p-3 text-sm">
+            強調なしで表示しています（理由: {error}）
+          </p>
+        )}
+        {model && ranked && (
+          <p className="mb-4 font-mono text-xs opacity-70">model: {model}</p>
+        )}
+      </div>
+
+      {ranked ? (
+        BANDS.map(({ band, label, big }) => {
+          const items = ranked.filter((item) => item.band === band);
+          if (items.length === 0) return null;
+          return (
+            <section key={band} className="mb-6">
+              <h2 className="mb-2 font-bold">
+                {label}（{items.length}件）
+              </h2>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                {items.map((item) => (
+                  <RankedCard key={item.id} item={item} big={big} />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      ) : (
+        // 採点する前と、採点できなかったときは、元の並びをそのまま出す
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          {SAMPLE_METRICS.map((metric) => (
+            <MetricCard key={metric.id} metric={metric} big={false} />
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}`}
+            />
+            <CodeBlock
+              language="bash"
+              title="開発サーバーを起動"
+              code={`npm run dev`}
+            />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              ブラウザでhttp://localhost:3000/dashboardを開き、「採点する」を押します。トップページのSTEP 20のリンクからもたどれます。APIだけを確かめるときは、curlで指標をいくつか送ります。
+            </p>
+            <CodeBlock
+              language="bash"
+              title="別のターミナルからPOSTする（3指標だけ送る例）"
+              code={`curl -sS http://localhost:3000/api/dashboard \\
+  -H "Content-Type: application/json" \\
+  -d '{"role":"Webサービスの運用担当","metrics":[{"id":"error_rate","name":"エラー率","unit":"%","current":7.4,"previous":0.21},{"id":"nps","name":"推奨度","unit":"点","current":31,"previous":34},{"id":"deploys","name":"デプロイ回数","unit":"回/週","current":14,"previous":12}]}'`}
+            />
+            <CodeBlock
+              language="ts"
+              title="返ってくる応答の型（lib/dashboard.tsの型を展開したもの）"
+              code={`// 成功したとき（200）
+type Success = { ranked: Ranked[]; model: string };
+
+// 採点できなかったとき（503）。metricsは送った順のまま
+type Failure = { error: string; metrics: Metric[] };
+
+type Ranked = Metric & {
+  score: number;        // 3段階の期待値なので0〜2の間。呼ぶたびに変わる
+  confidence: number;   // Jevが報告する確信度。呼ぶたびに変わる
+  changeRatio: number;  // コードが計算する。同じ入力なら毎回同じ
+  band: "now" | "soon" | "later";
+};`}
+            />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              scoreとconfidenceはJevが返す値なので、呼ぶたびに変わります。changeRatioとbandは、route.tsがlib/dashboard.tsで計算した値です。changeRatioは入力だけで決まるので、エラー率なら34.24、推奨度なら0.09、デプロイ回数なら0.17（どれも小数2桁に丸めた値）になり、「3. 同点が並んだらコードが決める」の実測と一致します。modelには、実際に使われたバージョンのIDが入ります。本文がJSONでないときや、roleとmetricsの形が違うとき、idが重なるときはステータス400が、Jevを呼べなかったときはステータス503で
+              <code>{`{"error":"採点できなかった","metrics":[送った指標]}`}</code>
+              が返ります。原因はnpm run devのターミナルに出ます。
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
               <Flame className="text-primary" size={28} />
-              4. 同じ形で、訴求と相手の組を採点する
+              5. 同じ形で、訴求と相手の組を採点する
             </h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
               一括採点の形は、指標に限りません。訴求4つと相手3つの組み合わせ12通りを1リクエストで採点すると、どの相手に何が響くかの表ができます。配分をどう決めるかは、この表を見たコードの仕事です。
@@ -387,7 +803,7 @@ function App() {
 
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">
-              5. 並べ方を書く
+              6. 並べ方を書く
             </h2>
             <CodingChallenge
               title="シミュレーション: 同点は変化の大きさで並べる（Jevは呼ばない）"
