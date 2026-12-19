@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { writeStorage } from '@/lib/storage-fallback';
 
 type OS = 'mac' | 'windows';
 
@@ -29,7 +30,7 @@ export function OSProvider({ children }: OSProviderProps) {
   // selectedOSが変更されたときにlocalStorageに保存
   useEffect(() => {
     if (isHydrated) {
-      localStorage.setItem('selectedOS', selectedOS);
+      writeStorage('selectedOS', selectedOS);
     }
   }, [selectedOS, isHydrated]);
 

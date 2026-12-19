@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createStoredJson } from "./stored-json";
+
+const KEY = "stored-json-test";
+
+describe("createStoredJson", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("保存が無ければfallbackを返し、保存すると読み直しても同じ値になる", () => {
+    const store = createStoredJson<string[]>(KEY, []);
+    expect(store.getSnapshot()).toEqual([]);
+    expect(store.save(["/a"])).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe('["/a"]');
+    expect(createStoredJson<string[]>(KEY, []).getSnapshot()).toEqual(["/a"]);
+  });
+
+  it("変わっていなければ同じ参照を返す（useSyncExternalStoreが再描画を繰り返さないように）", () => {
+    localStorage.setItem(KEY, '["/a"]');
+    const store = createStoredJson<string[]>(KEY, []);
+    expect(store.getSnapshot()).toBe(store.getSnapshot());
+  });
+
+  it("ストレージが外から変わったら読み直す", () => {
+    const store = createStoredJson<string[]>(KEY, []);
+    store.save(["/a"]);
+    localStorage.setItem(KEY, '["/b"]');
+    expect(store.getSnapshot()).toEqual(["/b"]);
+  });
+
+  it("保存値が壊れていたらfallbackを返す", () => {
+    localStorage.setItem(KEY, "{not json");
+    expect(createStoredJson<string[]>(KEY, []).getSnapshot()).toEqual([]);
+  });
+
+  it("書き込みに失敗しても、このタブの中では新しい値を返し、購読者に知らせる", () => {
+    const store = createStoredJson<string[]>(KEY, []);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    });
+
+    expect(store.save(["/a"])).toBe(false);
+    expect(store.getSnapshot()).toEqual(["/a"]);
+    expect(listener).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("購読を解除すると、もう知らせない", () => {
+    const store = createStoredJson<string[]>(KEY, []);
+    const listener = vi.fn();
+    const unsubscribe = store.subscribe(listener);
+    unsubscribe();
+    store.save(["/a"]);
+    expect(listener).not.toHaveBeenCalled();
+  });
+});

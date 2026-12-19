@@ -1,5 +1,13 @@
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
-import { MemoryStorage, installStorageFallback } from "./storage-fallback";
+import {
+  MemoryStorage,
+  STORAGE_FALLBACK_SCRIPT,
+  installStorageFallback,
+  readStorage,
+  removeFromStorage,
+  writeStorage,
+} from "./storage-fallback";
 
 const blocked = () => {
   throw new DOMException("Access is denied for this document.", "SecurityError");
@@ -58,5 +66,59 @@ describe("installStorageFallback", () => {
 
     expect(installStorageFallback(target)).toEqual([]);
     expect(() => (target as { localStorage: Storage }).localStorage).toThrow();
+  });
+});
+
+describe("readStorage・writeStorage・removeFromStorage", () => {
+  const quota = () => {
+    throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+  };
+
+  it("書けたらtrue、読めばその値が返る", () => {
+    const storage = new MemoryStorage();
+    expect(writeStorage("a", "1", storage)).toBe(true);
+    expect(readStorage("a", storage)).toBe("1");
+    expect(removeFromStorage("a", storage)).toBe(true);
+    expect(readStorage("a", storage)).toBeNull();
+  });
+
+  it("容量切れなどで失敗しても例外を出さず、falseやnullを返す", () => {
+    expect(writeStorage("a", "1", { setItem: quota })).toBe(false);
+    expect(removeFromStorage("a", { removeItem: quota })).toBe(false);
+    expect(readStorage("a", { getItem: quota })).toBeNull();
+  });
+});
+
+describe("STORAGE_FALLBACK_SCRIPT（プレビューのiframe用）", () => {
+  const run = (target: object) => {
+    const source = STORAGE_FALLBACK_SCRIPT.replace(/^<script>/, "").replace(/<\/script>$/, "");
+    vm.runInNewContext(source, { window: target });
+  };
+
+  it("<script>で始まり</script>で終わる", () => {
+    expect(STORAGE_FALLBACK_SCRIPT.startsWith("<script>")).toBe(true);
+    expect(STORAGE_FALLBACK_SCRIPT.endsWith("</script>")).toBe(true);
+  });
+
+  it("読めないストレージを、Storageと同じ使い方ができるものに差し替える", () => {
+    const real = new MemoryStorage();
+    const target = {};
+    Object.defineProperty(target, "localStorage", { get: blocked, configurable: true });
+    Object.defineProperty(target, "sessionStorage", { value: real, configurable: true });
+    run(target);
+
+    const { localStorage, sessionStorage } = target as { localStorage: Storage; sessionStorage: Storage };
+    expect(sessionStorage).toBe(real);
+    expect(localStorage.getItem("theme")).toBeNull();
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("count", 1 as unknown as string);
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(localStorage.getItem("count")).toBe("1");
+    expect(localStorage.length).toBe(2);
+    expect(localStorage.key(0)).toBe("theme");
+    localStorage.removeItem("theme");
+    expect(localStorage.length).toBe(1);
+    localStorage.clear();
+    expect(localStorage.length).toBe(0);
   });
 });

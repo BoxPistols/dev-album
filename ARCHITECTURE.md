@@ -28,7 +28,7 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 
 - **アクセシビリティは必須要件**。WCAG AA（コントラスト 4.5:1）を満たす。色トークンは実測値で決める（手計算しない）。`text-black`/`text-white`/`bg-white` 直接使用は禁止（テーマ非対応になるため）。
 - プレビューiframeは既定`sandbox="allow-scripts allow-same-origin"`。`allow-same-origin`はセルフホストした`/vendor/`のUMDを同一オリジンとして解決するために要る。緩めた分はiframe内のCSP（`default-src 'none'` / `script-src 'self' 'unsafe-inline'` / `connect-src 'none'`）で多層防御する。`'unsafe-inline'`はトランスパイル済みの学習者コードをインラインで実行するために外せない。p5.jsのスケッチだけは`allow-downloads`を足し、カメラ・マイクは使うスケッチの枠にだけ`allow`で許す（使わない枠には`'none'`を明示する。付けないだけでは同一オリジンの枠は既定で許可される）。専用のCSP（`P5_PREVIEW_CSP`）で`'unsafe-eval'`（p5.strandsがシェーダーを組み立てるために使う）と`connect-src data: blob:`を許し、`img-src`は`data:`と`blob:`だけにする。ただしCSPが止めるのは枠の中からの直接の通信だけで、同一オリジンの親ページ（`parent.fetch`など）を経由した通信や`localStorage`への到達は止められない。JSXプレビューと同じく、プレビューが実行するのは教材のコードと学習者が自分で書いたコードに限られる、という前提に立つ。
-- 学習記録などは`localStorage`に置く。サイトのデータを遮断したブラウザーでは読むだけで例外になるので、`main.tsx`の先頭で読み込む`lib/install-storage-fallback.ts`が、読めないストレージをメモリ上の`MemoryStorage`に差し替える（記録はタブを閉じると消える）。各所の読み書きは、この差し替えを前提に`localStorage`を直接使ってよい。
+- 学習記録などは`localStorage`に置く。サイトのデータを遮断したブラウザーでは読むだけで例外になるので、`main.tsx`の先頭で読み込む`lib/install-storage-fallback.ts`が、読めないストレージをメモリ上の`MemoryStorage`に差し替える（記録はタブを閉じると消える）。プレビューのiframeは別の`window`なので、`STORAGE_FALLBACK_SCRIPT`をJSX・Three.js・p5のHTMLの先頭に入れて同じことをする。読めても書けない環境（容量切れなど）があるので、書き込みは`writeStorage`・`removeFromStorage`を通し、例外を出さない。`useSyncExternalStore`で読む学習記録（完了・ブックマーク・ストリーク・実績）は`lib/stored-json.ts`の`createStoredJson`で作り、書き込みに失敗してもそのタブの中では新しい値を返す。
 - 教材のトーンはフラットで実用的。エモーショナルなコピー・ネガティブ訴求・クリシェを禁止。
 
 ## 意思決定の記録

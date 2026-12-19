@@ -4,6 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { getIsMac, modKey } from '@/lib/keyLabels';
 import { getAllNotes } from '@/hooks/usePageNotes';
+import { removeFromStorage, writeStorage } from '@/lib/storage-fallback';
 
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -27,7 +28,7 @@ export default function SettingsPopup() {
     const root = document.documentElement;
     root.classList.remove('font-small', 'font-medium', 'font-large');
     root.classList.add(`font-${fontSize}`);
-    localStorage.setItem('font-size', fontSize);
+    writeStorage('font-size', fontSize);
   }, [fontSize]);
 
   // キーボードショートカット
@@ -71,13 +72,13 @@ export default function SettingsPopup() {
   // データリセット
   const handleReset = () => {
     if (confirm('学習進捗、ブックマーク、メモをすべて削除しますか？この操作は取り消せません。')) {
-      localStorage.removeItem('bookmarked-pages');
-      localStorage.removeItem('completed-pages');
+      removeFromStorage('bookmarked-pages');
+      removeFromStorage('completed-pages');
       // メモを削除
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key?.startsWith('page-note:')) {
-          localStorage.removeItem(key);
+          removeFromStorage(key);
           i--; // 削除したのでインデックスを調整
         }
       }

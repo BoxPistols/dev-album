@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { writeStorage } from "@/lib/storage-fallback";
 
 const STORAGE_KEY = "chat-settings";
 
@@ -48,7 +49,7 @@ function loadSettings(): ChatSettings {
 }
 
 function saveSettings(settings: ChatSettings) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  writeStorage(STORAGE_KEY, JSON.stringify(settings));
 }
 
 export function useChatSettings() {

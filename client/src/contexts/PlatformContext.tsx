@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { writeStorage } from "@/lib/storage-fallback";
 
 export type Platform = "mac" | "windows";
 
@@ -27,7 +28,7 @@ export function PlatformProvider({ children }: PlatformProviderProps) {
 
   const setPlatform = (newPlatform: Platform) => {
     setPlatformState(newPlatform);
-    localStorage.setItem("platform", newPlatform);
+    writeStorage("platform", newPlatform);
   };
 
   return (
