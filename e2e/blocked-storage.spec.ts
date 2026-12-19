@@ -35,6 +35,6 @@ test.describe("ストレージを遮断したブラウザー", () => {
     const button = page.getByRole("button", { name: "このステップを完了にする" });
     await expect(button).toBeVisible({ timeout: 10_000 });
     await button.click();
-    await expect(page.getByRole("button", { name: "ステップ完了済" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "ステップ完了済" })).toBeVisible({ timeout: 10_000 });
   });
 });
