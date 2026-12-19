@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-19-blocked-storage-startup",
+    date: "2026-12-19",
+    title: "サイトのデータを遮断したブラウザーでも、ページが表示されるようにした",
+    description:
+      "ブラウザーの設定でサイトのデータの保存を止めていると、どのページも真っ白になっていた。いまは表示され、学習記録はタブを開いている間だけ覚える（閉じると消える）。",
+    category: "fix",
+    link: "/policy/privacy",
+  },
+  {
     id: "2026-12-19-threejs-ocean-sky-follows-camera",
     date: "2026-12-19",
     title: "海の色・空・泡のデモで、背景の太陽と海面に映る太陽の位置をそろえた",
