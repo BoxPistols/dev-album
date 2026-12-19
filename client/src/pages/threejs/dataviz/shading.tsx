@@ -6,7 +6,7 @@ import CodeBlock from "@/components/CodeBlock";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo, { Toggle } from "./Demo";
+import Demo, { Toggle } from "@/features/threejs/Demo";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS } from "./snippets";
 
 const lit = (sunHeight: number, hemi: number, colored: boolean) => `${STAGE}${HARBOR_DATA}${BUILD_TERRAIN}${DEPTH_COLORS}

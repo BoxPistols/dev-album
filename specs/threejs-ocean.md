@@ -10,7 +10,7 @@ Three.jsマニュアルに「海のシェーダー編」を新設する。外洋
 - 追加ページ（stepは既存末尾の直後から連番、パスは `/threejs/ocean/<slug>`）
   1. `gerstner` Gerstner波で海面を作る — sin波との違い、頂点の横移動、波長と速さの関係、尖り具合の上限、波の重ね合わせ
   2. `normals` 波の法線と光 — 法線が古いままだと陰影が追従しない、画素の差分・式の微分・有限差分の3つの求め方、法線を色で確かめる
-  3. `color` 海の色・空・泡 — 空をシェーダーで描く、映り込み（反射ベクトルとフレネル）、波の高さによる色、泡、トーンマッピングと色空間の変換
+  3. `color` 海の色・空・泡 — 空をシェーダーで描く（空の球の中心はカメラに合わせ続ける）、映り込み（反射ベクトルとフレネル）、波の高さによる色、泡、トーンマッピングと色空間の変換
   4. `finish` 細部と仕上げ — GLSLで書くノイズ（fbm）でさざ波を足す、分割数と解像度の負荷、動きを控える設定、次に進む先（FFTの海、addonsのWater / Sky）
 - 既存ページの修正
   - `basics/animation`: `Timer`はこのサイトのプレビュー（three@0.160.1）に入っていないことを注記する
@@ -20,7 +20,7 @@ Three.jsマニュアルに「海のシェーダー編」を新設する。外洋
 1. `client/src/lib/navigation.ts` にSectionInfo 1件とPageInfo 4件を追加
 2. `client/src/lib/navigation.test.ts` の総ページ数とthreejsのページ数を更新
 3. `client/src/App.tsx` にlazy importとRouteを4件追加
-4. `client/src/pages/threejs/ocean/*.tsx` と共通のコード片 `snippets.ts` を作る（データ可視化編の `Demo`・`STAGE` を使う）
+4. `client/src/pages/threejs/ocean/*.tsx` と共通のコード片 `snippets.ts` を作る（`client/src/features/threejs/`の`Demo`・`STAGE`を使う）
 5. `client/src/lib/searchIndex.ts` に検索語を追加
 6. `client/src/data/announcements.ts` の先頭にお知らせを追加（1ページ1件）
 7. `e2e/a11y.spec.ts` に代表ページを1件追加

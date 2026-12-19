@@ -57,6 +57,48 @@ describe("handleVitePreloadError", () => {
 
     expect(reloaded).toBe(true);
     expect(reload).toHaveBeenCalledOnce();
+    expect(storage.getItem(PRELOAD_RELOAD_KEY)).toBe(String(100_000 + PRELOAD_RELOAD_COOLDOWN_MS));
+  });
+
+  it("保存された値が数値でなければ、初回として扱う", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+    const storage = createStorage({ [PRELOAD_RELOAD_KEY]: "abc" });
+
+    expect(handleVitePreloadError(event, { reload, storage, now: () => 100_000 })).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+    expect(storage.getItem(PRELOAD_RELOAD_KEY)).toBe("100000");
+  });
+
+  it("時刻を残せなければ再読込しない", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+    const storage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+    };
+
+    expect(handleVitePreloadError(event, { reload, storage, now: () => 100_000 })).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("sessionStorageの取得そのものが例外になっても、再読込せずに返す", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+    const blocked = vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+
+    try {
+      expect(handleVitePreloadError(event, { reload })).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      blocked.mockRestore();
+    }
   });
 
   it("ストレージが使えなければ再読込しない", () => {

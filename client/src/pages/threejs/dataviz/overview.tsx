@@ -4,7 +4,7 @@ import WhyNowBox from "@/components/WhyNowBox";
 import InfoBox from "@/components/InfoBox";
 import { useState } from "react";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo from "./Demo";
+import Demo from "@/features/threejs/Demo";
 import Quiz from "@/components/Quiz";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, DEPTH_COLORS, LIGHTS } from "./snippets";
 

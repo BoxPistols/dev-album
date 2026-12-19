@@ -17,12 +17,15 @@ interface PreloadErrorOptions {
  */
 export function handleVitePreloadError(
   event: Event,
-  { reload, storage = window.sessionStorage, now = Date.now }: PreloadErrorOptions,
+  { reload, storage, now = Date.now }: PreloadErrorOptions,
 ): boolean {
   const current = now();
+  let store: Pick<Storage, "getItem" | "setItem">;
   let last = 0;
   try {
-    last = Number(storage.getItem(PRELOAD_RELOAD_KEY)) || 0;
+    // サイトのデータを遮断した設定では、window.sessionStorageを読むだけで例外になる。取得もtryの中で行う
+    store = storage ?? window.sessionStorage;
+    last = Number(store.getItem(PRELOAD_RELOAD_KEY)) || 0;
   } catch {
     // ストレージが使えない環境では回数を数えられないので、再読込せずエラー表示に任せる
     return false;
@@ -30,7 +33,7 @@ export function handleVitePreloadError(
   if (current - last < PRELOAD_RELOAD_COOLDOWN_MS) return false;
 
   try {
-    storage.setItem(PRELOAD_RELOAD_KEY, String(current));
+    store.setItem(PRELOAD_RELOAD_KEY, String(current));
   } catch {
     return false;
   }

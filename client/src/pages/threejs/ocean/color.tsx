@@ -6,11 +6,11 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo, { Toggle } from "../dataviz/Demo";
+import Demo, { Toggle } from "@/features/threejs/Demo";
 import { OCEAN_STAGE, oceanScene } from "./snippets";
 
 const sea = (reflect: boolean, foam: boolean, foamAt: number, tone: boolean) => `${OCEAN_STAGE}
-view.r = 20; view.phi = 1.38; view.theta = 0.35; view.target.set(0, 1.5, 0); placeCamera();   // 水面に近い低い視点
+view.r = 20; view.phi = 1.48; view.theta = 0.35; view.target.set(0, 1.5, 0); placeCamera();   // 水面に近い低い視点
 ${oceanScene({ segments: 256, steep: 0.8, reflect, foam, foamAt, tone })}
 onFrame.push((t) => { shared.uTime.value = t; });
 `;
@@ -65,7 +65,8 @@ vec3 sky(vec3 d) {
   return col;
 }`} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        背景は、カメラを囲む大きな球の内側（<code>THREE.BackSide</code>）にこの関数の色を塗って作ります。球の各頂点の位置を、そのまま向きとして使えます。
+        背景は、カメラを囲む大きな球の内側（<code>THREE.BackSide</code>）にこの関数の色を塗って作ります。球の中心をカメラの位置に合わせ続ければ、球の各頂点の位置を、そのまま「カメラから見た向き」として使えます。
+        中心を原点に置いたままカメラを動かすと、背景の太陽と海面に映る太陽の位置がずれます。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">海面に空を映す</h2>
