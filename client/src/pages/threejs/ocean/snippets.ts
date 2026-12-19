@@ -125,7 +125,10 @@ const skyMat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(sky(normalize(vDir)), 1.0);${toneLines(tone)}
     }\`,
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), skyMat));
+const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), skyMat);
+scene.add(skyMesh);
+// 球の中心をカメラに合わせ続ける。中心がずれると、頂点の位置が「カメラから見た向き」と食い違い、空の太陽と海に映る太陽がずれる
+onFrame.push(() => { skyMesh.position.copy(camera.position); });
 
 // ---- 海面 ----
 const SEGMENTS = ${segments};   // 板の一辺の分割数

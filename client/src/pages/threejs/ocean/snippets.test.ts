@@ -43,6 +43,12 @@ describe("oceanScene", () => {
     expect(code).toContain(`uRipple: { value: ${value} }`);
   });
 
+  it("空の球の中心を、毎フレームカメラの位置に合わせる", () => {
+    expect(build({ reflect: true, foam: true, tone: true, ripple: undefined })).toContain(
+      "onFrame.push(() => { skyMesh.position.copy(camera.position); });",
+    );
+  });
+
   it.each(BOOLEANS)("色の変換が%sなら、空と海の両方のシェーダーで変換の行がそろう", (tone) => {
     const code = build({ reflect: true, foam: true, tone, ripple: true });
     const expected = tone ? 2 : 0;

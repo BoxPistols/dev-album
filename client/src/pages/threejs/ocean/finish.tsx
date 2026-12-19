@@ -12,7 +12,7 @@ import { OCEAN_STAGE, oceanScene } from "./snippets";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const finished = (ripple: boolean, segments: number, fullRes: boolean, motion: boolean) => `${OCEAN_STAGE}
-view.r = 20; view.phi = 1.38; view.theta = 0.35; view.target.set(0, 1.5, 0); placeCamera();
+view.r = 20; view.phi = 1.48; view.theta = 0.35; view.target.set(0, 1.5, 0); placeCamera();
 const FULL_RES = ${fullRes};   // 端末の解像度で描く（falseなら等倍）
 const MOTION = ${motion};     // 波を動かす（falseなら止めた1枚を描く）
 renderer.setPixelRatio(FULL_RES ? Math.min(2, window.devicePixelRatio) : 1);
