@@ -405,8 +405,11 @@ class Parser {
   private numberLiteral(): number {
     const token = this.peek();
     if (token?.type !== "number") throw this.syntaxError();
+    const value = Number(token.text);
+    // LIMIT / OFFSETは0以上の整数だけを受け付ける
+    if (!Number.isInteger(value) || value < 0) throw this.syntaxError();
     this.pos++;
-    return Number(token.text);
+    return value;
   }
 
   private parseSelectCore(): SelectCore {
@@ -847,7 +850,7 @@ export class MiniDb {
   private selectCore(
     core: SelectCore,
     params: SqlValue[],
-  ): { columns: string[]; rows: SqlValue[][] } {
+  ): { columns: string[]; rows: SqlValue[][]; sources: (SqlRow | null)[] } {
     const source = core.table ? this.table(core.table) : null;
     const inputRows: (SqlRow | null)[] = source ? source.rows : [null];
     const matched = core.where
@@ -888,7 +891,7 @@ export class MiniDb {
             : best,
         );
       });
-      return { columns, rows: [row] };
+      return { columns, rows: [row], sources: [matched[0] ?? null] };
     }
 
     const rows = matched.map((row) => {
@@ -905,17 +908,21 @@ export class MiniDb {
     });
     if (core.distinct) {
       const seen = new Set<string>();
-      return {
-        columns,
-        rows: rows.filter((r) => {
+      const kept = rows
+        .map((r, i) => ({ r, source: matched[i] }))
+        .filter(({ r }) => {
           const key = JSON.stringify(r);
           if (seen.has(key)) return false;
           seen.add(key);
           return true;
-        }),
+        });
+      return {
+        columns,
+        rows: kept.map((k) => k.r),
+        sources: kept.map((k) => k.source),
       };
     }
-    return { columns, rows };
+    return { columns, rows, sources: matched };
   }
 
   private execute(statement: Statement, params: SqlValue[]): SqlResult {
@@ -942,6 +949,7 @@ export class MiniDb {
             });
           }
         });
+        const single = statement.cores.length === 1;
         let objects = rows.map((values) => {
           const row: SqlRow = {};
           first.columns.forEach((name, i) => {
@@ -951,7 +959,24 @@ export class MiniDb {
         });
         if (statement.orderBy) {
           const orderBy = statement.orderBy;
-          objects = [...objects].sort((a, b) => {
+          // 単一のSELECTでは、射影にない元の列でも並べ替えられるよう元の行を足す（射影の名前が優先）
+          const sortKeys = new Map<SqlRow, SqlRow>();
+          objects.forEach((row, i) => {
+            const source = single ? first.sources[i] : null;
+            const merged: SqlRow = { ...row };
+            if (source) {
+              const taken = new Set(
+                Object.keys(row).map((k) => k.toLowerCase()),
+              );
+              for (const [key, value] of Object.entries(source)) {
+                if (!taken.has(key.toLowerCase())) merged[key] = value;
+              }
+            }
+            sortKeys.set(row, merged);
+          });
+          objects = [...objects].sort((rowA, rowB) => {
+            const a = sortKeys.get(rowA) as SqlRow;
+            const b = sortKeys.get(rowB) as SqlRow;
             for (const { expr, desc } of orderBy) {
               // ORDER BY 3のような列番号の指定。列数を探る手口でも使われる
               let left: SqlValue;
@@ -1012,7 +1037,13 @@ export class MiniDb {
       }
       case "update": {
         const table = this.table(statement.table);
-        let changes = 0;
+        // 途中で失敗しても変更が残らないよう、列の確認と新しい値の計算を済ませてから反映する
+        for (const { column } of statement.sets) {
+          if (!table.columns.includes(column)) {
+            throw new SqlError(`列 ${column} は存在しません`);
+          }
+        }
+        const updates: { row: SqlRow; values: SqlValue[] }[] = [];
         for (const row of table.rows) {
           if (
             statement.where &&
@@ -1020,15 +1051,19 @@ export class MiniDb {
           ) {
             continue;
           }
-          for (const { column, value } of statement.sets) {
-            if (!table.columns.includes(column)) {
-              throw new SqlError(`列 ${column} は存在しません`);
-            }
-            row[column] = this.evaluate(value, row, params);
-          }
-          changes++;
+          updates.push({
+            row,
+            values: statement.sets.map(({ value }) =>
+              this.evaluate(value, row, params),
+            ),
+          });
         }
-        return { ...base, columns: [], rows: [], changes };
+        for (const { row, values } of updates) {
+          statement.sets.forEach(({ column }, i) => {
+            row[column] = values[i];
+          });
+        }
+        return { ...base, columns: [], rows: [], changes: updates.length };
       }
       case "delete": {
         const table = this.table(statement.table);
@@ -1077,23 +1112,28 @@ export interface SqlAnalysis {
  * SQL文のどこに利用者の入力が入り、それが値のままか構文になったかを調べる。
  * 画面の「サーバーの中」で、組み立てたSQL文を色分けして見せるために使う。
  */
-export function analyzeSql(sql: string, inputs: string[]): SqlAnalysis {
-  const spans: TaintSpan[] = [];
+export function analyzeSql(
+  sql: string,
+  inputs: string[],
+  params: SqlValue[] = [],
+): SqlAnalysis {
+  const found: (TaintSpan & { input: string })[] = [];
   for (const input of inputs) {
     if (input.length === 0) continue;
     let from = 0;
     for (;;) {
       const index = sql.indexOf(input, from);
       if (index === -1) break;
-      spans.push({ start: index, end: index + input.length });
+      found.push({ start: index, end: index + input.length, input });
       from = index + input.length;
     }
   }
-  spans.sort((a, b) => a.start - b.start);
+  found.sort((a, b) => a.start - b.start);
   let tokens: SqlToken[];
   try {
     tokens = tokenizeSql(sql);
   } catch (error) {
+    const spans = found.map(({ start, end }) => ({ start, end }));
     return {
       tokens: [],
       spans,
@@ -1101,10 +1141,10 @@ export function analyzeSql(sql: string, inputs: string[]): SqlAnalysis {
       error: error instanceof Error ? error.message : String(error),
     };
   }
-  const injected = spans.some((span) => {
-    const touched = tokens.filter(
-      (t) => t.start < span.end && t.end > span.start,
-    );
+  const touching = (span: TaintSpan) =>
+    tokens.filter((t) => t.start < span.end && t.end > span.start);
+  const isInjected = (span: TaintSpan) => {
+    const touched = touching(span);
     if (touched.length === 0) return false;
     if (touched.length > 1) return true;
     const token = touched[0];
@@ -1120,6 +1160,26 @@ export function analyzeSql(sql: string, inputs: string[]): SqlAnalysis {
       return span.start < token.start || span.end > token.end;
     }
     return true;
-  });
+  };
+  // 入力がプレースホルダの値か文字列リテラルとして渡っているなら、
+  // 同じ綴りが1つの列名・表名・キーワードに重なっていても、それは元からある固定の文の語とみなす
+  const passedAsValue = (input: string) =>
+    params.some((p) => p !== null && String(p).includes(input)) ||
+    found.some(
+      (span) =>
+        span.input === input &&
+        !isInjected(span) &&
+        touching(span).some((t) => t.type === "string"),
+    );
+  const spans = found
+    .filter((span) => {
+      const touched = touching(span);
+      const staticWord =
+        touched.length === 1 &&
+        (touched[0].type === "identifier" || touched[0].type === "keyword");
+      return !(staticWord && passedAsValue(span.input));
+    })
+    .map(({ start, end }) => ({ start, end }));
+  const injected = spans.some(isInjected);
   return { tokens, spans, injected };
 }

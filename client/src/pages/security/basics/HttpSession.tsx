@@ -152,7 +152,7 @@ Cookie: sid=4f9c2b7e8a1d6c30e5b4a9f2c7d8e1a0`}
             <p>
               次の部品で属性を切り替えると、<Code>Set-Cookie</Code>{" "}
               の行と、それぞれの脅威に効くかどうかが変わります。
-              どの組み合わせでも「すべてに効く」状態にはならないことを確かめてください。
+              表示した対策をすべて有効にしても、XSSやCSRFそのものの対策（出力の符号化やトークンの照合）は別に必要です。
             </p>
             <CookieAttributeExplorer />
             <InfoBox type="info" title="仕様の値と、ブラウザの実際の動き">

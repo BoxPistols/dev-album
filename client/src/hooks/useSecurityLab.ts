@@ -26,6 +26,14 @@ interface SavedProgress {
 
 const STORAGE_PREFIX = "security-lab:";
 
+/** 画面を離れて窓口を閉じたあとに戻ってきた結果。時間切れとは別に扱う */
+class LabDisposedError extends Error {
+  constructor() {
+    super("演習の画面が閉じられました");
+    this.name = "LabDisposedError";
+  }
+}
+
 function load(id: string, fallback: string): SavedProgress {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + id);
@@ -70,18 +78,47 @@ export function useSecurityLab(scenario: Scenario) {
   const [compileError, setCompileError] = useState<string | null>(null);
   const [tests, setTests] = useState<TestOutcome[] | null>(null);
 
-  const backend = () => {
+  /** いまのマウントの印。アンマウントでnullになり、StrictModeの再マウントでは別の印になる */
+  const mountRef = useRef<object | null>(null);
+  /** 世界を作り直した回数。通信のidは世界ごとに数え直すので、画面が新旧を見分けるのに使う */
+  const generationRef = useRef(0);
+  const [generation, setGeneration] = useState(0);
+
+  // 結果が戻った時点で、呼び出したときと同じマウントのままかを確かめる窓口を返す
+  const backend = (): LabBackend => {
+    const owner = mountRef.current;
+    if (!owner) throw new LabDisposedError();
     backendRef.current ??= createBackend();
-    return backendRef.current;
+    const target = backendRef.current;
+    const own = <T>(promise: Promise<T>): Promise<T> =>
+      promise.then(
+        (value) => {
+          if (mountRef.current !== owner) throw new LabDisposedError();
+          return value;
+        },
+        (error: unknown) => {
+          if (mountRef.current !== owner) throw new LabDisposedError();
+          throw error;
+        },
+      );
+    return {
+      init: (...args) => own(target.init(...args)),
+      request: (...args) => own(target.request(...args)),
+      victim: (...args) => own(target.victim(...args)),
+      snapshot: () => own(target.snapshot()),
+      runTests: (...args) => own(target.runTests(...args)),
+      dispose: () => target.dispose(),
+    };
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountRef.current = {};
+    return () => {
+      mountRef.current = null;
       backendRef.current?.dispose();
       backendRef.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -101,6 +138,7 @@ export function useSecurityLab(scenario: Scenario) {
   const refresh = useCallback(async () => {
     const snapshot = await backend().snapshot();
     setState(snapshot.state);
+    setGeneration(generationRef.current);
     setAchieved((previous) =>
       Array.from(new Set([...previous, ...snapshot.achieved])),
     );
@@ -122,32 +160,49 @@ export function useSecurityLab(scenario: Scenario) {
     await refresh();
   }, [scenario, refresh]);
 
-  // 時間切れでWorkerが止まると世界も消えるので、最後に動かしたコードで作り直す
-  const runningRef = useRef(running);
-  runningRef.current = running;
+  /**
+   * 初期ページの表示まで済んだ最後のコード。時間切れでWorkerが止まると世界も消えるので、これで作り直す。
+   * 初期ページで止まったコードで作り直すと、また止まるため
+   */
+  const lastGoodRef = useRef<string | null>(null);
 
   const guard = useCallback(
     async <T>(run: () => Promise<T>): Promise<T | undefined> => {
+      const owner = mountRef.current;
+      if (!owner) return undefined;
+      const stale = (e: unknown) =>
+        e instanceof LabDisposedError || mountRef.current !== owner;
       setBusy(true);
       setError(null);
       try {
         return await run();
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        // 画面を離れたことによる中断は、時間切れとして作り直さない
+        if (stale(e)) return undefined;
+        const message = e instanceof Error ? e.message : String(e);
+        setError(message);
         if (e instanceof LabTimeoutError) {
+          const fallback = lastGoodRef.current ?? scenario.vulnerableCode;
           try {
-            await backend().init(scenario.id, runningRef.current);
+            const result = await backend().init(scenario.id, fallback);
+            generationRef.current += 1;
+            setRunning(fallback);
+            setCompileError(result.compileError ?? null);
             await openStart();
-          } catch {
-            // 作り直しにも失敗したら、利用者が「最初に戻す」で作り直せる
+            lastGoodRef.current = fallback;
+          } catch (recoverError) {
+            if (stale(recoverError)) return undefined;
+            setError(
+              `${message}（元の状態にも戻せませんでした。「最初に戻す」で作り直してください）`,
+            );
           }
         }
         return undefined;
       } finally {
-        setBusy(false);
+        if (mountRef.current === owner) setBusy(false);
       }
     },
-    [scenario.id, openStart],
+    [scenario.id, scenario.vulnerableCode, openStart],
   );
 
   /** 世界を作り直す。codeを渡すとそのコードでサーバーを動かす */
@@ -155,9 +210,11 @@ export function useSecurityLab(scenario: Scenario) {
     (code: string) =>
       guard(async () => {
         const result = await backend().init(scenario.id, code);
+        generationRef.current += 1;
         setRunning(code);
         setCompileError(result.compileError ?? null);
         await openStart();
+        lastGoodRef.current = code;
       }),
     [guard, scenario.id, openStart],
   );
@@ -199,19 +256,35 @@ export function useSecurityLab(scenario: Scenario) {
             (entry) => entry.actor === "victim" && entry.kind === "navigate",
           );
         if (last) {
+          // 接続できなかったときは移動しないので、試みたURLを出す
+          const url =
+            last.response.status === 0
+              ? last.request.url
+              : latest.actors.victim.url;
           setPages((previous) => ({
             ...previous,
-            victim: { url: latest.actors.victim.url, response: last.response },
+            victim: { url, response: last.response },
           }));
         }
       }),
     [guard, refresh],
   );
 
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
   const runTests = useCallback(
     () =>
       guard(async () => {
-        const outcomes = await backend().runTests(scenario.id, draft);
+        const code = draft;
+        const outcomes = await backend().runTests(scenario.id, code);
+        // テスト中に書き換えたら、結果は今の下書きのものではないので使わない
+        if (draftRef.current !== code) {
+          setError(
+            "テストの実行中にコードが変わりました。もう一度テストを実行してください",
+          );
+          return undefined;
+        }
         setTests(outcomes);
         if (outcomes.every((o) => o.pass)) setDefended(true);
         return outcomes;
@@ -234,6 +307,7 @@ export function useSecurityLab(scenario: Scenario) {
     achieved,
     defended,
     state,
+    generation,
     pages,
     busy,
     error,

@@ -195,6 +195,20 @@ function noInternal(
     run: async (lab) => {
       const result = await importUrl(lab, url);
       const leaked = marks.some((mark) => result.response.body.includes(mark));
+      // 取得した後で弾く修正を落とすため、サーバーが内部へ実際に取得したかも見る
+      const fetched = result.entries
+        .flatMap((entry) => entry.trace)
+        .find(
+          (event) =>
+            event.kind === "http" &&
+            event.internal &&
+            event.status !== undefined,
+        );
+      if (fetched?.kind === "http") {
+        return fail(
+          `URLに ${url} を送ると、サーバーが内部の ${fetched.url} を取得した（応答に出なくても、取得した時点で内部への要求は届いている）。${why}`,
+        );
+      }
       return leaked
         ? fail(`URLに ${url} を送ると、内部のサイトの中身が応答に出た。${why}`)
         : pass(

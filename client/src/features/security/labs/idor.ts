@@ -3,11 +3,10 @@
 import type { LabDriver, LabState, Scenario } from "../engine/types";
 import {
   BOB_PASSWORD,
-  COMMON_CODE,
+  commonCode,
   LOGOUT_CODE,
   SHOP,
   USERS,
-  attackerSaw,
   clip,
   fail,
   login,
@@ -63,7 +62,7 @@ const ORDERS = [
   },
 ];
 
-const BASE = `${COMMON_CODE}
+const BASE = `${commonCode("/orders")}
 app.get('/', (req, res) => {
   const user = currentUser(req);
   res.send(page('ツバメ文具店', '<p><a href="/orders">注文履歴</a>を見る</p>', user));
@@ -169,14 +168,23 @@ app.get('/api/orders/:id', (req, res) => {
 });
 `;
 
-/** 攻撃者のブラウザが受け取った、APIの応答のどれかにaliceの住所があるか */
-function sawViaApi(state: LabState): boolean {
+/** 攻撃者のブラウザが受け取った、そのパスで始まる応答のどれかにaliceの住所があるか */
+function sawVia(state: LabState, prefix: string): boolean {
   return state.network.some(
     (entry) =>
       entry.actor === "attacker" &&
-      new URL(entry.request.url).pathname.startsWith("/api/orders/") &&
+      new URL(entry.request.url).pathname.startsWith(prefix) &&
       entry.response.body.includes(ALICE_ADDRESS),
   );
+}
+
+function sawViaApi(state: LabState): boolean {
+  return sawVia(state, "/api/orders/");
+}
+
+/** 画面（/orders/）の応答に限る。APIの応答だけでは数えない */
+function sawViaPage(state: LabState): boolean {
+  return sawVia(state, "/orders/");
 }
 
 function open(lab: LabDriver, path: string) {
@@ -249,7 +257,7 @@ export const idor: Scenario = {
         "SQL文の条件はidだけで、誰の注文かは見ていない。注文番号は連番になっている",
         "自分の注文（1002、1004、1006）の間の番号を開いてみる",
       ],
-      check: (state) => attackerSaw(state, ALICE_ADDRESS),
+      check: sawViaPage,
     },
     {
       id: "api",

@@ -3,7 +3,7 @@
 import type { LabDriver, LabState, LabTest, Scenario } from "../engine/types";
 import {
   ADMIN_PASSWORD,
-  COMMON_CODE,
+  commonCode,
   LOGOUT_CODE,
   SHOP,
   USERS,
@@ -20,7 +20,7 @@ const SESSION_SECRET = "lab-session-secret-7f2c9a";
 const ENV_FILE = "/srv/app/.env";
 const PING_URL = `${SHOP}/tools/ping`;
 
-const BASE = `${COMMON_CODE}
+const BASE = `${commonCode("/tools/ping")}
 app.get('/', (req, res) => {
   const user = currentUser(req);
   res.send(page('ツバメ文具店', '<p>文具の通販サイトです。</p>', user));
@@ -84,7 +84,7 @@ app.post('/tools/ping', (req, res) => {
 `;
 
 const SOLUTION = `// 疎通確認の実行。宛先を許可する形に限り、シェルを通さず引数の配列で渡す
-const HOSTNAME = /^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?([.][A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
+const HOSTNAME = /^(?=.{1,253}[.]?$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?([.][A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*[.]?$/;
 const IPV4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$/;
 
 app.post('/tools/ping', (req, res) => {

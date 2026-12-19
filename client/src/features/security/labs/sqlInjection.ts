@@ -93,6 +93,32 @@ function loggedInAs(state: Parameters<typeof sessionOf>[0]): number | null {
   return typeof session?.userId === "number" ? session.userId : null;
 }
 
+/** ログイン中の会員に、その会員の正しい会員名とパスワードでログインしたか */
+function loggedInLegitimately(
+  state: Parameters<typeof sessionOf>[0],
+  userId: number,
+): boolean {
+  // セッションを作ったのは、最後に通ったログインの要求
+  const entry = [...state.network]
+    .reverse()
+    .find(
+      (e) =>
+        e.actor === "attacker" &&
+        e.request.method === "POST" &&
+        new URL(e.request.url).pathname === "/login" &&
+        e.response.status >= 300 &&
+        e.response.status < 400,
+    );
+  if (!entry) return false;
+  const sent = new URLSearchParams(entry.request.body);
+  const user = USERS.find((u) => u.id === userId);
+  return (
+    user !== undefined &&
+    sent.get("name") === user.name &&
+    sent.get("password") === user.password
+  );
+}
+
 export const sqlLogin: Scenario = {
   id: "sql-login",
   title: "ログインを突破する",
@@ -155,7 +181,11 @@ export const sqlLogin: Scenario = {
         "WHEREの条件が常に真になる式を足す。たとえばORの後ろに、必ず成り立つ比較を書く",
         "後ろに残る「' AND password = '...'」は、コメントの記号（-- と半角スペース）で無効にできる",
       ],
-      check: (state) => loggedInAs(state) !== null,
+      // 正しいパスワードでの正規のログインは数えない
+      check: (state) => {
+        const userId = loggedInAs(state);
+        return userId !== null && !loggedInLegitimately(state, userId);
+      },
     },
     {
       id: "admin",

@@ -72,7 +72,7 @@ export class VirtualFs {
     public cwd = "/app",
   ) {
     for (const [path, content] of Object.entries(initial)) {
-      this.files.set(normalizePath(path), content);
+      this.files.set(this.resolve(path), content);
     }
   }
 
@@ -114,6 +114,7 @@ export class VirtualFs {
     if (resolved.startsWith("/etc/") || resolved.startsWith("/proc/")) {
       throw new FsError("EACCES", resolved);
     }
+    if (this.isDirectory(resolved)) throw new FsError("EISDIR", resolved);
     this.files.set(resolved, content);
   }
 

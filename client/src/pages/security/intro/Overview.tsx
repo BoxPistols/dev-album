@@ -81,7 +81,7 @@ const TOP10: {
       { href: "/security/auth/jwt", label: "JWT" },
       { href: "/security/auth/passwords", label: "パスワード" },
     ],
-    note: "ログイン後にセッションIDを使い回すこともここに入る",
+    note: "ログイン前のセッションIDを、ログイン後も更新せずに使い続けることもここに入る",
   },
   {
     id: "A08",

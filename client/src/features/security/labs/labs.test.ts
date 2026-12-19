@@ -60,6 +60,21 @@ describe("画面からの操作（Workerなしの窓口）", () => {
     expect(outcomes.filter((o) => !o.pass)).toEqual([]);
   });
 
+  it("__Host-sidへ名前を変えてもregenerateを省くと、Cookieを仕込むテストで落ちる", async () => {
+    // 判定がsidの名前に固定されていると、改名しただけの脆弱なコードが誤って合格する
+    const scenario = SCENARIOS.find((s) => s.id === "session-fixation");
+    expect(scenario).toBeTruthy();
+    if (!scenario) return;
+    const code = scenario.solutionCode
+      .replace("app.session({", "app.session({\n  name: '__Host-sid',")
+      .replace("req.session.regenerate();", "");
+    expect(code).toContain("__Host-sid");
+    expect(code).not.toContain("regenerate");
+    const outcomes = await createDirectBackend().runTests(scenario.id, code);
+    expect(outcomes.find((o) => o.id === "cookie-planted")?.pass).toBe(false);
+    expect(outcomes.find((o) => o.id === "unknown-url")?.pass).toBe(true);
+  });
+
   it("コードの構文エラーを知らせる", async () => {
     const backend = createDirectBackend();
     const result = await backend.init(

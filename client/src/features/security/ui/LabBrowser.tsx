@@ -126,7 +126,10 @@ function FormControls({
             {field.multiline ? (
               <textarea {...common} rows={3} />
             ) : (
-              <input {...common} type="text" />
+              <input
+                {...common}
+                type={field.type === "password" ? "password" : "text"}
+              />
             )}
           </div>
         );

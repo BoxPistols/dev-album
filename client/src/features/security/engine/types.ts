@@ -33,7 +33,10 @@ export type TraceEvent =
       params: SqlValue[];
       analysis: SqlAnalysis;
       columns?: string[];
+      /** 記録するのは先頭50行まで */
       rows?: SqlRow[];
+      /** 切り詰める前の返却行数 */
+      rowCount?: number;
       changes?: number;
       error?: string;
     }
@@ -153,6 +156,8 @@ export interface SiteState {
   db: Record<string, SqlTable>;
   files: Record<string, string>;
   sessions: Record<string, Record<string, unknown>>;
+  /** サーバーがセッションIDを読み書きするCookieの名前（app.sessionのname） */
+  sessionCookieName: string;
   /** ハンドラが自由に使える入れ物（store）の中身 */
   store: Record<string, unknown>;
   logs: string[];
@@ -246,8 +251,8 @@ export interface TrapPage {
 /** 演習の操作をまとめた窓口。達成判定の準備・被害者の行動・テストが使う */
 export interface LabDriver {
   /**
-   * 模擬ブラウザとして遷移する。Cookieとリダイレクトを処理する。
-   * 画面上では実際に描画してページ内のスクリプトも動く。単体テストではスクリプトは動かない。
+   * 模擬ブラウザとして遷移する。Cookieとリダイレクトは処理するが、
+   * ページ内のスクリプトは実行しない（表示専用）。
    */
   navigate(
     actor: Actor,

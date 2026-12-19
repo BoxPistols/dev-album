@@ -148,7 +148,7 @@ function EventView({ event }: { event: TraceEvent }) {
             <>
               <p className="text-xs text-muted-foreground">
                 {event.columns && event.columns.length > 0
-                  ? `${event.rows?.length ?? 0}行が返った`
+                  ? `${event.rowCount ?? event.rows?.length ?? 0}行が返った`
                   : `${event.changes ?? 0}行を変更した`}
               </p>
               <Rows columns={event.columns ?? []} rows={event.rows ?? []} />

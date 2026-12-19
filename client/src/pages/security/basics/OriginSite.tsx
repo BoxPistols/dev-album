@@ -174,7 +174,7 @@ export default function OriginSite() {
               </table>
             </div>
             <InfoBox type="warning" title="CORSはCSRFの対策ではない">
-              CORSは「応答を読ませるか」を決める仕組みで、リクエストが届くことは止めません。逆に、
+              CORSは「応答を読ませるか」を決める仕組みで、フォームと同じ形の単純リクエストが届くことは止めません（プリフライトが要るリクエストは、許可されなければ本体が送られません）。逆に、
               <Code>Access-Control-Allow-Origin</Code> と
               <Code>Access-Control-Allow-Credentials: true</Code>{" "}
               を広く返すと、別のサイトのスクリプトがCookie付きの応答を読めるようになり、守りが弱くなります。

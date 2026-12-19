@@ -274,9 +274,13 @@ export default function Xss() {
                 title="Reactで符号化が外れる場所"
               />
               <p>
-                ほかに、<Code>href</Code> に利用者のURLを入れる場合（
+                <Code>href</Code>{" "}
+                に利用者のURLを入れる場合、属性値の文字列はJSXが符号化します。
                 <Code>javascript:</Code>{" "}
-                スキーム）、サーバー側で組み立てたHTML文字列、Markdownを変換したHTMLも、符号化が自動では入らない場所です。
+                で始まるURLはReact DOMが実行されない値に置き換えますが、これは符号化とは別の仕組みで、対象も{" "}
+                <Code>javascript:</Code>{" "}
+                だけです。許可するスキームをhttpsなどに限る検証は、アプリ側で行います。
+                サーバー側で組み立てたHTML文字列や、Markdownを変換したHTMLは、符号化が自動では入らない場所です。
                 利用者のHTMLを表示する必要があるときは、許可したタグだけを残すサニタイザーを通します。ブラウザ標準の{" "}
                 <Code>setHTML()</Code>
                 （HTML Sanitizer API）も、対応するブラウザが増えています。

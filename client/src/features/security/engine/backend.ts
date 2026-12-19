@@ -1,5 +1,5 @@
 // 画面から模擬の世界（World）を操作する窓口。
-// ブラウザではWeb Workerの中で世界を動かし、Workerのない環境（単体テスト）では同じスレッドで動かす。
+// ブラウザではWeb Workerの中で世界を動かす。単体テストはcreateDirectBackend()で同じスレッドで動かす。
 // 学習者が書き換えたサーバーのコードは世界の中で実行されるので、終わらないループを書いても
 // 画面は固まらず、時間切れでWorkerごと止めて作り直す。
 
@@ -178,8 +178,13 @@ export function createWorkerBackend(): LabBackend {
   );
 }
 
+/** 画面用。学習者のコードを時間制限つきで動かすため、Workerが必須 */
 export function createBackend(): LabBackend {
-  return typeof Worker === "undefined"
-    ? createDirectBackend()
-    : createWorkerBackend();
+  // 同じスレッドで動かすと終わらないループで画面が固まるので、代わりに失敗させる
+  if (typeof Worker === "undefined") {
+    throw new Error(
+      "このブラウザはWeb Workerに対応していないため、演習を動かせません",
+    );
+  }
+  return createWorkerBackend();
 }

@@ -3,7 +3,7 @@
 import {
   allowsInlineHandler,
   allowsInlineScript,
-  parseCsp,
+  parseCspList,
 } from "../engine/csp";
 import { getHeader } from "../engine/world";
 import type { LabDriver, LabState, Scenario } from "../engine/types";
@@ -12,23 +12,13 @@ import {
   PRODUCTS,
   SHOP,
   clip,
+  decodeEntities,
   fail,
   findScriptableMarkup,
   parseForms,
   pass,
   post,
 } from "./shared";
-
-/** 応答の中の文字参照を、画面に出る文字に戻す（テストで「どう表示されるか」を比べるため） */
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x27;/gi, "'")
-    .replace(/&amp;/g, "&");
-}
 
 const TAG_PATTERN =
   /<([a-zA-Z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/g;
@@ -320,8 +310,19 @@ export const xssStored: Scenario = {
         const shown = Array.from(
           html.matchAll(/<p class="review-body">([\s\S]*?)<\/p>/g),
         ).map((m) => decodeEntities(m[1]));
+        // 保存の時点で符号化する実装を落とすため、DBの本文も入力どおりかを見る
+        const stored = (await lab.state()).sites[SHOP]?.db.reviews?.rows.some(
+          (r) => r.body === text,
+        );
+        if (shown.includes(text) && !stored) {
+          return fail(
+            `「${text}」は表示上はそのままだが、DBには別の形で保存された。符号化は保存のときではなく、HTMLに入れる直前に行う`,
+          );
+        }
         if (shown.includes(text)) {
-          return pass(`「${text}」を投稿すると、そのままの文字で表示された`);
+          return pass(
+            `「${text}」を投稿すると、DBにも画面にもそのままの文字で入った`,
+          );
         }
         const last = shown[shown.length - 1] ?? "（見つからない）";
         return fail(
@@ -564,7 +565,7 @@ export const xssReflected: Scenario = {
             "検索ページの応答にContent-Security-Policyのヘッダーがない。符号化が漏れたときの備えになる",
           );
         }
-        const policies = [parseCsp(header)];
+        const policies = parseCspList(header);
         return !allowsInlineScript(policies, null) &&
           !allowsInlineHandler(policies)
           ? pass(
@@ -581,11 +582,22 @@ export const xssReflected: Scenario = {
       label: "部分一致の検索が動く",
       run: async (lab) => {
         const result = await lab.navigate("victim", searchUrl("ノート"));
-        const body = result.response.body;
-        return body.includes("方眼ノートA5") && body.includes("ノート用しおり")
-          ? pass("「ノート」で検索すると、名前にノートを含む商品が出た")
+        // 結果の表の商品行（見出しの行を除く）から、商品名の列を取り出す
+        const names = Array.from(
+          result.response.body.matchAll(/<tr><td>([\s\S]*?)<\/td>/g),
+        ).map((m) => decodeEntities(m[1]));
+        const expected = PRODUCTS.map((p) => String(p.name)).filter((n) =>
+          n.includes("ノート"),
+        );
+        const exact =
+          names.length === expected.length &&
+          expected.every((n) => names.includes(n));
+        return exact
+          ? pass(
+              `「ノート」で検索すると、名前にノートを含む ${expected.join("と")} だけが出た`,
+            )
           : fail(
-              "「ノート」で検索しても、方眼ノートA5と ノート用しおり が出ない",
+              `「ノート」で検索すると、${names.length === 0 ? "商品が出ない" : `${names.join("、")} が出た`}。名前にノートを含む ${expected.join("と")} だけを出す`,
             );
       },
     },
@@ -602,7 +614,8 @@ export const xssReflected: Scenario = {
         const heading = /<h2 class="query">([\s\S]*?)<\/h2>/.exec(body);
         const shownHeading = heading ? decodeEntities(heading[1]) : "";
         const field = parseForms(body, url).find((f) => "q" in f.fields);
-        const shownValue = field ? decodeEntities(field.fields.q) : "";
+        // parseFormsが文字参照を解いて返すので、ここでは解かない
+        const shownValue = field ? field.fields.q : "";
         if (shownHeading.includes(`「${q}」`) && shownValue === q) {
           return pass(`${q} で検索すると、見出しと入力欄の両方にそのまま出た`);
         }

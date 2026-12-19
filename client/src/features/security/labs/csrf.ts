@@ -4,7 +4,7 @@ import type { LabDriver, LabState, Scenario } from "../engine/types";
 import {
   ALICE_PASSWORD,
   BOB_PASSWORD,
-  COMMON_CODE,
+  commonCode,
   EVIL,
   LOGOUT_CODE,
   SHOP,
@@ -22,7 +22,7 @@ const ATTACKER_EMAIL = "attacker@evil.example";
 const SETTINGS = `${SHOP}/settings`;
 const EMAIL_ACTION = `${SHOP}/settings/email`;
 
-const BASE = `${COMMON_CODE}
+const BASE = `${commonCode("/settings")}
 // 外部の決済サービスから会員をPOSTで戻すために、セッションCookieをSameSite=Noneで発行している。
 // そのため、別のサイトから送られたPOSTにもCookieが付く（ブラウザの既定のLaxには頼れない）
 app.session({ sameSite: 'None', secure: true });
@@ -68,10 +68,11 @@ function settingsPage(user, hidden, message) {
     + '<button>変更する</button></form>', user);
 }
 
-function updateEmail(req, res, user) {
+// hiddenには、入力エラーで再表示するフォームに足す隠し項目のHTMLを渡す
+function updateEmail(req, res, user, hidden) {
   const email = String(req.body.email || '').trim();
   if (!/^[^@\\s]+@[^@\\s]+$/.test(email)) {
-    return res.status(400).send(settingsPage(user, '', 'メールアドレスの形式が正しくありません'));
+    return res.status(400).send(settingsPage(user, hidden || '', 'メールアドレスの形式が正しくありません'));
   }
   db.query('UPDATE users SET email = ? WHERE id = ?', [email, user.id]);
   log('メールアドレスを変更: ' + user.name + ' → ' + email);
@@ -128,7 +129,9 @@ app.post('/settings/email', (req, res) => {
   if (!expected || !sent || !crypto.timingSafeEqual(sent, expected)) {
     return res.status(403).send(settingsPage(user, '', 'フォームの有効期限が切れました。設定画面を開き直してください'));
   }
-  updateEmail(req, res, user);
+  // 照合を通った要求なので、入力エラーの再表示フォームにもトークンを入れる
+  const hidden = '<input type="hidden" name="csrf_token" value="' + escapeHtml(expected) + '">';
+  updateEmail(req, res, user, hidden);
 });
 `;
 
@@ -251,10 +254,10 @@ export const csrf: Scenario = {
       note: "フォームの送信先（POST /settings/email）と、送られる項目がemailだけであることを確かめる",
     },
     {
-      label: "罠ページから送る",
+      label: "罠ページで使う値",
       field: "email",
       value: "bob+trap@mail.example",
-      note: "https://evil.example/ を開き、そのフォームに入れて送る。Sec-Fetch-Siteがcross-siteでもCookieが付き、変更が通る",
+      note: "「被害者が罠ページを開く」のHTMLで、actionに送信先を入れ、hiddenのemailをこの値にして開かせる。https://evil.example/ はそのとき配られる。Sec-Fetch-Siteがcross-siteでもCookieが付き、変更が通る",
     },
     {
       label: "攻撃者の宛先",
@@ -465,6 +468,40 @@ export const csrf: Scenario = {
           ? pass(`会員設定のフォームから ${next} を送ると、変更が通った`)
           : fail(
               `会員設定のフォームから ${next} を送っても変わらない（ステータス ${result.response.status}）。正規の画面から送った値は通す`,
+            );
+      },
+    },
+    {
+      id: "legit-retry",
+      kind: "legit",
+      label: "入力エラーの後、再表示されたフォームから送り直せる",
+      run: async (lab) => {
+        const fields = await settingsFields(lab, "victim");
+        const rejected = await post(
+          lab,
+          "victim",
+          EMAIL_ACTION,
+          { ...fields, email: "" },
+          SETTINGS,
+        );
+        const form = parseForms(rejected.response.body, rejected.url).find(
+          (f) => f.action === EMAIL_ACTION,
+        );
+        const next = "alice.retry@mail.example";
+        await post(
+          lab,
+          "victim",
+          EMAIL_ACTION,
+          { ...(form?.fields ?? {}), email: next },
+          SETTINGS,
+        );
+        const state = await lab.state();
+        return aliceEmail(state) === next
+          ? pass(
+              `空欄で送って断られた後、再表示されたフォームから ${next} を送ると変更が通った`,
+            )
+          : fail(
+              `入力エラーで再表示されたフォームから送り直すと断られた（ステータス ${rejected.response.status} の後）。再表示のフォームにもトークンを入れる`,
             );
       },
     },

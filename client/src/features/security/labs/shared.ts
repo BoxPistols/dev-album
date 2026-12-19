@@ -61,12 +61,14 @@ export const PRODUCTS: SqlRow[] = [
 /**
  * 画面の枠と、ログイン中の会員を引く関数。各演習のサーバーのコードの先頭に置く。
  * page()はタイトルを必ずエスケープし、本文（body）はHTMLとしてそのまま入れる。
- * 本文に利用者の入力を入れるときにエスケープするかどうかは、各ハンドラの責任になる
+ * 本文に利用者の入力を入れるときにエスケープするかどうかは、各ハンドラの責任になる。
+ * memberPathは、ログイン中のヘッダーの会員名から開くページ（演習ごとにある画面を指す）
  */
-export const COMMON_CODE = `
+export function commonCode(memberPath = "/mypage"): string {
+  return `
 function page(title, body, user) {
   const nav = user
-    ? '<a href="/mypage">' + escapeHtml(user.name) + ' さん</a> <form method="post" action="/logout" class="inline"><button>ログアウト</button></form>'
+    ? '<a href="${memberPath}">' + escapeHtml(user.name) + ' さん</a> <form method="post" action="/logout" class="inline"><button>ログアウト</button></form>'
     : '<a href="/login">ログイン</a>';
   return '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title></head><body>'
     + '<header><a class="brand" href="/">ツバメ文具店</a><nav>' + nav + '</nav></header>'
@@ -79,6 +81,9 @@ function currentUser(req) {
   return db.query('SELECT id, name, role, email FROM users WHERE id = ?', [id])[0] || null;
 }
 `;
+}
+
+export const COMMON_CODE = commonCode();
 
 export const LOGOUT_CODE = `
 app.post('/logout', (req, res) => {
@@ -175,6 +180,33 @@ export interface ParsedForm {
   fields: Record<string, string>;
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+/** HTMLの文字参照を1回だけ解く（&amp;lt; は &lt; になり、< にはならない） */
+export function decodeEntities(text: string): string {
+  return text.replace(
+    /&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g,
+    (whole, ref: string) => {
+      if (ref.startsWith("#")) {
+        const code =
+          ref[1] === "x" || ref[1] === "X"
+            ? parseInt(ref.slice(2), 16)
+            : parseInt(ref.slice(1), 10);
+        return code >= 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : whole;
+      }
+      return NAMED_ENTITIES[ref.toLowerCase()] ?? whole;
+    },
+  );
+}
+
 function attribute(tag: string, name: string): string | undefined {
   const match = new RegExp(
     `\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`,
@@ -184,7 +216,7 @@ function attribute(tag: string, name: string): string | undefined {
   return match[2] ?? match[3] ?? match[4] ?? "";
 }
 
-/** HTMLの中のフォームを読み、送信先と送られる値を取り出す */
+/** HTMLの中のフォームを読み、送信先と送られる値を取り出す。値の文字参照は解いて返す */
 export function parseForms(html: string, baseUrl: string): ParsedForm[] {
   const forms: ParsedForm[] = [];
   const formPattern = /<form\b([^>]*)>([\s\S]*?)<\/form>/gi;
@@ -201,10 +233,11 @@ export function parseForms(html: string, baseUrl: string): ParsedForm[] {
       if (!name) continue;
       const type = (attribute(tag, "type") ?? "").toLowerCase();
       if (type === "submit" || type === "button") continue;
-      fields[name] =
+      fields[name] = decodeEntities(
         input[1].toLowerCase() === "textarea"
           ? (input[3] ?? "")
-          : (attribute(tag, "value") ?? "");
+          : (attribute(tag, "value") ?? ""),
+      );
     }
     let action = baseUrl;
     try {

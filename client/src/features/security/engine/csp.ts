@@ -20,6 +20,14 @@ export function parseCsp(header: string): CspPolicy {
   return { directives };
 }
 
+/** ヘッダー値の中のカンマは複数ポリシーの区切り。それぞれを1つのポリシーとして返す */
+export function parseCspList(header: string): CspPolicy[] {
+  return header
+    .split(",")
+    .filter((part) => part.trim() !== "")
+    .map(parseCsp);
+}
+
 function sourcesFor(policy: CspPolicy, directive: string): string[] | null {
   if (directive in policy.directives) return policy.directives[directive];
   if (directive === "frame-ancestors" || directive === "form-action")

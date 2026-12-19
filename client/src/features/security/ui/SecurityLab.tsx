@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertTriangle,
   Loader2,
@@ -84,15 +84,20 @@ export default function SecurityLab({ scenario }: { scenario: Scenario }) {
   const [selected, setSelected] = useState<number | null>(null);
 
   const network = lab.state?.network ?? [];
-  const seen = useRef(0);
+  // 最後に見た通信のidを世界ごとに覚える。件数で比べると、上限で古いものが押し出されたときに新着を見落とす
+  const seen = useRef({ generation: -1, lastId: 0 });
   // 新しい通信が起きたら、その操作で最初に起きた通信（リダイレクトの前の、送信そのもの）を表示する
   useEffect(() => {
-    if (network.length < seen.current) seen.current = 0;
-    if (network.length > seen.current) {
-      setSelected(network[seen.current].id);
-      seen.current = network.length;
+    if (seen.current.generation !== lab.generation) {
+      // 作り直した世界では通信のidを数え直すので、全部を新着として扱う
+      seen.current = { generation: lab.generation, lastId: 0 };
     }
-  }, [network]);
+    const first = network.find((n) => n.id > seen.current.lastId);
+    if (first) {
+      setSelected(first.id);
+      seen.current.lastId = network[network.length - 1].id;
+    }
+  }, [network, lab.generation]);
   const entry = network.find((n) => n.id === selected) ?? null;
 
   const attackDone = scenario.missions.filter(
@@ -102,6 +107,23 @@ export default function SecurityLab({ scenario }: { scenario: Scenario }) {
     (m) => m.phase === "attack",
   ).length;
   const inboxCount = lab.state?.attackerLog.length ?? 0;
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+  // 左右の矢印・Home・Endでタブを移り、移った先を選ぶ（WAI-ARIAのタブの操作）
+  const onTabKeyDown = (event: KeyboardEvent) => {
+    const index = TABS.findIndex((t) => t.id === tab);
+    const moves: Record<string, number> = {
+      ArrowRight: (index + 1) % TABS.length,
+      ArrowLeft: (index - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const next = moves[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const id = TABS[next].id;
+    setTab(id);
+    tabRefs.current[id]?.focus();
+  };
 
   return (
     <section
@@ -210,6 +232,7 @@ export default function SecurityLab({ scenario }: { scenario: Scenario }) {
           <div
             role="tablist"
             aria-label="観察する場所"
+            onKeyDown={onTabKeyDown}
             className="flex flex-wrap gap-1 border-b border-border p-2"
           >
             {TABS.map((t) => (
@@ -217,8 +240,12 @@ export default function SecurityLab({ scenario }: { scenario: Scenario }) {
                 key={t.id}
                 type="button"
                 role="tab"
+                ref={(element) => {
+                  tabRefs.current[t.id] = element;
+                }}
                 id={`lab-tab-${scenario.id}-${t.id}`}
                 aria-selected={tab === t.id}
+                tabIndex={tab === t.id ? 0 : -1}
                 aria-controls={`lab-panel-${scenario.id}`}
                 onClick={() => setTab(t.id)}
                 className={`rounded-md px-2.5 py-1 text-sm transition-colors duration-150 ${

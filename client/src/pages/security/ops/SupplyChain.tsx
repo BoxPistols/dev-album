@@ -215,7 +215,7 @@ export default function SupplyChain() {
               ]}
             />
             <CodeBlock
-              code={`# pnpm-workspace.yaml
+              code={`# pnpm-workspace.yaml（minimumReleaseAgeはpnpm 10.16.0以降）
 # 公開から1日（分単位）たっていないバージョンを入れない
 minimumReleaseAge: 1440
 # インストール時のスクリプトを動かしてよい依存を列挙する

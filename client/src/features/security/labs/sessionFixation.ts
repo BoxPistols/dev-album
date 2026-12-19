@@ -103,24 +103,33 @@ function sidOf(state: LabState, actor: "attacker" | "victim"): string | null {
   return cookie?.value ?? null;
 }
 
+/** サーバーがセッションIDに使っているCookieの名前（sidか、改名後の__Host-sid） */
+function sessionCookieName(state: LabState): string {
+  return state.sites[SHOP]?.sessionCookieName ?? "sid";
+}
+
 function userIdOf(
   state: LabState,
   actor: "attacker" | "victim",
 ): number | null {
-  const session = sessionOf(state, actor);
+  const session = sessionOf(state, actor, SHOP, sessionCookieName(state));
   return typeof session?.userId === "number" ? session.userId : null;
 }
 
-/** 別の経路（同じサイトの別の画面の不具合など）でCookieを仕込まれた状態を作る */
-function sidCookie(value: string): Cookie {
+/**
+ * 別の経路（同じサイトの別の画面の不具合など）でCookieを仕込まれた状態を作る。
+ * サーバーが読む名前で仕込む。__Host- で始まる名前はSecureが必須
+ */
+function sidCookie(state: LabState, value: string): Cookie {
+  const name = sessionCookieName(state);
   return {
-    name: "sid",
+    name,
     value,
     domain: "shop.example",
     hostOnly: true,
     path: "/",
     httpOnly: false,
-    secure: false,
+    secure: name.startsWith("__Host-"),
   };
 }
 
@@ -299,7 +308,7 @@ export const sessionFixation: Scenario = {
       run: async (lab) => {
         // URLの受け付けを止めただけでは足りないことを確かめる。別の経路でCookieを仕込まれた想定
         const sid = await attackerSid(lab);
-        await lab.setCookie("victim", sidCookie(sid));
+        await lab.setCookie("victim", sidCookie(await lab.state(), sid));
         await login(lab, "victim", "alice", ALICE_PASSWORD);
         await lab.navigate("attacker", `${SHOP}/mypage`);
         const state = await lab.state();
@@ -318,7 +327,7 @@ export const sessionFixation: Scenario = {
       label: "サーバーが発行していないIDをCookieで送っても採用されない",
       run: async (lab) => {
         const chosen = "chosen-by-attacker-0001";
-        await lab.setCookie("victim", sidCookie(chosen));
+        await lab.setCookie("victim", sidCookie(await lab.state(), chosen));
         await lab.navigate("victim", `${SHOP}/`);
         const state = await lab.state();
         return !(chosen in (state.sites[SHOP]?.sessions ?? {}))
@@ -337,7 +346,7 @@ export const sessionFixation: Scenario = {
       run: async (lab) => {
         const chosen = "chosen-by-attacker-0002";
         await victimOpensAndLogsIn(lab, `${LOGIN_URL}?sid=${chosen}`);
-        await lab.setCookie("attacker", sidCookie(chosen));
+        await lab.setCookie("attacker", sidCookie(await lab.state(), chosen));
         await lab.navigate("attacker", `${SHOP}/mypage`);
         const state = await lab.state();
         return userIdOf(state, "attacker") !== ALICE_ID

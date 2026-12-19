@@ -432,7 +432,11 @@ class Site {
       multi: (sql: string) => db.run(sql, [], true).rows,
       run: (sql: string, params: SqlValue[] = [], multi = false) => {
         const text = String(sql);
-        const analysis = analyzeSql(text, this.inputs);
+        const analysis = analyzeSql(
+          text,
+          this.inputs,
+          Array.isArray(params) ? params : [],
+        );
         try {
           const result = this.db.query(text, params, { multi });
           record({
@@ -442,6 +446,7 @@ class Site {
             analysis,
             columns: result.columns,
             rows: result.rows.slice(0, 50),
+            rowCount: result.rows.length,
             changes: result.changes,
           });
           return result;
@@ -648,8 +653,10 @@ class Site {
       );
       factory(...names.map((name) => api[name]));
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // 空のメッセージでも失敗として扱う
       this.compileError =
-        error instanceof Error ? error.message : String(error);
+        message || "サーバーのコードの読み込み中にエラーが投げられました";
     }
     this.trace = [];
   }
@@ -666,6 +673,21 @@ class Site {
   }
 
   handle(
+    request: HttpRequest,
+    context: RequestContext,
+  ): { response: HttpResponse; trace: TraceEvent[] } {
+    // ハンドラの中から同じサイトへ入れ子で要求しても、外側の記録が消えないよう戻す
+    const outerTrace = this.trace;
+    const outerInputs = this.inputs;
+    try {
+      return this.handleOne(request, context);
+    } finally {
+      this.trace = outerTrace;
+      this.inputs = outerInputs;
+    }
+  }
+
+  private handleOne(
     request: HttpRequest,
     context: RequestContext,
   ): { response: HttpResponse; trace: TraceEvent[] } {
@@ -965,6 +987,7 @@ class Site {
       db: this.db.dump(),
       files: this.fs.dump(),
       sessions,
+      sessionCookieName: this.sessionConfig.name,
       store: JSON.parse(JSON.stringify(this.store)),
       logs: [...this.logs],
       accessLog: [...this.accessLog],
@@ -1671,7 +1694,8 @@ export class World {
     }
 
     let last: NetworkEntry | null = null;
-    for (let hop = 0; hop < 10; hop++) {
+    let tooManyRedirects = false;
+    for (let hop = 0; ; hop++) {
       last = this.send(actor, kind, initiator, method, url, headers, body, {
         credentialsBlocked,
         referrerPolicy: init.referrerPolicy,
@@ -1686,6 +1710,11 @@ export class World {
       } catch {
         break;
       }
+      // 上限に達したら、まだ取得していない転送先へは進まずに失敗とする
+      if (hop >= 9) {
+        tooManyRedirects = true;
+        break;
+      }
       if (![307, 308].includes(last.response.status)) {
         method = "GET";
         body = "";
@@ -1694,6 +1723,14 @@ export class World {
       url = next;
     }
     const final = last as NetworkEntry;
+    if (tooManyRedirects) {
+      final.note = "リダイレクトが多すぎるため、ブラウザが遷移を止めた";
+      return {
+        entries,
+        url: url.href,
+        response: { status: 0, headers: [], body: "" },
+      };
+    }
     if (kind === "navigate" && final.response.status !== 0) {
       this.actors[actor].url = url.href;
     }

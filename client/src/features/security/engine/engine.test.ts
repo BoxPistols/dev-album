@@ -1,5 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createBackend, createDirectBackend } from "./backend";
+import { allowsInlineScript, parseCspList } from "./csp";
 import { MiniDb, SqlError, analyzeSql } from "./miniSql";
 import {
   parseCommandLine,
@@ -171,6 +173,74 @@ describe("miniSql", () => {
     expect(d.query("SELECT COUNT(*) AS n FROM users").rows).toEqual([{ n: 1 }]);
   });
 
+  it("LIMIT / OFFSETは0以上の整数だけを受け付ける", () => {
+    expect(db().query("SELECT name FROM products LIMIT 0").rows).toEqual([]);
+    expect(
+      db().query("SELECT name FROM products LIMIT 1 OFFSET 1").rows,
+    ).toEqual([{ name: "ペン" }]);
+    for (const tail of ["LIMIT 1.5", "LIMIT -1", "LIMIT 1 OFFSET 0.5"]) {
+      expect(() => db().query(`SELECT name FROM products ${tail}`)).toThrow(
+        /構文エラー/,
+      );
+    }
+  });
+
+  it("射影にない列でもORDER BYで並べ替えられる", () => {
+    expect(db().query("SELECT name FROM products ORDER BY price").rows).toEqual(
+      [{ name: "ペン" }, { name: "ノート" }],
+    );
+    // 別名と列番号の指定は従来どおり
+    expect(
+      db()
+        .query("SELECT name, price AS p FROM products ORDER BY p DESC")
+        .rows.map((r) => r.name),
+    ).toEqual(["ノート", "ペン"]);
+    expect(
+      db()
+        .query("SELECT name, price FROM products ORDER BY 2")
+        .rows.map((r) => r.name),
+    ).toEqual(["ペン", "ノート"]);
+  });
+
+  it("UPDATEが途中で失敗したら、どの行も変わらない", () => {
+    const d = db();
+    expect(() => d.query("UPDATE users SET role = 'x', nothing = 1")).toThrow(
+      /存在しません/,
+    );
+    expect(
+      d.query("SELECT role FROM users ORDER BY id").rows.map((r) => r.role),
+    ).toEqual(["admin", "member"]);
+  });
+
+  it("?で渡した値が固定の列名・表名と同じ綴りでも、構文になったとはみなさない", () => {
+    const fixed = "SELECT name, role FROM users WHERE name = ?";
+    expect(analyzeSql(fixed, ["role"], ["role"]).injected).toBe(false);
+    expect(analyzeSql(fixed, ["role"], ["role"]).spans).toEqual([]);
+    const search = "SELECT name FROM products WHERE name LIKE ?";
+    expect(analyzeSql(search, ["products"], ["%products%"]).injected).toBe(
+      false,
+    );
+    // 文字列としてつないだ値も、同じ綴りの表名は固定の語とみなす
+    expect(
+      analyzeSql("SELECT name FROM products WHERE name LIKE '%products%'", [
+        "products",
+      ]).injected,
+    ).toBe(false);
+    // つないだ入力が構文になった場合は、引き続き検出する
+    expect(
+      analyzeSql("SELECT name FROM products ORDER BY price", ["price"])
+        .injected,
+    ).toBe(true);
+    const attack = "' OR '1'='1' -- ";
+    expect(
+      analyzeSql(
+        `SELECT * FROM users WHERE name = '${attack}' AND role = ?`,
+        [attack],
+        [attack],
+      ).injected,
+    ).toBe(true);
+  });
+
   it("WHEREのないDELETEは全行を消す", () => {
     const d = db();
     expect(d.query("DELETE FROM users").changes).toBe(2);
@@ -232,6 +302,34 @@ describe("miniShell", () => {
     expect(run.commands.map((c) => c.argv[0])).toEqual(["ping", "cat"]);
   });
 
+  it(">> は追記し、> は上書きする", () => {
+    const shell = env();
+    shellExec("echo a > /app/log.txt", shell);
+    shellExec("echo b >> /app/log.txt", shell);
+    expect(shell.fs.readFile("/app/log.txt")).toBe("a\nb\n");
+    shellExec("echo c > /app/log.txt", shell);
+    expect(shell.fs.readFile("/app/log.txt")).toBe("c\n");
+    shellExec("echo d >> /app/new.txt", shell);
+    expect(shell.fs.readFile("/app/new.txt")).toBe("d\n");
+  });
+
+  it("headは-nが無くてもファイルを読む", () => {
+    expect(shellExec("head /app/.env", env()).stdout).toBe(
+      "DB_PASSWORD=hunter2\n",
+    );
+    expect(shellExec("head -n 1 /etc/passwd", env()).stdout).toBe(
+      "root:x:0:0\n",
+    );
+  });
+
+  it("wc -lは改行の個数を数える", () => {
+    expect(shellExec("true | wc -l", env()).stdout).toBe("0\n");
+    expect(shellExec("cat /app/public/index.html | wc -l", env()).stdout).toBe(
+      "0\n",
+    );
+    expect(shellExec("echo a | wc -l", env()).stdout).toBe("1\n");
+  });
+
   it("閉じていない引用符は構文エラーにする", () => {
     expect(shellExec("echo 'abc", env()).code).toBe(2);
   });
@@ -245,6 +343,48 @@ describe("virtualFs", () => {
     );
     expect(resolvePath("/app", "/etc/passwd")).toBe("/etc/passwd");
     expect(normalizePath("/../../x")).toBe("/x");
+  });
+
+  it("初期ファイルの相対パスはcwdから解決する", () => {
+    const fs = new VirtualFs({ "notes/a.txt": "a" }, "/app");
+    expect(fs.readFile("/app/notes/a.txt")).toBe("a");
+  });
+
+  it("ディレクトリと同じ名前へのwriteFileはEISDIRになる", () => {
+    const fs = new VirtualFs({ "/app/public/index.html": "x" });
+    expect(() => fs.writeFile("/app/public", "y")).toThrow(/EISDIR/);
+    expect(fs.readFile("/app/public/index.html")).toBe("x");
+  });
+});
+
+describe("CSP", () => {
+  it("カンマで区切った複数のポリシーは、どれか1つが禁止すれば禁止", () => {
+    expect(
+      allowsInlineScript(
+        parseCspList("img-src 'self', script-src 'none'"),
+        null,
+      ),
+    ).toBe(false);
+    expect(
+      allowsInlineScript(
+        parseCspList("script-src 'unsafe-inline', img-src 'self'"),
+        null,
+      ),
+    ).toBe(true);
+    expect(parseCspList("script-src 'self'; img-src 'self'")).toHaveLength(1);
+  });
+});
+
+describe("backend", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("画面用の窓口はWorkerが無ければ作らない（メインスレッドで動かさない）", () => {
+    vi.stubGlobal("Worker", undefined);
+    expect(() => createBackend()).toThrow(/Web Worker/);
+    // 単体テスト用の窓口は明示すれば使える
+    expect(createDirectBackend()).toBeTruthy();
   });
 });
 
@@ -291,6 +431,14 @@ describe("World", () => {
           app.get('/login', (req, res) => { req.session.regenerate(); req.session.userId = 1; res.redirect('/count'); });
           app.get('/fetch', (req, res) => { res.send(http.get(req.query.url).body); });
           app.get('/boom', (req, res) => { throw new Error('内部の詳細'); });
+          app.get('/loop', (req, res) => res.redirect('/loop'));
+          app.get('/inner', (req, res) => { db.query("SELECT 'in'"); res.send('in'); });
+          app.get('/outer', (req, res) => {
+            log('外側の前');
+            const inner = http.get('https://shop.example/inner?x=inner-value');
+            db.query("SELECT '" + req.query.q + "'");
+            res.send(inner.body);
+          });
         `,
       },
       {
@@ -479,6 +627,60 @@ describe("World", () => {
       world.browserRequest("attacker", { url: "https://shop.example/set" })
         .response.status,
     ).toBe(500);
+  });
+
+  it("空のメッセージのErrorでも、読み込みの失敗として扱う", () => {
+    const world = new World(scenario, "throw new Error('');");
+    expect(world.snapshot().compileError).toBeTruthy();
+  });
+
+  it("同じサイトへの入れ子の要求でも、外側の記録が残る", () => {
+    const world = new World(scenario, "");
+    const result = world.browserRequest("attacker", {
+      url: "https://shop.example/outer?q=outer-value",
+    });
+    expect(result.response.body).toBe("in");
+    const trace = result.entries[0].trace;
+    expect(
+      trace.some((e) => e.kind === "log" && e.message === "外側の前"),
+    ).toBe(true);
+    const sql = trace.find(
+      (e) => e.kind === "sql" && e.sql.includes("outer-value"),
+    );
+    // 外側の入力が、内側の要求で消されずに残っている
+    expect(sql?.kind === "sql" && sql.analysis.spans.length).toBe(1);
+  });
+
+  it("リダイレクトの上限に達したら、未取得のURLへ進まずに失敗にする", () => {
+    const world = new World(scenario, "");
+    const before = world.snapshot().actors.attacker.url;
+    const result = world.browserRequest("attacker", {
+      url: "https://shop.example/loop",
+    });
+    expect(result.response.status).toBe(0);
+    expect(result.entries).toHaveLength(10);
+    expect(result.url).toBe(result.entries[9].request.url);
+    expect(world.snapshot().actors.attacker.url).toBe(before);
+  });
+
+  it("SQLの返却行数は、記録を切り詰める前の件数を持つ", () => {
+    const rows = Array.from({ length: 60 }, (_, i) => ({ id: i + 1 }));
+    const world = new World(
+      {
+        ...scenario,
+        sites: [
+          { ...scenario.sites[0], db: { many: rows } },
+          ...scenario.sites.slice(1),
+        ],
+      },
+      "app.get('/many', (req, res) => res.json(db.query('SELECT id FROM many')));",
+    );
+    const result = world.browserRequest("attacker", {
+      url: "https://shop.example/many",
+    });
+    const event = result.entries[0].trace.find((e) => e.kind === "sql");
+    expect(event?.kind === "sql" && event.rows?.length).toBe(50);
+    expect(event?.kind === "sql" && event.rowCount).toBe(60);
   });
 
   it("攻撃用のスクリプトからリクエストを送れる", () => {

@@ -50,6 +50,8 @@ type WordPart =
 interface ParsedCommand {
   words: Word[];
   redirect?: Word;
+  /** >> のとき、上書きせずに追記する */
+  append?: boolean;
 }
 
 interface ParsedLine {
@@ -220,7 +222,8 @@ export function parseCommandLine(line: string): ParsedLine {
     } else if (ch === ">") {
       endWord();
       expectRedirect = true;
-      i += line[i + 1] === ">" ? 2 : 1;
+      current.append = line[i + 1] === ">";
+      i += current.append ? 2 : 1;
     } else if (ch === "#" && !word) {
       break;
     } else {
@@ -302,7 +305,10 @@ const COMMANDS: Record<string, CommandImpl> = {
   head: (args, stdin, shell) => {
     const nIndex = args.indexOf("-n");
     const count = nIndex >= 0 ? Number(args[nIndex + 1]) : 10;
-    const files = args.filter((a, i) => !a.startsWith("-") && i !== nIndex + 1);
+    // -nがあるときだけ、その次の数値を引数から外す
+    const files = args.filter(
+      (a, i) => !a.startsWith("-") && (nIndex < 0 || i !== nIndex + 1),
+    );
     let text = stdin;
     if (files.length > 0) {
       try {
@@ -311,7 +317,9 @@ const COMMANDS: Record<string, CommandImpl> = {
         return fileError("head", error);
       }
     }
-    const lines = text.split("\n").slice(0, count);
+    // 末尾の改行で空の行が増えないよう、先に外してから行に分ける
+    const trimmed = text.endsWith("\n") ? text.slice(0, -1) : text;
+    const lines = trimmed === "" ? [] : trimmed.split("\n").slice(0, count);
     return { stdout: lines.join("\n") + (lines.length > 0 ? "\n" : "") };
   },
   ls: (args, _stdin, shell) => {
@@ -367,7 +375,8 @@ const COMMANDS: Record<string, CommandImpl> = {
         return fileError("wc", error);
       }
     }
-    const lines = text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+    // wc -lは改行の個数を数える
+    const lines = text.split("\n").length - 1;
     return { stdout: `${lines}\n` };
   },
   ping: (args) => {
@@ -497,7 +506,11 @@ function runLine(line: string, shell: ShellEnv, depth: number): ShellRun {
     if (command.redirect) {
       const target = expandWord(command.redirect, shell, trace, depth);
       try {
-        shell.fs.writeFile(target, out);
+        const before =
+          command.append && shell.fs.exists(target)
+            ? shell.fs.readFile(target)
+            : "";
+        shell.fs.writeFile(target, before + out);
       } catch (error) {
         if (!(error instanceof FsError)) throw error;
         stderr += `sh: ${target}: 書き込めません\n`;
