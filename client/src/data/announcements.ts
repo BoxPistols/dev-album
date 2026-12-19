@@ -24,9 +24,18 @@ export const ANNOUNCEMENTS: Announcement[] = [
     date: "2026-12-19",
     title: "海の色・空・泡のデモで、背景の太陽と海面に映る太陽の位置をそろえた",
     description:
-      "空の球の中心を原点に置いたままだったため、カメラを動かすと背景の太陽と映り込みの太陽がずれていた。球をカメラに付いていかせ、太陽が画面に収まるよう視点を少し上げた。細部と仕上げのページも同じ。",
+      "空の球の中心を原点に置いたままだったため、カメラを動かすと背景の太陽と映り込みの太陽がずれていた。球をカメラに付いていかせ、太陽が画面に収まるよう視点を少し上げた。",
     category: "fix",
     link: "/threejs/ocean/color",
+  },
+  {
+    id: "2026-12-19-threejs-ocean-finish-sky",
+    date: "2026-12-19",
+    title: "細部と仕上げのデモで、背景の太陽と海面に映る太陽の位置をそろえた",
+    description:
+      "海の色・空・泡と同じ直し。空の球をカメラに付いていかせ、太陽が画面に収まるよう視点を少し上げた。",
+    category: "fix",
+    link: "/threejs/ocean/finish",
   },
   {
     id: "2026-12-11-claude-code-permission-plan",
