@@ -29,6 +29,15 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/security",
   },
   {
+    id: "2026-12-19-blocked-storage-startup",
+    date: "2026-12-19",
+    title: "サイトのデータを遮断したブラウザーでも、ページが表示されるようにした",
+    description:
+      "ブラウザーの設定でサイトのデータの保存を止めていると、どのページも真っ白になっていた。いまは表示され、学習記録はタブを開いている間だけ覚える（閉じると消える）。",
+    category: "fix",
+    link: "/policy/privacy",
+  },
+  {
     id: "2026-12-19-jev-deploy",
     date: "2026-12-19",
     title: "公開と修了チェックのページを追加",
