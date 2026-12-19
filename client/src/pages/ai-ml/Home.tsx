@@ -23,7 +23,7 @@ const sectionCards = [
   {
     number: 2,
     title: "Python for ML",
-    steps: "STEP 4-6",
+    steps: "STEP 4-7",
     description:
       "Python 環境構築から基本文法、NumPy・Pandas によるデータ処理までを実践的に扱う。",
     href: "/ai-ml/python-ml/python-setup",
@@ -32,7 +32,7 @@ const sectionCards = [
   {
     number: 3,
     title: "機械学習の基礎",
-    steps: "STEP 7-8",
+    steps: "STEP 8-9",
     description:
       "教師あり学習の仕組みとディープラーニングの基本構造を、コード例とともに学ぶ。",
     href: "/ai-ml/ml-fundamentals/supervised",
@@ -41,7 +41,7 @@ const sectionCards = [
   {
     number: 4,
     title: "LMOps",
-    steps: "STEP 9-10",
+    steps: "STEP 10-11",
     description:
       "LLM の仕組み・RAG・ベクトル検索・プロンプト設計など、運用に必要な知識を整理する。",
     href: "/ai-ml/lmops/llm-basics",
@@ -50,9 +50,9 @@ const sectionCards = [
   {
     number: 5,
     title: "Jev / System Oneモデル",
-    steps: "STEP 12-23",
+    steps: "STEP 12-25",
     description:
-      "文章を生成せず、型付きの質問に確率で答えるモデルを、環境構築・質問の設計・サンプルアプリ5本・LLMとの組み合わせまで扱う。",
+      "文章を生成せず、型付きの質問に確率で答えるモデルを、環境構築・質問の設計・サンプルアプリ5本・LLMとの組み合わせ・既存アプリへの導入・公開までを扱う。",
     href: "/ai-ml/jev/jev-overview",
     icon: <Scale className="w-6 h-6" />,
   },

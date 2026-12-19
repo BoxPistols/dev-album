@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import SeabedViewer from "./SeabedViewer";
-import { Toggle } from "./Demo";
+import { Toggle } from "@/features/threejs/Demo";
 
 export default function DatavizReactPage() {
   const [exag, setExag] = useState(6);

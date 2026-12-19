@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo, { Toggle } from "../dataviz/Demo";
+import Demo, { Toggle } from "@/features/threejs/Demo";
 import { OCEAN_STAGE, WAVES } from "./snippets";
 
 const surface = (steep: number, count: number, horizontal: boolean, wire: boolean) => `${OCEAN_STAGE}${WAVES}

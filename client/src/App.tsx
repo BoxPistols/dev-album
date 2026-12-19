@@ -279,6 +279,7 @@ const AiJevDesignSearchApp = lazy(() => import("./pages/ai-ml/jev/JevDesignSearc
 const AiJevFlightApp = lazy(() => import("./pages/ai-ml/jev/JevFlightApp"));
 const AiJevAdvanced = lazy(() => import("./pages/ai-ml/jev/JevAdvanced"));
 const AiJevAdoption = lazy(() => import("./pages/ai-ml/jev/JevAdoption"));
+const AiJevDeploy = lazy(() => import("./pages/ai-ml/jev/JevDeploy"));
 
 // ── UX デザインマニュアル (15ページ) ──
 const UxHome = lazy(() => import("./pages/ux-design/Home"));
@@ -838,6 +839,7 @@ function App() {
                 <Route path="/ai-ml/jev/jev-flight-app" component={AiJevFlightApp} />
                 <Route path="/ai-ml/jev/jev-advanced" component={AiJevAdvanced} />
                 <Route path="/ai-ml/jev/jev-adoption" component={AiJevAdoption} />
+                <Route path="/ai-ml/jev/jev-deploy" component={AiJevDeploy} />
 
                 {/* === UX デザインマニュアル === */}
                 <Route path="/ux-design" component={UxHome} />
