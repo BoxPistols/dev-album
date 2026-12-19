@@ -171,6 +171,12 @@ describe("miniSql", () => {
     expect(d.query("SELECT COUNT(*) AS n FROM users").rows).toEqual([{ n: 1 }]);
   });
 
+  it("WHEREのないDELETEは全行を消す", () => {
+    const d = db();
+    expect(d.query("DELETE FROM users").changes).toBe(2);
+    expect(d.query("SELECT COUNT(*) AS n FROM users").rows).toEqual([{ n: 0 }]);
+  });
+
   it("構文エラーは位置を添えて知らせる", () => {
     expect(() => db().query("SELECT * FROM users WHERE name = '''")).toThrow(
       /引用符が閉じていません/,
