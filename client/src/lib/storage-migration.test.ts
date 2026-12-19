@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { migratePath, migrateStorage, runStorageMigration, STORAGE_MIGRATION_KEY, STORAGE_MIGRATION_VERSION } from './storage-migration';
 import { pages } from './navigation';
 
@@ -57,6 +57,17 @@ describe('storage-migration', () => {
     expect(localStorage.getItem(STORAGE_MIGRATION_KEY)).toBe(
       String(STORAGE_MIGRATION_VERSION),
     );
+  });
+
+  it('localStorageの取得そのものが例外になっても落ちない', () => {
+    const blocked = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    try {
+      expect(runStorageMigration()).toBeUndefined();
+    } finally {
+      blocked.mockRestore();
+    }
   });
 
   it('壊れた JSON があっても落ちない', () => {

@@ -103,12 +103,14 @@ export function migrateStorage(storage: Storage): MigrationResult {
 }
 
 /** 起動時に呼ぶ。バージョンが上がったときだけ実行する */
-export function runStorageMigration(storage: Storage = localStorage): MigrationResult | undefined {
+export function runStorageMigration(storage?: Storage): MigrationResult | undefined {
   try {
-    const done = Number(storage.getItem(STORAGE_MIGRATION_KEY) ?? '0');
+    // サイトのデータを遮断した設定では、localStorageを読むだけで例外になる。取得もtryの中で行う
+    const store = storage ?? localStorage;
+    const done = Number(store.getItem(STORAGE_MIGRATION_KEY) ?? '0');
     if (done >= STORAGE_MIGRATION_VERSION) return undefined;
-    const result = migrateStorage(storage);
-    storage.setItem(STORAGE_MIGRATION_KEY, String(STORAGE_MIGRATION_VERSION));
+    const result = migrateStorage(store);
+    store.setItem(STORAGE_MIGRATION_KEY, String(STORAGE_MIGRATION_VERSION));
     return result;
   } catch {
     // localStorage が使えない環境（プライベートモード等）では何もしない
