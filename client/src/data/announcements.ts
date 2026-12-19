@@ -20,6 +20,87 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-19-jev-deploy",
+    date: "2026-12-19",
+    title: "公開と修了チェックのページを追加",
+    description:
+      "Jevセクションの最後に、jev-appsをVercelへ上げて本番のキーを渡す手順、公開したAPIの守り方、予算上限、修了チェック、次に学ぶことをまとめた。",
+    category: "feature",
+    link: "/ai-ml/jev/jev-deploy",
+  },
+  {
+    id: "2026-12-19-jev-triage-app-ui",
+    date: "2026-12-19",
+    title: "問い合わせの選別に、画面・一覧・規則のテストを追加",
+    description:
+      "STEP 18で振り分けの規則をAPIにつなぎ、app/triage/page.tsxと5本へのリンク一覧、vitestで規則を確かめる例を足した。503のときにログから原因をたどる方法も載せた。",
+    category: "update",
+    link: "/ai-ml/jev/jev-triage-app",
+  },
+  {
+    id: "2026-12-19-jev-chart-picker-full",
+    date: "2026-12-19",
+    title: "図の自動選択のコードを、貼れば動く全文にした",
+    description:
+      "lib/chart.tsとapp/api/chart/route.tsを1ファイルずつの全文にし、データを送って描画の計画を見る画面app/chart/page.tsxを足した。",
+    category: "update",
+    link: "/ai-ml/jev/jev-chart-picker-app",
+  },
+  {
+    id: "2026-12-19-jev-dashboard-full",
+    date: "2026-12-19",
+    title: "画面の自動強調に、Route Handlerの全文と画面を追加",
+    description:
+      "20個の指標を1リクエストで採点するapp/api/dashboard/route.tsと、型と並べ方をまとめたlib/dashboard.ts、帯ごとにカードを並べる画面を全文で載せた。curlでの確認も足した。",
+    category: "update",
+    link: "/ai-ml/jev/jev-dashboard-app",
+  },
+  {
+    id: "2026-12-19-jev-design-search-full",
+    date: "2026-12-19",
+    title: "デザイン案の探索で、Jevを実際に呼ぶコードを追加",
+    description:
+      "案ごとに観点を採点するapp/api/design/route.tsと、型をそろえたlib/design.ts、案をボタンの見た目のまま並べる画面を足した。決められないときの返し方も同じ形にした。",
+    category: "update",
+    link: "/ai-ml/jev/jev-design-search-app",
+  },
+  {
+    id: "2026-12-19-jev-flight-full",
+    date: "2026-12-19",
+    title: "フライトの自動操縦を、手元で動かせる形にした",
+    description:
+      "判断を返すapp/api/flight/route.ts、機体と回避の規則をまとめたlib/flight.ts、判断の周期と描画の周期を分けた2Dの画面を全文で載せた。",
+    category: "update",
+    link: "/ai-ml/jev/jev-flight-app",
+  },
+  {
+    id: "2026-12-19-jev-setup-node22",
+    date: "2026-12-19",
+    title: "Jevの開発環境を、SDK 0.7.0とNode.js 22に合わせた",
+    description:
+      "@typesafe-ai/sdk 0.7.0はNode.js 22以上、typesafe-sdk 0.7.6はPython 3.11以上が前提になった。作業フォルダの作り方と、.envをtsx・Pythonに読ませる方法も足した。",
+    category: "update",
+    link: "/ai-ml/jev/jev-setup",
+  },
+  {
+    id: "2026-12-19-jev-app-ideas-five",
+    date: "2026-12-19",
+    title: "講座で作る5本の紹介を、実際のサンプルアプリに合わせた",
+    description:
+      "STEP 17の「講座で作る5本」とリンク先を、問い合わせの選別・図の自動選択・画面の自動強調・デザイン案の探索・フライトの自動操縦にそろえた。",
+    category: "fix",
+    link: "/ai-ml/jev/jev-app-ideas",
+  },
+  {
+    id: "2026-12-19-jev-overview-roadmap",
+    date: "2026-12-19",
+    title: "Jevセクションの進み方を、いまの14ページに合わせた",
+    description:
+      "STEP 13のアカウント登録からSTEP 25の公開までを道しるべに載せ、前提になるNext.jsのRoute Handlerのページへのリンクを足した。",
+    category: "fix",
+    link: "/ai-ml/jev/jev-overview",
+  },
+  {
     id: "2026-12-11-claude-code-permission-plan",
     date: "2026-12-11",
     title: "パーミッションモードとプランモードの説明を、現行の公式ドキュメントに合わせた",

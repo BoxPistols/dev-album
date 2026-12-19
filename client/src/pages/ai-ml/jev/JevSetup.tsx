@@ -40,8 +40,8 @@ export default function JevSetup() {
             "TYPESAFE_API_KEY",
             "@typesafe-ai/sdk",
             "typesafe-sdk",
-            "Node.js 20",
-            "Python 3.10",
+            "Node.js 22",
+            "Python 3.11",
           ]}
         >
           <p>
@@ -86,15 +86,29 @@ export default function JevSetup() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 .env
               </code>{" "}
-              が入っていることを先に確認します。 Next.jsは{" "}
+              が入っていることを先に確認します。 ファイルを自動で読むのは
+              Next.jsだけで、Next.jsは{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 .env.local
               </code>{" "}
-              をサーバー側で自動で読みます。 Pythonでは{" "}
+              をサーバー側で読みます。 Node.jsとtsxは{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                .env
+              </code>{" "}
+              を自動では読まないので、スクリプト単体で動かすときは実行コマンドに{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                --env-file=.env
+              </code>{" "}
+              を付けます（STEP 13と同じくシェルでexportしても動きます）。
+              Pythonでは{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 python-dotenv
               </code>{" "}
-              を使うか、シェルでexportします。
+              の{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                load_dotenv()
+              </code>{" "}
+              で読み込みます。どちらも次の節のコードにそのまま入れてあります。
             </p>
             <InfoBox type="warning" title="NEXT_PUBLIC_ を付けない">
               Next.jsで環境変数名に{" "}
@@ -118,16 +132,67 @@ export default function JevSetup() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 @typesafe-ai/sdk
               </code>{" "}
-              です。 READMEはNode.js 20
-              以上を前提にしています。ESM・CommonJS・TypeScript
-              の型宣言が同梱されています。
+              です。 この教材は0.7.0で確認しています。0.7.0の
+              READMEは「Install the SDK (Node.js 22 or
+              newer)」と書き、package.jsonのenginesも{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                {'"node": ">=22"'}
+              </code>{" "}
+              です。そのためNode.js 22以上を使います。 リクエスト本文の
+              zstd圧縮はNode.js 22.15以上で働き、それより前のバージョンでは圧縮せずに送ります。
+              ESM・CommonJS・TypeScriptの型宣言が同梱されています。
+            </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              まず作業用のフォルダを作り、その中でpackage.jsonを用意します。
+              このSTEPのファイル（.env・hello-jev.mts・hello_jev.py）は、すべてこのフォルダに置きます。
             </p>
             <CodeBlock
               language="bash"
-              title="インストール"
-              code={`npm install @typesafe-ai/sdk
-# pnpm add @typesafe-ai/sdk / yarn add @typesafe-ai/sdkでも同じ`}
+              title="作業フォルダを作る"
+              code={`node --version   # v22以上であることを確かめる
+mkdir hello-jev && cd hello-jev
+npm init -y`}
             />
+            <CodeBlock
+              language="bash"
+              title="インストール（バージョンを固定する）"
+              code={`npm install @typesafe-ai/sdk@0.7.0
+# pnpm add @typesafe-ai/sdk@0.7.0 / yarn add @typesafe-ai/sdk@0.7.0でも同じ`}
+            />
+            <InfoBox type="info" title="仕様は範囲、実測はlockfile">
+              <code className="text-sm bg-muted px-1 rounded">@0.7.0</code>{" "}
+              を付けても、npmはpackage.jsonに{" "}
+              <code className="text-sm bg-muted px-1 rounded">^0.7.0</code>{" "}
+              という範囲で書きます。0.x系の{" "}
+              <code className="text-sm bg-muted px-1 rounded">^</code>{" "}
+              は0.7.0以上0.8.0未満を許すので、後から{" "}
+              <code className="text-sm bg-muted px-1 rounded">npm install</code>{" "}
+              し直すと0.7.xの新しいバージョンが入ることがあります。実際に入ったバージョンは
+              package-lock.jsonに記録され、{" "}
+              <code className="text-sm bg-muted px-1 rounded">
+                npm ls @typesafe-ai/sdk
+              </code>{" "}
+              で確かめられます。package.jsonにも範囲ではなく版そのものを書きたいときは{" "}
+              <code className="text-sm bg-muted px-1 rounded">
+                --save-exact
+              </code>{" "}
+              を付けます。
+            </InfoBox>
+            <p className="text-muted-foreground mt-6 mb-4 leading-relaxed">
+              同じフォルダに、節1の{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                .env
+              </code>{" "}
+              を作ってキーを書きます。Gitで管理するなら{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                .gitignore
+              </code>{" "}
+              にも{" "}
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                .env
+              </code>{" "}
+              を書いておきます。
+            </p>
             <p className="text-muted-foreground mt-6 mb-4 leading-relaxed">
               最初の呼び出しです。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
@@ -167,9 +232,18 @@ console.log(usage);                 // { input_tokens, output_tokens }`}
             />
             <CodeBlock
               language="bash"
-              title="実行（Node.js 20以上。TypeScriptはtsxで直接実行）"
-              code={`npx tsx hello-jev.mts`}
+              title="実行（Node.js 22以上。TypeScriptはtsxで直接実行）"
+              code={`npx tsx --env-file=.env hello-jev.mts`}
             />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
+                --env-file=.env
+              </code>{" "}
+              はNode.jsのオプションで、tsxはこれをNode.jsにそのまま渡します。
+              これで.envの値がprocess.envに入り、引数なしのTypeSafeClient
+              がTYPESAFE_API_KEYを見つけられます。 付けずに実行すると、後述の「No
+              API key was provided」で止まります。
+            </p>
             <p className="text-muted-foreground mt-3 leading-relaxed">
               拡張子を{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
@@ -229,7 +303,10 @@ console.log(usage);                 // { input_tokens, output_tokens }`}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 typesafe-sdk
               </code>
-              （Python 3.10以上）です。 READMEは{" "}
+              です。 この教材は0.7.6で確認しています。0.7.6はPython
+              3.11以上を求めます（0.7.5以前は3.10以上）。Python
+              3.10では下のバージョン指定（==0.7.6）に合うものが見つからずインストールが止まるので、3.11以上で始めます。
+              READMEは{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 uv add
               </code>{" "}
@@ -242,14 +319,26 @@ console.log(usage);                 // { input_tokens, output_tokens }`}
             <CodeBlock
               language="bash"
               title="インストール"
-              code={`uv add typesafe-sdk
-# または
-pip install typesafe-sdk`}
+              code={`# 節2で作ったhello-jevフォルダの中で続ける
+# Pythonだけ使う場合は、先にmkdir hello-jev && cd hello-jev
+python3 --version   # 3.11以上であることを確かめる
+
+# pipで入れる場合（仮想環境を作ってから入れる）
+python3 -m venv .venv
+source .venv/bin/activate   # Windowsは .venv\\Scripts\\activate
+pip install typesafe-sdk==0.7.6 python-dotenv
+
+# uvで入れる場合（uv addはpyproject.tomlを使うので、先にuv init --bareで作る）
+uv init --bare
+uv add typesafe-sdk==0.7.6 python-dotenv`}
             />
             <CodeBlock
               language="python"
-              title="hello_jev.py（公式READMEの例）"
-              code={`from typesafe_sdk import Choice, TypeSafeClient
+              title="hello_jev.py（公式READMEの例に.envの読み込みを足したもの）"
+              code={`from dotenv import load_dotenv
+from typesafe_sdk import Choice, TypeSafeClient
+
+load_dotenv()  # 同じフォルダの.envを読み、TYPESAFE_API_KEYを環境変数に入れる
 
 with TypeSafeClient() as client:
     response = client.system_one(
@@ -263,6 +352,12 @@ with TypeSafeClient() as client:
     )
 
 print(response.choices["category"].choice)`}
+            />
+            <CodeBlock
+              language="bash"
+              title="実行（Python 3.11以上）"
+              code={`python hello_jev.py
+# uvの場合はuv run python hello_jev.py`}
             />
             <p className="text-muted-foreground mt-3 leading-relaxed">
               Python側は{" "}
@@ -367,8 +462,8 @@ print(response.choices["category"].choice)`}
             <p className="text-muted-foreground mb-4 leading-relaxed">
               両SDK
               は同じ環境変数名を使います。コードで渡した値が環境変数より優先されます。既定値は
-              SDKに同梱された定義（JavaScript SDK 0.6.0、Python SDK
-              0.7.0）と、公式ドキュメントの環境変数の表（2026-09-20時点）から起こしています。
+              SDKに同梱された定義（JavaScript SDK 0.7.0、Python SDK
+              0.7.6）と、公式ドキュメントの環境変数の表（2026-09-20時点）から起こしています。
               TYPESAFE_LOG_LEVELはSDKによって値の書き方と既定が違います。
             </p>
             <div className="overflow-x-auto rounded-xl border border-border">
@@ -426,7 +521,8 @@ print(response.choices["category"].choice)`}
                     </td>
                     <td className="py-3 px-4 text-muted-foreground">
                       SDKのログ量。JavaScript SDKはdebug / info / warn / error
-                      / off、Python SDKはdebug / info / warning / error / off
+                      / off、Python SDKはdebug / info / warning（warnも同じ扱い）/
+                      error / off
                     </td>
                     <td className="py-3 px-4 text-muted-foreground">
                       JavaScript SDKはwarn。Python SDK
@@ -461,11 +557,31 @@ print(response.choices["category"].choice)`}
                   TypeSafeClient constructor or set the TYPESAFE_API_KEY
                   environment variable.
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  環境変数が読めていません。Next.jsなら .env.local
-                  の置き場所（プロジェクトルート）と、dev
-                  サーバーの再起動を確認します。
+                <p className="text-sm text-muted-foreground mb-2">
+                  環境変数が読めていません。実行のしかたごとに次を確認します。
                 </p>
+                <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
+                  <li>
+                    tsx / Node.js:
+                    .envは自動では読まれません。実行コマンドに--env-file=.env
+                    を付けているか、.envが実行したフォルダ（hello-jev）にあるかを見ます。
+                    シェルでexportした場合は、同じターミナルで実行しているかを見ます。
+                  </li>
+                  <li>
+                    Python: load_dotenv()がTypeSafeClient()より前にあるか、
+                    python-dotenvを有効にした仮想環境に入れているかを見ます。
+                    Pythonのメッセージは「No API key was provided. Pass api_key or
+                    set the TYPESAFE_API_KEY environment variable.」です。
+                  </li>
+                  <li>
+                    Next.js: .env.localの置き場所（プロジェクトルート）と、dev
+                    サーバーの再起動を確認します。
+                  </li>
+                  <li>
+                    どの場合も、.envの変数名がTYPESAFE_API_KEY
+                    と一字一句同じか、値の前後に空白が無いかを見ます。
+                  </li>
+                </ul>
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <p className="font-mono text-xs text-foreground mb-2">

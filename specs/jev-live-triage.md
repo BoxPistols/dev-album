@@ -41,7 +41,7 @@ Jevセクションの読者が、自分の入力に対するJevの応答をペ�
 
 ## 完了条件
 
-- [ ] 検証関数とハンドラの分岐（503、400、429、SDK例外、成功）をSDKのモックで単体テストにする
-- [ ] 結果の各状態をstoryにし、`pnpm test:storybook`のaxeを通す
-- [ ] 入力が外部API（TypeSafe）へ送られることと枠の共用を、PolicyPrivacyとPolicyChatQuotaに書く
+- [x] 検証関数とハンドラの分岐（503、400、429、SDK例外、成功）をSDKのモックで単体テストにする
+- [x] 結果の各状態をstoryにし、`pnpm test:storybook`のaxeを通す
+- [x] 入力が外部API（TypeSafe）へ送られることと枠の共用を、PolicyPrivacyとPolicyChatQuotaに書く
 - [ ] 実APIでの動作確認（キーと通信が通る環境が要る）

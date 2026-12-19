@@ -119,7 +119,7 @@ export default function JevPrimitives() {
               Values near 1 favor yes or true, values near 0 favor no or false,
               and values near 0.5 indicate uncertainty.
               <span className="block mt-1 text-xs">
-                — typesafe-sdk 0.7.0に同梱のOpenAPI
+                — typesafe-sdk 0.7.6に同梱のOpenAPI
                 生成スキーマ（NoulAnswer.noul）
               </span>
             </blockquote>
@@ -448,7 +448,7 @@ console.log(answers.urgency.score);`}
                 { label: "probabilitiesの合計" },
                 { label: "ラベルの数の逆数" },
               ]}
-              explanation="スキーマはconfidenceを「Confidence in the selected choice」と定義し、「use lower values to flag uncertain selections for review」と用途を示しています。公式ドキュメントはconfidenceをprobabilitiesの分布から計算される値と説明していて、Choiceのページの応答例では最大確率が0.6、confidenceが0.39です。"
+              explanation="スキーマはconfidenceを「Confidence in the selected choice」と定義し、「use lower values to flag uncertain selections for review」と用途を示しています。公式ドキュメントはconfidenceをprobabilitiesの分布から計算される値と説明していて、Choiceのページの応答例（2026-11時点）では最大確率が0.61、confidenceが0.42です。"
             />
           </section>
 

@@ -1,4 +1,4 @@
-import { Shapes, Scale, Server } from "lucide-react";
+import { Shapes, Scale, Server, FileCode, MousePointerClick } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
@@ -158,6 +158,31 @@ export default function JevDesignSearchApp() {
 
         <div className="space-y-12 mt-8">
           <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">0. 前提</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              STEP
+              18で作ったjev-appsプロジェクトに、3つのファイルを足します。.env.localのTYPESAFE_API_KEYと、app/page.tsxの/designへのリンクはSTEP 18で用意済みです。1〜5で考え方を確かめ、6〜9でファイルを作って動かします。
+            </p>
+            <h3 className="text-lg font-bold text-foreground mb-3">作るファイル</h3>
+            <ul className="list-disc pl-6 space-y-1 text-muted-foreground mb-4">
+              <li>
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">lib/design.ts</code>
+                型、候補の生成、質問の組み立て、合計点と順位（Jevを呼ばない純粋な処理）
+              </li>
+              <li>
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">app/api/design/route.ts</code>
+                POSTを受けて、案ごとにJevへ採点を頼むRoute Handler
+              </li>
+              <li>
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">app/design/page.tsx</code>
+                ラベルを送り、順位を見本のボタンつきで表示する画面
+              </li>
+            </ul>
+            <p className="text-muted-foreground leading-relaxed">
+              1〜3に出てくるlib/design.tsのコードは説明用の抜粋です。貼り付けるのは6の全文です。
+            </p>
+          </section>
+          <section>
             <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
               <Shapes className="text-primary" size={28} />
               1. 候補はコードが作る
@@ -167,17 +192,18 @@ export default function JevDesignSearchApp() {
             </p>
             <CodeBlock
               language="ts"
-              title="lib/design.ts（候補の生成）"
-              code={`export type Candidate = {
+              title="lib/design.ts（抜粋: 候補の生成）"
+              code={`export type ButtonWeight = "主ボタン（塗り）" | "副ボタン（枠線のみ）";
+
+export type Candidate = {
   id: string;
   label: string;
-  weight: "主ボタン（塗り）" | "副ボタン（枠線のみ）";
+  weight: ButtonWeight;
   padding: string;
 };
 
 /** 候補はコードが組み合わせで作る。生成にモデルは使わない */
-export function buildCandidates(): Candidate[] {
-  const labels = ["保存", "保存して次へ", "変更を保存"];
+export function buildCandidates(labels: string[] = DEFAULT_LABELS): Candidate[] {
   const weights = ["主ボタン（塗り）", "副ボタン（枠線のみ）"] as const;
   const paddings = ["上下10px・左右16px", "上下14px・左右24px"];
   const out: Candidate[] = [];
@@ -200,13 +226,15 @@ export function buildCandidates(): Candidate[] {
             </p>
             <CodeBlock
               language="ts"
-              title="lib/design.ts（観点と重み）"
+              title="lib/design.ts（抜粋: 観点と重み）"
               code={`export const CRITERIA = {
   clarity: "このボタンを押すと何が起きるかが、ラベルから分かる",
   findable: "画面の中でこのボタンを見つけやすい",
   mistake: "隣の「戻る」と間違えて押しにくい",
   fit: "入力フォームの確定ボタンとして、見た目の強さが適切である",
 } as const;
+
+export type CriterionId = keyof typeof CRITERIA;
 
 /** 重みはコードが持つ。優先順位が変わったらここだけを変える */
 export const WEIGHTS: Record<CriterionId, number> = {
@@ -487,7 +515,7 @@ function App() {
             />
             <CodeBlock
               language="ts"
-              title="lib/design.ts（決められないことを返す）"
+              title="lib/design.ts（抜粋: 決められないことを返す）"
               code={`/** 採点の揺れ。同じ候補を3回採点したときの合計点の振れ幅（最大0.038）から決めた */
 export const NOISE = 0.04;
 
@@ -681,14 +709,500 @@ export function pickTop(scored: Scored[]): { top: Scored; decided: boolean } {
           </section>
 
           <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <FileCode className="text-primary" size={28} />
+              6. lib/design.tsの全文
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              1〜3の抜粋に、質問の組み立て（<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">buildQuestions</code>）、Jevに渡すstate（<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">buildState</code>）、順位と「決められない」をまとめる<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">rank</code>を足したものです。質問のidは<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">案のid_観点</code>の形にして、答えを案と観点に戻すときも同じ関数で引きます。採点の段階は0〜2の3段階で、scoreはその間の期待値で返ります。
+            </p>
+            <CodeBlock
+              language="ts"
+              title="lib/design.ts"
+              code={`export type ButtonWeight = "主ボタン（塗り）" | "副ボタン（枠線のみ）";
+
+export type Candidate = {
+  id: string;
+  label: string;
+  weight: ButtonWeight;
+  padding: string;
+};
+
+/** /api/designに送る本文。試したいラベルを1〜5個 */
+export type DesignRequest = { labels: string[] };
+
+export const DEFAULT_LABELS = ["保存", "保存して次へ", "変更を保存"];
+
+/** 受け取った本文の形を確かめる。崩れていたらroute.tsが400を返す */
+export function isDesignRequest(value: unknown): value is DesignRequest {
+  if (typeof value !== "object" || value === null) return false;
+  const { labels } = value as { labels?: unknown };
+  return (
+    Array.isArray(labels) &&
+    labels.length >= 1 &&
+    labels.length <= 5 &&
+    labels.every((l) => typeof l === "string" && l.length >= 1 && l.length <= 20)
+  );
+}
+
+/** 候補はコードが組み合わせで作る。生成にモデルは使わない */
+export function buildCandidates(labels: string[] = DEFAULT_LABELS): Candidate[] {
+  const weights = ["主ボタン（塗り）", "副ボタン（枠線のみ）"] as const;
+  const paddings = ["上下10px・左右16px", "上下14px・左右24px"];
+  const out: Candidate[] = [];
+  for (const label of labels)
+    for (const weight of weights)
+      for (const padding of paddings)
+        out.push({ id: \`c\${out.length + 1}\`, label, weight, padding });
+  return out;
+}
+
+export const CRITERIA = {
+  clarity: "このボタンを押すと何が起きるかが、ラベルから分かる",
+  findable: "画面の中でこのボタンを見つけやすい",
+  mistake: "隣の「戻る」と間違えて押しにくい",
+  fit: "入力フォームの確定ボタンとして、見た目の強さが適切である",
+} as const;
+
+export type CriterionId = keyof typeof CRITERIA;
+
+export const CRITERION_IDS = Object.keys(CRITERIA) as CriterionId[];
+
+/** 重みはコードが持つ。優先順位が変わったらここだけを変える */
+export const WEIGHTS: Record<CriterionId, number> = {
+  clarity: 0.4,
+  findable: 0.2,
+  mistake: 0.3,
+  fit: 0.1,
+};
+
+export function composite(scores: Record<CriterionId, number>): number {
+  return (Object.keys(WEIGHTS) as CriterionId[]).reduce(
+    (sum, k) => sum + scores[k] * WEIGHTS[k],
+    0,
+  );
+}
+
+/** 採点の段階。先頭が0点で、scoreは0〜2の間の期待値で返る */
+export const RUBRIC = [
+  "当てはまらない",
+  "どちらとも言えない",
+  "よく当てはまる",
+] as const;
+
+export type ScoreQuestionSpec = {
+  type: "score";
+  instructions: string;
+  criteria: typeof RUBRIC;
+};
+
+/** 質問のidは「案のid_観点」。答えを案と観点に戻すときもこの形で引く */
+export function questionId(candidateId: string, k: CriterionId): string {
+  return \`\${candidateId}_\${k}\`;
+}
+
+/** 渡した案の数 × 4観点のscore質問を作る */
+export function buildQuestions(candidates: Candidate[]): Record<string, ScoreQuestionSpec> {
+  const questions: Record<string, ScoreQuestionSpec> = {};
+  for (const c of candidates)
+    for (const k of CRITERION_IDS)
+      questions[questionId(c.id, k)] = {
+        type: "score",
+        instructions: \`案\${c.id}について: \${CRITERIA[k]}\`,
+        criteria: RUBRIC,
+      };
+  return questions;
+}
+
+/** stateに渡す形。interfaceではなくtypeで書くと、SDKのEntryTypeに渡せる */
+export type DesignState = {
+  画面: string;
+  案: { id: string; ラベル: string; 見た目: string; 余白: string }[];
+};
+
+/** Jevには見た目を文字で渡す。図は渡さない */
+export function buildState(candidates: Candidate[]): DesignState {
+  return {
+    画面: "入力フォームの末尾。確定ボタンの左隣に「戻る」ボタンがある",
+    案: candidates.map((c) => ({
+      id: c.id,
+      ラベル: c.label,
+      見た目: c.weight,
+      余白: c.padding,
+    })),
+  };
+}
+
+export type Scored = Candidate & {
+  total: number;
+  scores: Record<CriterionId, number>;
+  confidence: Record<CriterionId, number>;
+};
+
+/** 採点の揺れ。同じ候補を3回採点したときの合計点の振れ幅（最大0.038）から決めた */
+export const NOISE = 0.04;
+
+/** 揺れより大きな差が付いた候補だけを「選べた」と扱う */
+export function pickTop(scored: Scored[]): { top: Scored; decided: boolean } {
+  const sorted = [...scored].sort((a, b) => b.total - a.total);
+  return { top: sorted[0], decided: sorted[0].total - sorted[1].total > NOISE };
+}
+
+/** 1位が決まったときは案を、決まらないときは「決められない」を返す */
+export type DesignResult = {
+  result: Scored | "決められない";
+  /** 1位との差が揺れ以下の案。決められないときは、これを人に見せる */
+  tied: Scored[];
+  ranking: Scored[];
+  noise: number;
+};
+
+export function rank(scored: Scored[]): DesignResult {
+  const ranking = [...scored].sort((a, b) => b.total - a.total);
+  const { top, decided } = pickTop(ranking);
+  const tied = ranking.filter((c) => top.total - c.total <= NOISE);
+  return { result: decided ? top : "決められない", tied, ranking, noise: NOISE };
+}`}
+            />
+            <InfoBox type="info" title="stateはtypeで書く">
+              SDKのstateは、キーが文字列のオブジェクトを受け取る型です。<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">interface</code>で書いた型は、この形に当てはまらず型チェックで落ちることがあります。<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">DesignState</code>のように<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">type</code>で書いておくと、そのまま渡せます。
+            </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <Server className="text-primary" size={28} />
+              7. app/api/design/route.ts
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              5の比較に合わせて、1案につき1リクエスト（4問）で聞きます。案どうしは独立しているので、<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">Promise.all</code>で同時に送ります。TypeSafeClientは、STEP 18と同じくリクエストの中で作り、timeoutは1回あたり5秒、リトライはしません。1案でも採点できなければ順位は付けず、503で「決められない」を返します。
+            </p>
+            <CodeBlock
+              language="ts"
+              title="app/api/design/route.ts"
+              code={`import { TypeSafeClient } from "@typesafe-ai/sdk";
+import {
+  CRITERION_IDS,
+  NOISE,
+  buildCandidates,
+  buildQuestions,
+  buildState,
+  composite,
+  isDesignRequest,
+  questionId,
+  rank,
+  type Candidate,
+  type CriterionId,
+  type Scored,
+} from "@/lib/design";
+
+// timeoutは1回あたりの値。リトライを止めて、待ち時間の上限を5秒にする
+function createClient() {
+  return new TypeSafeClient({ timeout: 5000, retry: { maxRetries: 0 } });
+}
+
+type ScoreAnswer = { type: "score"; score: number; confidence: number };
+
+/** 答えがscoreの形で返っているかを確かめる。欠けていたら例外にして503へ倒す */
+function isScoreAnswer(value: unknown): value is ScoreAnswer {
+  if (typeof value !== "object" || value === null) return false;
+  const a = value as { type?: unknown; score?: unknown; confidence?: unknown };
+  return a.type === "score" && typeof a.score === "number" && typeof a.confidence === "number";
+}
+
+/** 1案を4観点で採点する。案ごとに分けて聞くのは、他の案が見えると接戦の順位が動くため */
+async function scoreOne(client: TypeSafeClient, c: Candidate): Promise<Scored> {
+  const response = await client.systemOne({
+    state: buildState([c]),
+    questions: buildQuestions([c]),
+  });
+  const answers: Record<string, unknown> = response.answers;
+  const scores = {} as Record<CriterionId, number>;
+  const confidence = {} as Record<CriterionId, number>;
+  for (const k of CRITERION_IDS) {
+    const answer = answers[questionId(c.id, k)];
+    if (!isScoreAnswer(answer)) throw new Error(\`\${questionId(c.id, k)}の答えが無い\`);
+    scores[k] = answer.score;
+    confidence[k] = answer.confidence;
+  }
+  return { ...c, scores, confidence, total: composite(scores) };
+}
+
+export async function POST(request: Request) {
+  const body: unknown = await request.json().catch(() => null);
+  if (!isDesignRequest(body)) {
+    return Response.json(
+      { error: "labelsは1〜20文字の文字列を1〜5個の配列で送る" },
+      { status: 400 },
+    );
+  }
+  // 候補はコードが作る。ラベル × 見た目2通り × 余白2通り
+  const candidates = buildCandidates(body.labels);
+  try {
+    // キーが無いとコンストラクタが例外を投げるので、作るのもtryの中で行う
+    const client = createClient();
+    const scored = await Promise.all(candidates.map((c) => scoreOne(client, c)));
+    // 合計点と順位はコードが決める。Jevが返すのは観点ごとの点だけ
+    return Response.json(rank(scored));
+  } catch (err) {
+    // 1案でも採点できなければ順位は付けない。原因はログに残し、人が選ぶ側に倒す
+    console.error(err);
+    return Response.json(
+      { error: "採点できなかった", result: "決められない", tied: [], ranking: [], noise: NOISE },
+      { status: 503 },
+    );
+  }
+}`}
+            />
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              質問を実行時に組み立てると、答えのキーは<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">string</code>になります。<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">isScoreAnswer</code>で、そのidの答えがscoreの形で届いているかを確かめてから読みます。まとめて1回で聞きたいときは、<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">buildState(candidates)</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">buildQuestions(candidates)</code>を1回のsystemOneに渡せば済みます。その場合は5の表のとおり、接戦の順位が動くことを前提にします。
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <MousePointerClick className="text-primary" size={28} />
+              8. app/design/page.tsx
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              ラベルを1行に1つ書いて送ると、全案の順位が出ます。各案は、見た目（塗りか枠線か）と余白を案のとおりに当てた見本で描き、観点ごとのscoreとconfidenceを並べます。1位が決まらないときは「決められない」と、揺れの範囲に入った案を同着扱いで示します。
+            </p>
+            <CodeBlock
+              language="tsx"
+              title="app/design/page.tsx"
+              code={`"use client";
+
+import { useState } from "react";
+import {
+  CRITERION_IDS,
+  DEFAULT_LABELS,
+  type CriterionId,
+  type DesignResult,
+  type Scored,
+} from "@/lib/design";
+
+type DesignError = { error: string };
+
+const CRITERION_LABELS: Record<CriterionId, string> = {
+  clarity: "何が起きるか分かる",
+  findable: "見つけやすい",
+  mistake: "間違えて押しにくい",
+  fit: "見た目の強さが適切",
+};
+
+/** 案の余白を、見本のボタンに当てるCSSの値に直す */
+function paddingOf(c: Scored): string {
+  return c.padding.startsWith("上下10px") ? "10px 16px" : "14px 24px";
+}
+
+/** 案のとおりに描いた見本。押しても何も起きないので、ボタン要素にはしない */
+function Sample({ c }: { c: Scored }) {
+  const fill = c.weight === "主ボタン（塗り）";
+  return (
+    <span
+      style={{ padding: paddingOf(c) }}
+      className={\`inline-block rounded-lg border border-foreground text-sm \${
+        fill ? "bg-foreground text-background" : "text-foreground"
+      }\`}
+    >
+      {c.label}
+    </span>
+  );
+}
+
+export default function DesignPage() {
+  const [text, setText] = useState(DEFAULT_LABELS.join("\\n"));
+  const [result, setResult] = useState<DesignResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function send() {
+    setResult(null);
+    setError(null);
+    setLoading(true);
+    const labels = text
+      .split("\\n")
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+    try {
+      const res = await fetch("/api/design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ labels }),
+      });
+      const data = (await res.json()) as DesignResult | DesignError;
+      if (!res.ok || "error" in data) {
+        setError("error" in data ? data.error : \`HTTP \${res.status}\`);
+        return;
+      }
+      setResult(data);
+    } catch {
+      // サーバーに届かなかったときも、選ぶのは人の側に倒す
+      setError("サーバーに届かなかった");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const decided = result !== null && result.result !== "決められない";
+
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="mb-4 text-2xl font-bold">ボタンの案を採点して選ぶ</h1>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+        className="space-y-3"
+      >
+        <label htmlFor="labels" className="block text-sm font-medium">
+          試すラベル（1行に1つ、5つまで）
+        </label>
+        <textarea
+          id="labels"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          rows={5}
+          className="w-full rounded border border-foreground/20 bg-background p-3 text-sm"
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-50"
+        >
+          {loading ? "採点中…" : "採点して順位を出す"}
+        </button>
+      </form>
+
+      <div aria-live="polite" className="mt-6 space-y-4">
+        {error && (
+          <div className="rounded border border-foreground/20 p-4">
+            <p className="font-bold">結果: 決められない</p>
+            <p className="text-sm opacity-70">理由: {error}</p>
+          </div>
+        )}
+        {result && (
+          <>
+            <div className="rounded border border-foreground/20 p-4">
+              {result.result !== "決められない" ? (
+                <p className="font-bold">
+                  結果: {result.result.label}・{result.result.weight}・{result.result.padding}
+                </p>
+              ) : (
+                <>
+                  <p className="font-bold">結果: 決められない</p>
+                  <p className="text-sm opacity-70">
+                    1位との差が揺れ（{result.noise}）以下の案が{result.tied.length}
+                    つあります。この中から人が選びます。
+                  </p>
+                </>
+              )}
+            </div>
+            <ol className="space-y-3">
+              {result.ranking.map((c, i) => {
+                const isTied = !decided && result.tied.some((t) => t.id === c.id);
+                return (
+                  <li key={c.id} className="rounded border border-foreground/20 p-4">
+                    <div className="mb-3 flex flex-wrap items-center gap-3">
+                      <span className="font-mono text-sm opacity-70">{i + 1}位</span>
+                      <Sample c={c} />
+                      <span className="font-mono text-sm">{c.total.toFixed(3)}</span>
+                      <span className="text-sm opacity-70">
+                        {c.weight}・{c.padding}
+                      </span>
+                      {isTied && (
+                        <span className="rounded border border-foreground/40 px-2 text-xs">
+                          同着扱い
+                        </span>
+                      )}
+                    </div>
+                    <table className="w-full text-sm">
+                      <caption className="sr-only">{c.id}の観点ごとの採点</caption>
+                      <thead>
+                        <tr className="text-left opacity-70">
+                          <th scope="col" className="font-normal">観点</th>
+                          <th scope="col" className="font-normal">score（0〜2）</th>
+                          <th scope="col" className="font-normal">confidence</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {CRITERION_IDS.map((k) => (
+                          <tr key={k}>
+                            <th scope="row" className="text-left font-normal">
+                              {CRITERION_LABELS[k]}
+                            </th>
+                            <td className="font-mono">{c.scores[k].toFixed(2)}</td>
+                            <td className="font-mono">{c.confidence[k].toFixed(2)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}`}
+            />
+          </section>
+
+          <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">
-              6. 決められないことを返す
+              9. 実行して確認する
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              jev-appsで
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">npm run dev</code>
+              を起動し、ブラウザで
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">http://localhost:3000/design</code>
+              を開きます。最初から入っている3つのラベルのまま「採点して順位を出す」を押すと、12案の順位が表示されます。APIだけを確かめるときはcurlで送ります。
+            </p>
+            <CodeBlock
+              language="bash"
+              title="3つのラベルで12案を採点する"
+              code={`curl -sS http://localhost:3000/api/design \\
+  -H "Content-Type: application/json" \\
+  -d '{"labels":["保存","保存して次へ","変更を保存"]}'`}
+            />
+            <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
+              成功したときの応答は次の形です。scoreとconfidenceは呼び出しごとに揺れるので、順位も接戦のところで入れ替わります。手元で測った値は、2のプレビューと3・4の表にあります。
+            </p>
+            <CodeBlock
+              language="ts"
+              title="返る応答の型"
+              code={`import type { DesignResult } from "@/lib/design";
+
+// 200: 1位が揺れより大きな差で決まればresultに案、決まらなければ "決められない"
+type DesignOk = DesignResult;
+
+// 503: 採点できなかったとき。順位は付けない
+type DesignFailed = {
+  error: "採点できなかった";
+  result: "決められない";
+  tied: [];
+  ranking: [];
+  noise: number;
+};`}
+            />
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              3で測った揺れのとおりなら、「保存して次へ・主ボタン」の余白違いの2案が同着扱いになり、<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">result</code>は「決められない」、<code className="text-sm bg-muted px-1.5 py-0.5 rounded mx-1">tied</code>にこの2案が入ります。labelsが空、または6個以上だと400が返ります。キーが無い、または通信が切れていると503が返り、原因はnpm run devを動かしている端末のログに出ます。1回の採点で送るリクエストは、5の表の「案ごとに分ける」と同じ12回です。
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">
+              10. 決められないことを返す
             </h2>
             <CodingChallenge
               title="シミュレーション: 揺れより小さい差は決めない（Jevは呼ばない）"
               description="pickTopの ___ を埋めて、1位と2位の差が揺れ(NOISE)より大きいときだけdecidedをtrueにしてください。"
               preview={true}
-              initialCode={`// /api/designが返すのと同じ形の固定データ（シミュレーション用。値は実測）
+              initialCode={`// /api/designが返すrankingから、id・label・totalだけを抜き出した固定データ（シミュレーション用。値は実測）
 const scored = [
   { id: "c5", label: "保存して次へ", total: 1.768 },
   { id: "c6", label: "保存して次へ", total: 1.755 },
@@ -712,7 +1226,7 @@ function App() {
     </div>
   );
 }`}
-              answer={`// /api/designが返すのと同じ形の固定データ（シミュレーション用。値は実測）
+              answer={`// /api/designが返すrankingから、id・label・totalだけを抜き出した固定データ（シミュレーション用。値は実測）
 const scored = [
   { id: "c5", label: "保存して次へ", total: 1.768 },
   { id: "c6", label: "保存して次へ", total: 1.755 },

@@ -92,6 +92,30 @@ echo 'TYPESAFE_API_KEY=ここにキーを貼る' > .env.local`}
               create-next-appが作る.gitignoreには.env*が入っています。キーを書いたファイルがgit
               statusに出ないことを確かめてから進めてください。
             </InfoBox>
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-4">
+              作るファイル
+            </h3>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              このSTEPでjev-appsに置くファイルです。どのコードも、そのままファイル全体として貼れる形で載せています。STEP
+              19〜22も、同じ並び（lib・app/api・app）で1本ずつ足していきます。
+            </p>
+            <ul className="list-disc pl-6 space-y-1 text-muted-foreground mb-4">
+              <li>
+                <code>lib/triage.ts</code>: 判定結果の型と、振り分けの規則（decide）
+              </li>
+              <li>
+                <code>app/api/triage/route.ts</code>: Jevを呼ぶRoute Handler（POST）
+              </li>
+              <li>
+                <code>app/triage/page.tsx</code>: 問い合わせを入力して結果を見る画面
+              </li>
+              <li>
+                <code>app/page.tsx</code>: 5本のアプリへのリンクを並べるトップページ（create-next-appが作ったものを置き換える）
+              </li>
+              <li>
+                <code>lib/triage.test.ts</code>: decideのテスト（「6. 規則をテストする」で作る）
+              </li>
+            </ul>
           </section>
 
           <section>
@@ -220,7 +244,7 @@ export function decide(result: TriageResult): Route {
               language="ts"
               title="app/api/triage/route.ts"
               code={`import { TypeSafeClient } from "@typesafe-ai/sdk";
-import type { TriageResult } from "@/lib/triage";
+import { decide, type TriageResult } from "@/lib/triage";
 
 // timeoutは1回あたりの値。リトライを止めて、待ち時間の上限を5秒にする
 function createClient() {
@@ -228,8 +252,10 @@ function createClient() {
 }
 
 export async function POST(request: Request) {
-  const { message } = (await request.json()) as { message?: string };
-  if (!message || message.length > 2000) {
+  // JSONでない本文や、文字列でないmessageも400で返す
+  const body = (await request.json().catch(() => null)) as { message?: unknown } | null;
+  const message = body?.message;
+  if (typeof message !== "string" || message.trim() === "" || message.length > 2000) {
     return Response.json({ error: "messageは1〜2000文字で送る" }, { status: 400 });
   }
   try {
@@ -258,9 +284,11 @@ export async function POST(request: Request) {
       confidence: department.confidence,
       urgent: is_urgent.noul,
     };
-    return Response.json({ ...result, model: response.model });
-  } catch {
-    // 判定できなかったときは、人が確認する側に倒す
+    // 振り分けはlib/triage.tsの規則で決める。Jevが返すのは確率だけ
+    return Response.json({ ...result, route: decide(result), model: response.model });
+  } catch (err) {
+    // 原因はサーバーのログに残し、応答は人が確認する側に倒す
+    console.error(err);
     return Response.json({ error: "判定できなかった", route: "review" }, { status: 503 });
   }
 }`}
@@ -269,6 +297,175 @@ export async function POST(request: Request) {
               TypeSafeClientは、作る時点でTYPESAFE_API_KEYを読みます。モジュールの先頭で作ると、キーの無い環境ではnext
               buildが設定の収集で止まります。リクエストの中で作れば、キーが無くてもビルドは通り、呼び出しだけが503になります。
             </InfoBox>
+            <InfoBox type="info" title="503が返ったらnpm run devのターミナルを見る">
+              catchは2つの仕事を分けています。応答は、原因が何であっても人の確認（route:
+              &quot;review&quot;）に倒します。これがフェイルセーフです。原因の診断は、console.errorでサーバーのログに残します。503が返ったら、npm
+              run devを動かしているターミナルに出たエラーを見てください。「No API
+              key was provided」は.env.localが読めていない状態、401/403はキーの設定、422は質問の形、429はレート制限、APITimeoutErrorは5秒の上限を超えた呼び出しです。それぞれの直し方は、STEP
+              14の「よくあるエラーと対処」とSTEP 16の「エラー型で分岐する」にまとめています。
+            </InfoBox>
+
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-4">
+              画面を作る
+            </h3>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              ブラウザで使う画面です。入力した文章を/api/triageへPOSTし、担当・confidence・緊急度・行き先・modelを表示します。応答が503や400のときも、通信が届かなかったときも、行き先を「人が確認」として見せます。キーはサーバー側にだけあるので、この画面からは見えません。
+            </p>
+            <CodeBlock
+              language="tsx"
+              title="app/triage/page.tsx"
+              code={`"use client";
+
+import { useState } from "react";
+import type { Route, TriageResult } from "@/lib/triage";
+
+type TriageResponse = TriageResult & { route: Route; model: string };
+
+const DEPARTMENT_LABELS: Record<TriageResult["department"], string> = {
+  billing: "請求",
+  technical: "技術",
+  sales: "営業",
+  other: "その他",
+};
+
+export default function TriagePage() {
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<TriageResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function send() {
+    setLoading(true);
+    setResult(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      const data = (await res.json()) as TriageResponse | { error: string };
+      if (!res.ok || "error" in data) {
+        setError("error" in data ? data.error : \`HTTP \${res.status}\`);
+        return;
+      }
+      setResult(data);
+    } catch {
+      // 通信が届かなかったときや、応答がJSONでなかったときも、人が確認する側に倒す
+      setError("応答を受け取れなかった");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-xl p-6">
+      <h1 className="mb-4 text-2xl font-bold">問い合わせの選別</h1>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+        className="space-y-3"
+      >
+        <label htmlFor="message" className="block text-sm font-medium">
+          問い合わせの本文
+        </label>
+        <textarea
+          id="message"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          rows={5}
+          maxLength={2000}
+          className="w-full rounded border border-foreground/20 bg-background p-3"
+        />
+        <button
+          type="submit"
+          disabled={loading || message.trim() === ""}
+          className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-50"
+        >
+          {loading ? "判定中…" : "振り分ける"}
+        </button>
+      </form>
+
+      <div aria-live="polite" className="mt-6">
+        {error && (
+          <div className="rounded border border-foreground/20 p-4">
+            <p className="font-bold">行き先: 人が確認</p>
+            <p className="text-sm opacity-70">理由: {error}</p>
+          </div>
+        )}
+        {result && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded border border-foreground/20 p-4">
+            <dt className="opacity-70">担当</dt>
+            <dd>
+              {DEPARTMENT_LABELS[result.department]}（{result.department}）
+            </dd>
+            <dt className="opacity-70">confidence</dt>
+            <dd className="font-mono">{result.confidence.toFixed(2)}</dd>
+            <dt className="opacity-70">緊急度</dt>
+            <dd className="font-mono">{result.urgent.toFixed(2)}</dd>
+            <dt className="opacity-70">行き先</dt>
+            <dd className="font-bold">
+              {result.route === "auto" ? "自動で振り分け" : "人が確認"}
+            </dd>
+            <dt className="opacity-70">model</dt>
+            <dd className="font-mono">{result.model}</dd>
+          </dl>
+        )}
+      </div>
+    </main>
+  );
+}`}
+            />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              色はcreate-next-appのglobals.cssが用意するbackgroundとforegroundだけを使っているので、OSのダークモードにもそのまま合います。
+            </p>
+
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-4">
+              トップページにリンクを並べる
+            </h3>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              create-next-appが作ったapp/page.tsxを、次の内容で置き換えます。STEP
+              18〜22で作る5本へのリンクです。まだ作っていないSTEPのリンクは404になり、そのSTEPを終えると開けるようになります。
+            </p>
+            <CodeBlock
+              language="tsx"
+              title="app/page.tsx"
+              code={`import Link from "next/link";
+
+const APPS = [
+  { href: "/triage", step: "STEP 18", title: "問い合わせの選別" },
+  { href: "/chart", step: "STEP 19", title: "データに合わせて図を選ぶ" },
+  { href: "/dashboard", step: "STEP 20", title: "ダッシュボードの自動強調" },
+  { href: "/design", step: "STEP 21", title: "デザイン案の探索" },
+  { href: "/flight", step: "STEP 22", title: "フライトの自動操縦" },
+];
+
+export default function Home() {
+  return (
+    <main className="mx-auto max-w-xl p-6">
+      <h1 className="mb-2 text-2xl font-bold">jev-apps</h1>
+      <p className="mb-6 text-sm opacity-70">
+        各STEPで作ったアプリを開きます。まだ作っていないSTEPのリンクは404になります。
+      </p>
+      <ul className="space-y-2">
+        {APPS.map((app) => (
+          <li key={app.href}>
+            <Link
+              href={app.href}
+              className="flex items-baseline gap-3 rounded border border-foreground/20 p-3 hover:bg-foreground/5"
+            >
+              <span className="font-mono text-sm opacity-70">{app.step}</span>
+              <span>{app.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}`}
+            />
           </section>
 
           <section>
@@ -280,6 +477,9 @@ export async function POST(request: Request) {
               title="開発サーバーを起動"
               code={`npm run dev`}
             />
+            <p className="text-muted-foreground mt-3 mb-4 leading-relaxed">
+              ブラウザでhttp://localhost:3000/triageを開き、問い合わせの文章を入れて「振り分ける」を押します。http://localhost:3000のトップページからもたどれます。APIだけを確かめるときは、curlで送ります。
+            </p>
             <CodeBlock
               language="bash"
               title="別のターミナルからPOSTする"
@@ -289,9 +489,14 @@ export async function POST(request: Request) {
             />
             <CodeBlock
               language="json"
-              title="返ってきた応答（2026-09-20の実測）"
-              code={`{"department":"billing","confidence":1,"urgent":0.79,"model":"jev-1.13.0"}`}
+              title="返ってくる応答（department・confidence・urgent・modelは2026-09-20の実測）"
+              code={`{"department":"billing","confidence":1,"urgent":0.79,"route":"auto","model":"jev-1.13.0"}`}
             />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              routeはJevが返す値ではなく、route.tsがlib/triage.tsのdecideで計算した値です。実測の値を当てはめると、confidenceの1はしきい値0.8以上、urgentの0.79は中間の帯（0.3〜0.7）の外なので、autoになります。Jevを呼べなかったときは、ステータス503で
+              <code>{`{"error":"判定できなかった","route":"review"}`}</code>
+              が返ります。
+            </p>
             <p className="text-muted-foreground mt-3 leading-relaxed">
               modelには、指定したjev-latestではなく、実際に使われた版のIDが入ります。応答までの時間は、手元の測定で0.3〜1.0秒でした。
             </p>
@@ -555,6 +760,53 @@ function App() {
               ]}
               keywords={["r.confidence < 0.8"]}
             />
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">
+              6. 規則をテストする
+            </h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              振り分けの規則をlibへ分けたので、decideだけをテストできます。テストではJevを呼ばず、確率の値を固定したTriageResultを渡します。Jevの応答は呼ぶたびに少し動くため、同じ入力でもしきい値の近くでは結果が入れ替わり得ます。確かめたいのは「この確率ならこの行き先になる」という規則のほうなので、入力の確率を固定すると、テストは毎回同じ結果になり、キーもネットワークも要りません。値は上の実測から取っています。
+            </p>
+            <CodeBlock
+              language="bash"
+              title="vitestを入れる"
+              code={`npm i -D vitest`}
+            />
+            <CodeBlock
+              language="ts"
+              title="lib/triage.test.ts"
+              code={`import { describe, expect, it } from "vitest";
+import { decide, type TriageResult } from "./triage";
+
+// Jevは呼ばない。確率を固定して、規則（しきい値）だけを確かめる
+describe("decide", () => {
+  it("confidenceが高く、緊急度がはっきりしていればauto", () => {
+    const result: TriageResult = { department: "billing", confidence: 1, urgent: 0.79 };
+    expect(decide(result)).toBe("auto");
+  });
+
+  it("confidenceがしきい値より低ければreview", () => {
+    const result: TriageResult = { department: "technical", confidence: 0.53, urgent: 0.92 };
+    expect(decide(result)).toBe("review");
+  });
+
+  it("緊急度が中間の帯（0.3〜0.7）に入ればreview", () => {
+    const result: TriageResult = { department: "billing", confidence: 1, urgent: 0.48 };
+    expect(decide(result)).toBe("review");
+  });
+});`}
+            />
+            <CodeBlock
+              language="bash"
+              title="テストを実行する"
+              code={`npx vitest run`}
+            />
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              3件とも通れば、0.8と0.3〜0.7の規則が手元のアプリに効いています。しきい値を変えたときは、このテストの期待値も一緒に見直します。テストのファイルは相対パス（./triage）で読み込むので、vitestの設定ファイルを足さなくても動きます。STEP
+              23でしきい値を自分のデータで決め直したら、そのデータの値をここに足していくと、規則の変更で行き先が変わったことに気づけます。
+            </p>
           </section>
 
           <section>

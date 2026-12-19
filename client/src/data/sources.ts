@@ -288,6 +288,55 @@ export const CURATED_SOURCES: Source[] = [
     usedBy: ["/ai-ml/jev/jev-overview", "/ai-ml/jev/jev-account", "/ai-ml/jev/jev-setup", "/ai-ml/jev/jev-primitives", "/ai-ml/jev/jev-state-design", "/ai-ml/jev/jev-app-ideas", "/ai-ml/jev/jev-triage-app", "/ai-ml/jev/jev-chart-picker-app", "/ai-ml/jev/jev-dashboard-app", "/ai-ml/jev/jev-design-search-app", "/ai-ml/jev/jev-flight-app", "/ai-ml/jev/jev-advanced"],
   },
   {
+    id: "typesafe-sdk-js-0-7-0-types",
+    title: "@typesafe-ai/sdk 0.7.0（TypeSafe AI公式JavaScript SDK）の型定義とREADME（npmから取得して展開）",
+    kind: "measured",
+    verifiedAt: "2026-12-19",
+    reproduce:
+      "npm view @typesafe-ai/sdk versions engines time && npm pack @typesafe-ai/sdk@0.7.0 && tar xzf typesafe-ai-sdk-0.7.0.tgz && cat package/package.json package/README.md package/dist/index.d.mts",
+    note:
+      "2026-12-19時点の最新のバージョンは0.7.0（npmレジストリのtimeは2026-10-14T21:25:39Z）。package.jsonのenginesはnode >=22、READMEは「Install the SDK (Node.js 22 or newer):」と書く。READMEのRequest compressionの節は「The client compresses request bodies of 1 KiB or more with zstd」「zstd requires Node.js 22.15 or newer; on other runtimes, all bodies are sent uncompressed.」としている。index.d.mtsのtimeoutは「Timeout per attempt in milliseconds, without a total retry budget. Default: 10000.」、maxRetriesは「Maximum retries after the initial attempt; `0` disables retries. Default: 2.」、httpStatusesは「Default: 408, 429, and 500–599.」で、0.6.0と同じ。教材のサンプルアプリのコードは、このパッケージとreact 19の型でtsc --noEmitを通して確認した",
+    usedBy: ["/ai-ml/jev/jev-setup", "/ai-ml/jev/jev-state-design", "/ai-ml/jev/jev-triage-app", "/ai-ml/jev/jev-chart-picker-app", "/ai-ml/jev/jev-dashboard-app", "/ai-ml/jev/jev-design-search-app", "/ai-ml/jev/jev-flight-app", "/ai-ml/jev/jev-deploy"],
+  },
+  {
+    id: "typesafe-sdk-python-0-7-6-pypi",
+    title: "typesafe-sdk 0.7.6（TypeSafe AI公式Python SDK）の対応Pythonの版（PyPIのJSON API）",
+    kind: "measured",
+    verifiedAt: "2026-12-19",
+    reproduce:
+      "curl -sS https://pypi.org/pypi/typesafe-sdk/json | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d['info']['version'],d['info']['requires_python'])\"",
+    note:
+      "2026-12-19時点の最新のバージョンは0.7.6で、requires_pythonは >=3.11。0.7.5までの各バージョンは >=3.10。Python 3.10の環境では、バージョンを指定しないpip installが0.7.5以前を選ぶ",
+    usedBy: ["/ai-ml/jev/jev-setup"],
+  },
+  {
+    id: "vercel-docs-cli-env",
+    title: "Vercel Docs — vercel env",
+    url: "https://vercel.com/docs/cli/env",
+    kind: "official-docs",
+    verifiedAt: "2026-12-19",
+    quotes: [
+      "vercel env add [name] --environment [environment]",
+      "vercel env add [name] --environment production,preview",
+      "vercel env list --environment [environment]",
+    ],
+    note: "--environmentを付けるadd・listの形は、ページの各例に「Requires Vercel CLI 64.6.0 or later.」と注記されている。echoで値を渡す例には、値がシェルの履歴に残るのでシークレットには勧めない旨の警告がある",
+    usedBy: ["/ai-ml/jev/jev-deploy"],
+  },
+  {
+    id: "vercel-docs-runtime-logs",
+    title: "Vercel Docs — Runtime logs / vercel logs",
+    url: "https://vercel.com/docs/cli/logs",
+    kind: "official-docs",
+    verifiedAt: "2026-12-19",
+    quotes: [
+      "vercel logs --environment production --query 'level:error' --since 1h",
+      "vercel logs --deployment dpl_xxxxx",
+    ],
+    note: "1つ目の例はRuntime logsのページ（https://vercel.com/docs/logs/runtime）にあり、既定では直近30分の100件を出し、--sinceでさかのぼると説明している。--deploymentはデプロイのIDかURLで絞る",
+    usedBy: ["/ai-ml/jev/jev-deploy"],
+  },
+  {
     id: "typesafe-sdk-python-0-7-0-schemas",
     title: "typesafe-sdk 0.7.0（TypeSafe AI公式Python SDK）のOpenAPI生成スキーマ（PyPIから取得して展開）",
     kind: "measured",
@@ -365,7 +414,7 @@ export const CURATED_SOURCES: Source[] = [
       "Thresholds scale with risk",
       "A Noul answer is a single probability $p$ that the answer is yes, and TypeSafe returns no separate `confidence` for it.",
     ],
-    usedBy: ["/ai-ml/jev/jev-overview", "/ai-ml/jev/jev-primitives", "/ai-ml/jev/jev-advanced"],
+    usedBy: ["/ai-ml/jev/jev-overview", "/ai-ml/jev/jev-primitives", "/ai-ml/jev/jev-advanced", "/ai-ml/jev/jev-adoption"],
   },
   {
     id: "typesafe-docs-python-usage",
