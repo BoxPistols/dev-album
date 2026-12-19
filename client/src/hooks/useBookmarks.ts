@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { createStoredJson } from '@/lib/stored-json';
 
 // 書き込みに失敗しても、このタブの中ではブックマークを保つ（lib/stored-json.ts）
-const bookmarkStore = createStoredJson<string[]>('bookmarked-pages', []);
+export const bookmarkStore = createStoredJson<string[]>('bookmarked-pages', []);
 
 export function useBookmarks() {
   const bookmarks = useSyncExternalStore(bookmarkStore.subscribe, bookmarkStore.getSnapshot);

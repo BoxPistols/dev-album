@@ -65,4 +65,16 @@ describe("createStoredJson", () => {
     expect(store.save(cyclic)).toBe(false);
     expect(store.getSnapshot()).toBe(cyclic);
   });
+
+  it("読み取りに失敗しても、キーが消えたとは見なさず手元の値を返す", () => {
+    const store = createStoredJson<string[]>(KEY, []);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    store.save(["/a"]);
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    expect(store.getSnapshot()).toEqual(["/a"]);
+  });
 });

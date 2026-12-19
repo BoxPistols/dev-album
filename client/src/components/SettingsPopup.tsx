@@ -4,6 +4,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { getIsMac, modKey } from '@/lib/keyLabels';
 import { getAllNotes } from '@/hooks/usePageNotes';
+import { bookmarkStore } from '@/hooks/useBookmarks';
+import { progressStore } from '@/hooks/useProgress';
 import { removeFromStorage, writeStorage } from '@/lib/storage-fallback';
 
 type FontSize = 'small' | 'medium' | 'large';
@@ -54,8 +56,9 @@ export default function SettingsPopup() {
   // データエクスポート
   const handleExport = () => {
     const data = {
-      bookmarks: JSON.parse(localStorage.getItem('bookmarked-pages') || '[]'),
-      completed: JSON.parse(localStorage.getItem('completed-pages') || '[]'),
+      // 保存に失敗していても画面と同じ値を書き出す
+      bookmarks: bookmarkStore.getSnapshot(),
+      completed: progressStore.getSnapshot(),
       notes: getAllNotes(),
       settings: { fontSize, mode, layoutMode },
       exportedAt: new Date().toISOString(),

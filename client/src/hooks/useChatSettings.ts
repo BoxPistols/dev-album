@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { writeStorage } from "@/lib/storage-fallback";
+import { removeFromStorage, writeStorage } from "@/lib/storage-fallback";
 
 const STORAGE_KEY = "chat-settings";
 
@@ -49,7 +49,9 @@ function loadSettings(): ChatSettings {
 }
 
 function saveSettings(settings: ChatSettings) {
-  writeStorage(STORAGE_KEY, JSON.stringify(settings));
+  if (writeStorage(STORAGE_KEY, JSON.stringify(settings))) return;
+  // キーを消そうとして書けなかったら項目ごと消す（古いキーを残さない。削除は容量を使わない）
+  if (!settings.userApiKey) removeFromStorage(STORAGE_KEY);
 }
 
 export function useChatSettings() {

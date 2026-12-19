@@ -98,7 +98,11 @@ const achievementStore = createStoredJson<UnlockedAchievement[]>(STORAGE_KEY, []
 
 // ── チャレンジ正解カウント ──
 
+// 書き込みに失敗したときの正解数。このタブの中では保存値より優先する
+let unsavedPassCount: number | null = null;
+
 export function getChallengePassCount(): number {
+  if (unsavedPassCount !== null) return unsavedPassCount;
   try {
     return parseInt(localStorage.getItem(CHALLENGE_COUNT_KEY) || "0", 10);
   } catch {
@@ -108,7 +112,7 @@ export function getChallengePassCount(): number {
 
 export function incrementChallengePassCount(): number {
   const count = getChallengePassCount() + 1;
-  writeStorage(CHALLENGE_COUNT_KEY, String(count));
+  unsavedPassCount = writeStorage(CHALLENGE_COUNT_KEY, String(count)) ? null : count;
   return count;
 }
 

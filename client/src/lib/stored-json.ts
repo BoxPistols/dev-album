@@ -37,7 +37,13 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
       };
     },
     getSnapshot() {
-      const raw = readStorage(key);
+      let raw: string | null;
+      try {
+        raw = localStorage.getItem(key);
+      } catch {
+        // 読めないだけならキーが消えたとは限らないので、手元の値を返す
+        return value;
+      }
       if (raw !== storedRaw) {
         storedRaw = raw;
         value = parse(raw);
