@@ -4,7 +4,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import { useState } from "react";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo from "./Demo";
+import Demo from "@/features/threejs/Demo";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, LIGHTS } from "./snippets";

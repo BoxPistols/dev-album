@@ -5,7 +5,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo from "./Demo";
+import Demo from "@/features/threejs/Demo";
 import { STAGE, HARBOR_DATA, BUILD_TERRAIN, LIGHTS } from "./snippets";
 
 const VIEWER_DEMO = "https://harbor-depth-3d-threejs.netlify.app/";

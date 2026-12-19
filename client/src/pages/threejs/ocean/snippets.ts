@@ -2,7 +2,7 @@
 // 波の式はここ1か所に置き、4ページで同じものを使う（ページごとに式が変わらないようにする）。
 // プレビューは素のThree.js（グローバルのTHREE）で動くので、各デモはこの文字列をつないで1本のコードにする。
 
-import { STAGE } from "../dataviz/snippets";
+import { STAGE } from "@/features/threejs/stage";
 
 /** 土台：データ可視化編と同じレンダラー・カメラ操作に、海を見る位置を足す */
 export const OCEAN_STAGE = `${STAGE}
@@ -93,7 +93,7 @@ interface OceanOptions {
   foamAt: number;
   /** トーンマッピングと色空間の変換 */
   tone: boolean;
-  /** さざ波（ノイズで法線を揺らす）。falseならノイズを使わない */
+  /** さざ波（ノイズで法線を揺らす）。省くとノイズのコードを入れない（3ページ目）。falseはコードを入れたまま強さ（uRipple）を0にする（4ページ目の切り替え） */
   ripple?: boolean;
 }
 
@@ -105,7 +105,9 @@ const toneLines = (tone: boolean) =>
     : "";
 
 /** 空の球と海面を作るコード。3ページ目と4ページ目で使う */
-export const oceanScene = ({ segments, steep, reflect, foam, foamAt, tone, ripple }: OceanOptions) => `${WAVES}${SKY}${ripple === undefined ? "" : NOISE}
+export const oceanScene = ({ segments, steep, reflect, foam, foamAt, tone, ripple }: OceanOptions) => {
+  const withNoise = ripple !== undefined;   // ノイズのコードを入れるか（4ページ目だけ）
+  return `${WAVES}${SKY}${withNoise ? NOISE : ""}
 const TONE = ${tone};   // トーンマッピングと色空間の変換
 renderer.toneMapping = TONE ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
 const shared = { uTime: { value: 0 }, uSun: { value: SUN } };
@@ -123,7 +125,10 @@ const skyMat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(sky(normalize(vDir)), 1.0);${toneLines(tone)}
     }\`,
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), skyMat));
+const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), skyMat);
+scene.add(skyMesh);
+// 球の中心をカメラに合わせ続ける。中心がずれると、頂点の位置が「カメラから見た向き」と食い違い、空の太陽と海に映る太陽がずれる
+onFrame.push(() => { skyMesh.position.copy(camera.position); });
 
 // ---- 海面 ----
 const SEGMENTS = ${segments};   // 板の一辺の分割数
@@ -133,8 +138,8 @@ const oceanMat = new THREE.ShaderMaterial({
     uSteep: { value: ${steep} }, uCount: { value: 4 }, uWaves: { value: WAVES },
     uReflect: { value: ${reflect ? 1 : 0} },   // 空の映り込み
     uFoam: { value: ${foam ? 1 : 0} },      // 泡
-    uFoamAt: { value: ${foamAt} },   // 泡が出はじめる高さ（m）${ripple === undefined ? "" : `
-    uRipple: { value: ${ripple ? 1 : 0} },    // さざ波`}
+    uFoamAt: { value: ${foamAt} },   // 泡が出はじめる高さ（m）${withNoise ? `
+    uRipple: { value: ${ripple ? 1 : 0} },    // さざ波` : ""}
   },
   vertexShader: WAVES_GLSL + \`
     varying vec3 vW;   // 波で動いた後の位置
@@ -145,19 +150,19 @@ const oceanMat = new THREE.ShaderMaterial({
       vW = q; vN = n;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.0);
     }\`,
-  fragmentShader: SKY_GLSL + ${ripple === undefined ? "" : "NOISE_GLSL + "}\`
-    uniform float uReflect, uFoam, uFoamAt;${ripple === undefined ? "" : `
-    uniform float uTime, uRipple;`}
+  fragmentShader: SKY_GLSL + ${withNoise ? "NOISE_GLSL + " : ""}\`
+    uniform float uReflect, uFoam, uFoamAt;${withNoise ? `
+    uniform float uTime, uRipple;` : ""}
     varying vec3 vW;
     varying vec3 vN;
     void main() {
       vec3 n = normalize(vN);
-      vec3 v = normalize(cameraPosition - vW);${ripple === undefined ? "" : `
+      vec3 v = normalize(cameraPosition - vW);${withNoise ? `
       // さざ波：ノイズの高さを少し離れた2点と比べ、その差で法線を傾ける（有限差分）
       vec2 p = vW.xz * 1.4 + uTime * vec2(0.35, 0.2);
       float e = 0.06, h = fbm(p);
       float near = 1.0 - smoothstep(8.0, 34.0, length(cameraPosition - vW)) * 0.85;   // 遠くは模様が画素より細かくなり、ちらつくので弱める
-      n = normalize(n + vec3(h - fbm(p + vec2(e, 0.0)), 0.0, h - fbm(p + vec2(0.0, e))) / e * 0.22 * near * uRipple);`}
+      n = normalize(n + vec3(h - fbm(p + vec2(e, 0.0)), 0.0, h - fbm(p + vec2(0.0, e))) / e * 0.22 * near * uRipple);` : ""}
       // 水そのものの色：波の谷は暗く、峰は光が透けて明るい
       vec3 col = mix(vec3(0.005, 0.045, 0.09), vec3(0.02, 0.24, 0.26), smoothstep(-0.7, 1.0, vW.y));
       // 映り込み：視線を法線で折り返した向きの空の色を、フレネルの割合で混ぜる
@@ -165,7 +170,7 @@ const oceanMat = new THREE.ShaderMaterial({
       float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
       col = mix(col, sky(r), fresnel * uReflect);
       // 泡：波の峰の高い所を白くする
-      float crest = vW.y${ripple === undefined ? "" : " + (fbm(vW.xz * 2.5 + uTime * 0.1) - 0.5) * 0.5 * uRipple"};
+      float crest = vW.y${withNoise ? " + (fbm(vW.xz * 2.5 + uTime * 0.1) - 0.5) * 0.5 * uRipple" : ""};
       col = mix(col, vec3(0.9), smoothstep(uFoamAt, uFoamAt + 0.3, crest) * uFoam);
       // 板の端は地平線の色へ溶かし、海が途切れて見えないようにする
       col = mix(col, sky(normalize(vec3(-v.x, 0.0, -v.z))), smoothstep(30.0, 40.0, length(vW.xz)));
@@ -174,3 +179,4 @@ const oceanMat = new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(new THREE.PlaneGeometry(80, 80, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2), oceanMat));
 `;
+};

@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
-import Demo, { Toggle } from "../dataviz/Demo";
+import Demo, { Toggle } from "@/features/threejs/Demo";
 import { OCEAN_STAGE, WAVES } from "./snippets";
 
 const NORMAL_MODES = [
@@ -15,8 +15,9 @@ const NORMAL_MODES = [
   { id: 1, label: "画素の差分" },
   { id: 2, label: "式の微分" },
 ] as const;
+type NormalMode = (typeof NORMAL_MODES)[number]["id"];
 
-const lit = (mode: number, segments: number, asColor: boolean) => `${OCEAN_STAGE}${WAVES}
+const lit = (mode: NormalMode, segments: number, asColor: boolean) => `${OCEAN_STAGE}${WAVES}
 const MODE = ${mode};           // 法線の求め方（0：板のまま、1：画素の差分、2：式の微分）
 const SEGMENTS = ${segments};     // 板の一辺の分割数
 const AS_COLOR = ${asColor};   // 法線の向きを色で表示する
@@ -58,7 +59,7 @@ onFrame.push((t) => { mat.uniforms.uTime.value = t; });
 `;
 
 export default function OceanNormalsPage() {
-  const [mode, setMode] = useState(2);
+  const [mode, setMode] = useState<NormalMode>(2);
   const [segments, setSegments] = useState(160);
   const [asColor, setAsColor] = useState(false);
 
