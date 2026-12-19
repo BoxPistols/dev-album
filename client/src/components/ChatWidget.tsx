@@ -404,6 +404,11 @@ export default function ChatWidget() {
                     {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 </div>
+                {chatSettings.staleKeyStored && (
+                  <p role="alert" className="text-[12px] text-foreground font-medium mt-1">
+                    保存済みのキーをブラウザーから消せませんでした。ブラウザーの設定で、このサイトのデータを削除してください
+                  </p>
+                )}
                 <p className="text-[12px] text-muted-foreground mt-1">
                   キーはこのブラウザのlocalStorageに平文で保存されます。共有のPCでは使い終えたら欄を空にしてください。設定すると1日の上限がなくなります
                 </p>

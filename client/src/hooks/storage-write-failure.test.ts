@@ -31,4 +31,15 @@ describe("書き込みが失敗するとき", () => {
     act(() => result.current.setUserApiKey(""));
     expect(localStorage.getItem("chat-settings")).toBeNull();
   });
+
+  it("書き込みも削除も失敗したら、キーが残っていることを知らせる", () => {
+    localStorage.setItem("chat-settings", JSON.stringify({ modelId: "gpt-6-luna", userApiKey: "old-key" }));
+    const { result } = renderHook(() => useChatSettings());
+    failWrites();
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    act(() => result.current.setUserApiKey(""));
+    expect(result.current.staleKeyStored).toBe(true);
+  });
 });
