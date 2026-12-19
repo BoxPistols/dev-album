@@ -19,6 +19,8 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
   // 最後にストレージで見た文字列。undefinedはまだ読んでいない印
   let storedRaw: string | null | undefined;
   let value = fallback;
+  // 一度も読めないまま保存に失敗したら、次に読めた中身は比べる基準として覚えるだけにする
+  let adoptNextRead = false;
 
   const parse = (raw: string | null): T => {
     if (raw === null) return fallback;
@@ -44,6 +46,11 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
         // 読めないだけならキーが消えたとは限らないので、手元の値を返す
         return value;
       }
+      if (adoptNextRead) {
+        adoptNextRead = false;
+        storedRaw = raw;
+        return value;
+      }
       if (raw !== storedRaw) {
         storedRaw = raw;
         value = parse(raw);
@@ -62,11 +69,14 @@ export function createStoredJson<T>(key: string, fallback: T): StoredJson<T> {
       // 書けなければ今のストレージの中身を覚えておき、それが外から変わるまで手元の値を返す
       if (saved) {
         storedRaw = json as string;
+        adoptNextRead = false;
       } else {
         try {
           storedRaw = localStorage.getItem(key);
+          adoptNextRead = false;
         } catch {
           // 読めなければ最後に見た中身のままにする（読み取りが戻ったとき、古い保存値で上書きしないように）
+          if (storedRaw === undefined) adoptNextRead = true;
         }
       }
       value = next;

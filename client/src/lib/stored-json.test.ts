@@ -93,4 +93,22 @@ describe("createStoredJson", () => {
     setItem.mockRestore();
     expect(store.getSnapshot()).toEqual(["/new"]);
   });
+
+  it("一度も読めないまま保存に失敗し、あとで読み取りが戻っても、手元の値を保つ", () => {
+    localStorage.setItem(KEY, '["/old"]');
+    const store = createStoredJson<string[]>(KEY, []);
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    store.save(["/new"]);
+    getItem.mockRestore();
+    setItem.mockRestore();
+    expect(store.getSnapshot()).toEqual(["/new"]);
+    // 基準を覚えた後は、外からの変更を読み直す
+    localStorage.setItem(KEY, '["/other"]');
+    expect(store.getSnapshot()).toEqual(["/other"]);
+  });
 });
