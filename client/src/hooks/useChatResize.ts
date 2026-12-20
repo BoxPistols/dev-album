@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import { writeStorage } from "@/lib/storage-fallback";
 
 const STORAGE_KEY = "chat-panel-size";
 
@@ -29,7 +30,7 @@ function loadSize(): PanelSize {
 }
 
 function saveSize(size: PanelSize) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(size));
+  writeStorage(STORAGE_KEY, JSON.stringify(size));
 }
 
 type ResizeDirection = "top" | "left" | "top-left";

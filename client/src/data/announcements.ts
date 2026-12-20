@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-19-storage-quota-safe",
+    date: "2026-12-19",
+    title: "保存の容量がいっぱいのときも、ページが表示されるようにした",
+    description:
+      "ブラウザーの保存領域が書き込めない状態だと、テーマやレイアウトを保存しようとしてページが表示されなかった。いまは表示され、ステップの完了やブックマークはタブを開いている間だけ覚える。",
+    category: "fix",
+    link: "/policy/privacy",
+  },
+  {
+    id: "2026-12-19-preview-storage-fallback",
+    date: "2026-12-19",
+    title: "サイトのデータを遮断したブラウザーでも、localStorageを使う教材のデモが動くようにした",
+    description:
+      "カスタムHooksやダークモードの実装など、localStorageに保存するデモがプレビューの中でエラーになっていた。いまはタブを開いている間だけ値を覚えて動く。",
+    category: "fix",
+    link: "/react/hooks-deep/custom-hooks",
+  },
+  {
     id: "2026-12-19-security-manual",
     date: "2026-12-19",
     title: "Webセキュリティ入門のマニュアルを追加した",

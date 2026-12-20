@@ -1,6 +1,7 @@
 // サイトのデータを遮断したブラウザーでは、window.localStorage・window.sessionStorageを読むだけでSecurityErrorになる。
 // アプリの各所（学習記録・テーマ・レイアウトなど）は読める前提で書かれており、1か所でも投げると画面が真っ白になる。
 // そこで起動の最初に1度だけ確かめ、読めなければ、タブを開いている間だけ値を覚えるメモリ上のStorageに差し替える。
+// 読めても書けない環境（容量切れなど）に備え、書き込みはreadStorage・writeStorage・removeFromStorageを通す。
 
 type StorageName = "localStorage" | "sessionStorage";
 const STORAGE_NAMES: readonly StorageName[] = ["localStorage", "sessionStorage"];
@@ -57,3 +58,54 @@ export function installStorageFallback(target: object): StorageName[] {
   }
   return replaced;
 }
+
+/** localStorageから読む。読めなければnull */
+export function readStorage(key: string, storage?: Pick<Storage, "getItem">): string | null {
+  try {
+    return (storage ?? localStorage).getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** localStorageへ書く。容量切れなどで書けなければfalseを返し、例外は出さない */
+export function writeStorage(key: string, value: string, storage?: Pick<Storage, "setItem">): boolean {
+  try {
+    (storage ?? localStorage).setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** localStorageから消す。消せなければfalseを返し、例外は出さない */
+export function removeFromStorage(key: string, storage?: Pick<Storage, "removeItem">): boolean {
+  try {
+    (storage ?? localStorage).removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * プレビューのiframe（srcdoc）に入れるスクリプト。iframeは別のwindowを持つので、親で差し替えても効かない。
+ * 教材のデモが使うlocalStorageを、遮断されたブラウザーでもメモリ上で動かす。中身はinstallStorageFallbackと同じ
+ */
+export const STORAGE_FALLBACK_SCRIPT = `<script>
+(function (w) {
+  ['localStorage', 'sessionStorage'].forEach(function (name) {
+    try { void w[name]; return; } catch (e) {}
+    var data = new Map();
+    var s = {
+      getItem: function (k) { k = String(k); return data.has(k) ? data.get(k) : null; },
+      setItem: function (k, v) { data.set(String(k), String(v)); },
+      removeItem: function (k) { data.delete(String(k)); },
+      clear: function () { data.clear(); },
+      key: function (i) { var keys = Array.from(data.keys()); return i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(s, 'length', { get: function () { return data.size; } });
+    try { Object.defineProperty(w, name, { value: s, configurable: true }); } catch (e) {}
+  });
+})(window);
+<\/script>`;

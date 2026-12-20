@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { removeFromStorage, writeStorage } from '@/lib/storage-fallback';
 
 const PREFIX = 'page-note:';
 
@@ -14,9 +15,9 @@ export function usePageNotes(path: string) {
   const setNote = useCallback((value: string) => {
     setNoteState(value);
     if (value) {
-      localStorage.setItem(PREFIX + path, value);
+      writeStorage(PREFIX + path, value);
     } else {
-      localStorage.removeItem(PREFIX + path);
+      removeFromStorage(PREFIX + path);
     }
   }, [path]);
 

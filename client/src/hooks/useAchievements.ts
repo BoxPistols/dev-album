@@ -1,6 +1,10 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { pages, sections, getSectionPages } from "@/lib/navigation";
 import type { ManualId } from "@/lib/navigation";
+import { writeStorage } from "@/lib/storage-fallback";
+import { createStoredJson } from "@/lib/stored-json";
+import { progressStore } from "./useProgress";
+import { streakStore, type StreakData } from "./useStreak";
 
 // ── 実績定義 ──
 
@@ -89,55 +93,16 @@ export interface UnlockedAchievement {
   unlockedAt: string; // ISO string
 }
 
-function getSnapshot(): UnlockedAchievement[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-const listeners = new Set<() => void>();
-
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
-function emitChange() {
-  listeners.forEach((cb) => cb());
-}
-
-let cachedJson: string;
-let cachedValue: UnlockedAchievement[];
-try {
-  cachedJson = localStorage.getItem(STORAGE_KEY) || "[]";
-  cachedValue = getSnapshot();
-} catch {
-  cachedJson = "[]";
-  cachedValue = [];
-}
-
-function getStableSnapshot(): UnlockedAchievement[] {
-  const raw = localStorage.getItem(STORAGE_KEY) || "[]";
-  if (raw !== cachedJson) {
-    cachedJson = raw;
-    cachedValue = JSON.parse(raw);
-  }
-  return cachedValue;
-}
-
-function saveAchievements(data: UnlockedAchievement[]) {
-  const json = JSON.stringify(data);
-  localStorage.setItem(STORAGE_KEY, json);
-  cachedJson = json;
-  cachedValue = data;
-  emitChange();
-}
+// 書き込みに失敗しても、このタブの中では解除した実績を保つ（lib/stored-json.ts）
+const achievementStore = createStoredJson<UnlockedAchievement[]>(STORAGE_KEY, []);
 
 // ── チャレンジ正解カウント ──
 
+// 書き込みに失敗したときの正解数。このタブの中では保存値より優先する
+let unsavedPassCount: number | null = null;
+
 export function getChallengePassCount(): number {
+  if (unsavedPassCount !== null) return unsavedPassCount;
   try {
     return parseInt(localStorage.getItem(CHALLENGE_COUNT_KEY) || "0", 10);
   } catch {
@@ -147,29 +112,15 @@ export function getChallengePassCount(): number {
 
 export function incrementChallengePassCount(): number {
   const count = getChallengePassCount() + 1;
-  localStorage.setItem(CHALLENGE_COUNT_KEY, String(count));
+  unsavedPassCount = writeStorage(CHALLENGE_COUNT_KEY, String(count)) ? null : count;
   return count;
 }
 
 // ── ヘルパー ──
 
-function getCompletedPaths(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem("completed-pages") || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function getStreakData(): { currentStreak: number; lastActiveDate: string } {
-  try {
-    const raw = localStorage.getItem("streak-data");
-    if (!raw) return { currentStreak: 0, lastActiveDate: "" };
-    return JSON.parse(raw);
-  } catch {
-    return { currentStreak: 0, lastActiveDate: "" };
-  }
-}
+// 学習記録とストリークは、それぞれのフックと同じものを読む（書き込みに失敗したときの手元の値も含めて）
+const getCompletedPaths = (): string[] => progressStore.getSnapshot();
+const getStreakData = (): StreakData => streakStore.getSnapshot();
 
 function countByManual(completedPaths: string[], manualId: ManualId): number {
   const manualPaths = new Set(
@@ -197,7 +148,7 @@ export type NewlyUnlocked = AchievementDef[];
  * 現在の状態をチェックして、新たに解除された実績を返す
  */
 export function checkAchievements(): NewlyUnlocked {
-  const unlocked = getSnapshot();
+  const unlocked = achievementStore.getSnapshot();
   const unlockedIds = new Set(unlocked.map((a) => a.id));
   const completedPaths = getCompletedPaths();
   const streakData = getStreakData();
@@ -232,7 +183,7 @@ export function checkAchievements(): NewlyUnlocked {
       ...unlocked,
       ...newlyUnlocked.map((a) => ({ id: a.id, unlockedAt: now })),
     ];
-    saveAchievements(updated);
+    achievementStore.save(updated);
   }
 
   return newlyUnlocked;
@@ -242,8 +193,8 @@ export function checkAchievements(): NewlyUnlocked {
 
 export function useAchievements() {
   const unlockedAchievements = useSyncExternalStore(
-    subscribe,
-    getStableSnapshot,
+    achievementStore.subscribe,
+    achievementStore.getSnapshot,
   );
 
   const isUnlocked = useCallback(
