@@ -32,6 +32,7 @@ jobs:
         && !contains(github.event.review.body, '@claude-review')
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))
+        && !contains(github.event.issue.body, '@claude-review') && !contains(github.event.issue.title, '@claude-review')
         && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     # 同じissue・PRへの依頼は順に処理する。途中で止めると半端な変更が残るので、取り消さない。
     # 組はジョブに付ける。ワークフローに付けると、@claudeを含まないコメント（ほかのレビューの行コメントなど）の回も
