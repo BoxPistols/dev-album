@@ -20,13 +20,31 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: "2026-12-19-security-visual-guide",
-    date: "2026-12-19",
+    id: "2026-12-21-security-visual-guide",
+    date: "2026-12-21",
     title: "Webセキュリティ入門に攻撃の流れの図と演習の手順を追加した",
     description:
       "各演習ページで、攻撃が通るときと直したあとの流れを図で比べられる。コードには「読むための例」「自分のプロジェクトで使う例」の印を付け、演習はインストール不要でページの中のエディタで書き換えることを先頭に示した。出典が多いページでは一覧を閉じて表示する。",
     category: "update",
     link: "/security/injection/sql-injection",
+  },
+  {
+    id: "2026-12-19-storage-quota-safe",
+    date: "2026-12-19",
+    title: "保存の容量がいっぱいのときも、ページが表示されるようにした",
+    description:
+      "ブラウザーの保存領域が書き込めない状態だと、テーマやレイアウトを保存しようとしてページが表示されなかった。いまは表示され、ステップの完了やブックマークはタブを開いている間だけ覚える。",
+    category: "fix",
+    link: "/policy/privacy",
+  },
+  {
+    id: "2026-12-19-preview-storage-fallback",
+    date: "2026-12-19",
+    title: "サイトのデータを遮断したブラウザーでも、localStorageを使う教材のデモが動くようにした",
+    description:
+      "カスタムHooksやダークモードの実装など、localStorageに保存するデモがプレビューの中でエラーになっていた。いまはタブを開いている間だけ値を覚えて動く。",
+    category: "fix",
+    link: "/react/hooks-deep/custom-hooks",
   },
   {
     id: "2026-12-19-security-manual",

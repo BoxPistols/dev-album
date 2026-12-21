@@ -1,8 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { createStoredJson } from "@/lib/stored-json";
 
-const STORAGE_KEY = "streak-data";
-
-interface StreakData {
+export interface StreakData {
   /** 最後にアクティビティを記録した日 (YYYY-MM-DD) */
   lastActiveDate: string;
   /** 現在の連続日数 */
@@ -21,58 +20,15 @@ function yesterday(): string {
   return d.toISOString().slice(0, 10);
 }
 
-function getSnapshot(): StreakData {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { lastActiveDate: "", currentStreak: 0, activeDates: [] };
-    return JSON.parse(raw);
-  } catch {
-    return { lastActiveDate: "", currentStreak: 0, activeDates: [] };
-  }
-}
-
-const listeners = new Set<() => void>();
-
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
-function emitChange() {
-  listeners.forEach((cb) => cb());
-}
-
-let cachedJson: string;
-let cachedValue: StreakData;
-try {
-  cachedJson = localStorage.getItem(STORAGE_KEY) || "";
-  cachedValue = getSnapshot();
-} catch {
-  cachedJson = "";
-  cachedValue = { lastActiveDate: "", currentStreak: 0, activeDates: [] };
-}
-
-function getStableSnapshot(): StreakData {
-  const raw = localStorage.getItem(STORAGE_KEY) || "";
-  if (raw !== cachedJson) {
-    cachedJson = raw;
-    cachedValue = raw
-      ? JSON.parse(raw)
-      : { lastActiveDate: "", currentStreak: 0, activeDates: [] };
-  }
-  return cachedValue;
-}
-
-function save(data: StreakData) {
-  const json = JSON.stringify(data);
-  localStorage.setItem(STORAGE_KEY, json);
-  cachedJson = json;
-  cachedValue = data;
-  emitChange();
-}
+// 書き込みに失敗しても、このタブの中では記録を保つ（lib/stored-json.ts）
+export const streakStore = createStoredJson<StreakData>("streak-data", {
+  lastActiveDate: "",
+  currentStreak: 0,
+  activeDates: [],
+});
 
 export function useStreak() {
-  const data = useSyncExternalStore(subscribe, getStableSnapshot);
+  const data = useSyncExternalStore(streakStore.subscribe, streakStore.getSnapshot);
 
   const isActiveToday = data.lastActiveDate === today();
 
@@ -88,7 +44,7 @@ export function useStreak() {
   })();
 
   const recordActivity = useCallback(() => {
-    const current = getSnapshot();
+    const current = streakStore.getSnapshot();
     const t = today();
     const y = yesterday();
 
@@ -110,7 +66,7 @@ export function useStreak() {
       ? current.activeDates
       : [...current.activeDates, t];
 
-    save({
+    streakStore.save({
       lastActiveDate: t,
       currentStreak: newStreak,
       activeDates,

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { writeStorage } from '@/lib/storage-fallback';
 
 type LayoutMode = 'normal' | 'wide';
 
@@ -17,7 +18,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    localStorage.setItem('layout-mode', layoutMode);
+    writeStorage('layout-mode', layoutMode);
   }, [layoutMode]);
 
   const toggleLayout = () => {

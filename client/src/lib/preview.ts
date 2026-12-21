@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { transform } from 'sucrase';
+import { STORAGE_FALLBACK_SCRIPT } from './storage-fallback';
 
 /** プレビュー iframe に追加読み込みできる外部ライブラリ */
 export type PreviewLib = 'mui' | 'tailwind' | 'styled-components' | 'emotion';
@@ -138,6 +139,7 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.5;}</style></head>
   return `<!DOCTYPE html>
 <html${needsTailwind && isDark ? ' class="dark"' : ''}><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
+${STORAGE_FALLBACK_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="${REACT_UMD_URL}"><\/script>
 <script src="${REACT_DOM_UMD_URL}"><\/script>
@@ -255,6 +257,7 @@ export function buildThreePreviewHtml(code: string, isDark = true): string {
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
+${STORAGE_FALLBACK_SCRIPT}
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: ${bgColor}; overflow: hidden; }
@@ -359,6 +362,7 @@ export function buildP5PreviewHtml(code: string, isDark = true): string {
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${P5_PREVIEW_CSP}">
+${STORAGE_FALLBACK_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; }

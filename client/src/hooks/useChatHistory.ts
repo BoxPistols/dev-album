@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { removeFromStorage } from "@/lib/storage-fallback";
 
 const STORAGE_KEY = "chat-history";
 const MAX_MESSAGES = 50;
@@ -27,6 +28,16 @@ function saveMessages(messages: ChatMessage[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
 }
 
+// 容量切れなどで保存できなくても、画面上の履歴はそのまま使えるようにする
+// （saveMessagesはプライバシーポリシーの出典として引用されているので、本体は変えない）
+function persistMessages(messages: ChatMessage[]) {
+  try {
+    saveMessages(messages);
+  } catch {
+    // 保存できなかった履歴は、このタブを閉じると消える
+  }
+}
+
 export function useChatHistory() {
   const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
 
@@ -45,7 +56,7 @@ export function useChatHistory() {
       };
       setMessages((prev) => {
         const next = [...prev, msg].slice(-MAX_MESSAGES);
-        saveMessages(next);
+        persistMessages(next);
         return next;
       });
       return msg;
@@ -61,14 +72,14 @@ export function useChatHistory() {
         ...updated[updated.length - 1],
         content,
       };
-      saveMessages(updated);
+      persistMessages(updated);
       return updated;
     });
   }, []);
 
   const clearHistory = useCallback(() => {
     setMessages([]);
-    localStorage.removeItem(STORAGE_KEY);
+    removeFromStorage(STORAGE_KEY);
   }, []);
 
   return { messages, addMessage, updateLastMessage, clearHistory };

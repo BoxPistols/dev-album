@@ -4,6 +4,9 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { getIsMac, modKey } from '@/lib/keyLabels';
 import { getAllNotes } from '@/hooks/usePageNotes';
+import { bookmarkStore } from '@/hooks/useBookmarks';
+import { progressStore } from '@/hooks/useProgress';
+import { removeFromStorage, writeStorage } from '@/lib/storage-fallback';
 
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -27,7 +30,7 @@ export default function SettingsPopup() {
     const root = document.documentElement;
     root.classList.remove('font-small', 'font-medium', 'font-large');
     root.classList.add(`font-${fontSize}`);
-    localStorage.setItem('font-size', fontSize);
+    writeStorage('font-size', fontSize);
   }, [fontSize]);
 
   // キーボードショートカット
@@ -53,8 +56,9 @@ export default function SettingsPopup() {
   // データエクスポート
   const handleExport = () => {
     const data = {
-      bookmarks: JSON.parse(localStorage.getItem('bookmarked-pages') || '[]'),
-      completed: JSON.parse(localStorage.getItem('completed-pages') || '[]'),
+      // 保存に失敗していても画面と同じ値を書き出す
+      bookmarks: bookmarkStore.getSnapshot(),
+      completed: progressStore.getSnapshot(),
       notes: getAllNotes(),
       settings: { fontSize, mode, layoutMode },
       exportedAt: new Date().toISOString(),
@@ -71,16 +75,16 @@ export default function SettingsPopup() {
   // データリセット
   const handleReset = () => {
     if (confirm('学習進捗、ブックマーク、メモをすべて削除しますか？この操作は取り消せません。')) {
-      localStorage.removeItem('bookmarked-pages');
-      localStorage.removeItem('completed-pages');
+      removeFromStorage('bookmarked-pages');
+      removeFromStorage('completed-pages');
       // メモを削除
+      // 先にキーを集めてから消す（削除に失敗しても同じキーを見続けないように）
+      const noteKeys: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key?.startsWith('page-note:')) {
-          localStorage.removeItem(key);
-          i--; // 削除したのでインデックスを調整
-        }
+        if (key?.startsWith('page-note:')) noteKeys.push(key);
       }
+      noteKeys.forEach((key) => removeFromStorage(key));
       window.location.reload();
     }
   };

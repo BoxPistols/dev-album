@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { writeStorage } from "@/lib/storage-fallback";
 
 type ThemeMode = "system" | "light" | "dark" | "dark-soft";
 export type ResolvedTheme = "light" | "dark" | "dark-soft";
@@ -74,7 +75,7 @@ export function ThemeProvider({
     const resolved = resolveTheme(mode);
     setTheme(resolved);
     applyThemeClasses(resolved);
-    localStorage.setItem("theme-mode", mode);
+    writeStorage("theme-mode", mode);
   }, [mode]);
 
   // systemモード時にOS設定変更を監視

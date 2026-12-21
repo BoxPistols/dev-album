@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { removeFromStorage, writeStorage } from "@/lib/storage-fallback";
 
 const STORAGE_KEY = "chat-settings";
 
@@ -47,12 +48,18 @@ function loadSettings(): ChatSettings {
   }
 }
 
-function saveSettings(settings: ChatSettings) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+/** 戻り値は、保存済みのAPIキーが消せずに残っているかどうか */
+function saveSettings(settings: ChatSettings): boolean {
+  if (writeStorage(STORAGE_KEY, JSON.stringify(settings))) return false;
+  // キーを消そうとして書けなかったら項目ごと消す（古いキーを残さない。削除は容量を使わない）
+  if (!settings.userApiKey) return !removeFromStorage(STORAGE_KEY);
+  return false;
 }
 
 export function useChatSettings() {
   const [settings, setSettings] = useState<ChatSettings>(loadSettings);
+  // 欄を空にしてもストレージから消せなかったとき、画面で知らせるための印
+  const [staleKeyStored, setStaleKeyStored] = useState(false);
 
   const selectedModel =
     MODEL_OPTIONS.find((m) => m.id === settings.modelId) || MODEL_OPTIONS[0];
@@ -69,13 +76,14 @@ export function useChatSettings() {
     });
   }, []);
 
-  const setUserApiKey = useCallback((userApiKey: string) => {
-    setSettings((prev) => {
-      const next = { ...prev, userApiKey };
-      saveSettings(next);
-      return next;
-    });
-  }, []);
+  const setUserApiKey = useCallback(
+    (userApiKey: string) => {
+      const next = { ...settings, userApiKey };
+      setStaleKeyStored(saveSettings(next));
+      setSettings(next);
+    },
+    [settings],
+  );
 
   return {
     modelId: settings.modelId,
@@ -84,5 +92,6 @@ export function useChatSettings() {
     isModelAvailable,
     setModelId,
     setUserApiKey,
+    staleKeyStored,
   };
 }

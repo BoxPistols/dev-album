@@ -1,52 +1,19 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { createStoredJson } from '@/lib/stored-json';
 
-const STORAGE_KEY = 'completed-pages';
-
-function getSnapshot(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-const listeners = new Set<() => void>();
-
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
-function emitChange() {
-  listeners.forEach((cb) => cb());
-}
-
-let cachedJson = localStorage.getItem(STORAGE_KEY) || '[]';
-let cachedValue: string[] = getSnapshot();
-
-function getStableSnapshot(): string[] {
-  const raw = localStorage.getItem(STORAGE_KEY) || '[]';
-  if (raw !== cachedJson) {
-    cachedJson = raw;
-    cachedValue = JSON.parse(raw);
-  }
-  return cachedValue;
-}
+// 書き込みに失敗しても、このタブの中では完了の印を保つ（lib/stored-json.ts）
+export const progressStore = createStoredJson<string[]>('completed-pages', []);
 
 export function useProgress() {
-  const completedPaths = useSyncExternalStore(subscribe, getStableSnapshot);
+  const completedPaths = useSyncExternalStore(progressStore.subscribe, progressStore.getSnapshot);
 
   const toggleCompleted = useCallback((path: string) => {
-    const current = getSnapshot();
+    const current = progressStore.getSnapshot();
     const isCompleted = current.includes(path);
     const next = isCompleted
       ? current.filter((p) => p !== path)
       : [...current, path];
-    
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    cachedJson = JSON.stringify(next);
-    cachedValue = next;
-    emitChange();
+    progressStore.save(next);
   }, []);
 
   const isCompleted = useCallback(
