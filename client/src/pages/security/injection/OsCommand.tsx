@@ -95,18 +95,18 @@ export default function OsCommand() {
                   {
                     icon: Server,
                     actor: "サーバー",
-                    text: "宛先の形を確かめ、シェルを通さず引数の配列で起動する",
+                    text: "宛先の形を確かめ、ホスト名の文字以外を含むので断る",
                     mark: "safe",
                   },
                   {
                     icon: Terminal,
                     actor: "ping",
-                    text: "値の全体を1つの宛先として扱う",
+                    text: "起動しない。形が正しい宛先だけを、シェルを通さず引数の配列で渡す",
                   },
                   {
                     icon: Ban,
                     actor: "結果",
-                    text: "宛先として不正なので、コマンドは足されない",
+                    text: "エラーを返し、コマンドは足されない",
                   },
                 ]}
               />

@@ -32,9 +32,13 @@ const GUIDE: { icon: LucideIcon; title: string; where: string }[] = [
   {
     icon: MousePointerClick,
     title: "入力例を選んで送る",
-    where: "左の模擬ブラウザ",
+    where: "模擬ブラウザ",
   },
-  { icon: ScanSearch, title: "サーバーの中を見る", where: "右のタブ" },
+  {
+    icon: ScanSearch,
+    title: "サーバーの中を見る",
+    where: "「サーバーの中」のタブ",
+  },
   { icon: Wrench, title: "コードを直す", where: "下のエディタ" },
   { icon: FlaskConical, title: "テストを実行", where: "エディタの下のボタン" },
 ];
