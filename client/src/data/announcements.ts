@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-22-blank-after-deploy",
+    date: "2026-12-22",
+    title: "サイトの更新後に開くと、画面が真っ黒になる問題を直した",
+    description:
+      "以前に開いたことのあるブラウザーが古いページを表示しようとして、必要なファイルを読み込めずに止まっていた。いまは常に最新のページを読み込み、オフラインのときだけ保存済みのページを使う。",
+    category: "fix",
+    link: "/",
+  },
+  {
     id: "2026-12-19-storage-quota-safe",
     date: "2026-12-19",
     title: "保存の容量がいっぱいのときも、ページが表示されるようにした",

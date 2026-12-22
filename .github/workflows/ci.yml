@@ -81,6 +81,11 @@ jobs:
       - name: Playwright ブラウザを準備
         run: bash .github/scripts/install-playwright-browser.sh
 
+      # 登録済みのService Workerが古いHTMLを返すと、デプロイ後の再訪で画面が真っ黒になる。
+      # 単体テストとdevサーバーのE2EではService Workerが動かないので、ビルド結果で確かめる
+      - name: デプロイ後の再訪の検査
+        run: pnpm check:sw-update
+
       # addon-a11y のパネルは目視でしか気づけない。preview の a11y.test を "error" に
       # して story ごとにテストとして走らせ、違反が入った時点で赤にする。
       # E2E の axe はページ単位の抜き取りなので、コンポーネント単位はここで受ける。

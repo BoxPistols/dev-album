@@ -34,7 +34,7 @@
 - Viteのプラグイン（`closeBundle`）には入れない。別のスクリプトにしておくと、`vite build`をやり直さずに書き出しだけを再実行できる（`pnpm export:content`）
 - 書き出しは`vite.config.ts`を読まず、ReactとエイリアスだけのViteのサーバーを立てる。PWAやAPIのプラグインは描画に要らない
 - CIは`verify`ジョブのビルドの直後に検査（`pnpm check:content-export`）を足す。ジョブの数と名前は変えない
-- Service Workerの`navigateFallbackDenylist`に`.md`と`/llms.txt`を足す。足さないと、Service Workerを登録済みのブラウザで開いたときに`index.html`が返る
+- Service Workerの画面遷移のルート（`vite.config.ts`の`runtimeCaching`の先頭）から`.md`と`/llms.txt`を外す。外さないと、オフラインで開いたときに`index.html`が返る
 
 ## エッジケース
 - 描画できないページ、本文が200文字に満たないページ、閉じていないコードブロックのあるページ → 一覧を出して終了コード1で止める。空のファイルは書かない
