@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-22-calm-update-screen",
+    date: "2026-12-22",
+    title: "サイトの更新を読み込む途中に、エラー画面が一瞬出ないようにした",
+    description:
+      "古いページから最新のページへ自動で切り替わるとき、赤いアイコンのエラー画面が一瞬見えていた。いまは読み込み中であることだけを表示する。",
+    category: "fix",
+    link: "/",
+  },
+  {
     id: "2026-12-22-blank-after-deploy",
     date: "2026-12-22",
     title: "サイトの更新後に開くと、画面が真っ黒になる問題を直した",
