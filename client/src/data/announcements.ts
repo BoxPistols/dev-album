@@ -20,13 +20,31 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: "2026-12-21-security-visual-guide",
-    date: "2026-12-21",
+    id: "2026-12-22-security-visual-guide",
+    date: "2026-12-22",
     title: "Webセキュリティ入門に攻撃の流れの図と演習の手順を追加した",
     description:
       "各演習ページで、攻撃が通るときと直したあとの流れを図で比べられ、演習の先頭にはインストール不要の手順を示した。コードには「読むための例」「自分のプロジェクトで使う例」の印を付け、出典が多いページでは一覧を閉じて表示する。",
     category: "update",
     link: "/security/injection/sql-injection",
+  },
+  {
+    id: "2026-12-22-calm-update-screen",
+    date: "2026-12-22",
+    title: "サイトの更新を読み込む途中に、エラー画面が一瞬出ないようにした",
+    description:
+      "古いページから最新のページへ自動で切り替わるとき、赤いアイコンのエラー画面が一瞬見えていた。いまは読み込み中であることだけを表示する。",
+    category: "fix",
+    link: "/",
+  },
+  {
+    id: "2026-12-22-blank-after-deploy",
+    date: "2026-12-22",
+    title: "サイトの更新後に開くと、画面が真っ黒になる問題を直した",
+    description:
+      "以前に開いたことのあるブラウザーが古いページを表示しようとして、必要なファイルを読み込めずに止まっていた。いまは常に最新のページを読み込み、オフラインのときだけ保存済みのページを使う。",
+    category: "fix",
+    link: "/",
   },
   {
     id: "2026-12-19-storage-quota-safe",

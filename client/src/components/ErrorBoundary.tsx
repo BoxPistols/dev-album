@@ -1,6 +1,9 @@
 import { cn } from "@/lib/utils";
+import { isReloadingForUpdate } from "@/lib/vite-preload-error";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, ReactNode } from "react";
+
+const UPDATING_MESSAGE = "最新のページを読み込んでいます";
 
 interface Props {
   children: ReactNode;
@@ -22,6 +25,22 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
+    // 自動再読込の途中に一瞬見える画面。失敗ではないので、警告の見た目にしない
+    if (this.state.hasError && isReloadingForUpdate()) {
+      return (
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-4 min-h-screen p-8 bg-background text-foreground"
+        >
+          <div
+            aria-hidden="true"
+            className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"
+          />
+          <p className="text-sm">{UPDATING_MESSAGE}</p>
+        </div>
+      );
+    }
+
     if (this.state.hasError) {
       return (
         <div className="flex items-center justify-center min-h-screen p-8 bg-background">
