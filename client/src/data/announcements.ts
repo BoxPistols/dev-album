@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-22-os-command-comment",
+    date: "2026-12-22",
+    title: "OSコマンドインジェクションのコード例の説明を、実際の検証に合わせた",
+    description:
+      "「シェルを通さない呼び方」の例のコメントが、確かめている範囲より広い説明になっていた。文字種と先頭のハイフンを確かめるコードだと分かる書き方にした。",
+    category: "fix",
+    link: "/security/injection/os-command",
+  },
+  {
     id: "2026-12-22-security-visual-guide",
     date: "2026-12-22",
     title: "Webセキュリティ入門に攻撃の流れの図と演習の手順を追加した",
