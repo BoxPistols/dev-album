@@ -81,6 +81,8 @@ const RENDER_ROUTES = [
   "/go/practice/modules-tooling",
   "/go/practice/testing",
   "/go/practice/http-server",
+  "/rust",
+  "/rust/ownership/move",
   "/laravel-rust",
   "/laravel-rust/build/hello-world",
   "/laravel-rust/build/customers",

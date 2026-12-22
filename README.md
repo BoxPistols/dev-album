@@ -106,6 +106,7 @@ client/src/
     ├── git/ react/ claude-code/ threejs/     マニュアル別ページ
     ├── ai-ml/ ux-design/ api/ vue/          〃
     ├── go/ p5js/ infra/ devflow/            〃
+    ├── rust/                                 〃
     ├── laravel-rust/                         〃
     ├── Training.tsx     UI トレーニング
     ├── Landing.tsx      LP
@@ -242,6 +243,7 @@ CSS 変数ベース。Light / Dark（高コントラスト）/ Dracula（ソフ�
 | `vue` | #047253 | #42B883 | #50FA7B |
 | `go` | #006C84 | #00ADD8 | #8BE9FD |
 | `p5js` | #A21CAF | #E879F9 | #F0ABFC |
+| `rust` | #7C4A2D | #DEA584 | #EDC1A6 |
 | `laravel-rust` | #B91C1C | #F87171 | #FFA89F |
 
 `infra` / `devflow` は上書きを持たず、既定の `--primary` を使う。

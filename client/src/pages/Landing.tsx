@@ -6,7 +6,7 @@ import {
   pages,
   type ManualId,
 } from "@/lib/navigation";
-import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server, ShieldCheck } from "lucide-react";
+import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server, ShieldCheck, Cog } from "lucide-react";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
 import AboutSiteMaking from "@/components/AboutSiteMaking";
@@ -33,6 +33,7 @@ const manualIcons: Record<ManualId, React.ReactNode> = {
   api: <Network size={20} />,
   vue: <Triangle size={20} />,
   go: <Gauge size={20} />,
+  rust: <Cog size={20} />,
   "laravel-rust": <Server size={20} />,
   security: <ShieldCheck size={20} />,
   infra: <Cloud size={20} />,
@@ -138,6 +139,15 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
       "構造体 / インターフェース / ジェネリクス",
       "エラー処理 / goroutine / channel",
       "go test / net/http",
+    ],
+  },
+  rust: {
+    tagline: "カードの明細から毎月の支払いを見つけるアプリを作りながら、Rustの考え方を図で確かめる",
+    topics: [
+      "完成したアプリをブラウザで試す",
+      "所有権 / 移動 / 借用",
+      "コンパイルエラーの読み方と直し方",
+      "型 / エラー処理 / WebAssembly（予定）",
     ],
   },
   "laravel-rust": {

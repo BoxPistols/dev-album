@@ -1251,6 +1251,10 @@ export const searchIndex: Record<string, string[]> = {
   '/go/practice/testing': ['テスト', '最初のテストを書く', 't.Errorfとt.Fatalfの違い', 'テーブル駆動テストとサブテスト', 'go testを実行する', 'ベンチマークとExample', '-raceでデータ競合を見つける', 'testing', 't.Run', 't.Helper', 'b.Loop', '-cover', 'Vitest', 'table-driven test'],
   '/go/practice/http-server': ['net/httpでJSON API', '作るAPIとファイル構成', 'JSONと構造体タグ', 'ストアをsync.Mutexで守る', 'ServeMuxのパターンでルーティングする', 'http.Serverにタイムアウトを設定して起動する', 'curlで叩いてみる', 'httptestでハンドラをテストする', 'PathValue', 'encoding/json', 'httptest', 'ReadHeaderTimeout', 'REST API', 'TODO'],
 
+  // ===== rust-manual =====
+  '/rust': ['このマニュアルについて', 'Rust', '明細', '家計', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm', 'Rust Playground'],
+  '/rust/ownership/move': ['所有権', '所有者', 'ownership', '移動', 'ムーブ', 'move', '借用', 'borrow', '参照', 'clone', 'Copy', 'String', 'ヒープ', 'E0382', 'E0308', 'コンパイルエラー'],
+
   // ===== laravel-rust-manual =====
   '/laravel-rust': [
     'このマニュアルについて', 'Laravel Rust', 'Laravel for Rust', 'Rust', 'Laravel', 'ベータ', '業務アプリ', 'PHPとの対応',

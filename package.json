@@ -36,6 +36,8 @@
     "check:content-export": "tsx scripts/check-content-export.mjs",
     "check:freshness": "tsx scripts/check-source-freshness.mjs",
     "check:prose": "node scripts/check-prose.mjs",
+    "build:rust": "cd tutorials/rust/meisai && cargo build --release --target wasm32-unknown-unknown && cp target/wasm32-unknown-unknown/release/meisai.wasm ../../../client/src/features/rust/meisai.wasm",
+    "check:rust": "tsx scripts/check-rust-snippets.mjs",
     "check:p5": "tsx scripts/check-p5-sketches.mjs",
     "check:sw-update": "node scripts/check-sw-update.mjs"
   },

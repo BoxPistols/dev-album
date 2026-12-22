@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-22-rust-ownership",
+    date: "2026-12-22",
+    title: "Rust入門に「所有権と移動」を追加した",
+    description:
+      "コードを1行ずつ進めながら、値の持ち主が移る様子を図で確かめられる。コンパイルエラーの直し方を選び、実際のrustcの結果を見る演習も入れた。",
+    category: "feature",
+    link: "/rust/ownership/move",
+  },
+  {
+    id: "2026-12-22-rust-manual",
+    date: "2026-12-22",
+    title: "Rust入門のマニュアルを始めた",
+    description:
+      "カードの明細から毎月続いている支払いを見つけるアプリを、作りながら学ぶ。最初のページで、完成したアプリを自分の明細でも試せる。",
+    category: "feature",
+    link: "/rust",
+  },
+  {
     id: "2026-12-22-os-command-comment",
     date: "2026-12-22",
     title: "OSコマンドインジェクションのコード例の説明を、実際の検証に合わせた",

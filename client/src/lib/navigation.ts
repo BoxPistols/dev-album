@@ -1,4 +1,4 @@
-export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'laravel-rust' | 'security' | 'infra' | 'devflow';
+export type ManualId = 'learning' | 'react' | 'git' | 'threejs' | 'p5js' | 'claude-code' | 'ai-ml' | 'ux-design' | 'api' | 'vue' | 'go' | 'rust' | 'laravel-rust' | 'security' | 'infra' | 'devflow';
 
 export interface ManualInfo {
   id: ManualId;
@@ -116,6 +116,14 @@ export const manuals: ManualInfo[] = [
     description: 'TypeScript経験者向けに、Goの文法・並行処理・標準ライブラリでのAPI実装を学ぶ',
     icon: 'Go',
     color: '#00ADD8',
+  },
+  {
+    id: 'rust',
+    title: 'Rust入門',
+    shortTitle: 'Rust',
+    description: '毎月続いている支払いを見つける明細アプリを作りながら、所有権から学ぶ',
+    icon: 'Rs',
+    color: '#DEA584',
   },
   {
     id: 'laravel-rust',
@@ -270,6 +278,10 @@ export const sections: SectionInfo[] = [
   { id: 'go-types', title: '型とインターフェース', manualId: 'go' },
   { id: 'go-concurrency', title: '並行処理', manualId: 'go' },
   { id: 'go-practice', title: '実践', manualId: 'go' },
+
+  // === Rustマニュアル ===
+  { id: 'rust-intro', title: 'はじめに', manualId: 'rust' },
+  { id: 'rust-ownership', title: '所有権', manualId: 'rust' },
 
   // === Laravel Rustマニュアル ===
   { id: 'lr-intro', title: 'はじめに', manualId: 'laravel-rust' },
@@ -690,6 +702,10 @@ export const pages: PageInfo[] = [
   { step: 12, path: '/go/practice/modules-tooling', title: 'モジュールと標準ツール', sectionId: 'go-practice', manualId: 'go' },
   { step: 13, path: '/go/practice/testing', title: 'テスト', sectionId: 'go-practice', manualId: 'go' },
   { step: 14, path: '/go/practice/http-server', title: 'net/httpでJSON API', sectionId: 'go-practice', manualId: 'go' },
+
+  // ── Rustマニュアル ──
+  { step: 1, path: '/rust', title: 'このマニュアルについて', sectionId: 'rust-intro', manualId: 'rust' },
+  { step: 2, path: '/rust/ownership/move', title: '所有権と移動', sectionId: 'rust-ownership', manualId: 'rust' },
 
   // ── Laravel Rustマニュアル ──
   { step: 1, path: '/laravel-rust', title: 'このマニュアルについて', sectionId: 'lr-intro', manualId: 'laravel-rust' },

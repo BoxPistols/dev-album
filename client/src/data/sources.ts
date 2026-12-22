@@ -52,6 +52,7 @@ const SSOT = "/claude-code/multi-ai/single-source-of-truth";
 import { resolvePagePathFromFile } from "../lib/source-paths";
 import { GENERATED_SOURCES } from "./sources.generated";
 import { P5JS_SOURCES } from "./sources-p5js";
+import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
 
 /** 手で書いた出典。ページの出典欄に出す */
@@ -926,11 +927,12 @@ export const SOURCES: Source[] = [
   ...CURATED_SOURCES,
   ...P5JS_SOURCES,
   ...SECURITY_SOURCES,
+  ...RUST_SOURCES,
   ...GENERATED_SOURCES,
 ];
 
 export function getSourcesForPage(path: string): Source[] {
-  return [...CURATED_SOURCES, ...P5JS_SOURCES, ...SECURITY_SOURCES].filter((s) =>
+  return [...CURATED_SOURCES, ...P5JS_SOURCES, ...SECURITY_SOURCES, ...RUST_SOURCES].filter((s) =>
     s.usedBy?.includes(path),
   );
 }

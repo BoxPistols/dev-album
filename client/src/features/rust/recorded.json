@@ -1,0 +1,80 @@
+{
+  "rustc": "1.97.0",
+  "edition": "2024",
+  "results": {
+    "scope": {
+      "source": "fn main() {\n    {\n        let shop = String::from(\"喫茶\");\n        println!(\"{shop}\");\n    }\n    println!(\"ブロックの外\");\n}",
+      "ok": true,
+      "output": "喫茶\nブロックの外"
+    },
+    "move": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let saved = shop;\n    println!(\"{saved}\");\n}",
+      "ok": true,
+      "output": "喫茶"
+    },
+    "copy": {
+      "source": "fn main() {\n    let yen = 990;\n    let saved = yen;\n    println!(\"{yen} {saved}\");\n}",
+      "ok": true,
+      "output": "990 990"
+    },
+    "clone": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let saved = shop.clone();\n    println!(\"{shop} {saved}\");\n}",
+      "ok": true,
+      "output": "喫茶 喫茶"
+    },
+    "callMove": {
+      "source": "fn show(name: String) {\n    println!(\"店名: {name}\");\n}\n\nfn main() {\n    let shop = String::from(\"喫茶\");\n    show(shop);\n    println!(\"おわり\");\n}",
+      "ok": true,
+      "output": "店名: 喫茶\nおわり"
+    },
+    "callBorrow": {
+      "source": "fn show(name: &str) {\n    println!(\"店名: {name}\");\n}\n\nfn main() {\n    let shop = String::from(\"喫茶\");\n    show(&shop);\n    println!(\"{shop}の集計へ\");\n}",
+      "ok": true,
+      "output": "店名: 喫茶\n喫茶の集計へ"
+    },
+    "fixMove": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let saved = shop;\n    println!(\"{shop} {saved}\");\n}",
+      "ok": false,
+      "errorCode": "E0382",
+      "output": "error[E0382]: borrow of moved value: `shop`\n --> main.rs:4:16\n  |\n2 |     let shop = String::from(\"喫茶\");\n  |         ---- move occurs because `shop` has type `String`, which does not implement the `Copy` trait\n3 |     let saved = shop;\n  |                 ---- value moved here\n4 |     println!(\"{shop} {saved}\");\n  |                ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let saved = shop.clone();\n  |                     ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
+    },
+    "fixMoveMut": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let mut saved = shop;\n    println!(\"{shop} {saved}\");\n}",
+      "ok": false,
+      "errorCode": "E0382",
+      "output": "warning: variable does not need to be mutable\n --> main.rs:3:9\n  |\n3 |     let mut saved = shop;\n  |         ----^^^^^\n  |         |\n  |         help: remove this `mut`\n  |\n  = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nerror[E0382]: borrow of moved value: `shop`\n --> main.rs:4:16\n  |\n2 |     let shop = String::from(\"喫茶\");\n  |         ---- move occurs because `shop` has type `String`, which does not implement the `Copy` trait\n3 |     let mut saved = shop;\n  |                     ---- value moved here\n4 |     println!(\"{shop} {saved}\");\n  |                ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let mut saved = shop.clone();\n  |                         ++++++++\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`."
+    },
+    "fixMoveBorrow": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let saved = &shop;\n    println!(\"{shop} {saved}\");\n}",
+      "ok": true,
+      "output": "喫茶 喫茶"
+    },
+    "fixMoveClone": {
+      "source": "fn main() {\n    let shop = String::from(\"喫茶\");\n    let saved = shop.clone();\n    println!(\"{shop} {saved}\");\n}",
+      "ok": true,
+      "output": "喫茶 喫茶"
+    },
+    "fixCall": {
+      "source": "fn total(yen: Vec<i64>) -> i64 {\n    yen.iter().sum()\n}\n\nfn main() {\n    let rows = vec![990, 300, 1280];\n    let sum = total(rows);\n    println!(\"{}件で{sum}円\", rows.len());\n}",
+      "ok": false,
+      "errorCode": "E0382",
+      "output": "error[E0382]: borrow of moved value: `rows`\n --> main.rs:8:28\n  |\n6 |     let rows = vec![990, 300, 1280];\n  |         ---- move occurs because `rows` has type `Vec<i64>`, which does not implement the `Copy` trait\n7 |     let sum = total(rows);\n  |                     ---- value moved here\n8 |     println!(\"{}件で{sum}円\", rows.len());\n  |                               ^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `total` to borrow instead if owning the value isn't necessary\n --> main.rs:1:15\n  |\n1 | fn total(yen: Vec<i64>) -> i64 {\n  |    -----      ^^^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n7 |     let sum = total(rows.clone());\n  |                         ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
+    },
+    "fixCallArgOnly": {
+      "source": "fn total(yen: Vec<i64>) -> i64 {\n    yen.iter().sum()\n}\n\nfn main() {\n    let rows = vec![990, 300, 1280];\n    let sum = total(&rows);\n    println!(\"{}件で{sum}円\", rows.len());\n}",
+      "ok": false,
+      "errorCode": "E0308",
+      "output": "error[E0308]: mismatched types\n --> main.rs:7:21\n  |\n7 |     let sum = total(&rows);\n  |               ----- ^^^^^ expected `Vec<i64>`, found `&Vec<{integer}>`\n  |               |\n  |               arguments to this function are incorrect\n  |\n  = note: expected struct `Vec<i64>`\n          found reference `&Vec<{integer}>`\nnote: function defined here\n --> main.rs:1:4\n  |\n1 | fn total(yen: Vec<i64>) -> i64 {\n  |    ^^^^^ -------------\nhelp: consider removing the borrow\n  |\n7 -     let sum = total(&rows);\n7 +     let sum = total(rows);\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`."
+    },
+    "fixCallBorrow": {
+      "source": "fn total(yen: &[i64]) -> i64 {\n    yen.iter().sum()\n}\n\nfn main() {\n    let rows = vec![990, 300, 1280];\n    let sum = total(&rows);\n    println!(\"{}件で{sum}円\", rows.len());\n}",
+      "ok": true,
+      "output": "3件で2570円"
+    },
+    "fixCallClone": {
+      "source": "fn total(yen: Vec<i64>) -> i64 {\n    yen.iter().sum()\n}\n\nfn main() {\n    let rows = vec![990, 300, 1280];\n    let sum = total(rows.clone());\n    println!(\"{}件で{sum}円\", rows.len());\n}",
+      "ok": true,
+      "output": "3件で2570円"
+    }
+  }
+}

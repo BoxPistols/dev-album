@@ -50,6 +50,9 @@ const PAGES = [
   // Goマニュアル。ブランド色・表・タブ字下げのコードブロック・チャレンジを含む
   { path: "/go", name: "Go Home" },
   { path: "/go/basics/setup", name: "Go（ブランド色・表・チャレンジ）" },
+  // Rustマニュアル。ブランド色・図・演習・WebAssemblyのアプリを含む
+  { path: "/rust", name: "Rust Home（明細アプリ）" },
+  { path: "/rust/ownership/move", name: "Rust（所有権の図・演習）" },
   // Laravel Rustマニュアル。ブランド色・表・画像を含む
   { path: "/laravel-rust", name: "Laravel Rust Home" },
   { path: "/laravel-rust/build/customers", name: "Laravel Rust（ブランド色・表・画像）" },
