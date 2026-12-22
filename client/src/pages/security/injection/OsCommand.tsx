@@ -209,7 +209,7 @@ export default function OsCommand() {
                 が入っていても、それを含む1つの宛先として扱われます。
               </p>
               <ExampleCode
-                code={`// 宛先はホスト名かIPv4アドレスの形だけを許す
+                code={`// 宛先の文字種を制限し、先頭のハイフンを拒否する
 if (!/^[a-zA-Z0-9.-]+$/.test(host) || host.startsWith('-')) {
   return res.status(400).send('宛先の形式が正しくありません');
 }

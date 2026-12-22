@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { pageSourcesPlugin } from "./vite-page-sources-plugin";
 import { apiDevPlugin } from "./vite-api-plugin";
 import { seoPlugin } from "./vite-seo-plugin";
 import { parsePort, resolveDevPort } from "./client/src/lib/port";
@@ -19,6 +20,7 @@ export default defineConfig({
     tailwindcss(),
     apiDevPlugin(),
     seoPlugin(),
+    pageSourcesPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],

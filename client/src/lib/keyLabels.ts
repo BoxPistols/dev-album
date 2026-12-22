@@ -1,10 +1,12 @@
+/** TypeScriptの標準の型定義にuserAgentDataが無いので、使う項目だけを足す */
+type NavigatorWithUAData = Navigator & { userAgentData?: { platform?: string } };
+
 /** OS判定（クライアントサイドのみ。SSR時は false） */
 export function getIsMac(): boolean {
   if (typeof navigator === 'undefined') return false;
   // navigator.platform は非推奨のため userAgentData を優先
-  if ('userAgentData' in navigator && (navigator as any).userAgentData?.platform) {
-    return (navigator as any).userAgentData.platform === 'macOS';
-  }
+  const platform = (navigator as NavigatorWithUAData).userAgentData?.platform;
+  if (platform) return platform === 'macOS';
   return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 }
 

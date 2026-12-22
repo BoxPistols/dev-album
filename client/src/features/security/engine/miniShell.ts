@@ -429,8 +429,6 @@ const COMMANDS: Record<string, CommandImpl> = {
   false: () => ({ code: 1 }),
 };
 
-export const SHELL_COMMAND_NAMES = Object.keys(COMMANDS).sort();
-
 const MAX_DEPTH = 4;
 
 function expandWord(

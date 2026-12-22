@@ -5,10 +5,10 @@ import {
   FlaskConical,
 } from "lucide-react";
 import {
-  getGeneratedSourcesForPage,
-  getSourcesForPage,
-  type Source,
-} from "@/data/sources";
+  PAGE_SOURCES,
+  type DisplaySource,
+  type PageSourceEntry,
+} from "@/data/page-sources";
 
 interface PageSourcesProps {
   /** navigation.ts の path。sources.ts の usedBy と突き合わせる */
@@ -16,7 +16,7 @@ interface PageSourcesProps {
   title?: string;
 }
 
-const KIND_LABEL: Record<Source["kind"], string> = {
+const KIND_LABEL: Record<DisplaySource["kind"], string> = {
   "official-docs": "公式ドキュメント",
   "official-repo": "公式リポジトリ・仕様",
   "official-post": "公式アナウンス",
@@ -29,7 +29,7 @@ const KIND_LABEL: Record<Source["kind"], string> = {
  * 機械生成した出典のタイトルは URL を途中で切った文字列なので、そのまま出すと
  * 途切れて見える。URL から読める形（ホスト + パス）を作り直す。
  */
-function urlLabel(source: Source): string {
+function urlLabel(source: DisplaySource): string {
   if (!source.url) return source.title;
   try {
     const url = new URL(source.url);
@@ -39,12 +39,22 @@ function urlLabel(source: Source): string {
   }
 }
 
+/** これを超える件数の出典は、本文の読みを妨げないよう既定で閉じる */
+const OPEN_LIMIT = 3;
+
+function sourcesFor(
+  entries: readonly PageSourceEntry[],
+  path: string,
+): DisplaySource[] {
+  return entries.filter((e) => e.pages.includes(path)).map((e) => e.source);
+}
+
 /** URL を持つ出典 1 件。手書き分と機械照合分で同じ見た目にする */
 function SourceLink({
   source,
   label = source.title,
 }: {
-  source: Source;
+  source: DisplaySource;
   label?: string;
 }) {
   return (
@@ -85,15 +95,12 @@ function SourceLink({
  * 機械照合した出典（issue 49 の試行ページのみ）は既定で閉じた開閉ブロックに入れる。
  * 件数が多いページで本文の読みを妨げないため。
  */
-/** これを超える件数の出典は、本文の読みを妨げないよう既定で閉じる */
-const OPEN_LIMIT = 3;
-
 export default function PageSources({
   path,
   title = "このページの出典",
 }: PageSourcesProps) {
-  const sources = getSourcesForPage(path);
-  const generated = getGeneratedSourcesForPage(path);
+  const sources = sourcesFor(PAGE_SOURCES.curated, path);
+  const generated = sourcesFor(PAGE_SOURCES.generated, path);
   if (sources.length === 0 && generated.length === 0) return null;
 
   const linked = sources.filter((s) => s.url);
