@@ -1,4 +1,3 @@
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -8,6 +7,7 @@ import LineReview from "@/features/security/ui/LineReview";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   PageHeader,
   Section,
   TD_CLASS,
@@ -138,7 +138,7 @@ export default function LoggingErrors() {
               <strong className="text-foreground">フェイルオープン</strong>
               です。
             </p>
-            <CodeBlock
+            <ExampleCode
               code={`// 例外が起きるとallowedがtrueのまま残る（フェイルオープン）
 let allowed = true;
 try {
@@ -151,7 +151,7 @@ if (allowed) showOrder(id);`}
               language="js"
               title="避ける書き方"
             />
-            <CodeBlock
+            <ExampleCode
               code={`// 既定は拒否。確かめられたときだけ許可する（フェイルクローズ）
 function canView(user, id) {
   try {

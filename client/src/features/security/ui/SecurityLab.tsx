@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
+  FlaskConical,
   Loader2,
+  MousePointerClick,
   Play,
+  ScanSearch,
   ShieldCheck,
   Target,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { useSecurityLab, type SecurityLabApi } from "@/hooks/useSecurityLab";
 import type { Actor, Scenario, VictimAction } from "../engine/types";
@@ -21,6 +27,60 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "inbox", label: "攻撃者の受信" },
   { id: "cookies", label: "Cookie" },
 ];
+
+const GUIDE: { icon: LucideIcon; title: string; where: string }[] = [
+  {
+    icon: MousePointerClick,
+    title: "入力例を選んで送る",
+    where: "模擬ブラウザ",
+  },
+  {
+    icon: ScanSearch,
+    title: "サーバーの中を見る",
+    where: "「サーバーの中」のタブ",
+  },
+  { icon: Wrench, title: "コードを直す", where: "下のエディタ" },
+  { icon: FlaskConical, title: "テストを実行", where: "エディタの下のボタン" },
+];
+
+/** 演習の使い方。ここで完結し、手元の準備が要らないことを最初に示す */
+function LabGuide() {
+  return (
+    <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+      <p className="text-xs text-foreground">
+        <span className="font-bold">インストール不要。</span>
+        コードはこのページの中のエディタで書き換え、すべてブラウザの中の模擬環境で動きます
+      </p>
+      <ol
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        aria-label="演習の手順"
+      >
+        {GUIDE.map(({ icon: Icon, title, where }, i) => (
+          <li key={title} className="flex items-center gap-2 min-w-0">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Icon size={16} aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-foreground">
+                {i + 1}. {title}
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {where}
+              </span>
+            </span>
+            {i < GUIDE.length - 1 && (
+              <ArrowRight
+                size={14}
+                aria-hidden="true"
+                className="hidden lg:block ml-auto shrink-0 text-muted-foreground"
+              />
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 function VictimActionCard({
   action,
@@ -155,6 +215,8 @@ export default function SecurityLab({ scenario }: { scenario: Scenario }) {
           )}
         </p>
       </header>
+
+      <LabGuide />
 
       {(lab.error || lab.compileError) && (
         <div

@@ -11,6 +11,9 @@ import {
   Wrench,
   FlaskConical,
   Scale,
+  Laptop,
+  MonitorCheck,
+  SquarePen,
 } from "lucide-react";
 import PageSources from "@/components/PageSources";
 
@@ -71,21 +74,43 @@ const sectionCards = [
   },
 ];
 
+/** 教材に出てくるコードの3つの種類。どこで書くのか、手元の準備が要るのかを先に示す */
+const codeKinds = [
+  {
+    icon: <BookOpen className="w-5 h-5" />,
+    title: "読むためのコード例",
+    where: "本文の中",
+    body: "仕組みを説明するための抜粋。実行も入力もしない",
+  },
+  {
+    icon: <SquarePen className="w-5 h-5" />,
+    title: "演習のエディタ",
+    where: "このサイトの中",
+    body: "模擬サーバーのコードをここで書き換え、テストを実行する。インストール不要",
+  },
+  {
+    icon: <Laptop className="w-5 h-5" />,
+    title: "自分のプロジェクトで使う例",
+    where: "自分の開発環境",
+    body: "設定やライブラリの使い方。演習には不要で、手元に入れるときの参考",
+  },
+];
+
 const labSteps = [
   {
     icon: <Eye className="w-5 h-5" />,
     title: "観察する",
-    body: "模擬ブラウザから入力を送り、サーバーの中でSQL文・コマンド・ファイルの読み込み・Cookieの送信がどう変わったかを見る。教材が示す入力例を使い、まずは仕組みとして何が起きたかを確かめる。",
+    body: "教材の入力例を選んで模擬ブラウザから送り、サーバーの中でSQL文やコマンドがどう変わったかを見る。",
   },
   {
     icon: <Wrench className="w-5 h-5" />,
     title: "直す",
-    body: "サーバーのコードをエディタで書き換え、同じ入力をもう一度送る。サーバーの中の表示が「入力は値のまま」に変わることを確かめる。",
+    body: "演習の下にあるエディタで、模擬サーバーのコードを書き換える。同じ入力を送り直して変化を見る。",
   },
   {
     icon: <FlaskConical className="w-5 h-5" />,
     title: "テストで確かめる",
-    body: "攻撃の変形と正規の利用の両方をテストで流す。禁止文字の除去のような素朴な直し方は、変形のテストで落ちる。",
+    body: "攻撃の変形と正規の利用の両方をテストで流す。素朴な直し方は変形のテストで落ちる。",
   },
 ];
 
@@ -114,6 +139,37 @@ export default function SecurityHome() {
             学習を始める
             <ArrowRight size={20} />
           </Link>
+        </div>
+      </section>
+
+      <section className="py-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-4">
+            必要なものはブラウザだけ
+          </h2>
+          <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-8">
+            <MonitorCheck size={16} aria-hidden="true" />
+            演習はこのサイトの中で完結します。コードには次の3種類があり、本文では上に種類を示します
+          </p>
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {codeKinds.map((kind) => (
+              <li
+                key={kind.title}
+                className="bg-card border border-border rounded-xl p-5"
+              >
+                <div className="flex items-center gap-2 mb-2 text-primary">
+                  {kind.icon}
+                  <span className="text-sm font-semibold">{kind.title}</span>
+                </div>
+                <p className="text-xs font-medium text-foreground mb-1">
+                  {kind.where}
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {kind.body}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

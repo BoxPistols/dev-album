@@ -125,7 +125,8 @@ export function DefensePanel({
       <div className="rounded-xl border border-border overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
           <span className="text-xs font-medium text-foreground">
-            {target?.label}のサーバーのコード（ここを直す）
+            {target?.label}
+            のサーバーのコード（このページの中で直す。保存できるブラウザでは自動で保存）
           </span>
           {changed && (
             <span className="text-xs text-muted-foreground">

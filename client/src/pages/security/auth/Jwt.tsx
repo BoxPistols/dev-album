@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, DoorOpen, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { jwt } from "@/features/security/labs/jwt";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -65,6 +67,42 @@ export default function Jwt() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="JWTの中身">
+              <AttackFlow
+                caption="JWTの検証漏れの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "攻撃者",
+                    text: (
+                      <>
+                        roleをadminにし、algを <Code>none</Code>{" "}
+                        にした署名なしのトークンを作る
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Server,
+                    actor: "API",
+                    text: "中身を読むだけで、署名を確かめない",
+                    mark: "danger",
+                  },
+                  {
+                    icon: DoorOpen,
+                    actor: "結果",
+                    text: "管理者だけの売上が返る",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "攻撃者", text: "同じトークンを送る" },
+                  {
+                    icon: Server,
+                    actor: "API",
+                    text: "方式をHS256に固定し、署名と期限を確かめる",
+                    mark: "safe",
+                  },
+                  { icon: Ban, actor: "結果", text: "401。売上は返らない" },
+                ]}
+              />
               <p>
                 JWTは <Code>.</Code> で区切った3つの部分からできています。
               </p>
@@ -102,7 +140,7 @@ export default function Jwt() {
               <p>
                 ペイロードは暗号化されていません。トークンを持っている人は誰でも中身を読み、書き換えたトークンを作れます。作れないのは、正しい署名だけです。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`function readClaims(token) {
   return jwt.decode(token).payload;   // 署名を見ずに中身を読む
 }`}
@@ -162,7 +200,7 @@ export default function Jwt() {
                 のまま署名を空にしたトークンを見落とします。演習のテストは、この3つをすべて試します。
                 受け付ける方式はトークンではなく、サーバーのコードで決めます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`function readClaims(token) {
   try {
     // 方式をサーバー側で固定し、署名と有効期限を確かめる

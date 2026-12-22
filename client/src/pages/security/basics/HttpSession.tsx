@@ -1,4 +1,3 @@
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -8,6 +7,7 @@ import { CookieAttributeExplorer } from "@/features/security/ui/Explorers";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   PageHeader,
   Section,
   TD_CLASS,
@@ -43,7 +43,7 @@ export default function HttpSession() {
             <p>
               演習の舞台の通販サイトにログインすると、ブラウザとサーバーの間では次のやり取りが起きます。演習の「通信」と「Cookie」のタブは、この内容を表示しています。
             </p>
-            <CodeBlock
+            <ExampleCode
               code={`POST /login HTTP/1.1
 Host: shop.example
 Content-Type: application/x-www-form-urlencoded
@@ -52,14 +52,14 @@ name=alice&password=sunflower2024`}
               language="http"
               title="1. ブラウザ → サーバー: ログインのフォームを送る"
             />
-            <CodeBlock
+            <ExampleCode
               code={`HTTP/1.1 302 Found
 Location: /mypage
 Set-Cookie: sid=4f9c2b7e8a1d6c30e5b4a9f2c7d8e1a0; Path=/; HttpOnly; Secure; SameSite=Lax`}
               language="http"
               title="2. サーバー → ブラウザ: セッションを作り、IDをCookieで渡す"
             />
-            <CodeBlock
+            <ExampleCode
               code={`GET /mypage HTTP/1.1
 Host: shop.example
 Cookie: sid=4f9c2b7e8a1d6c30e5b4a9f2c7d8e1a0`}
@@ -170,10 +170,11 @@ Cookie: sid=4f9c2b7e8a1d6c30e5b4a9f2c7d8e1a0`}
               （HSTS）ヘッダーを受け取ったブラウザは、以後そのサイトへHTTPSでしか接続しなくなります。
               HSTSも最初の1回はHTTPSの応答で受け取る必要があり、最初のHTTPの通信を経ずにHTTPSを使わせるのが、ブラウザに最初から組み込まれるpreloadリストです。
             </p>
-            <CodeBlock
+            <ExampleCode
               code={`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`}
               language="http"
               title="HSTSの例（2年間、サブドメインも含める）"
+              kind="project"
             />
           </Section>
 

@@ -1,4 +1,3 @@
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -8,6 +7,7 @@ import { SameSiteMatrix } from "@/features/security/ui/Explorers";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   PageHeader,
   Section,
   TD_CLASS,
@@ -196,7 +196,7 @@ export default function OriginSite() {
               （アドレスバーへの入力など）の4つです。<Code>Sec-</Code>{" "}
               で始まるヘッダーはページのスクリプトから設定も変更もできないので、サーバーは出どころの判定に使えます。
             </p>
-            <CodeBlock
+            <ExampleCode
               code={`// 状態を変えるリクエストで、別のサイトから来たものを拒否する
 app.use((req, res, next) => {
   const site = req.get('sec-fetch-site');
@@ -220,11 +220,12 @@ app.use((req, res, next) => {
               攻撃者のページが、標的のサイトを透明なiframeで重ね、利用者に別のボタンを押したつもりで標的のボタンを押させる手口をクリックジャッキングと呼びます。
               防御は、自分のページを埋め込んでよい相手を応答ヘッダーで指定することです。
             </p>
-            <CodeBlock
+            <ExampleCode
               code={`Content-Security-Policy: frame-ancestors 'self'
 X-Frame-Options: SAMEORIGIN`}
               language="http"
               title="自分のサイト以外からの埋め込みを禁じる"
+              kind="project"
             />
             <p>
               <Code>frame-ancestors</Code> が本体で、

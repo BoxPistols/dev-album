@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, DoorOpen, Server, User, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { sessionFixation } from "@/features/security/labs/sessionFixation";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -65,6 +67,47 @@ export default function Session() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="セッションIDが渡る3つの経路">
+              <AttackFlow
+                caption="セッション固定の流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "攻撃者",
+                    text: "サイトを開き、ログイン前のセッションIDを受け取る",
+                  },
+                  {
+                    icon: User,
+                    actor: "被害者",
+                    text: "そのIDを持たされた状態でログインする",
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "ログインの後も同じIDを使い続ける",
+                    mark: "danger",
+                  },
+                  {
+                    icon: DoorOpen,
+                    actor: "結果",
+                    text: "攻撃者が同じIDで被害者のマイページを開ける",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "攻撃者", text: "同じ手順でIDを渡す" },
+                  { icon: User, actor: "被害者", text: "ログインする" },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "ログインの成功時にIDを作り直す",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "攻撃者のIDはログイン前のまま",
+                  },
+                ]}
+              />
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border border-border rounded-lg">
                   <caption className="sr-only">
@@ -135,8 +178,7 @@ export default function Session() {
                 <Code>sid</Code>{" "}
                 の値がログインの前後で変わらないことを確かめます。
                 確かめたら、防御コードの欄の「このコードでサーバーを動かして試す」で模擬環境を作り直し、ログインしていない状態で攻撃者のブラウザからログイン画面を開いて、新しい{" "}
-                <Code>sid</Code>{" "}
-                を受け取ります。そのログイン前の{" "}
+                <Code>sid</Code> を受け取ります。そのログイン前の{" "}
                 <Code>sid</Code>{" "}
                 を付けたログイン画面のURLを、被害者の行動に入れます（ログイン済みの{" "}
                 <Code>sid</Code>{" "}
@@ -148,7 +190,7 @@ export default function Session() {
 
           <div className="max-w-4xl space-y-12">
             <Section title="直し方は3つの設定と1行">
-              <CodeBlock
+              <ExampleCode
                 code={`app.session({
   name: '__Host-sid',
   idFromQuery: false,     // URLのIDを読まない

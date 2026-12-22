@@ -1,4 +1,3 @@
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -8,6 +7,7 @@ import PasswordExplorer from "@/features/security/ui/PasswordExplorer";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -109,7 +109,7 @@ export default function Passwords() {
               <Code>$argon2id$v=19$m=19456,t=2,p=1$…</Code>{" "}
               の形で含める）、ログインの成功時に新しい設定で計算し直せるようにしておきます。
             </InfoBox>
-            <CodeBlock
+            <ExampleCode
               code={`import { hash, verify } from '@node-rs/argon2';
 
 // 登録: ソルトはライブラリが生成し、結果の文字列に含める
@@ -119,6 +119,7 @@ const stored = await hash(password, { memoryCost: 19456, timeCost: 2, parallelis
 const ok = await verify(stored, password);`}
               language="ts"
               title="Node.jsでArgon2idを使う例"
+              kind="project"
             />
           </Section>
 

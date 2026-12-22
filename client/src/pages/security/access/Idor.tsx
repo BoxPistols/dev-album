@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, Database, FileText, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { idor } from "@/features/security/labs/idor";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -47,6 +49,55 @@ export default function Idor() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="認証と認可は別の確認">
+              <AttackFlow
+                caption="IDORの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "ログイン済みの会員bob",
+                    text: "URLの注文番号を他人の番号に変える",
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "ログインだけ確かめ、注文の持ち主は確かめない",
+                    mark: "danger",
+                  },
+                  {
+                    icon: Database,
+                    actor: "データベース",
+                    text: "番号に一致する注文を返す",
+                  },
+                  {
+                    icon: FileText,
+                    actor: "結果",
+                    text: "他人の注文の住所や明細が見える",
+                  },
+                ]}
+                fixed={[
+                  {
+                    icon: UserX,
+                    actor: "ログイン済みの会員bob",
+                    text: "同じURLを開く",
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "持ち主（ログイン中の会員）を検索の条件に入れる",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Database,
+                    actor: "データベース",
+                    text: "bobの注文の中に該当なし",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "404。他人の注文があるかどうかも分からない",
+                  },
+                ]}
+              />
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border border-border rounded-lg">
                   <caption className="sr-only">認証と認可の違い</caption>
@@ -87,7 +138,7 @@ export default function Idor() {
               <p>
                 次のコードは、ログインしていることは確かめていますが、注文が誰のものかは確かめていません。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`app.get('/orders/:id', requireLogin, (req, res) => {
   const order = db.query('SELECT * FROM orders WHERE id = ?', [req.params.id])[0];
   res.send(render(order));
@@ -146,7 +197,7 @@ export default function Idor() {
                 この演習のテストには、他人の注文と存在しない番号の応答が、画面とAPIの両方で同じになることを確かめるものがあります。
                 持ち主を確かめる条件をSQLに入れれば、他人の注文は「見つからない」と同じ扱いになり、自然に同じ応答になります。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`function findOwnOrder(id, userId) {
   return db.query(
     'SELECT * FROM orders WHERE id = ? AND user_id = ?',

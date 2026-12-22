@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, FileText, Network, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { ssrf } from "@/features/security/labs/ssrf";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -65,7 +67,56 @@ export default function Ssrf() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
-              <CodeBlock
+              <AttackFlow
+                caption="SSRFの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "出品者（攻撃者）",
+                    text: "画像のURLに、内部ネットワークのアドレスを書く",
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "指定されたURLをそのまま取りに行く",
+                    mark: "danger",
+                  },
+                  {
+                    icon: Network,
+                    actor: "内部のサービス",
+                    text: "外からは届かない応答を、サーバーには返す",
+                  },
+                  {
+                    icon: FileText,
+                    actor: "結果",
+                    text: "内部の情報が確認用の表示に出る",
+                  },
+                ]}
+                fixed={[
+                  {
+                    icon: UserX,
+                    actor: "出品者（攻撃者）",
+                    text: "同じURLを送る",
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "名前を解決したIPを確かめ、内部の宛先なら取りに行かない",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Network,
+                    actor: "内部のサービス",
+                    text: "リクエストが届かない",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "エラーを返し、内部の情報は出ない",
+                  },
+                ]}
+              />
+              <ExampleCode
                 code={`app.post('/import', async (req, res) => {
   const image = await http.get(req.body.url);
   res.send(preview(image));
@@ -157,7 +208,7 @@ export default function Ssrf() {
                 確かめるのは入力の文字列ではなく、URLとして解釈した後のホストと、DNSで解決した後のIPです。
                 さらにリダイレクトをたどると、最初の宛先を確かめても次の宛先で内部へ移れるため、3xxの応答はたどらずに断ります。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`const url = new URL(req.body.url);
 if (url.protocol !== 'https:' || !ALLOWED_HOSTS.includes(url.hostname)) {
   return res.status(400).send('取り込めないURLです');

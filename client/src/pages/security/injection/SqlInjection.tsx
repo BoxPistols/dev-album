@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, Database, DoorOpen, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import PageSources from "@/components/PageSources";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { sqlLogin, sqlUnion } from "@/features/security/labs/sqlInjection";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -44,12 +46,65 @@ export default function SqlInjection() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
+              <AttackFlow
+                caption="ログインのSQLインジェクションの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "攻撃者",
+                    text: (
+                      <>
+                        会員名に <Code>admin' -- </Code> を入れて送る
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "入力をSQL文の文字列につなぐ",
+                    mark: "danger",
+                  },
+                  {
+                    icon: Database,
+                    actor: "データベース",
+                    text: "パスワードの条件が消えたSQL文を実行する",
+                  },
+                  {
+                    icon: DoorOpen,
+                    actor: "結果",
+                    text: "パスワードなしでadminとしてログインできる",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "攻撃者", text: "同じ値を送る" },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "SQL文の形を先に決め、値はプレースホルダで渡す",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Database,
+                    actor: "データベース",
+                    text: (
+                      <>
+                        名前が <Code>admin' -- </Code> の会員を探す
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "該当なし。ログインは失敗する",
+                  },
+                ]}
+              />
               <p>
                 次のコードは、会員名とパスワードをSQL文の中に直接つないでいます。開発者は
                 <Code>name</Code>
                 に「alice」のような名前が入ることを想定しています。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`const sql = "SELECT id FROM users WHERE name = '" + name
   + "' AND password = '" + password + "'";`}
                 language="js"
@@ -61,7 +116,7 @@ export default function SqlInjection() {
                 <Code>'</Code> が文字列を閉じ、<Code>-- </Code>{" "}
                 から後ろがコメントになるため、パスワードの照合が消えます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`SELECT id FROM users WHERE name = 'admin' -- ' AND password = 'x'`}
                 language="sql"
                 title="データベースが受け取るSQL文"
@@ -93,20 +148,10 @@ export default function SqlInjection() {
             </InfoBox>
 
             <Section title="演習の進め方">
-              <ol className="list-decimal pl-6 space-y-2">
-                <li>
-                  模擬ブラウザの下のフォームに入力して送信する。入力例のボタンを押すと、教材が用意した値が入る
-                </li>
-                <li>
-                  「サーバーの中」のタブで、データベースに届いたSQL文を見る。入力に由来する部分は色と下線で示し、構文として読まれた場合は「入力が構文になった」と表示する
-                </li>
-                <li>
-                  ミッションの攻撃が成立したら、下のエディタでサーバーのコードを直す
-                </li>
-                <li>
-                  「テストを実行」で、攻撃が止まり、正規の利用が壊れていないことを確かめる
-                </li>
-              </ol>
+              <p>
+                演習の画面の先頭に、手順を4つの段階で示しています。入力例のボタンを押すと教材が用意した値が入り、
+                「サーバーの中」のタブでは入力に由来する部分を色と下線で示します。構文として読まれた場合は「入力が構文になった」と表示します。
+              </p>
               <p>
                 手がかりは1つずつ開けます。最初は開かずに、サーバーの中のSQL文がどう変わるかを見ながら考えてみてください。
               </p>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -9,6 +8,7 @@ import Quiz from "@/components/Quiz";
 import {
   Code,
   DefenseList,
+  ExampleCode,
   PageHeader,
   Section,
   TD_CLASS,
@@ -288,7 +288,7 @@ export default function Lifecycle() {
           </Section>
 
           <Section title="リリース前に確かめる応答ヘッダー">
-            <CodeBlock
+            <ExampleCode
               code={`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'
 X-Content-Type-Options: nosniff
@@ -296,6 +296,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 Set-Cookie: __Host-sid=…; Path=/; Secure; HttpOnly; SameSite=Lax`}
               language="http"
               title="基本のヘッダーの例（サイトに合わせて調整する）"
+              kind="project"
             />
             <p>
               <Code>X-XSS-Protection</Code>{" "}

@@ -1,4 +1,4 @@
-import CodeBlock from "@/components/CodeBlock";
+import { Ban, FileText, Server, Terminal, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -7,8 +7,10 @@ import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { osCommand } from "@/features/security/labs/osCommand";
 import {
+  AttackFlow,
   Code,
   DefenseList,
+  ExampleCode,
   FiveW1H,
   PageHeader,
   Section,
@@ -55,11 +57,64 @@ export default function OsCommand() {
         <div className="space-y-12 mt-8">
           <div className="max-w-4xl space-y-12">
             <Section title="何が起きるのか">
+              <AttackFlow
+                caption="OSコマンドインジェクションの流れ"
+                vulnerable={[
+                  {
+                    icon: UserX,
+                    actor: "運用担当者（許可の範囲を超えようとしている）",
+                    text: (
+                      <>
+                        宛先の後ろに <Code>;</Code> で別のコマンドを足して送る
+                      </>
+                    ),
+                  },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "宛先をコマンドの文字列につなぎ、シェルに渡す",
+                    mark: "danger",
+                  },
+                  {
+                    icon: Terminal,
+                    actor: "シェル",
+                    text: (
+                      <>
+                        <Code>;</Code> の後ろも別のコマンドとして実行する
+                      </>
+                    ),
+                  },
+                  {
+                    icon: FileText,
+                    actor: "結果",
+                    text: "サーバーの中のファイルの内容が画面に出る",
+                  },
+                ]}
+                fixed={[
+                  { icon: UserX, actor: "運用担当者", text: "同じ値を送る" },
+                  {
+                    icon: Server,
+                    actor: "サーバー",
+                    text: "宛先の形を確かめ、ホスト名の文字以外を含むので断る",
+                    mark: "safe",
+                  },
+                  {
+                    icon: Terminal,
+                    actor: "ping",
+                    text: "起動しない。形が正しい宛先だけを、シェルを通さず引数の配列で渡す",
+                  },
+                  {
+                    icon: Ban,
+                    actor: "結果",
+                    text: "エラーを返し、コマンドは足されない",
+                  },
+                ]}
+              />
               <p>
                 次のコードは、管理画面で入力された宛先に <Code>ping</Code>{" "}
                 を送ります。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`shell.exec('ping -c 1 ' + host);`}
                 language="js"
                 title="入力をコマンドの文字列につないでいる"
@@ -153,7 +208,7 @@ export default function OsCommand() {
                 <Code>;</Code>{" "}
                 が入っていても、それを含む1つの宛先として扱われます。
               </p>
-              <CodeBlock
+              <ExampleCode
                 code={`// 宛先はホスト名かIPv4アドレスの形だけを許す
 if (!/^[a-zA-Z0-9.-]+$/.test(host) || host.startsWith('-')) {
   return res.status(400).send('宛先の形式が正しくありません');
