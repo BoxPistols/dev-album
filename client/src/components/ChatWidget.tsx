@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from "react";
 import {
   MessageCircle,
   X,
@@ -15,7 +15,6 @@ import {
   Check,
   Download,
 } from "lucide-react";
-import Markdown from "react-markdown";
 import { useChatApi } from "@/hooks/useChatApi";
 import { useChatResize } from "@/hooks/useChatResize";
 import { MODEL_OPTIONS } from "@/hooks/useChatSettings";
@@ -27,6 +26,22 @@ import { clientIdHeaders } from "@/lib/clientId";
 const IS_MAC =
   typeof navigator !== "undefined" && /Mac/.test(navigator.userAgent);
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl";
+
+interface ChatTextProps {
+  content: string;
+}
+
+function ChatPlainText({ content }: ChatTextProps) {
+  return <p className="whitespace-pre-wrap">{content}</p>;
+}
+
+// 回答のMarkdown描画は、チャットを開くまで読まない（全ページの初回読み込みに載せない）。
+// 読めなかったときは、記法のまま文字で見せる
+const loadChatMarkdown = () =>
+  import("./ChatMarkdown")
+    .then((module) => ({ default: module.default }))
+    .catch(() => ({ default: ChatPlainText }));
+const ChatMarkdown = lazy(loadChatMarkdown);
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -62,6 +77,11 @@ export default function ChatWidget() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // 開いた時点で読み始める。デプロイ直後の自動再読込が起きるとしても、質問を送る前に済ませる
+  useEffect(() => {
+    if (open) void loadChatMarkdown();
+  }, [open]);
 
   // パネルを開いたときに残り回数を読む（送信前から表示するため）
   useEffect(() => {
@@ -485,43 +505,9 @@ export default function ChatWidget() {
                     }
                   >
                     {msg.role === "assistant" ? (
-                      <Markdown
-                        components={{
-                          a: ({ href, children }) => (
-                            <a
-                              href={href}
-                              className="text-primary underline underline-offset-2"
-                            >
-                              {children}
-                            </a>
-                          ),
-                          code: ({ children, className }) => {
-                            const isBlock = className?.includes("language-");
-                            return isBlock ? (
-                              <pre className="bg-background/50 rounded-lg p-2 my-1 overflow-x-auto text-xs">
-                                <code>{children}</code>
-                              </pre>
-                            ) : (
-                              <code className="bg-background/50 rounded px-1 py-0.5 text-xs">
-                                {children}
-                              </code>
-                            );
-                          },
-                          p: ({ children }) => (
-                            <p className="mb-1 last:mb-0">{children}</p>
-                          ),
-                          ul: ({ children }) => (
-                            <ul className="list-disc pl-4 mb-1">{children}</ul>
-                          ),
-                          ol: ({ children }) => (
-                            <ol className="list-decimal pl-4 mb-1">
-                              {children}
-                            </ol>
-                          ),
-                        }}
-                      >
-                        {msg.content}
-                      </Markdown>
+                      <Suspense fallback={<ChatPlainText content={msg.content} />}>
+                        <ChatMarkdown content={msg.content} />
+                      </Suspense>
                     ) : (
                       msg.content
                     )}
