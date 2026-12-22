@@ -1,100 +1,141 @@
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::csv::Row;
+use serde::Serialize;
 
-#[derive(Debug, Clone, PartialEq)]
+use crate::csv::{Month, Row};
+
+/// 名前と合計額
+#[derive(Debug, PartialEq, Serialize)]
 pub struct Total {
     pub name: String,
     pub yen: i64,
 }
 
 /// 毎月続いている支払い
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct Recurring {
     pub shop: String,
     pub yen: i64,
+    /// 続いている月の数
     pub months: usize,
+}
+
+/// 値上げ
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Raise {
+    pub shop: String,
+    pub before: i64,
+    pub after: i64,
+    /// 金額が変わった月
+    pub since: String,
 }
 
 /// 続いた月がこの数以上なら、毎月の支払いとみなす
 const MIN_MONTHS: usize = 3;
 
+/// 月ごとの合計。古い月から並ぶ
 pub fn total_by_month(rows: &[Row]) -> Vec<Total> {
-    total_by(rows, |row| &row.month)
+    total_by(rows, |row| row.month.label())
 }
 
-/// 金額の大きい順に並べる
+/// 店ごとの合計。金額の大きい順に並べる
 pub fn total_by_shop(rows: &[Row]) -> Vec<Total> {
-    let mut totals = total_by(rows, |row| &row.shop);
-    totals.sort_by(|a, b| b.yen.cmp(&a.yen).then_with(|| a.name.cmp(&b.name)));
+    let mut totals = total_by(rows, |row| row.shop.clone());
+    totals.sort_by_key(|total| Reverse(total.yen));
     totals
 }
 
-fn total_by(rows: &[Row], key: impl Fn(&Row) -> &str) -> Vec<Total> {
-    let mut totals: BTreeMap<&str, i64> = BTreeMap::new();
+/// keyが返す名前ごとに合計する
+fn total_by(rows: &[Row], key: impl Fn(&Row) -> String) -> Vec<Total> {
+    let mut totals = BTreeMap::new();
     for row in rows {
-        *totals.entry(key(row)).or_default() += row.yen;
+        *totals.entry(key(row)).or_insert(0) += row.yen;
     }
     totals
         .into_iter()
-        .map(|(name, yen)| Total {
-            name: name.to_string(),
-            yen,
-        })
+        .map(|(name, yen)| Total { name, yen })
         .collect()
 }
 
-/// 同じ店・同じ金額が、間を空けずに続いている支払いを探す
+/// 同じ店・同じ金額の支払いが、いまも毎月続いているものを探す
 pub fn find_recurring(rows: &[Row]) -> Vec<Recurring> {
-    let mut seen: BTreeMap<(&str, i64), BTreeSet<i64>> = BTreeMap::new();
-    for row in rows.iter().filter(|row| row.yen > 0) {
-        if let Some(month) = month_number(&row.month) {
-            seen.entry((&row.shop, row.yen)).or_default().insert(month);
+    let Some(latest) = rows.iter().map(|row| row.month).max() else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for ((shop, yen), months) in group_months(rows) {
+        let Some(&last) = months.last() else { continue };
+        let run = count_run(&months, last);
+        // 最後の月の支払いがまだのこともあるので、1つ前の月まであれば続いているとみなす
+        if run >= MIN_MONTHS && last >= latest.previous() {
+            found.push(Recurring {
+                shop: shop.to_string(),
+                yen,
+                months: run,
+            });
         }
     }
-    let mut found: Vec<Recurring> = seen
-        .into_iter()
-        .map(|((shop, yen), months)| Recurring {
-            shop: shop.to_string(),
-            yen,
-            months: longest_run(&months),
-        })
-        .filter(|item| item.months >= MIN_MONTHS)
-        .collect();
-    found.sort_by(|a, b| b.yen.cmp(&a.yen).then_with(|| a.shop.cmp(&b.shop)));
+    found.sort_by_key(|item| Reverse(item.yen));
     found
 }
 
-/// 2026-12と2027-01が隣どうしになるよう、通し番号にする
-fn month_number(month: &str) -> Option<i64> {
-    let (year, month) = month.split_once('-')?;
-    Some(year.parse::<i64>().ok()? * 12 + month.parse::<i64>().ok()?)
+/// 毎月続いた支払いが終わった次の月から、同じ店への金額が上がっているものを探す
+pub fn find_raises(rows: &[Row]) -> Vec<Raise> {
+    let groups = group_months(rows);
+    let mut found = Vec::new();
+    for ((shop, before), months) in &groups {
+        let Some(&last) = months.last() else { continue };
+        if count_run(months, last) < MIN_MONTHS {
+            continue;
+        }
+        for ((other, after), later) in &groups {
+            let Some(first) = later.first() else { continue };
+            if other == shop && after > before && first.previous() == last {
+                found.push(Raise {
+                    shop: shop.to_string(),
+                    before: *before,
+                    after: *after,
+                    since: first.label(),
+                });
+            }
+        }
+    }
+    found
 }
 
-fn longest_run(months: &BTreeSet<i64>) -> usize {
-    let mut longest = 0;
-    let mut run = 0;
-    let mut previous = None;
-    for &month in months {
-        run = if previous == Some(month - 1) {
-            run + 1
-        } else {
-            1
-        };
-        longest = longest.max(run);
-        previous = Some(month);
+/// 店と金額の組ごとに、支払いがあった月を集める
+fn group_months(rows: &[Row]) -> BTreeMap<(&str, i64), BTreeSet<Month>> {
+    let mut groups: BTreeMap<_, BTreeSet<_>> = BTreeMap::new();
+    for row in rows.iter().filter(|row| row.yen > 0) {
+        groups
+            .entry((row.shop.as_str(), row.yen))
+            .or_default()
+            .insert(row.month);
     }
-    longest
+    groups
+}
+
+/// lastの月からさかのぼって、間を空けずに続く月の数を数える
+fn count_run(months: &BTreeSet<Month>, last: Month) -> usize {
+    let mut run = 0;
+    let mut month = last;
+    while months.contains(&month) {
+        run += 1;
+        month = month.previous();
+    }
+    run
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn row(month: &str, shop: &str, yen: i64) -> Row {
+    /// テスト用の行を、短く書くための関数
+    fn row(year: u16, month: u8, shop: &str, yen: i64) -> Row {
         Row {
-            month: month.into(),
-            shop: shop.into(),
+            month: Month::new(year, month).unwrap(),
+            shop: shop.to_string(),
             yen,
         }
     }
@@ -102,46 +143,35 @@ mod tests {
     #[test]
     fn 月と店ごとに合計する() {
         let rows = [
-            row("2026-11", "喫茶", 300),
-            row("2026-10", "喫茶", 500),
-            row("2026-10", "書店", 1200),
-            row("2026-10", "書店", -200),
+            row(2026, 11, "喫茶", 300),
+            row(2026, 10, "喫茶", 500),
+            row(2026, 10, "書店", 1200),
+            row(2026, 10, "書店", -200),
         ];
-        let months = total_by_month(&rows);
+        let names = |totals: Vec<Total>| -> Vec<(String, i64)> {
+            totals.into_iter().map(|t| (t.name, t.yen)).collect()
+        };
         assert_eq!(
-            months[0],
-            Total {
-                name: "2026-10".into(),
-                yen: 1500
-            }
+            names(total_by_month(&rows)),
+            [("2026-10".to_string(), 1500), ("2026-11".to_string(), 300)]
         );
         assert_eq!(
-            months[1],
-            Total {
-                name: "2026-11".into(),
-                yen: 300
-            }
-        );
-        assert_eq!(
-            total_by_shop(&rows)[0],
-            Total {
-                name: "書店".into(),
-                yen: 1000
-            }
+            names(total_by_shop(&rows)),
+            [("書店".to_string(), 1000), ("喫茶".to_string(), 800)]
         );
     }
 
     #[test]
     fn 年をまたいで続く支払いを見つける() {
         let rows = [
-            row("2026-11", "動画", 990),
-            row("2026-12", "動画", 990),
-            row("2027-01", "動画", 990),
+            row(2026, 11, "動画", 990),
+            row(2026, 12, "動画", 990),
+            row(2027, 1, "動画", 990),
         ];
         assert_eq!(
             find_recurring(&rows),
             [Recurring {
-                shop: "動画".into(),
+                shop: "動画".to_string(),
                 yen: 990,
                 months: 3
             }]
@@ -149,13 +179,58 @@ mod tests {
     }
 
     #[test]
-    fn 間が空いた支払いと同じ月の重複は数えない() {
+    fn 間が空いた支払いは数えない() {
         let rows = [
-            row("2026-08", "喫茶", 300),
-            row("2026-08", "喫茶", 300),
-            row("2026-10", "喫茶", 300),
-            row("2026-11", "喫茶", 300),
+            row(2026, 8, "喫茶", 300),
+            row(2026, 10, "喫茶", 300),
+            row(2026, 10, "喫茶", 300),
+            row(2026, 11, "喫茶", 300),
         ];
         assert!(find_recurring(&rows).is_empty());
+    }
+
+    #[test]
+    fn 終わった支払いは出さない() {
+        let mut rows = vec![
+            row(2026, 6, "音楽", 980),
+            row(2026, 7, "音楽", 980),
+            row(2026, 8, "音楽", 980),
+            row(2026, 9, "書店", 1200),
+        ];
+        assert_eq!(find_recurring(&rows).len(), 1);
+        rows.push(row(2026, 10, "書店", 1500));
+        assert!(find_recurring(&rows).is_empty());
+    }
+
+    #[test]
+    fn 値上げを見つける() {
+        let rows = [
+            row(2026, 10, "動画", 990),
+            row(2026, 11, "動画", 990),
+            row(2026, 12, "動画", 990),
+            row(2027, 1, "動画", 1290),
+        ];
+        assert_eq!(
+            find_raises(&rows),
+            [Raise {
+                shop: "動画".to_string(),
+                before: 990,
+                after: 1290,
+                since: "2027-01".to_string()
+            }]
+        );
+    }
+
+    #[test]
+    fn 値下げと続いていない支払いは値上げにしない() {
+        let rows = [
+            row(2026, 8, "動画", 1290),
+            row(2026, 9, "動画", 1290),
+            row(2026, 10, "動画", 1290),
+            row(2026, 11, "動画", 990),
+            row(2026, 9, "スーパー", 4000),
+            row(2026, 10, "スーパー", 5000),
+        ];
+        assert!(find_raises(&rows).is_empty());
     }
 }

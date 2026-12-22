@@ -1,105 +1,156 @@
+use std::error::Error;
 use std::fmt;
 
 /// 明細の1行
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub struct Row {
-    /// 年と月（例: 2026-10）
-    pub month: String,
+    pub month: Month,
     pub shop: String,
     pub yen: i64,
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum ParseError {
-    Empty,
-    /// 見出しの行に、必要な列が見つからない
-    MissingColumn(&'static str),
+/// 年と月
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Month {
+    year: u16,
+    month: u8,
 }
 
-impl fmt::Display for ParseError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            ParseError::Empty => write!(f, "明細が空です"),
-            ParseError::MissingColumn(name) => {
-                write!(f, "1行目に「{name}」の列が見つかりません")
+impl Month {
+    /// 年か月が範囲の外なら、Noneを返す
+    pub fn new(year: u16, month: u8) -> Option<Month> {
+        if (2000..=2099).contains(&year) && (1..=12).contains(&month) {
+            Some(Month { year, month })
+        } else {
+            None
+        }
+    }
+
+    /// 2026-09の形の文字列にする
+    pub fn label(self) -> String {
+        format!("{}-{:02}", self.year, self.month)
+    }
+
+    /// 1つ前の月。1月の前は、前の年の12月
+    pub fn previous(self) -> Month {
+        if self.month == 1 {
+            Month {
+                year: self.year - 1,
+                month: 12,
+            }
+        } else {
+            Month {
+                year: self.year,
+                month: self.month - 1,
             }
         }
     }
 }
 
-/// 明細を読む。読めなかった行は止めずに飛ばし、行番号を一緒に返す
-pub fn parse(text: &str) -> Result<(Vec<Row>, Vec<usize>), ParseError> {
-    let mut lines = text
-        .trim_start_matches('\u{feff}')
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| !line.trim().is_empty());
+/// 明細を読めなかった理由
+#[derive(Debug, PartialEq)]
+pub enum ParseError {
+    Empty,
+    /// 見出しに必要な列が無い。どの列かを一緒に持つ
+    MissingColumn(&'static str),
+}
 
-    let (_, header) = lines.next().ok_or(ParseError::Empty)?;
-    let header = split_line(header);
-    let date = find_column(&header, &["日付", "利用日", "取引日"], "日付")?;
-    let shop = find_column(
-        &header,
-        &["店名", "利用先", "利用店", "摘要", "内容"],
-        "店名",
-    )?;
-    let yen = find_column(&header, &["金額"], "金額")?;
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            ParseError::Empty => write!(f, "明細が空です"),
+            ParseError::MissingColumn(name) => write!(f, "「{name}」の列が見つかりません"),
+        }
+    }
+}
+
+impl Error for ParseError {}
+
+/// 明細を読んだ結果
+#[derive(Debug, PartialEq)]
+pub struct Statement {
+    pub rows: Vec<Row>,
+    /// 読めずに飛ばした行の番号
+    pub skipped: Vec<usize>,
+}
+
+/// 日付・店名・金額が、それぞれ何番目の列にあるか
+struct Columns {
+    date: usize,
+    shop: usize,
+    yen: usize,
+}
+
+const DATE: &[&str] = &["日付", "利用日", "取引日", "年月日"];
+const SHOP: &[&str] = &["店名", "利用先", "利用店", "利用場所", "摘要", "内容"];
+const YEN: &[&str] = &["金額"];
+
+/// 明細を読む。日付の列がある最初の行を見出しとし、その下を1行ずつ読む
+pub fn parse(text: &str) -> Result<Statement, ParseError> {
+    if text.trim().is_empty() {
+        return Err(ParseError::Empty);
+    }
+    let lines: Vec<&str> = text.lines().collect();
+    let header = lines
+        .iter()
+        .position(|line| DATE.iter().any(|name| line.contains(name)))
+        .ok_or(ParseError::MissingColumn("日付"))?;
+    let columns = find_columns(&split_line(lines[header]))?;
 
     let mut rows = Vec::new();
     let mut skipped = Vec::new();
-    for (index, line) in lines {
-        let cells = split_line(line);
-        match read_row(&cells, date, shop, yen) {
+    for (index, line) in lines.iter().enumerate().skip(header + 1) {
+        if line.trim().is_empty() {
+            continue;
+        }
+        match read_row(&split_line(line), &columns) {
             Some(row) => rows.push(row),
             None => skipped.push(index + 1),
         }
     }
-    Ok((rows, skipped))
+    Ok(Statement { rows, skipped })
 }
 
-fn find_column(
-    header: &[String],
-    names: &[&str],
-    label: &'static str,
-) -> Result<usize, ParseError> {
+/// 見出しから、必要な列の位置を探す
+fn find_columns(header: &[String]) -> Result<Columns, ParseError> {
+    Ok(Columns {
+        date: find_column(header, DATE).ok_or(ParseError::MissingColumn("日付"))?,
+        shop: find_column(header, SHOP).ok_or(ParseError::MissingColumn("店名"))?,
+        yen: find_column(header, YEN).ok_or(ParseError::MissingColumn("金額"))?,
+    })
+}
+
+/// namesのどれかを含む列が、何番目にあるか
+fn find_column(header: &[String], names: &[&str]) -> Option<usize> {
     header
         .iter()
         .position(|cell| names.iter().any(|name| cell.contains(name)))
-        .ok_or(ParseError::MissingColumn(label))
 }
 
-fn read_row(cells: &[String], date: usize, shop: usize, yen: usize) -> Option<Row> {
-    let shop = cells.get(shop)?.trim();
+/// 分けた文字列から、明細の1行を作る。読めない値があればNoneを返す
+fn read_row(cells: &[String], columns: &Columns) -> Option<Row> {
+    let shop = cells.get(columns.shop)?.trim();
     if shop.is_empty() {
         return None;
     }
     Some(Row {
-        month: read_month(cells.get(date)?)?,
+        month: read_month(cells.get(columns.date)?)?,
         shop: shop.to_string(),
-        yen: read_yen(cells.get(yen)?)?,
+        yen: read_yen(cells.get(columns.yen)?)?,
     })
 }
 
-/// 2026/10/5、2026-10-05、2026年10月5日から、2026-10を取り出す
-fn read_month(cell: &str) -> Option<String> {
-    let mut parts = cell
-        .split(|c: char| !c.is_ascii_digit())
-        .filter(|part| !part.is_empty());
-    let year: u32 = parts.next()?.parse().ok()?;
-    let month: u32 = parts.next()?.parse().ok()?;
-    let day: u32 = parts.next()?.parse().ok()?;
-    let valid =
-        (2000..=2099).contains(&year) && (1..=12).contains(&month) && (1..=31).contains(&day);
-    valid.then(|| format!("{year:04}-{month:02}"))
+/// 2026/10/5、2026-10-05、2026年10月5日から、年と月を取り出す
+fn read_month(cell: &str) -> Option<Month> {
+    let mut numbers = cell.trim().split(|c: char| !c.is_ascii_digit());
+    let year = numbers.next()?.parse().ok()?;
+    let month = numbers.next()?.parse().ok()?;
+    Month::new(year, month)
 }
 
 /// "1,280"、"¥1,280"、"1280円"を数にする。返金のマイナスも読む
 fn read_yen(cell: &str) -> Option<i64> {
-    let digits: String = cell
-        .trim()
-        .chars()
-        .filter(|c| !matches!(c, ',' | '¥' | '￥' | '円' | ' '))
-        .collect();
+    let digits = cell.replace([',', '¥', '￥', '円', ' '], "");
     digits.parse().ok()
 }
 
@@ -108,15 +159,10 @@ fn split_line(line: &str) -> Vec<String> {
     let mut cells = Vec::new();
     let mut cell = String::new();
     let mut quoted = false;
-    let mut chars = line.chars().peekable();
-    while let Some(c) = chars.next() {
+    for c in line.chars() {
         match c {
-            '"' if quoted && chars.peek() == Some(&'"') => {
-                cell.push('"');
-                chars.next();
-            }
             '"' => quoted = !quoted,
-            // takeは、cellの中身を取り出して空のStringに置き換える
+            // takeは、cellの中身を取り出して、空の文字列に置き換える
             ',' if !quoted => cells.push(std::mem::take(&mut cell)),
             _ => cell.push(c),
         }
@@ -130,38 +176,42 @@ mod tests {
     use super::*;
 
     #[test]
-    fn 見出しの順番と金額の書き方が違っても読める() {
-        let text = "\u{feff}利用金額,ご利用日,ご利用先\r\n\"1,280\",2026/10/5,\"本, 雑誌の店\"\r\n¥300,2026年11月2日,喫茶\r\n";
-        let (rows, skipped) = parse(text).unwrap();
+    fn 見出しの順番と書き方が違っても読める() {
+        let text = "\u{feff}会員番号,1234\r\n利用金額,ご利用日,ご利用先\r\n\"1,280\",2026/10/5,\"本, 雑誌の店\"\r\n¥300,2026年11月2日,喫茶\r\n";
+        let statement = parse(text).unwrap();
         assert_eq!(
-            rows,
+            statement.rows,
             [
                 Row {
-                    month: "2026-10".into(),
-                    shop: "本, 雑誌の店".into(),
-                    yen: 1280
+                    month: Month::new(2026, 10).unwrap(),
+                    shop: "本, 雑誌の店".to_string(),
+                    yen: 1280,
                 },
                 Row {
-                    month: "2026-11".into(),
-                    shop: "喫茶".into(),
-                    yen: 300
+                    month: Month::new(2026, 11).unwrap(),
+                    shop: "喫茶".to_string(),
+                    yen: 300,
                 },
             ]
         );
-        assert!(skipped.is_empty());
+        assert!(statement.skipped.is_empty());
     }
 
     #[test]
     fn 読めない行は飛ばして行番号を返す() {
-        let text = "日付,店名,金額\n2026-10-01,喫茶,300\n合計,,300\n2026-13-01,喫茶,300\n";
-        let (rows, skipped) = parse(text).unwrap();
-        assert_eq!(rows.len(), 1);
-        assert_eq!(skipped, [3, 4]);
+        let text = "日付,店名,金額\n2026-10-01,喫茶,300\n合計,,300\n\n2026-13-01,喫茶,300\n";
+        let statement = parse(text).unwrap();
+        assert_eq!(statement.rows.len(), 1);
+        assert_eq!(statement.skipped, [3, 5]);
     }
 
     #[test]
-    fn 列が無いときは名前を伝える() {
-        assert_eq!(parse("日付,店名\n"), Err(ParseError::MissingColumn("金額")));
+    fn 読めなかった理由を伝える() {
         assert_eq!(parse(" \n"), Err(ParseError::Empty));
+        assert_eq!(parse("日付,店名\n"), Err(ParseError::MissingColumn("金額")));
+        assert_eq!(
+            ParseError::MissingColumn("金額").to_string(),
+            "「金額」の列が見つかりません"
+        );
     }
 }

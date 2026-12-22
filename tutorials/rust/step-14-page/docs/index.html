@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>明細アプリ</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>明細アプリ</h1>
+      <p>
+        カードの明細から、毎月続いている支払いを見つけます。明細はブラウザの中で読み、送信も保存もしません。
+      </p>
+      <form>
+        <label for="file">明細のCSV</label>
+        <input type="file" id="file" accept=".csv,text/csv" />
+        <button type="button" id="sample">サンプルで試す</button>
+      </form>
+      <p id="status" role="status">準備しています</p>
+
+      <div id="result" hidden>
+        <section>
+          <h2>毎月続いている支払い</h2>
+          <p>1年続けると <strong id="yearly"></strong></p>
+          <ul id="recurring"></ul>
+        </section>
+        <section>
+          <h2>月ごとの合計</h2>
+          <ul id="months"></ul>
+        </section>
+        <section>
+          <h2>店ごとの合計</h2>
+          <ul id="shops"></ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

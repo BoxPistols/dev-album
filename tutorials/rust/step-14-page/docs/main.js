@@ -1,0 +1,85 @@
+import init, { analyze } from "./pkg/meisai.js";
+
+const find = (id) => document.getElementById(id);
+const yen = (value) => `${value.toLocaleString("ja-JP")}円`;
+
+/** 項目を並べる。店名は外から来た文字なので、HTMLとして読まれないtextContentで入れる */
+function fill(id, items, empty) {
+  const max = Math.max(1, ...items.map((item) => item.bar ?? 0));
+  const rows = items.map(({ name, value, note, bar }) => {
+    const row = document.createElement("li");
+    for (const text of [name, value, note]) {
+      if (text === undefined) continue;
+      const span = document.createElement("span");
+      span.textContent = text;
+      row.append(span);
+    }
+    if (bar !== undefined) {
+      row.className = "bar";
+      row.style.setProperty("--rate", Math.max(0, bar / max));
+    }
+    return row;
+  });
+  if (rows.length === 0) {
+    const row = document.createElement("li");
+    row.textContent = empty;
+    rows.push(row);
+  }
+  find(id).replaceChildren(...rows);
+}
+
+/** 明細をRustに渡し、返ってきたJSONを画面に並べる */
+function show(name, text) {
+  let report;
+  try {
+    report = JSON.parse(analyze(text));
+  } catch (error) {
+    find("result").hidden = true;
+    find("status").textContent = `${name}: ${error.message}`;
+    return;
+  }
+  const { count, skipped, recurring, months, shops } = report;
+  const skippedText = skipped.length
+    ? `（読めずに飛ばした行: ${skipped.join("、")}）`
+    : "";
+  find("status").textContent = `${name}: ${count}件を集計しました${skippedText}`;
+  find("yearly").textContent = yen(
+    recurring.reduce((sum, item) => sum + item.yen * 12, 0),
+  );
+  fill(
+    "recurring",
+    recurring.map((item) => ({
+      name: item.shop,
+      value: `月${yen(item.yen)}`,
+      note: `${item.months}か月連続`,
+    })),
+    "同じ店・同じ金額が3か月続く支払いはありません",
+  );
+  const bars = (items) =>
+    items.map(({ name, yen: value }) => ({ name, value: yen(value), bar: value }));
+  fill("months", bars(months));
+  fill("shops", bars(shops.slice(0, 5)));
+  find("result").hidden = false;
+}
+
+/** カードの明細はShift_JISのことが多い。UTF-8として読めなければShift_JISで読む */
+function decode(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("shift_jis").decode(bytes);
+  }
+}
+
+async function showSample() {
+  const response = await fetch("sample.csv");
+  show("サンプル", await response.text());
+}
+
+await init();
+find("sample").addEventListener("click", showSample);
+find("file").addEventListener("change", async (event) => {
+  const [file] = event.target.files;
+  if (file) show(file.name, decode(await file.arrayBuffer()));
+});
+await showSample();

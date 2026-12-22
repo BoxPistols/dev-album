@@ -1,23 +1,38 @@
-//! カードの明細（CSV）を読み、月ごとの合計と、毎月続いている支払いを見つける。
+pub mod csv;
+pub mod summary;
 
-mod csv;
-mod json;
-mod summary;
-mod wasm;
+use serde::Serialize;
+use wasm_bindgen::prelude::*;
 
-pub use csv::{ParseError, Row, parse};
-pub use summary::{Recurring, Total, find_recurring, total_by_month, total_by_shop};
+use csv::ParseError;
+use summary::{Raise, Recurring, Total};
 
-/// 明細を読んで、画面に出す結果をJSONで返す
-pub fn analyze(text: &str) -> String {
-    match parse(text) {
-        Ok((rows, skipped)) => {
-            // どの集計もrowsを借りるだけなので、同じ明細を続けて使える
-            let months = total_by_month(&rows);
-            let shops = total_by_shop(&rows);
-            let recurring = find_recurring(&rows);
-            json::report(&rows, &skipped, &months, &shops, &recurring)
-        }
-        Err(error) => json::failure(&error),
-    }
+/// 画面に出す集計の結果
+#[derive(Serialize)]
+struct Report {
+    count: usize,
+    skipped: Vec<usize>,
+    recurring: Vec<Recurring>,
+    raises: Vec<Raise>,
+    months: Vec<Total>,
+    shops: Vec<Total>,
+}
+
+fn report(text: &str) -> Result<Report, ParseError> {
+    let statement = csv::parse(text)?;
+    let rows = &statement.rows;
+    Ok(Report {
+        count: rows.len(),
+        recurring: summary::find_recurring(rows),
+        raises: summary::find_raises(rows),
+        months: summary::total_by_month(rows),
+        shops: summary::total_by_shop(rows),
+        skipped: statement.skipped,
+    })
+}
+
+/// 明細を読み、集計の結果をJSONで返す
+#[wasm_bindgen]
+pub fn analyze(text: &str) -> Result<String, JsError> {
+    Ok(serde_json::to_string(&report(text)?)?)
 }
