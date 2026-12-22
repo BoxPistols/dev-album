@@ -68,12 +68,25 @@ export default defineConfig({
           "assets/vendor-react-*.js",
         ],
         // ルート別に prerender した <route>/index.html はクローラー向けなので precache しない。
-        // オフライン時の画面遷移は navigateFallback（既定の index.html、precache 済み）が受ける
+        // オフライン時の画面遷移は、precache済みの既定のindex.htmlが受ける
         globIgnores: ["vendor/**", "*/**/index.html"],
-        // 書き出したMarkdownとllms.txtは、ブラウザで開いてもファイルそのものを返す。
-        // 外さないと、Service Workerが画面遷移とみなしてindex.htmlを返す
-        navigateFallbackDenylist: [/\.md$/, /^\/llms\.txt$/],
+        // HTMLは必ずネットワークから取る（下のruntimeCachingの先頭）。precacheのindex.htmlを先に返すと、
+        // デプロイ後の再訪で、サーバーに無くなった古いチャンクを参照して画面が出なくなる。
+        // directoryIndexも切らないと、"/"だけprecacheのindex.htmlが先に返る
+        navigateFallback: null,
+        directoryIndex: null,
+        importScripts: ["/sw-recover.js"],
         runtimeCaching: [
+          {
+            // 画面遷移: オフラインのときだけprecacheのindex.htmlを返す（同じバージョンのエントリとCSSもprecacheにある）。
+            // Markdownとllms.txtは、オフラインでもindex.htmlに置き換えない
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              !url.pathname.endsWith(".md") &&
+              url.pathname !== "/llms.txt",
+            handler: "NetworkOnly",
+            options: { precacheFallback: { fallbackURL: "index.html" } },
+          },
           {
             // ページチャンク: 一度訪れたページはオフラインでも開ける
             urlPattern: /\/assets\/.+\.js$/i,
