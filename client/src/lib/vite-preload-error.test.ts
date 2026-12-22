@@ -70,6 +70,17 @@ describe("handleVitePreloadError", () => {
     expect(storage.getItem(PRELOAD_RELOAD_KEY)).toBe("100000");
   });
 
+  it("オフラインなら再読込しない", () => {
+    const event = preloadError();
+    const reload = vi.fn();
+
+    expect(
+      handleVitePreloadError(event, { reload, storage: createStorage(), online: false }),
+    ).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("時刻を残せなければ再読込しない", () => {
     const event = preloadError();
     const reload = vi.fn();
