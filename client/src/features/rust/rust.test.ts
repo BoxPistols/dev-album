@@ -140,7 +140,7 @@ describe("明細アプリ（WebAssembly）", () => {
     const sample = readFileSync(join(MEISAI, "sample.csv"), "utf8");
     const report = analyze(sample);
     expect(report.count).toBe(30);
-    // 最後の合計の行は、日付が無いので飛ばす
+    // 最後の合計の行は、店名が空なので飛ばす
     expect(report.skipped).toEqual([sample.trimEnd().split("\n").length]);
     expect(report.recurring).toEqual([
       { shop: "ジム駅前", yen: 7700, months: 6 },

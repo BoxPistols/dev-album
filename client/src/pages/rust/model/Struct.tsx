@@ -65,9 +65,9 @@ export default function Struct() {
         />
         <Bullets>
           <li>
-            <Code>pub</Code>は、ほかのファイルから使える印です。
-            <Code>Month</Code>の<Code>year</Code>と<Code>month</Code>
-            には付けていないので、<Code>csv.rs</Code>の外からは触れません。
+            <Code>Month</Code>の<Code>year</Code>と<Code>month</Code>には、
+            <Code>pub</Code>を付けていないので、<Code>csv.rs</Code>
+            の外からは触れません。
           </li>
           <li>
             <Code>#[derive(Debug)]</Code>を付けると、<Code>{"{:?}"}</Code>

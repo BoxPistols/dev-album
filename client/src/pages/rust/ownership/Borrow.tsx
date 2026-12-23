@@ -127,7 +127,7 @@ export default function Borrow() {
           明細アプリの本体から、関数の1行目を抜き出しました。明細を足す
           <Code>add</Code>は<Code>&mut self</Code>、集計する
           <Code>report</Code>は<Code>&self</Code>です。<Code>pub</Code>
-          は、TypeScriptの<Code>export</Code>にあたります。
+          は、ほかのファイルから使える印です。
         </p>
         <ReadCode title="src/lib.rs（抜粋）" code={METHODS} />
         <p>
