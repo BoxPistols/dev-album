@@ -282,7 +282,7 @@ add(new THREE.SphereGeometry(0.07, 32, 16), 0xd8a648, 0, 3.13, 0);
 
 renderer.render(scene, camera);`}
         answer={`camera.lookAt(0, 1.6, 0);`}
-        keywords={["1.6"]}
+        keywords={["0, 1.6, 0"]}
         hints={["lookAtに渡す3つの数は、見る点のx・y・zです。高さはyなので、2番目の数を1.6にします"]}
       />
 

@@ -227,7 +227,7 @@ add(lantern, new THREE.SphereGeometry(0.07, 32, 16), 0xd8a648, 0.93);
 
 renderer.render(scene, camera);`}
         answer={`lantern.position.y = 2.2;`}
-        keywords={["2.2"]}
+        keywords={["lantern.position.y = 2.2"]}
         hints={["塔の上の面の高さは、台の0.2に、0.5の段を4つ足した2.2です。lantern.position.yをこの値にすると、床・灯・屋根・飾りがまとめて上がります"]}
       />
 

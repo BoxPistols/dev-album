@@ -109,7 +109,7 @@ export default function AnimationPage() {
         水面は、14,641個の点を持つ板です。1枚描くたびに、すべての点の高さを<code>wave</code>の式で計算し直しています。場所によって<code>sin</code>に渡す値をずらしているので、山と谷が並び、時間とともに流れて見えます。浮きの高さも同じ式で決めるため、波から離れて浮いたり、沈んだりしません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        点の高さを書き換えたら、<code>points.needsUpdate = true</code>で知らせます。この1行が無いと、GPUには前の高さが残り、水面は止まったままです。高さが変わると、面の向きも変わります。<code>computeVertexNormals()</code>で向き（法線）を計算し直すと、傾いた面だけが低い太陽を照り返して、光の道が見えます。
+        点の高さを書き換えたら、<code>points.needsUpdate = true</code>で知らせます。この1行が無いと、GPUには前の高さが残り、面の形は動きません。高さが変わると、面の向きも変わります。<code>computeVertexNormals()</code>で向き（法線）を計算し直すと、傾いた面だけが低い太陽を照り返して、光の道が見えます。向きの送り直しは、この関数の中で行われます。そのため、<code>needsUpdate</code>の行だけを消したときは、形が止まったまま、明暗だけが動いて見えます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         点をもっと増やすときは、この計算をGPUに任せます。作り方は、<Link href="/threejs/ocean/surface" className="text-primary underline underline-offset-2">海のシェーダー編</Link>で扱います。

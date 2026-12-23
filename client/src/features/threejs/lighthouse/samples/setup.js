@@ -11,7 +11,7 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true,                                      // 輪と綱の縁が、階段の形になる
 });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));  // 画素の細かい画面で、ぼやける
-renderer.setSize(innerWidth, innerHeight);              // 300×150画素の、粗い絵になる
+renderer.setSize(innerWidth, innerHeight);              // 小さな絵が引き伸ばされ、ぼやける
 renderer.shadowMap.enabled = true;                      // 影が消え、柱が床から浮いて見える
 renderer.shadowMap.type = THREE.VSMShadowMap;           // 影の縁のぼけに、段が見える
 renderer.toneMapping = THREE.ACESFilmicToneMapping;     // 白い帯が明るくなり、赤がくすむ

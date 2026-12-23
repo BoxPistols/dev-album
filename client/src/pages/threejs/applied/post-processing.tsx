@@ -13,6 +13,9 @@ import { SAMPLES, basicsDemo } from "@/features/threejs/lighthouse";
 
 const DEMO = basicsDemo("nightTower");
 
+/** 課題の判定。1で始まる別の数（10や1.5）は、正解にしない */
+const isGlowing = (code: string) => /bloom\.threshold=1(\.0*)?(?![\d.])/.test(code.replace(/\s+/g, ""));
+
 /** デモで見せる絵。番号は、デモの`stage`と同じ値 */
 const STAGES = [
   { stage: 0, label: "足し合わせた絵" },
@@ -257,6 +260,7 @@ composer.setSize(innerWidth, innerHeight);
 composer.render();`}
         answer={`bloom.threshold = 1;`}
         keywords={["bloom.threshold = 1"]}
+        validator={isGlowing}
         hints={["球の明るさは、赤・緑・青に重みを付けて足すと約2.6です。しきい値をこれより低くすると、球がにじみます"]}
       />
 

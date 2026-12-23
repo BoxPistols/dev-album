@@ -15,6 +15,9 @@ import { LIGHTHOUSE, SAMPLES, assembly, basicsDemo } from "@/features/threejs/li
 const UV_DEMO = basicsDemo("uv");
 const STEPS_DEMO = basicsDemo("textureSteps");
 
+/** 課題の判定。縦の枚数は、5でも、ヒントのとおりの式（12 / 2.4）でも正解にする */
+const isSquare = (code: string) => /paving\.repeat\.set\(1(\.0*)?,(5(\.0*)?|12\/2\.4)\)/.test(code.replace(/\s+/g, ""));
+
 /** 貼る画像を1枚ずつ増やす段階。並び順が、デモの`step`の値になる */
 const STEPS = ["画像なし", "色", "色と凹凸", "色と凹凸と粗さ"];
 
@@ -329,6 +332,7 @@ add(sea, { color: 0x2a7f8c, roughness: 0.4, flatShading: true }, 0, -0.45, 0);
 renderer.render(scene, camera);`}
         answer={`paving.repeat.set(1, 5);`}
         keywords={["repeat.set(1, 5)"]}
+        validator={isSquare}
         hints={["縦の枚数は、面の長さが幅の何倍かで決まります。12を2.4で割った数です"]}
       />
 

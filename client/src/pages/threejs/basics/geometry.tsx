@@ -294,7 +294,7 @@ add(new THREE.ConeGeometry(0.36, 0.36, 64), { color: 0xb02a20 }, 3.1);
 add(new THREE.SphereGeometry(0.06, 32, 16), { color: 0xc9963c }, 3.3);
 renderer.render(scene, camera);`}
         answer={`const tower = new THREE.CylinderGeometry(0.32, 0.5, 2.2, 64);`}
-        keywords={["0.32", "2.2, 64"]}
+        keywords={["CylinderGeometry(0.32, 0.5", "2.2, 64"]}
         hints={[
           "かっこの中は、上の半径・下の半径・高さ・周りの分割の順です。変えるのは、いちばん左の数です",
           "周りの分割は、いちばん右の数です。大きくすると、縁の角が無くなって丸くなります",

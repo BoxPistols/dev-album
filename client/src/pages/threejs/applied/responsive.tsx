@@ -177,7 +177,7 @@ export default function ResponsivePage() {
 
       <CodingChallenge
         title="つぶれたボールを、丸く直す"
-        description="カメラの縦横比が、横長の画面の値（16 / 9）で固定されています。この枠は縦長なので、ボールも塔も細くつぶれています。枠の幅widthと高さheightを使って、縦横比を枠に合わせてください。"
+        description="カメラの縦横比が、横長の画面の値（16 / 9）で固定されています。この枠はそれより幅が狭いので、ボールも塔も細くつぶれています。枠の幅widthと高さheightを使って、縦横比を枠に合わせてください。"
         preview
         initialCode={`// 準備：場面・カメラ・光・床
 const scene = new THREE.Scene();
