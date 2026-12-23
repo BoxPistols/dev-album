@@ -40,12 +40,10 @@ export default function DatavizReactPage() {
 
       <WhyNowBox tags={["useRef", "useEffect", "作成と破棄", "Strict Mode", "R3F"]}>
         <p>
-          業務の画面では、3Dの横にフォームや一覧が並び、Reactの状態と3Dの表示を連動させます。
-          どちらが何を持つかを決めておかないと、操作のたびに3Dを作り直して重くなったり、GPUのメモリが解放されずに増え続けたりします。
+          業務の画面では、3Dの横にフォームや一覧が並び、Reactの状態と3Dの表示を連動させます。どちらが何を持つかを決めておかないと、操作のたびに3Dを作り直して重くなったり、GPUのメモリが解放されずに増え続けたりします。
         </p>
         <p>
-          このページの港の模型は、プレビューの枠（iframe）を使わず、ページのReactの中に直接描いています。
-          動いているコードをそのまま読みながら、作成・値の受け渡し・破棄を、自分の操作で起こして確かめます。
+          このページの港の模型は、プレビューの枠（iframe）を使わず、ページのReactの中に直接描いています。動いているコードをそのまま読みながら、作成・値の受け渡し・破棄を、自分の操作で起こして確かめます。
         </p>
       </WhyNowBox>
 
@@ -62,8 +60,7 @@ export default function DatavizReactPage() {
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         3Dの物は、Reactの状態（<code>useState</code>）に入れません。3Dでは、カメラの位置や材質の色を、物の中身を書き換えて動かします。
-        Reactは、同じ物が渡されると「変わっていない」と判断するので、中身だけを書き換えても画面は変わりません。
-        かといって毎回新しい物を渡すと、1秒に何十回も、画面の描き直しが走ります。
+        Reactは、同じ物が渡されると「変わっていない」と判断するので、中身だけを書き換えても画面は変わりません。かといって毎回新しい物を渡すと、1秒に何十回も、画面の描き直しが走ります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         そこで、3Dの側は1つのクラスにまとめ、<code>useRef</code>で持ちます。refは、書き換えても画面を描き直さない入れ物です。
@@ -82,20 +79,16 @@ export default function DatavizReactPage() {
         <code>forgotten</code>は、片付けの後にもGPUに残っていた形の数で、漏れが無ければ0になります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        依存の配列に入れるのは<code>holderRef</code>だけです。設定の値を入れると、スライダーを1段動かすたびに破棄と作成が走り、レンダラーから作り直しになります。
-        設定は、2つ目の<code>useEffect</code>で渡します。
+        依存の配列に入れるのは<code>holderRef</code>だけです。設定の値を入れると、スライダーを1段動かすたびに破棄と作成が走り、レンダラーから作り直しになります。設定は、2つ目の<code>useEffect</code>で渡します。
       </p>
       <CodeBlock language="tsx" title="2つ目のuseEffect：値の受け渡し" code={excerpt(hookCode, "// 2. 値だけを渡す", "}, [options]);")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>options</code>は、画面が描き直されるたびに新しい物として渡ってきます。そのため、値が同じでもこの処理は走ります。
-        何が変わったかは、クラスの<code>update</code>が前の値と比べて決めます。
+        <code>options</code>は、画面が描き直されるたびに新しい物として渡ってきます。そのため、値が同じでもこの処理は走ります。何が変わったかは、クラスの<code>update</code>が前の値と比べて決めます。
       </p>
       <CodeBlock language="ts" title="SeabedSceneのupdate：変わった所だけを反映する" code={excerpt(harborCode, "/** 設定を受け取る。", "  }")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>changed</code>は、変わった設定の名前です。1つも無ければ、何もせずに戻ります。
-        海底の形が変わるのは、格子の細かさ（<code>resolution</code>）と高さの強調（<code>exag</code>）だけです。このときは<code>buildShapes</code>で形を作り直します。
-        <code>depth</code>は格子の目ごとの水深で、細かさが変わったときだけ<code>sampleDepth</code>で読み直します。
-        水や影の切り替えは、<code>applyLook</code>が、表示の有無と影の撮り方の値を書き換えるだけで済みます。
+        <code>changed</code>は、変わった設定の名前です。1つも無ければ、何もせずに戻ります。海底の形が変わるのは、格子の細かさ（<code>resolution</code>）と高さの強調（<code>exag</code>）だけです。このときは<code>buildShapes</code>で形を作り直します。
+        <code>depth</code>は格子の目ごとの水深で、細かさが変わったときだけ<code>sampleDepth</code>で読み直します。水や影の切り替えは、<code>applyLook</code>が、表示の有無と影の撮り方の値を書き換えるだけで済みます。
         <code>pixelRatio</code>は画素の密度（CSSの1pxを、縦横それぞれ何画素で描くか）で、変わったら<code>resize</code>がレンダラーの大きさを合わせ直します。
       </p>
       <InfoBox type="info" title="3Dの側から呼び返す関数は、useEffectEventで包む">
@@ -108,8 +101,7 @@ export default function DatavizReactPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">動かして確かめる</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        下の3Dは、上のhookとクラスで描いています。操作すると、作成・値の受け渡し・破棄のどれが起きたかが記録に出ます。
-        模型の作り方は、前のページまでと同じ考え方です。切り口は<Link href="/threejs/dataviz/grid-terrain" className="text-primary underline">格子データから地形を作る</Link>、環境光と影は<Link href="/threejs/dataviz/shading" className="text-primary underline">陰影と影で起伏を読ませる</Link>、水は<Link href="/threejs/dataviz/underwater" className="text-primary underline">水面と水中の表現</Link>で説明しています。
+        下の3Dは、上のhookとクラスで描いています。操作すると、作成・値の受け渡し・破棄のどれが起きたかが記録に出ます。模型の作り方は、前のページまでと同じ考え方です。切り口は<Link href="/threejs/dataviz/grid-terrain" className="text-primary underline">格子データから地形を作る</Link>、環境光と影は<Link href="/threejs/dataviz/shading" className="text-primary underline">陰影と影で起伏を読ませる</Link>、水は<Link href="/threejs/dataviz/underwater" className="text-primary underline">水面と水中の表現</Link>で説明しています。
       </p>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-3 mb-3">
         <div className="space-y-3 p-4 bg-card border border-border rounded-lg">
@@ -143,34 +135,26 @@ export default function DatavizReactPage() {
         {SOURCES.map((source) => <CodeFold key={source.title} language="tsx" {...source} />)}
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「高さの強調」を動かすと「形を作り直した」、「水」を切り替えると「形はそのまま」と記録されます。どちらの操作でも「作成」は増えません。
-        「表示する」を切ると、部品が画面から外れて「破棄」が、戻すと「作成」が記録されます。
-        何度繰り返しても、3Dの下の「GPU上の形」と「GPU上の画像」は、同じ数に戻ります。
+        「高さの強調」を動かすと「形を作り直した」、「水」を切り替えると「形はそのまま」と記録されます。どちらの操作でも「作成」は増えません。「表示する」を切ると、部品が画面から外れて「破棄」が、戻すと「作成」が記録されます。何度繰り返しても、3Dの下の「GPU上の形」と「GPU上の画像」は、同じ数に戻ります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        次に、「古い形を捨てる」を切ってから「高さの強調」を動かします。形を作り直すたびに、「GPU上の形」が3つずつ増えます。
-        海底・切り口・水の3つについて、使わなくなった形がGPUに残るためです。違いは、次の<code>if</code>の1行だけです。
+        次に、「古い形を捨てる」を切ってから「高さの強調」を動かします。形を作り直すたびに、「GPU上の形」が3つずつ増えます。海底・切り口・水の3つについて、使わなくなった形がGPUに残るためです。違いは、次の<code>if</code>の1行だけです。
       </p>
       <CodeBlock language="ts" title="buildShapesの一部：形を差し替える" code={excerpt(harborCode, "const swap = (mesh", "swap(water, waterShape")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        256×256の格子では、海底の形1つが約3.9MBあります。高さの強調を1倍から16倍まで1つずつ上げると、海底だけで約59MBがGPUに残ります。
-        「古い形を捨てる」をオンに戻しても、増えた分は減りません。古い形を指す変数がもう無く、<code>dispose</code>を呼べないためです。
-        この状態で「表示する」を切ると、捨て忘れた形の数が、破棄の記録に出ます。
+        256×256の格子では、海底の形1つが約3.9MBあります。高さの強調を1倍から16倍まで1つずつ上げると、海底だけで約59MBがGPUに残ります。「古い形を捨てる」をオンに戻しても、増えた分は減りません。古い形を指す変数がもう無く、<code>dispose</code>を呼べないためです。この状態で「表示する」を切ると、捨て忘れた形の数が、破棄の記録に出ます。
       </p>
 
       <InfoBox type="warning" title="仕様では「画面に出た後に1回」、開発中は2回走る">
         <p>
-          依存が変わらないかぎり、<code>useEffect</code>は画面に出た後に1回走ります。ただし、アプリを<code>&lt;StrictMode&gt;</code>で包むと、開発中は「作成→破棄→作成」の順に2回走ります。
-          片付けの漏れを見つけるための動きで、本番のビルドでは1回です。
-          作成と破棄を必ず対にしておけば、2回走っても困りません。上のデモで表示を消して戻す操作は、この動きを手で起こしたものです。
+          依存が変わらないかぎり、<code>useEffect</code>は画面に出た後に1回走ります。ただし、アプリを<code>&lt;StrictMode&gt;</code>で包むと、開発中は「作成→破棄→作成」の順に2回走ります。片付けの漏れを見つけるための動きで、本番のビルドでは1回です。作成と破棄を必ず対にしておけば、2回走っても困りません。上のデモで表示を消して戻す操作は、この動きを手で起こしたものです。
         </p>
       </InfoBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">破棄で片付けるもの</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         JavaScriptの物は、使われなくなるとガベージコレクション（使い終わったメモリの自動の回収）で消えます。
-        GPUに送った頂点は、この回収では消えず、<code>dispose()</code>を呼ぶまで残ります。レンダラーが、次に描くときのために持ち続けるからです。
-        画像は、回収と一緒に消えることもありますが、いつ消えるかは決められません。どちらも、使い終わった所で<code>dispose()</code>を呼びます。
+        GPUに送った頂点は、この回収では消えず、<code>dispose()</code>を呼ぶまで残ります。レンダラーが、次に描くときのために持ち続けるからです。画像は、回収と一緒に消えることもありますが、いつ消えるかは決められません。どちらも、使い終わった所で<code>dispose()</code>を呼びます。
       </p>
       <CodeBlock language="ts" title="SeabedSceneのdispose：作った物をすべて片付ける" code={excerpt(harborCode, "/** 使い終わったら呼ぶ。", "  }")} />
       <div className="overflow-x-auto mb-6">
@@ -196,20 +180,17 @@ export default function DatavizReactPage() {
 
       <h3 className="text-xl font-bold mt-8 mb-3">WebGLのコンテキストも手放す</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        コンテキストは、<code>canvas</code>1枚ごとにブラウザーが用意する、GPUとのやり取りの状態です。<code>renderer.dispose()</code>の後も、ガベージコレクションが走るまで残ります。
-        ブラウザーは、同時に持てる数に上限を置いています。Chromiumで、手放さずに作成と破棄を24回続けると、先に開いていた別の3Dのコンテキストが失われました。
+        コンテキストは、<code>canvas</code>1枚ごとにブラウザーが用意する、GPUとのやり取りの状態です。<code>renderer.dispose()</code>の後も、ガベージコレクションが走るまで残ります。ブラウザーは、同時に持てる数に上限を置いています。Chromiumで、手放さずに作成と破棄を24回続けると、先に開いていた別の3Dのコンテキストが失われました。
         <code>forceContextLoss()</code>で手放すと、同じ回数でも失われません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>canvas</code>をJSXに書かず、クラスの中で作っているのも、このためです。1枚の<code>canvas</code>が持つWebGLのコンテキストは1つだけです。
-        手放した後に同じ<code>canvas</code>で作り直すと、失われたコンテキストが返り、レンダラーの作成がエラーになります。
+        <code>canvas</code>をJSXに書かず、クラスの中で作っているのも、このためです。1枚の<code>canvas</code>が持つWebGLのコンテキストは1つだけです。手放した後に同じ<code>canvas</code>で作り直すと、失われたコンテキストが返り、レンダラーの作成がエラーになります。
         Strict Modeの2回目の作成では、Reactが同じ要素を使い回すので、JSXに書いた<code>canvas</code>だとこのエラーに当たります。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">プレビューのコードを、自分のアプリへ移す</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        ほかのページのデモは、iframeの中でThree.js r160を読み込んで動かしています。自分のアプリでは、このページのようにnpmの<code>three</code>を使います。
-        部品の考え方は同じで、次の所が変わります。
+        ほかのページのデモは、iframeの中でThree.js r160を読み込んで動かしています。自分のアプリでは、このページのようにnpmの<code>three</code>を使います。部品の考え方は同じで、次の所が変わります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -225,8 +206,7 @@ export default function DatavizReactPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">React Three Fiberとどう使い分けるか</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <Link href="/threejs/practical/r3f-basics" className="text-primary underline">React Three Fiber（R3F）</Link>は、3Dの物をJSXで書きます。画面から外れた物の<code>dispose()</code>も自動で呼ぶので、このページの片付けの多くを書かずに済みます。
-        ただし、自分で作った物を<code>&lt;primitive&gt;</code>で渡したときは、片付けも自分で行います。向いている場面は、次のように分かれます。
+        <Link href="/threejs/practical/r3f-basics" className="text-primary underline">React Three Fiber（R3F）</Link>は、3Dの物をJSXで書きます。画面から外れた物の<code>dispose()</code>も自動で呼ぶので、このページの片付けの多くを書かずに済みます。ただし、自分で作った物を<code>&lt;primitive&gt;</code>で渡したときは、片付けも自分で行います。向いている場面は、次のように分かれます。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">

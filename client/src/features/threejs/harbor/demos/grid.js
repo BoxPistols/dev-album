@@ -59,7 +59,7 @@ listen(params, ({ exag, res, flat, wire }) => {
   wireOn.value = wire ? 1 : 0;
   Object.assign(shown, { exag, res, flat });
   const spacing = SIZE * M_PER_UNIT / (res - 1), triangles = (res - 1) ** 2 * 2;
-  note.innerHTML = `高さ <b>${exag}倍</b><br>${res} × ${res}の目`
-    + `（間隔 ${spacing.toFixed(1)}m）<br>三角形 ${triangles.toLocaleString()}枚`;
+  note.innerHTML = `高さ<b>${exag}倍</b><br>${res}×${res}の目`
+    + `（間隔${spacing.toFixed(1)}m）<br>三角形${triangles.toLocaleString()}枚`;
   renderer.shadowMap.needsUpdate = true;
 });

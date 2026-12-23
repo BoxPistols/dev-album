@@ -87,8 +87,7 @@ export default function DatavizColorMappingPage() {
 
       <WhyNowBox tags={["頂点色", "色の補間", "色空間", "等深線"]}>
         <p>
-          高さだけでは、どこが何mなのかを読み取れません。
-          値を色に置き換え、凡例と等深線を添えると、画面を見た人が数値として読めるようになります。
+          高さだけでは、どこが何mなのかを読み取れません。値を色に置き換え、凡例と等深線を添えると、画面を見た人が数値として読めるようになります。
         </p>
       </WhyNowBox>
 
@@ -106,41 +105,34 @@ export default function DatavizColorMappingPage() {
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <Link href="/threejs/dataviz/grid-terrain" className="text-primary underline mx-1">格子データから地形を作る</Link>
-        で作った地形に、水深で色を塗り、同じ深さの点を結んだ線（等深線）を重ねました。
-        「色の区切り」を0にすると色がなめらかに変わり、上げると段の幅が広がります。「等深線の間隔」を変えると、線と数字、左下の凡例の目盛りがそろって変わります。こちらは0にすると線が消え、色だけの図になります。
+        で作った地形に、水深で色を塗り、同じ深さの点を結んだ線（等深線）を重ねました。「色の区切り」を0にすると色がなめらかに変わり、上げると段の幅が広がります。「等深線の間隔」を変えると、線と数字、左下の凡例の目盛りがそろって変わります。こちらは0にすると線が消え、色だけの図になります。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">頂点色：頂点ごとに色を持たせる</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>position</code>と同じ並びで<code>color</code>という配列を作り、材質に<code>vertexColors: true</code>を指定します。
-        三角形の内側は、3つの頂点の色の間をGPUが自動で補間して塗ります。テクスチャ画像を用意しなくても、値に合わせて塗り分けられます。
+        <code>position</code>と同じ並びで<code>color</code>という配列を作り、材質に<code>vertexColors: true</code>を指定します。三角形の内側は、3つの頂点の色の間をGPUが自動で補間して塗ります。テクスチャ画像を用意しなくても、値に合わせて塗り分けられます。
       </p>
       <CodeBlock language="js" title="格子の目ごとに色を決めて、頂点色の配列を作る" code={excerpt(HARBOR.colors, "function paintByDepth(geo, step = 0)", "geo.setAttribute('color'") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>geo</code>は地形の形、<code>depth</code>は水深の配列、<code>N</code>は格子の一辺の目の数です。色の区切りを変えたときは、この関数だけを呼び直します。頂点の位置は変わらないので、形は作り直しません。
-        色は頂点の間で補間されるため、段の境目は、となりの頂点までの約4mの幅でぼけます。
+        <code>geo</code>は地形の形、<code>depth</code>は水深の配列、<code>N</code>は格子の一辺の目の数です。色の区切りを変えたときは、この関数だけを呼び直します。頂点の位置は変わらないので、形は作り直しません。色は頂点の間で補間されるため、段の境目は、となりの頂点までの約4mの幅でぼけます。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">色の補間とカラーマップ</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        浅い所から深い所まで、いくつかの基準の色（<code>STOPS</code>）を並べておき、値が入る区間の2色の間を<code>lerp</code>で補間します。値を色に変えるこの対応を、カラーマップと呼びます。
-        砂の色と紺の2色だけをつなぐと、途中が灰色がかった茶色になり、海に見えません。間に緑・水色・青を置いて、途中の色も決めておきます。
+        浅い所から深い所まで、いくつかの基準の色（<code>STOPS</code>）を並べておき、値が入る区間の2色の間を<code>lerp</code>で補間します。値を色に変えるこの対応を、カラーマップと呼びます。砂の色と紺の2色だけをつなぐと、途中が灰色がかった茶色になり、海に見えません。間に緑・水色・青を置いて、途中の色も決めておきます。
       </p>
       <CodeBlock language="js" title="水深から色を求める" code={excerpt(HARBOR.colors, "const STOPS = [", "return out.copy(STOPS[k]).lerp") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>t</code>の整数の部分が何番目の区間か、小数の部分が区間の中の割合です。<code>out</code>は、計算した色を書き込む入れ物です。6万を超える頂点の分だけ<code>Color</code>を作らずに、1つを使い回します。陸（<code>NaN</code>）は、海の色と見分けられる灰色にします。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>step</code>を渡すと、値を段の中央に丸めてから色を決めます。2mの段なら、4〜6mはどこも5mの色です。
-        なめらかな塗り方は全体の傾向をつかみやすく、段のある塗り方は、何mの所かを読み取りやすくなります。数値を読む図では、段か等深線を付けます。
+        <code>step</code>を渡すと、値を段の中央に丸めてから色を決めます。2mの段なら、4〜6mはどこも5mの色です。なめらかな塗り方は全体の傾向をつかみやすく、段のある塗り方は、何mの所かを読み取りやすくなります。数値を読む図では、段か等深線を付けます。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">凡例は、地形と同じ関数で塗る</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        凡例は、3Dの中に置かず、HTMLで重ねます。視点を回しても動かず、文字がにじまないためです。
-        凡例の色は、CSSのグラデーションで塗っています。ただし、基準の色を並べるだけでは、地形の色と合いません。
-        CSSの既定のグラデーションは、画面の色の値のまま混ぜます。<code>lerp</code>は、次の節で説明するリニアの値で混ぜます。このため、途中の色が最大で11（0〜255のうち）ずれます。
-        このデモでは、0.5mおきに<code>colorOfDepth</code>で色を求めて並べています。
+        凡例は、3Dの中に置かず、HTMLで重ねます。視点を回しても動かず、文字がにじまないためです。凡例の色は、CSSのグラデーションで塗っています。ただし、基準の色を並べるだけでは、地形の色と合いません。
+        CSSの既定のグラデーションは、画面の色の値のまま混ぜます。<code>lerp</code>は、次の節で説明するリニアの値で混ぜます。このため、途中の色が最大で11（0〜255のうち）ずれます。このデモでは、0.5mおきに<code>colorOfDepth</code>で色を求めて並べています。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         目盛りは0〜26mです。26mより深い所は、いちばん濃い色のままにしています。この港のいちばん深い所は約28mです。
@@ -166,16 +158,14 @@ export default function DatavizColorMappingPage() {
       </p>
       <InfoBox type="warning" title="色番号を使うときは、色空間を明示する">
         <p>
-          デザインで決めた色番号を使うときは、<code>new THREE.Color('#rrggbb')</code>か<code>color.setRGB(r, g, b, THREE.SRGBColorSpace)</code>で、色空間を明示します。
-          頂点色の配列は変換されないので、<code>paintByDepth</code>のように、<code>Color</code>を通したリニアの値を入れます。
+          デザインで決めた色番号を使うときは、<code>new THREE.Color('#rrggbb')</code>か<code>color.setRGB(r, g, b, THREE.SRGBColorSpace)</code>で、色空間を明示します。頂点色の配列は変換されないので、<code>paintByDepth</code>のように、<code>Color</code>を通したリニアの値を入れます。
           Three.jsのr152から色の管理が既定でオンになったため、それより古い記事のコードを写すと、この差が出ることがあります。
         </p>
       </InfoBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">光を当てても、凡例の色からずらさない</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        仕様では、頂点に塗った色が面の色になります。実測では、画面の色が凡例からずれることがあります。理由は、塗った色が「光をどれだけ返すか」の割合で、画面の明るさは、受け取った光の量との掛け算で決まるためです。
-        光を消せばずれませんが、起伏が見えなくなります。そこで、平らな面が受け取る光の合計が、赤・緑・青のどれもほぼ1になるように、光の強さを選びます。
+        仕様では、頂点に塗った色が面の色になります。実測では、画面の色が凡例からずれることがあります。理由は、塗った色が「光をどれだけ返すか」の割合で、画面の明るさは、受け取った光の量との掛け算で決まるためです。光を消せばずれませんが、起伏が見えなくなります。そこで、平らな面が受け取る光の合計が、赤・緑・青のどれもほぼ1になるように、光の強さを選びます。
       </p>
       <CodeBlock language="js" title="平らな面では、塗った色がそのまま出るようにする" code={excerpt(HARBOR.contourDemo, "const paint = new THREE.MeshPhysicalMaterial", "sun.intensity = 2.72;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -209,15 +199,12 @@ export default function DatavizColorMappingPage() {
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        はじめの向きで地形の画素をすべて比べると、塗った色との差は、半分の画素で3以内、9割の画素で8以内でした。差は0〜255で数え、赤・緑・青のうち、いちばん大きいものを取っています。
-        陸や港の底のような平らな所は、ほぼ同じ色です。太陽に向いた斜面は明るく、背を向けた斜面は暗くなり、港の壁のような切り立った面では大きくずれます。数値は、色の印象だけで決めず、等深線か、
+        はじめの向きで地形の画素をすべて比べると、塗った色との差は、半分の画素で3以内、9割の画素で8以内でした。差は0〜255で数え、赤・緑・青のうち、いちばん大きいものを取っています。陸や港の底のような平らな所は、ほぼ同じ色です。太陽に向いた斜面は明るく、背を向けた斜面は暗くなり、港の壁のような切り立った面では大きくずれます。数値は、色の印象だけで決めず、等深線か、
         <Link href="/threejs/dataviz/picking" className="text-primary underline mx-1">値を読み取る操作</Link>
         で確かめられるようにします。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        表の右端は、<code>ACESFilmicToneMapping</code>をかけた色です。トーンマッピングは、画面に出せる範囲（0〜1）を超える明るさを、範囲の中へなめらかに縮める変換です。
-        範囲に収まっている色も一緒に動くので、港の底は色が薄く、沖は暗くなりました。凡例のHTMLは変換されないため、地形の色と合わなくなります。
-        色で値を伝える図では、既定の<code>NoToneMapping</code>のまま、光の強さで明るさを合わせます。
+        表の右端は、<code>ACESFilmicToneMapping</code>をかけた色です。トーンマッピングは、画面に出せる範囲（0〜1）を超える明るさを、範囲の中へなめらかに縮める変換です。範囲に収まっている色も一緒に動くので、港の底は色が薄く、沖は暗くなりました。凡例のHTMLは変換されないため、地形の色と合わなくなります。色で値を伝える図では、既定の<code>NoToneMapping</code>のまま、光の強さで明るさを合わせます。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">等深線：マーチングスクエア</h2>
@@ -226,32 +213,24 @@ export default function DatavizColorMappingPage() {
       </p>
       <h3 className="text-xl font-bold mt-8 mb-3">先に、砂の波をならす</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        元の水深には、約35mおきに砂の波があります。そのまま線を引くと、波に沿って線が細かく折れ、小さな輪も増えます。
-        波1つ分の幅で平均すると、山と谷が打ち消し合い、線の流れが読みやすくなります。
+        元の水深には、約35mおきに砂の波があります。そのまま線を引くと、波に沿って線が細かく折れ、小さな輪も増えます。波1つ分の幅で平均すると、山と谷が打ち消し合い、線の流れが読みやすくなります。
       </p>
       <CodeBlock language="js" title="周りの35mを平均する" code={excerpt(HARBOR.contourDemo, "const calm = depth.map", "return sum / count;") + "\n});"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        目の間隔は約3.9mなので、前後左右に4目ずつの9目で、約35mになります。
-        深さが1.5m以上違う目を外すのは、港の壁や航路の段差を、なだらかにしないためです。
-        ならした水深と元の水深の差は、半分の目で約0.07m以内、99％の目で約0.28m以内です。色は元の水深で塗っているので、段の境目と線は、わずかにずれます。
+        目の間隔は約3.9mなので、前後左右に4目ずつの9目で、約35mになります。深さが1.5m以上違う目を外すのは、港の壁や航路の段差を、なだらかにしないためです。ならした水深と元の水深の差は、半分の目で約0.07m以内、99％の目で約0.28m以内です。色は元の水深で塗っているので、段の境目と線は、わずかにずれます。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">マスの辺で、深さをまたぐ点を探す</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        10mの線を引くときは、格子の1マスの4辺を順に見ます。辺の両端の深さが、片方は10mより浅く、もう片方は深ければ、その辺のどこかに10mの点があります。
-        位置は、深さの差の比で決めます。両端が9.8mと10.6mなら、差は0.2と0.6なので、9.8mの側から4分の1進んだ所です。この方法を、マーチングスクエアと呼びます。
+        10mの線を引くときは、格子の1マスの4辺を順に見ます。辺の両端の深さが、片方は10mより浅く、もう片方は深ければ、その辺のどこかに10mの点があります。位置は、深さの差の比で決めます。両端が9.8mと10.6mなら、差は0.2と0.6なので、9.8mの側から4分の1進んだ所です。この方法を、マーチングスクエアと呼びます。
       </p>
       <CodeBlock language="js" title="1マスの4辺を調べて、またぐ点を求める" code={excerpt(HARBOR.contourDemo, "const a = iz * N + ix, b = a + 1", "hits.push(edge);") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>level</code>は線の深さ、<code>a</code>〜<code>d</code>はマスの四隅の番号、<code>planOf</code>は、頂点の番号から、真上から見た位置を求める関数です。<code>points</code>には、辺の番号を付けて点をしまいます。
-        番号は、横の辺が左の頂点の番号の2倍、縦の辺が奥の頂点の番号の2倍に1を足した数で、ほかの辺と重なりません。
-        となり合うマスは同じ辺を共有するので、番号も同じになります。この番号を手がかりに、マスごとの短い線をつなぎます。
+        <code>level</code>は線の深さ、<code>a</code>〜<code>d</code>はマスの四隅の番号、<code>planOf</code>は、頂点の番号から、真上から見た位置を求める関数です。<code>points</code>には、辺の番号を付けて点をしまいます。番号は、横の辺が左の頂点の番号の2倍、縦の辺が奥の頂点の番号の2倍に1を足した数で、ほかの辺と重なりません。となり合うマスは同じ辺を共有するので、番号も同じになります。この番号を手がかりに、マスごとの短い線をつなぎます。
       </p>
       <CodeBlock language="js" title="マスの中で、2つの点を結ぶ" code={excerpt(HARBOR.contourDemo, "if (hits.length === 2) link", "link(near, sameAsA") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>hits</code>には、またいだ辺の番号が、奥・右・手前・左の順に入っています。<code>link</code>は、2つの点がつながっていることを記録します。またぐ辺が2つなら、その2点を結びます。
-        向かい合う角の1組が浅く、もう1組が深いときは、4つの辺すべてをまたぎ、結び方が2通りになります。四隅の平均を中央の深さとみなし、中央と同じ側の角どうしがつながる方を選びます。
-        この港のデータには出てきませんが、実データに差し替えたときのために入れてあります。
+        <code>hits</code>には、またいだ辺の番号が、奥・右・手前・左の順に入っています。<code>link</code>は、2つの点がつながっていることを記録します。またぐ辺が2つなら、その2点を結びます。向かい合う角の1組が浅く、もう1組が深いときは、4つの辺すべてをまたぎ、結び方が2通りになります。四隅の平均を中央の深さとみなし、中央と同じ側の角どうしがつながる方を選びます。この港のデータには出てきませんが、実データに差し替えたときのために入れてあります。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">1本の線につないで、数字を置く</h3>
@@ -261,14 +240,12 @@ export default function DatavizColorMappingPage() {
       <CodeBlock language="js" title="つながりをたどって、長い線にする" code={excerpt(HARBOR.contourDemo, "const lines = [], seen = new Set();", "return lines;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>next</code>は、点ごとに、つながる相手の番号を持つ表です。<code>seen</code>には、もう使った番号を入れます。模型の縁や岸で終わる線は、相手が1つしかない点から始めます。残りは、岩礁を囲むような輪です。
-        1本の線になると、線に沿った長さを測れます。同じ間隔で点を打ち直し、数字の幅の分だけ線を切って、すき間に深さを書きます。
-        数字は、線がまっすぐで、地形の平らな所を選んで置いています。
+        1本の線になると、線に沿った長さを測れます。同じ間隔で点を打ち直し、数字の幅の分だけ線を切って、すき間に深さを書きます。数字は、線がまっすぐで、地形の平らな所を選んで置いています。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">線を、地形に沿う細い帯で描く</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>THREE.Line</code>の太さは、ほとんどの環境で1画素です。何本かに1本を太くすると、線を数えて深さを読みやすくなります。そこで、進む向きと直角に左右へ頂点を置き、間を三角形で埋めて、好きな太さの帯にします。
-        間隔が1〜2mのときは5本に1本、3m以上のときは2本に1本を太くして、数字を付けています。
+        <code>THREE.Line</code>の太さは、ほとんどの環境で1画素です。何本かに1本を太くすると、線を数えて深さを読みやすくなります。そこで、進む向きと直角に左右へ頂点を置き、間を三角形で埋めて、好きな太さの帯にします。間隔が1〜2mのときは5本に1本、3m以上のときは2本に1本を太くして、数字を付けています。
       </p>
       <CodeBlock language="js" title="線の左右に頂点を置いて、帯にする" code={excerpt(HARBOR.contourDemo, "line.forEach((p, i) => {", "if (i < last && r < rows)") + "\n  }\n});"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">

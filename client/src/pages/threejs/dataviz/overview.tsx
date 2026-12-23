@@ -42,8 +42,7 @@ export default function DatavizOverviewPage() {
 
       <WhyNowBox tags={["データ可視化", "海底地形", "計測データ"]}>
         <p>
-          Three.jsは見た目を作る道具ですが、仕事では「数値の意味を伝える」ためにも使います。
-          地形・気象・設備の状態など、場所と結びついた計測データを3Dにすると、高い所と低い所、近い所と遠い所の関係を、形のまま読み取れます。
+          Three.jsは見た目を作る道具ですが、仕事では「数値の意味を伝える」ためにも使います。地形・気象・設備の状態など、場所と結びついた計測データを3Dにすると、高い所と低い所、近い所と遠い所の関係を、形のまま読み取れます。
         </p>
         <p>
           この編では、架空の漁港の海底地形を題材にします。縦横に並んだ計測値を3Dにするところから始めて、陰影・シェーダー・操作・性能の測り方までを順に学びます。
@@ -52,9 +51,7 @@ export default function DatavizOverviewPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">題材：架空の港の海底</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        港の出入口や船を停める場所は、土砂がたまって浅くなります。
-        浅くなりすぎると船が底をこするので、定期的に深さを測り、必要なら土砂を取り除く工事（しゅんせつ）をします。
-        この編では、深さのデータに、性質の違う2つの出どころがあることにします。
+        港の出入口や船を停める場所は、土砂がたまって浅くなります。浅くなりすぎると船が底をこするので、定期的に深さを測り、必要なら土砂を取り除く工事（しゅんせつ）をします。この編では、深さのデータに、性質の違う2つの出どころがあることにします。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -73,8 +70,7 @@ export default function DatavizOverviewPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">この編で組み立てるもの</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        下の模型は、この編で作る物を、作る順に重ねたものです。段階を1から順に選ぶと、1つずつ加わります。
-        ドラッグで回し、1回クリックしてからホイールで近づけます。キーボードでは、Tabキーで模型を選び、矢印キーで回し、＋と−のキーで近づく・離れる操作ができます。
+        下の模型は、この編で作る物を、作る順に重ねたものです。段階を1から順に選ぶと、1つずつ加わります。ドラッグで回し、1回クリックしてからホイールで近づけます。キーボードでは、Tabキーで模型を選び、矢印キーで回し、＋と−のキーで近づく・離れる操作ができます。
       </p>
       <Demo
         title="港の模型を、作る順に見る"
@@ -90,10 +86,7 @@ export default function DatavizOverviewPage() {
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「石こうの形」でも、沖の岩礁と、砂の波（波の形に並んだ、砂の盛り上がり）は見分けられます。ただし、どこが何mの深さなのかは読み取れません。
-        「水深の色」を塗ると、岸から沖へ深くなっていく様子と、岩礁の浅さが色で分かります。「影とくぼみの暗さ」では、港の壁の下と岩礁の脇が暗くなり、高さの差がはっきりします。
-        「透ける水」を足すと、海底が少し持ち上がって見えます。水面で光が曲がるためで、プールの底が浅く見えるのと同じ現象です。
-        最後の「岸の町と船」は、平らなままだった陸を覆い、場所と大きさの手がかりになります。
+        「石こうの形」でも、沖の岩礁と、砂の波（波の形に並んだ、砂の盛り上がり）は見分けられます。ただし、どこが何mの深さなのかは読み取れません。「水深の色」を塗ると、岸から沖へ深くなっていく様子と、岩礁の浅さが色で分かります。「影とくぼみの暗さ」では、港の壁の下と岩礁の脇が暗くなり、高さの差がはっきりします。「透ける水」を足すと、海底が少し持ち上がって見えます。水面で光が曲がるためで、プールの底が浅く見えるのと同じ現象です。最後の「岸の町と船」は、平らなままだった陸を覆い、場所と大きさの手がかりになります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -122,19 +115,16 @@ export default function DatavizOverviewPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「段階」の印が付いたページで、模型のその段階を作ります。そのあとは、模型から値を読み取る操作や、業務の画面への組み込みに進みます。
       </p>
-      <ol className="space-y-2 mb-8">
-        {PAGES.map((page, i) => {
+      <ol className="list-decimal space-y-2 mb-8 pl-8 marker:font-bold marker:text-primary">
+        {PAGES.map((page) => {
           const stage = STAGES.findIndex(({ path }) => path === page.path);
           return (
-            <li key={page.path} className="flex gap-3 items-baseline">
-              <span className="w-6 shrink-0 text-right font-bold tabular-nums text-primary">{i + 1}</span>
-              <span>
-                <Link href={page.path} className="font-semibold hover:text-primary">{page.title}</Link>
-                <span className="text-muted-foreground text-sm">　{page.learn}</span>
-                {stage >= 0 && (
-                  <span className="ml-2 inline-block rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">段階{stageLabel(stage)}</span>
-                )}
-              </span>
+            <li key={page.path} className="pl-1">
+              <Link href={page.path} className="font-semibold hover:text-primary">{page.title}</Link>
+              <span className="text-muted-foreground text-sm">　{page.learn}　</span>
+              {stage >= 0 && (
+                <span className="inline-block rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">段階{stageLabel(stage)}</span>
+              )}
             </li>
           );
         })}
@@ -152,8 +142,7 @@ export default function DatavizOverviewPage() {
         </InfoBox>
         <InfoBox type="success" title="この編のデモは素のThree.jsで書く">
           <p>
-            React Three Fiber（R3F）を使わず、<code>THREE</code>を直接呼ぶ書き方で進めます。
-            シーンの作成から破棄までを自分で書くと、描画の仕組みと負荷の原因を追いやすくなるためです。
+            React Three Fiber（R3F）を使わず、<code>THREE</code>を直接呼ぶ書き方で進めます。シーンの作成から破棄までを自分で書くと、描画の仕組みと負荷の原因を追いやすくなるためです。
             R3Fとの使い分けは
             <Link href="/threejs/dataviz/react" className="text-primary underline mx-1">ReactとThree.jsの分担</Link>
             のページで扱います。
@@ -189,8 +178,7 @@ export default function DatavizOverviewPage() {
       <InfoBox type="info" title="ふだんの開発では、OrbitControlsを使う">
         <p>
           <Link href="/threejs/applied/orbit-controls" className="text-primary underline mx-1">OrbitControls</Link>
-          も、内部では同じ球面座標（<code>THREE.Spherical</code>）で視点を持っています。
-          プレビューで読み込んでいるThree.js本体には入っていない追加の部品なので、この編では仕組みが見える短い書き方にしました。
+          も、内部では同じ球面座標（<code>THREE.Spherical</code>）で視点を持っています。プレビューで読み込んでいるThree.js本体には入っていない追加の部品なので、この編では仕組みが見える短い書き方にしました。
         </p>
       </InfoBox>
 
@@ -201,18 +189,15 @@ export default function DatavizOverviewPage() {
       </p>
       <CodeBlock language="js" title="一覧を渡すと、同じ形をまとめて置く" code={excerpt(HARBOR.land, "// 同じ形をたくさん置く", "return mesh;") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>geo</code>と<code>material</code>が共通の形と材質、<code>list</code>が置く物の一覧です。
-        一覧の<code>p</code>は位置、<code>turn</code>は水平の向き、<code>size</code>は大きさ、<code>tilt</code>は前後の傾きです。
+        <code>geo</code>と<code>material</code>が共通の形と材質、<code>list</code>が置く物の一覧です。一覧の<code>p</code>は位置、<code>turn</code>は水平の向き、<code>size</code>は大きさ、<code>tilt</code>は前後の傾きです。
         <code>'YXZ'</code>は回す順番で、水平に向きを変えてから、その向きの前後に傾けます。
-        <code>o</code>と<code>c</code>は画面に出さない計算用の物です。<code>o</code>で位置・向き・大きさを1つの行列にまとめ、<code>c</code>で色の文字列を数値に直してから渡します。
-        できた物は、町全体をまとめた<code>land</code>に入れます。
+        <code>o</code>と<code>c</code>は画面に出さない計算用の物です。<code>o</code>で位置・向き・大きさを1つの行列にまとめ、<code>c</code>で色の文字列を数値に直してから渡します。できた物は、町全体をまとめた<code>land</code>に入れます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         建物は、壁と屋根の2種類の形でできています。別々の<code>Mesh</code>にすると、画面を1回描くだけで500回を超える命令になります。まとめておけば2回です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        家の位置や色は、乱数で決めています。ただし<code>Math.random()</code>は、最初の数（種）を選べません。開くたびに違う町になるので、不具合を調べるときや、変更の前後を見比べるときに困ります。
-        そこで、種を固定した乱数を自分で作ります。
+        家の位置や色は、乱数で決めています。ただし<code>Math.random()</code>は、最初の数（種）を選べません。開くたびに違う町になるので、不具合を調べるときや、変更の前後を見比べるときに困ります。そこで、種を固定した乱数を自分で作ります。
       </p>
       <CodeBlock language="js" title="種を固定した乱数と、値を選ぶ道具" code={excerpt(HARBOR.land, "let landSeed = 11;", "const pick")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -220,13 +205,11 @@ export default function DatavizOverviewPage() {
         <code>landSeed</code>を12に変えると、別の並びの町になります。気を付けるのは、呼ぶ順番です。途中に乱数を1回足すと、そこから後の家の位置と色がすべて変わります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        町と船には、縮尺を伝える役割もあります。地形だけの模型では、幅10mの池なのか、1kmの海なのかが分かりません。大きさを知っている物が横にあると、見る人は、それを物差しにして全体の広さを見積もれます。
-        この模型は3Dの1単位を100mとしているので、幅0.07〜0.1の家は7〜10m、長さ0.2の船は約20mです。
+        町と船には、縮尺を伝える役割もあります。地形だけの模型では、幅10mの池なのか、1kmの海なのかが分かりません。大きさを知っている物が横にあると、見る人は、それを物差しにして全体の広さを見積もれます。この模型は3Dの1単位を100mとしているので、幅0.07〜0.1の家は7〜10m、長さ0.2の船は約20mです。
       </p>
       <InfoBox type="warning" title="船の大きさは、深さの物差しにならない">
         <p>
-          家と船は、縦も横も同じ縮尺で作っています。一方、水深は、起伏を読み取りやすくするために、縦に6倍へ伸ばしています（高さの強調）。
-          船の長さと水の深さを見比べると、実際より深く見積もってしまいます。深さは、色と凡例の数値で読むようにします。
+          家と船は、縦も横も同じ縮尺で作っています。一方、水深は、起伏を読み取りやすくするために、縦に6倍へ伸ばしています（高さの強調）。船の長さと水の深さを見比べると、実際より深く見積もってしまいます。深さは、色と凡例の数値で読むようにします。
         </p>
         <p className="mt-2">
           町・船・地層の模様は計測したデータではなく、場所と縮尺を伝えるための飾りです。業務の画面に飾りを足すときは、計測した値と取り違えられないように、飾りであることを説明に書いておきます。

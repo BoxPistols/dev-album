@@ -101,7 +101,7 @@ mark(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 8).translate(0, 0.37, 0), wh
 mark(new THREE.BoxGeometry(0.42, 0.26, 0.012).translate(0.21, 0.61, 0), orange, buoy);
 const cord = new THREE.CylinderGeometry(0.018, 0.018, 1, 8).translate(0, -0.5, 0);
 const rope = mark(cord, white, model), spotTag = addTag('');
-const depthText = (d) => (Number.isNaN(d) ? '陸' : `水深 ${d.toFixed(1)}m`);
+const depthText = (d) => (Number.isNaN(d) ? '陸' : `水深${d.toFixed(1)}m`);
 let spot;
 function readSpot(cell) {
   spot = cell;
@@ -112,7 +112,7 @@ function readSpot(cell) {
   rope.scale.y = -heightOf(d);
   spotTag.at.copy(buoy.position).setY(0.8);
   spotTag.el.textContent = depthText(d);
-  readout.textContent = `東 ${eastward}m・北 ${northward}m：${depthText(d)}`;
+  readout.textContent = `東${eastward}m・北${northward}m：${depthText(d)}`;
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -192,7 +192,7 @@ function drawChart() {
       .map((d) => text(-6, y(d) + 4, `${d}m`, 'end')),
     ...every(step, meters * 0.92).map((m) => text(x(m), h + 17, `${m}m`)),
     text(0, h + 17, 'A'), text(w, h + 17, 'B'),
-    text(w - 4, y(NEED) - 5, `必要な水深 ${NEED}m`, 'end'),
+    text(w - 4, y(NEED) - 5, `必要な水深${NEED}m`, 'end'),
     runs.length ? text(6, h - 7, `斜線：${NEED}mより浅い`, 'start') : '',
   ];
   chart.setAttribute('width', w + 46);
@@ -214,7 +214,7 @@ function drawChart() {
         stroke-width="2"/>
     </g>`;
   const here = `Aから${Math.round(now.m)}m：${depthText(now.d)}`;
-  caption.innerHTML = `<b>断面 A→B ${Math.round(meters)}m</b>　${here}`;
+  caption.innerHTML = `<b>断面A→B ${Math.round(meters)}m</b>　${here}`;
   slider.setAttribute('aria-valuetext', here);
   dot.position.set(now.at.x, now.at.y * model.scale.y, now.at.z);
   renderer.shadowMap.needsUpdate = true;

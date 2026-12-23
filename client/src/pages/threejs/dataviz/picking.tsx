@@ -22,8 +22,7 @@ export default function DatavizPickingPage() {
 
       <WhyNowBox tags={["Raycaster", "正規化デバイス座標", "断面図", "キーボード操作"]}>
         <p>
-          3Dで全体をつかんだ後は、「ここは何mか」を確かめたくなります。画面のクリックを3Dの地点に変換できると、
-          値の読み取り・印の配置・断面図など、地図としての操作が作れるようになります。
+          3Dで全体をつかんだ後は、「ここは何mか」を確かめたくなります。画面のクリックを3Dの地点に変換できると、値の読み取り・印の配置・断面図など、地図としての操作が作れるようになります。
         </p>
       </WhyNowBox>
 
@@ -42,9 +41,7 @@ export default function DatavizPickingPage() {
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        海をクリックすると、旗がその地点へ移り、水深が旗のラベルと左上の欄に出ます。旗の下の白い綱は水面から海底まで伸びていて、綱の長さが深さを表します。
-        「断面を取る」をオンにして2か所をクリックすると、その間の断面が3Dと右下の図に出ます。Shiftキーを押しながら2か所をクリックしても同じです。
-        図の上を押したまま横へなぞると、3Dの黒い球が同じ地点へ動きます。
+        海をクリックすると、旗がその地点へ移り、水深が旗のラベルと左上の欄に出ます。旗の下の白い綱は水面から海底まで伸びていて、綱の長さが深さを表します。「断面を取る」をオンにして2か所をクリックすると、その間の断面が3Dと右下の図に出ます。Shiftキーを押しながら2か所をクリックしても同じです。図の上を押したまま横へなぞると、3Dの黒い球が同じ地点へ動きます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         最初に出ているのは、港の奥（A）から沖（B）までの755mの断面です。船が通るのに必要な水深を5mとすると、Aから約250mまでが足りず、最も浅い所はAから184mの地点の4.0mです。
@@ -64,8 +61,7 @@ export default function DatavizPickingPage() {
         <code>hit.point</code>は、交点の位置をシーンの座標（ワールド座標）で表したものです。模型の外をクリックすると交点が無いので、<code>hit</code>は<code>undefined</code>になり、呼び出した側は何もしません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>getBoundingClientRect</code>は、canvasの位置と大きさを返します。<code>e.clientX / window.innerWidth</code>のようにウィンドウの大きさで割る書き方が合うのは、canvasがウィンドウいっぱいに広がっているときです。
-        見出しの下や一覧の横に3Dを置いた画面では、その分だけずれた地点を読んでしまいます。
+        <code>getBoundingClientRect</code>は、canvasの位置と大きさを返します。<code>e.clientX / window.innerWidth</code>のようにウィンドウの大きさで割る書き方が合うのは、canvasがウィンドウいっぱいに広がっているときです。見出しの下や一覧の横に3Dを置いた画面では、その分だけずれた地点を読んでしまいます。
       </p>
       <CodeBlock language="js" title="地形を作るときの式と、クリックを読むときの式" code={excerpt(HARBOR.terrain, "const across =") + "\n" + excerpt(HARBOR.pickingDemo, "const cellOf =")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -73,8 +69,7 @@ export default function DatavizPickingPage() {
       </p>
       <InfoBox type="warning" title="表示の値ではなく、元のデータを読む">
         <p>
-          交点のyは「高さの強調」で伸ばした表示上の値です。水深を出すときは、yから逆算せず、格子の番号から元のデータ（<code>depth</code>）を引きます。
-          デモで「高さの強調」を動かすと、模型の起伏と綱の長さは変わりますが、ラベルの水深と断面図の値は変わりません。
+          交点のyは「高さの強調」で伸ばした表示上の値です。水深を出すときは、yから逆算せず、格子の番号から元のデータ（<code>depth</code>）を引きます。デモで「高さの強調」を動かすと、模型の起伏と綱の長さは変わりますが、ラベルの水深と断面図の値は変わりません。
         </p>
       </InfoBox>
 
@@ -84,12 +79,10 @@ export default function DatavizPickingPage() {
       </p>
       <CodeBlock language="js" title="3Dの位置を画面の位置へ直して、ラベルを動かす" code={excerpt(HARBOR.pickingDemo, "onFrame.push(() => {", "el.style.transform =") + "\n  }\n});"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>tags</code>は、ラベルの要素（<code>el</code>）と、付いていく3Dの位置（<code>at</code>）の一覧です。<code>project(camera)</code>が3Dの位置を正規化デバイス座標へ直すので、後は、最初の手順の式を逆に解いて、画面の位置（px）へ戻します。
-        最後の<code>translate(-50%, -100%)</code>は、ラベルの下の辺の中央を、その点に合わせる指定です。
+        <code>tags</code>は、ラベルの要素（<code>el</code>）と、付いていく3Dの位置（<code>at</code>）の一覧です。<code>project(camera)</code>が3Dの位置を正規化デバイス座標へ直すので、後は、最初の手順の式を逆に解いて、画面の位置（px）へ戻します。最後の<code>translate(-50%, -100%)</code>は、ラベルの下の辺の中央を、その点に合わせる指定です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>project</code>は、カメラの向きを、カメラが持つ行列から読みます。この行列が新しくなるのは、ふだんは描画のときです。そこで、先に<code>camera.updateMatrixWorld()</code>を呼んで、いまの向きを行列へ移します。
-        省くと、1フレーム前の向きで計算するので、視点を回している間、ラベルが点から離れます。視点を約3度回した直後の位置を比べると、画面の幅900pxで約27pxずれました。
+        <code>project</code>は、カメラの向きを、カメラが持つ行列から読みます。この行列が新しくなるのは、ふだんは描画のときです。そこで、先に<code>camera.updateMatrixWorld()</code>を呼んで、いまの向きを行列へ移します。省くと、1フレーム前の向きで計算するので、視点を回している間、ラベルが点から離れます。視点を約3度回した直後の位置を比べると、画面の幅900pxで約27pxずれました。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         HTMLのラベルは、模型から離れても文字の大きさが変わらず、いつも3Dの手前に出ます。物の後ろに隠れてほしい文字は、3Dの中に置く板（<code>Sprite</code>）に描きます。
@@ -114,8 +107,7 @@ export default function DatavizPickingPage() {
       </p>
       <CodeBlock language="js" title="キーで旗を動かし、断面の端を決める" code={excerpt(HARBOR.pickingDemo, "const MOVES = {", "}, true);")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>spot</code>は旗のある目の番号で、<code>inside</code>が模型の外へ出ない番号に収めます。土台のコードには、矢印キーで視点を回す処理が先に登録されています。
-        最後の引数を<code>true</code>にすると、こちらの処理が先に呼ばれます。旗を動かしたときは<code>stopImmediatePropagation</code>で後の処理を止めるので、視点は動きません。
+        <code>spot</code>は旗のある目の番号で、<code>inside</code>が模型の外へ出ない番号に収めます。土台のコードには、矢印キーで視点を回す処理が先に登録されています。最後の引数を<code>true</code>にすると、こちらの処理が先に呼ばれます。旗を動かしたときは<code>stopImmediatePropagation</code>で後の処理を止めるので、視点は動きません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         水深を出す左上の欄には<code>role="status"</code>を付けています。欄の文字が変わると、スクリーンリーダーは、読み上げの切れ目を待って、この欄の全体を読みます。選んでいる場所（フォーカス）は3Dのまま動かないので、続けて次の地点を調べられます。
@@ -123,8 +115,7 @@ export default function DatavizPickingPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">断面図</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        2点の間を等間隔に分け、各点の水深を並べると断面になります。3Dの中に同じ線を描き、横に2Dの図を出すと、「どこを切った断面か」と「その形」を同時に確かめられます。
-        分ける細かさは、格子の目の間隔（約3.9m）にそろえました。粗く分けると、間にある浅い所を飛ばします。もっと細かく分けても、データに無い起伏までは分かりません。
+        2点の間を等間隔に分け、各点の水深を並べると断面になります。3Dの中に同じ線を描き、横に2Dの図を出すと、「どこを切った断面か」と「その形」を同時に確かめられます。分ける細かさは、格子の目の間隔（約3.9m）にそろえました。粗く分けると、間にある浅い所を飛ばします。もっと細かく分けても、データに無い起伏までは分かりません。
       </p>
       <CodeBlock language="js" title="2点の間の水深を、順に読む" code={excerpt(HARBOR.pickingDemo, "function depthBetween(x, z) {", "return { m:") + "\n  });\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -132,8 +123,7 @@ export default function DatavizPickingPage() {
         <code>readLine</code>が返す点は、始点からの距離<code>m</code>・水深<code>d</code>・3Dの位置<code>at</code>の組です。<code>cells</code>は2点の距離を目の数で、<code>CELL</code>は目の間隔をmで表した値です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        陸の目には、水深の代わりに<code>NaN</code>が入っています。<code>NaN</code>を混ぜた結果は<code>NaN</code>になるので、4つの目のうち1つでも陸なら、その点は陸として扱われます。
-        陸を0mとして混ぜると、岸のそばに、測っていない浅瀬がデータとして現れます。
+        陸の目には、水深の代わりに<code>NaN</code>が入っています。<code>NaN</code>を混ぜた結果は<code>NaN</code>になるので、4つの目のうち1つでも陸なら、その点は陸として扱われます。陸を0mとして混ぜると、岸のそばに、測っていない浅瀬がデータとして現れます。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">3Dの断面は、細い管と半透明の幕で描く</h2>
@@ -143,13 +133,10 @@ export default function DatavizPickingPage() {
       <CodeBlock language="js" title="海底に沿う管・幕・両端の柱を作る" code={excerpt(HARBOR.pickingDemo, "function tube(points, radius, material) {", "ends[i].at.copy(") + "\n  });\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>line</code>は<code>readLine</code>が返した点の並び、<code>runs</code>は水深が足りない区間（求め方は次の節）です。<code>bed</code>は海底に沿う点、<code>surface</code>はその真上の水面の点です。<code>mark</code>は、形に材質を付けて<code>cut</code>（断面の物をまとめるグループ）へ足す関数、<code>white</code>と<code>orange</code>はその材質です。
-        <code>buildWall</code>は、模型の切り口を作ったのと同じ関数で、上の線と下の線の間を縦の面で埋めます。材質の<code>curtain</code>は半透明の水色です。
-        線だけでは、海底の上がり下がりと、斜めに見ているための傾きの区別が付きにくくなります。水面までの幕を張ると、幕の高さが、そのまま深さとして見えます。
+        <code>buildWall</code>は、模型の切り口を作ったのと同じ関数で、上の線と下の線の間を縦の面で埋めます。材質の<code>curtain</code>は半透明の水色です。線だけでは、海底の上がり下がりと、斜めに見ているための傾きの区別が付きにくくなります。水面までの幕を張ると、幕の高さが、そのまま深さとして見えます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        管の半径0.04は、模型の1が100mなので4mにあたります。実物の大きさではなく、見やすさのために選んだ値です。
-        管・旗・球の材質には、自分から出す光（<code>emissive</code>）を少し足しました。太陽の反対側から見ると印の手前の面が影に入り、足さないと、白い管は灰色に、橙の旗は茶色に沈みます。
-        断面を作り直すときは、前の形を<code>dispose()</code>で片付けます。<code>clear()</code>はシーンから外すだけで、GPUに送った頂点のデータは残るためです。
+        管の半径0.04は、模型の1が100mなので4mにあたります。実物の大きさではなく、見やすさのために選んだ値です。管・旗・球の材質には、自分から出す光（<code>emissive</code>）を少し足しました。太陽の反対側から見ると印の手前の面が影に入り、足さないと、白い管は灰色に、橙の旗は茶色に沈みます。断面を作り直すときは、前の形を<code>dispose()</code>で片付けます。<code>clear()</code>はシーンから外すだけで、GPUに送った頂点のデータは残るためです。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">図はSVGで描き、浅い区間は斜線と文字でも示す</h2>
@@ -167,8 +154,7 @@ export default function DatavizPickingPage() {
       </p>
       <CodeBlock language="js" title="水・海底・斜線・必要な水深の線を重ねる" code={excerpt(HARBOR.pickingDemo, "chart.innerHTML = `", "</g>`;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>chart</code>は<code>svg</code>要素、<code>labels</code>は目盛りと説明の文字、<code>now</code>はなぞって選んだ点です。
-        浅い区間（<code>runs</code>）は、<code>pattern</code>で作った斜線で塗ります。色だけで示すと、色の見え方や画面によっては気づきにくいので、斜線と「斜線：5mより浅い」の文字を添えます。
+        <code>chart</code>は<code>svg</code>要素、<code>labels</code>は目盛りと説明の文字、<code>now</code>はなぞって選んだ点です。浅い区間（<code>runs</code>）は、<code>pattern</code>で作った斜線で塗ります。色だけで示すと、色の見え方や画面によっては気づきにくいので、斜線と「斜線：5mより浅い」の文字を添えます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         SVGは線と文字を図形のまま持つので、画素の細かい画面では、その細かさに合わせて描かれます。2Dのcanvasに描くなら、CSSの1pxに並ぶ画素の数（<code>devicePixelRatio</code>）を掛けた大きさで作り、同じ倍率で拡大して描きます。掛けないと、文字の輪郭がぼやけます。
@@ -179,14 +165,11 @@ export default function DatavizPickingPage() {
       </p>
       <CodeBlock language="js" title="図が覆う分だけ、模型を寄せる" code={excerpt(HARBOR.pickingDemo, "// 断面図が覆う分だけ", "camera.setViewOffset(")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>w</code>と<code>h</code>は枠の幅と高さで、<code>narrow</code>は幅が600pxより狭いときに<code>true</code>になります。<code>setViewOffset</code>は、カメラが映す範囲を、指定した長さ（px）だけずらします。
-        注視点を動かして寄せると、回転の中心も動きます。映る範囲をずらす方法なら、模型の中央を中心に回り続けます。<code>setFromCamera</code>と<code>project</code>はずらした後のカメラで計算するので、クリックとラベルの式は変わりません。
+        <code>w</code>と<code>h</code>は枠の幅と高さで、<code>narrow</code>は幅が600pxより狭いときに<code>true</code>になります。<code>setViewOffset</code>は、カメラが映す範囲を、指定した長さ（px）だけずらします。注視点を動かして寄せると、回転の中心も動きます。映る範囲をずらす方法なら、模型の中央を中心に回り続けます。<code>setFromCamera</code>と<code>project</code>はずらした後のカメラで計算するので、クリックとラベルの式は変わりません。
       </p>
       <InfoBox type="info" title="三角形が多い地形では、クリックの判定に時間がかかることがある">
         <p>
-          仕様では、<code>intersectObject</code>は交点を近い順に返します。その裏では、レイがメッシュを包む球に当たるかを見た後、三角形を1枚ずつ全部調べています（Three.js r160）。この地形の三角形は約13万枚です。
-          クリックのときだけ呼ぶなら1回で済みますが、マウスを動かすたびに呼ぶと、その回数だけ全部を調べ直します。
-          動きに合わせて読みたいときは、呼ぶのを1フレームに1回までに間引きます。それでも重いときは、レイに沿って格子の上を少しずつ進み、地形の下に入った所で止める計算に置き換えます。この計算で調べるのは、レイが通ったマスだけです。
+          仕様では、<code>intersectObject</code>は交点を近い順に返します。その裏では、レイがメッシュを包む球に当たるかを見た後、三角形を1枚ずつ全部調べています（Three.js r160）。この地形の三角形は約13万枚です。クリックのときだけ呼ぶなら1回で済みますが、マウスを動かすたびに呼ぶと、その回数だけ全部を調べ直します。動きに合わせて読みたいときは、呼ぶのを1フレームに1回までに間引きます。それでも重いときは、レイに沿って格子の上を少しずつ進み、地形の下に入った所で止める計算に置き換えます。この計算で調べるのは、レイが通ったマスだけです。
         </p>
       </InfoBox>
 

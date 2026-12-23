@@ -109,7 +109,7 @@ export const THREEJS_DATAVIZ_SOURCES: Source[] = [
       "The contour is ambiguous at saddle points.",
       "It is possible to resolve the ambiguity by using the average data value for the center of the cell",
     ],
-    note: "手順は、記事の説明とデモのコードを突き合わせて確かめた",
+    note: "線がまたぐ点を値の差の比で決めることと、4辺ともまたぐマスを平均値で選ぶことは、記事の説明とデモのコードで一致する。記事にある16通りの表は使わず、辺を順に調べている",
     usedBy: [COLOR],
   },
   {
@@ -157,7 +157,7 @@ export const THREEJS_DATAVIZ_SOURCES: Source[] = [
       "The shadows normally follow the convention of top-left lighting in which the light source is placed near the upper-left corner of the map.",
       "using a southern light source can cause multistable perception illusions, in which the topography appears inverted.",
     ],
-    note: "地図の陰影の慣習の説明。日付を固定した記事で文面を確かめられる。山と谷が逆に見えることは、デモで光の向きを変えて確かめられる",
+    note: "地図の陰影の慣習と、南から光を当てたときに山と谷が逆に見える錯覚の説明。日付を固定した記事で文面を確かめられる",
     usedBy: [SHADING],
   },
   {
@@ -231,7 +231,7 @@ export const THREEJS_DATAVIZ_SOURCES: Source[] = [
       "0.550 1.333 1.96E-9 0.575 1.333 3.60E-9",
       "0.650 1.331 1.64E-8 0.675 1.331 2.23E-8",
     ],
-    note: "1973年に論文で発表された測定値の表を、書誌と一緒に公開しているデータベース。本文の減り方の係数は、この表の値から計算した",
+    note: "1973年に論文で発表された測定値の表を、書誌と一緒に公開しているデータベース。本文の減り方の係数は、表の消衰係数に4πを掛け、波長で割って求めた",
     usedBy: [UNDERWATER],
   },
   {
@@ -294,7 +294,7 @@ export const THREEJS_DATAVIZ_SOURCES: Source[] = [
     quotes: [
       "As a result, it has become very widely used in modern video games.",
     ],
-    note: "近似式の由来（1994年の論文）を挙げている記事。式は、デモのコードと突き合わせて確かめた",
+    note: "1994年の論文で発表された近似式の説明。記事の式に水の屈折率1.33を入れると、本文とデモで使う0.02になる",
     usedBy: [UNDERWATER],
   },
   {

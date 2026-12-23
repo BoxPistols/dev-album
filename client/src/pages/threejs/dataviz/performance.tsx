@@ -83,8 +83,7 @@ export default function DatavizPerformancePage() {
 
       <WhyNowBox tags={["renderer.info", "fps", "ドローコール", "dispose", "LOD"]}>
         <p>
-          「重い」と感じたとき、原因は頂点の数・描画の命令の数・画素ごとの計算・CPU側の処理のどれかです。
-          数値を取らずに直すと、効かない対策に時間を使います。まず測り、どれが効いているかを確かめてから手を入れます。
+          「重い」と感じたとき、原因は頂点の数・描画の命令の数・画素ごとの計算・CPU側の処理のどれかです。数値を取らずに直すと、効かない対策に時間を使います。まず測り、どれが効いているかを確かめてから手を入れます。
         </p>
         <p>
           測るのは、
@@ -125,15 +124,13 @@ export default function DatavizPerformancePage() {
       </p>
       <InfoBox type="warning" title="仕様では「1回のrender()で描いた分」、r160の実測では影の分が抜ける">
         <p>
-          <code>renderer.info.render</code>の値は、<code>render()</code>を呼ぶたびに0から数え直します。ほかのページのプレビューで使っているr160では、影を撮り終えた後に0へ戻すので、影のドローコールが入りません。
-          このページで使っているnpmの0.187は、影を撮る前に0へ戻すので、影の分も入ります。違うバージョンで取った値は、そのまま比べられません。
+          <code>renderer.info.render</code>の値は、<code>render()</code>を呼ぶたびに0から数え直します。ほかのページのプレビューで使っているr160では、影を撮り終えた後に0へ戻すので、影のドローコールが入りません。このページで使っているnpmの0.187は、影を撮る前に0へ戻すので、影の分も入ります。違うバージョンで取った値は、そのまま比べられません。
         </p>
       </InfoBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">条件を変えて測る</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        条件を選び、数値が落ち着いてから「この条件で記録」を押します。数値は0.5秒ごとに入れ替わります。記録はMarkdownの表としてコピーでき、READMEや資料にそのまま貼れます。
-        比べるときは、同じ端末・同じブラウザー・同じ画面の大きさで測り、条件は1つずつ変えます。
+        条件を選び、数値が落ち着いてから「この条件で記録」を押します。数値は0.5秒ごとに入れ替わります。記録はMarkdownの表としてコピーでき、READMEや資料にそのまま貼れます。比べるときは、同じ端末・同じブラウザー・同じ画面の大きさで測り、条件は1つずつ変えます。
       </p>
       <div className="grid gap-3 md:grid-cols-2 mb-3 p-4 bg-card border border-border rounded-lg">
         <Choice label="格子の細かさ">
@@ -188,8 +185,7 @@ export default function DatavizPerformancePage() {
       </div>
 
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        最初の条件（256×256・影は1回だけ・水あり）では、ドローコールは23回、三角形は301,994枚です。ここから1つだけ変えると、次のようになります。
-        この2つは描く物だけで決まるので、どの端末でも同じ値になります。模型の全体が枠に入っているときの数で、近づくと、枠の外に出た物の分だけ減ります。
+        最初の条件（256×256・影は1回だけ・水あり）では、ドローコールは23回、三角形は301,994枚です。ここから1つだけ変えると、次のようになります。この2つは描く物だけで決まるので、どの端末でも同じ値になります。模型の全体が枠に入っているときの数で、近づくと、枠の外に出た物の分だけ減ります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -205,25 +201,21 @@ export default function DatavizPerformancePage() {
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        町の家と木は合わせて500を超えますが、ドローコールは壁・屋根・木の3回で済んでいます。同じ形を<code>InstancedMesh</code>にまとめると、位置・大きさ・色だけが違う物を、1回の命令で描けるためです。
-        防波堤・灯台・漁船も同じようにまとめています。1つずつ描けば866回になる物が、8回で済みます（影と屈折のための描き直しを除いた数）。
+        町の家と木は合わせて500を超えますが、ドローコールは壁・屋根・木の3回で済んでいます。同じ形を<code>InstancedMesh</code>にまとめると、位置・大きさ・色だけが違う物を、1回の命令で描けるためです。防波堤・灯台・漁船も同じようにまとめています。1つずつ描けば866回になる物が、8回で済みます（影と屈折のための描き直しを除いた数）。
       </p>
 
       <InfoBox type="warning" title="仕様では「画面の更新に合わせる」、実測は画面と状況で変わる">
         <p>
-          <code>requestAnimationFrame</code>は画面の更新に合わせて呼ばれるので、120Hzの画面では最大120fps、60Hzでは60fpsが上限です。
-          タブが裏に回ると止まり、ノートPCは電源の設定で上限を下げることがあります。fpsの数字は、測った条件と一緒に残します。
+          <code>requestAnimationFrame</code>は画面の更新に合わせて呼ばれるので、120Hzの画面では最大120fps、60Hzでは60fpsが上限です。タブが裏に回ると止まり、ノートPCは電源の設定で上限を下げることがあります。fpsの数字は、測った条件と一緒に残します。
         </p>
         <p>
-          「描画の処理」はCPUが命令を組み立てる時間で、GPUが実際に描く時間は含みません。fpsが低いのに処理の時間が短いときは、GPU側（画素の計算や影）が重い可能性があります。
-          ただし、フレームの時間には<code>render()</code>以外のJavaScriptやブラウザーの処理も入ります。それらが軽いことを開発者ツールのPerformanceパネルで確かめてから、GPU側を疑います。
+          「描画の処理」はCPUが命令を組み立てる時間で、GPUが実際に描く時間は含みません。fpsが低いのに処理の時間が短いときは、GPU側（画素の計算や影）が重い可能性があります。ただし、フレームの時間には<code>render()</code>以外のJavaScriptやブラウザーの処理も入ります。それらが軽いことを開発者ツールのPerformanceパネルで確かめてから、GPU側を疑います。
         </p>
       </InfoBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">どの描画の工夫に、どれだけかかるか</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        描画の工夫は、それぞれ増やす仕事が違います。仕事は、ドローコールの数（CPUが命令を組み立てる）、頂点の数（GPUが位置を計算する）、画素ごとの計算（GPUが色を決める）の3つです。分けて見ると、どこを減らせばよいかが決まります。
-        次の表の数は、256×256の格子の模型で数えたものです。頂点の数は、三角形の数で表しています。
+        描画の工夫は、それぞれ増やす仕事が違います。仕事は、ドローコールの数（CPUが命令を組み立てる）、頂点の数（GPUが位置を計算する）、画素ごとの計算（GPUが色を決める）の3つです。分けて見ると、どこを減らせばよいかが決まります。次の表の数は、256×256の格子の模型で数えたものです。頂点の数は、三角形の数で表しています。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -245,29 +237,21 @@ export default function DatavizPerformancePage() {
       </p>
       <CodeBlock language="ts" title="影を撮る回数を決める" code={excerpt(harborCode, "/** 影を撮る回数を決める。", "  }")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>sun</code>は太陽の光、<code>shadows</code>はデモで選んだ値です。<code>castShadow</code>が<code>false</code>の間は、影を撮りません。<code>autoUpdate</code>が<code>true</code>の間は毎フレーム撮り、<code>false</code>なら<code>needsUpdate</code>を<code>true</code>にした次の描画で1回だけ撮ります。
-        この関数は設定が変わるたびに呼ばれるので、形を作り直したときも、影が古いまま残りません。
+        <code>sun</code>は太陽の光、<code>shadows</code>はデモで選んだ値です。<code>castShadow</code>が<code>false</code>の間は、影を撮りません。<code>autoUpdate</code>が<code>true</code>の間は毎フレーム撮り、<code>false</code>なら<code>needsUpdate</code>を<code>true</code>にした次の描画で1回だけ撮ります。この関数は設定が変わるたびに呼ばれるので、形を作り直したときも、影が古いまま残りません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        環境光は、まわり全体から届く光です。この模型では、部屋を撮った画像から、面の向きに応じた明るさを読みます（<Link href="/threejs/dataviz/shading" className="text-primary underline">陰影と影で起伏を読ませる</Link>）。
-        部屋が変わらないので、撮るのは最初の1回だけです。毎フレーム増えるのは、画素ごとに画像を読む仕事だけです。
+        環境光は、まわり全体から届く光です。この模型では、部屋を撮った画像から、面の向きに応じた明るさを読みます（<Link href="/threejs/dataviz/shading" className="text-primary underline">陰影と影で起伏を読ませる</Link>）。部屋が変わらないので、撮るのは最初の1回だけです。毎フレーム増えるのは、画素ごとに画像を読む仕事だけです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        透ける水は、水の奥にある物を先に1枚の画像へ描き、それをずらして屈折に見せます（<Link href="/threejs/dataviz/underwater" className="text-primary underline">水面と水中の表現</Link>）。不透明な物を1フレームに2回描くので、頂点と画素の両方が増えます。
-        画像の大きさは、レンダラーの<code>transmissionResolutionScale</code>で決まります。初期値の1から0.5に下げると、縦と横が半分になり、この画像で塗る画素は4分の1です。
-        その代わり、水を通して見える海底の細部が、わずかにぼけます。
+        透ける水は、水の奥にある物を先に1枚の画像へ描き、それをずらして屈折に見せます（<Link href="/threejs/dataviz/underwater" className="text-primary underline">水面と水中の表現</Link>）。不透明な物を1フレームに2回描くので、頂点と画素の両方が増えます。画像の大きさは、レンダラーの<code>transmissionResolutionScale</code>で決まります。初期値の1から0.5に下げると、縦と横が半分になり、この画像で塗る画素は4分の1です。その代わり、水を通して見える海底の細部が、わずかにぼけます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        後処理は、描き終えた画面を画像として読み、塗り直す工夫です。この模型では使っていません。
-        例えば<code>three/addons</code>の<code>UnrealBloomPass</code>（明るい所のにじみ）は、画面を覆う板を13回描きます。ぼかしは縮めた画像で行うので、塗る画素は合わせて画面約2.2枚分に収まります。
-        その代わり、ぼかす画素では、1つの色を決めるために画像を7〜23回読みます。
-        作り方は、海のシェーダー編の<Link href="/threejs/ocean/hdr" className="text-primary underline mx-1">HDRと後処理</Link>で扱います。
+        後処理は、描き終えた画面を画像として読み、塗り直す工夫です。この模型では使っていません。例えば<code>three/addons</code>の<code>UnrealBloomPass</code>（明るい所のにじみ）は、画面を覆う板を13回描きます。ぼかしは縮めた画像で行うので、塗る画素は合わせて画面約2.2枚分に収まります。その代わり、ぼかす画素では、1つの色を決めるために画像を7〜23回読みます。作り方は、海のシェーダー編の<Link href="/threejs/ocean/hdr" className="text-primary underline mx-1">HDRと後処理</Link>で扱います。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">画素の数は、密度の2乗で増える</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>setPixelRatio</code>は、CSSの1pxを、縦と横それぞれ何画素で描くかを決めます。幅と高さの両方に効くので、2倍にすると、塗る画素は4倍になります。
-        幅800px・高さ340pxの枠なら、次のとおりです。
+        <code>setPixelRatio</code>は、CSSの1pxを、縦と横それぞれ何画素で描くかを決めます。幅と高さの両方に効くので、2倍にすると、塗る画素は4倍になります。幅800px・高さ340pxの枠なら、次のとおりです。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border tabular-nums">
@@ -349,28 +333,22 @@ export default function DatavizPerformancePage() {
 
       <h3 className="text-xl font-bold mt-8 mb-3">大きなデータ：タイルとLOD</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        測量船のデータは、広い海域で数百万点を超えることがあります。1つの格子のまま描くと、見えていない所や、遠くて細部が見分けられない所まで描くことになります。
-        海域をタイル（例：256×256の区画）に分け、カメラから遠いタイルほど粗い格子に切り替えます。この方法をLOD（Level of Detail）と呼びます。画面の見た目を保ったまま、三角形の数を抑えられます。
+        測量船のデータは、広い海域で数百万点を超えることがあります。1つの格子のまま描くと、見えていない所や、遠くて細部が見分けられない所まで描くことになります。海域をタイル（例：256×256の区画）に分け、カメラから遠いタイルほど粗い格子に切り替えます。この方法をLOD（Level of Detail）と呼びます。画面の見た目を保ったまま、三角形の数を抑えられます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        例えば、一辺4,096の格子（約1,678万点）をそのまま描くと、三角形は約3,354万枚です。これを256枚のタイルに分け、カメラに近い16枚だけを256×256、残りを64×64で描くと、約400万枚（約12％）になります。
-        タイルの境目で細かさが変わると隙間ができるので、境目の頂点の高さをそろえる処理が要ります。
+        例えば、一辺4,096の格子（約1,678万点）をそのまま描くと、三角形は約3,354万枚です。これを256枚のタイルに分け、カメラに近い16枚だけを256×256、残りを64×64で描くと、約400万枚（約12％）になります。タイルの境目で細かさが変わると隙間ができるので、境目の頂点の高さをそろえる処理が要ります。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">WebGLのコンテキストの消失</h3>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        ほかのページと合わせてGPUの負担が大きくなりすぎたときや、GPUのドライバーが更新されたときなどに、WebGLの描画が止まることがあります。GPUとのやり取りの状態（コンテキスト）が失われ、GPUに送った物もすべて消えます。
-        展示のように長時間動かす画面では、止まったことを知らせ、戻ったら描き直す処理を入れておきます。
+        ほかのページと合わせてGPUの負担が大きくなりすぎたときや、GPUのドライバーが更新されたときなどに、WebGLの描画が止まることがあります。GPUとのやり取りの状態（コンテキスト）が失われ、GPUに送った物もすべて消えます。展示のように長時間動かす画面では、止まったことを知らせ、戻ったら描き直す処理を入れておきます。
       </p>
       <CodeBlock language="ts" title="消失と復帰の扱い" code={excerpt(harborCode, 'canvas.addEventListener("webglcontextlost"', "}, { signal });")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>onLost</code>は、3Dの枠に知らせを出す側の関数、<code>signal</code>は、3Dを片付けるときに登録をまとめて外すための合図です。
-        ブラウザーに復帰を試みてもらうには、消失のイベントで<code>preventDefault()</code>を呼ぶ必要があります。これはThree.jsのレンダラーが呼んでいるので、自分で書く必要はありません。
+        <code>onLost</code>は、3Dの枠に知らせを出す側の関数、<code>signal</code>は、3Dを片付けるときに登録をまとめて外すための合図です。ブラウザーに復帰を試みてもらうには、消失のイベントで<code>preventDefault()</code>を呼ぶ必要があります。これはThree.jsのレンダラーが呼んでいるので、自分で書く必要はありません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        戻ったあと、形・材質・画像は、JavaScriptの側に元のデータが残っているので、次の描画でThree.jsが送り直します。
-        環境光と影の画像は、GPUに描かせて作った物で、元のデータがありません。この2つだけは、<code>lightRoom</code>（環境光を作る関数）と<code>needsUpdate</code>で作り直します。
-        作り直さずに試すと、環境光が無くなり、日の当たらない面が真っ黒になりました。
+        戻ったあと、形・材質・画像は、JavaScriptの側に元のデータが残っているので、次の描画でThree.jsが送り直します。環境光と影の画像は、GPUに描かせて作った物で、元のデータがありません。この2つだけは、<code>lightRoom</code>（環境光を作る関数）と<code>needsUpdate</code>で作り直します。作り直さずに試すと、環境光が無くなり、日の当たらない面が真っ黒になりました。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         めったに起きないことなので、復帰の処理は、わざと失わせて確かめます。<code>WEBGL_lose_context</code>という拡張機能が、そのための関数を持っています。

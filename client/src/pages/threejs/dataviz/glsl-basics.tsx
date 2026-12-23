@@ -27,8 +27,7 @@ export default function DatavizGlslBasicsPage() {
 
       <WhyNowBox tags={["GLSL", "ShaderMaterial", "attribute / uniform / varying", "fwidth"]}>
         <p>
-          標準の材質（マテリアル）では足りない表現（水中の光、特定の値だけを光らせる、など）は、シェーダーを自分で書いて作ります。
-          シェーダーはGPUの上で、頂点ごと・画素ごとに同時に動く小さなプログラムで、GLSLという言語で書きます。
+          標準の材質（マテリアル）では足りない表現（水中の光、特定の値だけを光らせる、など）は、シェーダーを自分で書いて作ります。シェーダーはGPUの上で、頂点ごと・画素ごとに同時に動く小さなプログラムで、GLSLという言語で書きます。
         </p>
         <p>
           このページでは、港の海底の色・光・等深線を、標準の材質を使わずに描きます。そのあと、頂点を動かして水面を波打たせます。
@@ -89,8 +88,7 @@ export default function DatavizGlslBasicsPage() {
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         沖の側から、岸を見た向きです。「光らせる水深」を動かすと、オレンジの帯が、同じ深さの所を移っていきます。
-        4.5mにすると、平らに掘られた港の底が、一面に光ります。
-        「帯を時間で動かす」をオンにすると、2mと24mの間を、約10秒で往復します。
+        4.5mにすると、平らに掘られた港の底が、一面に光ります。「帯を時間で動かす」をオンにすると、2mと24mの間を、約10秒で往復します。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         どの操作でも、形と材質は作り直していません。次のように、<code>uniform</code>の値を書き換えているだけです。
@@ -126,8 +124,7 @@ uniform mat3 normalMatrix;        // 法線をカメラから見た向きへ直�
 uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）。画素の側でも使える`} />
       <InfoBox type="info" title="RawShaderMaterialとの違い">
         <p>
-          <code>ShaderMaterial</code>は、上の値を自動で宣言します。<code>RawShaderMaterial</code>はこの宣言を足さないので、使う値をすべて自分で宣言します。
-          最初は<code>ShaderMaterial</code>で始めると、書く量が少なく済みます。
+          <code>ShaderMaterial</code>は、上の値を自動で宣言します。<code>RawShaderMaterial</code>はこの宣言を足さないので、使う値をすべて自分で宣言します。最初は<code>ShaderMaterial</code>で始めると、書く量が少なく済みます。
         </p>
       </InfoBox>
 
@@ -140,8 +137,7 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>sun</code>は、
         <Link href="/threejs/dataviz/shading" className="text-primary underline mx-1">陰影と影で起伏を読ませる</Link>
-        のページで説明した、法線と光の向きの内積です。<code>sky</code>は、真上を向いた面で1、真横で0.5、真下で0になります。
-        太陽だけでは、光の当たらない面が真っ黒になります。そこで、環境光の代わりに、上を向いた面ほど明るい空の光を足しました。太陽は黄み、空は青みに寄せています。どちらの強さも、見やすさで選んだ値です。
+        のページで説明した、法線と光の向きの内積です。<code>sky</code>は、真上を向いた面で1、真横で0.5、真下で0になります。太陽だけでは、光の当たらない面が真っ黒になります。そこで、環境光の代わりに、上を向いた面ほど明るい空の光を足しました。太陽は黄み、空は青みに寄せています。どちらの強さも、見やすさで選んだ値です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>vNormal</code>は補間されて届くため、長さが1より短くなっています。向きだけを使うので、<code>normalize</code>で長さを1に戻します。
@@ -149,14 +145,12 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
       <div className="space-y-4">
         <InfoBox type="info" title="ShaderMaterialは、シーンに置いた光を使わない">
           <p>
-            <code>DirectionalLight</code>などを置いても、<code>ShaderMaterial</code>の明るさは変わりません（<code>lights</code>の既定値が<code>false</code>のため）。太陽の向きも、<code>uSun</code>として自分で渡します。
-            模型の切り口は標準の材質なので、同じ向きに<code>DirectionalLight</code>を置いて、明るい側をそろえました。台に落ちる影も、この光で出しています。
+            <code>DirectionalLight</code>などを置いても、<code>ShaderMaterial</code>の明るさは変わりません（<code>lights</code>の既定値が<code>false</code>のため）。太陽の向きも、<code>uSun</code>として自分で渡します。模型の切り口は標準の材質なので、同じ向きに<code>DirectionalLight</code>を置いて、明るい側をそろえました。台に落ちる影も、この光で出しています。
           </p>
         </InfoBox>
         <InfoBox type="warning" title="最後の1行で、画面の色へ直す">
           <p>
-            シェーダーの中では、光の量に比例した値（リニア）で計算します。標準の材質は、最後に画面の色（sRGB）へ直しますが、<code>ShaderMaterial</code>では、その処理を自分で書きます。
-            デモの最後にある<code>{"#include <colorspace_fragment>"}</code>が、その1行です。<code>#include</code>は、Three.jsが用意したGLSLの部品を、その場所に差し込む書き方です。この行を消すと、海底の全体が暗くなり、色が濃く出ます。
+            シェーダーの中では、光の量に比例した値（リニア）で計算します。標準の材質は、最後に画面の色（sRGB）へ直しますが、<code>ShaderMaterial</code>では、その処理を自分で書きます。デモの最後にある<code>{"#include <colorspace_fragment>"}</code>が、その1行です。<code>#include</code>は、Three.jsが用意したGLSLの部品を、その場所に差し込む書き方です。この行を消すと、海底の全体が暗くなり、色が濃く出ます。
           </p>
         </InfoBox>
       </div>
@@ -168,12 +162,10 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
       <CodeBlock language="glsl" title="2mごとの等深線" code={excerpt(HARBOR.glslDemo, "// 等深線：いちばん近い", "color *= mix(0.4")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>level</code>は、水深を2mで割った値です。整数になる所が線なので、いちばん近い整数との差で、線からの離れ具合が分かります。
-        <code>fwidth(level)</code>は、となりの画素へ進んだときに、<code>level</code>がどれだけ変わるかを返します（横の差と縦の差の、絶対値の和）。
-        差をこの値で割ると、線までの距離が、深さではなく画素の数で表せます。
+        <code>fwidth(level)</code>は、となりの画素へ進んだときに、<code>level</code>がどれだけ変わるかを返します（横の差と縦の差の、絶対値の和）。差をこの値で割ると、線までの距離が、深さではなく画素の数で表せます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        深さで太さを決めると、そろいません。「線から0.1m以内を塗る」と決めて描いてみると、急な斜面では線が細く、なだらかな所では太くなりました。
-        同じ0.1mでも、斜面の傾きと見る距離によって、画面の上での長さが変わるためです。画素の数で決めれば、近づいても離れても、約2画素の太さで見えます。横と縦の差を足しているので、斜めの線は、最大で約1.4倍の太さになります。
+        深さで太さを決めると、そろいません。「線から0.1m以内を塗る」と決めて描いてみると、急な斜面では線が細く、なだらかな所では太くなりました。同じ0.1mでも、斜面の傾きと見る距離によって、画面の上での長さが変わるためです。画素の数で決めれば、近づいても離れても、約2画素の太さで見えます。横と縦の差を足しているので、斜めの線は、最大で約1.4倍の太さになります。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">stepで切ると、縁が階段になる</h3>
@@ -201,9 +193,7 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
         </InfoBox>
       </div>
       <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
-        「値を色で表す」のページでは、線の形を先に計算しました。その方法なら、線に沿って数字を置いたり、線を細い帯の形にしたりできます。
-        画素ごとに判定するこの方法は、割る数を変えるだけで線の間隔が変わります。代わりに、線の形のデータは残りません。
-        このデモの線が細かく折れているのは、水深をならさずに使っていて、砂の波がそのまま出ているためです。
+        「値を色で表す」のページでは、線の形を先に計算しました。その方法なら、線に沿って数字を置いたり、線を細い帯の形にしたりできます。画素ごとに判定するこの方法は、割る数を変えるだけで線の間隔が変わります。代わりに、線の形のデータは残りません。このデモの線が細かく折れているのは、水深をならさずに使っていて、砂の波がそのまま出ているためです。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">帯を光らせる：混ぜてから、光を足す</h2>
@@ -221,8 +211,7 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
 
       <h2 className="text-2xl font-bold mt-10 mb-4">頂点シェーダーで形を動かす</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        頂点の位置も、頂点シェーダーの中で計算できます。CPUで水面を波打たせると、毎フレーム、全部の頂点の位置を計算して送り直すことになります。
-        頂点シェーダーで動かせば、CPUから送るのは、時刻（<code>uTime</code>）の値1つです。
+        頂点の位置も、頂点シェーダーの中で計算できます。CPUで水面を波打たせると、毎フレーム、全部の頂点の位置を計算して送り直すことになります。頂点シェーダーで動かせば、CPUから送るのは、時刻（<code>uTime</code>）の値1つです。
       </p>
       <Demo
         title="平らな板の頂点を動かして、海から切り出した水に見せる"
@@ -248,15 +237,13 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
         <code>sqrt(fine)</code>を掛けたのは、深い水の波では、上下する速さが細かさの平方根に比例するためです。1.4は、ゆったり見えるように選びました。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>exp(sin(phase) - 1.0)</code>は、ただの<code>sin</code>より峰がとがり、谷が平らな形になります。平均の高さが約0.47なので、引いておくと、水面の高さの平均が0にそろいます。
-        返す値は3つ組で、1つ目が高さ、2つ目と3つ目が、高さを横と奥行きで微分した傾きです。傾きは、このあと面の向きを作るのに使います。
+        <code>exp(sin(phase) - 1.0)</code>は、ただの<code>sin</code>より峰がとがり、谷が平らな形になります。平均の高さが約0.47なので、引いておくと、水面の高さの平均が0にそろいます。返す値は3つ組で、1つ目が高さ、2つ目と3つ目が、高さを横と奥行きで微分した傾きです。傾きは、このあと面の向きを作るのに使います。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">板の外側の1列を折り曲げて、水の側面にする</h3>
       <CodeBlock language="glsl" title="頂点シェーダー：波の高さへ動かし、縁は底まで下げる" code={excerpt(HARBOR.wavesDemo, "bool outside = max(", "gl_Position = projectionMatrix")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        板は、8×8の水面の四方に、1マスずつ余分に足した大きさです。<code>outside</code>は、はみ出た頂点でだけ<code>true</code>になります。
-        その頂点を<code>clamp</code>で縁の真下へ寄せ、底まで下げると、外側の1列が折れ曲がって側面になります。水面と側面が同じ頂点を共有しているので、波がどう動いても、すき間が空きません。
+        板は、8×8の水面の四方に、1マスずつ余分に足した大きさです。<code>outside</code>は、はみ出た頂点でだけ<code>true</code>になります。その頂点を<code>clamp</code>で縁の真下へ寄せ、底まで下げると、外側の1列が折れ曲がって側面になります。水面と側面が同じ頂点を共有しているので、波がどう動いても、すき間が空きません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>vSide</code>は、水面で0、底で1です。側面の画素には、途中の値が補間されて届きます。フラグメントシェーダーは、この値が大きいほど、色を暗く、透明にします。
@@ -265,12 +252,10 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
       <h3 className="text-xl font-bold mt-8 mb-3">傾きから面の向きを作り、空と太陽を映す</h3>
       <CodeBlock language="glsl" title="フラグメントシェーダー：水の色に、2つの映り込みを重ねる" code={excerpt(HARBOR.wavesDemo, "vec3 w = wave(vAt.xz, 16);", "color += vec3(2.0, 1.84")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        横の傾きが<code>w.y</code>、奥行きの傾きが<code>w.z</code>のとき、面の向きは<code>vec3(-w.y, 1.0, -w.z)</code>です。長さを1にそろえると、法線になります。
-        重ねる波は、頂点の側では9本、ここでは16本です。板の1マスは0.125です。いちばん細かい波は、長さが約0.22でマス2つ分より短く、頂点の上下では表せません。そこで、細かい波は面の向きだけに入れます。ここも9本に減らすと、映り込みが大きな塊になり、水らしい細かなきらめきが消えました。
+        横の傾きが<code>w.y</code>、奥行きの傾きが<code>w.z</code>のとき、面の向きは<code>vec3(-w.y, 1.0, -w.z)</code>です。長さを1にそろえると、法線になります。重ねる波は、頂点の側では9本、ここでは16本です。板の1マスは0.125です。いちばん細かい波は、長さが約0.22でマス2つ分より短く、頂点の上下では表せません。そこで、細かい波は面の向きだけに入れます。ここも9本に減らすと、映り込みが大きな塊になり、水らしい細かなきらめきが消えました。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>v</code>は水面から目へ向かう向き、<code>r</code>は、目からの視線が水面ではね返った先の向きです。はね返った先が水平に近いほど白っぽい空、上を向くほど青い空の色を選びます。
-        空がどれだけ映るかは、見る角度で決まります（フレネル効果）。0.02は、水を真上から見たときに、はね返る光の割合です。式の意味は、次の
+        <code>v</code>は水面から目へ向かう向き、<code>r</code>は、目からの視線が水面ではね返った先の向きです。はね返った先が水平に近いほど白っぽい空、上を向くほど青い空の色を選びます。空がどれだけ映るかは、見る角度で決まります（フレネル効果）。0.02は、水を真上から見たときに、はね返る光の割合です。式の意味は、次の
         <Link href="/threejs/dataviz/underwater" className="text-primary underline mx-1">水面と水中の表現</Link>
         のページで説明します。
       </p>
@@ -279,16 +264,14 @@ uniform vec3 cameraPosition;      // カメラの位置（シーンの座標）�
         <code>thin</code>は、水が薄い峰ほど光が透けて明るく見えることを、高さだけでまねた割合です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        この編の模型の水は、板を平らなまま置き、面の向きだけを傾けます。
-        波の形を海らしくし、空や泡まで加える手順は、海のシェーダー編の
+        この編の模型の水は、板を平らなまま置き、面の向きだけを傾けます。波の形を海らしくし、空や泡まで加える手順は、海のシェーダー編の
         <Link href="/threejs/ocean/gerstner" className="text-primary underline mx-1">Gerstner波で海面を作る</Link>
         から順に扱います。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">シェーダーのエラーを読む</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        GLSLは、ページを開いて、その材質を最初に描くときにコンパイルされます。JavaScriptから見るとただの文字列なので、型の検査やビルドでは、書き間違いが見つかりません。
-        間違いがあると、その材質の物が描かれず、開発者ツールのコンソールに次のようなエラーが出ます。
+        GLSLは、ページを開いて、その材質を最初に描くときにコンパイルされます。JavaScriptから見るとただの文字列なので、型の検査やビルドでは、書き間違いが見つかりません。間違いがあると、その材質の物が描かれず、開発者ツールのコンソールに次のようなエラーが出ます。
       </p>
       <CodeBlock language="text" title="コンソールに出たエラー（途中を省略）" code={`THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
 Program Info Log: Fragment shader is not compiled.

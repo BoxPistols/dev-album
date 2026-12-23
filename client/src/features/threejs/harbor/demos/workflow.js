@@ -187,7 +187,7 @@ function report(days) {
   alarm.color.set(tint);
   verdict.innerHTML = `
     <b>航路（港口） <i style="background:${tint}">${short ? '水深不足' : '確保'}</i></b><br>
-    最浅 ${worst.d.toFixed(1)}m／必要 ${NEED.toFixed(1)}m<br>
+    最浅${worst.d.toFixed(1)}m／必要${NEED.toFixed(1)}m<br>
     ${worst.from === BOAT ? `漁船の値で判定（${days}日分）` : '測量船の値で判定（昨年）'}`;
   const [boat, survey] = count.map((n) => Math.round(n / (N * N - count[NONE]) * 100));
   const shares = [boat, survey, 100 - boat - survey], names = ['漁船', '測量船', '推定'];

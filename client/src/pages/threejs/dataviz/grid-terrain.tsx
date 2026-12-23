@@ -35,16 +35,13 @@ export default function DatavizGridTerrainPage() {
 
       <WhyNowBox tags={["BufferGeometry", "頂点と面", "法線", "高さの強調"]}>
         <p>
-          計測データの多くは、縦横に一定の間隔で並んだ点ごとの値、つまり格子の形で届きます。
-          この格子を頂点と三角形に変換すると、地形・気温の分布・混雑度など、さまざまな値を立体で見せられます。
+          計測データの多くは、縦横に一定の間隔で並んだ点ごとの値、つまり格子の形で届きます。この格子を頂点と三角形に変換すると、地形・気温の分布・混雑度など、さまざまな値を立体で見せられます。
         </p>
       </WhyNowBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">格子データの形</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        格子の線が交わる点を「目」、4つの目に囲まれた四角を「マス」と呼びます。水深は、目ごとに1つずつ持ちます。
-        値は行ごとに並べて、1列の配列に入れます。横に<code>ix</code>番目、縦に<code>iz</code>番目の目は、配列の<code>iz * 幅 + ix</code>番目です（どれも0から数えます）。
-        配列の型は<code>Float32Array</code>にします。1つの値が4バイトで隙間なく並ぶので、メモリが少なく、そのままGPUへ送れます。256×256の格子なら256KBです。
+        格子の線が交わる点を「目」、4つの目に囲まれた四角を「マス」と呼びます。水深は、目ごとに1つずつ持ちます。値は行ごとに並べて、1列の配列に入れます。横に<code>ix</code>番目、縦に<code>iz</code>番目の目は、配列の<code>iz * 幅 + ix</code>番目です（どれも0から数えます）。配列の型は<code>Float32Array</code>にします。1つの値が4バイトで隙間なく並ぶので、メモリが少なく、そのままGPUへ送れます。256×256の格子なら256KBです。
       </p>
       <CodeBlock
         language="ts"
@@ -61,8 +58,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
 
       <h2 className="text-2xl font-bold mt-10 mb-4">頂点と三角形：BufferGeometry</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>BufferGeometry</code>は、頂点の位置を並べた配列（<code>position</code>）と、どの3つの頂点で三角形を作るかを並べた配列（<code>index</code>）でできています。
-        格子の1マスは、2つの三角形で埋めます。
+        <code>BufferGeometry</code>は、頂点の位置を並べた配列（<code>position</code>）と、どの3つの頂点で三角形を作るかを並べた配列（<code>index</code>）でできています。格子の1マスは、2つの三角形で埋めます。
       </p>
       <Demo
         title="4×4の格子を、三角形でつなぐ"
@@ -77,27 +73,21 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        番号の付いた球が頂点、球をつなぐ棒が三角形の辺、台から伸びる細い棒がその目の値（高さ）です。
-        「マスの番号」を動かすと、そのマスを埋める2つの三角形が持ち上がり、左下に<code>index</code>へ入る番号が出ます。
-        番号は、奥の行から手前の行へ、左から右へ増えます。1行進むと、行の長さの4だけ増えます。
+        番号の付いた球が頂点、球をつなぐ棒が三角形の辺、台から伸びる細い棒がその目の値（高さ）です。「マスの番号」を動かすと、そのマスを埋める2つの三角形が持ち上がり、左下に<code>index</code>へ入る番号が出ます。番号は、奥の行から手前の行へ、左から右へ増えます。1行進むと、行の長さの4だけ増えます。
       </p>
       <CodeBlock language="js" title="マスごとに、四隅の番号を求めてつなぐ" code={excerpt(HARBOR.smallGridDemo, "for (let iz = 0; iz < n - 1; iz++)", "index.push(a, c, b, b, c, d);") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>n</code>は一辺の目の数で、ここでは4です。1つの目が、1つの頂点になります。上から見て、<code>a</code>が左奥、<code>b</code>が右奥、<code>c</code>が左手前、<code>d</code>が右手前の頂点です。右隣は1つ先、手前の行は<code>n</code>だけ先の番号です。
-        マスの数は、頂点の数より縦横とも1つ少ないので、くり返しは縦横とも<code>n - 1</code>回です。
+        <code>n</code>は一辺の目の数で、ここでは4です。1つの目が、1つの頂点になります。上から見て、<code>a</code>が左奥、<code>b</code>が右奥、<code>c</code>が左手前、<code>d</code>が右手前の頂点です。右隣は1つ先、手前の行は<code>n</code>だけ先の番号です。マスの数は、頂点の数より縦横とも1つ少ないので、くり返しは縦横とも<code>n - 1</code>回です。
       </p>
       <InfoBox type="warning" title="頂点を並べる順番で、面の表と裏が決まる">
         <p>
-          三角形の上の円い矢印は、<code>index</code>に並べた順に頂点をたどる向きです。カメラから見て反時計回りに並んでいると、その面が表になります。
-          「頂点を逆回りに並べる」をオンにすると、三角形が裏向きになり、面が消えて輪郭だけが残ります。Three.jsの既定の設定では、裏向きの面を描かないためです（<code>side: THREE.DoubleSide</code>にすると両面を描きます）。
-          地形が消えたときは、まずこの順番を確かめます。
+          三角形の上の円い矢印は、<code>index</code>に並べた順に頂点をたどる向きです。カメラから見て反時計回りに並んでいると、その面が表になります。「頂点を逆回りに並べる」をオンにすると、三角形が裏向きになり、面が消えて輪郭だけが残ります。Three.jsの既定の設定では、裏向きの面を描かないためです（<code>side: THREE.DoubleSide</code>にすると両面を描きます）。地形が消えたときは、まずこの順番を確かめます。
         </p>
       </InfoBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">法線：光の当たり方を決める向き</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        法線は「面がどちらを向いているか」を表すベクトルです。面の明るさは、法線と光の向きの角度で決まります。
-        上の4×4の格子は、三角形1枚ごとの法線で塗ったので、三角形の境目で明るさが変わります。境目を目立たせず、なめらかな面に見せるときは、頂点ごとの法線を使います。
+        法線は「面がどちらを向いているか」を表すベクトルです。面の明るさは、法線と光の向きの角度で決まります。上の4×4の格子は、三角形1枚ごとの法線で塗ったので、三角形の境目で明るさが変わります。境目を目立たせず、なめらかな面に見せるときは、頂点ごとの法線を使います。
         <code>computeVertexNormals()</code>は、頂点のまわりの三角形の向きを平均して、頂点ごとの法線を作ります。頂点の高さを変えたら、毎回呼び直します。
       </p>
 
@@ -107,20 +97,16 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       </p>
       <CodeBlock language="js" title="細かさの違う起伏を重ねる" code={excerpt(HARBOR.data, "// 細かさを変えながら4回重ねる", "const ridge")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>smooth</code>は、場所を渡すと0〜1のなめらかな乱数を返します。<code>layered</code>は、模様を細かくしながら4回重ね、1回ごとに混ぜる量を半分にします。
-        大きな起伏の上に小さな凹凸が乗り、自然の地形に近い形になります。CGでは、この重ね方をfBmと呼びます。
+        <code>smooth</code>は、場所を渡すと0〜1のなめらかな乱数を返します。<code>layered</code>は、模様を細かくしながら4回重ね、1回ごとに混ぜる量を半分にします。大きな起伏の上に小さな凹凸が乗り、自然の地形に近い形になります。CGでは、この重ね方をfBmと呼びます。
         <code>ridge</code>は、重ねる前の値を0.5で折り返して、山の稜線のようにとがらせます。
       </p>
       <CodeBlock language="js" title="場所から水深を決める" code={excerpt(HARBOR.data, "// x：東向き0〜1、z：南向き0〜1", "return Math.max(0.5, d);") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>depthAt</code>は、東西の位置<code>x</code>と南北の位置<code>z</code>（どちらも0〜1）から水深を返します。<code>shoreAt</code>は岸の位置、<code>inHarbor</code>は港の中かどうか、<code>off</code>は岸からの距離です。
-        はじめに、岸から沖へ深くなる斜面と、なだらかな起伏を足します。
-        そこから、沖の岩礁（<code>reef</code>）と岩場（<code>rocky</code>）の所を浅くし、砂の波（<code>sand</code>）を加え、船のために掘った航路（<code>dredged</code>）を深くします。陸では、値が無いことを表す<code>NaN</code>（数ではない、という意味の値）を返します。
+        <code>depthAt</code>は、東西の位置<code>x</code>と南北の位置<code>z</code>（どちらも0〜1）から水深を返します。<code>shoreAt</code>は岸の位置、<code>inHarbor</code>は港の中かどうか、<code>off</code>は岸からの距離です。はじめに、岸から沖へ深くなる斜面と、なだらかな起伏を足します。そこから、沖の岩礁（<code>reef</code>）と岩場（<code>rocky</code>）の所を浅くし、砂の波（<code>sand</code>）を加え、船のために掘った航路（<code>dredged</code>）を深くします。陸では、値が無いことを表す<code>NaN</code>（数ではない、という意味の値）を返します。
       </p>
       <CodeBlock language="js" title="格子の目ごとに水深を読み取り、計測データと同じ形にする" code={excerpt(HARBOR.data, "// n×nの格子の目ごとに", "const depth = sampleGrid(N);")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        実データに替えるときは、<code>depth</code>に入れる配列だけを差し替えます。ファイルやAPIから届いた値を、行ごとに並べた<code>Float32Array</code>にすれば、地形を作る側のコードは変わりません。
-        ここで作る部品は、縦と横の目の数が同じ格子を前提にしています。長方形の格子なら、<code>buildTerrain</code>に幅と高さを別々に渡す形へ直します。
+        実データに替えるときは、<code>depth</code>に入れる配列だけを差し替えます。ファイルやAPIから届いた値を、行ごとに並べた<code>Float32Array</code>にすれば、地形を作る側のコードは変わりません。ここで作る部品は、縦と横の目の数が同じ格子を前提にしています。長方形の格子なら、<code>buildTerrain</code>に幅と高さを別々に渡す形へ直します。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">高さの強調と、値のない目</h2>
@@ -148,9 +134,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        沖の側から岸を見た模型です。「高さの強調」を1倍にすると実際の縮尺になり、岩礁も港のくぼみも、ほとんど見えなくなります。16倍まで上げると、岩礁がとがった山のようにそびえます。
-        「面ごとの陰影」をオンにすると、頂点の法線を平均せず、三角形1枚を1つの明るさで塗ります（<code>flatShading</code>）。32×32の格子で切り替えると、三角形の並びが見えます。
-        光は低い角度から当てて、高さの小さい砂の波にも陰を付けています。その理由は、
+        沖の側から岸を見た模型です。「高さの強調」を1倍にすると実際の縮尺になり、岩礁も港のくぼみも、ほとんど見えなくなります。16倍まで上げると、岩礁がとがった山のようにそびえます。「面ごとの陰影」をオンにすると、頂点の法線を平均せず、三角形1枚を1つの明るさで塗ります（<code>flatShading</code>）。32×32の格子で切り替えると、三角形の並びが見えます。光は低い角度から当てて、高さの小さい砂の波にも陰を付けています。その理由は、
         <Link href="/threejs/dataviz/shading" className="text-primary underline mx-1">陰影と影で起伏を読ませる</Link>
         で説明します。
       </p>
@@ -159,21 +143,17 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         256×256ではほとんど見えません。3Dを1回クリックしてから、ホイールか＋キーで近づくと現れます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        模型にしたのは一辺1000mの範囲で、深さは最大で約28mです。実際の縮尺のままでは、ほぼ平らな板に見えます。
-        そこで、深さの方向だけを6倍に伸ばしています（高さの強調）。起伏を読み取りやすくする代わりに、斜面は実際より急に見えます。5度の斜面は、6倍では約28度です。見る人が実際の急さと取り違えないように、画面に倍率を出しておきます。
+        模型にしたのは一辺1000mの範囲で、深さは最大で約28mです。実際の縮尺のままでは、ほぼ平らな板に見えます。そこで、深さの方向だけを6倍に伸ばしています（高さの強調）。起伏を読み取りやすくする代わりに、斜面は実際より急に見えます。5度の斜面は、6倍では約28度です。見る人が実際の急さと取り違えないように、画面に倍率を出しておきます。
       </p>
       <CodeBlock language="js" title="水深の配列から、地形の形を作る" code={excerpt(HARBOR.terrain, "function buildTerrain(material", "geo.computeVertexNormals();")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>buildTerrain</code>は、水深の配列から、頂点・三角形・法線をまとめて作ります。
         <code>across</code>は、目の番号を3Dの位置に直す関数です。模型の幅は10なので、-5〜5の値になります。
-        <code>uv</code>は、頂点が画像のどこに当たるかを表す値です。くぼみの暗さを入れた画像を貼るときと、あとで三角形の辺を描くときに使います。
-        高さは、次の<code>heightOf</code>が決めます。
+        <code>uv</code>は、頂点が画像のどこに当たるかを表す値です。くぼみの暗さを入れた画像を貼るときと、あとで三角形の辺を描くときに使います。高さは、次の<code>heightOf</code>が決めます。
       </p>
       <CodeBlock language="js" title="水深を、模型の高さに直す" code={excerpt(HARBOR.terrain, "const M_PER_UNIT = 100;", "const heightOf")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        陸のように値のない目は、<code>0</code>ではなく<code>NaN</code>で表します。<code>0</code>にすると「深さ0mの海」と区別が付きません。
-        ただし、<code>NaN</code>をそのまま高さに入れると、その頂点を使う三角形が描かれず、陸の部分が抜けて模型の内側が見えます。コンソールには「Computed radius is NaN」というエラーも出ます。
-        そこで<code>heightOf</code>は、陸の目を水面（高さ0）のすぐ下に沈めた平らな面にします。町や岸壁を置くデモでは、その上に陸の形をかぶせます。
+        陸のように値のない目は、<code>0</code>ではなく<code>NaN</code>で表します。<code>0</code>にすると「深さ0mの海」と区別が付きません。ただし、<code>NaN</code>をそのまま高さに入れると、その頂点を使う三角形が描かれず、陸の部分が抜けて模型の内側が見えます。コンソールには「Computed radius is NaN」というエラーも出ます。そこで<code>heightOf</code>は、陸の目を水面（高さ0）のすぐ下に沈めた平らな面にします。町や岸壁を置くデモでは、その上に陸の形をかぶせます。
       </p>
       <div className="mb-8">
         <InfoBox type="info" title="JSONで届いたデータは、nullをNaNに直してから入れる">
@@ -185,8 +165,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       </div>
       <CodeBlock language="js" title="倍率は、形を作り直さずに変える" code={excerpt(HARBOR.gridDemo, "if (exag !== shown.exag) {", "fitView(SIZE, 0, BASE_Y") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        形は6倍（<code>EXAG</code>）で作ってあるので、選んだ倍率との比を縦の縮尺（<code>scale.y</code>）に入れます。模型の四方の切り口も同じグループに入れてあり、一緒に伸びます。
-        縮尺を変えたときの法線は、Three.jsが描くときに直すので、<code>computeVertexNormals()</code>を呼び直す必要はありません。
+        形は6倍（<code>EXAG</code>）で作ってあるので、選んだ倍率との比を縦の縮尺（<code>scale.y</code>）に入れます。模型の四方の切り口も同じグループに入れてあり、一緒に伸びます。縮尺を変えたときの法線は、Three.jsが描くときに直すので、<code>computeVertexNormals()</code>を呼び直す必要はありません。
         <code>setFloor</code>で台を模型の底に合わせ、<code>fitView</code>で模型が枠に収まる所へカメラを動かします。<code>aoMapIntensity</code>は、くぼみの暗さの強さです。
         <code>shown</code>は、いま画面に出している値の控えです。倍率が変わっていないときは、この処理を飛ばします。
       </p>
@@ -213,12 +192,10 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        違いがはっきり出るのは砂の波です。砂の波は、南北に約35mの間隔で並んでいます。32×32の格子は目の間隔が約32mなので、1つの波に目が1つしか入らず、山と谷を区別できません。
-        くり返す形を写すには、1つの波に2つより多くの目が要ります（標本化定理）。64×64では約2.2個でぎりぎり、256×256では約8.9個入ります。
+        違いがはっきり出るのは砂の波です。砂の波は、南北に約35mの間隔で並んでいます。32×32の格子は目の間隔が約32mなので、1つの波に目が1つしか入らず、山と谷を区別できません。くり返す形を写すには、1つの波に2つより多くの目が要ります（標本化定理）。64×64では約2.2個でぎりぎり、256×256では約8.9個入ります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        目の間隔が広すぎると、形が消えるだけでは済みません。35mごとの波を約32mおきに読むと、計算の上では約425mごとのゆるい波に変わります。実際には無い起伏が、データに混ざります。
-        粗い格子に直すときは、間の目を飛ばして読むのではなく、周りの目を平均してから間引きます。
+        目の間隔が広すぎると、形が消えるだけでは済みません。35mごとの波を約32mおきに読むと、計算の上では約425mごとのゆるい波に変わります。実際には無い起伏が、データに混ざります。粗い格子に直すときは、間の目を飛ばして読むのではなく、周りの目を平均してから間引きます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         一方、細かくするほど三角形は増えます。目の数を縦横2倍にすると、三角形は約4倍です。見せたい形の大きさから、必要な細かさを決めます。
@@ -230,8 +207,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
 
       <h2 className="text-2xl font-bold mt-10 mb-4">切り口を、同じ方法で埋める</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        地形の面には厚みがないので、そのままでは布を広げたように見えます。端の頂点から底までを面で埋めると、海底を四角く切り出した模型になります。この四方の面を、切り口と呼びます。
-        使うのは、格子と同じ「1マスを2つの三角形で埋める」方法です。
+        地形の面には厚みがないので、そのままでは布を広げたように見えます。端の頂点から底までを面で埋めると、海底を四角く切り出した模型になります。この四方の面を、切り口と呼びます。使うのは、格子と同じ「1マスを2つの三角形で埋める」方法です。
       </p>
       <CodeBlock language="js" title="上の線と下の線の間を、面で埋める" code={excerpt(HARBOR.terrain, "// 上の線と下の線の間を", "  });") + "\n  // …配列からBufferGeometryを作り、法線を計算する\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -248,8 +224,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
 
       <h2 className="text-2xl font-bold mt-10 mb-4">三角形の辺を、面に重ねて描く</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        材質の<code>wireframe</code>をオンにすると辺が見えますが、面は消えます。線は常に1画素の太さなので、256×256の格子では線がすき間を埋め、面を塗ったときと見分けが付かなくなります。1マスが、画面では1〜2画素しかないためです。
-        そこで、このデモは線を引かずに、面の色を決める計算の中で、辺に近い画素だけを暗くしています。
+        材質の<code>wireframe</code>をオンにすると辺が見えますが、面は消えます。線は常に1画素の太さなので、256×256の格子では線がすき間を埋め、面を塗ったときと見分けが付かなくなります。1マスが、画面では1〜2画素しかないためです。そこで、このデモは線を引かずに、面の色を決める計算の中で、辺に近い画素だけを暗くしています。
       </p>
       <CodeBlock language="glsl" title="いちばん近い辺までの画素の数から、線の濃さを決める" code={excerpt(HARBOR.gridDemo, "vec3 at = vec3(vGrid", "diffuseColor.rgb *= 1.0 - 0.75")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -258,8 +233,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>ink</code>は線の濃さで、辺の上では1、1画素離れると0です。<code>uWire</code>は、「三角形の辺」がオンのときに1になる値です。最後の行で、線の上の面の色を、最大で75％暗くします。
-        <code>room</code>は、線と線の間が何画素あるかです。2.5画素より狭い所から線を薄くし、1画素で消します。線がすき間を埋めて、面の全体が暗くなるのを防ぐためです。
-        ここで使っている書き方は、
+        <code>room</code>は、線と線の間が何画素あるかです。2.5画素より狭い所から線を薄くし、1画素で消します。線がすき間を埋めて、面の全体が暗くなるのを防ぐためです。ここで使っている書き方は、
         <Link href="/threejs/dataviz/glsl-basics" className="text-primary underline mx-1">GLSL入門</Link>
         と
         <Link href="/threejs/dataviz/underwater" className="text-primary underline mx-1">水面と水中の表現</Link>
@@ -268,9 +242,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
 
       <InfoBox type="info" title="仕様では「なめらかな面」、見え方は格子の細かさしだい">
         <p>
-          仕様では、<code>computeVertexNormals()</code>が頂点を共有する面の向きを平均するので、面はなめらかに見えます。
-          実測では、港の壁のように高さが急に変わる所で、角が丸くぼやけて見えることがあります。理由は、平らな底と切り立った壁の向きまで平均されるためです。
-          デモを32×32にすると、港の縁がにじみます。格子を細かくするか、境目の頂点を面ごとに分けると、角がはっきりします。
+          仕様では、<code>computeVertexNormals()</code>が頂点を共有する面の向きを平均するので、面はなめらかに見えます。実測では、港の壁のように高さが急に変わる所で、角が丸くぼやけて見えることがあります。理由は、平らな底と切り立った壁の向きまで平均されるためです。デモを32×32にすると、港の縁がにじみます。格子を細かくするか、境目の頂点を面ごとに分けると、角がはっきりします。
         </p>
       </InfoBox>
 
