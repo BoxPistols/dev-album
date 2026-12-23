@@ -114,7 +114,7 @@ Three.jsマニュアルに「海のシェーダー編」を新設する。外洋
 ## 完了条件
 - [ ] `pnpm check`・`pnpm test`・`pnpm build`・`pnpm check:content-export`・`pnpm check:prose`が通る
 - [ ] 部品をつないだコードが構文として読め、各部品がどこかのページで説明されている（`sea/index.test.ts`）
-- [ ] 5つのデモが実ブラウザでエラーなく描け、値の変更・一時停止・全画面が効く。値と時刻は、シェーダーへ渡された値を枠の中で記録して確かめる（`e2e/threejs-ocean.spec.ts`）
+- [ ] 5つのデモが実ブラウザでエラーなく描け、値の変更・一時停止・全画面が効く。値と時刻は、シェーダーへ渡された値を枠の中で記録して確かめる（`e2e/webgl/ocean.spec.ts`）
 - [ ] 波が、指定した風下の向きへ進む
 - [ ] 課題の初期コードと答えが、プレビューで違う絵になる
 - [ ] 新ページでaxeのcritical / seriousが0（Light / Dark / Dracula）

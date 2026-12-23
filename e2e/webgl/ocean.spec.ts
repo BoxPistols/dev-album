@@ -1,58 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-const demoCanvas = (page: Page) => page.frameLocator('iframe[title^="プレビュー"]').first().locator("canvas");
-
-interface DemoRecord {
-  /** 描いた枚数 */
-  frames: number;
-  /** シェーダーへ最後に渡した値。名前はGLSLのuniformの名前 */
-  sent: Record<string, number[]>;
-}
-
-// ページの側のボタンやスライダーの表示は、3Dの側が何も受け取っていなくても変わる。
-// 枠の中でシェーダーへ渡された値を記録して、時刻が進んだか、値が届いたかを確かめる
-async function recordDemo(page: Page) {
-  await page.addInitScript(() => {
-    const record: DemoRecord = { frames: 0, sent: {} };
-    Object.assign(window, { demoRecord: record });
-    const request = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (callback) => request((ms) => { callback(ms); record.frames += 1; });
-
-    const names = new WeakMap<WebGLUniformLocation, string>();
-    const remember = (at: WebGLUniformLocation | null, values: number[]) => {
-      const name = at && names.get(at);
-      if (name) record.sent[name] = values;
-    };
-    const gl = WebGL2RenderingContext.prototype;
-    const { getUniformLocation, uniform1f, uniform3f } = gl;
-    gl.getUniformLocation = function (program, name) {
-      const at = getUniformLocation.call(this, program, name);
-      if (at) names.set(at, name);
-      return at;
-    };
-    gl.uniform1f = function (at, x) { remember(at, [x]); uniform1f.call(this, at, x); };
-    gl.uniform3f = function (at, x, y, z) { remember(at, [x, y, z]); uniform3f.call(this, at, x, y, z); };
-  });
-}
-const readDemo = (page: Page) => demoCanvas(page).evaluate(() => (window as unknown as { demoRecord: DemoRecord }).demoRecord);
-const timeOf = async (page: Page) => (await readDemo(page)).sent.uTime?.[0] ?? 0;
-
-/** 何枚か描いた後も、波の時刻が変わっていないか */
-async function isStill(page: Page) {
-  const before = await readDemo(page);
-  await expect.poll(async () => (await readDemo(page)).frames, { timeout: 30_000 }).toBeGreaterThan(before.frames + 3);
-  return (await timeOf(page)) === before.sent.uTime[0];
-}
-
-/** 枠の中の例外と、シェーダーの書き間違い。どちらも、型検査と単体テストでは分からない */
-function collectProblems(page: Page) {
-  const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
-  page.on("console", (message) => {
-    if (/THREE\.WebGLProgram|INVALID_/.test(message.text())) problems.push(message.text());
-  });
-  return problems;
-}
+import { expect, test } from "@playwright/test";
+import { collectProblems, demoCanvas, demoFrame, isStill, readDemo, recordDemo, showDemo, startDemo, timeOf } from "./demo";
 
 // voyageは部品をすべて使うので、このページを実際に描けば部品の全体を確かめられる
 for (const slug of ["sky", "voyage"]) {
@@ -61,11 +8,7 @@ for (const slug of ["sky", "voyage"]) {
     const problems = collectProblems(page);
     await recordDemo(page);
     await page.goto(`/threejs/ocean/${slug}`);
-    await expect(demoCanvas(page)).toBeVisible({ timeout: 30_000 });
-    await demoCanvas(page).scrollIntoViewIfNeeded();   // 画面の外にある間は描かない
-    await expect.poll(() => timeOf(page), { timeout: 60_000 }).toBeGreaterThan(0);
-    const started = await timeOf(page);
-    await expect.poll(() => timeOf(page), { timeout: 30_000 }).toBeGreaterThan(started);
+    await startDemo(page);
 
     await page.getByRole("button", { name: "止める", exact: true }).click();
     await expect.poll(() => isStill(page), { timeout: 30_000 }).toBe(true);
@@ -84,7 +27,7 @@ for (const slug of ["sky", "voyage"]) {
     await expect(demoCanvas(page)).toBeFocused();   // そのまま矢印キーで見回せる
     await page.evaluate(() => document.exitFullscreen());
 
-    await expect(page.frameLocator('iframe[title^="プレビュー"]').first().locator("#error")).toBeEmpty();
+    await expect(demoFrame(page).locator("#error")).toBeEmpty();
     expect(problems).toEqual([]);
   });
 }
@@ -92,7 +35,7 @@ for (const slug of ["sky", "voyage"]) {
 test("前半のデモ: クリックするまでは、3Dの上でホイールを回してもページが動く", async ({ page }) => {
   await page.goto("/threejs/ocean/gerstner");
   const canvas = demoCanvas(page);
-  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  await showDemo(page);
   await canvas.hover();
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 300);
@@ -113,8 +56,7 @@ test.describe("指での操作", () => {
     await recordDemo(page);
     await page.goto("/threejs/ocean/gerstner");
     const canvas = demoCanvas(page);
-    await expect(canvas).toBeVisible({ timeout: 15_000 });
-    await canvas.scrollIntoViewIfNeeded();
+    await showDemo(page);
     const distance = async () => Math.hypot(...((await readDemo(page)).sent.cameraPosition ?? [0]));
     await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(0);
 

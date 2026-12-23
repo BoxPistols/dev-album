@@ -34,6 +34,14 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'chromium', testIgnore: '**/webgl/**', use: { browserName: 'chromium' } },
+    // 3Dのデモ。GPUの無い環境ではCPUで描くので、1件に何十秒もかかる。CIで別のジョブにできるように分け、
+    // 描く画素が少なくて済む狭い画面で、1件ずつ走らせる
+    {
+      name: 'webgl',
+      testDir: './e2e/webgl',
+      workers: 1,
+      use: { browserName: 'chromium', viewport: { width: 480, height: 800 } },
+    },
   ],
 });
