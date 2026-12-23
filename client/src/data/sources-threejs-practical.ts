@@ -6,10 +6,20 @@ const GITHUB_RAW = "https://raw.githubusercontent.com";
 const R3F = `${GITHUB_RAW}/pmndrs/react-three-fiber/v9.8.2/docs`;
 const DREI = `${GITHUB_RAW}/pmndrs/drei/v10.7.9/docs`;
 
+const BASICS = "/threejs/practical/r3f-basics";
 const DREI_PAGE = "/threejs/practical/r3f-drei";
 const SCENE = "/threejs/practical/portfolio-scene";
 
 export const THREEJS_PRACTICAL_SOURCES: Source[] = [
+  {
+    id: "practical-r3f-introduction",
+    title: "React Three Fiber v9.8.2: Introduction（Reactとのバージョンの組み合わせ）",
+    url: `${R3F}/getting-started/introduction.mdx`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-23",
+    quotes: ["@react-three/fiber@8 pairs with react@18, @react-three/fiber@9 pairs with react@19."],
+    usedBy: [BASICS],
+  },
   {
     id: "practical-r3f-objects",
     title: "React Three Fiber v9.8.2: Objects（args・extend・片付け）",
@@ -21,7 +31,19 @@ export const THREEJS_PRACTICAL_SOURCES: Source[] = [
       "The `extend` function extends React Three Fiber's catalogue of JSX elements.",
       "hence React Three Fiber will attempt to free resources for you by calling `object.dispose()`, if present, on all unmounted objects.",
     ],
-    usedBy: [SCENE],
+    usedBy: [BASICS, SCENE],
+  },
+  {
+    id: "practical-r3f-canvas",
+    title: "React Three Fiber v9.8.2: Canvas（既定の設定）",
+    url: `${R3F}/API/canvas.mdx`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "Use `THREE.NoToneMapping` instead of `THREE.ACESFilmicToneMapping`",
+      "Pixel-ratio, use `window.devicePixelRatio`, or automatic: [min, max]",
+    ],
+    usedBy: [BASICS],
   },
   {
     id: "practical-r3f-hooks",
@@ -35,7 +57,19 @@ export const THREEJS_PRACTICAL_SOURCES: Source[] = [
       "This will cause React Three Fiber to disable automatic rendering altogether.",
       "but it can be useful if you really must order the sequence of useFrames across the component tree.",
     ],
-    usedBy: [SCENE],
+    usedBy: [BASICS, SCENE],
+  },
+  {
+    id: "practical-r3f-events",
+    title: "React Three Fiber v9.8.2: Events（重なった物とクリック）",
+    url: `${R3F}/API/events.mdx`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "`event.stopPropagation()` doesn't just stop this event from bubbling up, it also stops it from being delivered to farther objects (objects behind this one).",
+      "Distance between mouse down and mouse up event in pixels",
+    ],
+    usedBy: [BASICS],
   },
   {
     id: "practical-r3f-pitfalls",
@@ -47,7 +81,7 @@ export const THREEJS_PRACTICAL_SOURCES: Source[] = [
       "You might be tempted to setState inside `useFrame` but there is no reason to.",
       "You would only complicate something as simple as an update by routing it through React's scheduler, triggering component render etc.",
     ],
-    usedBy: [SCENE],
+    usedBy: [BASICS, SCENE],
   },
   {
     id: "practical-drei-environment",

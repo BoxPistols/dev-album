@@ -460,10 +460,14 @@ export const searchIndex: Record<string, string[]> = {
     'よく使うポストプロセシングエフェクト',
   ],
   '/threejs/practical/r3f-basics': [
-    'R3F の基本概念',
-    'バニラ Three.js vs R3F の比較',
-    'useFrame でアニメーション',
-    'R3F コンポーネントの書き方',
+    '浮きを1つ、床に置く（mesh・args）',
+    'タグと、素のThree.jsの書き方の対応',
+    'Canvasが引き受ける仕事',
+    '動きは、useFrameに書く',
+    'useRefで受け取り、直接書き換える',
+    '状態を変えると、3Dも変わる（onClick・stopPropagation）',
+    'タグとして書けるクラス（extend）',
+    'Reactのバージョンに合わせて入れる',
   ],
   '/threejs/practical/r3f-drei': [
     '部屋と影を、付け外しして比べる',

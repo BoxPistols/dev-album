@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-practical-r3f-basics",
+    date: "2026-12-23",
+    title: "React Three Fiber入門を、航路の浮きに灯をともす場面で改訂",
+    description:
+      "ボタンでも3Dのクリックでも灯がつく夕暮れの航路で、状態と3Dのつながりを確かめられる。タグと素のThree.jsの対応表と、書き換えて試せる小さな海も載せた。",
+    category: "update",
+    link: "/threejs/practical/r3f-basics",
+  },
+  {
     id: "2026-12-23-threejs-practical-portfolio-scene",
     date: "2026-12-23",
     title: "ポートフォリオの3Dシーンを、夕暮れの海に立つ灯台の島に改訂",
