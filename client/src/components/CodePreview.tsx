@@ -3,8 +3,8 @@ import { Copy, Check, Eye, Code2, Maximize2, Minimize2, RotateCcw, GripVertical 
 import { Highlight, themes, type Language } from 'prism-react-renderer';
 import {
   buildThreePreviewHtml,
+  canRunThree,
   isP5Sketch,
-  isThreeCode,
   useDebouncedPreview,
   type PreviewLib,
 } from '@/lib/preview';
@@ -88,7 +88,7 @@ export default function CodePreview({
   const prismLanguage = resolveLanguage(language);
   // 素のThree.jsとReact Three Fiberは、3D用の組み立てで動かす。JSX用の組み立てでは描画されない。
   // p5と同じ理由で、元のコードでも判定する
-  const isThree = isThreeCode(code) || isThreeCode(editableCode);
+  const isThree = canRunThree(code, language) || canRunThree(editableCode, language);
   // p5.jsのスケッチは素のJavaScriptで書くので、languageがjsでもプレビューする。
   // 元のコードで判定する。編集中に括弧を1つ消しただけで判定が外れ、結果欄ごと消えていた
   const isP5 = isP5Sketch(code) || isP5Sketch(editableCode);

@@ -283,6 +283,14 @@ export function isThreeCode(code: string): boolean {
   return /\bTHREE\b/.test(code) || isR3fCode(code);
 }
 
+/** 3Dのプレビューで動かせる言語指定。型注釈の入る`ts`や、シェルなどの断片は動かさない */
+const THREE_LANGUAGES = new Set(['tsx', 'jsx', 'js', 'javascript']);
+
+/** この言語指定で載せたコードを、3Dのプレビューで動かすかどうか */
+export function canRunThree(code: string, language: string): boolean {
+  return THREE_LANGUAGES.has(language.toLowerCase()) && isThreeCode(code);
+}
+
 /** `<Canvas>`を使うコンポーネントを、ブラウザがそのまま読めるスクリプトに変え、枠いっぱいに描く */
 function linkR3f(code: string): string {
   const linked = linkThreeImports(code).replace(/^export\s+(?:default\s+)?/gm, '');

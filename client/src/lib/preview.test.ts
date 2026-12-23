@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildPreviewHtml,
   buildThreePreviewHtml,
+  canRunThree,
   linkThreeImports,
   buildP5PreviewHtml,
   isP5Sketch,
@@ -685,6 +686,18 @@ node server.js`;
 
   it("JSX コンポーネント内の HTML タグは 'jsx'", () => {
     expect(resolvePreviewType("function App() { return <div>Hello</div>; }")).toBe("jsx");
+  });
+
+  it("CodePreviewは、そのまま動く言語指定のときだけ3Dのコードを動かす", () => {
+    const plain = "const mesh = new THREE.Mesh();", fiber = 'import { Canvas } from "@react-three/fiber";';
+    for (const language of ["tsx", "jsx", "js", "javascript"]) {
+      expect(canRunThree(plain, language), language).toBe(true);
+      expect(canRunThree(fiber, language), language).toBe(true);
+    }
+    // 型注釈の入る断片と、説明のためのコマンドは、コードだけを見せる
+    expect(canRunThree("function add(mesh: THREE.Mesh): void;", "ts")).toBe(false);
+    expect(canRunThree("grep -rn THREE client/src", "bash")).toBe(false);
+    expect(canRunThree("const a = 1;", "js")).toBe(false);
   });
 
   it("THREEを使わないReact Three Fiberのコードも'threejs'", () => {
