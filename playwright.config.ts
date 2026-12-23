@@ -15,8 +15,9 @@ export default defineConfig({
   // 実バグ（毎回落ちる）と一過性の揺れ（再試行で通る）を切り分ける。
   retries: process.env.CI ? 2 : 0,
   // CI では失敗を PR 上に注釈表示し（github）、追跡用に HTML レポートを残す。
+  // listは、1件ごとの所要時間をログに残す。時間切れで打ち切られた回でも、どこで止まったかが分かる
   reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }]]
+    ? [['list'], ['github'], ['html', { open: 'never' }]]
     : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -34,6 +35,15 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'chromium', testIgnore: '**/webgl/**', use: { browserName: 'chromium' } },
+    // 3Dのデモ。GPUの無い環境ではCPUで描くので、1件に何十秒もかかる。CIで別のジョブにできるように分け、
+    // 描く画素が少なくて済む狭い画面で、上限の時間を延ばして1件ずつ走らせる
+    {
+      name: 'webgl',
+      testDir: './e2e/webgl',
+      timeout: 240_000,
+      workers: 1,
+      use: { browserName: 'chromium', viewport: { width: 480, height: 800 } },
+    },
   ],
 });

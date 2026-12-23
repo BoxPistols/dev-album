@@ -101,14 +101,15 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     # 10分を超えたら落として気づけるようにする。
-    # 1つのジョブで全スペックを走らせると7〜10分かかり、遅い回が打ち切られていたので、
-    # --shardで2つに分けて並べる。ジョブのキーはe2eのままで、チェック名がe2e (1)とe2e (2)になる
+    # 1つのジョブで全スペックを走らせると、遅い回が打ち切られていたので、3つに分けて並べる。
+    # 1と2は--shardで分けた物、webglは3Dのデモ（e2e/webgl/）。GPUの無いランナーではCPUで描くので、
+    # ほかのスペックと同じジョブに入れると時間が読めない。チェック名はe2e (1)・e2e (2)・e2e (webgl)になる
     timeout-minutes: 10
     strategy:
-      # 片方が落ちても、もう片方の結果を最後まで見る
+      # どれかが落ちても、残りの結果を最後まで見る
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        part: [1, 2, webgl]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -130,7 +131,7 @@ jobs:
 
       # playwright.config の webServer が dev サーバを自動起動して検査する
       - name: E2E 検査（a11y 3テーマ含む全スペック）
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: pnpm test:e2e ${{ matrix.part == 'webgl' && '--project=webgl' || format('--project=chromium --shard={0}/2', matrix.part) }}
 
       # 失敗時のみレポートを残す（CI 固有の失敗をローカルで追跡できるようにする）
       - name: Playwright レポートを保存
@@ -138,7 +139,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           # 同じ名前の成果物は上書きできないので、分けたジョブごとに名前を変える
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
 
