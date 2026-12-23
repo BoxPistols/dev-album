@@ -108,3 +108,15 @@ test("途中のページから、前のページまでの全コードを開け�
     page.getByRole("button", { name: /src\/csv\.rs/ }),
   ).toBeInViewport();
 });
+
+test("別のページの途中の節へのリンクで、その節に着く", async ({ page }) => {
+  await page.goto("/rust/web/raises");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "STEP 9", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/rust\/errors\/file#own-file$/);
+  await expect(
+    page.getByRole("heading", { name: "自分の明細で動かす" }),
+  ).toBeInViewport();
+});
