@@ -15,6 +15,7 @@ interface PreloadErrorOptions {
   reload: () => void;
   storage?: Pick<Storage, "getItem" | "setItem">;
   now?: () => number;
+  online?: boolean;
 }
 
 /**
@@ -25,8 +26,11 @@ interface PreloadErrorOptions {
  */
 export function handleVitePreloadError(
   event: Event,
-  { reload, storage, now = Date.now }: PreloadErrorOptions,
+  { reload, storage, now = Date.now, online = navigator.onLine }: PreloadErrorOptions,
 ): boolean {
+  // オフラインでの失敗は、再読込しても新しいバージョンを取れない
+  if (!online) return false;
+
   const current = now();
   let store: Pick<Storage, "getItem" | "setItem">;
   let last = 0;

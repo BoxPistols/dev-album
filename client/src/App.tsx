@@ -13,7 +13,6 @@ import ChatWidget from "./components/ChatWidget";
 import { useAutoHeadingIds } from "./hooks/useAutoHeadingIds";
 import { useManualTheme } from "./hooks/useManualTheme";
 import { useSeo } from "./hooks/useSeo";
-import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
 
 // ── ランディング ──
@@ -1090,7 +1089,6 @@ function App() {
           <SettingsPopup />
           <ChatWidget />
           <AchievementToastContainer />
-          <Toaster position="bottom-right" />
           {/* Vercel Web Analytics。本番ビルドだけに載せる。
               dev で描画すると debug スクリプトが読まれてコンソールが埋まり、
               NODE_ENV の検出に失敗した場合はローカルの閲覧まで計上されてしまう。
