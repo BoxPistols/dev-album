@@ -140,7 +140,7 @@ export default function OceanVoyagePage() {
             <tr className="border-t border-border"><td className="p-2">海面・空・船</td><td className="p-2">約169万画素。輪郭は1画素を4点で調べる</td><td className="p-2">画面の解像度。にじみも一緒に軽くなる（波と雲の量は変わらない）</td></tr>
             <tr className="border-t border-border"><td className="p-2">波（FFT）</td><td className="p-2">約354万画素。1画素の計算は軽い</td><td className="p-2">一辺を256から128へ。約4分の1になる</td></tr>
             <tr className="border-t border-border"><td className="p-2">雲</td><td className="p-2">約7万画素。1画素につき最大128歩進むので重い</td><td className="p-2">画像の大きさと、歩数</td></tr>
-            <tr className="border-t border-border"><td className="p-2">にじみ</td><td className="p-2">約113万画素。1画素につき10回ほど読むだけ</td><td className="p-2">画面の解像度に合わせて減る</td></tr>
+            <tr className="border-t border-border"><td className="p-2">にじみ</td><td className="p-2">約113万画素。1画素につき10回あまり読むだけ</td><td className="p-2">画面の解像度に合わせて減る</td></tr>
           </tbody>
         </table>
       </div>
@@ -159,7 +159,7 @@ export default function OceanVoyagePage() {
       </p>
       <ul className="list-disc pl-6 mb-6 text-muted-foreground space-y-2 leading-relaxed">
         <li>灯台や岩のように動かない物は、波の高さを受け取る処理が要りません。映り込みと、水際の泡だけを足します</li>
-        <li>カメラを水面のすぐ上に置くと、うねりの向こうに物が隠れて、広さが伝わります。組み立ての<code>setView</code>の<code>phi</code>を1.65にし、下げられる限度の<code>maxPhi: 1.65</code>も渡すと、海面から2.5mほどの高さになります</li>
+        <li>カメラを水面のすぐ上に置くと、うねりの向こうに物が隠れて、広さが伝わります。波が穏やかな場面なら、組み立ての<code>setView</code>の<code>phi</code>と<code>maxPhi</code>を1.65、<code>maxR</code>を30にすると、海面から2.5mほどの高さになります</li>
         <li>外部の3Dモデルを使うときは、<code>add</code>の代わりに<code>GLTFLoader</code>で読み込んだものを<code>boat</code>に入れます。映り込みと影の対象は起動時に決めているので、入れた後に<code>{"boat.traverse((o) => { o.layers.enable(BOAT_LAYER); o.castShadow = o.receiveShadow = true; })"}</code>を呼びます。船体の内側を捨てる式は、その形に合わせて直します</li>
         <li>React Three Fiberでは、毎フレームの処理を<code>useFrame</code>に、部品の用意を<code>useMemo</code>に移します</li>
         <li>

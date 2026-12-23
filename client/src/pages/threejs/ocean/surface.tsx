@@ -72,7 +72,7 @@ export default function OceanSurfacePage() {
       <CodeBlock language="glsl" title="3枚の画像から、傾きの平均とばらつきを求める" code={excerpt(SEA.water, "vec4 s0 = texture(tSlope0", "var = var * uRough + 0.0009;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         ばらつきが大きい画素では、映り込む空をぼかし、太陽の反射を広げます。近くで見える細かい波は形として、遠くで見えなくなった波はばらつきとして、同じ量の光を返し続けるわけです。
-        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約2倍になりました。これがちらつきの正体です。
+        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.5倍になりました。これがちらつきの正体です。
       </p>
       <InfoBox type="info" title="式では水平線の反射が100％、実際の海は水平線でも空より暗い">
         <p>

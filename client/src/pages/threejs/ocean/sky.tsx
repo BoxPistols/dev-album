@@ -103,7 +103,7 @@ export default function OceanSkyPage() {
       </div>
       <CodeBlock language="glsl" title="視線に沿って、こちらへ散ってきた光を足す" code={excerpt(SEA.sky, "for (int i = 0; i < 40; i++) {", "T *= pass;") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>sunLight</code>が1枚目、<code>multi</code>が2枚目の画像から引いた値です。<code>phaseR</code>と<code>phaseM</code>は、散った光のうち、視線の向きへ向かう割合です。<code>T</code>は、カメラからその場所までの間に残る光の割合で、遠くで散った光ほど小さくなって届きます。
+        <code>sunLight</code>が1枚目、<code>multi</code>が2枚目の画像から引いた値です。<code>phaseR</code>と<code>phaseM</code>は、散った光のうちカメラの方へ向かう割合で、太陽と視線のなす角で決まります。<code>T</code>は、カメラからその場所までの間に残る光の割合で、遠くで散った光ほど小さくなって届きます。
         デモの「何度も散ってから届く光」をオフにすると、1回だけ散った光の空になります。太陽が低いときに見比べると、上空の青みが抜けて灰色がかり、水平線の近くも濁った黄色に変わります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
