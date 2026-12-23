@@ -1,51 +1,74 @@
 # specs/go-manual.md
 
 ## 概要
-Go言語の入門マニュアル（`go`）を新設する。対象はTypeScript/JavaScriptでフロントエンドを書いている人。
-TSとの対比で文法を押さえ、型・インターフェース・エラー・並行処理を経て、標準ライブラリだけでJSON APIを書くところまで進める。
+Goの入門マニュアル（`go`）。対象はTypeScript/JavaScriptを書いている人。
+文法の一覧を順に学ぶのではなく、暮らしで使えるアプリを1本作りながら、必要になった文法を学ぶ。
+講座の決まり（F1〜F7）と「コードを動かす場所」の印は、`rust-manual.md`と同じものに従う。
 
-## 入力
-- マニュアル: `go`（新規。`ManualId`に追加）
-- セクションとページ（stepは1から連番）
+## 作るアプリ
+お気に入りのサイトをまとめて見に行き、新しい記事だけを知らせる「更新チェッカー」。名前は`koshin`。
+- サイトの記事一覧（フィード。RSS 2.0・RSS 1.0・Atom）を、同時に取りに行く。応答の無いサイトがあっても、ほかのサイトの結果は出る
+- 画面は自分のPCのブラウザで開く。サイトの追加、未読と既読、すべて既読にする操作ができる
+- 開いている間は決まった間隔で確かめ、新しい記事があれば、タブの題名の件数と、ブラウザの通知で知らせる
+- 一覧は自分のPCのファイルに残す。ほかへは送らない
+- 標準ライブラリだけで書く。最後は1つの実行ファイルになる
 
-| section | ページ | path |
-|---|---|---|
-| go-intro（はじめに） | このマニュアルについて | `/go` |
-| go-basics（Goの基礎） | 環境構築とHello World | `/go/basics/setup` |
-| | 変数・型・制御構文 | `/go/basics/syntax` |
-| | 関数・複数戻り値・defer | `/go/basics/functions` |
-| | 配列・スライス・マップ | `/go/basics/collections` |
-| go-types（型とインターフェース） | 構造体とメソッド | `/go/types/structs-methods` |
-| | インターフェース | `/go/types/interfaces` |
-| | ジェネリクス | `/go/types/generics` |
-| | エラーハンドリング | `/go/types/errors` |
-| go-concurrency（並行処理） | goroutineとchannel | `/go/concurrency/goroutines-channels` |
-| | contextとsync | `/go/concurrency/context-sync` |
-| go-practice（実践） | モジュールと標準ツール | `/go/practice/modules-tooling` |
-| | テスト | `/go/practice/testing` |
-| | net/httpでJSON API | `/go/practice/http-server` |
+完成形の正本は`tutorials/go/koshin`。はじめのページには、同じ画面（`web/`）を`/apps/koshin/index.html`として埋め込む。ブラウザからはほかのサイトを読めない（CORS）ので、サイトの代わりに、待ち時間を持つ練習用の4サイトをブラウザの中に用意し、記事の読み取り・同時に確かめる処理・新しい記事の判定は、同じGoのコードをwasmにして動かす。wasmは、最初に使うときに読み込む。
 
-## 処理フロー
-1. `navigation.ts`にManualInfo・SectionInfo・PageInfoを追加し、`navigation.test.ts`の期待値を更新
-2. `ManualId`を網羅する`Record`（`SectionBadge`・`Landing`）に`go`を追加
-3. `index.css`にブランド色（Goのシアン系）を3テーマ分追加し、`theme-contrast.test.ts`の対象に足す
-4. `App.tsx`にlazy importとRoute
-5. ページを`client/src/pages/go/**`に作成
-6. `searchIndex.ts`・`e2e/manuals.spec.ts`・`e2e/a11y.spec.ts`（代表1ページ）に追加
-7. `announcements.ts`の先頭にお知らせを追加
+### 練習用のサイト
+`tutorials/go/practice`は、読者のPCで動かす練習用のサーバー（ポート9000）。待ち時間と形の違うフィード、無いページ、いつまでも返らないページを返し、ブラウザで記事を足せる。手元だけで、同時に取りに行く効果・時間切れ・新着の通知を確かめられる。日時は動かした時刻から逆算するので、「3時間前」の表示がいつ動かしても同じになる。
+
+## 構成
+STEPの番号と`tutorials/go/step-NN-*`の番号をそろえる。フォルダには、そのページを終えた時点のプロジェクト一式を置く。前からあるページは、URLを変えない。
+
+| STEP | ページ | このページを終えるとできること | 主な文法 | 操作できる図・演習 |
+|---|---|---|---|---|
+| 1 | `/go` はじめに | 完成形を触る | — | 更新チェッカー |
+| 2 | `/go/basics/setup` 自分のPCで動かす | プログラムが動く | パッケージ / `go run` / モジュール | OSごとの入れ方 / フォルダの中身 |
+| 3 | `/go/basics/syntax` 何時間前の記事か | 経った時間を「3時間前」にする | 変数 / 型 / `switch` / `for` / 定数 | 時間を動かす図 / 演習 |
+| 4 | `/go/basics/functions` お気に入りを読み込む | サイトの一覧をファイルから読む | 複数の戻り値 / `error` / `defer` | 1行を分ける図 / `defer`の順番の図 / 演習 |
+| 5 | `/go/basics/collections` 新しい記事だけを選ぶ | 前に見た記事を除く | スライス / マップ / `range` | 前回と比べる図 / 演習 |
+| 6 | `/go/types/structs-methods` サイトと記事の型を作る | フィードの記事を一覧にする | 構造体 / メソッド / タグ / ポインター | XMLと型を結ぶ図 / 演習 |
+| 7 | `/go/types/interfaces` 3つの形のフィードを読む | RSSでもAtomでも読む | インターフェース / `io.Reader` | 自分のフィードを貼って試す図 / 演習 |
+| 8 | `/go/types/errors` 読めないサイトで止まらない | 読めない理由を出して、残りを続ける | `errors.Is` / `errors.AsType` / `%w` | 包んだエラーを開く図 / 演習 |
+| 9 | `/go/concurrency/fetch` サイトから取ってくる | 本物のサイトの記事を読む | `net/http` / `io.LimitReader` | フィードの探し方 / 通信の道筋の図 |
+| 10 | `/go/concurrency/goroutines-channels` 全部のサイトを同時に確かめる | いちばん遅いサイトの時間で終わる | goroutine / channel | 順番と同時を比べる図 / 演習 |
+| 11 | `/go/concurrency/context-sync` 返事の無いサイトを待たない | 時間切れで切り上げ、同時に行く数を決める | `context` / `sync.WaitGroup` | 時間切れと同時数の図 / 演習 |
+| 12 | `/go/types/generics` 前回の結果を覚えておく | 次に動かすと、増えた記事だけが新着になる | ジェネリクス / 埋め込み / JSON | 前回と今回を足し合わせる図 / 演習 |
+| 13 | `/go/practice/testing` テストで見落としを直す | 1桁の日付も読める | テーブル駆動テスト / `httptest` | テストの結果を見比べる図 |
+| 14 | `/go/practice/http-server` 画面を作る | ブラウザで一覧を見て、サイトを足す | `net/http` / `sync.Mutex` / メソッド | 完成した画面 / 画面とサーバーのやりとりの図 / 演習 |
+| 15 | `/go/practice/notify` 新しい記事を知らせる | 開いておくだけで知らせが来る | `time.Ticker` / `select` / `signal` | 通知を試す図 / 演習 |
+| 16 | `/go/practice/modules-tooling` 1つのファイルにする | ダブルクリックで動く | `embed` / `flag` / `go vet` / `go build` | 配る先を選ぶ図 / 自動で起動する設定 |
+| 17 | `/go/practice/discover` フィードを自動で探す | サイトのURLを入れるだけで登録できる（完成） | 正規表現 / ここまでの復習 | 探す順番の図 / 演習 |
+
+STEP 12までの`parseDate`は、日が1桁の日付（`Wed, 2 Dec 2026`）を読めない。練習用のサイトは2桁で返すので表に出ない。STEP 12の終わりに見落としがあることを書き、STEP 13でテストを書いて見つける。
+
+## アプリの仕様
+- お気に入り: `sites.txt`に、1行に1つ、URL・空白・名前の順で書く。空の行と`#`で始まる行は飛ばす。名前が無ければURLを名前にする
+- 記事の区別: 記事のURL（無ければ題名）が同じものは、同じ記事とみなす
+- 記事のURL: フィードのURLを基準に絶対URLへ直す。`http`と`https`以外（`javascript:`など）はリンクにしない
+- 日時: 読めない日時の記事は、日時不明として一覧の最後に並べる
+- 大きさと時間: 1サイトあたり5MB・10秒まで。同時に行くのは4サイトまで
+- 画面のサーバー: `127.0.0.1`だけで待ち受け、ほかの端末からはつながらない。ほかのサイトのページから操作されないよう、`http.CrossOriginProtection`を通す。違うホスト名での要求は断る
+- 保存: 一時ファイルに書いてから名前を変える。途中で止まっても、前の一覧が残る
+
+## 正しさの確かめ方
+- `pnpm check:go`: コード例を`go vet`と`go run`に通し、各stepで`go run .`などを動かして、`recorded.json`と比べる。変えたら`--write`で取り直す
+- `pnpm build:go`: デモのwasmを作り直す。元のコードの値を`wasm-input.json`に残し、古いと`go.test.ts`が落ちる
+- `go.test.ts` / `go-pages.test.tsx`: コードと記録のずれ、wasmの結果、前のstepから増えた行がそのページにすべて載っていることを確かめる
+- CI（`tutorials-go.yml`）: 各stepの`gofmt`・`go vet`・`go test -race`・Windowsとmacos向けのビルド
 
 ## エッジケース
-- GoはブラウザでGoを実行できない → `CodePreview`は使わず`CodeBlock`で示し、出力はコメントか別の`CodeBlock`で添える。`CodingChallenge`は`preview={false}` `previewType="terminal"`（`editor-validation.test.ts`のJSXトランスパイル検証から外すため）
-- コード例の正しさ → 全コード例を手元の`go`で`go vet`と`go run`（またはテスト）に通してから載せる。出力コメントは実行結果と一致させる
-- バージョン依存の機能 → 導入されたバージョンを本文に書く（例: ループ変数のイテレーションごとの束縛とServeMuxのメソッド付きパターンは1.22、`min`/`max`は1.21、ジェネリクスは1.18）。「最新」とは書かない
-- 仕様値と実測値のズレ → goroutineの実行順・`map`の反復順は不定であることを先に書く
-- 環境で変わる数値（ベンチマークの値、所要時間、容量の増え方、競合時の合計値、手元のGoの版、試行回数ごとの結果）→ 実測値を書かず、`<所要時間>`のような置き換え表記にして、値が変わる理由を言語やランタイムの仕組みで説明する
-
-## 出力
-- 正常系: Goマニュアルがマニュアル一覧・切り替えに出て、14ページが3テーマで描画され、前後ナビでつながる
+- 自由に書いたGoをブラウザの中で動かすことはしない → 演習は選択式にし、自由に書く場所は公式のGo Playgroundへ案内する
+- 動かすたびに変わる値（時間・アドレス・goroutineの順番） → 記録は、変わる値を伏せて比べる。順番が決まらないものは、本文で先に書く
+- 途中のページから始める読者 → 各ページの初めに、前のページまでの全コードへのリンクを置く
+- フィードの無いサイト → 更新を確かめられない。見つからなければ理由を出す
+- 文字コードがUTF-8でないフィード → 読めない理由を出す。対応には外部のパッケージが要るので、扱わない
+- 確かめるのは、アプリが動いている間だけ。PCを閉じている間の記事は、次に開いたときにまとめて出る
+- 相手のサイトへの負担 → 間隔は30分を基準にし、10分より短くできないようにする（練習用のサイトは除く）
+- 携帯の通知とスマホからの利用 → 扱わない
 
 ## 完了条件
-- [x] `pnpm check`・`pnpm test`・`pnpm build`が緑
-- [x] `pnpm check:prose`が緑（新しい文章に和欧間スペースを入れない）
-- [x] 全コード例が`go vet`を通り、出力コメントが実行結果と一致する
-- [x] `e2e/manuals.spec.ts`で全ページの描画を確認
+- [ ] 全ページが、3テーマと携帯の幅で読める
+- [ ] 書き出したMarkdownだけを読んで、空のフォルダからアプリを組み立てられる
+- [ ] `pnpm check`・`pnpm test`・`pnpm build`・`pnpm check:prose`・`pnpm check:go`が通る

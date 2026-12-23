@@ -1,0 +1,26 @@
+{
+  "go": "1.27.5",
+  "snippets": {},
+  "runs": {
+    "tidy": {
+      "input": "9df618980b050d2f",
+      "code": 0,
+      "output": ""
+    },
+    "test": {
+      "input": "c659ba2027453b89",
+      "code": 0,
+      "output": "PASS\nok  \tkoshin\t0.059s"
+    },
+    "help": {
+      "input": "a98191f76b61a03a",
+      "code": 0,
+      "output": "Usage of /tmp/go-build1011074465/b001/exe/koshin:\n  -dir string\n    \t一覧を置くフォルダ（無ければ、OSの決めた場所）\n  -every duration\n    \t確かめる間隔 (default 30m0s)\n  -port string\n    \t画面を開くポート番号 (default \"8321\")\n  -quiet\n    \tブラウザを開かない"
+    },
+    "here": {
+      "input": "1326585a956aa614",
+      "code": 1,
+      "output": "更新チェッカー: http://localhost:8321\n一覧の場所: .\n止めるときは Ctrl+C\n22:18 新しい記事0件\n止めました"
+    }
+  }
+}

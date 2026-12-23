@@ -1,0 +1,37 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixReceiver": {
+      "input": "dc3e52a8f6fbbc8c",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:18:17: cannot use atom{…} (value of struct type atom) as format value in variable declaration: atom does not implement format (method title has pointer receiver)"
+    },
+    "fixReceiverAnd": {
+      "input": "0a0674de4e0db17a",
+      "kind": "ok",
+      "output": "みなみ図書館"
+    },
+    "fixReceiverPointer": {
+      "input": "2acf074d82093ddb",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:18:18: cannot use &atom{…} (value of type *atom) as *format value in variable declaration: *atom does not implement *format (type *format is pointer to interface, not interface)\n./main.go:19:16: f.title undefined (type *format is pointer to interface, not interface)"
+    },
+    "fixReceiverValue": {
+      "input": "bb794ed831f8c822",
+      "kind": "ok",
+      "output": "みなみ図書館"
+    }
+  },
+  "runs": {
+    "three": {
+      "input": "6e8ee5d44490da4f",
+      "code": 0,
+      "output": "駅前カフェ\n  冬のブレンド & 焼き菓子（2026年10月20日）\n  年末年始の営業時間（2026年10月12日）\nみなみ図書館\n  新しく入った本（2026年10月18日）\n  おはなし会のお知らせ（2026年10月5日）\n散歩の写真帖\n  川沿いのいちょう（2026年10月15日）"
+    },
+    "before": {
+      "input": "463355bd367867b9",
+      "code": 0,
+      "output": "みなみ図書館"
+    }
+  }
+}

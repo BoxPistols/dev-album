@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>駅前カフェ</title>
+    <item>
+      <title>冬のブレンド &amp; 焼き菓子</title>
+      <link>https://cafe.example/news/2</link>
+      <pubDate>Tue, 20 Oct 2026 10:00:00 +0900</pubDate>
+    </item>
+    <item>
+      <title>年末年始の営業時間</title>
+      <link>https://cafe.example/news/1</link>
+      <pubDate>Mon, 12 Oct 2026 18:30:00 +0900</pubDate>
+    </item>
+  </channel>
+</rss>

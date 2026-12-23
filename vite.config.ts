@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { pageSourcesPlugin } from "./vite-page-sources-plugin";
 import { apiDevPlugin } from "./vite-api-plugin";
-import { rustAppPlugin } from "./vite-rust-app-plugin";
+import { courseAppsPlugin } from "./vite-course-apps-plugin";
 import { seoPlugin } from "./vite-seo-plugin";
 import { parsePort, resolveDevPort } from "./client/src/lib/port";
 
@@ -22,7 +22,7 @@ export default defineConfig({
     apiDevPlugin(),
     seoPlugin(),
     pageSourcesPlugin(),
-    rustAppPlugin(),
+    courseAppsPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],

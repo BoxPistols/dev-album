@@ -1,0 +1,37 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixInfer": {
+      "input": "6c115bbdd6427172",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:16:23: in call to decode, cannot infer T (declared at ./main.go:8:13)"
+    },
+    "fixInferType": {
+      "input": "8fb406d44e7077ba",
+      "kind": "ok",
+      "output": "2 件"
+    },
+    "fixInferAny": {
+      "input": "9d96d3b56090933a",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:20:20: cannot index counts (variable of interface type any)"
+    },
+    "fixInferSlice": {
+      "input": "2115c5d0a95ac90a",
+      "kind": "panic",
+      "output": "panic: json: cannot unmarshal number into Go struct field .駅前カフェ of type string\n\ngoroutine 1 [running]:\nmain.main()\n\t/Users/you/koshin/main.go:18 +0xba"
+    }
+  },
+  "runs": {
+    "first": {
+      "input": "2d9ad40e39874de1",
+      "code": 0,
+      "output": "駅前カフェ: 新しい記事0件\nみなみ図書館: 新しい記事0件\n散歩の写真帖: 新しい記事0件\n角のパン屋: 新しい記事0件\n4サイトを1.2秒で確かめました"
+    },
+    "second": {
+      "input": "706e086144fe8f5e",
+      "code": 0,
+      "output": "駅前カフェ: 新しい記事0件\nみなみ図書館: 新しい記事0件\n散歩の写真帖: 新しい記事0件\n角のパン屋: 新しい記事1件\n  食パンが焼き上がりました（たった今）\n4サイトを1.2秒で確かめました"
+    }
+  }
+}

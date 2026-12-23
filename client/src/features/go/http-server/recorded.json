@@ -1,0 +1,32 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixLock": {
+      "input": "abffc1f1a306dad9",
+      "kind": "panic",
+      "output": "fatal error: all goroutines are asleep - deadlock!\n\ngoroutine 1 [sync.Mutex.Lock]:\ninternal/sync.runtime_SemacquireMutex(0x2d4080b0e018?, 0xc0?, 0x7f906a861d68?)\n\t/usr/local/go/src/runtime/sema.go:95 +0x25\ninternal/sync.(*Mutex).lockSlow(0x2d4080b16000)\n\t/usr/local/go/src/internal/sync/mutex.go:149 +0x15a\ninternal/sync.(*Mutex).Lock(...)\n\t/usr/local/go/src/internal/sync/mutex.go:70\nsync.(*Mutex).Lock(...)\n\t/usr/local/go/src/sync/mutex.go:46\nmain.(*App).has(0x41d477?, {0x49c927, 0xf})\n\t/Users/you/koshin/main.go:15 +0x52\nmain.(*App).add(0x2d4080b16000, {0x49c927, 0xf})\n\t/Users/you/koshin/main.go:23 +0x8a\nmain.main()\n\t/Users/you/koshin/main.go:30 +0x3e"
+    },
+    "fixLockInner": {
+      "input": "bb18e352c47e04ae",
+      "kind": "ok",
+      "output": "[駅前カフェ]"
+    },
+    "fixLockRead": {
+      "input": "07f9a7a7c6899c8b",
+      "kind": "panic",
+      "output": "fatal error: all goroutines are asleep - deadlock!\n\ngoroutine 1 [sync.RWMutex.RLock]:\nsync.runtime_SemacquireRWMutexR(0x0?, 0x0?, 0x7f9fc5e08800?)\n\t/usr/local/go/src/runtime/sema.go:100 +0x25\nsync.(*RWMutex).RLock(...)\n\t/usr/local/go/src/sync/rwmutex.go:74\nmain.(*App).has(0x72911e580f0, {0x49c927, 0xf})\n\t/Users/you/koshin/main.go:15 +0x4f\nmain.(*App).add(0x72911e580f0, {0x49c927, 0xf})\n\t/Users/you/koshin/main.go:23 +0x6e\nmain.main()\n\t/Users/you/koshin/main.go:30 +0x3e"
+    },
+    "fixLockOuter": {
+      "input": "0f571209bc1ff96e",
+      "kind": "ok",
+      "output": "[駅前カフェ]"
+    }
+  },
+  "runs": {
+    "serve": {
+      "input": "eec7596c697a807a",
+      "code": 1,
+      "output": "更新チェッカー: http://localhost:8321\n止めるときは Ctrl+C\nsignal: interrupt"
+    }
+  }
+}

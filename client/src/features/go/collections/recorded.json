@@ -1,0 +1,32 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixNil": {
+      "input": "d6e780ac2767d772",
+      "kind": "panic",
+      "output": "panic: assignment to entry in nil map\n\ngoroutine 1 [running]:\nmain.main()\n\t/Users/you/koshin/main.go:7 +0x2c"
+    },
+    "fixNilMake": {
+      "input": "25d107e989bb31ed",
+      "kind": "ok",
+      "output": "1 件を覚えました"
+    },
+    "fixNilNew": {
+      "input": "3cbe7e158bf2042c",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:7:6: cannot index seen (variable of type *map[string]bool)\n./main.go:8:18: invalid argument: seen (variable of type *map[string]bool) for built-in len"
+    },
+    "fixNilSlice": {
+      "input": "106e4004eebe52e0",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:7:7: cannot convert \"年末年始の営業時間\" (untyped string constant) to type int\n./main.go:7:40: cannot use true (untyped bool constant) as string value in assignment"
+    }
+  },
+  "runs": {
+    "fresh": {
+      "input": "217c5fa530ce1bf6",
+      "code": 0,
+      "output": "1. 駅前カフェ（samples/cafe.xml）\n2. みなみ図書館（samples/library.xml）\n3. 散歩の写真帖（samples/photo.xml）\n3サイトを確かめます\n新しい記事: 焼きりんごのタルト\n新しい記事: 冬のブレンド"
+    }
+  }
+}

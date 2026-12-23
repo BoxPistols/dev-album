@@ -1,0 +1,36 @@
+{
+  "go": "1.27.5",
+  "snippets": {},
+  "runs": {
+    "failed": {
+      "input": "97a9b485ec53116a",
+      "code": 1,
+      "output": "--- FAIL: TestParseDate (0.00s)\n    --- FAIL: TestParseDate/日が1桁 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 18:00:00 +0900\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\n    --- FAIL: TestParseDate/GMTと書いた日時 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 09:00:00 GMT\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\nFAIL\nexit status 1\nFAIL\tkoshin\t0.056s"
+    },
+    "passed": {
+      "input": "c3ead3887e41baeb",
+      "code": 0,
+      "output": "=== RUN   TestParseDate\n=== RUN   TestParseDate/RSSの日時\n=== RUN   TestParseDate/日が1桁\n=== RUN   TestParseDate/GMTと書いた日時\n=== RUN   TestParseDate/Atomの日時\n=== RUN   TestParseDate/前後に改行\n--- PASS: TestParseDate (0.00s)\n    --- PASS: TestParseDate/RSSの日時 (0.00s)\n    --- PASS: TestParseDate/日が1桁 (0.00s)\n    --- PASS: TestParseDate/GMTと書いた日時 (0.00s)\n    --- PASS: TestParseDate/Atomの日時 (0.00s)\n    --- PASS: TestParseDate/前後に改行 (0.00s)\nPASS\nok  \tkoshin\t0.005s"
+    },
+    "all": {
+      "input": "7f30da253d34aedc",
+      "code": 0,
+      "output": "PASS\nok  \tkoshin\t0.055s"
+    },
+    "noScheme": {
+      "input": "f55d2e118326ea35",
+      "code": 1,
+      "output": "--- FAIL: TestFetchFeed (0.00s)\n    fetch_test.go:42: 開けないURLが残っている: \"javascript:alert(1)\"\nFAIL\nexit status 1\nFAIL\tkoshin\t0.055s"
+    },
+    "noWait": {
+      "input": "91e3c8fa6280b5bb",
+      "code": 1,
+      "output": "--- FAIL: TestFetchFeedFailure (0.05s)\n    fetch_test.go:54: 返事の無いサイトのエラー = サイトにつながりませんでした\nFAIL\nexit status 1\nFAIL\tkoshin\t0.056s"
+    },
+    "firstUnread": {
+      "input": "9991d605f6359040",
+      "code": 1,
+      "output": "--- FAIL: TestUpdate (0.00s)\n    history_test.go:10: 初めて確かめたときの新しい記事 = 1件、期待した値は0件\n    history_test.go:16: 未読の付き方が違う: [{Title:2 URL:/2 Date:0001-01-01 00:00:00 +0000 UTC Unread:true} {Title:1 URL:/1 Date:0001-01-01 00:00:00 +0000 UTC Unread:true}]\nFAIL\nexit status 1\nFAIL\tkoshin\t0.055s"
+    }
+  }
+}

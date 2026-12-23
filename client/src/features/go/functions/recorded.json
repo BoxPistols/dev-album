@@ -1,0 +1,37 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixErr": {
+      "input": "1f6648c90a8e725a",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:10:8: declared and not used: err"
+    },
+    "fixErrOne": {
+      "input": "34d065275279b403",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:10:10: assignment mismatch: 1 variable but os.Open returns 2 values"
+    },
+    "fixErrBlank": {
+      "input": "fbad88338a3136fa",
+      "kind": "ok",
+      "output": "0 バイトを読みました"
+    },
+    "fixErrCheck": {
+      "input": "593291d01900dadc",
+      "kind": "ok",
+      "output": "読めません: open sites.txt: no such file or directory"
+    }
+  },
+  "runs": {
+    "sites": {
+      "input": "e77499e4475326ba",
+      "code": 0,
+      "output": "1. 駅前カフェ（samples/cafe.xml）\n2. みなみ図書館（samples/library.xml）\n3. 散歩の写真帖（samples/photo.xml）\n3サイトを確かめます"
+    },
+    "noFile": {
+      "input": "15a052014f129682",
+      "code": 1,
+      "output": "お気に入りを読めません: open site.txt: no such file or directory\nexit status 1"
+    }
+  }
+}

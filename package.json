@@ -37,7 +37,9 @@
     "check:freshness": "tsx scripts/check-source-freshness.mjs",
     "check:prose": "node scripts/check-prose.mjs",
     "build:rust": "tsx scripts/build-rust.mjs",
+    "build:go": "tsx scripts/build-go.mjs",
     "check:rust": "tsx scripts/check-rust-records.mjs",
+    "check:go": "tsx scripts/check-go-records.mjs",
     "check:p5": "tsx scripts/check-p5-sketches.mjs",
     "check:sw-update": "node scripts/check-sw-update.mjs"
   },

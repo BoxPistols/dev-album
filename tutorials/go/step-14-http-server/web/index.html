@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>更新チェッカー</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>更新チェッカー</h1>
+      <div class="row">
+        <button type="button" id="check" class="main">いま確かめる</button>
+      </div>
+      <p role="status" id="status">読み込んでいます</p>
+
+      <section>
+        <div class="head">
+          <h2>新しい記事 <span id="count">0</span>件</h2>
+          <button type="button" id="read-all">すべて既読にする</button>
+        </div>
+        <ul id="fresh"></ul>
+      </section>
+
+      <section>
+        <h2>お気に入りのサイト</h2>
+        <form id="add">
+          <label for="url">サイトのURL</label>
+          <div class="row">
+            <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="https://" />
+            <button>足す</button>
+          </div>
+        </form>
+        <ul id="sites"></ul>
+      </section>
+    </main>
+  </body>
+</html>

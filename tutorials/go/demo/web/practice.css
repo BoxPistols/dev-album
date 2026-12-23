@@ -1,0 +1,31 @@
+/* 見本だけにある、練習用のサイトの操作 */
+.practice {
+  border-style: dashed;
+  background: none;
+}
+
+.practice li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.practice li > span {
+  flex: 1 1 5.5rem;
+}
+
+.practice label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.practice input {
+  flex: none;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  accent-color: var(--main);
+}

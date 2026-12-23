@@ -1,0 +1,32 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixEscape": {
+      "input": "cee2d72113700f69",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:9:39: unknown escape"
+    },
+    "fixEscapeQuote": {
+      "input": "bba369cc1d443e08",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:9:39: unknown escape"
+    },
+    "fixEscapeRaw": {
+      "input": "6a9b4de9079ef80f",
+      "kind": "ok",
+      "output": "<link rel=alternate href=/feed>"
+    },
+    "fixEscapeDouble": {
+      "input": "9787daf70f373a26",
+      "kind": "ok",
+      "output": "<link rel=alternate href=/feed>"
+    }
+  },
+  "runs": {
+    "test": {
+      "input": "0605cae6bcc5edb3",
+      "code": 0,
+      "output": "=== RUN   TestFeedLinks\n--- PASS: TestFeedLinks (0.00s)\nPASS\nok  \tkoshin\t0.006s"
+    }
+  }
+}

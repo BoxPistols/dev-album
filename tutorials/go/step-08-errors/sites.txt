@@ -1,0 +1,7 @@
+# お気に入りのサイト。1行に1つ、場所と名前を書く
+samples/cafe.xml 駅前カフェ
+samples/closed.xml 閉じたサイト
+samples/broken.xml 書きかけのサイト
+samples/page.xml ふつうのページ
+samples/library.xml みなみ図書館
+samples/photo.xml 散歩の写真帖
