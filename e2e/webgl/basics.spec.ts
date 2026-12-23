@@ -1,5 +1,5 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
-import { collectProblems, framesPass, openDemo, PATIENT, waitAbove } from "./demo";
+import { collectProblems, framesPass, openDemo, PATIENT, sentTo, waitAbove } from "./demo";
 
 // 基礎編・応用編のデモ。ページの操作が、枠の中の3Dまで届くかを、枠の中に出る値の文字で確かめる
 
@@ -100,12 +100,25 @@ test("/threejs/applied/post-processing: にじみのパスを通して、エラ�
   expect(problems).toEqual([]);
 });
 
-// 重ね描きのデモは、上限の枚数まで重ねたら描くのを休む。countは、画面に出すときに渡す、重ねた枚数
+// 重ね描きのデモは、上限の枚数まで重ねたら描くのを休む。countは、画面に出すときに渡す、重ねた枚数。
+// 上限は、GPUの無い環境で48枚、ある環境で160枚
 const LAST_LAYER = 47;
+
+/** 重ね終わって、枚数が増えなくなるまで待つ */
+async function layersSettle(demo: Frame) {
+  await waitAbove(demo, "count", LAST_LAYER);
+  let before = 0;
+  let [now] = await sentTo(demo, "count");
+  while (now !== before) {
+    await framesPass(demo, 5);
+    before = now;
+    [now] = await sentTo(demo, "count");
+  }
+}
 
 test("/threejs/applied/interaction: 画面の外で枠の大きさが変わって戻っても、もう一度描く", async ({ page }) => {
   const demo = await openDemo(page, "/threejs/applied/interaction", "部品に触れると名前が、選ぶと説明が出る");
-  await waitAbove(demo, "count", LAST_LAYER);
+  await layersSettle(demo);
   const width = await demo.evaluate(() => window.innerWidth);
   // 画面の外に出たことは、少し遅れてデモに届く。届く前に大きさを変えると描き直すので、何回か待つ
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

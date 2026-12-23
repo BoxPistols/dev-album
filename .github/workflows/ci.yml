@@ -101,9 +101,10 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     # 10分を超えたら落として気づけるようにする。
-    # 1つのジョブで全スペックを走らせると、遅い回が打ち切られていたので、5つに分けて並べる。
+    # 1つのジョブで全スペックを走らせると、遅い回が打ち切られていたので、7つに分けて並べる。
     # webglは3Dのデモ（e2e/webgl/）。GPUの無いランナーではCPUで描き、1件に何十秒もかかるので、
-    # ほかのスペック（chromium）とは別のジョブにして、--shardで3つに分ける。chromiumは2つ。
+    # ほかのスペック（chromium）とは別のジョブにして、--shardで5つに分ける。chromiumは2つ。
+    # ブラウザの準備が5分ほどかかる回もあるので、試験を増やすときは、どの組も6分ほどに収まるように分ける。
     # チェック名はe2e (chromium, 1)・e2e (webgl, 2)のようになる
     timeout-minutes: 10
     strategy:
@@ -111,9 +112,11 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, webgl]
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
         exclude:
           - { project: chromium, shard: 3 }
+          - { project: chromium, shard: 4 }
+          - { project: chromium, shard: 5 }
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -135,7 +138,7 @@ jobs:
 
       # playwright.config の webServer が dev サーバを自動起動して検査する
       - name: E2E 検査（a11y 3テーマ含む全スペック）
-        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.project == 'webgl' && 3 || 2 }}
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.project == 'webgl' && 5 || 2 }}
 
       # 失敗時のみレポートを残す（CI 固有の失敗をローカルで追跡できるようにする）
       - name: Playwright レポートを保存
