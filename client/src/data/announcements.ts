@@ -20,11 +20,11 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: "2026-12-23-ocean-page-sources",
+    id: "2026-12-23-threejs-page-sources",
     date: "2026-12-23",
-    title: "海のシェーダー編の最初の3ページに、参考にした資料の一覧を足した",
+    title: "Three.jsの全ページの下に、参考にした資料の一覧を出した",
     description:
-      "波の形・法線・水の色の3ページの下から、式や仕組みの元になった公開資料へ進める。波の広がり方、乱数、海底の光の揺らぎなど、ほかの3Dのページにも資料を足した。",
+      "式や仕組みの元になった公開資料へ、各ページの「このページの出典」から進める。海のシェーダー編の最初の3ページには資料を新しく付け、波の広がり方や海底の光の揺らぎの資料も足した。",
     category: "update",
     link: "/threejs/ocean/gerstner",
   },
