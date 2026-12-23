@@ -65,6 +65,8 @@ export default function EncodingLab() {
   const file = Uint8Array.from(chars.flatMap(({ bytes }) => bytes ?? []));
   const utf8 = readAsUtf8(file);
   const shiftJis = readAsShiftJis(file);
+  /** アプリが使う店名 */
+  const read = utf8 ?? shiftJis;
 
   const verdict = (text: string) =>
     text === saved ? (
@@ -133,8 +135,7 @@ export default function EncodingLab() {
             </Verdict>
           ) : (
             <p className="sr-only">
-              {utf8 === null ? "Shift_JIS" : "UTF-8"}
-              として読み、店名は「{utf8 ?? shiftJis}」になる
+              {`${utf8 === null ? "Shift_JIS" : "UTF-8"}として読み、${read === saved ? "" : "別の文字になって、"}店名は「${read}」になる`}
             </p>
           )}
         </div>
