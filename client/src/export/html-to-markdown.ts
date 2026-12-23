@@ -8,6 +8,8 @@
 export interface MarkdownOptions {
   /** 相対リンクを絶対URLにするときの起点（例: https://dev-album.vercel.app/react/intro/setup） */
   baseUrl: string;
+  /** 表のセルの中か。セルにはコードブロックを置けない */
+  inCell?: boolean;
 }
 
 // 読む内容を持たない要素。buttonは操作のための部品で、押した結果はMarkdownに残せない
@@ -127,13 +129,17 @@ function collapse(text: string): string {
     .replace(new RegExp(`^${HARD_BREAK}+|${HARD_BREAK}+$`, "g"), "");
 }
 
-function inlineCode(text: string): string {
-  const value = text.replace(/\s+/g, " ");
-  if (!value.trim()) return "";
+/** 中にあるバッククォートより長い並びで囲む */
+function codeSpan(value: string): string {
   const runs = value.match(/`+/g) ?? [];
   const fence = "`".repeat(Math.max(0, ...runs.map((r) => r.length)) + 1);
   const pad = value.startsWith("`") || value.endsWith("`") ? " " : "";
   return `${fence}${pad}${value}${pad}${fence}`;
+}
+
+function inlineCode(text: string): string {
+  const value = text.replace(/\s+/g, " ");
+  return value.trim() ? codeSpan(value) : "";
 }
 
 function wrap(mark: string, inner: string): string {
@@ -263,7 +269,7 @@ function renderList(list: Element, options: MarkdownOptions): string {
 }
 
 function renderCell(cell: Element, options: MarkdownOptions): string {
-  const blocks = renderBlocks(cell, options, false).map(headingToBold);
+  const blocks = renderBlocks(cell, { ...options, inCell: true }, false).map(headingToBold);
   return blocks
     .join("<br>")
     .replace(/\\\n/g, "<br>")
@@ -307,7 +313,11 @@ function renderBlock(el: Element, options: MarkdownOptions): string[] {
     }
     case "pre": {
       const code = el.textContent ?? "";
-      return code.trim() ? [fenced(code, languageOfPre(el))] : [];
+      if (!code.trim()) return [];
+      if (!options.inCell) return [fenced(code, languageOfPre(el))];
+      // 1行ずつインラインコードにする。改行は、renderCellが<br>に直す
+      const lines = code.split("\n").filter((line) => line.trim());
+      return [lines.map((line) => codeSpan(line.trimEnd())).join("\n")];
     }
     case "ul":
     case "ol": {

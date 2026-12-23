@@ -84,9 +84,10 @@ export default defineConfig({
         runtimeCaching: [
           {
             // 画面遷移: オフラインのときだけprecacheのindex.htmlを返す（同じバージョンのエントリとCSSもprecacheにある）。
-            // Markdownとllms.txtは、オフラインでもindex.htmlに置き換えない
+            // Markdown・llms.txt・講座で作るアプリの画面は、オフラインでもindex.htmlに置き換えない
             urlPattern: ({ request, url }) =>
               request.mode === "navigate" &&
+              !url.pathname.startsWith("/apps/") &&
               !url.pathname.endsWith(".md") &&
               url.pathname !== "/llms.txt",
             handler: "NetworkOnly",
