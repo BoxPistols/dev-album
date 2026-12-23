@@ -562,9 +562,9 @@
   "claim": "公式ドキュメントはこれを避けるために、プランモードで調査・計画を先に行い、承認してから実装に移る 4 フェーズのワークフローを推奨しています。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/costs",
-  "quote": "Use plan mode for complex tasks: Press Shift+Tab to cycle to plan mode before implementation. Claude explores the codebase and proposes an approach for your approval, preventing expensive re-work when the initial direction is wrong.",
+  "quote": "* **Use plan mode for complex tasks**: Start in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) before implementation. Claude explores the codebase and proposes an approach for your approval, preventing expensive re-work when the initial direction is wrong.",
   "correction": "",
-  "evidence": "best-practices.md を取得。「Explore first, then plan, then code」の節に 4 フェーズ（Explore / Plan / Implement / Commit）が Steps として並んでいることを確認した。 2026-11-07再照合: プランモードで先に調査し承認してから実装する助言はcostsに残るが、4フェーズのワークフローという推奨は全ページから消えた。"
+  "evidence": "best-practices.md を取得。「Explore first, then plan, then code」の節に 4 フェーズ（Explore / Plan / Implement / Commit）が Steps として並んでいることを確認した。 2026-11-07再照合: プランモードで先に調査し承認してから実装する助言はcostsに残るが、4フェーズのワークフローという推奨は全ページから消えた。 2026-12-23再照合: 「Shift+Tabで切り替える」が「プランモードで始める」に変わっただけで、勧めは同じ。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -580,9 +580,9 @@
   "claim": "まずプランモードに入ります。Shift+Tab をステータスバーに ⏸ plan mode on と表示されるまで押すか、起動時にフラグで指定します。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-  "quote": "claude --permission-mode plan [...] You can also press `Shift+Tab` mid-session until the status bar shows `⏸ plan mode on`.",
+  "quote": "For changes you want to review first, switch to plan mode. Claude reads files and proposes a plan before starting the work. The status bar shows `⏸ plan mode on` while plan mode is active.",
   "correction": "",
-  "evidence": "best-practices.md の Explore ステップの本文と一致。ステータスバー表記も同じ。 2026-11-07再照合: プランモードへの入り方はcommon-workflowsの「Plan before editing」へ移り、内容は同じ。"
+  "evidence": "best-practices.md の Explore ステップの本文と一致。ステータスバー表記も同じ。 2026-11-07再照合: プランモードへの入り方はcommon-workflowsの「Plan before editing」へ移り、内容は同じ。 2026-12-23再照合: Shift+Tabの一文がこのページから外れた。Shift+Tabで入れることはpermission-modesに残っている。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -598,9 +598,9 @@
   "claim": "1 プロンプトだけなら先頭に /plan を付ける",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Enter plan mode by pressing Shift+Tab or prefixing a single prompt with /plan.",
+  "quote": "you can also enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`.",
   "correction": "",
-  "evidence": "permission-modes.md の plan モード節に同じ記述がある。"
+  "evidence": "permission-modes.md の plan モード節に同じ記述がある。 2026-12-23再照合: /planがサイドバーを開くセッションの例外が加わった。本文に補足した。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -688,9 +688,9 @@
   "claim": "claude --permission-mode plan（起動時からプランモードに入る）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "You can also start in plan mode from the CLI: bash theme={null} claude --permission-mode plan",
+  "quote": "To start a session in plan mode, pass the `--permission-mode plan` flag:",
   "correction": "",
-  "evidence": "permission-modes.md のコード例と一致。CodingChallenge の answer もこの形。"
+  "evidence": "permission-modes.md のコード例と一致。CodingChallenge の answer もこの形。 2026-12-23再照合: 文面だけの変更。"
  },
  {
   "file": "claude-code/claude-core/ExplorePlanCodeCommit.tsx",
@@ -724,9 +724,9 @@
   "claim": "default / 読み取りのみ / すべての操作を自分でレビューしたい、機微な作業（表示名は Manual）",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "| `default` | File reads inside your working directories and other actions that need no approval, such as starting a subagent | Sensitive work, unfamiliar code |",
+  "quote": "| `default` | File reads inside your working directories and actions such as [starting a subagent](https://code.claude.com/docs/en/tools-reference.md#agent-tool-behavior) | Sensitive work, unfamiliar code |",
   "correction": "",
-  "evidence": "permission-modes.md の Available modes 表の default 行と一致。表示名については同ページに「The mode that reviews every action is named Manual in the CLI」とある。 2026-12-11再照合: 表のdefaultの行が、Reads onlyから「作業ディレクトリ内の読み取りと、承認の要らない操作」に、用途が「機微な作業、馴染みのないコード」に変わった。教材の表の行を合わせた。"
+  "evidence": "permission-modes.md の Available modes 表の default 行と一致。表示名については同ページに「The mode that reviews every action is named Manual in the CLI」とある。 2026-12-11再照合: 表のdefaultの行が、Reads onlyから「作業ディレクトリ内の読み取りと、承認の要らない操作」に、用途が「機微な作業、馴染みのないコード」に変わった。教材の表の行を合わせた。 2026-12-23再照合: 文面だけの変更。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -742,9 +742,9 @@
   "claim": "plan / 読み取り + （auto モードが使える環境では）分類器が承認したコマンド / 変更前のコードベース探索",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "plan | Reads, plus classifier-approved commands when auto mode is available | Exploring a codebase before changing it",
+  "quote": "| [`plan`](#analyze-before-you-edit-with-plan-mode) | Reads, plus commands that the [auto mode](#eliminate-prompts-with-auto-mode) classifier reviews and approves | Exploring a codebase before changing it |",
   "correction": "",
-  "evidence": "permission-modes.md の同表の plan 行と一致。"
+  "evidence": "permission-modes.md の同表の plan 行と一致。 2026-12-23再照合: 文面だけの変更。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -796,27 +796,27 @@
   "claim": "Shift+Tab でモードを循環: default → acceptEdits → plan →（使える環境では）bypassPermissions → auto。auto からは 1 回押すと default に戻る。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "From auto, the first press switches to default, and the cycle then runs default → acceptEdits → plan. [...] Enabled optional modes slot in after plan, with bypassPermissions first and auto last.",
+  "quote": "From `auto`, the first press switches to `default`, and the cycle then runs `default` → `acceptEdits`, then `plan` where available. [...] When enabled, `bypassPermissions` and `auto` come last in the cycle, in that order.",
   "correction": "",
-  "evidence": "permission-modes.md の CLI タブ。任意モードが plan の後ろに入り、bypassPermissions が先・auto が後という順序も一致する。 2026-11-07再照合: 前半の文末が言い換えられただけで循環順は同じ。"
+  "evidence": "permission-modes.md の CLI タブ。任意モードが plan の後ろに入り、bypassPermissions が先・auto が後という順序も一致する。 2026-11-07再照合: 前半の文末が言い換えられただけで循環順は同じ。 2026-12-23再照合: planは使える環境でだけ巡回に入ると明記された。本文に補足した。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
   "claim": "auto モードが使える環境では、計画中のシェルコマンドは確認プロンプトの代わりに分類器（classifier）がレビューします（useAutoModeDuringPlan 設定、既定で有効）。承認されたコマンドは実行され、拒否されたものはブロックされます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Auto mode available and the `useAutoModeDuringPlan` setting on, which it is by default: the classifier reviews shell commands other than some critical-path removals instead of prompting you. [...] | `plan` | Reads, plus classifier-approved commands when auto mode is available | Exploring a codebase before changing it |",
+  "quote": "**[Auto mode](#eliminate-prompts-with-auto-mode) available and the `useAutoModeDuringPlan` setting on**",
   "correction": "",
-  "evidence": "permission-modes.md の plan モード節と一致。設定名と既定値も同じ。 2026-11-07再照合: 分類器のレビュー対象からクリティカルパスの削除が除かれ、bypass permissionsが使える対話ターミナルセッションでは分類器も確認も適用されないと現行は明記している。 2026-12-11再照合: 除外の対象が「some critical-path removals」に変わり、「Approved commands run, and rejected ones are blocked.」の文は消えた。分類器が承認したコマンドが確認なしで走ることはモードの表に残る。教材の除外の説明に「一部の」を足した。"
+  "evidence": "permission-modes.md の plan モード節と一致。設定名と既定値も同じ。 2026-11-07再照合: 分類器のレビュー対象からクリティカルパスの削除が除かれ、bypass permissionsが使える対話ターミナルセッションでは分類器も確認も適用されないと現行は明記している。 2026-12-11再照合: 除外の対象が「some critical-path removals」に変わり、「Approved commands run, and rejected ones are blocked.」の文は消えた。分類器が承認したコマンドが確認なしで走ることはモードの表に残る。教材の除外の説明に「一部の」を足した。 2026-12-23再照合: 文面だけの変更。2027年2月16日から、一部の環境では分類器の代わりに確認を求めるようになる予告が加わった。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
   "claim": "独立した分類器モデルが各アクションを実行前にレビューし、依頼を超えたエスカレーション、未知のインフラへのアクセス、読み込んだ敵対的コンテンツに操られた形跡のある操作をブロックします。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "A separate classifier model reviews actions before they run and blocks the ones it judges risky. It looks for actions that go beyond your request, target unrecognized infrastructure, or follow hostile content Claude read.",
+  "quote": "Auto mode lets Claude execute without routine permission prompts. A classifier model reviews actions before they run and blocks the ones it [judges risky](#what-the-classifier-blocks-by-default). It looks for actions that go beyond your request, target unrecognized infrastructure, or follow hostile content Claude read.",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節と一致。ブロック対象の 3 分類も同じ。 2026-12-11再照合: 1文が2文に分かれて言い換えられた。止める対象の3分類は同じ。"
+  "evidence": "permission-modes.md の auto モード節と一致。ブロック対象の 3 分類も同じ。 2026-12-11再照合: 1文が2文に分かれて言い換えられた。止める対象の3分類は同じ。 2026-12-23再照合: 「A separate classifier model」が「A classifier model」に変わった。実行前にレビューする点は同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -832,9 +832,9 @@
   "claim": "rm -rf / や rm -rf ~ のようなクリティカルパスへの削除は分類器が個別にレビューします。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "In auto mode, the classifier can approve or block a removal when Claude Code can't check its target before the command runs [...] | `auto` | Asks you to approve it in the terminal, with a time limit. Elsewhere, denies it |",
+  "quote": "the [classifier](#eliminate-prompts-with-auto-mode) can approve or block a removal when Claude Code can't check its target before the command runs [...] | `auto` | Asks you to approve it in the terminal, with a [time limit](#time-limits-and-denials-in-auto-and-bypasspermissions-modes). Denies it when that permission prompt isn't available, such as outside the terminal, or for an [in-process teammate](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode) or a subagent started in the background |",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。 2026-12-11再照合: 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。 引用は、分類器が決める場合の文と、モードごとの表のautoの行の2箇所にした。"
+  "evidence": "permission-modes.md の auto モード節と一致。例示コマンドも同じ。 2026-11-07再照合: クリティカルパスの削除は既定で分類器のレビュー対象外になり、autoモードではターミナルなら時間制限付きの確認、それ以外では拒否に変わった。 2026-12-11再照合: 「既定では分類器がレビューしない」という文が消え、実行前に対象を確かめられない削除は分類器が承認か拒否を決め（既定ではクラウドのセッションか、v2.1.340以降のmacOS、Linux、WSL）、それ以外はモードごとの扱いになると書かれた。autoモードでの時間制限つきの確認と拒否は同じ。教材の説明をこの区別に直した。 引用は、分類器が決める場合の文と、モードごとの表のautoの行の2箇所にした。 2026-12-23再照合: 確認を出せない場合の範囲が具体的に書かれた。本文の内容は同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -850,9 +850,9 @@
   "claim": "auto モードにはプラン・組織設定・モデル・プロバイダの条件があります（Anthropic API では Opus 4.6 以降 / Sonnet 4.6 以降 / Fable 5）。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-  "quote": "Plan: All plans. [...] Anthropic API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed): Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model",
+  "quote": "* **Plan**: All plans. [...] * **Model**: Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a [Fable model](https://code.claude.com/docs/en/model-config.md#work-with-fable). On Bedrock, Agent Platform, Foundry, and Claude apps gateway sessions, Opus 4.6, Sonnet 4.6, and Haiku 5.5 each need a [minimum Claude Code version](#enable-auto-mode-on-bedrock-agent-platform-or-foundry).",
   "correction": "",
-  "evidence": "permission-modes.md の auto モード要件。要件は Plan / Organization / Model / Provider の 4 見出しで並んでおり、ページの列挙と対応する。Bedrock 等では Sonnet 5 / Opus 4.7 以降 / Fable 5 と別条件になる点も原文にある。 2026-11-07再照合: 対象モデルにHaiku 5.5が加わってFable 5がFableモデル全般に広がり、プランの条件はAll plansになった。 2026-12-11再照合: 要件の見出しがProvider and modelにまとまり、Anthropic APIと同じ条件のプロバイダにClaude Models on Google Cloud（Anthropic managed）が加わった。Anthropic APIでの対象モデルは同じ。"
+  "evidence": "permission-modes.md の auto モード要件。要件は Plan / Organization / Model / Provider の 4 見出しで並んでおり、ページの列挙と対応する。Bedrock 等では Sonnet 5 / Opus 4.7 以降 / Fable 5 と別条件になる点も原文にある。 2026-11-07再照合: 対象モデルにHaiku 5.5が加わってFable 5がFableモデル全般に広がり、プランの条件はAll plansになった。 2026-12-11再照合: 要件の見出しがProvider and modelにまとまり、Anthropic APIと同じ条件のプロバイダにClaude Models on Google Cloud（Anthropic managed）が加わった。Anthropic APIでの対象モデルは同じ。 2026-12-23再照合: プロバイダ別の箇条書きが1つにまとまった。対応モデルは同じ。"
  },
  {
   "file": "claude-code/claude-core/PermissionModes.tsx",
@@ -1408,9 +1408,9 @@
   "claim": "/memory 指示ファイルを一覧して開く。存在しないものは選ぶと作られる",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/memory",
-  "quote": "Select any file to open it in your editor; selecting one that doesn't exist yet creates it first.",
+  "quote": "Select any file to open it in your editor. Selecting one that doesn't exist yet creates it first.",
   "correction": "",
-  "evidence": "memory.md の「View and edit with /memory」節と一致。直前に一覧対象（CLAUDE.md / CLAUDE.local.md ほか）が並ぶ。"
+  "evidence": "memory.md の「View and edit with /memory」節と一致。直前に一覧対象（CLAUDE.md / CLAUDE.local.md ほか）が並ぶ。 2026-12-23再照合: 1文が2文に分かれただけ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/FileMap.tsx",
@@ -1444,9 +1444,9 @@
   "claim": "「ビルドが失敗している」→「ビルドがこのエラーで失敗する: [貼り付け]。修正してビルドが通ることを確認して。エラーを握り潰さず根本原因を直して」",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/communications-kit",
-  "quote": "here's the stack trace, find the root cause, don't just paper over it",
+  "quote": "here’s the stack trace — find the root cause, don’t just paper over it",
   "correction": "",
-  "evidence": "best-practices.md の Strategy 表「Address root causes, not symptoms」の After 列と一致。Before 列は「the build is failing」。 2026-11-07再照合: ビルドエラーの例文は全ページから消え、根本原因を直させる例文だけがcommunications-kitに残る。教材は公式の例と書いていないので本文の修正は不要。"
+  "evidence": "best-practices.md の Strategy 表「Address root causes, not symptoms」の After 列と一致。Before 列は「the build is failing」。 2026-11-07再照合: ビルドエラーの例文は全ページから消え、根本原因を直させる例文だけがcommunications-kitに残る。教材は公式の例と書いていないので本文の修正は不要。 2026-12-23再照合: 読点がダッシュに変わっただけ。"
  },
  {
   "file": "claude-code/best-practices/VerificationAndTrust.tsx",
@@ -1579,36 +1579,36 @@
   "claim": "Chrome 拡張と接続すると、ブラウザ操作とコーディングを 1 つのワークフローで繋げられます。コンソールエラーと DOM を直接読んで原因のコードを直す、Figma のモックから作った UI を実際に開いて一致を確かめる、といった往復ができます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/chrome",
-  "quote": "With Chrome connected, you can chain browser actions with coding tasks in a single workflow: Live debugging: read console errors and DOM state directly, then fix the code that caused them Design verification: build a UI from a Figma mock, then open it in the browser to verify it matches",
+  "quote": "Claude reads the console messages and can filter for specific patterns or error types. [...] Claude navigates to your local server, interacts with the form, and reports what it observes.",
   "correction": "",
-  "evidence": "chrome.md の Capabilities 節と一致。"
+  "evidence": "chrome.md の Capabilities 節と一致。 2026-12-23再照合: DOMの読み取りとFigmaのモックの例が一次情報から消えた。本文を、いまの例（コンソールの読み取り、フォームの検証の確認）に直した。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
   "claim": "claude --chrome で起動する。初回は連携の説明とサイト権限のダイアログが出る（Enter で継続）。以降フラグなしで有効にする設定も用意されている。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/chrome",
-  "quote": "The first time you launch with Chrome, Claude Code shows a one-time dialog that introduces the integration and explains how site permissions work. Press Enter to continue. To enable Chrome for future sessions without the flag, see Enable Chrome by default.",
+  "quote": "The first time you launch with Chrome, Claude Code shows a one-time dialog that introduces the integration and explains how site permissions work. Press Enter to continue. [...] To connect Chrome without passing `--chrome` each time, turn it on by default. The CLI and VS Code share one setting, so change it in either place:",
   "correction": "",
-  "evidence": "chrome.md の「Get started in the CLI」節と一致。起動コマンドも claude --chrome。"
+  "evidence": "chrome.md の「Get started in the CLI」節と一致。起動コマンドも claude --chrome。 2026-12-23再照合: 既定で有効にする案内が別の節へ移った。内容は同じ。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
   "claim": "前提条件は Chrome / Edge などの Chromium 系ブラウザ、Claude in Chrome 拡張（バージョン 1.0.36 以上）、Anthropic の直接プラン（Pro / Max / Team / Enterprise）と /login でのサインイン。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/chrome",
-  "quote": "Google Chrome, Microsoft Edge, or another Chromium-based browser such as Brave, Arc, Vivaldi, or Opera\n* Claude in Chrome extension version 1.0.36 or later, available in the Chrome Web Store\n* Claude Code\n* A direct Anthropic plan (Pro, Max, Ultra, Team, or Enterprise) [...] Chrome integration also requires signing in with `/login`.",
+  "quote": "* [Google Chrome](https://www.google.com/chrome/), [Microsoft Edge](https://www.microsoft.com/edge), or another Chromium-based browser such as Brave, Arc, Vivaldi, or Opera\n* [Claude in Chrome extension](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) version 1.0.36 or later, available in the Chrome Web Store\n* [Claude Code](https://code.claude.com/docs/en/quickstart.md#step-1-install-claude-code)\n* A direct Anthropic plan (Pro, Max, Ultra, Team, or Enterprise) [...] You also need to sign in to Claude Code with `/login`.",
   "correction": "",
-  "evidence": "chrome.md の Prerequisites 節と一致。ブラウザ要件は「Google Chrome, Microsoft Edge, or another Chromium-based browser」。 2026-11-07再照合: 「or higher」が「or later」に変わり、対応プランにUltraが加わった。"
+  "evidence": "chrome.md の Prerequisites 節と一致。ブラウザ要件は「Google Chrome, Microsoft Edge, or another Chromium-based browser」。 2026-11-07再照合: 「or higher」が「or later」に変わり、対応プランにUltraが加わった。 2026-12-23再照合: 文面だけの変更。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
   "claim": "API キーや claude setup-token の長期トークンで認証したセッションでは、--chrome を渡しても連携は無効のままになります。Amazon Bedrock などのサードパーティプロバイダ経由でも利用できません。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/chrome",
-  "quote": "If you authenticate with an API key or a long-lived token from `claude setup-token`, Claude Code keeps Chrome integration off, even when you pass `--chrome`. The browser extension can't authenticate with those credentials.",
+  "quote": "Chrome integration isn't supported in these setups:\n\n* Authenticating with an API key or a long-lived token from [`claude setup-token`](https://code.claude.com/docs/en/authentication#generate-a-long-lived-token)",
   "correction": "",
-  "evidence": "chrome.md の Prerequisites 節と一致。サードパーティプロバイダについては「Chrome integration is not available through third-party providers like Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.」がある。 2026-11-07再照合: 1文が2文に分かれただけで内容は同じ。"
+  "evidence": "chrome.md の Prerequisites 節と一致。サードパーティプロバイダについては「Chrome integration is not available through third-party providers like Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.」がある。 2026-11-07再照合: 1文が2文に分かれただけで内容は同じ。 2026-12-23再照合: 使えない構成が一覧になり、理由の説明が無くなった。WSLも加わった。本文も直した。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
@@ -1624,9 +1624,9 @@
   "claim": "ビルトイン MCP サーバー computer-use として提供される（既定は無効）。/mcp のサーバー一覧の computer-use を選び Enable。設定はプロジェクト単位で永続化されるので、初回に一度だけ。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/computer-use",
-  "quote": "Computer use is available as a built-in MCP server called `computer-use`. It's off by default until you enable it. If Claude Code asks Turn on computer use? during a task, choose Turn on to allow it in all your projects except any where you've disabled it in `/mcp`.",
+  "quote": "Computer use is available as a built-in MCP server called `computer-use`. It's off by default until you enable it. [...] * **Turn on**: allows computer use in all your projects except any where you've disabled it in `/mcp`. Then follow the **Grant macOS permissions** step below.",
   "correction": "",
-  "evidence": "computer-use.md の「Enable computer use」節と一致。 2026-12-11再照合: 「設定はプロジェクトごとに残るので1度だけ」という文が消え、作業中の問いにTurn onと答えると、/mcpで無効にしたプロジェクトを除く全プロジェクトで有効になると書かれた。教材のコード例のコメントを直した。"
+  "evidence": "computer-use.md の「Enable computer use」節と一致。 2026-12-11再照合: 「設定はプロジェクトごとに残るので1度だけ」という文が消え、作業中の問いにTurn onと答えると、/mcpで無効にしたプロジェクトを除く全プロジェクトで有効になると書かれた。教材のコード例のコメントを直した。 2026-12-23再照合: 説明が手順の節へ分かれただけ。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
@@ -1642,9 +1642,9 @@
   "claim": "同時に動かせるのは 1 セッションのみで、Claude の作業中は対象アプリが隠されます。",
   "verdict": "REFUTED",
   "sourceUrl": "https://code.claude.com/docs/en/computer-use",
-  "quote": "When Claude starts controlling your screen, other visible apps are hidden so Claude interacts with only the approved apps. Your terminal window stays visible and is excluded from screenshots, so you can watch the session and Claude never sees its own output.",
+  "quote": "When Claude has full control of your screen, other visible apps are hidden so Claude interacts with only the approved apps. Your terminal window stays visible so you can watch the session. The terminal window is excluded from screenshots.",
   "correction": "同時に動かせるのは 1 セッションのみで、Claude の作業中は承認したアプリ以外の表示中のアプリが隠されます（ターミナルは表示されたまま残り、スクリーンショットからも除外されます）。",
-  "evidence": "computer-use.md の「Apps are hidden while Claude works」節。隠されるのは「対象アプリ」ではなく、承認したアプリ以外の表示中のアプリ。1 セッション制限は「Only one session at a time can use your computer.」で正しい。"
+  "evidence": "computer-use.md の「Apps are hidden while Claude works」節。隠されるのは「対象アプリ」ではなく、承認したアプリ以外の表示中のアプリ。1 セッション制限は「Only one session at a time can use your computer.」で正しい。 2026-12-23再照合: 「画面の操作を始めたとき」が「画面全体を操作するとき」に変わった。"
  },
  {
   "file": "claude-code/best-practices/BrowserVerification.tsx",
@@ -1759,9 +1759,9 @@
   "claim": "触れてよいファイルとネットワーク先を宣言し、境界を OS が強制する。macOS / Linux / WSL2 で動作する",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/sandboxing",
-  "quote": "The Bash sandbox is a boundary that the operating system enforces around the shell commands Claude runs on your machine. You set which files and network domains those commands can reach [...] The sandbox runs on macOS, Linux, and WSL2.",
+  "quote": "A sandbox is a set of limits that your operating system puts on a running program. Sandboxing is off until you [turn it on](https://code.claude.com/docs/en/sandbox-setup.md). [...] Bash sandboxing isn't a security boundary.",
   "correction": "",
-  "evidence": "公式 sandboxing を取得して 2 箇所を確認した。導入段落と「Get started」節で離れているため中略記号でつないでいる。ネイティブ Windows は非対応で WSL2 の中で動かす、という但し書きも同ページにある。 2026-11-07再照合: 文が書き直されたが、OSが境界を強制することと対応OSは同じ。"
+  "evidence": "公式 sandboxing を取得して 2 箇所を確認した。導入段落と「Get started」節で離れているため中略記号でつないでいる。ネイティブ Windows は非対応で WSL2 の中で動かす、という但し書きも同ページにある。 2026-11-07再照合: 文が書き直されたが、OSが境界を強制することと対応OSは同じ。 2026-12-23再照合: 「OSが強制する境界」という説明が消え、セキュリティ境界ではないと明記された。本文のほか、SecurityPermissionsとContextManagementのサンドボックスの説明も直した。"
  },
  {
   "file": "claude-code/getting-started/WhyClaudeCode.tsx",

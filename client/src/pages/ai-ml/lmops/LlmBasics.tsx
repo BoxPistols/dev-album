@@ -154,7 +154,7 @@ export default function LlmBasics() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  コンテキストウィンドウの大きさはモデルごとに異なります。いまのClaude（Fable 5.1 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5）はいずれも1Mトークンです。古い世代には200Kのモデルもあり、世代で変わる値なので、使うモデルのドキュメントで確認してください。
+                  コンテキストウィンドウの大きさはモデルごとに異なります。いまのClaude（2026年12月時点でFable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5）はいずれも1Mトークンです。古い世代には200Kのモデルもあり、世代で変わる値なので、使うモデルのドキュメントで確認してください。
                 </p>
               </div>
             </div>
@@ -243,20 +243,24 @@ export default function LlmBasics() {
 client = anthropic.Anthropic()
 
 message = client.messages.create(
-    model="claude-sonnet-5-5",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=16000,
     messages=[
         {"role": "user", "content": "Pythonの特徴を3つ教えて"}
     ]
 )
 
-print(message.content[0].text)`}
+for block in message.content:
+    if block.type == "text":
+        print(block.text)`}
               language="python"
               title="Claude API の基本呼び出し"
             />
             <p className="text-muted-foreground mt-3 mb-8 leading-relaxed">
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">messages.create()</code> にモデル名、最大トークン数、メッセージを渡すだけで応答が得られます。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">max_tokens</code> は出力の最大長を制御するパラメータです。
+              いまのモデルは回答の前に思考することがあり、その分も<code className="text-sm bg-muted px-1.5 py-0.5 rounded">max_tokens</code>に数えられるので、余裕を持たせます。
+              応答の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">content</code>には思考のブロックが先に入ることがあるため、種類が<code className="text-sm bg-muted px-1.5 py-0.5 rounded">text</code>のブロックを選んで取り出します。
               モデル ID は世代交代にともなって retire され、retire 後の ID へのリクエストは失敗します。公式のモデル一覧で有効な ID を確認してください。
             </p>
 
@@ -266,15 +270,17 @@ print(message.content[0].text)`}
             </p>
             <CodeBlock
               code={`message = client.messages.create(
-    model="claude-sonnet-5-5",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=16000,
     system="あなたはシニアのWeb開発エンジニアです。初心者にも分かりやすく、具体的なコード例を交えて回答してください。",
     messages=[
         {"role": "user", "content": "ReactでAPIからデータを取得する方法を教えてください"}
     ]
 )
 
-print(message.content[0].text)`}
+for block in message.content:
+    if block.type == "text":
+        print(block.text)`}
               language="python"
               title="システムプロンプトの設定"
             />

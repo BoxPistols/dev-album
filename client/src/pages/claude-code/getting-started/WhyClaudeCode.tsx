@@ -82,7 +82,7 @@ export default function WhyClaudeCode() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="py-3 px-4 font-medium text-foreground">Bash のサンドボックス</td>
-                    <td className="py-3 px-4">触れてよいファイルとネットワーク先を宣言し、境界を OS が強制する。macOS / Linux / WSL2 で動作する</td>
+                    <td className="py-3 px-4">シェルコマンドが書き込める場所と接続先を、OSの仕組みを使って制限する。意図しない操作を途中で止めるためのもので、既定ではオフ。macOS / Linux / WSL2で動作する</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="py-3 px-4 font-medium text-foreground">外部ツール連携</td>
@@ -112,9 +112,9 @@ export default function WhyClaudeCode() {
                   description: '権限ルールを強制するのはモデルではなく Claude Code 側であるという記載',
                 },
                 {
-                  title: 'Claude Code — Configure the sandboxed Bash tool',
+                  title: 'Claude Code — Bash sandboxing overview',
                   url: 'https://code.claude.com/docs/en/sandboxing',
-                  description: 'ファイルとネットワークの境界を OS が強制する仕組みと、対応 OS の記載',
+                  description: 'シェルコマンドの書き込み先と接続先を制限する仕組みと、対応するOSの記載',
                 },
                 {
                   title: 'Claude Code — Connect Claude Code to tools via MCP',

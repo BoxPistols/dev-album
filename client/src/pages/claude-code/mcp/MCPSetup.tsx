@@ -166,7 +166,7 @@ $ MCP_TIMEOUT=30000 claude`} language="bash" />
                 <div className="flex items-baseline gap-3 mb-1">
                   <code className="text-[var(--claude-primary)] font-bold text-sm">MAX_MCP_OUTPUT_TOKENS</code>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">MCPツールからの出力トークン上限。既定では出力が 10,000 トークンを超えると警告が表示されます。大量のデータを返すツール（DB検索結果、ログ取得など）で有効です。</p>
+                <p className="text-xs text-muted-foreground mb-2">MCPツールからの出力トークン上限で、既定は25,000です。上限を超えた結果はファイルに保存され、Claudeには保存先が渡されます。これとは別に、出力が10,000トークンを超えると、トランスクリプトビューアに警告が表示されます（この値は固定）。大量のデータを返すツール（DB検索結果、ログ取得など）で有効です。</p>
                 <CodeBlock code={`# 大きなレスポンスを許容する
 $ MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
               </div>

@@ -97,7 +97,7 @@ export default function HooksGuide() {
             </p>
             <div className="mb-6">
               <InfoBox type="warning" title="イベントごとに使えるタイプが違う">
-                <code>agent</code> タイプはexperimentalで、仕様が変わる可能性があります。また <code>SessionStart</code> と <code>Setup</code> がサポートするのは <code>command</code> と <code>mcp_tool</code> だけで、<code>http</code> / <code>prompt</code> / <code>agent</code> は使えません。さらに起動時はまだMCPサーバーに接続していないため、起動時の <code>SessionStart</code> と、すべての <code>Setup</code> では <code>mcp_tool</code> のHookが呼ばれずに飛ばされます。起動時に必要な処理は <code>command</code> で書きます。すべてのイベントで全タイプが選べるわけではない点に注意してください。
+                <code>agent</code> タイプはexperimentalで、仕様が変わる可能性があります。また、<code>Setup</code>で動くのは<code>command</code>だけ、<code>SessionStart</code>で使えるのは<code>command</code>と<code>mcp_tool</code>だけで、<code>http</code> / <code>prompt</code> / <code>agent</code>はどちらでも使えません。さらに起動時はまだMCPサーバーを使えないため、起動時の<code>SessionStart</code>では<code>mcp_tool</code>のHookが呼ばれずに飛ばされます（<code>/clear</code>やコンパクションの後の<code>SessionStart</code>では動きます）。起動時に必要な処理は <code>command</code> で書きます。すべてのイベントで全タイプが選べるわけではない点に注意してください。
               </InfoBox>
             </div>
             <div className="grid grid-cols-1 gap-6">

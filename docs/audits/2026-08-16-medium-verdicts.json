@@ -2398,9 +2398,9 @@
   "claim": "# Model: Claude Opus 4.7 等の LLM 本体",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/model-config",
-  "quote": "| Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7 | `low`, `medium`, `high`, `xhigh`, `max` |",
+  "quote": "| Opus 4.7 and later, Sonnet 5 and later, and Haiku 5.5 | `low`, `medium`, `high`, `xhigh`, `max` |",
   "correction": "",
-  "evidence": "curl -sL https://code.claude.com/docs/en/model-config.md L460（effort レベル対応表）に上記逐語行があり、Claude Opus 4.7 は現行ドキュメントに実在する Claude モデル名。同 L465「The default effort is `high` on every model that supports effort, except Opus 4.7, which defaults to `xhigh`.」、L53「Before v2.1.207, `opus` resolved to Opus 4.7 on Claude Platform on AWS」でも実在を確認。ただし記述は「等の」という例示であり最新版の宣言ではない点に注意: 同 L46 の表では Anthropic API での `opus` エイリアスは Opus 5 に解決する（| Anthropic API | Opus 5 | Sonnet 5 |）ため、最新ラインアップの代表例としては古い。モデル名自体は誤りではないので CONFIRMED とした。 2026-11-07再照合: 表の行に5.5世代が加わり、Opus 4.7は引き続き現行の対応モデルに載っている。"
+  "evidence": "curl -sL https://code.claude.com/docs/en/model-config.md L460（effort レベル対応表）に上記逐語行があり、Claude Opus 4.7 は現行ドキュメントに実在する Claude モデル名。同 L465「The default effort is `high` on every model that supports effort, except Opus 4.7, which defaults to `xhigh`.」、L53「Before v2.1.207, `opus` resolved to Opus 4.7 on Claude Platform on AWS」でも実在を確認。ただし記述は「等の」という例示であり最新版の宣言ではない点に注意: 同 L46 の表では Anthropic API での `opus` エイリアスは Opus 5 に解決する（| Anthropic API | Opus 5 | Sonnet 5 |）ため、最新ラインアップの代表例としては古い。モデル名自体は誤りではないので CONFIRMED とした。 2026-11-07再照合: 表の行に5.5世代が加わり、Opus 4.7は引き続き現行の対応モデルに載っている。 2026-12-23再照合: 対応表の行が「以降」でまとめられた。Opus 4.7は引き続き対象。"
  },
  {
   "file": "claude-code/best-practices/TestingDebugging.tsx",
@@ -2497,9 +2497,9 @@
   "claim": "high / 既定値。トークン消費と知能のバランス。大半のタスクに適する。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/model-config",
-  "quote": "The model's default effort: Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium`, and Opus 4.7 defaults to `xhigh`. Other models in the effort levels table default to `high`. [...] | `high` | Work where verification matters or edge cases are likely, such as fixing a bug in an existing codebase. The default on the other models in the effort table |",
+  "quote": "* `medium`: Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5\n   * `xhigh`: Opus 4.7\n   * `high`: other models in the [effort levels table](#adjust-effort-level) [...] | `high` | Work where verification matters or edge cases are likely, such as fixing a bug in an existing codebase |",
   "correction": "",
-  "evidence": "WebFetch で https://code.claude.com/docs/en/model-config を取得し「Adjust effort level」「Choose an effort level」節を確認。`high` = 「Balances token usage and intelligence」＝「トークン消費と知能のバランス」、「The default suits most coding tasks」＝「大半のタスクに適する」に一致。API 側 https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の表も「| `high` (default) | Claude almost always thinks. Provides deep reasoning on complex tasks. |」で既定を裏付ける。批判点への回答: 入力の why にある「Fable 5・Opus 4.7 以降は xhigh が既定」は公式と食い違う。xhigh 既定は Opus 4.7 のみで、Fable 5 / Opus 4.8 / Opus 5 / Sonnet 5 はいずれも既定 high（ただし Fable 5・Opus 4.8・Opus 4.7 は初回起動時にモデル既定を保持する hold がある）。本 claim 側（high が既定）が正しく、SlashCommands.tsx 側の記述を要修正。 2026-11-07再照合: highが既定なのはOpus 5.5 / Sonnet 5.5 / Haiku 5.5 / Opus 4.7以外のモデルに限られ、既定モデルのOpus 5.5はmediumになった。highの説明も「バランス」から検証重視の作業向けに変わった。 2026-12-11再照合: mediumが既定のモデルにFable 5.2が加わった。教材のmediumとhighの説明にFable 5.2を足し、fableエイリアスの解決先もFable 5.2に直した。"
+  "evidence": "WebFetch で https://code.claude.com/docs/en/model-config を取得し「Adjust effort level」「Choose an effort level」節を確認。`high` = 「Balances token usage and intelligence」＝「トークン消費と知能のバランス」、「The default suits most coding tasks」＝「大半のタスクに適する」に一致。API 側 https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の表も「| `high` (default) | Claude almost always thinks. Provides deep reasoning on complex tasks. |」で既定を裏付ける。批判点への回答: 入力の why にある「Fable 5・Opus 4.7 以降は xhigh が既定」は公式と食い違う。xhigh 既定は Opus 4.7 のみで、Fable 5 / Opus 4.8 / Opus 5 / Sonnet 5 はいずれも既定 high（ただし Fable 5・Opus 4.8・Opus 4.7 は初回起動時にモデル既定を保持する hold がある）。本 claim 側（high が既定）が正しく、SlashCommands.tsx 側の記述を要修正。 2026-11-07再照合: highが既定なのはOpus 5.5 / Sonnet 5.5 / Haiku 5.5 / Opus 4.7以外のモデルに限られ、既定モデルのOpus 5.5はmediumになった。highの説明も「バランス」から検証重視の作業向けに変わった。 2026-12-11再照合: mediumが既定のモデルにFable 5.2が加わった。教材のmediumとhighの説明にFable 5.2を足し、fableエイリアスの解決先もFable 5.2に直した。 2026-12-23再照合: 既定のeffortが箇条書きになり、mediumの範囲が「Opus 5.5以降・Sonnet 5.5以降」に広がった。本文も直した。"
  },
  {
   "file": "claude-code/claude-core/ExtendedThinking.tsx",
@@ -2514,19 +2514,19 @@
   "file": "claude-code/claude-core/ExtendedThinking.tsx",
   "claim": "thinking トークンは出力トークンとして課金されます（表示が折りたたまれていても課金対象）。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
-  "quote": "Thinking incurs charges for:\n\n* Tokens Claude uses while thinking (billed as output tokens)  [...]  What you're billed for is the same regardless of the `display` setting; only what you see changes  [...]  The billed output token count does **not** match the visible token count in the response. You are billed for the full thinking process, not the thinking content visible in the response.",
+  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking/pricing",
+  "quote": "Thinking has no separate price. The tokens that Claude uses to think are billed as output tokens, whether or not the response shows them.",
   "correction": "",
-  "evidence": "WebFetch で https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の Pricing 節を取得。「Tokens Claude uses while thinking (billed as output tokens)」が逐語で存在し、display 設定（summarized / omitted）にかかわらず「Output tokens (billed): The full thinking tokens Claude generated internally」と表に明記されているため、「表示が折りたたまれていても課金対象」も裏が取れる。関連して https://platform.claude.com/docs/en/build-with-claude/extended-thinking にも「monitor the `usage.output_tokens_details.thinking_tokens` field in the response, which reports how many of the billed output tokens were internal reasoning」がある。"
+  "evidence": "WebFetch で https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost の Pricing 節を取得。「Tokens Claude uses while thinking (billed as output tokens)」が逐語で存在し、display 設定（summarized / omitted）にかかわらず「Output tokens (billed): The full thinking tokens Claude generated internally」と表に明記されているため、「表示が折りたたまれていても課金対象」も裏が取れる。関連して https://platform.claude.com/docs/en/build-with-claude/extended-thinking にも「monitor the `usage.output_tokens_details.thinking_tokens` field in the response, which reports how many of the billed output tokens were internal reasoning」がある。 2026-12-23再照合: 思考の文書が分かれ、課金の説明はThinking pricingのページへ移った。内容は同じ。"
  },
  {
   "file": "claude-code/claude-core/TokenOptimization.tsx",
   "claim": "xhigh より深い推論。Fable 5 / Opus 4.7 以降などで利用可能。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/model-config",
-  "quote": "| Fable models | `low`, `medium`, `high`, `xhigh`, `max` |\n| Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7 | `low`, `medium`, `high`, `xhigh`, `max` |",
+  "quote": "| Fable models | `low`, `medium`, `high`, `xhigh`, `max` |\n| Opus 4.7 and later, Sonnet 5 and later, and Haiku 5.5 | `low`, `medium`, `high`, `xhigh`, `max` |",
   "correction": "",
-  "evidence": "公式ドキュメントの effort レベル表で、max を持つのは Fable 5 と Opus 5 / Sonnet 5 / Opus 4.8 / Opus 4.7。Opus 4.6 と Sonnet 4.6 は low / medium / high / max（xhigh なし）。フラグメント付き URL では Markdown 原文を取得できないため sourceUrl をページ本体に差し替えた。 2026-11-07再照合: Fable 5.1と5.5世代が表に加わったが、xhighがFable 5やOpus 4.7以降で使える点は同じ。 2026-12-11再照合: 表のFableの行が「Fable 5.1 and Fable 5」から「Fable models」にまとめられた。xhighとmaxを使えるモデルは同じ。"
+  "evidence": "公式ドキュメントの effort レベル表で、max を持つのは Fable 5 と Opus 5 / Sonnet 5 / Opus 4.8 / Opus 4.7。Opus 4.6 と Sonnet 4.6 は low / medium / high / max（xhigh なし）。フラグメント付き URL では Markdown 原文を取得できないため sourceUrl をページ本体に差し替えた。 2026-11-07再照合: Fable 5.1と5.5世代が表に加わったが、xhighがFable 5やOpus 4.7以降で使える点は同じ。 2026-12-11再照合: 表のFableの行が「Fable 5.1 and Fable 5」から「Fable models」にまとめられた。xhighとmaxを使えるモデルは同じ。 2026-12-23再照合: 対応表の行が「以降」でまとめられた。内容は同じ。"
  },
  {
   "file": "claude-code/claude-intro/ClaudeCodeIntro.tsx",
@@ -2667,10 +2667,10 @@
   "file": "threejs/basics/material.tsx",
   "claim": "一方、MeshStandardMaterial と MeshPhongMaterial はライトがないと真っ黒になります。",
   "verdict": "REFUTED",
-  "sourceUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r185/manual/en/materials.html",
-  "quote": "Note that setting the [...] property to a color on either a [...] to black (and [...] to 0 for phong) ends up looking just like the",
+  "sourceUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r160/docs/api/en/materials/MeshStandardMaterial.html",
+  "quote": "Emissive (light) color of the material, essentially a solid color unaffected by other lighting. Default is black.",
   "correction": "既定値のままなら真っ黒になるが、無条件ではない。MeshStandardMaterial / MeshPhongMaterial は emissive（既定 (0,0,0)）に色を設定すればライトが 1 つも無くてもその色で描画される。公式ドキュメントは emissive を \"Emissive (light) color of the material, essentially a solid color unaffected by other lighting.\" と定義しており、ライティングの影響を受けない成分であることを明記している（envMap を設定した場合も同様に光源なしで色が出る）。教材は「emissive も envMap も設定していない既定の状態では真っ黒になる」と条件を明示するのが正確。",
-  "evidence": "公式マニュアルの Materials ページ (https://threejs.org/manual/en/materials.html, curl 200) に上記引用があり、Phong に emissive を与えると MeshBasicMaterial と同じ見た目になる＝ライトの有無に依存しない発色が起きることが一次情報で明示されている。加えて MeshStandardMaterial / MeshPhongMaterial 双方の API ドキュメント (https://threejs.org/docs/pages/MeshStandardMaterial.html, https://threejs.org/docs/pages/MeshPhongMaterial.html, いずれも curl 200) の .emissive 項が \"Emissive (light) color of the material, essentially a solid color unaffected by other lighting.\" / \"Default is (0,0,0).\" と記載。既定が (0,0,0) なので既定条件下では教材の記述どおり黒くなるが、「ライトがないと真っ黒になります」という無条件の断定は一次情報と食い違う。なお同 InfoBox 前半の MeshBasicMaterial に関する記述は https://threejs.org/docs/pages/MeshBasicMaterial.html の \"This material is not affected by lights.\" と一致しており問題ない。 2026-11-07再照合: threejs.org/manualが404になったので、r185のソースへ版固定で移した。"
+  "evidence": "公式マニュアルの Materials ページ (https://threejs.org/manual/en/materials.html, curl 200) に上記引用があり、Phong に emissive を与えると MeshBasicMaterial と同じ見た目になる＝ライトの有無に依存しない発色が起きることが一次情報で明示されている。加えて MeshStandardMaterial / MeshPhongMaterial 双方の API ドキュメント (https://threejs.org/docs/pages/MeshStandardMaterial.html, https://threejs.org/docs/pages/MeshPhongMaterial.html, いずれも curl 200) の .emissive 項が \"Emissive (light) color of the material, essentially a solid color unaffected by other lighting.\" / \"Default is (0,0,0).\" と記載。既定が (0,0,0) なので既定条件下では教材の記述どおり黒くなるが、「ライトがないと真っ黒になります」という無条件の断定は一次情報と食い違う。なお同 InfoBox 前半の MeshBasicMaterial に関する記述は https://threejs.org/docs/pages/MeshBasicMaterial.html の \"This material is not affected by lights.\" と一致しており問題ない。 2026-11-07再照合: threejs.org/manualが404になったので、r185のソースへ版固定で移した。 2026-12-23再照合: 以前の引用は断片をつないだもので文になっていなかった。判定の根拠そのものを述べたr160の文書の一文へ取り直した。"
  },
  {
   "file": "threejs/basics/light.tsx",
@@ -2919,10 +2919,10 @@
   "file": "vue/nuxt-server/ServerApi.tsx",
   "claim": "/api を付けない任意パス（/health 等）",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://github.com/nuxt/nuxt/blob/main/docs/2.directory-structure/1.server.md",
+  "sourceUrl": "https://github.com/nuxt/nuxt/blob/v4.7.1/docs/2.directory-structure/1.server.md",
   "quote": "Files inside the `~~/server/api` are automatically prefixed with `/api` in their route.\n\n:video-accordion{title=\"Watch a video from Vue School on API routes\" videoId=\"761468863\" platform=\"vimeo\"}\n\nTo add server routes without `/api` prefix, put them into `~~/server/routes` directory.",
   "correction": "",
-  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md を base64 デコードして 52-66 行を確認。続けて \"Given the example above, the `/hello` route will be accessible at <http://localhost:3000/hello>.\" とあり、server/routes/health.ts が /health になるという教材の表記（ServerApi.tsx 47-50 行）と一致する。冒頭のディレクトリ構造図にも `---| routes/ -----| bonjour.ts    # /bonjour` と書かれている。"
+  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md を base64 デコードして 52-66 行を確認。続けて \"Given the example above, the `/hello` route will be accessible at <http://localhost:3000/hello>.\" とあり、server/routes/health.ts が /health になるという教材の表記（ServerApi.tsx 47-50 行）と一致する。冒頭のディレクトリ構造図にも `---| routes/ -----| bonjour.ts    # /bonjour` と書かれている。 2026-12-23再照合: mainで文書が移動して404になったため、同じ内容を持つv4.7.1のタグへ固定した。"
  },
  {
   "file": "vue/nuxt-server/ServerApi.tsx",
@@ -3532,9 +3532,9 @@
   "claim": "Grid アイテムの min-width のデフォルト値は auto です。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://drafts.csswg.org/css-sizing-3/#min-size-properties",
-  "quote": "are sizing properties that specify the minimum width (“min width”) and minimum height (“min height”) [...] Note: The initial value of auto is new; in [CSS2] the initial value was zero.",
+  "quote": "Note: The initial value of auto is new; in [CSS2] the initial value was zero.",
   "correction": "",
-  "evidence": "curl で https://drafts.csswg.org/css-sizing-3/ を取得し §3.1.2 の propdef（Name: min-width, min-height / Initial: auto / Applies to: all elements that accept width or height）と上記注記を確認。grid item 固有の意味は https://drafts.csswg.org/css-grid-2/#min-size-auto §6.6 が定め、「To provide a more reasonable default minimum size for grid items, the used value of its automatic minimum size in a given axis is the content-based minimum size if all of the following are true: its computed overflow is not a scrollable overflow value / it spans at least one track in that axis whose min track sizing function is auto / if it spans more than one track in that axis, none of those tracks are flexible」と規定。初期値が auto である点は仕様どおり。 2026-11-07再照合: 定義文がlogical propertiesを含む形に書き直され、初期値autoは同じ。"
+  "evidence": "curl で https://drafts.csswg.org/css-sizing-3/ を取得し §3.1.2 の propdef（Name: min-width, min-height / Initial: auto / Applies to: all elements that accept width or height）と上記注記を確認。grid item 固有の意味は https://drafts.csswg.org/css-grid-2/#min-size-auto §6.6 が定め、「To provide a more reasonable default minimum size for grid items, the used value of its automatic minimum size in a given axis is the content-based minimum size if all of the following are true: its computed overflow is not a scrollable overflow value / it spans at least one track in that axis whose min track sizing function is auto / if it spans more than one track in that axis, none of those tracks are flexible」と規定。初期値が auto である点は仕様どおり。 2026-11-07再照合: 定義文がlogical propertiesを含む形に書き直され、初期値autoは同じ。 2026-12-23再照合: 文の途中から始まる断片をやめ、初期値がautoであることを述べた注記だけを引用にした。"
  },
  {
   "file": "react/css-layout/CssGrid.tsx",
@@ -3649,9 +3649,9 @@
   "claim": "npm install -g @anthropic-ai/claude-code",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/setup",
-  "quote": "You can also install Claude Code as a global npm package. The npm package requires Node.js 22 or later. [...] npm install -g @anthropic-ai/claude-code",
+  "quote": "You can also install Claude Code as a global npm package. The npm package requires [Node.js 18 or later](https://nodejs.org/en/download). [...] npm install -g @anthropic-ai/claude-code",
   "correction": "",
-  "evidence": "引用からコードフェンスの言語ラベル行を外し、地の文とコマンド 1 行に取り直した（https://code.claude.com/docs/en/setup の 'Install with npm' 節）。`npm view @anthropic-ai/claude-code version` → 2.1.233。同ページでは Native Install（curl -fsSL https://claude.ai/install.sh | bash）が Recommended とされ、npm は 'also' の位置づけである点は付記に値する。 2026-11-07再照合: コマンドは同じだが「As of v2.1.198」が本文から消え、changelogにも該当の記載がないため版条件の裏づけがなくなった。"
+  "evidence": "引用からコードフェンスの言語ラベル行を外し、地の文とコマンド 1 行に取り直した（https://code.claude.com/docs/en/setup の 'Install with npm' 節）。`npm view @anthropic-ai/claude-code version` → 2.1.233。同ページでは Native Install（curl -fsSL https://claude.ai/install.sh | bash）が Recommended とされ、npm は 'also' の位置づけである点は付記に値する。 2026-11-07再照合: コマンドは同じだが「As of v2.1.198」が本文から消え、changelogにも該当の記載がないため版条件の裏づけがなくなった。 2026-12-23再照合: npm版の要件がNode.js 22以上から18以上へ変わった（npmの2.1.357のenginesも>=18.0.0）。本文も直した。"
  },
  {
   "file": "git/ai-agent/SubTools.tsx",
@@ -3793,9 +3793,9 @@
   "claim": "プラグインはグローバルにインストールされ、すべてのプロジェクトで利用可能。特定のプロジェクトでのみ使用したい場合は、CLAUDE.md でプラグインの Skills を参照する運用が推奨される。",
   "verdict": "REFUTED",
   "sourceUrl": "https://code.claude.com/docs/en/plugins",
-  "quote": "When you install a plugin, you pick a scope, and the scope decides who the plugin is enabled for:\n\n* **User scope**: enabled for you in every project on this computer\n* **Project scope**: enabled for everyone who works in this repository, through the committed `.claude/settings.json`. Each collaborator still installs it on their own machine\n* **Local scope**: enabled for you in this repository only",
+  "quote": "* **User scope**: enabled for you in every project on this computer\n* **Project scope**: enabled for everyone who works in this repository, through the committed `.claude/settings.json`. Each collaborator still [installs it on their own machine](https://code.claude.com/docs/en/plugins/loading.md#enabled-in-project-settings-but-not-installed)\n* **Local scope**: enabled for you in this repository only",
   "correction": "プラグインのインストールスコープは user / project / local / managed の 4 種類。全プロジェクトで使えるのは既定の user スコープだけで、特定プロジェクトに限定したい場合は `claude plugin install <plugin>@<marketplace> --scope project`（`.claude/settings.json` に書かれ、リポジトリの共同作業者と共有）または `--scope local`（`.claude/settings.local.json`、自分だけ）を使う。「CLAUDE.md でプラグインの Skills を参照する運用が推奨される」という記述は公式ドキュメントに存在せず、推奨されているのはスコープ指定でのインストール。",
-  "evidence": "https://code.claude.com/docs/en/plugins-reference（curl 200、.md も 200）の「Plugin installation scopes」節に上記の表。同ページの CLI リファレンスに \"| `-s, --scope <scope>` | Installation scope: `user`, `project`, or `local` | `user` |\" および実例 \"# Install to project scope (shared with team)\\nclaude plugin install formatter@my-marketplace --scope project\"、\"# Install to local scope (not shared with team)\\nclaude plugin install formatter@my-marketplace --scope local\" がある。さらに \"Scope determines which settings file the installed plugin is added to. For example, `--scope project` writes to `enabledPlugins` in .claude/settings.json\"。CLAUDE.md を使ってプラグインのスコープを絞る運用の記述は plugins / plugins-reference / discover-plugins のいずれにも見当たらなかった。なお当該 claim の文面は現在の PluginsEcosystem.tsx には残っておらず、95 行目・138〜139 行目でスコープ（managed / user / project / local）に基づく正しい説明に置き換わっている。 （2026-08-23 再照合）HTML 版には Markdown の強調や表がそのまま現れないため、同じ内容を返す .md 版へ出典を移した。 （2026-08-23 再照合）元の引用は Markdown の表を桁揃えの空白ごと貼っていたため、列幅が変わった時点で外れていた。表の枠ではなくセルの文言だけを逐語で引くように取り直した。plugin には user / project / local / managed のスコープがあり、project スコープはバージョン管理で共有できるので、グローバル固定でも CLAUDE.md での回避が要るわけでもない。判定 REFUTED は変わらない。 2026-11-07再照合: スコープの説明はplugins-referenceからpluginsへ移ったが反証は有効で、教材はすでにスコープ前提の記述へ修正済み。"
+  "evidence": "https://code.claude.com/docs/en/plugins-reference（curl 200、.md も 200）の「Plugin installation scopes」節に上記の表。同ページの CLI リファレンスに \"| `-s, --scope <scope>` | Installation scope: `user`, `project`, or `local` | `user` |\" および実例 \"# Install to project scope (shared with team)\\nclaude plugin install formatter@my-marketplace --scope project\"、\"# Install to local scope (not shared with team)\\nclaude plugin install formatter@my-marketplace --scope local\" がある。さらに \"Scope determines which settings file the installed plugin is added to. For example, `--scope project` writes to `enabledPlugins` in .claude/settings.json\"。CLAUDE.md を使ってプラグインのスコープを絞る運用の記述は plugins / plugins-reference / discover-plugins のいずれにも見当たらなかった。なお当該 claim の文面は現在の PluginsEcosystem.tsx には残っておらず、95 行目・138〜139 行目でスコープ（managed / user / project / local）に基づく正しい説明に置き換わっている。 （2026-08-23 再照合）HTML 版には Markdown の強調や表がそのまま現れないため、同じ内容を返す .md 版へ出典を移した。 （2026-08-23 再照合）元の引用は Markdown の表を桁揃えの空白ごと貼っていたため、列幅が変わった時点で外れていた。表の枠ではなくセルの文言だけを逐語で引くように取り直した。plugin には user / project / local / managed のスコープがあり、project スコープはバージョン管理で共有できるので、グローバル固定でも CLAUDE.md での回避が要るわけでもない。判定 REFUTED は変わらない。 2026-11-07再照合: スコープの説明はplugins-referenceからpluginsへ移ったが反証は有効で、教材はすでにスコープ前提の記述へ修正済み。 2026-12-23再照合: スコープの説明の前置きが変わっただけで、3つのスコープの内容は同じ。"
  },
  {
   "file": "react/nextjs-css/TailwindMui.tsx",
@@ -3892,9 +3892,9 @@
   "claim": "Claude Code は git status、git log などのコマンドを自動的に実行して、 結果をわかりやすく説明してくれます。コマンドを覚える必要はありません。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://code.claude.com/docs/en/permissions",
-  "quote": "Claude Code recognizes a built-in set of Bash commands as read-only and runs them without a permission prompt in every mode [...] The set includes ls, cat, echo, pwd, head, tail, grep, find, wc, which, diff, stat, du, cd, and read-only forms of git.",
+  "quote": "A built-in set of read-only Bash commands can run without a prompt on paths in your [working directories](#working-directories). The set includes `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd`, and read-only forms of `git`.",
   "correction": "",
-  "evidence": "https://code.claude.com/docs/en/permissions.md を curl 取得（HTTP 200, 65917 bytes）し「Read-only commands」節を確認。読み取り専用の git 形式（git status / git log が該当）は全モードで許可プロンプトなしに実行される。裏取りとして https://code.claude.com/docs/en/security.md（curl 200）にも「A built-in set of read-only commands such as `ls`, `cat`, and `git status` runs without a prompt.」とあり git status が名指しされている。なお後半の「結果をわかりやすく説明してくれます」「コマンドを覚える必要はありません」は評価的表現で真偽確定の対象外とし、判定は前半の挙動（許可を求めずに自動実行するか）に対して行った。少数の例外（Manual モードでクォートなし glob を伴う git、別ディレクトリへの cd との複合コマンド等）は同ページに列挙されている。 2026-11-07再照合: 作業ディレクトリ外の読み取りをblockReadsOutsideWorkingDirectoriesで制限する例外が加わったが、git statusなどが自動で走るという主張は成り立つ。"
+  "evidence": "https://code.claude.com/docs/en/permissions.md を curl 取得（HTTP 200, 65917 bytes）し「Read-only commands」節を確認。読み取り専用の git 形式（git status / git log が該当）は全モードで許可プロンプトなしに実行される。裏取りとして https://code.claude.com/docs/en/security.md（curl 200）にも「A built-in set of read-only commands such as `ls`, `cat`, and `git status` runs without a prompt.」とあり git status が名指しされている。なお後半の「結果をわかりやすく説明してくれます」「コマンドを覚える必要はありません」は評価的表現で真偽確定の対象外とし、判定は前半の挙動（許可を求めずに自動実行するか）に対して行った。少数の例外（Manual モードでクォートなし glob を伴う git、別ディレクトリへの cd との複合コマンド等）は同ページに列挙されている。 2026-11-07再照合: 作業ディレクトリ外の読み取りをblockReadsOutsideWorkingDirectoriesで制限する例外が加わったが、git statusなどが自動で走るという主張は成り立つ。 2026-12-23再照合: 「作業ディレクトリ内のパスに対して」という条件が明記された。git statusとgit logを確認なしで実行できる点は同じ。"
  },
  {
   "file": "git/ai-agent/ClaudeCodeBasics.tsx",
@@ -4135,9 +4135,9 @@
   "claim": "どのファイルが実際に読み込まれたかはセッション中に /context の Memory files で確認できる。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://docs.claude.com/en/docs/claude-code/memory",
-  "quote": "To confirm the file loaded, run /context all in a session and check the list under Memory files. In fullscreen mode, /context alone collapses that list.",
+  "quote": "To confirm the file loaded, run [`/context all`](https://code.claude.com/docs/en/commands#all-commands) in a new session and check the list under **Memory files**.",
   "correction": "",
-  "evidence": "memory.md 内に同じ案内が複数回出る。上記のほか「Run `/context` and check the list under **Memory files** to verify your CLAUDE.md and CLAUDE.local.md files loaded. If a file is missing there, Claude can't see it.」、および /memory の説明末尾に「To check which files actually loaded into the current session, run `/context`.」。表示項目名が Memory files であることと、「実際に読み込まれたファイル」を確認する用途である点の両方が公式原文で確定する。 2026-11-07再照合: 確認コマンドが/context allに変わり、フルスクリーンモードでは/contextだけだと一覧が畳まれる。"
+  "evidence": "memory.md 内に同じ案内が複数回出る。上記のほか「Run `/context` and check the list under **Memory files** to verify your CLAUDE.md and CLAUDE.local.md files loaded. If a file is missing there, Claude can't see it.」、および /memory の説明末尾に「To check which files actually loaded into the current session, run `/context`.」。表示項目名が Memory files であることと、「実際に読み込まれたファイル」を確認する用途である点の両方が公式原文で確定する。 2026-11-07再照合: 確認コマンドが/context allに変わり、フルスクリーンモードでは/contextだけだと一覧が畳まれる。 2026-12-23再照合: 全画面表示の但し書きが無くなった。確かめ方は同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/AgentDocs.tsx",
@@ -6565,9 +6565,9 @@
   "claim": "Haiku 高速、軽量 最も安価 / Sonnet バランス型 中程度 / Opus 最高性能 最も高価",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md",
-  "quote": "| The highest available capability | Claude Fable 5.2 | Agent sessions that run for hours, multistep deep research, analysis carried through to a finished document, spreadsheet, or deck |\n| Complex agentic coding and enterprise work | Claude Opus 5.5 | Multihour autonomous coding agents, large-scale refactoring, complex systems engineering, vision-heavy workflows, computer use |\n| Speed and capability for well-scoped coding, agent, and enterprise workloads | Claude Sonnet 5.5 | Bug fixes, targeted code generation, data analysis, content creation, visual understanding, agentic tool use |\n| The lowest latency and price | Claude Haiku 5.5 | Real-time applications, high-volume intelligent processing, cost-sensitive deployments needing strong reasoning, subagent tasks |",
+  "quote": "| The highest available capability | Claude Fable 5.2 | Agent sessions that run for hours, multistep deep research, analysis carried through to a finished document, spreadsheet, or deck |\n| Complex agentic coding and enterprise work | Claude Opus 5.6 | Multihour autonomous coding agents, large-scale refactoring, complex systems engineering, vision-heavy workflows, computer use |\n| Speed and capability for well-scoped coding, agent, and enterprise workloads | Claude Sonnet 5.6 | Bug fixes, targeted code generation, data analysis, content creation, visual understanding, agentic tool use |\n| The lowest latency and price | Claude Haiku 5.5 | Real-time applications, high-volume intelligent processing, cost-sensitive deployments needing strong reasoning, subagent tasks |",
   "correction": "",
-  "evidence": "Anthropic 公式 pricing の Model pricing 表を取得。Base Input / Output は Claude Haiku 4.5 が $1 / $5、Claude Sonnet 5 が $2 / $10、Claude Opus 5 が $5 / $25 で、Haiku < Sonnet < Opus の順位は現行世代でも成立している。 2026-08-23 に https://platform.claude.com/docs/en/about-claude/pricing.md を取得し直し、Cost optimization strategies 節に 3 モデルの使い分けを 1 文で並べた記述が在ることを確認して引用を取り直した。元の引用は表セル | Claude Haiku 4.5 の断片で、速度・性能・価格の序列を何も裏づけていなかった。 2026-12-11再照合: Cost optimization strategiesの文が「Opus 5.5から始め、effortを下げるかSonnet 5.5やHaiku 5.5を試す」に変わり、3モデルの使い分けを並べた文は消えた。料金表ではHaiku、Sonnet、Opusの順に高く、その上にFableがある。教材の表はOpusを最高性能で最も高価としていたので、Opusの行を直し、Fableの行を足した。 引用は、choosing-a-modelのModel selection matrixの連続した4行に替え、出典もそこへ移した（最高の能力がFable 5.2、最も低いレイテンシと価格がHaiku 5.5）。価格の順はpricingの表で確かめた。"
+  "evidence": "Anthropic 公式 pricing の Model pricing 表を取得。Base Input / Output は Claude Haiku 4.5 が $1 / $5、Claude Sonnet 5 が $2 / $10、Claude Opus 5 が $5 / $25 で、Haiku < Sonnet < Opus の順位は現行世代でも成立している。 2026-08-23 に https://platform.claude.com/docs/en/about-claude/pricing.md を取得し直し、Cost optimization strategies 節に 3 モデルの使い分けを 1 文で並べた記述が在ることを確認して引用を取り直した。元の引用は表セル | Claude Haiku 4.5 の断片で、速度・性能・価格の序列を何も裏づけていなかった。 2026-12-11再照合: Cost optimization strategiesの文が「Opus 5.5から始め、effortを下げるかSonnet 5.5やHaiku 5.5を試す」に変わり、3モデルの使い分けを並べた文は消えた。料金表ではHaiku、Sonnet、Opusの順に高く、その上にFableがある。教材の表はOpusを最高性能で最も高価としていたので、Opusの行を直し、Fableの行を足した。 引用は、choosing-a-modelのModel selection matrixの連続した4行に替え、出典もそこへ移した（最高の能力がFable 5.2、最も低いレイテンシと価格がHaiku 5.5）。価格の順はpricingの表で確かめた。 2026-12-23再照合: 表のOpusとSonnetが5.6になった。段の並びは同じ。"
  },
  {
   "file": "ai-ml/ai-overview/Landscape.tsx",

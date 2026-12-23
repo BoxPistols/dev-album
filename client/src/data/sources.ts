@@ -104,6 +104,18 @@ export const CURATED_SOURCES: Source[] = [
     usedBy: ["/git/flow-automation/notifications"],
   },
   {
+    id: "claude-thinking-configuration",
+    title: "Claude API: Thinking configuration",
+    url: "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration",
+    kind: "official-docs",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "| [Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) | Adaptive | Adaptive | 400 error | 400 error |",
+      "`max_tokens` covers thinking and text together, and Claude doesn’t write past it.",
+    ],
+    usedBy: ["/ai-ml/lmops/llm-basics", "/ai-ml/lmops/lmops-workflow"],
+  },
+  {
     id: "claude-code-memory",
     title: "Claude Code — How Claude remembers your project",
     url: "https://code.claude.com/docs/en/memory",
