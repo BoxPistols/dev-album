@@ -164,6 +164,7 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 | `/create-page` | 新規教材ページ作成（ルーティング込み） |
 | `/academic-page` | 一次情報に基づく教材ページ作成（出典を機械検証できる形で残す） |
 | `/evidence-check` | 教材の記述が一次情報に基づいているかを検証 |
+| `/photoreal-scene` | 3D描画の写実性を上げる・場面を部品に分ける（撮影と画像の比較の道具付き） |
 
 ### Commands（`/project:コマンド名` で呼び出し）
 

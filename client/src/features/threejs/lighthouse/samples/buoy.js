@@ -9,14 +9,20 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
 document.body.appendChild(renderer.domElement);
+
+// 光：空と海からのやわらかい光と、影を落とす太陽
 scene.add(new THREE.HemisphereLight(0xeaf4fa, 0x4f7f88, 2.4));
 const sun = new THREE.DirectionalLight(0xffd9a8, 2);
 sun.position.set(-3.4, 2, -5);                   // 奥から低く照らすと、波の面が光る
 sun.castShadow = true;
+sun.shadow.radius = 6;
+sun.shadow.blurSamples = 16;
+sun.shadow.bias = -0.0002;
 scene.add(sun);
 
-// 水面：網の点を、毎フレーム動かす
+// 水面：網の点を、1枚描くごとに動かす
 const water = new THREE.Mesh(
   new THREE.PlaneGeometry(20, 20, 120, 120).rotateX(-Math.PI / 2),
   new THREE.MeshStandardMaterial({ color: 0x1b5a68, roughness: 0.15 })

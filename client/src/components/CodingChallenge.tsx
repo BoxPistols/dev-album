@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useId } from 'react';
 import { Code2, CheckCircle2, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
-import { Highlight, themes } from 'prism-react-renderer';
+import { Highlight } from 'prism-react-renderer';
+import { CODE_THEME } from '@/lib/codeTheme';
 import {
   buildPreviewHtml,
   buildThreePreviewHtml,
@@ -225,7 +226,7 @@ export function HighlightedEditor({
   const escapedRef = useRef(false);
   const hintId = useId();
   const language = detectLanguage(code);
-  const editorHeight = Math.max(minHeight, (code.split('\n').length + 1) * 20.8 + 32);
+  const editorHeight = Math.max(minHeight, (code.split('\n').length + 1) * 22.75 + 32);
 
   const handleScroll = () => {
     if (highlightRef.current && textareaRef.current) {
@@ -243,7 +244,7 @@ export function HighlightedEditor({
         className="absolute inset-0 overflow-auto pointer-events-none"
         aria-hidden="true"
       >
-        <Highlight theme={themes.vsDark} code={code} language={language}>
+        <Highlight theme={CODE_THEME} code={code} language={language}>
           {({ tokens, getLineProps, getTokenProps }) => (
             <pre
               className="py-4 px-5 font-mono text-sm leading-relaxed m-0 bg-[#1e1e2e] w-fit min-w-full min-h-full"

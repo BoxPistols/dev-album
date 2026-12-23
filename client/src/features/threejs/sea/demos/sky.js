@@ -1,5 +1,5 @@
 // ---- 組み立て：空を見回す ----
-const params = { sun: 12, azimuth: 60, haze: 1, cover: 0.45, again: true };
+const params = { sun: 12, azimuth: 60, haze: 1, cover: 0.3, again: true };
 listen(params, (p) => {
   airUniforms.uAgain.value = p.again ? 1 : 0;
   cloudUniforms.uCover.value = p.cover;

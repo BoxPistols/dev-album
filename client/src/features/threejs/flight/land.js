@@ -232,11 +232,9 @@ const LAND_LIGHT_GLSL = `
   // baseは地形のおおまかな向き、gapはすき間の暗さ、thinは葉のように光が透ける割合
   vec3 litBy(vec3 albedo, vec3 p, vec3 v, vec3 n, vec3 base, float gap, float thin) {
     vec2 lit = mix(vec2(1.0), lightAt(p.xz), uAir);
-    vec3 cloudAt = vec3(p.x, 0.0, p.z) * 1e-3 + uSun * ((1.7 - p.y * 1e-3) / max(uSun.y, 0.08));
-    float clouds = mix(0.12, 1.0, exp(-cloudDensity(vec3(cloudAt.x, 1.7, cloudAt.z), 0.25, 0.0) * 14.0));
     vec3 up = normalize(vec3(n.x, max(n.y, 0.12), n.z));
     vec3 sky = textureLod(tPano, skyUv(up), 7.0).rgb * uSunPower;
-    vec3 sun = uSunColor * clouds * lit.r;
+    vec3 sun = uSunColor * cloudShade(p, uSun) * lit.r;
     float face = max(dot(n, uSun), 0.0) * smoothstep(-0.05, 0.12, dot(base, uSun));
     float through = thin * 0.24 * pow(max(dot(-v, uSun), 0.0), 2.0);
     vec3 direct = sun * (face / PI * mix(1.0, gap, 0.7) + through / PI + 0.018 * lit.g);
@@ -487,7 +485,8 @@ const SHORE_GLSL = LAND_GLSL + `
     float beat = sin(d * 1.5 + uTime * 0.7 + n * 14.0);
     float edge = (1.0 - smoothstep(0.1, 2.4, d)) * (0.42 + 0.4 * smoothstep(0.1, 0.95, beat));
     float rolling = (1.0 - smoothstep(2.0, 6.0, d)) * smoothstep(0.72, 1.0, beat) * 0.5;
-    return edge + rolling + wall * (0.35 + 0.5 * n);
+    float strong = edge + rolling + wall * (0.35 + 0.5 * n);
+    return strong * strong * strong;                                     // 弱い所ほど、泡が覆う面積を小さくして、浅瀬の色を残す
   }
   // 浅い所は底の砂が透ける。水は赤い光から先に吸うので、深い所ほど青緑色に見える
   vec3 extraBody(vec3 p, vec3 body, vec3 light) {

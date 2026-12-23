@@ -27,12 +27,12 @@ interface Weather {
   swell: number;
 }
 
-const NOON: Weather = { sun: 38, azimuth: 60, cover: 50, haze: 1, wind: 9, fetch: 90, swell: 1.6 };
+const NOON: Weather = { sun: 38, azimuth: 60, cover: 25, haze: 1, wind: 9, fetch: 90, swell: 1.6 };
 const WEATHERS: readonly { name: string; values: Weather }[] = [
   { name: "昼", values: NOON },
-  { name: "朝", values: { sun: 9, azimuth: 150, cover: 38, haze: 2.4, wind: 4, fetch: 60, swell: 0.6 } },
-  { name: "夕方", values: { sun: 4, azimuth: 118, cover: 55, haze: 1.3, wind: 7, fetch: 90, swell: 1.2 } },
-  { name: "荒れた海", values: { sun: 30, azimuth: 60, cover: 100, haze: 3, wind: 18, fetch: 140, swell: 3 } },
+  { name: "朝", values: { sun: 9, azimuth: 150, cover: 20, haze: 2.4, wind: 4, fetch: 60, swell: 0.6 } },
+  { name: "夕方", values: { sun: 4, azimuth: 118, cover: 35, haze: 1.3, wind: 7, fetch: 90, swell: 1.2 } },
+  { name: "荒れた海", values: { sun: 30, azimuth: 60, cover: 90, haze: 2, wind: 18, fetch: 140, swell: 3 } },
 ];
 
 export default function OceanVoyagePage() {
@@ -139,7 +139,7 @@ export default function OceanVoyagePage() {
           <tbody>
             <tr className="border-t border-border"><td className="p-2">海面・空・船</td><td className="p-2">約169万画素。輪郭は1画素を4点で調べる</td><td className="p-2">画面の解像度。にじみも一緒に軽くなる（波と雲の量は変わらない）</td></tr>
             <tr className="border-t border-border"><td className="p-2">波（FFT）</td><td className="p-2">約354万画素。1画素の計算は軽い</td><td className="p-2">一辺を256から128へ。約4分の1になる</td></tr>
-            <tr className="border-t border-border"><td className="p-2">雲</td><td className="p-2">約7万画素。1画素につき最大128歩進むので重い</td><td className="p-2">画像の大きさと、歩数</td></tr>
+            <tr className="border-t border-border"><td className="p-2">雲</td><td className="p-2">約7万画素。雲のある向きでは、1画素につき最大300歩進むので重い</td><td className="p-2">画像の大きさと、歩数</td></tr>
             <tr className="border-t border-border"><td className="p-2">にじみ</td><td className="p-2">約113万画素。1画素につき10回あまり読むだけ</td><td className="p-2">画面の解像度に合わせて減る</td></tr>
           </tbody>
         </table>
@@ -147,8 +147,9 @@ export default function OceanVoyagePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         このデモは、スマートフォンやGPUを使えない環境では、最初から雲と波の画像を小さくします。それ以外の環境でも、描く間隔が延びてきたら画面の解像度を1段ずつ下げます。
       </p>
-      <CodeBlock language="js" title="間に合わないときだけ、解像度を下げる" code={excerpt(SEA.stage, "// 45フレームか3秒の平均が", "  resize();") + "\n}"} />
+      <CodeBlock language="js" title="間に合わないときだけ、解像度を下げる" code={excerpt(SEA.stage, "// 45フレームか3秒の平均が", "stale = true;") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>stale</code>は、次に描く直前に画像の大きさを変えるための印です。描いた後に変えると、その1枚だけ画面が真っ黒になります。
         下げても速くならないときは、元に戻します。省電力の設定で描く回数が抑えられていると、いくら解像度を下げても回数は増えず、画質だけが落ちるためです。
         ほかに、画面の外にある間は描かない、OSで動きを減らす設定なら止めた状態から始める、という2つも土台の部品に入れてあります。重い3Dほど、この気配りで使いやすさが変わります。
       </p>

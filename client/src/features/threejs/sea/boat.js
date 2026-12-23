@@ -234,7 +234,7 @@ const BOAT_GLSL = `
     float edge = (1.0 - smoothstep(0.0, 1.1, side - hull(b.x))) * (1.0 - smoothstep(4.6, 5.9, b.x)) * smoothstep(-6.5, -5.0, b.x);          // 船べりで砕ける波
     float arm = exp(-pow((side - 0.35 - bow * 0.34) / (0.28 + bow * 0.035), 2.0)) * smoothstep(0.0, 1.0, bow) * exp(-bow * 0.075);   // 船首から斜めに広がる波
     // 帯の縁と濃さを、まだらに崩す
-    float rag = texture(tFoam, p / 13.0).g * 0.6 + texture(tFoam, p / 4.3).g * 0.4 - 0.57;
+    float rag = texture(tFoam, p / 27.0).b * 0.6 + texture(tFoam, p / 11.0).r * 0.4 - 0.48;
     // 船尾に残る泡の帯
     float w = 1.3 + back * 0.05, trail = 1.0 - smoothstep(0.0, w, side + rag * w * 1.8);
     trail *= (1.0 - smoothstep(-6.0, -4.6, b.x)) * exp(-back * 0.045) * clamp(1.1 + rag * 2.2, 0.0, 1.4);

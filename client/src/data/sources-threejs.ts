@@ -2,6 +2,7 @@
 // 書式と規則はsources.tsと同じ（引用は逐語のみ）。
 // 論文の多くはPDFで配られていて、本文を機械で照合できない。著者の公開実装や、論文名を挙げている公式の実装を出典にしている。
 import type { Source } from "./sources";
+import { THREEJS_BASICS_SOURCES } from "./sources-threejs-basics";
 import { THREEJS_DATAVIZ_SOURCES } from "./sources-threejs-dataviz";
 import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
 import { THREEJS_PRACTICAL_SOURCES } from "./sources-threejs-practical";
@@ -194,6 +195,16 @@ const OCEAN_SOURCES: Source[] = [
     usedBy: [SURFACE],
   },
   {
+    id: "ocean-beaufort",
+    title: "Wikipedia: Beaufort scale（風力7の海面の様子）",
+    url: "https://en.wikipedia.org/w/index.php?title=Beaufort_scale&oldid=1390640738",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: ["white foam from breaking waves begins to be blown in streaks along the direction of the wind"],
+    note: "気象機関が使う階級の説明を並べた表。日付を固定した記事で文面を確かめられる",
+    usedBy: [SURFACE],
+  },
+  {
     id: "ocean-bloom-downsample",
     title: "Blender 4.2: にじみの縮小（明るい点の重みを下げる処理を含む）",
     url: `${BLENDER_GLARE}/compositor_glare_bloom_downsample.glsl`,
@@ -321,6 +332,7 @@ const OCEAN_SOURCES: Source[] = [
 
 /** 編ごとに書いた出典を、1つにまとめたもの */
 export const THREEJS_SOURCES: Source[] = [
+  ...THREEJS_BASICS_SOURCES,
   ...OCEAN_SOURCES,
   ...THREEJS_DATAVIZ_SOURCES,
   ...THREEJS_GAME_SOURCES,

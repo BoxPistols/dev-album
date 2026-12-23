@@ -378,7 +378,8 @@ function Buoy({ x }) {
 }
 
 function Buoys() {
-  const buoys = null;                           // ここを書き換える
+  // 次の行を書き換える
+  const buoys = null;
   return <group>{buoys}</group>;
 }
 

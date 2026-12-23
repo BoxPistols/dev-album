@@ -119,13 +119,13 @@ const BUTTERFLY = /* glsl */ `
 
 // まとめ：3枚に分け、位置のずれ・傾き・泡にする
 const ASSEMBLE = /* glsl */ `
-  uniform sampler2D tA, tB, tPrev; uniform int uIndex; uniform float uChop, uDt, uFoamAt;
+  uniform sampler2D tA, tB, tPrev; uniform int uIndex; uniform float uChop, uDt, uKeep, uFoamAt;
   void main() {
     ivec2 id = ivec2(gl_FragCoord.xy), p = id + ivec2(uIndex * N, 0);
     vec4 a = texelFetch(tA, p, 0), b = texelFetch(tB, p, 0);
     vec2 s = 1.0 + uChop * b.zw;
     float area = s.x * s.y - uChop * uChop * a.w * a.w;                  // 面の縮み具合。負なら折りたたまれている
-    float foam = texelFetch(tPrev, id, 0).a * exp(-uDt * 0.3);           // 前のフレームの泡を、少しずつ薄める
+    float foam = texelFetch(tPrev, id, 0).a * uKeep;                     // 前のフレームの泡を、少しずつ薄める
     foam = clamp(foam + max(0.0, uFoamAt - area) * 20.0 * uDt, 0.0, 1.0);
     vec2 slope = b.xy / max(s, 0.25);
     o0 = vec4(a.x * uChop, a.z, a.y * uChop, uIndex == 2 ? 0.0 : foam);
@@ -165,18 +165,19 @@ export function createWaves(gl: THREE.WebGLRenderer, light: boolean) {
   const butterfly = makePass(complex(n) + BUTTERFLY, { tA: { value: null }, tB: { value: null }, uHalf: { value: 1 }, uVertical: { value: false } });
   const assemble = makePass(complex(n) + ASSEMBLE, {
     tA: { value: null }, tB: { value: null }, tPrev: { value: null },
-    uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.8 },
+    uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uKeep: { value: 1 }, uFoamAt: { value: 0.766 },   // 泡が海を覆う割合が、風速から求める観測の式に近づく値
   });
   // 海面のシェーダーが読む値
   const uniforms: Uniforms = {
     tDisp0: { value: null }, tDisp1: { value: null }, tDisp2: { value: null },
     tSlope0: { value: null }, tSlope1: { value: null }, tSlope2: { value: null },
     uPatch: { value: new THREE.Vector3(...PATCH) }, uUse: { value: new THREE.Vector3(1, 1, 1) },
-    uCrest: { value: 1 },                                              // 波の峰の高さの目安（m）
+    uCrest: { value: 1 }, uStreak: { value: 0 },                       // 波の峰の高さの目安（m）、強い風で泡が筋になる割合
   };
 
   let current = "", side = 0;
-  function step(time: number, dt: number) {
+  /** keepは、前の泡を残す割合。0なら、泡の無い海から始める */
+  function step(time: number, dt: number, keep = Math.exp(-dt * 0.3)) {
     evolve.uniforms.uTime.value = time;
     drawPass(gl, evolve, work);
     for (const vertical of [false, true]) for (let half = 1; half < n; half *= 2) {
@@ -191,6 +192,7 @@ export function createWaves(gl: THREE.WebGLRenderer, light: boolean) {
     u.tA.value = work.textures[0];
     u.tB.value = work.textures[1];
     u.uDt.value = dt;
+    u.uKeep.value = keep;
     waves.forEach((pair, c) => {
       u.uIndex.value = c;
       u.tPrev.value = pair[side].textures[0];
@@ -212,7 +214,9 @@ export function createWaves(gl: THREE.WebGLRenderer, light: boolean) {
         spectrum.needsUpdate = true;
         const fetch = Math.min(wind.fetch, 2.32 * wind.wind ** 2);
         uniforms.uCrest.value = Math.max(0.15, Math.hypot(0.0072 * Math.sqrt(fetch) * wind.wind, wind.swell * 0.3));
-        if (!current) for (let i = 6; i > 0; i--) step(time - i * 0.5, 0.5);   // 少し前の時刻から計算して、泡をためておく
+        uniforms.uStreak.value = THREE.MathUtils.smoothstep(wind.wind, 11, 19);
+        // 最初と、止めている間に風が変わったときは、少し前の時刻から計算して、泡をためておく
+        if (!current || dt === 0) for (let i = 6; i > 0; i--) step(time - i * 0.5, 0.5, i === 6 ? 0 : undefined);
         current = key;
       }
       step(time, dt);
