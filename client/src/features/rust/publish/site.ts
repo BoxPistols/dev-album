@@ -15,9 +15,12 @@ const SAMPLE = { owner: "your-name", repo: "meisai" };
 
 const RULES = { owner: /^[a-z\d-]+$/i, repo: /^[\w.-]+$/ };
 
+/** 入れた名前。貼り付けたときに付く前後の空白は、見えないので除く */
+const nameOf = (names: Names, key: keyof typeof RULES) => names[key].trim();
+
 /** 使えない文字が入っているか。空は、まだ入れていないだけとみなす */
 export const isInvalid = (names: Names, key: keyof typeof RULES) =>
-  names[key] !== "" && !RULES[key].test(names[key]);
+  nameOf(names, key) !== "" && !RULES[key].test(nameOf(names, key));
 
 export interface Site {
   owner: string;
@@ -34,7 +37,7 @@ export interface Site {
 
 export function siteOf(names: Names): Site {
   const pick = (key: keyof typeof RULES) =>
-    RULES[key].test(names[key]) ? names[key] : SAMPLE[key];
+    RULES[key].test(nameOf(names, key)) ? nameOf(names, key) : SAMPLE[key];
   const owner = pick("owner");
   const repo = pick("repo");
   const remote =

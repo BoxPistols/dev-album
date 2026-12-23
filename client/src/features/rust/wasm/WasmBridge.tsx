@@ -160,11 +160,10 @@ export default function WasmBridge() {
               onChange={setIndex}
               nextLabel="次の行へ"
             />
-            <div
-              role="status"
-              className="min-h-64 rounded-lg border border-border bg-card p-3 text-foreground @min-[40rem]:min-h-40"
-            >
-              <p className="text-sm leading-relaxed">{note}</p>
+            <div className="min-h-64 rounded-lg border border-border bg-card p-3 text-foreground @min-[40rem]:min-h-40">
+              <p role="status" className="text-sm leading-relaxed">
+                {note}
+              </p>
               <p className="mt-2 text-xs text-muted-foreground">
                 JavaScriptの<code>{current.value.name}</code>
               </p>

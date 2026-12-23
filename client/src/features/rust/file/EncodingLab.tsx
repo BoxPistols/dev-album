@@ -121,17 +121,23 @@ export default function EncodingLab() {
         ))}
       </ul>
 
-      <div role="status">
-        {missing && (
-          <Verdict ok={false}>
-            「{missing.char}」は、Shift_JISの表に無い文字です
-          </Verdict>
-        )}
-        {name === "" && (
-          <p className="text-sm text-muted-foreground">
-            店名を入れると、読んだ文字が出ます。
-          </p>
-        )}
+      <div>
+        <div role="status">
+          {name === "" ? (
+            <p className="text-sm text-muted-foreground">
+              店名を入れると、読んだ文字が出ます。
+            </p>
+          ) : missing ? (
+            <Verdict ok={false}>
+              「{missing.char}」は、Shift_JISの表に無い文字です
+            </Verdict>
+          ) : (
+            <p className="sr-only">
+              {utf8 === null ? "Shift_JIS" : "UTF-8"}
+              として読み、店名は「{utf8 ?? shiftJis}」になる
+            </p>
+          )}
+        </div>
         {name !== "" && !missing && (
           <ol className="grid gap-2 lg:grid-cols-2">
             <Reading

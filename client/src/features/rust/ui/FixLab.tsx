@@ -32,7 +32,7 @@ export default function FixLab({ fix }: { fix: Fix }) {
   return (
     <LabFrame
       title={fix.title}
-      hint={`直し方を選ぶと、Rustのコンパイラー（rustc ${result.rustc}）に通した結果が出ます。`}
+      hint={`直し方を1つ選んでボタンを押すと、Rustのコンパイラー（rustc ${result.rustc}）に通した結果が出ます。`}
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0">

@@ -36,7 +36,7 @@ export function SnippetText({ result }: { result: SnippetResult }) {
       tabIndex={0}
       role="group"
       aria-label={KIND[result.kind].output}
-      className="max-h-72 overflow-auto rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="overflow-x-auto rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <code>{result.output}</code>
     </pre>

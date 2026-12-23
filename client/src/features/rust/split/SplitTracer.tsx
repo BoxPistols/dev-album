@@ -76,7 +76,7 @@ export default function SplitTracer() {
         onChange={(event) => setIndex(Number(event.target.value))}
         aria-label="何文字目を読んでいるか"
         aria-valuetext={position}
-        className="h-11 w-full accent-primary"
+        className="h-11 w-full rounded-lg accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
       {/* 狭い画面で、読んだ文字とボタンが同時に見えるように、変数より上に置く */}
       <StepControls

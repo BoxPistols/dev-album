@@ -6,7 +6,7 @@ import {
   MousePointerClick,
   type LucideIcon,
 } from "lucide-react";
-import { IconItem } from "../ui/parts";
+import { StepCards } from "../ui/parts";
 
 const STEPS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
   {
@@ -32,28 +32,11 @@ const STEPS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
   {
     icon: CornerDownLeft,
     title: "Enterを押す",
-    text: "月・金額・店名が並べば、読めています。合計の行などは、読めずに飛ばした行として番号が出ます。",
+    text: "月・金額・店名が並べば、読めています。合計の行や、値の途中で改行した続きの行などは、読めずに飛ばした行として番号が出ます。",
   },
 ];
 
 /** 自分の明細を、アプリに渡すまでの手順 */
 export default function OwnFileSteps() {
-  return (
-    <ol className="not-prose grid gap-2 lg:grid-cols-2">
-      {STEPS.map(({ icon, title, text }, i) => (
-        <IconItem
-          key={title}
-          icon={icon}
-          title={
-            <>
-              <span aria-hidden="true">{i + 1}. </span>
-              {title}
-            </>
-          }
-        >
-          <p>{text}</p>
-        </IconItem>
-      ))}
-    </ol>
-  );
+  return <StepCards steps={STEPS} />;
 }

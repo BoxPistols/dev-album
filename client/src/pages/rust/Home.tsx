@@ -32,6 +32,7 @@ export default function Home() {
           <p className="max-w-3xl text-base md:text-lg text-muted-foreground leading-relaxed mb-8">
             カードの明細から、毎月続いている支払いと値上げを見つけるアプリを作りながら、Rustを学びます。TypeScriptが型を調べるように、Rustは、値の持ち主と貸し借りまで、動かす前に調べます。下が完成形です。集計はRustで書いてあり、このページの中で動いています。
           </p>
+          <h2 className="sr-only">明細アプリの完成形</h2>
           <MeisaiApp />
           <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
             「日付（利用日）」「店名（利用先・摘要）」「金額」の列があるCSVを読めます。1か月ごとに分かれた明細は、まとめて選べます。サンプルは架空の明細です。

@@ -163,7 +163,7 @@ export default function MonthGrid() {
                       type="button"
                       aria-pressed={months[i]}
                       onClick={() => setPaid(toggle(paid, at, i))}
-                      className={`${CELL} transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      className={`${CELL} transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                         counted
                           ? "border-primary bg-primary/10 font-bold text-foreground"
                           : months[i]

@@ -79,6 +79,32 @@ export function IconItem({
   );
 }
 
+/** 順番のある手順を、番号の付いたカードで並べる */
+export function StepCards({
+  steps,
+}: {
+  steps: { icon: LucideIcon; title: string; text: ReactNode }[];
+}) {
+  return (
+    <ol className="not-prose grid gap-2 lg:grid-cols-2">
+      {steps.map(({ icon, title, text }, i) => (
+        <IconItem
+          key={title}
+          icon={icon}
+          title={
+            <>
+              <span aria-hidden="true">{i + 1}. </span>
+              {title}
+            </>
+          }
+        >
+          <p>{text}</p>
+        </IconItem>
+      ))}
+    </ol>
+  );
+}
+
 export function Section({
   id,
   title,

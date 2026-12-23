@@ -29,6 +29,15 @@ describe("公開するURLとコマンド", () => {
     expect(site.push).toContain("Taro-Y/taro-y.github.io.git");
   });
 
+  it("前後の空白は、無いものとして扱う", () => {
+    const pasted = { ...INITIAL_NAMES, owner: "taro-y ", repo: " meisai\t" };
+    expect(isInvalid(pasted, "owner")).toBe(false);
+    expect(isInvalid(pasted, "repo")).toBe(false);
+    expect(siteOf(pasted).url).toBe("https://taro-y.github.io/meisai/");
+    expect(siteOf(pasted).push).toContain("git@github.com:taro-y/meisai.git\n");
+    expect(isInvalid({ ...INITIAL_NAMES, owner: "  " }, "owner")).toBe(false);
+  });
+
   it("空と、使えない文字のときは、代わりの名前にする", () => {
     expect(siteOf(INITIAL_NAMES).url).toBe(
       "https://your-name.github.io/meisai/",

@@ -237,11 +237,8 @@ export default function PageFlow() {
       <div className="@container space-y-4">
         <Pipeline index={index} />
         <StepControls index={index} count={STAGES.length} onChange={setIndex} />
-        <div
-          role="status"
-          className="grid min-h-88 content-start gap-3 rounded-lg border border-border bg-card p-3 text-foreground @min-[40rem]:min-h-60 @min-[40rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-        >
-          <div className="space-y-2">
+        <div className="grid min-h-88 content-start gap-3 rounded-lg border border-border bg-card p-3 text-foreground @min-[40rem]:min-h-60 @min-[40rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div role="status" className="space-y-2">
             <p className="text-sm font-bold">
               {index + 1}. {title}
             </p>
@@ -249,13 +246,14 @@ export default function PageFlow() {
               {code}
             </code>
             <p className="text-sm leading-relaxed">{statement.notes[index]}</p>
+            {!followed && (
+              <p className="text-sm text-muted-foreground">
+                {state === "failed" ? LOAD_FAILED : LOADING}
+              </p>
+            )}
           </div>
-          {followed ? (
+          {followed && (
             <Result index={index} statement={statement} followed={followed} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {state === "failed" ? LOAD_FAILED : LOADING}
-            </p>
           )}
         </div>
       </div>

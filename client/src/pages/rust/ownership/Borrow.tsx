@@ -44,7 +44,10 @@ export default function Borrow() {
           <Code>&</Code>
           で貸した値は、読むだけです。中身が変わらないので、同時に何か所へでも貸せます。
         </p>
-        <OwnershipStepper scene={SCENES.read} />
+        <OwnershipStepper
+          scene={SCENES.read}
+          hint="「次の行へ」を押すと、その行を動かしたあとの、変数と値のつながりが分かります。"
+        />
         <p>
           <Code>{"{:?}"}</Code>は、並んだ値をまとめて出すときに使います。
         </p>

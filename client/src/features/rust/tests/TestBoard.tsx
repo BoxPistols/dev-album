@@ -66,16 +66,15 @@ export default function TestBoard() {
             );
           })}
         </ul>
-        <div
-          role="status"
-          className="min-w-0 space-y-2 rounded-lg border border-border bg-card p-3"
-        >
-          {failed ? (
-            <Verdict ok={false}>{failed.name}</Verdict>
-          ) : (
-            <Verdict ok>すべて通った</Verdict>
-          )}
-          <p className="text-sm leading-relaxed text-foreground">{note}</p>
+        <div className="min-w-0 space-y-2 rounded-lg border border-border bg-card p-3">
+          <div role="status" className="space-y-2">
+            {failed ? (
+              <Verdict ok={false}>{failed.name}</Verdict>
+            ) : (
+              <Verdict ok>すべて通った</Verdict>
+            )}
+            <p className="text-sm leading-relaxed text-foreground">{note}</p>
+          </div>
           {failed && (
             <pre className="whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
               {failed.reason}
