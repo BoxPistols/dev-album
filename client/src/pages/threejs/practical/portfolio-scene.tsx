@@ -1,501 +1,415 @@
-import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Float, MeshWobbleMaterial } from "@react-three/drei";
-import * as THREE from "three";
+import { useState } from "react";
+import { Link } from "wouter";
+import { AgXToneMapping } from "three";
 import PageLayout from "@/features/threejs/PageLayout";
 import WhyNowBox from "@/components/WhyNowBox";
 import InfoBox from "@/components/InfoBox";
-import CodeWithPreview from "@/features/threejs/CodeWithPreview";
+import CodeBlock from "@/components/CodeBlock";
 import CodingChallenge from "@/components/CodingChallenge";
+import Quiz from "@/components/Quiz";
+import CodeFold from "@/features/threejs/CodeFold";
+import ParameterSlider from "@/features/threejs/ParameterSlider";
+import R3fDemo from "@/features/threejs/R3fDemo";
+import { Toggle } from "@/features/threejs/Demo";
+import { excerpt } from "@/features/threejs/excerpt";
+import { getPageByPath } from "@/lib/navigation";
+import IslandScene from "@/features/threejs/island/IslandScene";
+import sceneCode from "@/features/threejs/island/IslandScene.tsx?raw";
+import worldCode from "@/features/threejs/island/World.tsx?raw";
+import landCode from "@/features/threejs/island/Land.tsx?raw";
+import skyPartCode from "@/features/threejs/island/Sky.tsx?raw";
+import skyCode from "@/features/threejs/island/sky.ts?raw";
+import oceanCode from "@/features/threejs/island/Ocean.tsx?raw";
+import wavesCode from "@/features/threejs/island/waves.ts?raw";
+import shoreCode from "@/features/threejs/island/shore.ts?raw";
+import sprayCode from "@/features/threejs/island/Spray.tsx?raw";
+import islandCode from "@/features/threejs/island/Island.tsx?raw";
+import terrainCode from "@/features/threejs/island/terrain.ts?raw";
+import rockCode from "@/features/threejs/island/rock.ts?raw";
+import stationCode from "@/features/threejs/island/Station.tsx?raw";
+import effectsCode from "@/features/threejs/island/Effects.tsx?raw";
+import passesCode from "@/features/threejs/island/passes.ts?raw";
 
-// メインのジオメトリ：浮遊する正二十面体
-function FloatingIcosahedron() {
+const CAMERA = { position: [-36, 16, 80] as [number, number, number], fov: 34, near: 0.5, far: 30000 };
+const TARGET: [number, number, number] = [-2, 10, 0];
+
+const FILES = [
+  { name: "IslandScene.tsx", role: "値を受け取り、部品を並べる", code: sceneCode },
+  { name: "World.tsx", role: "天気・時刻・空と波の計算を、中の部品へ配る", code: worldCode },
+  { name: "Sky.tsx", role: "背景・日差し・まわりからの光を、1枚の空の画像から作る", code: skyPartCode },
+  { name: "sky.ts", role: "空と雲を、横長の1枚の画像に描く", code: skyCode },
+  { name: "Ocean.tsx", role: "海面の形と色。泡、陸の影、陸の映り込み", code: oceanCode },
+  { name: "waves.ts", role: "風の強さから、波の形の画像を作る", code: wavesCode },
+  { name: "Land.tsx", role: "水面に映る物をまとめ、水ぎわの形を測る", code: landCode },
+  { name: "shore.ts", role: "陸までの距離と、水面に映る陸の画像を作る", code: shoreCode },
+  { name: "Spray.tsx", role: "波が岩に当たって上がる水しぶき", code: sprayCode },
+  { name: "Island.tsx", role: "岩と草の材質。風になびく動き", code: islandCode },
+  { name: "terrain.ts", role: "島と岩の形", code: terrainCode },
+  { name: "rock.ts", role: "岩肌の凹凸の画像", code: rockCode },
+  { name: "Station.tsx", role: "灯台と家の模型、明かり", code: stationCode },
+  { name: "Effects.tsx", role: "光のにじみ、色の変換、周辺の減光", code: effectsCode },
+  { name: "passes.ts", role: "計算の結果を画像に残す道具", code: passesCode },
+];
+
+const REVIEW = [
+  { part: "模型の読み込みと、材質の書き換え", href: "/threejs/applied/model-loading" },
+  { part: "光のにじみと、画面の色への変換", href: "/threejs/applied/post-processing" },
+  { part: "空と雲、空から作る光", href: "/threejs/ocean/sky" },
+  { part: "風の強さから作る波", href: "/threejs/ocean/fft" },
+  { part: "水の色・泡・水しぶき", href: "/threejs/ocean/finish" },
+  { part: "描く回数とGPUの負担の測り方", href: "/threejs/dataviz/performance" },
+];
+
+const NEXT_PAGE = `"use client";
+import dynamic from "next/dynamic";
+
+// 3Dの部品は、ブラウザでだけ読み込む。届くまでは、完成した場面の静止画を出しておく
+const Stage = dynamic(() => import("./Stage"), {
+  ssr: false,
+  loading: () => <img src="/island-poster.webp" alt="" />,
+});
+
+export default function Hero() {
   return (
-    <Float speed={1.5} rotationIntensity={2} floatIntensity={1.5}>
-      <mesh>
-        <icosahedronGeometry args={[1.2, 1]} />
-        <MeshWobbleMaterial
-          color="#7C3AED"
-          factor={0.4}
-          speed={1.5}
-          roughness={0.15}
-          metalness={0.85}
-        />
-      </mesh>
-    </Float>
+    <section className="hero">
+      <Stage />
+      <h1>海辺の宿、灯台の島</h1>
+    </section>
   );
-}
+}`;
 
-// 浮遊する小さな球体群
-function FloatingSpheres() {
-  const spheres = useMemo(() => {
-    const items: {
-      position: [number, number, number];
-      color: string;
-      scale: number;
-      speed: number;
-      floatIntensity: number;
-    }[] = [
-      { position: [3, 1.5, -1], color: "#EC4899", scale: 0.2, speed: 2, floatIntensity: 1.2 },
-      { position: [-2.5, 0.8, 1.5], color: "#06B6D4", scale: 0.15, speed: 1.8, floatIntensity: 1.0 },
-      { position: [1.5, -0.5, 2.5], color: "#F59E0B", scale: 0.25, speed: 1.5, floatIntensity: 1.5 },
-      { position: [-3, 2, -2], color: "#10B981", scale: 0.18, speed: 2.2, floatIntensity: 0.8 },
-      { position: [2.5, -1, -2.5], color: "#F43F5E", scale: 0.22, speed: 1.3, floatIntensity: 1.3 },
-      { position: [-1.5, 2.5, 0.5], color: "#8B5CF6", scale: 0.12, speed: 2.5, floatIntensity: 1.1 },
-      { position: [0.5, -1.5, 3], color: "#14B8A6", scale: 0.16, speed: 1.7, floatIntensity: 0.9 },
-      { position: [-3.5, -0.5, -1], color: "#FB923C", scale: 0.2, speed: 2.0, floatIntensity: 1.4 },
-    ];
-    return items;
-  }, []);
+const NEXT_STAGE = `"use client";
+import { Suspense } from "react";
+import { Canvas } from "@react-three/fiber";
+import IslandScene from "./island/IslandScene";
 
+export default function Stage() {
   return (
-    <group>
-      {spheres.map((sphere, i) => (
-        <Float
-          key={i}
-          speed={sphere.speed}
-          floatIntensity={sphere.floatIntensity}
-          rotationIntensity={0.3}
-        >
-          <mesh position={sphere.position} scale={sphere.scale}>
-            <sphereGeometry args={[1, 16, 16]} />
-            <meshStandardMaterial
-              color={sphere.color}
-              emissive={sphere.color}
-              emissiveIntensity={0.4}
-              roughness={0.3}
-              metalness={0.5}
-            />
-          </mesh>
-        </Float>
-      ))}
-    </group>
+    <Canvas
+      shadows="percentage"
+      camera={{ position: [-36, 16, 80], fov: 34, near: 0.5, far: 30000 }}
+      role="img"
+      aria-label="夕暮れの海に立つ、灯台の島"
+    >
+      <Suspense fallback={null}>
+        <IslandScene sun={3} wind={8} lamp moving />
+      </Suspense>
+    </Canvas>
   );
-}
-
-// グリッド床面
-function GroundGrid() {
-  return (
-    <group position={[0, -2, 0]}>
-      <gridHelper args={[20, 20, "#4338CA", "#312E81"]} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-        <planeGeometry args={[20, 20]} />
-        <meshStandardMaterial
-          color="#0F0D1A"
-          transparent
-          opacity={0.8}
-          roughness={0.95}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-// 回転するリングの装飾
-function OrbitRing() {
-  const ringRef = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.z += delta * 0.2;
-      ringRef.current.rotation.x += delta * 0.1;
-    }
-  });
-
-  return (
-    <mesh ref={ringRef}>
-      <torusGeometry args={[2.2, 0.02, 16, 100]} />
-      <meshStandardMaterial
-        color="#6366F1"
-        emissive="#6366F1"
-        emissiveIntensity={0.5}
-        roughness={0.2}
-        metalness={0.8}
-      />
-    </mesh>
-  );
-}
-
-// ポートフォリオシーン全体
-function PortfolioScene() {
-  return (
-    <>
-      <FloatingIcosahedron />
-      <FloatingSpheres />
-      <OrbitRing />
-      <GroundGrid />
-
-      {/* ライティング */}
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[5, 5, 5]} intensity={0.8} color="#F8FAFC" />
-      <directionalLight position={[-3, 3, -3]} intensity={0.3} color="#93C5FD" />
-      <pointLight position={[0, 3, 0]} intensity={0.5} color="#A78BFA" />
-    </>
-  );
-}
+}`;
 
 export default function PortfolioScenePage() {
+  const [sun, setSun] = useState(3);
+  const [wind, setWind] = useState(8);
+  const [lamp, setLamp] = useState(true);
+  const [caption, setCaption] = useState(false);
+  const [parts, setParts] = useState({ ocean: true, land: true, effects: true });
+
   return (
     <PageLayout>
       <h1 className="mb-6">ポートフォリオ 3D シーン作成</h1>
 
-      <WhyNowBox tags={["ポートフォリオ", "総合演習", "デプロイ"]}>
+      <WhyNowBox tags={["部品の分け方", "値の流れ", "描く順番", "公開の準備"]}>
         <p>
-          ここまで学んできた Three.js と R3F の知識を集約して、
-          実際にポートフォリオサイトに組み込める 3D シーンを作成します。
+          ここまで作ってきた灯台と家を、夕暮れの海に立つ島に置き、1つの作品に仕上げます。空・海・岩・草・水しぶき・明かりが、太陽の高さと風の強さの2つの値から決まる場面です。
         </p>
         <p>
-          幾何学的な形状、浮遊アニメーション、カスタムマテリアル、ライティングを
-          組み合わせて、プロフェッショナルな見た目のインタラクティブシーンを完成させましょう。
+          部品が増えても見通しよく保つ分け方と、公開する前に整えることを扱います。題材を入れ替えれば、自分の試作の土台になります。
         </p>
       </WhyNowBox>
 
-      <h2 className="text-2xl font-bold mb-4">完成シーンとソースコード</h2>
-
+      <h2 className="text-2xl font-bold mt-10 mb-4">完成した場面</h2>
+      <R3fDemo
+        title="夕暮れの海に立つ、灯台の島"
+        height={520}
+        camera={CAMERA}
+        target={TARGET}
+        distance={[48, 170]}
+        gl={{ toneMapping: AgXToneMapping }}
+        overlay={caption && (
+          <div className="absolute left-4 bottom-4 max-w-xs rounded-lg bg-background/80 p-4 pointer-events-none">
+            <p className="text-lg font-bold text-foreground">海辺の宿、灯台の島</p>
+            <p className="text-sm text-foreground">夕方の船で渡り、朝の船で戻ります。</p>
+          </div>
+        )}
+        controls={
+          <>
+            <ParameterSlider label="太陽の高さ" value={sun} min={-4} max={25} step={0.5} unit="度" onChange={setSun} />
+            <ParameterSlider label="風の強さ" value={wind} min={2} max={14} step={0.5} unit="m/s" onChange={setWind} />
+            <div className="flex flex-wrap gap-2">
+              <Toggle label="明かりをともす" value={lamp} onChange={setLamp} />
+              <Toggle label="文字を重ねる" value={caption} onChange={setCaption} />
+            </div>
+            <div role="group" aria-label="置く部品" className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">置く部品:</span>
+              <Toggle label="海" value={parts.ocean} onChange={(ocean) => setParts({ ...parts, ocean })} />
+              <Toggle label="島" value={parts.land} onChange={(land) => setParts({ ...parts, land })} />
+              <Toggle label="後処理" value={parts.effects} onChange={(effects) => setParts({ ...parts, effects })} />
+            </div>
+          </>
+        }
+      >
+        {({ moving }) => <IslandScene sun={sun} wind={wind} lamp={lamp} moving={moving} parts={parts} />}
+      </R3fDemo>
+      <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
+        太陽を0度より下げると、日差しが消え、空の赤みと灯の光が残ります。20度まで上げると昼の色になり、岩の影が短くなります。風を強くすると、波が高くなり、草が大きくなびき、岩に当たる水しぶきが増えます。
+      </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        以下のシーンには、これまでのセクションで学んだ要素がすべて含まれています。
-        マウスドラッグで視点を変更してみましょう。
+        「置く部品」を1つずつ外すと、何がどの見た目を受け持っているかが分かります。島を外すと、海から影と映り込みと岸の泡も消えます。後処理を外すと、灯のにじみと、四隅の暗がりが無くなります。
       </p>
 
-      <CodeWithPreview
+      <h2 className="text-2xl font-bold mt-10 mb-4">1つのファイルに、1つの役割</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        いちばん外側の部品（コンポーネント）は、部品を並べるだけです。ここを読めば、場面に何があるかが分かります。
+      </p>
+      <CodeBlock language="tsx" title="IslandScene.tsx（組み立ての部分）" code={excerpt(sceneCode, "export default function IslandScene", "</World>") + "\n  );\n}"} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        ファイル名が大文字で始まる物はReactの部品、小文字で始まる物はReactを使わない計算です。計算を分けておくと、別の画面や、Reactを使わない作品へ持って行けます。デモで動いているコードを、そのまま載せています。
+      </p>
+      <div className="mb-8">
+        {FILES.map((file) => (
+          <CodeFold key={file.name} summary={`${file.name}：${file.role}`} title={file.name} code={file.code} language="tsx" />
+        ))}
+      </div>
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">値は、変わる頻度で置き場所を分ける</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        太陽の高さのように、人が操作したときだけ変わる値は、Reactの状態（state）に置きます。時刻や波のように、描くたびに変わる値は、状態に置かず、<code>useFrame</code>の中で直接書き換えます。状態を毎回更新すると、そのたびに部品の関数が呼び直され、描く以外の計算が増えるためです。
+      </p>
+      <div className="overflow-x-auto mb-8 border border-border rounded-lg" tabIndex={0} role="region" aria-label="値の置き場所の表">
+        <table className="w-full text-sm">
+          <thead className="bg-muted">
+            <tr>
+              <th scope="col" className="text-left p-3 font-semibold">変わるとき</th>
+              <th scope="col" className="text-left p-3 font-semibold">この場面の例</th>
+              <th scope="col" className="text-left p-3 font-semibold">置き場所</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t border-border">
+              <td className="p-3">操作したとき</td>
+              <td className="p-3">太陽の高さ、風の強さ、明かり</td>
+              <td className="p-3"><code>useState</code></td>
+            </tr>
+            <tr className="border-t border-border">
+              <td className="p-3">描くたび</td>
+              <td className="p-3">時刻、波の高さ、灯の向き</td>
+              <td className="p-3">シェーダーへ渡す値（uniform）、<code>ref</code></td>
+            </tr>
+            <tr className="border-t border-border">
+              <td className="p-3">太陽や風が変わったとき</td>
+              <td className="p-3">空の画像、影、波の強さの表</td>
+              <td className="p-3">GPUに置いた画像</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>World</code>は、時刻と、空と波の計算を1組だけ作り、中の部品に配ります。時刻は<code>{"{ value: 0 }"}</code>という入れ物で持ちます。この入れ物をそのままシェーダーに渡しておくと、ここで書き換えた値が、海・草・水しぶきのすべてに届きます。
+      </p>
+      <CodeBlock language="tsx" title="World.tsx（時刻を進める所）" code={excerpt(worldCode, "useFrame((_, delta) =>", "}, -3);")} />
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">1枚の空を、場面の全部で使う</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        実写のように見えるかどうかは、部品どうしの光がそろっているかで大きく変わります。この場面では、太陽の高さから空の画像を1枚描き、背景・日差しの色・まわりからの光・水面の映り込みのすべてに使います。太陽を動かせば全部が一緒に変わるので、夕焼けの空の下で岩だけが昼の色になる、というずれが起きません。
+      </p>
+      <CodeBlock language="tsx" title="Sky.tsx（天気が変わったとき）" code={excerpt(skyPartCode, "if (!sky.update(weather, time.value)", "gl.shadowMap.needsUpdate = true;")} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>scene.environment</code>に空を入れると、岩・屋根・ガラスが、空の色を受けて光ります。影の側が真っ黒にならないのは、この光のためです。明かりの強さも、空の暗さに合わせて決めています。同じ灯でも、昼は目立たず、夜は明るく写ります。
+      </p>
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">1枚を描く順番を決める</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        水面に映る陸は、海を描く前に用意しておく必要があります。<code>useFrame</code>の2つ目の引数（優先度）で、順番を決めます。小さい数から先に動きます。
+      </p>
+      <div className="overflow-x-auto mb-4 border border-border rounded-lg" tabIndex={0} role="region" aria-label="1枚を描く順番の表">
+        <table className="w-full text-sm">
+          <thead className="bg-muted">
+            <tr>
+              <th scope="col" className="text-left p-3 font-semibold">優先度</th>
+              <th scope="col" className="text-left p-3 font-semibold">すること</th>
+              <th scope="col" className="text-left p-3 font-semibold">ファイル</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ["-3", "時刻を進める", "World.tsx"],
+              ["-2", "空の画像を更新する", "Sky.tsx"],
+              ["-1", "波の画像と、水面に映る陸の画像を作る", "Ocean.tsx"],
+              ["0（既定）", "灯を回す、草のなびき方を変える", "Station.tsx、Island.tsx、Spray.tsx"],
+              ["1", "場面を描き、後処理をして、画面に出す", "Effects.tsxの中のEffectComposer"],
+            ].map(([order, work, file]) => (
+              <tr key={order} className="border-t border-border">
+                <td className="p-3 whitespace-nowrap">{order}</td>
+                <td className="p-3">{work}</td>
+                <td className="p-3">{file}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <InfoBox type="info" title="1以上の優先度は、描く仕事を引き受けるしるし">
+        <p>
+          React Three Fiberは、<code>useFrame</code>に1以上の優先度が1つでもあると、自動で描くのをやめ、その関数に任せます。
+          <code>EffectComposer</code>は、これを使って描画を受け持っています。順番だけを決めたいときは、この場面のように負の数を使います。
+        </p>
+      </InfoBox>
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">計算の量を抑える</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        1枚ごとに全部を作り直すと、見えない所にも計算を使います。この場面では、次のように減らしています。
+      </p>
+      <ul className="list-disc list-inside space-y-2 text-muted-foreground mb-4">
+        <li>影の画像は、太陽が動いたときと、形が変わったときだけ描く</li>
+        <li>雲は、空の画像を32に区切り、1枚につき1区画ずつ描き直す</li>
+        <li>水面に映る陸は、縦横それぞれ半分の解像度で描く。波でぼけるので、粗さは目立たない</li>
+        <li>スマートフォンでは、島の網の目・草の数・波の画像の細かさを減らす</li>
+        <li>描くのが追いつかないときは、画面の解像度を下げる（dreiの<code>PerformanceMonitor</code>）</li>
+        <li>画面の外にある間は、描くのを止める</li>
+      </ul>
+      <CodeBlock language="tsx" title="Sky.tsx（影を、必要なときだけ描く）" code={excerpt(skyPartCode, "gl.shadowMap.autoUpdate = false;")} />
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">公開する前に整えること</h2>
+      <h3 className="text-xl font-semibold mt-6 mb-3">GPUに置いた物を片付ける</h3>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>{"<mesh>"}</code>や<code>{"<meshStandardMaterial>"}</code>のようにJSXで書いた物は、画面から消えるときにReact Three Fiberが片付けます。
+        <code>useMemo</code>の中で<code>new</code>した形・材質・画像は、自分で<code>dispose()</code>を呼びます。ページを行き来する作品では、片付け忘れた分だけGPUのメモリが減っていきます。
+      </p>
+      <CodeBlock language="tsx" title="Station.tsx（光の筋の形と材質）" code={excerpt(stationCode, "const air = useMemo(beamMaterial, []);", "air.dispose(); cone.dispose();")} />
+
+      <h3 className="text-xl font-semibold mt-6 mb-3">重ねる文字を読めるようにする</h3>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        3Dの上に文字を重ねると、背景の明るさが場面と一緒に変わります。明るい空の上で読めた文字が、暗い岩の上では読めなくなります。デモの「文字を重ねる」では、文字の下にページの地の色を80％の濃さで敷いています。下の絵が真っ白でも真っ黒でも、文字とのコントラスト比はこのサイトの3つのテーマで6:1を超えます（WCAGの基準は、本文の大きさで4.5:1以上）。
+      </p>
+      <CodeBlock
         language="tsx"
-        title="PortfolioScene.tsx - 完全な R3F コンポーネント"
-        caption="ポートフォリオ 3D シーン - 浮遊する正二十面体とパーティクル"
-        cameraPosition={[5, 3, 5]}
-        cameraFov={45}
-        previewHeight="500px"
-        code={`"use client";
-
-import { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Float, MeshWobbleMaterial } from "@react-three/drei";
-import * as THREE from "three";
-
-// メインオブジェクト：浮遊する正二十面体
-function FloatingIcosahedron() {
-  return (
-    <Float speed={1.5} rotationIntensity={2} floatIntensity={1.5}>
-      <mesh>
-        <icosahedronGeometry args={[1.2, 1]} />
-        <MeshWobbleMaterial
-          color="#7C3AED"
-          factor={0.4}
-          speed={1.5}
-          roughness={0.15}
-          metalness={0.85}
-        />
-      </mesh>
-    </Float>
-  );
-}
-
-// 周囲の浮遊する球体
-function FloatingSpheres() {
-  const spheres = useMemo(() => [
-    { position: [3, 1.5, -1] as const, color: "#EC4899", scale: 0.2, speed: 2 },
-    { position: [-2.5, 0.8, 1.5] as const, color: "#06B6D4", scale: 0.15, speed: 1.8 },
-    { position: [1.5, -0.5, 2.5] as const, color: "#F59E0B", scale: 0.25, speed: 1.5 },
-    { position: [-3, 2, -2] as const, color: "#10B981", scale: 0.18, speed: 2.2 },
-    { position: [2.5, -1, -2.5] as const, color: "#F43F5E", scale: 0.22, speed: 1.3 },
-    { position: [-1.5, 2.5, 0.5] as const, color: "#8B5CF6", scale: 0.12, speed: 2.5 },
-    { position: [0.5, -1.5, 3] as const, color: "#14B8A6", scale: 0.16, speed: 1.7 },
-    { position: [-3.5, -0.5, -1] as const, color: "#FB923C", scale: 0.2, speed: 2.0 },
-  ], []);
-
-  return (
-    <group>
-      {spheres.map((s, i) => (
-        <Float key={i} speed={s.speed} floatIntensity={1}>
-          <mesh position={[...s.position]} scale={s.scale}>
-            <sphereGeometry args={[1, 16, 16]} />
-            <meshStandardMaterial
-              color={s.color}
-              emissive={s.color}
-              emissiveIntensity={0.4}
-            />
-          </mesh>
-        </Float>
-      ))}
-    </group>
-  );
-}
-
-// 回転するリング
-function OrbitRing() {
-  const ringRef = useRef<THREE.Mesh>(null);
-  useFrame((_, delta) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.z += delta * 0.2;
-      ringRef.current.rotation.x += delta * 0.1;
-    }
-  });
-
-  return (
-    <mesh ref={ringRef}>
-      <torusGeometry args={[2.2, 0.02, 16, 100]} />
-      <meshStandardMaterial
-        color="#6366F1"
-        emissive="#6366F1"
-        emissiveIntensity={0.5}
+        title="3Dの上に重ねる文字"
+        code={`<div className="absolute left-4 bottom-4 max-w-xs rounded-lg bg-background/80 p-4 pointer-events-none">
+  <p className="text-lg font-bold text-foreground">海辺の宿、灯台の島</p>
+  <p className="text-sm text-foreground">夕方の船で渡り、朝の船で戻ります。</p>
+</div>`}
       />
+
+      <h3 className="text-xl font-semibold mt-6 mb-3">見えない人、動きが苦手な人にも伝える</h3>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>{"<canvas>"}</code>の中身は、読み上げソフトには伝わりません。<code>role="img"</code>と<code>aria-label</code>で、何が描かれているかを文にします。大事な情報は、HTMLの文字でも置きます。OSで動きを減らす設定にしている人には、止まった場面から見せます。このページのデモは、設定を見て時刻を止めておき、「動かす」を押すと進みます。
+      </p>
+
+      <h3 className="text-xl font-semibold mt-6 mb-3">Next.jsに載せる</h3>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        3Dの部品は、ブラウザでだけ動きます。Next.jsでは、<code>dynamic</code>に<code>ssr: false</code>を付けて読み込みを分けます。この指定は、<code>"use client"</code>を書いたファイルの中で使います。
+        3Dのライブラリはファイルが大きいので、届くまでの間は静止画を出しておくと、文字とレイアウトが先に見えます。
+      </p>
+      <CodeBlock language="tsx" title="Hero.tsx" code={NEXT_PAGE} />
+      <CodeBlock language="tsx" title="Stage.tsx" code={NEXT_STAGE} />
+
+      <h2 className="text-2xl font-bold mt-10 mb-4">自分の作品に作り替える</h2>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>Station.tsx</code>が読み込む模型と、<code>terrain.ts</code>の島の形を差し替えると、空と海はそのままで別の場面になります。船を浮かべる、氷山を置く、商品を岩の上に載せる、といった試作は、<code>{"<Land>"}</code>の中身を替えるところから始められます。中の仕組みを詳しく知りたい所は、次のページに戻ってください。
+      </p>
+      <ul className="space-y-2 mb-8">
+        {REVIEW.map((item) => (
+          <li key={item.href} className="text-muted-foreground">
+            {item.part}：<Link href={item.href} className="text-primary underline underline-offset-2">{getPageByPath(item.href)?.title}</Link>
+          </li>
+        ))}
+      </ul>
+
+      <CodingChallenge
+        title="日が沈んだら、灯台の明かりをともす"
+        description="夕方の場面なのに、灯台の明かりが消えています。空の色や日差しと同じように、eveningの値から明かりの強さを決めてください。"
+        preview
+        initialCode={`import { useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+
+// 場面の値は、ここから中の部品へ渡していく
+function Scene({ evening }) {
+  return (
+    <>
+      <color attach="background" args={[evening ? "#2b3550" : "#ccd6d6"]} />
+      <fog attach="fog" args={[evening ? "#2b3550" : "#ccd6d6", 9, 24]} />
+      <hemisphereLight args={["#dfe9f2", "#6f8388", evening ? 0.6 : 2]} />
+      <directionalLight position={[-3, 5, 4]} intensity={evening ? 0.4 : 3} color="#fff0dc" castShadow shadow-radius={5} />
+      <Sea />
+      <Lighthouse evening={evening} />
+    </>
+  );
+}
+
+function Sea() {
+  return (
+    <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      <planeGeometry args={[80, 80]} />
+      <meshStandardMaterial color="#4f7683" roughness={0.45} />
     </mesh>
   );
 }
 
-// グリッド床面
-function GroundGrid() {
+function Lighthouse({ evening }) {
+  const power = 0;                              // ここを書き換える
   return (
-    <group position={[0, -2, 0]}>
-      <gridHelper args={[20, 20, "#4338CA", "#312E81"]} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-        <planeGeometry args={[20, 20]} />
-        <meshStandardMaterial
-          color="#0F0D1A"
-          transparent
-          opacity={0.8}
-        />
+    <group>
+      <mesh position-y={1.1} castShadow receiveShadow>
+        <cylinderGeometry args={[0.26, 0.42, 2.2, 48]} />
+        <meshStandardMaterial color="#f1ece2" roughness={0.7} />
       </mesh>
+      <mesh position-y={2.22} castShadow>
+        <cylinderGeometry args={[0.38, 0.34, 0.07, 48]} />
+        <meshStandardMaterial color="#3a4147" roughness={0.5} />
+      </mesh>
+      <mesh position-y={2.42}>
+        <cylinderGeometry args={[0.17, 0.17, 0.36, 32]} />
+        <meshStandardMaterial color="#fff1cf" emissive="#ffb45a" emissiveIntensity={power} />
+      </mesh>
+      <mesh position-y={2.78} castShadow>
+        <coneGeometry args={[0.32, 0.36, 48]} />
+        <meshStandardMaterial color="#b02a20" roughness={0.5} />
+      </mesh>
+      <pointLight position={[0, 2.6, 1]} color="#ffb45a" intensity={power * 3} />
     </group>
   );
 }
 
-// メインコンポーネント
-export default function PortfolioScene() {
+export default function App() {
+  const [evening, setEvening] = useState(true);
   return (
-    <div style={{ width: "100%", height: "100vh" }}>
-      <Canvas camera={{ position: [5, 3, 5], fov: 45 }}>
-        <FloatingIcosahedron />
-        <FloatingSpheres />
-        <OrbitRing />
-        <GroundGrid />
-
-        <ambientLight intensity={0.3} />
-        <directionalLight position={[5, 5, 5]} intensity={0.8} />
-        <directionalLight position={[-3, 3, -3]} intensity={0.3} color="#93C5FD" />
-        <pointLight position={[0, 3, 0]} intensity={0.5} color="#A78BFA" />
-
-        <OrbitControls enableDamping />
+    <>
+      <Canvas shadows="percentage" camera={{ position: [2.6, 2.2, 6], fov: 38 }}>
+        <Scene evening={evening} />
+        <OrbitControls target={[0, 1.4, 0]} />
       </Canvas>
-    </div>
+      <button onClick={() => setEvening(!evening)} style={{ position: "absolute", left: 12, top: 12 }}>
+        昼と夕方を切り替える
+      </button>
+    </>
   );
 }`}
-      >
-        <PortfolioScene />
-      </CodeWithPreview>
+        answer={`const power = evening ? 3 : 0;`}
+        keywords={["power = evening"]}
+        hints={["空の色は、evening ? 夕方の色 : 昼の色、と書いて決めています。明かりの強さも同じ形で書けます。夕方の値は3くらいが目安です"]}
+      />
 
-      <div className="mt-8">
-        <h2 className="text-2xl font-bold mb-4">シーンの構成要素</h2>
+      <Quiz
+        question="波の時刻を、useStateに入れて1枚ごとに更新する書き方を避けるのは、なぜですか？"
+        options={[
+          { label: "シェーダーは、Reactの状態を受け取れないから" },
+          { label: "1枚ごとに部品の関数が呼び直され、描く以外の計算が増えるから", correct: true },
+          { label: "状態に入れた数は、小数点より下が切り捨てられるから" },
+          { label: "時刻は、画面の外に出ると消えるから" },
+        ]}
+        explanation="状態が変わると、Reactは部品の関数を呼び直し、前の結果との差を調べます。1秒に何十回も起きると、描く時間を圧迫します。描くたびに変わる値は、useFrameの中で直接書き換えます。"
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h4 className="font-semibold text-primary mb-2">FloatingIcosahedron</h4>
-            <p className="text-sm text-muted-foreground">
-              Float + MeshWobbleMaterial を使った正二十面体。
-              ゆらゆら揺れながら浮遊するメインオブジェクト。
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h4 className="font-semibold text-primary mb-2">FloatingSpheres</h4>
-            <p className="text-sm text-muted-foreground">
-              複数の小さな球体を Float でそれぞれ独立して浮遊させます。
-              emissive で軽く発光させています。
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h4 className="font-semibold text-primary mb-2">OrbitRing</h4>
-            <p className="text-sm text-muted-foreground">
-              useFrame で回転する細いリング。
-              emissive で光る軌道リングの表現です。
-            </p>
-          </div>
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h4 className="font-semibold text-primary mb-2">GroundGrid</h4>
-            <p className="text-sm text-muted-foreground">
-              gridHelper と半透明の平面を組み合わせた床面。
-              SF 的な雰囲気を演出します。
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8">
-        <h2 className="text-2xl font-bold mb-4">使用している技術の整理</h2>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-semibold text-foreground">技術</th>
-                <th className="text-left py-3 px-4 font-semibold text-foreground">使い方</th>
-                <th className="text-left py-3 px-4 font-semibold text-foreground">学習セクション</th>
-              </tr>
-            </thead>
-            <tbody className="text-muted-foreground">
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>Canvas</code></td>
-                <td className="py-3 px-4">シーン全体のラッパー</td>
-                <td className="py-3 px-4">R3F 入門</td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>useFrame</code></td>
-                <td className="py-3 px-4">リングの回転アニメーション</td>
-                <td className="py-3 px-4">R3F 入門</td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>Float</code></td>
-                <td className="py-3 px-4">正二十面体・球体の浮遊</td>
-                <td className="py-3 px-4">drei ヘルパー</td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>MeshWobbleMaterial</code></td>
-                <td className="py-3 px-4">正二十面体のゆらゆら効果</td>
-                <td className="py-3 px-4">drei ヘルパー</td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>OrbitControls</code></td>
-                <td className="py-3 px-4">マウスによるカメラ操作</td>
-                <td className="py-3 px-4">OrbitControls</td>
-              </tr>
-              <tr className="border-b border-border/50">
-                <td className="py-3 px-4"><code>emissive</code></td>
-                <td className="py-3 px-4">球体の自己発光</td>
-                <td className="py-3 px-4">マテリアル / ライト</td>
-              </tr>
-              <tr>
-                <td className="py-3 px-4"><code>gridHelper</code></td>
-                <td className="py-3 px-4">床面のグリッド表示</td>
-                <td className="py-3 px-4">シーン構築</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="mt-8">
-        <InfoBox type="success" title="次のステップ：デプロイと活用">
-          <p className="mb-2">
-            完成した 3D シーンをポートフォリオに組み込みましょう。
-          </p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>Vercel にデプロイ: プロジェクトのルートで <code>vercel</code> を実行するとデプロイされる（サブコマンドを省略すると <code>vercel deploy</code> と同じ）</li>
-            <li>既存のポートフォリオサイトに埋め込み: Canvas コンポーネントを配置するだけ</li>
-            <li>背景として使用: <code>position: fixed</code> でフルスクリーン背景に</li>
-            <li>スクロール連動: <code>@react-three/drei</code> の <code>ScrollControls</code> で実現</li>
-            <li>モデルの追加: GLTF モデルを読み込んでシーンに配置</li>
-          </ul>
-        </InfoBox>
-      </div>
-
-      <div className="mt-8">
-        <CodingChallenge
-          title="ポートフォリオ用シーンの基盤を作ろう"
-          description="グリッド床面、複数ライト、正二十面体を配置したシーンの基盤を作成してください。"
-          initialCode={`const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-// メインオブジェクト: 正二十面体
-const geometry = new THREE.___(1.2, 1);
-const material = new THREE.MeshStandardMaterial({
-  color: 0x7C3AED,
-  roughness: 0.15,
-  metalness: 0.85,
-});
-const ico = new THREE.Mesh(geometry, material);
-scene.add(ico);
-
-// グリッドヘルパーを追加
-const grid = new THREE.___Helper(20, 20, 0x4338CA, 0x312E81);
-grid.position.y = -2;
-scene.add(grid);
-
-// ライティング（3つのライトで立体感を出す）
-scene.add(new THREE.AmbientLight(0xffffff, ___));
-const mainLight = new THREE.DirectionalLight(0xF8FAFC, 0.8);
-mainLight.position.set(5, 5, 5);
-scene.add(mainLight);
-const fillLight = new THREE.DirectionalLight(0x93C5FD, 0.3);
-fillLight.position.set(-3, 3, -3);
-scene.add(fillLight);
-
-camera.position.set(5, 3, 5);
-camera.lookAt(0, 0, 0);
-renderer.render(scene, camera);`}
-          answer={`const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-const geometry = new THREE.IcosahedronGeometry(1.2, 1);
-const material = new THREE.MeshStandardMaterial({
-  color: 0x7C3AED,
-  roughness: 0.15,
-  metalness: 0.85,
-});
-const ico = new THREE.Mesh(geometry, material);
-scene.add(ico);
-
-const grid = new THREE.GridHelper(20, 20, 0x4338CA, 0x312E81);
-grid.position.y = -2;
-scene.add(grid);
-
-scene.add(new THREE.AmbientLight(0xffffff, 0.3));
-const mainLight = new THREE.DirectionalLight(0xF8FAFC, 0.8);
-mainLight.position.set(5, 5, 5);
-scene.add(mainLight);
-const fillLight = new THREE.DirectionalLight(0x93C5FD, 0.3);
-fillLight.position.set(-3, 3, -3);
-scene.add(fillLight);
-
-camera.position.set(5, 3, 5);
-camera.lookAt(0, 0, 0);
-renderer.render(scene, camera);`}
-          keywords={['IcosahedronGeometry(', 'GridHelper(', 'AmbientLight(']}
-          hints={[
-            '正二十面体は IcosahedronGeometry(半径, detail) で作成',
-            'グリッドは GridHelper(サイズ, 分割数, 色1, 色2) で作成',
-            'AmbientLight の第2引数は強度です（0.3 程度が適切）',
-          ]}
-          preview
-        />
-      </div>
-
-      <div className="mt-8">
-        <InfoBox type="warning" title="本番環境でのパフォーマンス最適化">
-          <p className="mb-2">
-            3D コンテンツを本番サイトに組み込む際は、以下の点に注意しましょう。
-          </p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>
-              <strong>ジオメトリの頂点数を抑える</strong> -
-              モバイルでは特に重要。<code>args</code> のセグメント数を減らす
-            </li>
-            <li>
-              <strong>DPR（Device Pixel Ratio）を制限する</strong> -
-              <code>&lt;Canvas dpr={`{[1, 1.5]}`}&gt;</code> で高解像度ディスプレイの負荷を抑制
-            </li>
-            <li>
-              <strong>不要な re-render を防ぐ</strong> -
-              <code>useMemo</code>、<code>React.memo</code> を活用
-            </li>
-            <li>
-              <strong>モバイル判定で簡易版に切り替え</strong> -
-              オブジェクト数やエフェクトを削減するレスポンシブ対応
-            </li>
-            <li>
-              <strong>Suspense でローディング管理</strong> -
-              テクスチャやモデルの読み込み中にフォールバックを表示
-            </li>
-            <li>
-              <strong>frameloop を制御</strong> -
-              <code>&lt;Canvas frameloop=&quot;demand&quot;&gt;</code> で必要時のみレンダリング
-            </li>
-          </ul>
-        </InfoBox>
-      </div>
+      <InfoBox type="success" title="まとめ">
+        <ul className="list-disc list-inside space-y-1">
+          <li>いちばん外側の部品は、並べるだけにする。計算は、Reactを使わないファイルへ分ける</li>
+          <li>操作で変わる値は状態に、描くたびに変わる値は<code>useFrame</code>の中で書き換える</li>
+          <li>背景・日差し・映り込みを、同じ1枚の空から作ると、光がそろう</li>
+          <li>順番だけを決めるときは、<code>useFrame</code>に負の優先度を渡す</li>
+          <li>片付け・重ねる文字の読みやすさ・代わりの説明・止めるボタンを整えてから公開する</li>
+        </ul>
+      </InfoBox>
     </PageLayout>
   );
 }

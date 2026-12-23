@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-practical-portfolio-scene",
+    date: "2026-12-23",
+    title: "ポートフォリオの3Dシーンを、夕暮れの海に立つ灯台の島に改訂",
+    description:
+      "空・海・岩・草・水しぶき・明かりが、太陽の高さと風の強さから決まる場面を、部品ごとのファイルに分けて載せた。値の置き場所、描く順番、公開前に整えることも扱う。",
+    category: "update",
+    link: "/threejs/practical/portfolio-scene",
+  },
+  {
     id: "2026-12-23-threejs-dataviz-overview",
     date: "2026-12-23",
     title: "データ可視化編の題材を、段階を追って組み立てる港の模型に改訂",
