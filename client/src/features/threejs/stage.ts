@@ -1,8 +1,7 @@
-// データ可視化編と海のシェーダー編のプレビューで共通に使う土台。
+// 基礎編・応用編・データ可視化編と、海のシェーダー編の前半のプレビューで共通に使う土台。
 // プレビューは素のThree.js（グローバルのTHREE）で動くので、各デモはこの文字列の後ろに自分のコードをつなぐ。
 
-/** 土台：レンダラー・シーン・カメラと、視点を回す・寄る操作（マウス・指・キーボード） */
-export const STAGE = `// ---- 土台：レンダラー・シーン・カメラ ----
+const SCREEN = `// ---- 土台：レンダラー・シーン・カメラ ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -10,9 +9,16 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdde6e8);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+const canvas = renderer.domElement;
+canvas.tabIndex = 0;                             // Tabキーで選べるようにする
+canvas.setAttribute('role', 'img');
+canvas.setAttribute('aria-label', '3Dの表示');
+`;
 
+const VIEW = `
+// ---- 視点の操作：ドラッグ・2本の指・ホイール・矢印キー ----
 // カメラは「注視点からの距離・水平の角度・見下ろす角度」で置く（球面座標）
-const view = { r: 15, maxR: 40, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
+const view = { r: 15, minR: 4, maxR: 40, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
 function placeCamera() {
   camera.position.set(
     view.target.x + view.r * Math.sin(view.phi) * Math.sin(view.theta),
@@ -29,13 +35,10 @@ function turn(dTheta, dPhi) {
   placeCamera();
 }
 function zoom(rate) {
-  view.r = Math.min(view.maxR, Math.max(4, view.r * rate));
+  view.r = Math.min(view.maxR, Math.max(view.minR, view.r * rate));
   placeCamera();
 }
-const canvas = renderer.domElement;
 canvas.style.touchAction = 'pan-y';   // 指を縦に払ったときは、ページを動かす
-canvas.tabIndex = 0;
-canvas.setAttribute('role', 'img');
 canvas.setAttribute('aria-label', '3Dの表示。矢印キーで視点を回し、プラスとマイナスのキーで近づく・離れる');
 const held = new Map();                          // 押している指（マウスなら1つ）と、その位置
 let wheelOn = false;
@@ -70,6 +73,10 @@ canvas.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault();
 });
+`;
+
+const LOOP = `
+// ---- 毎フレームの処理と、ページの操作パネルとのやり取り ----
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -77,6 +84,19 @@ window.addEventListener('resize', () => {
 });
 // 毎フレーム呼ぶ処理をここに足していく
 const onFrame = [];
+// 最後に1枚描く処理。後につなぐ部品で差し替えられる
+let draw = () => renderer.render(scene, camera);
+// ページの操作パネルから届く値を受け取り、変わったときだけapplyを呼ぶ。何度届いても、反映は1フレームに1回
+function listen(params, apply) {
+  let changed = true;
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent || !e.data || e.data.type !== 'demo-params') return;
+    if (Object.entries(e.data.values).every(([key, value]) => params[key] === value)) return;
+    Object.assign(params, e.data.values);
+    changed = true;
+  });
+  onFrame.push(() => { if (changed) { changed = false; apply(params); } });
+}
 // ページの「止める」ボタンが押されている間は時刻を進めず、画面の外にある間は描かない
 let paused = false, visible = true, clock = 0, lastMs = null;
 new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(canvas);
@@ -89,6 +109,12 @@ renderer.setAnimationLoop((ms) => {
   if (!paused && lastMs !== null) clock += (ms - lastMs) / 1000;
   lastMs = ms;
   for (const f of onFrame) f(clock);
-  renderer.render(scene, camera);
+  draw();
 });
 `;
+
+/** 土台：レンダラー・シーン・カメラと、視点を回す・寄る操作（マウス・指・キーボード） */
+export const STAGE = SCREEN + VIEW + LOOP;
+
+/** 視点の操作を外した土台。`OrbitControls`のような、別の操作を付けるデモで使う */
+export const STAGE_WITHOUT_VIEW = SCREEN + LOOP;

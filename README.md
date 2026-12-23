@@ -97,7 +97,7 @@ client/src/
 │   └── ...
 ├── contexts/            ThemeContext, LayoutContext
 ├── data/                トレーニングチャレンジ、お知らせ
-├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/、飛行ゲームの部品はflight/）
+├── features/threejs/    Three.js 専用（枠はDemoとR3fDemo、部品は編ごとにsea/・flight/・lighthouse/・house/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── features/security/   Webセキュリティの演習の模擬環境
 ├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）
@@ -126,7 +126,7 @@ CodingChallenge / CodePreview のライブプレビューは以下の仕組み�
   ↓
 resolvePreviewType() で自動判定
   ├── jsx      → Sucrase トランスパイル → React 18.3.1 UMD（セルフホスト）で描画
-  ├── threejs  → Three.js 0.160.1 UMD（セルフホスト）で描画
+  ├── threejs  → Three.js 0.160.1 UMD（セルフホスト）で描画。React Three Fiberのコードは、React 18.3.1とfiber 8.18.0で描画
   ├── p5       → p5.js 2.4.0（セルフホスト）でスケッチをグローバルモードのまま実行
   ├── terminal → シンタックスハイライト付きターミナル表示
   ├── config   → JSON バリデーション + ハイライト
@@ -135,7 +135,8 @@ resolvePreviewType() で自動判定
 srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 ```
 
-- プレビューが読むUMD（React / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.js）は`client/public/vendor/`に**セルフホスト**する。CDNを単一障害点にせず、オフライン・社内網でも動かすため。
+- プレビューが読むUMD（React / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.js、Three.jsの追加の部品、React Three Fiber）は`client/public/vendor/`に**セルフホスト**する。CDNを単一障害点にせず、オフライン・社内網でも動かすため。
+- 3Dのコードでは、`three`・`three/addons/…`・`react`・`@react-three/fiber`・`@react-three/drei`の`import`文をそのまま書ける。使える部品は、`scripts/build-three-addons.mjs`の`ADDONS`と`scripts/build-r3f.mjs`の`DREI`に並べた物で、足したときはスクリプトを回して`client/public/vendor/`のファイルをcommitする。
 - iframe 内の CSP は `default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'` を軸に組む（正本は `client/src/lib/preview.ts` の `PREVIEW_CSP`）。`'unsafe-inline'` はトランスパイル済みの学習者コードをインラインで実行するために要り、外部ホストのスクリプト読み込みと fetch / XHR / WebSocket による外部送信は `'self'` / `'none'` で構造的に封じる（`img-src https:` を許しているため画像リクエスト経由の外部 GET は残る）。
 - `sandbox`に`allow-scripts`と`allow-same-origin`を併せて付けているため、プレビュー内のコードは親ページと同じオリジンで動き、sandboxによる隔離は効かない（Chromeもコンソールでそう警告する）。プレビューが実行するのは教材のコードと学習者が自分で書いたコードに限られる。
 - `allow-same-origin`を外さないのは`localStorage`を使う教材のため。外すとiframeが不透明オリジンになり、`localStorage`が`SecurityError`を投げる。例: `/react/hooks-deep/custom-hooks`のuseLocalStorageデモは、外すとリロード後に値が残らない（Chromiumで確認）。`/vendor/`のUMD読み込みは外しても動く。

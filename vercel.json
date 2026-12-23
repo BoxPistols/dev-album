@@ -17,7 +17,7 @@
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
-    { "source": "/((?!assets/|vendor/).*)", "destination": "/" }
+    { "source": "/((?!assets/|vendor/|models/).*)", "destination": "/" }
   ],
   "headers": [
     {

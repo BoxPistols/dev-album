@@ -100,9 +100,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b1020);
 scene.fog = new THREE.Fog(0x0b1020, 400, 1600);
 
-// プレビューの枠は縦に長くなることがある。高さを抑えて画角を保つ
 const W = window.innerWidth;
-const H = Math.max(240, Math.min(window.innerHeight, 400));
+const H = window.innerHeight;
 
 const camera = new THREE.PerspectiveCamera(50, W / H, 1, 4000);
 camera.position.set(430, 400, 250);

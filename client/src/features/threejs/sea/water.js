@@ -113,9 +113,10 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}, reach = 22000) {   // 
         vec2 seen = s - var * e / (sv * sv) * shift;                         // 見えている斜面の、傾きの平均
         vec3 n = normalize(vec3(-seen.x, 1.0, -seen.y));
 
-        // 空の映り込み。ばらつきが大きいほど、ぼけた空を引く
+        // 空の映り込み。ばらつきが大きいほど、ぼけた空を引く。空の画像は、地平線の近くほど縦に細かい
         vec3 r = reflect(-v, n); r.y = abs(r.y); r = normalize(r); float rough = sqrt(max(var.x, var.y));
-        vec3 sky = skyAt(r, clamp(log2(rough * 2.0 * ${PANO_W}.0 / TAU) - 1.0, 0.0, 7.0));
+        float tall = max(0.5 / max(skyUv(r).y, 0.05), 1.0);                  // 縦の細かさ（横を1とする）
+        vec3 sky = skyAt(r, clamp(log2(rough * 2.0 * ${PANO_W}.0 / TAU * tall), 0.0, 7.0));
         vec4 thing = extraReflection(vW, r, rough); sky = mix(sky, thing.rgb, thing.a);
 
         // 太陽の光。雲と船の影を掛ける。水の中へ入る光は、影の中でも周りから回り込む
