@@ -36,7 +36,7 @@ Three.jsマニュアルの基礎編・応用編・実践編を、1つの灯台�
 | `applied/post-processing` | 夜の灯台に、`EffectComposer`でにじみを足す | 強さ・広がり・しきい値・段階 |
 | `practical/r3f-basics` | 航路の浮き。クリックで灯がつき、波に合わせてゆれる | 灯・風 |
 | `practical/r3f-drei` | 灯台守の家の模型を撮影台に置き、周りに置く部品を付け外しする | 部屋・接地の影・名前の札 |
-| `practical/portfolio-scene` | 灯台の島。空・海・岩・建物・灯を1つの場面にまとめる | 時刻・風・灯・場面の部品 |
+| `practical/portfolio-scene` | 灯台の島。空・海・岩・建物・灯を1つの場面にまとめる | 太陽の高さ・風・灯・重ねる文字・置く部品 |
 
 ## 部品の分け方（`client/src/features/threejs/lighthouse/`）
 | ファイル | 役割 | 説明するページ |
@@ -93,6 +93,7 @@ React Three Fiberのコードは、2通りの枠で動く。どちらで動く�
 ## 完了条件
 - [ ] `pnpm check`・`pnpm test`・`pnpm build`・`pnpm check:content-export`・`pnpm check:prose`が通る
 - [ ] 部品をつないだコードが構文として読め、各部品がどこかのページで説明されている（`lighthouse/index.test.ts`）
+- [ ] 島の場面の計算（空の明るさ・日差しの色・島の形）が、画面なしのテストで確かめられる（`island/island.test.ts`）
 - [ ] すべてのデモが実ブラウザでエラーなく描け、操作を両端まで動かしても例外が出ない（代表は`e2e/webgl/lighthouse.spec.ts`）
 - [ ] 課題の初期コードと答えが、プレビューで違う絵になる
 - [ ] 16ページでaxeのcritical / seriousが0（Light / Dark / Dracula、幅390px・1280px）
