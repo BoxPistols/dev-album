@@ -1,0 +1,37 @@
+name: Playwrightのブラウザを準備
+description: Playwrightのchromiumと、OSの依存パッケージを入れる。取得したパッケージは次の回のために残す
+
+# aptの取得元が遅い回は、フォントなど約22MBの取得に5〜10分かかり、ジョブが10分で打ち切られていた。
+# 取得した.debをキャッシュに残し、2回目からは取りに行かずに済ませる
+runs:
+  using: composite
+  steps:
+    # ImageOSとImageVersionはランナーが持つ環境変数で、式のenvからは読めない
+    - name: キャッシュの名前を決める
+      id: image
+      shell: bash
+      run: |
+        echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+        echo "version=${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+
+    # ランナーのイメージが新しくなったら、前のイメージの分から始めて、足りないものだけを取る
+    - name: パッケージのキャッシュを戻す
+      id: apt
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.cache/playwright-apt
+        key: playwright-apt-${{ steps.image.outputs.os }}-${{ steps.image.outputs.version }}
+        restore-keys: playwright-apt-${{ steps.image.outputs.os }}-
+
+    - name: ブラウザとパッケージを入れる
+      shell: bash
+      run: bash .github/scripts/install-playwright-browser.sh
+
+    # 後の検査が落ちても残るように、入れた直後に保存する。
+    # 並んだジョブが同時に保存しようとしたときは、先の1つだけが残る
+    - name: パッケージのキャッシュを残す
+      if: steps.apt.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ~/.cache/playwright-apt
+        key: ${{ steps.apt.outputs.cache-primary-key }}

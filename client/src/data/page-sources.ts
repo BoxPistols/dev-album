@@ -14,6 +14,7 @@ import { GO_SOURCES } from "./sources-go";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
+import { STACK_SOURCES } from "./sources-stack";
 import { THREEJS_SOURCES } from "./sources-threejs";
 
 /** 出典のうち、画面に出す項目 */
@@ -45,6 +46,7 @@ function buildPageSources(): PageSourceData {
     ...CURATED_SOURCES,
     ...P5JS_SOURCES,
     ...SECURITY_SOURCES,
+    ...STACK_SOURCES,
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...THREEJS_SOURCES,

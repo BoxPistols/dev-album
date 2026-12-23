@@ -2,6 +2,8 @@ import { BookOpen, Code2, Layers, Palette, Rocket, Server, Layout, Sparkles, Zap
 import { Link } from 'wouter';
 import { getManualPages } from '@/lib/navigation';
 import PageNavigation from '@/components/PageNavigation';
+import PageSources from '@/components/PageSources';
+import StackGuide from '@/features/stack-guide/StackGuide';
 import { modKey } from '@/lib/keyLabels';
 
 const curriculumPart1 = [
@@ -257,6 +259,10 @@ export default function Home() {
             </a>
           </div>
         </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 md:px-8 pt-16">
+        <StackGuide id="react" />
       </div>
 
       {/* このガイドの使い方 */}
@@ -583,6 +589,10 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <div className="mb-8">
+          <PageSources path="/react" />
+        </div>
 
         <PageNavigation />
       </div>

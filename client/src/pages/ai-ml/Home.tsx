@@ -1,4 +1,6 @@
 import { Link } from "wouter";
+import PageSources from "@/components/PageSources";
+import StackGuide from "@/features/stack-guide/StackGuide";
 import {
   ArrowRight,
   Brain,
@@ -100,6 +102,12 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="py-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <StackGuide id="ai-ml" />
+        </div>
+      </section>
+
       {/* Section Cards */}
       <section className="py-16 px-4 md:px-8">
         <div className="max-w-5xl mx-auto">
@@ -170,6 +178,12 @@ export default function Home() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="py-8 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <PageSources path="/ai-ml" />
         </div>
       </section>
 

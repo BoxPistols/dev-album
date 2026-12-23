@@ -45,7 +45,10 @@ updates:
 
   # GitHub Actions 自身のバージョン更新
   - package-ecosystem: 'github-actions'
-    directory: '/'
+    # '/'が見るのは.github/workflowsだけなので、共通の手順の置き場も足す
+    directories:
+      - '/'
+      - '/.github/actions/*'
     schedule:
       interval: 'weekly'
     labels:
