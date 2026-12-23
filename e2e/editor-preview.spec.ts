@@ -159,11 +159,11 @@ test.describe('プレビューエラー検出', () => {
     }
   });
 
-  test('Three.js Scene: プレビューに "Three.js の読み込みに失敗" が表示されない', async ({ page }) => {
+  test('Three.js Scene: プレビューに "Three.jsの読み込みに失敗" が表示されない', async ({ page }) => {
     await page.goto('/threejs/basics/scene');
     await page.waitForTimeout(3_000);
     // ThreePreview の canvas が存在し、エラーテキストが表示されていない
-    const error = page.locator('text=Three.js の読み込みに失敗しました');
+    const error = page.locator('text=Three.jsの読み込みに失敗しました');
     await expect(error).toHaveCount(0);
   });
 

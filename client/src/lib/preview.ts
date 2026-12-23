@@ -12,6 +12,10 @@ export type PreviewLib = 'mui' | 'tailwind' | 'styled-components' | 'emotion';
 const REACT_UMD_URL = '/vendor/react-18.3.1.production.min.js';
 const REACT_DOM_UMD_URL = '/vendor/react-dom-18.3.1.production.min.js';
 const THREE_UMD_URL = '/vendor/three-0.160.1.min.js';
+// three/addonsのうち教材で使う部品だけを、グローバルのTHREE_ADDONSにまとめたもの（scripts/build-three-addons.mjs）
+const THREE_ADDONS_URL = '/vendor/three-addons-0.160.1.min.js';
+// React Three FiberのうちReact 18に対応した系列と、dreiの部品を、グローバルのReactThreeFiberにまとめたもの（scripts/build-r3f.mjs）
+const R3F_URL = '/vendor/react-three-fiber-8.18.0.min.js';
 // p5.jsは2.x系のIIFEビルド（グローバルにp5を置き、setup / drawを見つけて自動で起動する）
 const P5_URL = '/vendor/p5-2.4.0.min.js';
 const MUI_UMD_URL = '/vendor/mui-material-5.18.0.umd.min.js';
@@ -246,23 +250,84 @@ ${needsMui ? `    var __previewTheme=MaterialUI.createTheme({palette:{mode:'${is
 <\/script></body></html>`;
 }
 
+/** 3Dのプレビューで`import`できるパッケージと、その中身を置いたグローバルの名前。`three/addons/…`はTHREE_ADDONS */
+const MODULE_GLOBALS: Record<string, string> = {
+  three: 'THREE',
+  react: 'React',
+  '@react-three/fiber': 'ReactThreeFiber',
+  '@react-three/drei': 'ReactThreeFiber',
+};
+const THREE_IMPORT = /^[ \t]*import\s+(type\s+)?(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+(['"])(three|three\/addons\/[^'"]+|react|@react-three\/(?:fiber|drei))\4;?[ \t]*$/gm;
+
 /**
- * Three.js コードをプレビュー用HTMLに変換する（vanilla Three.js 用）
+ * 3Dのコードの`import`文を、読み込み済みのグローバル（THREEとTHREE_ADDONSなど）から取り出す形に置き換える。
+ * 教材には自分のプロジェクトでそのまま使える書き方を載せ、同じコードをプレビューの枠でも動かすため。
+ */
+export function linkThreeImports(code: string): string {
+  return code.replace(THREE_IMPORT, (_, typeOnly: string | undefined, all: string | undefined, names: string | undefined, _quote, from: string) => {
+    if (typeOnly) return '';
+    const source = MODULE_GLOBALS[from] ?? 'THREE_ADDONS';
+    if (all) return all === source ? '' : `const ${all} = ${source};`;
+    const values = (names ?? '').replace(/\btype\s+\w+\s*,?/g, '').replace(/(\w+)\s+as\s+(\w+)/g, '$1: $2');
+    return `const {${values}} = ${source};`;
+  });
+}
+
+/** React Three Fiberで書いたコードかどうか */
+export function isR3fCode(code: string): boolean {
+  return /from\s*['"]@react-three\/fiber['"]/.test(code);
+}
+
+/** 3Dを描くコードかどうか（素のThree.jsか、React Three Fiber） */
+export function isThreeCode(code: string): boolean {
+  return /\bTHREE\b/.test(code) || isR3fCode(code);
+}
+
+/** `<Canvas>`を使うコンポーネントを、ブラウザがそのまま読めるスクリプトに変え、枠いっぱいに描く */
+function linkR3f(code: string): string {
+  const linked = linkThreeImports(code).replace(/^export\s+(?:default\s+)?/gm, '');
+  const { code: script } = transform(linked, { transforms: ['jsx', 'typescript'], jsxRuntime: 'classic', production: true });
+  return `${script}\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(${detectComponentName(linked)}));`;
+}
+
+// 模型のファイルを読むプレビューだけに、同じサイトのファイルと、ファイルから取り出した画像（blob:）を許す。
+// 枠は親と同一オリジンなので、これで届く範囲は広がらない。外部のホストへの通信は、引き続き遮断する
+const THREE_MODEL_CSP = PREVIEW_CSP
+  .replace(`connect-src ${PREVIEW_MOCK_API_ORIGIN}`, "connect-src 'self' blob:")
+  .replace('img-src data: https:', 'img-src data: blob:');
+
+/**
+ * 3Dのコードをプレビュー用HTMLに変換する。素のThree.jsと、React Three Fiberのどちらも動かす
  */
 export function buildThreePreviewHtml(code: string, isDark = true): string {
   const bgColor = isDark ? '#1a1a2e' : '#e8e8f0';
   const errorColor = isDark ? '#ff6b6b' : '#b91c1c';
+  const isR3f = isR3fCode(code);
+  let linked: string;
+  try {
+    linked = isR3f ? linkR3f(code) : linkThreeImports(code);
+  } catch (e: unknown) {
+    // 書き換えている途中の、閉じていない括弧など。何が起きたかを枠に出す
+    linked = `throw new Error(${JSON.stringify(e instanceof Error ? e.message : String(e)).replace(/</g, '\\u003c')});`;
+  }
+  const scripts = [
+    THREE_UMD_URL,
+    ...(/\bTHREE_ADDONS\b/.test(linked) ? [THREE_ADDONS_URL] : []),
+    ...(isR3f ? [REACT_UMD_URL, REACT_DOM_UMD_URL, R3F_URL] : []),
+  ];
+  const csp = /\bGLTFLoader\b/.test(linked) ? THREE_MODEL_CSP : PREVIEW_CSP;
 
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 ${STORAGE_FALLBACK_SCRIPT}
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: ${bgColor}; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; }
+  #root { height: 100vh; }
   /* キーボードで選んだときの印。canvasの外側の線は枠で切れるので、内側に2色で出す */
   body:has(canvas:focus-visible)::after {
     content: ''; position: fixed; inset: 0; pointer-events: none;
@@ -274,25 +339,37 @@ ${STORAGE_FALLBACK_SCRIPT}
 </style>
 </head>
 <body>
-<div id="error"></div>
+<div id="error"></div>${isR3f ? '\n<div id="root"></div>' : ''}
+<script>
+// 名前の頭に__を付けて、動かすコードの中の関数と重ならないようにする
+function __showError(text) { document.getElementById('error').textContent = text; }
+// 下のtryに入らない例外（構文の誤り、動き始めた後の例外、Reactの描画の中の例外）を拾う。
+// ResizeObserverの通知は、大きさを変えた直後に起きる無害なもの
+window.addEventListener('error', function(event) {
+  if (!/^ResizeObserver loop/.test(event.message)) __showError(event.message.replace(/^Uncaught /, ''));
+});
+<\/script>
 <script>
 (function() {
-  var s = document.createElement('script');
-  s.src = '${THREE_UMD_URL}';
-  s.onload = function() {
+  function __run() {
     try {
       ${BLANK_DECLARATION}
-      ${code}
+      ${linked}
     } catch(e) {
-      document.getElementById('error').textContent = /WebGL context/.test(e.message)
+      __showError(/WebGL context/.test(e.message)
         ? '3Dの表示には、WebGLを使えるブラウザが必要です。ブラウザの設定で「グラフィック アクセラレーション」を有効にして、開き直してください。（' + e.message + '）'
-        : e.message;
+        : e.message);
     }
-  };
-  s.onerror = function() {
-    document.getElementById('error').textContent = 'Three.js の読み込みに失敗しました';
-  };
-  document.head.appendChild(s);
+  }
+  // 本体、追加の部品の順に読み、そろってからコードを動かす
+  (function load(rest) {
+    if (!rest.length) { __run(); return; }
+    var s = document.createElement('script');
+    s.src = rest[0];
+    s.onload = function() { load(rest.slice(1)); };
+    s.onerror = function() { __showError('Three.jsの読み込みに失敗しました'); };
+    document.head.appendChild(s);
+  })(${JSON.stringify(scripts)});
 })();
 <\/script>
 </body>
