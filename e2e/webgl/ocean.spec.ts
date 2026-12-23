@@ -4,7 +4,6 @@ import { collectProblems, isStill, openDemo, PATIENT, sentTo, timePasses, waitAb
 // voyageは部品をすべて使うので、2ページを見れば後半のデモの部品は一通り動く
 for (const slug of ["sky", "voyage"]) {
   test(`海のデモ（${slug}）: エラーなく描け、止める・値の変更・全画面が効く`, async ({ page }) => {
-    test.setTimeout(240_000);   // GPUの無い環境では、1枚描くのに時間がかかる
     const problems = collectProblems(page);
     const demo = await openDemo(page, `/threejs/ocean/${slug}`);
     await timePasses(demo);
