@@ -36,8 +36,10 @@ const TROUBLES = [
     fix: (
       <p>
         ファイルの場所や名前に空白があると、そこで2つに分かれます。
-        <Code>cargo run -- "カード 明細.csv"</Code>のように、<Code>"</Code>
-        で囲みます。
+        <Code>
+          cargo run -- <span className="inline-block">"カード 明細.csv"</span>
+        </Code>
+        のように、<Code>"</Code>で囲みます。
       </p>
     ),
   },

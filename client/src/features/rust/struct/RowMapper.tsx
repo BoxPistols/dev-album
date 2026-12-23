@@ -144,7 +144,9 @@ export default function RowMapper() {
         className="min-h-28 rounded-lg border border-border bg-card p-3 text-sm text-foreground md:min-h-20"
       >
         <p className="break-words font-mono font-bold">
-          {JSON.stringify(from)} → {field.place}: {field.type} = {to}
+          {JSON.stringify(from)} → {field.place}: {field.type} ={" "}
+          {/* 入らないときは、値を引用符ごと次の行へ送る */}
+          <span className="inline-block max-w-full">{to}</span>
         </p>
         <p className="mt-1 leading-relaxed">{field.reason}</p>
       </div>

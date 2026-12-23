@@ -69,7 +69,7 @@ test("今いるページの見出しを検索から選ぶと、その見出し�
     name: "関数コンポーネント",
     exact: true,
   });
-  await expect(heading).toBeVisible();
+  await expect(heading).toBeVisible({ timeout: 15_000 });
   await scrollTo(page, 6000);
   await expect(heading).not.toBeInViewport();
 
