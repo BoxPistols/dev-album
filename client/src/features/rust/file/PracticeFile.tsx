@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
+import { encode } from "../core/encoding";
 import cardB from "../result/card-b.csv?raw";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
 import { PRIMARY_BUTTON } from "../ui/buttons";
-import { bytesOf } from "./encoding";
 
 const FILE_NAME = "card-sjis.csv";
 
 function save() {
-  const bytes = [...cardB].flatMap((char) => bytesOf(char, "Shift_JIS")!);
   const url = URL.createObjectURL(
-    new Blob([Uint8Array.from(bytes)], { type: "text/csv" }),
+    new Blob([encode(cardB, "Shift_JIS")], { type: "text/csv" }),
   );
   const link = document.createElement("a");
   link.href = url;

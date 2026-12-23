@@ -1,4 +1,4 @@
-// tutorials/rust/step-*のファイルを、「このページまでの全コード」に並べる形にする。
+// tutorials/rustの段階ごとのファイルを、「このページまでの全コード」に並べる形にする。
 
 export interface StepFile {
   /** プロジェクトのフォルダからのパス */
@@ -8,23 +8,32 @@ export interface StepFile {
   change?: "new" | "edit";
 }
 
-/** import.meta.globの結果を、プロジェクトのフォルダからのパスで引けるようにする */
-const byName = (files: Record<string, string>) =>
-  new Map(
-    Object.entries(files).map(([path, code]) => [
-      path.replace(/^.*\/tutorials\/rust\/[^/]+\//, ""),
-      code,
-    ]),
-  );
+/** 読者が書くファイル。cargoとwasm-packが作るフォルダは除く */
+const SOURCES = import.meta.glob<string>(
+  ["@tutorials/rust/*/**/*.{rs,toml,csv,html,css,js}", "!**/{target,pkg}/**"],
+  { query: "?raw", import: "default", eager: true },
+);
 
-/** 前のページから変わったファイルを先に並べる */
-export function stepFiles(
-  current: Record<string, string>,
-  previous: Record<string, string> = {},
-): StepFile[] {
-  const before = byName(previous);
-  const files = [...byName(current)].map(([name, code]): StepFile => {
-    if (!before.has(name)) return { name, code, change: "new" };
+/** 段階のフォルダと、その中のファイル */
+const steps = new Map<string, Map<string, string>>();
+for (const [path, code] of Object.entries(SOURCES)) {
+  const [, step, name] = /\/tutorials\/rust\/([^/]+)\/(.+)$/.exec(path)!;
+  steps.set(step, (steps.get(step) ?? new Map()).set(name, code));
+}
+
+/** 最後の段階。読者が書き終えたアプリ */
+const FINISHED = "meisai";
+/** 段階の順に並べたフォルダ */
+export const STEP_FOLDERS = [
+  ...[...steps.keys()].filter((step) => step !== FINISHED).sort(),
+  FINISHED,
+];
+
+/** その段階の全ファイル。前の段階から変わったものを先に並べる */
+export function filesOf(step: string): StepFile[] {
+  const before = steps.get(STEP_FOLDERS[STEP_FOLDERS.indexOf(step) - 1]);
+  const files = [...steps.get(step)!].map(([name, code]): StepFile => {
+    if (!before?.has(name)) return { name, code, change: "new" };
     if (before.get(name) !== code) return { name, code, change: "edit" };
     return { name, code };
   });

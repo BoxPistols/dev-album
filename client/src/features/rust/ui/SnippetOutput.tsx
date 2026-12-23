@@ -16,14 +16,17 @@ const KIND = {
   },
 } as const;
 
+/** 結果を表す言葉。エラーの番号があれば付ける */
+export const resultLabel = ({ kind, errorCode }: SnippetResult) =>
+  `${KIND[kind].label}${errorCode ? `（${errorCode}）` : ""}`;
+
 /** rustcに通した結果 */
 export default function SnippetOutput({ result }: { result: SnippetResult }) {
-  const { label, output, icon } = KIND[result.kind];
+  const { output, icon } = KIND[result.kind];
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <Verdict ok={result.kind === "ok"} icon={icon}>
-        {label}
-        {result.errorCode && `（${result.errorCode}）`}
+        {resultLabel(result)}
       </Verdict>
       <pre
         tabIndex={0}

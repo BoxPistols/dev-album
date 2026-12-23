@@ -1,19 +1,24 @@
-import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
-import { excerpt, rustItem } from "@/features/rust/core/rust-source";
+import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import EmbedOrRead from "@/features/rust/file/EmbedOrRead";
 import EncodingLab from "@/features/rust/file/EncodingLab";
 import FailureMap from "@/features/rust/file/FailureMap";
 import OwnFileSteps from "@/features/rust/file/OwnFileSteps";
 import PracticeFile from "@/features/rust/file/PracticeFile";
-import { FILES, FIXES, RUNS } from "@/features/rust/file/data";
+import { FIXES, RUNS } from "@/features/rust/file/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
 import Troubles from "@/features/rust/ui/Troubles";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  PageLink,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
 import cargoToml from "@tutorials/rust/step-09-file/Cargo.toml?raw";
 import csvSource from "@tutorials/rust/step-09-file/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-09-file/src/main.rs?raw";
@@ -24,8 +29,6 @@ const NODE = [
   { ts: "console.error(…)", rust: "eprintln!(…)" },
   { ts: "process.exit(1)", rust: "process::exit(1)" },
 ];
-
-const LINK = "text-primary underline underline-offset-2";
 
 const TROUBLES = [
   {
@@ -74,9 +77,7 @@ const TROUBLES = [
       <p>
         日付が、<Code>261005</Code>や<Code>20261005</Code>
         のように、数字だけになっていないかを見ます。STEP 16の
-        <Link href="/rust/web/raises" className={LINK}>
-          「数字だけの日付も読む」
-        </Link>
+        <PageLink href="/rust/web/raises">「数字だけの日付も読む」</PageLink>
         にある<Code>read_month</Code>
         に置き換えると、読めるようになります。先に置き換えても、次のページからのコードはそのまま使えます。
       </p>
@@ -149,7 +150,7 @@ export default function File() {
           action="showの前に足す"
           code={rustItem(mainSource, "fn read_text")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>{"use std::{env, fs, io, process};"}</Code>のように、
             <Code>{"{}"}</Code>に並べると、まとめて書けます。
@@ -171,7 +172,7 @@ export default function File() {
             <Code>to_string()</Code>と<Code>into_owned()</Code>
             は、どちらも、持ち主のある<Code>String</Code>にして返します。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="失敗を、1か所で受ける">
@@ -207,14 +208,11 @@ export default function File() {
         <WriteCode
           file="src/main.rs"
           action="mainを置き換える"
-          code={[
-            rustItem(mainSource, "fn main"),
-            rustItem(mainSource, "fn run"),
-          ].join("\n\n")}
+          code={rustItems(mainSource, "fn main", "fn run")}
         />
         <p>Node.jsの書き方と並べると、こうなります。</p>
         <Compare pairs={NODE} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>env::args()</Code>の1つ目は、プログラムの名前です。
             <Code>process.argv</Code>と違い、飛ばすのは1つだけなので、
@@ -231,7 +229,7 @@ export default function File() {
             <Code>Ok(())</Code>は、返す値が無い成功です。<Code>()</Code>
             は、TypeScriptの<Code>void</Code>にあたります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <FixLab fix={FIXES.errors} />
@@ -281,10 +279,10 @@ export default function File() {
           { label: "別の文字になったまま、最後まで読む", correct: true },
           { label: "文字コードが違うと分かり、そこで止まる" },
         ]}
-        explanation="Shift_JISとして読むと、合わないバイトも別の文字にして進みます。失敗にならないので、UTF-8として読むところまで進みません。合わないことが分かるUTF-8を、先に試します。"
+        explanation="Shift_JISとして読むと、合わないバイトも別の文字にして進みます。失敗にならないので、UTF-8として読むところまで進みません。見出しも別の文字になるので、アプリは「日付」の列が見つからないと出して終わります。合わないことが分かるUTF-8を、先に試します。"
       />
 
-      <StepFiles step="step-09-file" files={FILES} />
+      <StepFiles step="step-09-file" />
     </RustPage>
   );
 }

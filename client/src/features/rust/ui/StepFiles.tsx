@@ -1,14 +1,8 @@
-import { useState } from "react";
-import {
-  ChevronRight,
-  ExternalLink,
-  FilePen,
-  FilePlus2,
-  FileText,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight, FilePen, FilePlus2, FileText } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import type { StepFile } from "../core/step-files";
-import { languageOf } from "./parts";
+import { filesOf } from "../core/step-files";
+import { NewTabLink, languageOf, ALL_CODE_ID } from "./parts";
 import { PLACES } from "./places";
 
 const CHANGE = {
@@ -22,16 +16,30 @@ const REPOSITORY =
 /** このページを終えた時点の、プロジェクトの全ファイル */
 export default function StepFiles({
   step,
-  files,
 }: {
   /** tutorials/rustの下のフォルダ */
   step: string;
-  files: StepFile[];
 }) {
+  const files = useMemo(() => filesOf(step), [step]);
   const [name, setName] = useState(files[0].name);
   const file = files.find((f) => f.name === name) ?? files[0];
+
+  // ほかのページのリンクから来たときは、開いて、そこまで送る
+  // （useAutoHeadingIdsは、ページの読み込みが遅いと間に合わない）
+  const details = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const box = details.current;
+    if (!box || window.location.hash !== `#${ALL_CODE_ID}`) return;
+    box.open = true;
+    box.scrollIntoView();
+  }, []);
+
   return (
-    <details className="group not-prose rounded-xl border border-border bg-card">
+    <details
+      ref={details}
+      id={ALL_CODE_ID}
+      className="group not-prose scroll-mt-24 rounded-xl border border-border bg-card"
+    >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl p-4 text-sm font-bold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
         <ChevronRight
           size={16}
@@ -74,15 +82,9 @@ export default function StepFiles({
           badge={PLACES.write.label}
           showLineNumbers={false}
         />
-        <a
-          href={`${REPOSITORY}/${step}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-2"
-        >
-          <ExternalLink size={14} aria-hidden="true" />
+        <NewTabLink href={`${REPOSITORY}/${step}`}>
           GitHubでフォルダごと見る
-        </a>
+        </NewTabLink>
       </div>
     </details>
   );

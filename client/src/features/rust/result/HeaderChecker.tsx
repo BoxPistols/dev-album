@@ -8,7 +8,7 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
-import { LOAD_FAILED, useMeisai } from "../core/meisai";
+import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
@@ -168,7 +168,7 @@ export default function HeaderChecker() {
                 ))}
               </ul>
               <span className="flex items-center gap-1 text-xs lg:justify-end">
-                {state === "loading" && "調べています"}
+                {state === "loading" && LOADING}
                 {check && index !== undefined && (
                   <>
                     <Check

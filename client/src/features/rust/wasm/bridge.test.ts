@@ -1,23 +1,14 @@
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import types from "@tutorials/rust/meisai/docs/pkg/meisai.d.ts?raw";
 import libSource from "@tutorials/rust/step-13-wasm/src/lib.rs?raw";
+import { loadMeisai } from "../core/load-meisai";
 import { rustItem } from "../core/rust-source";
 import { METHODS, SCENES, cross } from "./bridge";
 
-const PKG = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg",
-);
-
 describe("JavaScriptとRustの受け渡しの図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(join(PKG, "meisai_bg.wasm")) });
-  });
+  beforeAll(loadMeisai);
 
   it("TypeScriptから見た形は、wasm-packが作った型と同じ", () => {
-    const types = readFileSync(join(PKG, "meisai.d.ts"), "utf8");
     const [, ...methods] = METHODS.map((method) => method.ts);
     for (const method of methods) expect(types).toContain(`${method};`);
   });

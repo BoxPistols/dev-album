@@ -1,22 +1,26 @@
-import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
 import meisaiSource from "@/features/rust/core/meisai.ts?raw";
 import DocsFiles from "@/features/rust/page/DocsFiles";
 import PageFlow from "@/features/rust/page/PageFlow";
 import ShopText from "@/features/rust/page/ShopText";
-import { FILES } from "@/features/rust/page/data";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
 import Troubles from "@/features/rust/ui/Troubles";
-import { Code, ReadCode, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  PageLink,
+  ReadCode,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
+import { BUILD } from "@/features/rust/wasm/runs";
 import htmlSource from "@tutorials/rust/step-14-page/docs/index.html?raw";
 import jsSource from "@tutorials/rust/step-14-page/docs/main.js?raw";
 import cssSource from "@tutorials/rust/step-14-page/docs/style.css?raw";
-
-const BUILD = "wasm-pack build --target web --out-dir docs/pkg --no-gitignore";
 
 const REACT_CODE = [
   excerpt(meisaiSource, "import init", "import init"),
@@ -98,7 +102,7 @@ export default function Page() {
         <p className="text-sm">
           長いファイルは、枠の中を送って読めます。コピーのボタンを押すと、ファイル全体が写ります。
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>multiple</Code>
             を付けると、1か月ごとの明細を、まとめて選べます。
@@ -112,7 +116,7 @@ export default function Page() {
             <Code>role="status"</Code>
             の中の文字が変わると、読み上げソフトにも伝わります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="見た目を整える">
@@ -141,7 +145,7 @@ export default function Page() {
           code={jsSource}
           scroll
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>await init()</Code>で、<Code>meisai_bg.wasm</Code>
             を読み込みます。<Code>new Meisai()</Code>は、そのあとに使えます。
@@ -154,7 +158,15 @@ export default function Page() {
             Rustが返した<Code>Err</Code>は、<Code>catch</Code>
             で受け取ります。読めない明細だけを外し、理由を画面に出します。
           </li>
-        </ul>
+          <li>
+            <Code>shops.slice(0, 5)</Code>
+            で、使った額が多い5店だけを並べます。
+          </li>
+          <li>
+            <Code>click</Code>
+            で前の選択を消すのは、書き換えた明細を、同じ名前のまま選び直せるようにするためです。
+          </li>
+        </Bullets>
       </Section>
 
       <Section title="店名は、文字のまま出す">
@@ -165,19 +177,16 @@ export default function Page() {
         <ShopText />
         <p>
           タグが働くと何が起きるかは、
-          <Link
-            href="/security/injection/xss"
-            className="rounded-sm text-primary underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
+          <PageLink href="/security/injection/xss">
             クロスサイトスクリプティング
-          </Link>
+          </PageLink>
           のページで扱います。
         </p>
       </Section>
 
       <Section title="自分のPCで開く">
         <p>
-          見本の明細を<Code>docs</Code>に写します。<Code>serve</Code>
+          サンプルの明細を<Code>docs</Code>に写します。<Code>serve</Code>
           は、フォルダの中のファイルを、ブラウザから開けるようにする道具です。
         </p>
         <Terminal run={{ cmd: "cp sample.csv docs/\nnpx serve docs" }} />
@@ -212,16 +221,16 @@ export default function Page() {
         question="2か月続いた支払いも並べたい。どこを直して、何をする？"
         options={[
           { label: "docs/main.jsを直し、ブラウザで再読み込みする" },
+          { label: "docs/pkg/meisai.jsを直し、再読み込みする" },
           {
             label: "src/summary.rsを直し、wasm-packでビルドする",
             correct: true,
           },
-          { label: "docs/pkg/meisai.jsを直し、再読み込みする" },
         ]}
         explanation="何か月続いたら並べるかは、Rustのsummary.rsが決めています。main.jsは、返ってきた結果を並べるだけです。docs/pkgは、ビルドのたびに作り直されるので、手では直しません。"
       />
 
-      <StepFiles step="step-14-page" files={FILES} />
+      <StepFiles step="step-14-page" />
     </RustPage>
   );
 }

@@ -14,7 +14,7 @@ interface Check {
 export const CHECKS: readonly Check[] = [
   {
     title: "自分の明細が、送るファイルに入っていない",
-    cmd: 'git ls-files "*.csv"',
+    cmd: 'git ls-files ":(icase)*.csv"',
     expect: (
       <>
         <Code>docs/sample.csv</Code>と<Code>sample.csv</Code>の2つだけが出る

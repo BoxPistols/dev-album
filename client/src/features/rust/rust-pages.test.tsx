@@ -1,20 +1,13 @@
 // ページに載せたコードだけを写していけば、アプリが組み立てられることを確かめる。
-import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { getManualPages } from "@/lib/navigation";
 import { readProject } from "./core/record-input";
+import { STEP_FOLDERS } from "./core/step-files";
 
 const TUTORIALS = resolve(import.meta.dirname, "../../../../tutorials/rust");
-/** 段階ごとのフォルダ。最後のmeisaiが完成形 */
-const FOLDERS = [
-  ...readdirSync(TUTORIALS)
-    .filter((name) => name.startsWith("step-"))
-    .sort(),
-  "meisai",
-];
 /** cargoが作るファイル。読者は書かない */
 const MADE_BY_CARGO = new Set(["Cargo.lock", ".gitignore"]);
 
@@ -116,7 +109,7 @@ describe("ページに載せたコード", () => {
   it.each(steps.map((page) => [page.path, page]))(
     "%s: 前のページから増えた行が、すべて載っている",
     (_, { folder, written }) => {
-      const previous = FOLDERS[FOLDERS.indexOf(folder) - 1];
+      const previous = STEP_FOLDERS[STEP_FOLDERS.indexOf(folder) - 1];
       const before = new Map(
         previous ? readProject(join(TUTORIALS, previous)) : [],
       );

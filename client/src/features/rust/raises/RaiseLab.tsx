@@ -1,6 +1,11 @@
 import { useId, useState, type ReactNode } from "react";
 import { Check, CircleMinus, X } from "lucide-react";
-import { useReport, type SingleReport } from "../core/meisai";
+import {
+  LOADING,
+  formatYen,
+  useReport,
+  type SingleReport,
+} from "../core/meisai";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
@@ -8,7 +13,6 @@ import {
   MAX_YEN,
   MONTHS,
   RULES,
-  formatYen,
   parseYen,
   spansOf,
   toCsv,
@@ -240,9 +244,7 @@ export default function RaiseLab() {
       </ol>
       <div role="status" className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {!result ? (
-          <p className="min-h-24 text-sm text-muted-foreground">
-            調べています…
-          </p>
+          <p className="min-h-24 text-sm text-muted-foreground">{LOADING}</p>
         ) : result.ok ? (
           <Answer report={result.report} change={change} />
         ) : (

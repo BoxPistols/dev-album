@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Check, CircleMinus, Minus, X } from "lucide-react";
-import { useReport } from "../core/meisai";
+import { LOADING, useReport } from "../core/meisai";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
@@ -103,7 +103,7 @@ export default function MonthGrid() {
 
   const answer = (shop: string, yen?: number) => {
     if (!result)
-      return <p className="text-sm text-muted-foreground">調べています…</p>;
+      return <p className="text-sm text-muted-foreground">{LOADING}</p>;
     if (!result.ok) return <Verdict ok={false}>{result.message}</Verdict>;
     const found = result.report.recurring.find(
       (item) => item.shop === shop && (yen === undefined || item.yen === yen),

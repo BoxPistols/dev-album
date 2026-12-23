@@ -1,10 +1,11 @@
 import { useId, useState } from "react";
-import { ExternalLink, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
 import { playgroundUrl, type Snippet } from "../core/records";
-import { PRIMARY_BUTTON } from "./buttons";
+import { CHOICE_ROW, PRIMARY_BUTTON } from "./buttons";
 import LabFrame from "./LabFrame";
 import SnippetOutput from "./SnippetOutput";
+import { NewTabLink } from "./parts";
 
 export interface FixChoice {
   snippet: Snippet;
@@ -31,7 +32,7 @@ export default function FixLab({ fix }: { fix: Fix }) {
   return (
     <LabFrame
       title={fix.title}
-      hint={`直し方を選ぶと、rustc ${fix.broken.result.rustc}に通した結果が出ます`}
+      hint={`直し方を選ぶと、Rustのコンパイラー（rustc ${fix.broken.result.rustc}）に通した結果が出ます。`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="min-w-0 space-y-3">
@@ -40,15 +41,9 @@ export default function FixLab({ fix }: { fix: Fix }) {
             language="rust"
             title={compiled ? "選んだ直し方" : "直す前"}
           />
-          <a
-            href={playgroundUrl(shown.source)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-2"
-          >
-            <ExternalLink size={14} aria-hidden="true" />
+          <NewTabLink href={playgroundUrl(shown.source)}>
             Rust Playgroundで自由に書き換える
-          </a>
+          </NewTabLink>
         </div>
         <div className="min-w-0 space-y-3 lg:pt-4" role="status">
           <SnippetOutput result={shown.result} />
@@ -65,10 +60,7 @@ export default function FixLab({ fix }: { fix: Fix }) {
           {fix.question}
         </legend>
         {fix.choices.map((choice) => (
-          <label
-            key={choice.snippet.id}
-            className="flex items-center gap-3 min-h-11 px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground cursor-pointer has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
-          >
+          <label key={choice.snippet.id} className={CHOICE_ROW}>
             <input
               type="radio"
               name={name}

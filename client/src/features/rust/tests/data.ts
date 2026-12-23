@@ -1,5 +1,4 @@
 import { withOutputs, withResults } from "../core/records";
-import { stepFiles } from "../core/step-files";
 import type { Fix } from "../ui/FixLab";
 import { readOutcomes } from "./outcome";
 import recorded from "./recorded.json";
@@ -8,18 +7,6 @@ import { SOURCES } from "./snippets";
 
 const snippets = withResults(SOURCES, recorded);
 export const RUNS = withOutputs(SPECS, recorded);
-
-export const FILES = stepFiles(
-  import.meta.glob<string>("@tutorials/rust/step-12-tests/**/*.{rs,toml,csv}", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-  import.meta.glob<string>(
-    "@tutorials/rust/step-11-recurring/**/*.{rs,toml,csv}",
-    { query: "?raw", import: "default", eager: true },
-  ),
-);
 
 /** 決まりを1つずつ壊したときの、変えたところ・テストの結果・アプリで起きること */
 export const BOARDS = [

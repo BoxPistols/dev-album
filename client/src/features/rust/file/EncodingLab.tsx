@@ -1,10 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import {
+  bytesOf,
+  hex,
+  readAsShiftJis,
+  readAsUtf8,
+  type Encoding,
+} from "../core/encoding";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
-import { bytesOf, readAsShiftJis, readAsUtf8, type Encoding } from "./encoding";
 
 const EXAMPLES = ["喫茶こもれび", "動画見放題", "Books & 珈琲"].map((name) => ({
   label: name,
@@ -105,9 +111,7 @@ export default function EncodingLab() {
                   key={j}
                   className="rounded bg-muted px-1 font-mono text-xs text-muted-foreground"
                 >
-                  {typeof byte === "number"
-                    ? byte.toString(16).toUpperCase().padStart(2, "0")
-                    : byte}
+                  {typeof byte === "number" ? hex(byte) : byte}
                 </span>
               ))}
             </span>

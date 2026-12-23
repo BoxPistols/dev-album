@@ -22,6 +22,8 @@ export const isInvalid = (names: Names, key: keyof typeof RULES) =>
 export interface Site {
   owner: string;
   repo: string;
+  /** 公開されるURLの、ホストのあとに付く名前。空ならホストだけのURLになる */
+  folder: string;
   /** 公開されるURL */
   url: string;
   /** GitHubへ送るコマンド */
@@ -40,10 +42,14 @@ export function siteOf(names: Names): Site {
       ? `git@github.com:${owner}/${repo}.git`
       : `https://github.com/${owner}/${repo}.git`;
   const query = new URLSearchParams({ name: repo, visibility: "public" });
+  const host = `${owner.toLowerCase()}.github.io`;
+  // 「ユーザー名.github.io」という名前のリポジトリだけは、URLに名前が付かない
+  const folder = repo.toLowerCase() === host ? "" : repo;
   return {
     owner,
     repo,
-    url: `https://${owner.toLowerCase()}.github.io/${repo}/`,
+    folder,
+    url: `https://${host}/${folder && `${folder}/`}`,
     push: [
       `git remote add origin ${remote}`,
       "git branch -M main",

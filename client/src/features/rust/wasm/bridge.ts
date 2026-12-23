@@ -1,7 +1,7 @@
 // 図（WasmBridge）に出すコードと、そのコードのとおりにRustを呼んだ結果。
 import { Meisai } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 import libSource from "@tutorials/rust/step-13-wasm/src/lib.rs?raw";
-import type { Report } from "../core/meisai";
+import type { Report, Row } from "../core/meisai";
 import { excerpt } from "../core/rust-source";
 
 /** src/lib.rsに書いた関数の、名前・引数・戻り値の行 */
@@ -15,12 +15,6 @@ export const METHODS = [
   { ts: "report(): string", rust: signature("report") },
 ];
 const [NEW, ADD, REPORT] = METHODS.map((method) => method.rust);
-
-export interface Row {
-  month: string;
-  shop: string;
-  yen: number;
-}
 
 /** 1行を動かしたときに、JavaScriptとRustの間を通ったもの */
 export interface Crossing {

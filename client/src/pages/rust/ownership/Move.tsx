@@ -1,12 +1,39 @@
 import Quiz from "@/components/Quiz";
+import MessageParts from "@/features/rust/move/MessageParts";
 import { FIXES } from "@/features/rust/move/data";
 import { SCENES } from "@/features/rust/move/scenes";
 import { excerpt } from "@/features/rust/core/rust-source";
+import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import OwnershipStepper from "@/features/rust/ui/OwnershipStepper";
 import RustPage from "@/features/rust/ui/RustPage";
-import { Code, ReadCode, Section } from "@/features/rust/ui/parts";
+import { Bullets, Code, ReadCode, Section } from "@/features/rust/ui/parts";
 import libSource from "@tutorials/rust/meisai/src/lib.rs?raw";
+
+const FIRST_CODE = [
+  { ts: "function main() { … }", rust: "fn main() { … }" },
+  { ts: 'const shop = "喫茶";', rust: 'let shop = String::from("喫茶");' },
+  { ts: "console.log(`${shop}`);", rust: 'println!("{shop}");' },
+];
+
+const LIST_CODE = [
+  {
+    ts: "const rows = [990, 300, 1280];",
+    rust: "let rows = vec![990, 300, 1280];",
+  },
+  {
+    ts: `function total(yen: number[]): number {
+  return yen.reduce((a, b) => a + b, 0);
+}`,
+    rust: `fn total(yen: Vec<i64>) -> i64 {
+    yen.iter().sum()
+}`,
+  },
+  {
+    ts: "console.log(`${rows.length}件`);",
+    rust: 'println!("{}件", rows.len());',
+  },
+];
 
 export default function Move() {
   return (
@@ -21,9 +48,23 @@ export default function Move() {
     >
       <Section title="値には持ち主が1人いる">
         <p>
-          Rustの値は、どれか1つの変数が持ち主（所有者）になります。持ち主の範囲が終わると、値は自動で片付きます。
+          Rustの値は、どれか1つの変数が持ち主（所有者）になります。持ち主の範囲が終わると、値は自動で片付きます。JavaScriptは、使い終わった値を、動かしている間に探して片付けます。Rustは、片付ける行が先に決まるので、その仕組みが要りません。
         </p>
-        <OwnershipStepper scene={SCENES.scope} />
+        <OwnershipStepper
+          scene={SCENES.scope}
+          hint="「次の行へ」を押すと、その行を動かしたあとの、変数と値のつながりが分かります。"
+        />
+        <Compare pairs={FIRST_CODE} />
+        <Bullets>
+          <li>
+            <Code>fn main</Code>は、動かすと最初に呼ばれる関数です。
+          </li>
+          <li>
+            <Code>String::from("喫茶")</Code>
+            は、持ち主のある文字列を作ります。<Code>::</Code>
+            は、型の名前から関数を呼ぶ書き方です。
+          </li>
+        </Bullets>
       </Section>
 
       <Section title="代入すると持ち主が移る">
@@ -35,15 +76,24 @@ export default function Move() {
       </Section>
 
       <Section title="移動しない値もある">
-        <p>
-          整数や真偽値のように小さく大きさの決まった値は、移動ではなくコピーされます。
-        </p>
+        <p>整数や真偽値は、移動ではなくコピーされます。</p>
         <OwnershipStepper scene={SCENES.copy} />
+        <p>
+          <Code>"喫茶"</Code>
+          とだけ書いた文字列は、プログラムに書いた文字を指すだけなので、整数と同じようにコピーされます。
+        </p>
         <p>
           文字列を2つに増やしたいときは、<Code>clone()</Code>
           と書いて複製します。
         </p>
         <OwnershipStepper scene={SCENES.clone} />
+      </Section>
+
+      <Section title="エラーのメッセージを読む">
+        <p>
+          持ち主の決まりに合わないコードは、動かす前に、コンパイラーが止めます。メッセージは英語ですが、見るところは決まっています。次の演習に出てくるメッセージで見てみます。
+        </p>
+        <MessageParts />
       </Section>
 
       <FixLab fix={FIXES.move} />
@@ -55,6 +105,17 @@ export default function Move() {
         </p>
         <OwnershipStepper scene={SCENES.callMove} />
         <OwnershipStepper scene={SCENES.callBorrow} />
+        <p>次の演習では、いくつもの金額を並べて、関数に渡します。</p>
+        <Compare pairs={LIST_CODE} />
+        <Bullets>
+          <li>
+            <Code>i64</Code>は整数の型です。<Code>&[i64]</Code>は、
+            <Code>Vec&lt;i64&gt;</Code>を借りて読む型です。
+          </li>
+          <li>
+            関数の最後に、<Code>;</Code>を付けずに書いた値が、戻り値になります。
+          </li>
+        </Bullets>
       </Section>
 
       <FixLab fix={FIXES.call} />

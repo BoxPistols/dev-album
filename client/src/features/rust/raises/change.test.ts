@@ -1,14 +1,7 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import { loadMeisai } from "../core/load-meisai";
 import { analyze } from "../core/meisai";
 import { RULES, parseYen, spansOf, toCsv, type Change } from "./change";
-
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
 
 const CHANGE: Change = { before: 990, after: 1290, run: 3, gap: 0 };
 
@@ -20,9 +13,7 @@ const CHANGES: Change[] = [1, 2, 3, 4].flatMap((run) =>
 );
 
 describe("値上げの決まりを試す図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("どの組み合わせでも、3つの決まりとRustの判定が食い違わない", () => {
     for (const change of CHANGES) {

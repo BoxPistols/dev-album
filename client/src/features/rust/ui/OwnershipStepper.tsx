@@ -67,7 +67,7 @@ function Diagram({ step }: { step: SceneStep }) {
       >
         <span>変数</span>
         <span />
-        <span>ヒープの値</span>
+        <span>変数の外の値（ヒープ）</span>
       </div>
       <div
         className="grid"
@@ -164,11 +164,17 @@ function Diagram({ step }: { step: SceneStep }) {
 }
 
 /** コードを1行ずつ進めながら、変数と値の関係を図で見る */
-export default function OwnershipStepper({ scene }: { scene: Scene }) {
+export default function OwnershipStepper({
+  scene,
+  hint,
+}: {
+  scene: Scene;
+  hint?: string;
+}) {
   const [index, setIndex] = useState(0);
   const step = scene.steps[index];
   return (
-    <LabFrame title={scene.title}>
+    <LabFrame title={scene.title} hint={hint}>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CodeLines source={scene.source} active={step.line} />
         <Diagram step={step} />

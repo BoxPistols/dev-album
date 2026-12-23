@@ -1,5 +1,6 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Eye, Pencil, type LucideIcon } from "lucide-react";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import SnippetOutput from "../ui/SnippetOutput";
 import Verdict from "../ui/Verdict";
@@ -94,36 +95,20 @@ function Timeline({ source }: { source: string }) {
 
 /** 1件足す行の場所を変えて、借用が重なるとコンパイルが止まることを見る */
 export default function BorrowTimeline() {
-  const name = useId();
   const [picked, setPicked] = useState(PLACEMENTS[1]);
 
   return (
     <LabFrame
       title="足す行を動かして、借用の重なりを見る"
-      hint="rows.push(7700);を置く場所を選ぶと、2つの借用が続く範囲（縦の帯）と、rustcに通した結果が変わります。"
+      hint="rows.push(7700);を置く場所を選ぶと、2つの借用が続く範囲（縦の帯）と、コンパイルの結果が変わります。"
     >
-      <fieldset>
-        <legend className="mb-2 text-sm font-bold text-foreground">
-          rows.push(7700);を置く場所
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {PLACEMENTS.map((placement) => (
-            <label
-              key={placement.label}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
-            >
-              <input
-                type="radio"
-                name={name}
-                checked={picked === placement}
-                onChange={() => setPicked(placement)}
-                className="accent-primary"
-              />
-              {placement.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Choices
+        label="rows.push(7700);を置く場所"
+        showLabel
+        items={PLACEMENTS.map((value) => ({ label: value.label, value }))}
+        value={picked}
+        onPick={setPicked}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-2">

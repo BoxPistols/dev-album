@@ -6,6 +6,7 @@ import {
   MousePointerClick,
   type LucideIcon,
 } from "lucide-react";
+import { IconItem } from "../ui/parts";
 
 const STEPS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
   {
@@ -39,26 +40,19 @@ const STEPS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
 export default function OwnFileSteps() {
   return (
     <ol className="not-prose grid gap-2 lg:grid-cols-2">
-      {STEPS.map(({ icon: Icon, title, text }, i) => (
-        <li
+      {STEPS.map(({ icon, title, text }, i) => (
+        <IconItem
           key={title}
-          className="flex gap-3 rounded-xl border border-border bg-card p-4"
-        >
-          <Icon
-            size={20}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-primary"
-          />
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-foreground">
+          icon={icon}
+          title={
+            <>
               <span aria-hidden="true">{i + 1}. </span>
               {title}
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {text}
-            </p>
-          </div>
-        </li>
+            </>
+          }
+        >
+          <p>{text}</p>
+        </IconItem>
       ))}
     </ol>
   );

@@ -8,7 +8,7 @@ const FILES = [
   { name: "main.js", role: "画面の動き", by: WRITE },
   {
     name: "sample.csv",
-    role: "見本の明細",
+    role: "サンプルの明細",
     by: { icon: Copy, label: "写す" },
   },
   {

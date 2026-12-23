@@ -1,11 +1,4 @@
-import type { Total } from "../core/meisai";
-
-/** 明細の1行。src/csv.rsのRowにあたる */
-export interface Row {
-  month: string;
-  shop: string;
-  yen: number;
-}
+import type { Row, Total } from "../core/meisai";
 
 /** 図で読む明細。月の順に関係なく足せることを見せるため、11月を先に読む */
 export const STATEMENTS: { file: string; rows: Row[] }[] = [

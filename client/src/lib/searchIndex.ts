@@ -1252,22 +1252,22 @@ export const searchIndex: Record<string, string[]> = {
   '/go/practice/http-server': ['net/httpでJSON API', '作るAPIとファイル構成', 'JSONと構造体タグ', 'ストアをsync.Mutexで守る', 'ServeMuxのパターンでルーティングする', 'http.Serverにタイムアウトを設定して起動する', 'curlで叩いてみる', 'httptestでハンドラをテストする', 'PathValue', 'encoding/json', 'httptest', 'ReadHeaderTimeout', 'REST API', 'TODO'],
 
   // ===== rust-manual =====
-  '/rust': ['このマニュアルについて', 'Rust', '明細', '家計', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm', 'Rust Playground'],
-  '/rust/ownership/move': ['所有権', '所有者', 'ownership', '移動', 'ムーブ', 'move', '借用', 'borrow', '参照', 'clone', 'Copy', 'String', 'ヒープ', 'E0382', 'E0308', 'コンパイルエラー'],
-  '/rust/ownership/borrow': ['借用の決まり', '借用', '参照', 'borrow', '&', '&mut', '可変参照', '不変参照', 'スライス', '&str', '&[T]', '借用チェッカー', 'E0502', 'E0499', 'E0596'],
-  '/rust/model/setup': ['自分のPCで動かす', 'インストール', 'rustup', 'cargo', 'cargo new', 'cargo run', 'Cargo.toml', 'Hello World', 'VS Code', 'rust-analyzer', 'リンカー', 'xcode-select', 'Visual Studio', 'println!', 'let', 'mut', 'E0384', '環境構築'],
+  '/rust': ['このマニュアルについて', 'Rust', '明細', '家計', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm'],
+  '/rust/ownership/move': ['所有権', '所有者', 'ownership', '移動', 'ムーブ', 'move', '借用', 'borrow', '参照', 'clone', 'Copy', 'String', 'ヒープ', 'E0382', 'E0308', 'コンパイルエラー', 'Rust Playground'],
+  '/rust/ownership/borrow': ['借用の決まり', '借用', '参照', 'borrow', '&', '&mut', '可変参照', '不変参照', 'スライス', '&str', '&[T]', '借用チェッカー', 'E0502', 'E0499', 'E0596', 'E0308'],
+  '/rust/model/setup': ['自分のPCで動かす', 'インストール', 'rustup', 'cargo', 'cargo new', 'cargo run', 'Cargo.toml', 'Hello World', 'VS Code', 'rust-analyzer', 'リンカー', 'xcode-select', 'Visual Studio', 'println!', 'let', 'mut', 'E0384', 'E0070', '環境構築'],
   '/rust/model/split': ['CSVの1行を分ける', 'CSV', 'split', 'match', 'String', '&str', 'chars', '文字とバイト', 'UTF-8', 'include_str!', 'モジュール', 'mod', 'pub', 'Vec', 'E0004'],
   '/rust/model/struct': ['明細の型を作る', 'struct', '構造体', 'impl', 'メソッド', 'derive', 'Debug', 'Clone', 'Copy', 'parse', 'unwrap', 'interface', 'E0507', 'format!'],
-  '/rust/errors/option': ['読めない行で止まらない', 'Option', 'Some', 'None', '?', 'match', 'panic', 'unwrap', 'undefined', 'null', '読めない行', 'E0308', 'E0277'],
+  '/rust/errors/option': ['読めない行で止まらない', 'Option', 'Some', 'None', '?', 'match', 'panic', 'unwrap', 'undefined', 'null', '読めない行', 'E0277'],
   '/rust/errors/result': ['失敗の理由を伝える', 'Result', 'Ok', 'Err', 'enum', '列挙型', 'Display', 'ok_or', 'エラー', '見出し', 'ヘッダー', '例外', 'try/catch', 'E0277'],
-  '/rust/errors/file': ['自分の明細を読む', 'ファイル', 'std::fs', 'Shift_JIS', '文字コード', '文字化け', 'UTF-8', 'encoding_rs', 'クレート', 'cargo add', 'コマンドライン引数', 'Box<dyn Error>', 'env::args'],
-  '/rust/summary/totals': ['月と店で合計する', '集計', '合計', 'BTreeMap', 'HashMap', 'クロージャー', 'closure', 'イテレーター', 'iterator', 'map', 'collect', 'sort_by_key', 'entry', 'reduce'],
+  '/rust/errors/file': ['自分の明細を読む', 'ファイル', 'std::fs', 'Shift_JIS', '文字コード', '文字化け', 'UTF-8', 'encoding_rs', 'クレート', 'cargo add', 'コマンドライン引数', 'Box<dyn Error>', 'env::args', 'E0277', '数字だけの日付'],
+  '/rust/summary/totals': ['月と店で合計する', '集計', '合計', 'BTreeMap', 'HashMap', 'クロージャー', 'closure', 'イテレーター', 'iterator', 'map', 'collect', 'sort_by_key', 'entry', 'reduce', 'E0507', 'E0308'],
   '/rust/summary/recurring': ['毎月続いている支払いを見つける', 'サブスク', '固定費', '毎月の支払い', 'BTreeSet', 'タプル', 'トレイト境界', 'Ord', 'PartialOrd', 'derive', 'let else', 'E0277'],
-  '/rust/summary/tests': ['テストで見落としを直す', 'テスト', '#[test]', 'cargo test', 'assert_eq!', 'PartialEq', '#[cfg(test)]', '年をまたぐ', 'バグ'],
+  '/rust/summary/tests': ['テストで見落としを直す', 'テスト', '#[test]', 'cargo test', 'assert_eq!', 'PartialEq', '#[cfg(test)]', '年をまたぐ', 'バグ', 'E0369', 'E0277'],
   '/rust/web/wasm': ['ブラウザで動く形にする', 'WebAssembly', 'wasm', 'wasm-pack', 'wasm-bindgen', 'serde', 'serde_json', 'JSON', 'ライブラリ', 'lib.rs', 'cdylib', 'JsError'],
   '/rust/web/page': ['画面を作る', '画面', 'HTML', 'JavaScript', 'textContent', 'ファイル選択', 'input type="file"', 'ローカルサーバー', 'ESモジュール', 'Vite', 'React'],
   '/rust/web/publish': ['公開する', '公開', 'デプロイ', 'GitHub Pages', 'GitHub', 'URL', 'スマホ', '開発者ツール', 'Network', '個人情報', '.gitignore'],
-  '/rust/web/raises': ['値上げを見つける', '値上げ', 'サブスク', '機能追加', 'テスト', 'find_raises', 'if let', '日付', 'スライス', '完成', '次に作る機能'],
+  '/rust/web/raises': ['値上げを見つける', '値上げ', 'サブスク', '機能追加', 'テスト', 'find_raises', 'if let', '数字だけの日付', 'スライス', '完成', '次に作る機能', 'E0308', 'E0382', 'E0106'],
 
   // ===== laravel-rust-manual =====
   '/laravel-rust': [

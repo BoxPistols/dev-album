@@ -1,14 +1,14 @@
 import Quiz from "@/components/Quiz";
-import { excerpt, rustItem } from "@/features/rust/core/rust-source";
+import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import GroupMap from "@/features/rust/recurring/GroupMap";
 import MonthGrid from "@/features/rust/recurring/MonthGrid";
-import { FILES, FIXES, RUNS } from "@/features/rust/recurring/data";
+import { FIXES, RUNS } from "@/features/rust/recurring/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import csvSource from "@tutorials/rust/step-11-recurring/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-11-recurring/src/main.rs?raw";
 import summarySource from "@tutorials/rust/step-11-recurring/src/summary.rs?raw";
@@ -57,8 +57,8 @@ export default function Recurring() {
         <GroupMap />
         <p>
           箱の中の月は、<Code>BTreeSet</Code>に集めます。TypeScriptの
-          <Code>Set</Code>
-          と同じように、同じ値は1つだけ持ちます。違うのは、入れた順ではなく、小さい順に並ぶところです。
+          <Code>Set</Code>と違うところは、2つあります。<Code>Month</Code>
+          のような型でも、中身が同じなら1つだけ持ちます。並びは、入れた順ではなく、小さい順です。
         </p>
       </Section>
 
@@ -73,7 +73,7 @@ export default function Recurring() {
           action="Monthを置き換える"
           code={rustItem(csvSource, "pub struct Month")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>PartialEq</Code>と<Code>Eq</Code>は、<Code>==</Code>
             で同じ値かどうかを比べられるようにします。
@@ -86,7 +86,7 @@ export default function Recurring() {
           <li>
             <Code>Ord</Code>を付けるには、ほかの3つも要ります。
           </li>
-        </ul>
+        </Bullets>
         <p>
           続いているかどうかは、1つ前の月をたどって調べます。前の月を返すメソッドを足します。
         </p>
@@ -128,7 +128,7 @@ export default function Recurring() {
           action="末尾に足す"
           code={rustItem(summarySource, "pub fn find_recurring")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>max()</Code>
             は、いちばん新しい月を返します。明細が空なら<Code>None</Code>です。
@@ -141,7 +141,7 @@ export default function Recurring() {
             <Code>Some(&last)</Code>の<Code>&</Code>
             は、借りて渡された月から、値を取り出す書き方です。
           </li>
-        </ul>
+        </Bullets>
         <Compare pairs={PAIRS} />
       </Section>
 
@@ -153,12 +153,9 @@ export default function Recurring() {
         <WriteCode
           file="src/summary.rs"
           action="さらに末尾に足す"
-          code={[
-            rustItem(summarySource, "fn group_months"),
-            rustItem(summarySource, "fn count_run"),
-          ].join("\n\n")}
+          code={rustItems(summarySource, "fn group_months", "fn count_run")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>filter</Code>で、返金（0円以下の行）を除きます。
           </li>
@@ -172,13 +169,10 @@ export default function Recurring() {
             は、箱がまだ無ければ、空の<Code>BTreeSet</Code>を作ります。
           </li>
           <li>
-            型の中の<Code>_</Code>は、コンパイラーに決めさせる部分です。
-          </li>
-          <li>
             Rustの組は中身で比べるので、店と金額をそのままキーにできます。TypeScriptの
             <Code>Map</Code>は、配列のキーを中身では比べません。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="自分の明細から見つける">
@@ -208,14 +202,14 @@ export default function Recurring() {
       <Quiz
         question="ジムの会費が、11月に7700円から8800円へ上がった。11月までの明細を渡すと、どう出る？"
         options={[
-          { label: "8800円の支払いが、6か月続いている" },
           { label: "7700円の支払いが、5か月続いている", correct: true },
+          { label: "8800円の支払いが、6か月続いている" },
           { label: "金額が変わったので、ジムは出ない" },
         ]}
         explanation="金額が違うと、別の支払いとして数えます。7700円は10月まで5か月続き、最後の月の1つ前まであるので出ます。8800円はまだ1か月なので、3か月たつまで出ません。"
       />
 
-      <StepFiles step="step-11-recurring" files={FILES} />
+      <StepFiles step="step-11-recurring" />
     </RustPage>
   );
 }

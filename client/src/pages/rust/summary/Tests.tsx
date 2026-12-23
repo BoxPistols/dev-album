@@ -1,26 +1,23 @@
 import Quiz from "@/components/Quiz";
-import { rustItem } from "@/features/rust/core/rust-source";
+import { rustItem, rustItems } from "@/features/rust/core/rust-source";
 import TestBoard from "@/features/rust/tests/TestBoard";
 import YearWalk from "@/features/rust/tests/YearWalk";
-import { FILES, FIXES, PAIRS, RUNS } from "@/features/rust/tests/data";
+import { FIXES, PAIRS, RUNS } from "@/features/rust/tests/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import csvSource from "@tutorials/rust/step-12-tests/src/csv.rs?raw";
 import summarySource from "@tutorials/rust/step-12-tests/src/summary.rs?raw";
-
-const items = (source: string, starts: string[]) =>
-  starts.map((start) => rustItem(source, start)).join("\n\n");
 
 /** 年をまたぐテストだけを入れた、はじめのmod tests */
 const FIRST_TEST = `#[cfg(test)]
 mod tests {
     use super::*;
 
-${items(summarySource, ["fn row(", "年をまたいで続く支払いを見つける("]).replace(/^(?=.)/gm, "    ")}
+${rustItems(summarySource, "fn row(", "年をまたいで続く支払いを見つける(").replace(/^(?=.)/gm, "    ")}
 }`;
 
 export default function Tests() {
@@ -44,10 +41,11 @@ export default function Tests() {
         <WriteCode
           file="src/summary.rs"
           action="2つの型を置き換える"
-          code={items(summarySource, [
+          code={rustItems(
+            summarySource,
             "pub struct Total",
             "pub struct Recurring",
-          ])}
+          )}
         />
         <p>
           次に、確かめたいことを1つ、テストにします。11月から翌年の1月まで続く支払いは、3か月と数えるはずです。
@@ -58,7 +56,7 @@ export default function Tests() {
           code={FIRST_TEST}
         />
         <Compare pairs={PAIRS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>#[cfg(test)]</Code>
             を付けた部分は、テストのときだけコンパイルします。アプリには入りません。
@@ -80,7 +78,7 @@ export default function Tests() {
             <Code>unwrap()</Code>
             で止まったときも、そのテストは失敗になります。テストの中では、使ってかまいません。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="動かすと、失敗する">
@@ -135,13 +133,14 @@ export default function Tests() {
         <WriteCode
           file="src/summary.rs"
           action="mod testsの中に足す"
-          code={items(summarySource, [
+          code={rustItems(
+            summarySource,
             "月と店ごとに合計する(",
             "間が空いた支払いは数えない(",
             "終わった支払いは出さない(",
-          ])}
+          )}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>names</Code>
             は、合計の並びを、名前と金額の組の並びに直す関数です。アロー関数と同じように、引数と返す値の型を書けます。
@@ -149,7 +148,7 @@ export default function Tests() {
           <li>
             <Code>assert!</Code>は、中が<Code>true</Code>でないと失敗します。
           </li>
-        </ul>
+        </Bullets>
         <p>
           続けて、明細の読み方も確かめます。読んだ結果を比べられるように、
           <Code>csv.rs</Code>の<Code>Row</Code>・<Code>ParseError</Code>・
@@ -158,11 +157,12 @@ export default function Tests() {
         <WriteCode
           file="src/csv.rs"
           action="3つの型を置き換える"
-          code={items(csvSource, [
+          code={rustItems(
+            csvSource,
             "pub struct Row",
             "pub enum ParseError",
             "pub struct Statement",
-          ])}
+          )}
         />
         <p>
           カードごとに違う見出し、読めない行、読めなかった理由を、1つずつ確かめます。1つ目の明細には、先頭に付くことがある見えない文字（
@@ -193,13 +193,13 @@ export default function Tests() {
         question="明細アプリに、新しい機能を足した。前からの機能が壊れていないことを、どう確かめる？"
         options={[
           { label: "足した機能のテストだけを動かす" },
-          { label: "前に書いたテストも、全部動かす", correct: true },
           { label: "サンプルの明細で、画面を見比べる" },
+          { label: "前に書いたテストも、全部動かす", correct: true },
         ]}
         explanation="新しいコードが、前の決まりを壊すことがあります。テストを残しておけば、cargo testだけで全部を確かめられます。サンプルの明細では、年をまたぐ支払いのように、表に出ないものがあります。"
       />
 
-      <StepFiles step="step-12-tests" files={FILES} />
+      <StepFiles step="step-12-tests" />
     </RustPage>
   );
 }

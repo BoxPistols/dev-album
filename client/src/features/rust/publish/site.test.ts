@@ -22,7 +22,14 @@ describe("公開するURLとコマンド", () => {
     expect(site.push).toContain("origin https://github.com/taro/meisai.git\n");
   });
 
-  it("空と、使えない文字のときは、見本の名前にする", () => {
+  it("「ユーザー名.github.io」という名前のリポジトリは、URLに名前が付かない", () => {
+    const names = { owner: "Taro-Y", repo: "taro-y.github.io" };
+    const site = siteOf({ ...names, via: "ssh" });
+    expect(site.url).toBe("https://taro-y.github.io/");
+    expect(site.push).toContain("Taro-Y/taro-y.github.io.git");
+  });
+
+  it("空と、使えない文字のときは、代わりの名前にする", () => {
     expect(siteOf(INITIAL_NAMES).url).toBe(
       "https://your-name.github.io/meisai/",
     );

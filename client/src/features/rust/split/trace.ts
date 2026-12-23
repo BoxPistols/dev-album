@@ -1,6 +1,26 @@
 /** matchのどの行に当てはまったか。endは、最後の文字のあとの処理 */
 export type Arm = "quote" | "comma" | "other" | "end";
 
+/** split_lineの、matchの行と、そのあとの1行 */
+export const ARMS: { arm: Arm; code: string; text: string }[] = [
+  {
+    arm: "quote",
+    code: `'"' => quoted = !quoted,`,
+    text: "囲みの中と外を切り替える",
+  },
+  {
+    arm: "comma",
+    code: "',' if !quoted => cells.push(…),",
+    text: "囲みの外のカンマ。ここまでを1列にする",
+  },
+  { arm: "other", code: "_ => cell.push(c),", text: "cellの後ろに足す" },
+  {
+    arm: "end",
+    code: "cells.push(cell);",
+    text: "行の終わり。残りを最後の列にする",
+  },
+];
+
 export interface SplitState {
   arm: Arm;
   quoted: boolean;

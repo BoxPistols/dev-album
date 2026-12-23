@@ -1,9 +1,11 @@
 // 選んだファイルが画面に出るまでの段階と、段階ごとの値
+import { encode } from "../core/encoding";
 import {
   analyzeFiles,
   decodeCsv,
   type FileNote,
   type Report,
+  type Row,
 } from "../core/meisai";
 
 export interface Stage {
@@ -42,12 +44,6 @@ export const GROUPS: readonly {
 
 export const STAGES = GROUPS.flatMap(({ stages }) => stages);
 
-export interface Row {
-  month: string;
-  shop: string;
-  yen: number;
-}
-
 const ROWS: readonly Row[] = ["2026-09", "2026-10", "2026-11"].map((month) => ({
   month,
   shop: "動画見放題",
@@ -62,26 +58,6 @@ const TEXT = [
 ].join("\n");
 
 const TEXT_WITHOUT_YEN = "日付,店名\n2026/09/03,動画見放題";
-
-/** 例の明細に出てくる字の、Shift_JISのバイト。TextEncoderはUTF-8にしか変えられない */
-const SHIFT_JIS: Record<string, readonly [number, number]> = {
-  日: [0x93, 0xfa],
-  付: [0x95, 0x74],
-  店: [0x93, 0x58],
-  名: [0x96, 0xbc],
-  金: [0x8b, 0xe0],
-  額: [0x8a, 0x7a],
-  動: [0x93, 0xae],
-  画: [0x89, 0xe6],
-  見: [0x8c, 0xa9],
-  放: [0x95, 0xfa],
-  題: [0x91, 0xe8],
-};
-
-const shiftJis = (text: string) =>
-  Uint8Array.from([...text].flatMap((c) => SHIFT_JIS[c] ?? c.charCodeAt(0)));
-
-const utf8 = (text: string) => new TextEncoder().encode(text);
 
 /** 図で選べる明細 */
 export interface Statement {
@@ -102,10 +78,10 @@ const SHOW_NOTE = "index.htmlで空けておいた場所に、1つずつ並べ�
 export const STATEMENTS: readonly Statement[] = [
   {
     label: "Shift_JISの明細",
-    bytes: shiftJis(TEXT),
+    bytes: encode(TEXT, "Shift_JIS"),
     rows: ROWS,
     notes: [
-      "ファイルの中身を、バイトの並びで受け取ります。「日付」の2文字は、Shift_JISでは93 fa 95 74の4バイトです。",
+      "ファイルの中身を、バイトの並びで受け取ります。「日付」の2文字は、Shift_JISでは93 FA 95 74の4バイトです。",
       "UTF-8として読めないバイトがあるので、Shift_JISとして読みます。",
       "1行ずつ、月・店名・金額の組にして、Rustの側のrowsに足します。",
       REPORT_NOTE,
@@ -115,10 +91,10 @@ export const STATEMENTS: readonly Statement[] = [
   },
   {
     label: "UTF-8の明細",
-    bytes: utf8(TEXT),
+    bytes: encode(TEXT, "UTF-8"),
     rows: ROWS,
     notes: [
-      "ファイルの中身を、バイトの並びで受け取ります。「日付」の2文字は、UTF-8ではe6 97 a5 e4 bb 98の6バイトです。",
+      "ファイルの中身を、バイトの並びで受け取ります。「日付」の2文字は、UTF-8ではE6 97 A5 E4 BB 98の6バイトです。",
       "UTF-8として読めたので、そのまま使います。",
       "文字になったあとは、どの文字コードの明細でも同じです。",
       REPORT_NOTE,
@@ -128,7 +104,7 @@ export const STATEMENTS: readonly Statement[] = [
   },
   {
     label: "金額の列が無い明細",
-    bytes: utf8(TEXT_WITHOUT_YEN),
+    bytes: encode(TEXT_WITHOUT_YEN, "UTF-8"),
     rows: [],
     notes: [
       "ファイルの中身を、バイトの並びで受け取ります。",

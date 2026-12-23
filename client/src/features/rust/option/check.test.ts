@@ -1,22 +1,13 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 import csvSource from "@tutorials/rust/step-07-option/src/csv.rs?raw";
+import { loadMeisai } from "../core/load-meisai";
 import { rustItem } from "../core/rust-source";
 import { EXAMPLES, FIELDS, checkRow } from "./check";
 import recorded from "./recorded.json";
 import { TRIED } from "./runs";
 
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
-
 describe("1行を順に調べる図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("ページに載せたコードと、同じ値を読む", () => {
     const rust = recorded.runs.tried.output.split("\n");

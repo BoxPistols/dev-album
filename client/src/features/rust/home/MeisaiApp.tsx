@@ -13,9 +13,11 @@ import {
 } from "lucide-react";
 import sampleCsv from "@tutorials/rust/meisai/docs/sample.csv?raw";
 import {
+  LOADING,
   LOAD_FAILED,
   analyzeFiles,
   decodeCsv,
+  formatYen,
   useMeisai,
   type FileNote,
   type Report,
@@ -37,8 +39,6 @@ interface Picked {
   /** 大きすぎて読まなかったファイル */
   tooLarge: FileNote[];
 }
-
-const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 
 function Panel({
   icon: Icon,
@@ -72,7 +72,7 @@ function Bars({ items }: { items: Total[] }) {
               {item.name}
             </span>
             <span className="shrink-0 tabular-nums text-foreground">
-              {yen(item.yen)}
+              {formatYen(item.yen)}
             </span>
           </div>
           <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-muted">
@@ -100,7 +100,7 @@ function RecurringPanel({ items }: { items: Report["recurring"] }) {
           <p className="mb-3 text-sm text-muted-foreground">
             1年続けると
             <strong className="block text-2xl tabular-nums text-foreground">
-              {yen(yearly)}
+              {formatYen(yearly)}
             </strong>
           </p>
           <ul className="divide-y divide-border">
@@ -115,7 +115,9 @@ function RecurringPanel({ items }: { items: Report["recurring"] }) {
                     {item.months}か月連続
                   </span>
                 </span>
-                <span className="shrink-0 tabular-nums">月{yen(item.yen)}</span>
+                <span className="shrink-0 tabular-nums">
+                  月{formatYen(item.yen)}
+                </span>
               </li>
             ))}
           </ul>
@@ -134,7 +136,7 @@ function RaisePanel({ items }: { items: Report["raises"] }) {
         <ul className="divide-y divide-border">
           {items.map((item) => (
             <li
-              key={`${item.shop}-${item.since}-${item.after}`}
+              key={`${item.shop}-${item.since}-${item.before}-${item.after}`}
               className="flex justify-between gap-3 py-2 text-sm text-foreground"
             >
               <span className="min-w-0 break-words">
@@ -144,9 +146,9 @@ function RaisePanel({ items }: { items: Report["raises"] }) {
                 </span>
               </span>
               <span className="flex shrink-0 items-start gap-1 tabular-nums">
-                {yen(item.before)}
+                {formatYen(item.before)}
                 <ArrowRight size={14} aria-label="から" className="mt-0.5" />
-                {yen(item.after)}
+                {formatYen(item.after)}
               </span>
             </li>
           ))}
@@ -226,7 +228,7 @@ export default function MeisaiApp() {
   };
 
   const status = () => {
-    if (state === "loading") return "読み込んでいます";
+    if (state === "loading") return LOADING;
     if (!result) return LOAD_FAILED;
     const { files } = picked;
     const from = files.length === 1 ? files[0].name : `${files.length}つの明細`;

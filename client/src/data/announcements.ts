@@ -26,7 +26,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     description:
       "Rustの集計をWebAssemblyにして画面から呼び、GitHub Pagesに置くまでを進める。公開したあとも、明細はブラウザの外へ出ない。最後に値上げを見つける機能を足す。",
     category: "feature",
-    link: "/rust/web/wasm",
+    link: "/rust/web/publish",
   },
   {
     id: "2026-12-23-rust-recurring",

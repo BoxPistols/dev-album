@@ -8,7 +8,8 @@ import {
   ChevronRight,
   Cog,
 } from "lucide-react";
-import { LOAD_FAILED, useMeisai } from "../core/meisai";
+import { hex } from "../core/encoding";
+import { LOADING, LOAD_FAILED, formatYen, useMeisai } from "../core/meisai";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
@@ -27,11 +28,7 @@ const ICON = { JavaScript: Braces, Rust: Cog };
 
 /** 最初の行の終わりまでを、16進数で並べる */
 const firstBytes = (bytes: Uint8Array) =>
-  [...bytes.slice(0, bytes.indexOf(0x0a))]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join(" ");
-
-const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
+  [...bytes.slice(0, bytes.indexOf(0x0a))].map(hex).join(" ");
 
 /** 1つの段階。終わった・いま・これから、を印と文字で示す */
 function Step({
@@ -153,14 +150,14 @@ function Screen({ note, report }: Followed) {
             <p className="text-muted-foreground">
               1年続けると
               <strong className="block text-xl text-foreground">
-                {yen(yearly)}
+                {formatYen(yearly)}
               </strong>
             </p>
             <ul className="mt-1">
               {report.recurring.map((item) => (
                 <li key={item.shop} className="flex flex-wrap justify-between">
                   <span>{item.shop}</span>
-                  <span>月{yen(item.yen)}</span>
+                  <span>月{formatYen(item.yen)}</span>
                   <span className="basis-full text-xs text-muted-foreground">
                     {item.months}か月連続
                   </span>
@@ -257,7 +254,7 @@ export default function PageFlow() {
             <Result index={index} statement={statement} followed={followed} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              {state === "failed" ? LOAD_FAILED : "読み込んでいます"}
+              {state === "failed" ? LOAD_FAILED : LOADING}
             </p>
           )}
         </div>

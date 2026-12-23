@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import { loadMeisai } from "../core/load-meisai";
 import { analyze } from "../core/meisai";
 import {
   MARKET,
@@ -13,10 +11,6 @@ import {
   toggle,
 } from "./grid";
 
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
 const NONE = "-".repeat(MONTHS.length);
 
 /** 6か月の、払った・払っていないのすべての組み合わせ */
@@ -29,9 +23,7 @@ const PATTERNS = Array.from({ length: 2 ** MONTHS.length }, (_, n) =>
 );
 
 describe("毎月続いているかを見る図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("どの組み合わせでも、理由の文とRustの判定が食い違わない", () => {
     for (const pattern of PATTERNS) {

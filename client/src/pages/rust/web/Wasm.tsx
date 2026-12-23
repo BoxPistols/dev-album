@@ -5,11 +5,11 @@ import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
 import Troubles from "@/features/rust/ui/Troubles";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import Entrances from "@/features/rust/wasm/Entrances";
 import WasmBridge from "@/features/rust/wasm/WasmBridge";
 import { METHODS } from "@/features/rust/wasm/bridge";
-import { FILES, RUNS } from "@/features/rust/wasm/data";
+import { RUNS } from "@/features/rust/wasm/data";
 import cargoToml from "@tutorials/rust/step-13-wasm/Cargo.toml?raw";
 import libSource from "@tutorials/rust/step-13-wasm/src/lib.rs?raw";
 import mainSource from "@tutorials/rust/step-13-wasm/src/main.rs?raw";
@@ -116,7 +116,7 @@ export default function Wasm() {
           action="全体を書き換える"
           code={cargoToml}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>crate-type</Code>は、ライブラリを出す形です。
             <Code>cdylib</Code>はブラウザ用、<Code>rlib</Code>は
@@ -135,7 +135,7 @@ export default function Wasm() {
             <Code>wasm-bindgen</Code>
             は、JavaScriptとRustの間の受け渡しを作るクレートです。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="集計の結果を、JSONにできる型にする">
@@ -164,7 +164,7 @@ export default function Wasm() {
         <WriteCode file="src/lib.rs" action="新しいファイル" code={libSource} />
         <p>JavaScriptからは、次の形のクラスに見えます。</p>
         <Compare pairs={METHODS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>pub mod</Code>は、ファイルの中身を、ライブラリの外（
             <Code>main.rs</Code>）からも使えるようにします。
@@ -191,7 +191,7 @@ export default function Wasm() {
             <Code>?</Code>が、<Code>ParseError</Code>を<Code>JsError</Code>
             に変えて返します。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="ターミナルでも、同じ結果が出るか確かめる">
@@ -253,7 +253,7 @@ export default function Wasm() {
             </tbody>
           </table>
         </div>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>--target web</Code>
             は、ブラウザがそのまま読み込める形で出す指定です。
@@ -263,7 +263,7 @@ export default function Wasm() {
             を付けないと、できたファイルはGitの対象から外れます。STEP
             15で一緒に公開するので付けます。
           </li>
-        </ul>
+        </Bullets>
         <Troubles items={TROUBLES} />
       </Section>
 
@@ -291,7 +291,7 @@ export default function Wasm() {
         explanation="addは、読んだ行をRustの側のrowsに足します。reportはそのrowsを読むだけなので、引数は要りません。JavaScriptへは、集計した結果だけが返ります。"
       />
 
-      <StepFiles step="step-13-wasm" files={FILES} />
+      <StepFiles step="step-13-wasm" />
     </RustPage>
   );
 }

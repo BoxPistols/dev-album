@@ -403,14 +403,22 @@ export const RUST_SOURCES: Source[] = [
   },
   {
     id: "github-pages-public-warning",
-    title:
-      "GitHub Docs: 非公開のリポジトリのGitHub Pagesも公開されるという注意",
+    title: "GitHub Docs: GitHub Pagesの公開範囲についての注意",
     url: "https://github.com/github/docs/blob/main/data/reusables/pages/private_pages_are_public_warning.md",
     kind: "official-repo",
     verifiedAt: "2026-12-23",
     quotes: [
       "sites are publicly available on the internet, even if the repository for the site is private",
     ],
+    usedBy: ["/rust/web/publish"],
+  },
+  {
+    id: "github-repository-visibility",
+    title: "GitHub Docs: Setting repository visibility",
+    url: "https://github.com/github/docs/blob/main/content/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility.md",
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["site will be automatically unpublished."],
     usedBy: ["/rust/web/publish"],
   },
   {

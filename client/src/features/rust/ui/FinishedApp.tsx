@@ -1,5 +1,5 @@
-import { ExternalLink } from "lucide-react";
 import LabFrame from "./LabFrame";
+import { NewTabLink } from "./parts";
 
 const APP = "/apps/meisai/index.html";
 
@@ -19,15 +19,7 @@ export default function FinishedApp({
         loading="lazy"
         className="h-[36rem] w-full rounded-xl border border-border bg-background"
       />
-      <a
-        href={APP}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm text-primary underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <ExternalLink size={14} aria-hidden="true" />
-        別のタブで開く
-      </a>
+      <NewTabLink href={APP}>別のタブで開く</NewTabLink>
     </LabFrame>
   );
 }

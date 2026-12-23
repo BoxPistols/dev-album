@@ -147,7 +147,7 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
       "完成したアプリをブラウザで試す",
       "所有権 / 移動 / 借用",
       "コンパイルエラーの読み方と直し方",
-      "型 / エラー処理 / WebAssembly（予定）",
+      "型 / エラー処理 / テスト / WebAssembly",
     ],
   },
   "laravel-rust": {

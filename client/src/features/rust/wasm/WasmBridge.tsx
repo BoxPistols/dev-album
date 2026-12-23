@@ -8,7 +8,7 @@ import {
   Cog,
   type LucideIcon,
 } from "lucide-react";
-import { LOAD_FAILED, useMeisai } from "../core/meisai";
+import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
 import CodeLines from "../ui/CodeLines";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
@@ -136,7 +136,7 @@ export default function WasmBridge() {
             role="status"
             className="flex min-h-[55.75rem] items-center justify-center text-sm text-muted-foreground @min-[40rem]:min-h-[29.25rem]"
           >
-            {state === "failed" ? LOAD_FAILED : "読み込んでいます"}
+            {state === "failed" ? LOAD_FAILED : LOADING}
           </p>
         ) : (
           <div className="space-y-4">

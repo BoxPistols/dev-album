@@ -7,6 +7,7 @@ import {
   TextCursorInput,
   type LucideIcon,
 } from "lucide-react";
+import { IconItem } from "../ui/parts";
 import { RUNS } from "./data";
 
 /** 最後の行に出る、失敗の理由 */
@@ -43,28 +44,23 @@ export default function FailureMap() {
   return (
     <div className="not-prose grid gap-2 lg:grid-cols-[1fr_auto_15rem] lg:items-center">
       <ul aria-label="runが返す失敗" className="space-y-2">
-        {FAILURES.map(({ icon: Icon, title, type, reason }) => (
-          <li
+        {FAILURES.map(({ icon, title, type, reason }) => (
+          <IconItem
             key={title}
-            className="flex gap-3 rounded-xl border border-border bg-card p-4"
-          >
-            <Icon
-              size={20}
-              aria-hidden="true"
-              className="shrink-0 text-primary"
-            />
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-foreground">
+            icon={icon}
+            title={
+              <>
                 {title}
                 <span className="text-xs font-normal text-muted-foreground">
                   （型は{type}）
                 </span>
-              </p>
-              <p className="mt-1 break-words text-xs text-muted-foreground">
-                <code>{reason}</code>
-              </p>
-            </div>
-          </li>
+              </>
+            }
+          >
+            <p className="text-xs">
+              <code>{reason}</code>
+            </p>
+          </IconItem>
         ))}
       </ul>
       <div className="flex justify-center text-primary">

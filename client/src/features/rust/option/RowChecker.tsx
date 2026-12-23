@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, CircleSlash } from "lucide-react";
-import { LOAD_FAILED, useMeisai } from "../core/meisai";
+import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
@@ -86,7 +86,7 @@ export default function RowChecker() {
           role="status"
           className="min-h-18 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground"
         >
-          {state === "loading" && "読み込んでいます"}
+          {state === "loading" && LOADING}
           {state === "failed" && <Verdict ok={false}>{LOAD_FAILED}</Verdict>}
           {check && (
             <>

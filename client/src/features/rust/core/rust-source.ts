@@ -27,6 +27,10 @@ export function rustItem(source: string, start: string): string {
   return dedent(lines.slice(first, last + 1));
 }
 
+/** 複数の項目を取り出し、1行空けて並べる */
+export const rustItems = (source: string, ...starts: string[]) =>
+  starts.map((start) => rustItem(source, start)).join("\n\n");
+
 /** fromを含む行から、toを含む行までを取り出す */
 export function excerpt(source: string, from: string, to: string): string {
   const lines = source.split("\n");

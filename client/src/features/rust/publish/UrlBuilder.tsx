@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { CHOICE_ROW } from "../ui/buttons";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
@@ -27,7 +28,7 @@ export default function UrlBuilder({
   onChange: (names: Names) => void;
 }) {
   const group = useId();
-  const { owner, repo } = siteOf(names);
+  const { owner, folder } = siteOf(names);
   return (
     <LabFrame
       title="公開されるURL"
@@ -50,7 +51,11 @@ export default function UrlBuilder({
       <div role="status" className="space-y-2">
         <p className="break-words rounded-lg border border-border bg-card p-4 font-mono text-base font-bold leading-relaxed text-foreground md:text-lg">
           https://<Part>{owner.toLowerCase()}</Part>.github.io/
-          <Part>{repo}</Part>/
+          {folder && (
+            <>
+              <Part>{folder}</Part>/
+            </>
+          )}
         </p>
         {isInvalid(names, "owner") && (
           <Verdict ok={false}>
@@ -69,10 +74,7 @@ export default function UrlBuilder({
         </legend>
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {VIA.map(({ value, label }) => (
-            <label
-              key={value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
-            >
+            <label key={value} className={CHOICE_ROW}>
               <input
                 type="radio"
                 name={group}

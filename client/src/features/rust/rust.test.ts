@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import { getManualPages } from "@/lib/navigation";
+import { searchIndex } from "@/lib/searchIndex";
 import wasmRecord from "./core/wasm-input.json";
+import { loadMeisai } from "./core/load-meisai";
 import { analyze, analyzeFiles, decodeCsv } from "./core/meisai";
 import {
   readProject,
@@ -62,6 +64,20 @@ describe("コード例とターミナルの記録", () => {
     );
   });
 
+  it.each(Object.keys(recorded))(
+    "%s: 出てくるエラーの番号で、そのページを検索できる",
+    (path) => {
+      const [, folder] = path.split("/");
+      const page = getManualPages("rust").find((p) =>
+        p.path.endsWith(`/${folder}`),
+      )!;
+      const codes = Object.values(recorded[path].default.snippets).flatMap(
+        ({ errorCode }) => errorCode ?? [],
+      );
+      expect(searchIndex[page.path]).toEqual(expect.arrayContaining(codes));
+    },
+  );
+
   it("演習は、直す前がエラーで、動く直し方と動かない直し方の両方がある", () => {
     const fixes = Object.values(data).flatMap(({ FIXES }) =>
       Object.values(FIXES ?? {}),
@@ -108,11 +124,7 @@ describe("所有権の図", () => {
 });
 
 describe("明細アプリ（WebAssembly）", () => {
-  beforeAll(() => {
-    initSync({
-      module: readFileSync(join(MEISAI, "docs/pkg/meisai_bg.wasm")),
-    });
-  });
+  beforeAll(loadMeisai);
 
   it("wasmは、いまのRustのコードから作ったもの", () => {
     // 違うときは`pnpm build:rust`で作り直す
@@ -179,6 +191,11 @@ describe("明細アプリ（WebAssembly）", () => {
     for (let i = 0; i < 3; i++) {
       expect(analyze(big).months).toEqual([{ name: "2026-10", yen: 100_000 }]);
     }
+  });
+
+  it("円の記号が、¥ではなく\\で入っている金額を読む", () => {
+    const { shops } = analyze("日付,店名,金額\n2026-10-01,喫茶,\\300\n");
+    expect(shops).toEqual([{ name: "喫茶", yen: 300 }]);
   });
 
   it("Shift_JISの明細を読む", () => {

@@ -1,5 +1,4 @@
 import { withOutputs, withResults } from "../core/records";
-import { stepFiles } from "../core/step-files";
 import type { Fix } from "../ui/FixLab";
 import recorded from "./recorded.json";
 import { RUNS as SPECS } from "./runs";
@@ -7,22 +6,6 @@ import { SOURCES } from "./snippets";
 
 const snippets = withResults(SOURCES, recorded);
 export const RUNS = withOutputs(SPECS, recorded);
-
-export const FILES = stepFiles(
-  import.meta.glob<string>(
-    [
-      "@tutorials/rust/meisai/**/*.{rs,toml,csv,html,css,js}",
-      // wasm-packとcargoが作るファイル
-      "!@tutorials/rust/meisai/docs/pkg/**",
-      "!@tutorials/rust/meisai/target/**",
-    ],
-    { query: "?raw", import: "default", eager: true },
-  ),
-  import.meta.glob<string>(
-    "@tutorials/rust/step-14-page/**/*.{rs,toml,csv,html,css,js}",
-    { query: "?raw", import: "default", eager: true },
-  ),
-);
 
 export const FIXES = {
   raise: {

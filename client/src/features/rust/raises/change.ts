@@ -1,12 +1,11 @@
+import { formatYen } from "../core/meisai";
+
 /** 図に並べる月（2026年） */
 export const MONTHS = [6, 7, 8, 9, 10, 11];
 
 const SHOP = "動画見放題";
 /** 図のマスに入る、いちばん大きい金額 */
 export const MAX_YEN = 99_999;
-
-export const formatYen = (value: number) =>
-  `${value.toLocaleString("ja-JP")}円`;
 
 /** 6月から払い始めた支払いの、金額の変わり方 */
 export interface Change {

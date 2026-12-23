@@ -1,5 +1,4 @@
 import { withOutputs, withResults } from "../core/records";
-import { stepFiles } from "../core/step-files";
 import type { Fix } from "../ui/FixLab";
 import recorded from "./recorded.json";
 import { RUNS as SPECS } from "./runs";
@@ -7,14 +6,6 @@ import { SOURCES } from "./snippets";
 
 const SNIPPETS = withResults(SOURCES, recorded);
 export const RUNS = withOutputs(SPECS, recorded);
-
-export const FILES = stepFiles(
-  import.meta.glob<string>("@tutorials/rust/step-04-setup/**/*.{rs,toml,csv}", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-);
 
 export const FIXES = {
   raise: {
@@ -34,7 +25,7 @@ export const FIXES = {
       },
       {
         snippet: SNIPPETS.fixRaiseConst,
-        label: "2行目をconst yen: i32 = 990;にする",
+        label: "2行目をconst yen: i64 = 990;にする",
         why: "Rustのconstは、コンパイルするときに値が決まる定数。mutを付けることも、書き換えることもできない。",
       },
     ],

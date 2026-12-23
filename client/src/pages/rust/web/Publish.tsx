@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
-import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
 import NetworkWatch from "@/features/rust/publish/NetworkWatch";
 import OpenSteps from "@/features/rust/publish/OpenSteps";
@@ -16,17 +14,22 @@ import {
 import RustPage from "@/features/rust/ui/RustPage";
 import Terminal from "@/features/rust/ui/Terminal";
 import Troubles from "@/features/rust/ui/Troubles";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Code,
+  NewTabLink,
+  PageLink,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
+import { BUILD } from "@/features/rust/wasm/runs";
 
-const IGNORE = `*.csv
+const IGNORE = `*.[cC][sS][vV]
 !sample.csv`;
 
-const UPDATE = `wasm-pack build --target web --out-dir docs/pkg --no-gitignore
+const UPDATE = `${BUILD}
 git add .
 git commit -m "集計を直す"
 git push`;
-
-const LINK = "text-primary underline underline-offset-2";
 
 export default function Publish() {
   const [names, setNames] = useState(INITIAL_NAMES);
@@ -43,8 +46,9 @@ export default function Publish() {
     >
       <Section title="送る前に、中身を確かめる">
         <p>
-          公開した画面は、リポジトリを非公開にしても、だれでも見られます。送ったファイルは、消しても履歴に残ります。自分の明細が入らないように、先にCSVをGitの対象から外します。
-          <Code>!</Code>で始まる行は、見本だけを対象に戻します。
+          公開した画面と送ったファイルは、だれでも見られます。送ったファイルは、消しても履歴に残ります。自分の明細が入らないように、先にCSVをGitの対象から外します。
+          <Code>[cC]</Code>のように書くと、大文字の<Code>.CSV</Code>
+          も外れます。<Code>!</Code>で始まる行は、サンプルだけを対象に戻します。
         </p>
         <WriteCode file=".gitignore" action="末尾に足す" code={IGNORE} />
         <p>
@@ -56,9 +60,7 @@ export default function Publish() {
         <PublishCheck />
         <p>
           3つとも確かめたら、コミットします。Gitを初めて使うPCでは、先に
-          <Link href="/git/github/setup" className={LINK}>
-            Gitローカル設定
-          </Link>
+          <PageLink href="/git/github/setup">Gitローカル設定</PageLink>
           のページで、名前とメールアドレス、GitHubへつなぐ鍵を登録します。
         </p>
         <Terminal run={{ cmd: 'git commit -m "明細アプリを作る"' }} />
@@ -73,18 +75,10 @@ export default function Publish() {
         <p>
           次に、GitHubに空のリポジトリを作ります。READMEなどは足しません。無料のプランでは
           <Code>Public</Code>
-          を選びます。送ったファイルも、だれでも見られるようになります。
+          を選びます。
         </p>
         <p>
-          <a
-            href={site.create}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-1.5 text-sm ${LINK}`}
-          >
-            <ExternalLink size={14} aria-hidden="true" />
-            リポジトリを作る画面を開く
-          </a>
+          <NewTabLink href={site.create}>リポジトリを作る画面を開く</NewTabLink>
         </p>
         <p>作ったら、続けて送ります。</p>
         <Terminal run={{ cmd: site.push }} />

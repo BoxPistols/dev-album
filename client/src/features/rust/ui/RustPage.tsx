@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { ArrowDown, ArrowRight, CheckCircle2, Flag } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
 import PageSources from "@/components/PageSources";
-import { pages } from "@/lib/navigation";
+import { getPageByPath, getPreviousPage } from "@/lib/navigation";
+import { Code, PageLink, ALL_CODE_ID } from "./parts";
 
 interface Goal {
   /** このページを始める時点で、アプリができること */
@@ -14,7 +15,7 @@ interface Goal {
 /** アプリが「いまできること」から「このページを終えるとできること」へ進む図 */
 function GoalCard({ before, after }: Goal) {
   return (
-    <div className="mb-10 flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
+    <div className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
       <div className="flex-1 rounded-xl border border-border bg-card p-4">
         <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 size={14} aria-hidden="true" />
@@ -45,6 +46,38 @@ function GoalCard({ before, after }: Goal) {
   );
 }
 
+/** Rustを入れて、プロジェクトを作るページ */
+const SETUP = getPageByPath("/rust/model/setup")!;
+/** ブラウザで動く形を、はじめて作るページ */
+const WASM = getPageByPath("/rust/web/wasm")!;
+/** コードを変えないので、全コードを載せていないページ */
+const NO_CODE = "/rust/web/publish";
+
+/** 途中のページから始める人に、先に要るものの場所を示す */
+function StartHere({ path }: { path: string }) {
+  let previous = getPreviousPage(path);
+  if (previous?.path === NO_CODE) previous = getPreviousPage(NO_CODE);
+  if (!previous || previous.step < SETUP.step) return null;
+  return (
+    <p className="text-xs leading-relaxed text-muted-foreground">
+      このページから始めるときは、
+      <PageLink href={SETUP.path}>STEP {SETUP.step}</PageLink>
+      でRustを入れ、
+      <PageLink href={`${previous.path}#${ALL_CODE_ID}`}>
+        STEP {previous.step}までの全コード
+      </PageLink>
+      を写します。
+      {previous.step >= WASM.step && (
+        <>
+          続けて、
+          <PageLink href={WASM.path}>STEP {WASM.step}</PageLink>
+          のとおりに<Code>wasm-pack</Code>を入れ、ビルドします。
+        </>
+      )}
+    </p>
+  );
+}
+
 /** Rustの講座のページの枠。STEP番号と出典は、pathから引く */
 export default function RustPage({
   path,
@@ -60,7 +93,7 @@ export default function RustPage({
   goal?: Goal;
   children: ReactNode;
 }) {
-  const step = pages.find((page) => page.path === path)?.step;
+  const step = getPageByPath(path)?.step;
   return (
     <div className="min-h-screen bg-background page-enter">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
@@ -73,7 +106,12 @@ export default function RustPage({
         <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
           {lead}
         </p>
-        {goal && <GoalCard {...goal} />}
+        {goal && (
+          <div className="mb-10 space-y-3">
+            <GoalCard {...goal} />
+            <StartHere path={path} />
+          </div>
+        )}
         <div className="space-y-14">
           {children}
           <PageSources path={path} />

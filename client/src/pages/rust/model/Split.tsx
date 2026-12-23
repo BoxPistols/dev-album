@@ -1,13 +1,19 @@
 import Quiz from "@/components/Quiz";
 import ByteRuler from "@/features/rust/split/ByteRuler";
 import SplitTracer from "@/features/rust/split/SplitTracer";
-import { FILES, FIXES, RUNS, SNIPPETS } from "@/features/rust/split/data";
+import { FIXES, RUNS, SNIPPETS } from "@/features/rust/split/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, RanCode, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  RanCode,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
 import csvSource from "@tutorials/rust/step-05-split/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-05-split/src/main.rs?raw";
 import sample from "@tutorials/rust/step-05-split/sample.csv?raw";
@@ -59,17 +65,19 @@ export default function Split() {
         <p>
           3件目が4つに分かれました。店名の途中のカンマでも区切ったためです。
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>collect::&lt;Vec&lt;_&gt;&gt;()</Code>
             は、分けた文字列を1つの<Code>Vec</Code>に集めます。
+            <Code>::&lt;…&gt;</Code>は集める先の型で、中の<Code>_</Code>
+            は、中身の型をコンパイラーに決めさせる印です。
           </li>
           <li>
             <Code>{"{:?}"}</Code>
             で表示すると、文字列が<Code>"</Code>
             で囲まれ、どこで分かれたかが分かります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="1文字ずつ見て分ける">
@@ -84,6 +92,13 @@ export default function Split() {
           <Code>src/csv.rs</Code>に書きます。
         </p>
         <WriteCode file="src/csv.rs" action="新しいファイル" code={csvSource} />
+        <p>
+          <Code>'</Code>で囲むと1文字（<Code>char</Code>）、<Code>"</Code>
+          で囲むと文字列です。TypeScriptと違い、1文字ずつ比べる
+          <Code>match c</Code>では<Code>'</Code>を使います。
+          <Code>'"'</Code>は、<Code>"</Code>という1文字です。次の演習の
+          <Code>'0'..='9'</Code>は、0から9までの文字です。
+        </p>
         <p>
           引数の<Code>&str</Code>は、借りて読むだけの文字列です。返す
           <Code>Vec&lt;String&gt;</Code>
@@ -111,6 +126,11 @@ export default function Split() {
           から呼びます。TypeScriptの書き方と並べると、こうなります。
         </p>
         <Compare pairs={MODULES} />
+        <p>
+          <Code>import</Code>と違い、<Code>mod csv;</Code>
+          を書くのは、アプリの中で1か所だけです。<Code>csv.rs</Code>
+          をアプリに加える行だからです。
+        </p>
         <WriteCode
           file="src/main.rs"
           action="全体を書き換える"
@@ -123,14 +143,14 @@ export default function Split() {
       <Quiz
         question="囲みの中（quotedがtrue）でカンマを読んだとき、split_lineはどう動く？"
         options={[
-          { label: "そこまでをcellsに入れて、次の列に移る" },
           { label: "カンマをcellの後ろに足す", correct: true },
+          { label: "そこまでをcellsに入れて、次の列に移る" },
           { label: "カンマを読み飛ばす" },
         ]}
         explanation="',' if !quotedの行は、囲みの外のときだけ当てはまります。囲みの中のカンマは_の行に進み、店名の一部としてcellに残ります。"
       />
 
-      <StepFiles step="step-05-split" files={FILES} />
+      <StepFiles step="step-05-split" />
     </RustPage>
   );
 }

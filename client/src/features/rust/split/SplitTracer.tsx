@@ -4,7 +4,7 @@ import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
 import TextField from "../ui/TextField";
-import { traceSplit, type Arm } from "./trace";
+import { ARMS, traceSplit } from "./trace";
 
 const EXAMPLES = [
   {
@@ -12,25 +12,6 @@ const EXAMPLES = [
     value: '2026/09/21,"本, 雑誌のあおぞら",1980',
   },
   { label: "カンマが無い行", value: "2026/09/03,動画見放題,1290" },
-];
-
-const ARMS: { arm: Arm; code: string; text: string }[] = [
-  {
-    arm: "quote",
-    code: `'"' => quoted = !quoted,`,
-    text: "囲みの中と外を切り替える",
-  },
-  {
-    arm: "comma",
-    code: "',' if !quoted => cells.push(…),",
-    text: "囲みの外のカンマ。ここまでを1列にする",
-  },
-  { arm: "other", code: "_ => cell.push(c),", text: "cellの後ろに足す" },
-  {
-    arm: "end",
-    code: "cells.push(cell);",
-    text: "行の終わり。残りを最後の列にする",
-  },
 ];
 
 function Variable({ name, value }: { name: string; value: string }) {

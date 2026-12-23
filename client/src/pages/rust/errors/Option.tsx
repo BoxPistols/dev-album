@@ -1,13 +1,19 @@
 import Quiz from "@/components/Quiz";
-import { excerpt, rustItem } from "@/features/rust/core/rust-source";
+import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import RowChecker from "@/features/rust/option/RowChecker";
-import { FILES, FIXES, RUNS } from "@/features/rust/option/data";
+import { FIXES, RUNS } from "@/features/rust/option/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, ReadCode, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  ReadCode,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
 import sample from "@tutorials/rust/step-07-option/sample.csv?raw";
 import csvSource from "@tutorials/rust/step-07-option/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-07-option/src/main.rs?raw";
@@ -56,7 +62,7 @@ export default function Option() {
           1件も表示されないまま止まりました。3行目の金額<Code>4,280</Code>
           にはカンマがあり、数にならないためです。
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>src/csv.rs:32:31</Code>は、止まったコードの場所です。金額の
             <Code>unwrap()</Code>を指しています。
@@ -64,7 +70,7 @@ export default function Option() {
           <li>
             <Code>thread 'main'</Code>の後ろの番号は、動かすたびに変わります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="「値が無い」を型で表す">
@@ -105,7 +111,7 @@ export default function Option() {
           action="impl Monthの中に足す"
           code={rustItem(csvSource, "pub fn new")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>2000..=2099</Code>は、2000から2099までの範囲です。
             <Code>contains</Code>で、その中に入るかを調べます。
@@ -114,17 +120,14 @@ export default function Option() {
             <Code>self</Code>を受け取らない関数は、
             <Code>Month::new(2026, 9)</Code>のように、型の名前から呼びます。
           </li>
-        </ul>
+        </Bullets>
         <p>次に、日付と金額を読む関数です。</p>
         <WriteCode
           file="src/csv.rs"
           action="split_lineの前に足す"
-          code={[
-            rustItem(csvSource, "fn read_month"),
-            rustItem(csvSource, "fn read_yen"),
-          ].join("\n\n")}
+          code={rustItems(csvSource, "fn read_month", "fn read_yen")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>split(|c: char| !c.is_ascii_digit())</Code>
             は、数字でない文字で分けます。<Code>|c: char|</Code>
@@ -137,7 +140,11 @@ export default function Option() {
           <li>
             <Code>replace([…], "")</Code>は、並べた文字をすべて取り除きます。
           </li>
-        </ul>
+          <li>
+            <Code>'\\'</Code>は、<Code>\</Code>の1文字です。明細によっては、
+            <Code>¥</Code>がこの文字で入っています。
+          </li>
+        </Bullets>
         <p>
           <Code>read_row</Code>は、この2つを使う形に直します。
         </p>
@@ -146,7 +153,7 @@ export default function Option() {
           action="read_rowを置き換える"
           code={rustItem(csvSource, "fn read_row")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>cells.get(1)</Code>は、その番号の列が無ければ
             <Code>None</Code>になります。<Code>cells[1]</Code>
@@ -165,7 +172,7 @@ export default function Option() {
             <Code>to_string()</Code>で、<Code>Row</Code>
             が持つ文字列にします。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="飛ばした行の番号を残す">
@@ -178,12 +185,9 @@ export default function Option() {
         <WriteCode
           file="src/csv.rs"
           action="read_rowの前に足す"
-          code={[
-            rustItem(csvSource, "pub struct Statement"),
-            rustItem(csvSource, "pub fn parse"),
-          ].join("\n\n")}
+          code={rustItems(csvSource, "pub struct Statement", "pub fn parse")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>match</Code>は、<Code>Some(row)</Code>
             に当てはまると、中身を<Code>row</Code>として取り出します。
@@ -196,7 +200,7 @@ export default function Option() {
           <li>
             <Code>usize</Code>は、番号や個数に使う、0以上の整数の型です。
           </li>
-        </ul>
+        </Bullets>
         <p>
           <Code>split_line</Code>は、<Code>csv.rs</Code>
           の中だけで使うようになったので、<Code>pub</Code>を外します。
@@ -213,10 +217,7 @@ export default function Option() {
         <WriteCode
           file="src/main.rs"
           action="mainを置き換える"
-          code={[
-            rustItem(mainSource, "fn main"),
-            rustItem(mainSource, "fn show"),
-          ].join("\n\n")}
+          code={rustItems(mainSource, "fn main", "fn show")}
         />
         <Terminal run={RUNS.skipped} />
         <ReadCode
@@ -234,13 +235,13 @@ export default function Option() {
         question="最後の合計の行は、店名が空です。この行をread_rowに渡したとき、金額の「107,250」はどうなる？"
         options={[
           { label: "数に変えたあとで、捨てられる" },
-          { label: "調べないまま、関数が終わる", correct: true },
           { label: "0円の支払いとして、足される" },
+          { label: "調べないまま、関数が終わる", correct: true },
         ]}
         explanation="read_rowは、店名から調べます。店名が空なので、そこでNoneを返し、日付と金額には進みません。parseはNoneを受け取り、行番号をskippedに入れて、次の行へ進みます。"
       />
 
-      <StepFiles step="step-07-option" files={FILES} />
+      <StepFiles step="step-07-option" />
     </RustPage>
   );
 }

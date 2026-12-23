@@ -1,13 +1,13 @@
 import Quiz from "@/components/Quiz";
 import { rustItem } from "@/features/rust/core/rust-source";
 import TotalsTracer from "@/features/rust/totals/TotalsTracer";
-import { FILES, FIXES, PAIRS, RUNS } from "@/features/rust/totals/data";
+import { FIXES, PAIRS, RUNS } from "@/features/rust/totals/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import mainSource from "@tutorials/rust/step-10-totals/src/main.rs?raw";
 import summarySource from "@tutorials/rust/step-10-totals/src/summary.rs?raw";
 
@@ -44,11 +44,13 @@ export default function Totals() {
           TypeScriptの<Code>Map</Code>で書いたときと並べると、こうなります。
         </p>
         <Compare pairs={PAIRS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>crate</Code>は、いま作っているアプリを指します。
             <Code>crate::csv::Row</Code>は、<Code>csv.rs</Code>の
-            <Code>Row</Code>です。
+            <Code>Row</Code>です。<Code>csv.rs</Code>は<Code>mod csv;</Code>
+            でもう加えてあるので、<Code>summary.rs</Code>では
+            <Code>use</Code>だけを書きます。
           </li>
           <li>
             <Code>impl Fn(&Row) -&gt; String</Code>
@@ -63,7 +65,7 @@ export default function Totals() {
             は名前の順に並びます。<Code>2026-10</Code>
             の形なら、名前の順が古い月からの順になります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <FixLab fix={FIXES.key} />
@@ -112,7 +114,7 @@ export default function Totals() {
         explanation="total_byは、渡した関数が返す名前の箱に足していきます。足し方は変えずに、名前の作り方だけを渡せば、分け方を増やせます。"
       />
 
-      <StepFiles step="step-10-totals" files={FILES} />
+      <StepFiles step="step-10-totals" />
     </RustPage>
   );
 }

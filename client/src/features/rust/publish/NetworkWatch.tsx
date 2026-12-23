@@ -62,6 +62,8 @@ export default function NetworkWatch() {
     win.scrollTo(0, input.offsetTop - 16);
   };
 
+  // 画面は、サンプルを最後に取りに行く
+  const ready = requests.includes("sample.csv");
   const before = requests.slice(0, atPick ?? undefined);
   const after = atPick === null ? [] : requests.slice(atPick);
   const Result = after.length === 0 ? ShieldCheck : CloudDownload;
@@ -69,7 +71,7 @@ export default function NetworkWatch() {
   return (
     <LabFrame
       title="明細を選んでも、通信は増えない"
-      hint="公開する画面の実物を、スマホの幅で開いています。「架空の明細を選ぶ」を押すと、通信の一覧が増えるかどうかが分かります。画面の中の「サンプルで試す」では、見本を取りに行くので1件増えます。"
+      hint="公開する画面の実物を、スマホの幅で開いています。「架空の明細を選ぶ」を押すと、通信の一覧が増えるかどうかが分かります。"
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <div>
@@ -89,7 +91,7 @@ export default function NetworkWatch() {
           <button
             type="button"
             onClick={pick}
-            disabled={requests.length === 0}
+            disabled={!ready}
             className={PRIMARY_BUTTON}
           >
             <FileUp size={16} aria-hidden="true" />
@@ -119,6 +121,11 @@ export default function NetworkWatch() {
             </ol>
           </div>
           <div role="status">
+            {!ready && (
+              <p className="text-sm text-muted-foreground">
+                画面を準備しています
+              </p>
+            )}
             {atPick !== null && (
               <p className="flex items-start gap-1.5 text-sm font-bold text-foreground">
                 <Result

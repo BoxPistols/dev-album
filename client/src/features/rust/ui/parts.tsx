@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ExternalLink, type LucideIcon } from "lucide-react";
+import { Link } from "wouter";
 import CodeBlock from "@/components/CodeBlock";
 import type { Snippet } from "../core/records";
 import { PLACES } from "./places";
@@ -8,6 +10,71 @@ import SnippetOutput from "./SnippetOutput";
 export function Code({ children }: { children: ReactNode }) {
   return (
     <code className="bg-muted px-1 py-0.5 rounded text-xs">{children}</code>
+  );
+}
+
+/** 本文中の、サイトの別のページへのリンク */
+export function PageLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="rounded-sm text-primary underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** 別のタブで開くリンク */
+export function NewTabLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm text-primary underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <ExternalLink size={14} aria-hidden="true" className="shrink-0" />
+      {children}
+    </a>
+  );
+}
+
+/** 本文の箇条書き。中身はli */
+export function Bullets({ children }: { children: ReactNode }) {
+  return <ul className="list-disc space-y-1 pl-5 text-sm">{children}</ul>;
+}
+
+/** アイコン・題・説明を1組にした、一覧の1項目 */
+export function IconItem({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <li className="flex gap-3 rounded-xl border border-border bg-card p-4">
+      <Icon size={20} aria-hidden="true" className="shrink-0 text-primary" />
+      <div className="min-w-0 space-y-1 break-words text-sm leading-relaxed text-muted-foreground">
+        <p className="font-bold text-foreground">{title}</p>
+        {children}
+      </div>
+    </li>
   );
 }
 
@@ -38,6 +105,9 @@ const LANGUAGE: Record<string, string> = {
   css: "css",
   csv: "text",
 };
+
+/** 「このページまでの全コード」の場所。別のページからのリンクに使う */
+export const ALL_CODE_ID = "all-code";
 
 export const languageOf = (file: string) =>
   LANGUAGE[file.split(".").pop() ?? ""] ?? "text";

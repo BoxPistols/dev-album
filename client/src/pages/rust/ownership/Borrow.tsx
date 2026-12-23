@@ -9,7 +9,13 @@ import PairTable from "@/features/rust/ui/PairTable";
 import FixLab from "@/features/rust/ui/FixLab";
 import OwnershipStepper from "@/features/rust/ui/OwnershipStepper";
 import RustPage from "@/features/rust/ui/RustPage";
-import { Code, RanCode, ReadCode, Section } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  RanCode,
+  ReadCode,
+  Section,
+} from "@/features/rust/ui/parts";
 import libSource from "@tutorials/rust/meisai/src/lib.rs?raw";
 
 const ADD = [
@@ -39,19 +45,9 @@ export default function Borrow() {
           で貸した値は、読むだけです。中身が変わらないので、同時に何か所へでも貸せます。
         </p>
         <OwnershipStepper scene={SCENES.read} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>
-            <Code>vec![990, 7700]</Code>は、JavaScriptの配列にあたる
-            <Code>Vec</Code>を作ります。
-          </li>
-          <li>
-            <Code>{"{}"}</Code>と<Code>{"{:?}"}</Code>
-            の場所には、後ろに書いた値が順に入ります。
-          </li>
-          <li>
-            <Code>{"{:?}"}</Code>は、並んだ値をまとめて出すときに使います。
-          </li>
-        </ul>
+        <p>
+          <Code>{"{:?}"}</Code>は、並んだ値をまとめて出すときに使います。
+        </p>
       </Section>
 
       <Section title="書き換える貸し方は、1つだけ">
@@ -61,7 +57,7 @@ export default function Borrow() {
         </p>
         <OwnershipStepper scene={SCENES.write} />
         <Compare pairs={ADD} />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>let mut</Code>は、あとから書き換える変数の印です。
           </li>
@@ -71,15 +67,11 @@ export default function Borrow() {
             を付けないと中身も変えられません。
           </li>
           <li>
-            <Code>i64</Code>は整数の型で、<Code>Vec&lt;i64&gt;</Code>
-            は整数が並んだ<Code>Vec</Code>の型です。
-          </li>
-          <li>
             呼び出す行にも<Code>&mut</Code>
             を書くので、その行を見るだけで<Code>rows</Code>
             が書き換わると分かります。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <FixLab fix={FIXES.add} />
@@ -125,7 +117,8 @@ export default function Borrow() {
         <RanCode title="店の支払いを表示する" snippet={SNIPPETS.slice} />
         <p>
           <Code>&rows[..2]</Code>は、先頭の2件を借ります。JavaScriptの
-          <Code>rows.slice(0, 2)</Code>と違い、写しは作りません。
+          <Code>rows.slice(0, 2)</Code>
+          と違い、写しは作りません。明細が2件より少ないと、プログラムが止まります。
         </p>
       </Section>
 
@@ -138,17 +131,18 @@ export default function Borrow() {
         </p>
         <ReadCode title="src/lib.rs（抜粋）" code={METHODS} />
         <p>
-          ファイルから読んだ文字は、読むだけなので<Code>&str</Code>
-          で受け取ります。<Code>-&gt;</Code>
-          の後ろの戻り値の型は、あとのページで扱います。
+          <Code>///</Code>は、TypeScriptの<Code>{"/** … */"}</Code>
+          にあたり、すぐ下の関数や型の説明を書きます。ファイルから読んだ文字は、読むだけなので
+          <Code>&str</Code>で受け取ります。戻り値の<Code>Result</Code>
+          は、あとのページで扱います。
         </p>
       </Section>
 
       <Quiz
         question="rowsを読む借用が2つ続いている間に、できることはどれ？"
         options={[
-          { label: "rowsに新しい支払いを1件足す" },
           { label: "rowsを読む借用をもう1つ作る", correct: true },
+          { label: "rowsに新しい支払いを1件足す" },
           { label: "rowsの値を、別の変数へ移す" },
         ]}
         explanation="読む借用は、同時にいくつでも作れます。1件足すのは書き換える借用なので、読む借用とは重ねられません。貸している間は、別の変数へ移すこともできません。"

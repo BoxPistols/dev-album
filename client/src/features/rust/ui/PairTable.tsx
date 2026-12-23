@@ -1,8 +1,25 @@
 import { ArrowRight } from "lucide-react";
 
-const CODE = "whitespace-pre-wrap break-words";
+/** スマホの幅で横に並べたときに、1行に入る文字の数 */
+const FITS = 18;
 
-/** 左の書き方が、右の書き方に対応することを並べる表 */
+/** いつも横に並べる */
+const SIDE_BY_SIDE = {
+  heads: "grid",
+  row: "grid-cols-2",
+  head: "sr-only",
+  arrow: "",
+};
+
+/** 狭いところでは、上下に並べる */
+const STACKED = {
+  heads: "hidden @xl:grid",
+  row: "@xl:grid-cols-2",
+  head: "@xl:sr-only",
+  arrow: "hidden @xl:block",
+};
+
+/** 左の書き方が、右の書き方に対応することを並べる */
 export default function PairTable({
   heads,
   pairs,
@@ -10,40 +27,50 @@ export default function PairTable({
   heads: readonly [string, string];
   pairs: readonly (readonly [string, string])[];
 }) {
+  const lines = pairs.flat().flatMap((code) => code.split("\n"));
+  const style = lines.every((line) => line.length <= FITS)
+    ? SIDE_BY_SIDE
+    : STACKED;
   return (
-    <table className="not-prose w-full table-fixed border-separate border-spacing-y-2 text-left text-xs">
-      <thead>
-        <tr className="text-muted-foreground">
-          {heads.map((head) => (
-            <th key={head} scope="col" className="w-1/2 px-3 font-medium">
-              {head}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {pairs.map(([left, right]) => (
-          <tr key={right} className="align-top">
-            <td className="rounded-l-lg border-y border-l border-border bg-card p-3 text-muted-foreground">
-              <pre className={CODE}>
-                <code>{left}</code>
-              </pre>
-            </td>
-            <td className="rounded-r-lg border-y border-r border-border bg-card p-3 text-foreground">
-              <div className="flex gap-2">
-                <ArrowRight
-                  size={14}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-primary"
-                />
-                <pre className={`${CODE} min-w-0 font-bold`}>
-                  <code>{right}</code>
-                </pre>
-              </div>
-            </td>
-          </tr>
+    <div className="not-prose @container text-xs">
+      <div
+        aria-hidden="true"
+        className={`mb-2 grid-cols-2 gap-3 px-3 font-medium text-muted-foreground ${style.heads}`}
+      >
+        {heads.map((head) => (
+          <span key={head}>{head}</span>
         ))}
-      </tbody>
-    </table>
+      </div>
+      <ul className="space-y-2">
+        {pairs.map((pair) => (
+          <li
+            key={pair[1]}
+            className={`grid gap-3 rounded-lg border border-border bg-card p-3 ${style.row}`}
+          >
+            {pair.map((code, side) => (
+              <div key={side} className="flex min-w-0 gap-2">
+                {side === 1 && (
+                  <ArrowRight
+                    size={14}
+                    aria-hidden="true"
+                    className={`mt-0.5 shrink-0 text-primary ${style.arrow}`}
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className={`mb-1 text-muted-foreground ${style.head}`}>
+                    {heads[side]}
+                  </p>
+                  <pre
+                    className={`whitespace-pre-wrap break-words ${side === 1 ? "font-bold text-foreground" : "text-muted-foreground"}`}
+                  >
+                    <code>{code}</code>
+                  </pre>
+                </div>
+              </div>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

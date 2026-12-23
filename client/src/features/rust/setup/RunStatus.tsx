@@ -1,4 +1,5 @@
 import { Cog, PackageCheck, Play } from "lucide-react";
+import { IconItem } from "../ui/parts";
 
 const LINES = [
   {
@@ -18,25 +19,10 @@ const LINES = [
 export default function RunStatus() {
   return (
     <ol className="not-prose grid grid-cols-1 gap-2 lg:grid-cols-3">
-      {LINES.map(({ icon: Icon, title, text }) => (
-        <li
-          key={title}
-          className="flex gap-3 rounded-xl border border-border bg-card p-4"
-        >
-          <Icon
-            size={20}
-            aria-hidden="true"
-            className="shrink-0 text-primary"
-          />
-          <div className="min-w-0">
-            <p className="font-mono text-sm font-bold text-foreground">
-              {title}
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {text}
-            </p>
-          </div>
-        </li>
+      {LINES.map(({ icon, title, text }) => (
+        <IconItem key={title} icon={icon} title={<code>{title}</code>}>
+          <p>{text}</p>
+        </IconItem>
       ))}
     </ol>
   );

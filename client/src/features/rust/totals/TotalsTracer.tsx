@@ -3,7 +3,8 @@ import { ChevronRight, PackagePlus, Plus } from "lucide-react";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
-import { STATEMENTS, sortByYen, traceTotals, type Row } from "./trace";
+import type { Row } from "../core/meisai";
+import { STATEMENTS, sortByYen, traceTotals } from "./trace";
 
 const ROWS = STATEMENTS.flatMap((statement) => statement.rows);
 

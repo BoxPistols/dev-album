@@ -3,6 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import init, { Meisai } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 
+/** 明細の1行。src/csv.rsのRowにあたる */
+export interface Row {
+  /** 2026-10の形 */
+  month: string;
+  shop: string;
+  yen: number;
+}
+
 export interface Total {
   name: string;
   yen: number;
@@ -62,6 +70,10 @@ export function analyze(text: string): SingleReport {
   return { ...report, skipped };
 }
 
+export const formatYen = (value: number) =>
+  `${value.toLocaleString("ja-JP")}円`;
+
+export const LOADING = "読み込んでいます";
 export const LOAD_FAILED =
   "プログラムを読み込めませんでした。ページを開き直してください";
 

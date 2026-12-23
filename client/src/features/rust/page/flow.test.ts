@@ -1,22 +1,11 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 import mainSource from "@tutorials/rust/step-14-page/docs/main.js?raw";
+import { hex } from "../core/encoding";
+import { loadMeisai } from "../core/load-meisai";
 import { STAGES, STATEMENTS, follow } from "./flow";
 
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
-
-const hex = (bytes: Uint8Array) =>
-  [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join(" ");
-
 describe("選んだファイルが画面に出るまでの図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("段階の書き方と画面の文字は、読者が書くmain.jsと同じ", () => {
     for (const { code } of STAGES) expect(mainSource).toContain(code);
@@ -44,7 +33,7 @@ describe("選んだファイルが画面に出るまでの図", () => {
       [utf8, 6],
     ] as const) {
       expect(notes[0]).toContain(
-        `${hex(bytes.slice(0, length))}の${length}バイト`,
+        `${[...bytes.slice(0, length)].map(hex).join(" ")}の${length}バイト`,
       );
     }
   });

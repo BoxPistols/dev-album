@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { bytesOf, hex } from "../core/encoding";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
@@ -8,13 +9,14 @@ const EXAMPLES = [
   { label: "Books & 珈琲", value: "Books & 珈琲" },
 ];
 
-const encoder = new TextEncoder();
-const bytesOf = (text: string) => encoder.encode(text);
-
 /** 店名の文字が、メモリの中で何バイトずつ並ぶかを見る */
 export default function ByteRuler() {
   const [text, setText] = useState(EXAMPLES[0].value);
-  const chars = [...text];
+  const chars = [...text].map((char) => ({
+    char,
+    bytes: bytesOf(char, "UTF-8"),
+  }));
+  const size = chars.reduce((sum, { bytes }) => sum + bytes.length, 0);
   return (
     <LabFrame
       title="文字の数とバイトの数"
@@ -23,21 +25,21 @@ export default function ByteRuler() {
       <Choices items={EXAMPLES} value={text} onPick={setText} />
       <TextField label="店名" value={text} onChange={setText} />
       <ul className="flex flex-wrap gap-2">
-        {chars.map((c, i) => (
+        {chars.map(({ char, bytes }, i) => (
           <li
             key={i}
             className="rounded-lg border border-border bg-card p-2 text-center"
           >
             <span className="block text-lg text-foreground">
-              {c === " " ? "␣" : c}
+              {char === " " ? "␣" : char}
             </span>
             <span className="mt-1 flex justify-center gap-0.5">
-              {[...bytesOf(c)].map((byte, j) => (
+              {bytes.map((byte, j) => (
                 <span
                   key={j}
                   className="rounded bg-muted px-1 font-mono text-xs text-muted-foreground"
                 >
-                  {byte.toString(16).toUpperCase().padStart(2, "0")}
+                  {hex(byte)}
                 </span>
               ))}
             </span>
@@ -48,7 +50,7 @@ export default function ByteRuler() {
         <dl className="grid grid-cols-2 gap-2 text-foreground">
           {[
             { term: "text.chars().count()", value: `${chars.length}文字` },
-            { term: "text.len()", value: `${bytesOf(text).length}バイト` },
+            { term: "text.len()", value: `${size}バイト` },
           ].map(({ term, value }) => (
             <div
               key={term}

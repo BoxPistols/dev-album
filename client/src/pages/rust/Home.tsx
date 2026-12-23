@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
 import PageSources from "@/components/PageSources";
 import MeisaiApp from "@/features/rust/home/MeisaiApp";
@@ -7,6 +7,7 @@ import PlaceBadge from "@/features/rust/ui/PlaceBadge";
 import { PRIMARY_BUTTON } from "@/features/rust/ui/buttons";
 import { PLACES, type Place } from "@/features/rust/ui/places";
 import { getManualPages, sections } from "@/lib/navigation";
+import { NewTabLink } from "@/features/rust/ui/parts";
 
 const pages = getManualPages("rust");
 const chapters = sections
@@ -29,7 +30,7 @@ export default function Home() {
             Rust入門
           </h1>
           <p className="max-w-3xl text-base md:text-lg text-muted-foreground leading-relaxed mb-8">
-            カードの明細から、毎月続いている支払いと値上げを見つけるアプリを作りながら、Rustを学びます。下が完成形です。集計はRustで書いてあり、このページの中で動いています。
+            カードの明細から、毎月続いている支払いと値上げを見つけるアプリを作りながら、Rustを学びます。TypeScriptが型を調べるように、Rustは、値の持ち主と貸し借りまで、動かす前に調べます。下が完成形です。集計はRustで書いてあり、このページの中で動いています。
           </p>
           <MeisaiApp />
           <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
@@ -40,15 +41,9 @@ export default function Home() {
               作り始める
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <a
-              href="/apps/meisai/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary underline underline-offset-2"
-            >
-              <ExternalLink size={14} aria-hidden="true" />
+            <NewTabLink href="/apps/meisai/index.html">
               最後にあなたが公開する画面を開く
-            </a>
+            </NewTabLink>
           </div>
         </section>
 

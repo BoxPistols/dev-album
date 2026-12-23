@@ -1,9 +1,16 @@
-import { Link } from "wouter";
 import type { Trouble } from "../ui/Troubles";
-import { Code } from "../ui/parts";
+import { Code, PageLink } from "../ui/parts";
 
 /** コミットする前に気づくこと */
 export const COMMIT_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "Windowsで「LF will be replaced by CRLF」と出る",
+    fix: (
+      <p>
+        改行の書き方を、Windowsに合わせてそろえるという知らせです。ファイルは正しく入っているので、そのまま進めます。
+      </p>
+    ),
+  },
   {
     symptom: "自分の明細を、前にコミットしたことがある",
     fix: (
@@ -35,12 +42,7 @@ export const PUSH_TROUBLES: readonly Trouble[] = [
     fix: (
       <p>
         鍵がGitHubに登録されていません。
-        <Link
-          href="/git/github/setup"
-          className="text-primary underline underline-offset-2"
-        >
-          Gitローカル設定
-        </Link>
+        <PageLink href="/git/github/setup">Gitローカル設定</PageLink>
         のページで登録します。GitHub
         CLIなどでサインインしてあるなら、上の図でHTTPSを選びます。
       </p>
@@ -74,7 +76,7 @@ export const OPEN_TROUBLES: readonly Trouble[] = [
       <p>
         公開を待っているか、公開するフォルダが<Code>/docs</Code>
         になっていません。<Code>Settings</Code>の<Code>Pages</Code>
-        で確かめます。
+        で確かめます。無料のプランでは、リポジトリを非公開に変えたときも、公開が止まります。
       </p>
     ),
   },

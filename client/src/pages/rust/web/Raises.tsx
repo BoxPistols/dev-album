@@ -5,26 +5,29 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
-import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
-import { excerpt, rustItem } from "@/features/rust/core/rust-source";
+import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import RaiseLab from "@/features/rust/raises/RaiseLab";
-import { FILES, FIXES, RUNS } from "@/features/rust/raises/data";
+import { FIXES, RUNS } from "@/features/rust/raises/data";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import {
+  Bullets,
+  Code,
+  PageLink,
+  Section,
+  WriteCode,
+} from "@/features/rust/ui/parts";
+import { BUILD } from "@/features/rust/wasm/runs";
 import htmlSource from "@tutorials/rust/meisai/docs/index.html?raw";
 import jsSource from "@tutorials/rust/meisai/docs/main.js?raw";
 import csvSource from "@tutorials/rust/meisai/src/csv.rs?raw";
 import libSource from "@tutorials/rust/meisai/src/lib.rs?raw";
 import mainSource from "@tutorials/rust/meisai/src/main.rs?raw";
 import summarySource from "@tutorials/rust/meisai/src/summary.rs?raw";
-
-const items = (source: string, starts: string[]) =>
-  starts.map((start) => rustItem(source, start)).join("\n\n");
 
 /** docs/index.htmlのうち、値上げの一覧が入る<section> */
 function raisesSection() {
@@ -36,28 +39,37 @@ function raisesSection() {
   return excerpt(htmlSource.slice(line), "<section>", "</section>");
 }
 
-const BUILD = "wasm-pack build --target web --out-dir docs/pkg --no-gitignore";
-
 const TRY = `${BUILD}
 npx serve docs`;
 
-const PUBLISH = `${BUILD}
-git add .
+const PUBLISH = `git add .
 git commit -m "値上げを見つける"
 git push`;
 
-const LINK = "text-primary underline underline-offset-2";
+const UPDATE = `${BUILD}
+git add .
+git commit -m "数字だけの日付を読む"
+git push`;
 
 /** 見つけないものや、合わない数になるもの */
 const LIMITS: { row: ReactNode; result: ReactNode }[] = [
   {
     row: "金額が毎月変わる支払い（電気代など）や、年に1回の支払い",
     result:
-      "毎月の支払いにも、値上げにも出ません。金額が大きければ、店ごとの合計に出ます。",
+      "毎月の支払いにも、値上げにも出ません。金額が大きければ、使った額が多い店に出ます。",
   },
   {
     row: "値上げの月に、前の金額も払っている",
     result: "値上げに出ません。次の月から始まったものだけを探すためです。",
+  },
+  {
+    row: (
+      <>
+        日付が数字だけ（<Code>20261005</Code>）
+      </>
+    ),
+    result:
+      "その行を飛ばし、行の番号を出します。下の「数字だけの日付も読む」で、読めるようにします。",
   },
   {
     row: (
@@ -87,7 +99,7 @@ const IDEAS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
       <>
         外貨で払うサービスは、毎月の金額が少し変わります。
         <Code>group_months</Code>
-        で、金額を100円単位に丸めてから箱に分けます。出る金額も、丸めた数になります。
+        で、金額を四捨五入して100円単位にしてから箱に分けます。出る金額も、丸めた数になります。1540円は1500円、1560円は1600円になるので、この2つは別の支払いになります。
       </>
     ),
   },
@@ -152,7 +164,7 @@ export default function Raises() {
           action="find_recurringのあとに足す"
           code={rustItem(summarySource, "pub fn find_raises")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             外側の<Code>for</Code>
             で、前の金額を1つずつ選びます。3か月続いていないものは、
@@ -171,7 +183,7 @@ export default function Raises() {
             借りて回すと、<Code>before</Code>は借りた金額になります。
             <Code>*before</Code>で、金額そのものを取り出します。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <FixLab fix={FIXES.raise} />
@@ -184,10 +196,11 @@ export default function Raises() {
         <WriteCode
           file="src/summary.rs"
           action="mod testsの中に足す"
-          code={items(summarySource, [
+          code={rustItems(
+            summarySource,
             "値上げを見つける()",
             "値下げと続いていない",
-          ])}
+          )}
         />
         <p>
           <Code>--lib</Code>
@@ -228,6 +241,7 @@ export default function Raises() {
           file="src/main.rs"
           action="runを置き換える"
           code={rustItem(mainSource, "fn run")}
+          scroll
         />
         <Terminal run={RUNS.sample} />
         <p>
@@ -243,6 +257,7 @@ export default function Raises() {
           file="docs/main.js"
           action="showを置き換える"
           code={rustItem(jsSource, "function show(files)")}
+          scroll
         />
         <p>
           ブラウザで動く形を作り直し、表示されたURLを開きます。「値上げ」の欄に、動画見放題が出ます。見終わったら、
@@ -251,41 +266,9 @@ export default function Raises() {
         <Terminal run={{ cmd: TRY }} />
       </Section>
 
-      <Section title="数字だけの日付も読む">
-        <p>
-          日付が<Code>261005</Code>や<Code>20261005</Code>
-          のように、数字だけの明細もあります。いまのアプリは、その行を全部飛ばします。こうした明細に出会ったときも、先にテストを足します。
-        </p>
-        <WriteCode
-          file="src/csv.rs"
-          action="mod testsの中に足す"
-          code={rustItem(csvSource, "数字だけの日付も読める(")}
-        />
-        <p>
-          <Code>read_month</Code>
-          で、年と月の間に区切りを入れてから、これまでと同じように読みます。
-        </p>
-        <WriteCode
-          file="src/csv.rs"
-          action="read_monthを置き換える"
-          code={rustItem(csvSource, "fn read_month")}
-        />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>
-            <Code>8 if digits_only</Code>
-            は、長さが8で、しかも数字だけのときに当てはまります。
-          </li>
-          <li>
-            <Code>&cell[..4]</Code>
-            は、先頭の4バイトを借ります。数字は1文字が1バイトなので、4文字と同じです。漢字の途中で切ると止まるため、先に数字だけかを調べています。
-          </li>
-        </ul>
-        <Terminal run={RUNS.dates} />
-      </Section>
-
       <Section title="もう一度公開して、完成">
         <p>
-          ブラウザで動く形をもう一度作り、GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。
+          GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。
         </p>
         <Terminal run={{ cmd: PUBLISH }} />
         <p>
@@ -293,7 +276,7 @@ export default function Raises() {
         </p>
         <FinishedApp
           title="完成した明細アプリ"
-          hint="あなたのURLで開くものと同じ画面です。ここでも、自分の明細を選べます。明細は、このブラウザの外へ出ません。"
+          hint="サンプルの結果は、あなたのURLで開くものと同じです。ここでも、自分の明細を選べます。明細は、このブラウザの外へ出ません。"
         />
       </Section>
 
@@ -333,9 +316,52 @@ export default function Raises() {
         </p>
       </Section>
 
+      <Section title="数字だけの日付も読む">
+        <p>
+          ここから先は、要るものだけを足します。日付が<Code>261005</Code>や
+          <Code>20261005</Code>
+          のように、数字だけの明細があれば、読めるようにします。先に、テストを足します。
+        </p>
+        <WriteCode
+          file="src/csv.rs"
+          action="mod testsの中に足す"
+          code={rustItem(csvSource, "数字だけの日付も読める(")}
+        />
+        <p>
+          <Code>read_month</Code>
+          で、年と月の間に区切りを入れてから、これまでと同じように読みます。
+        </p>
+        <WriteCode
+          file="src/csv.rs"
+          action="read_monthを置き換える"
+          code={rustItem(csvSource, "fn read_month")}
+        />
+        <Bullets>
+          <li>
+            <Code>8 if digits_only</Code>
+            は、長さが8で、しかも数字だけのときに当てはまります。
+          </li>
+          <li>
+            <Code>&cell[..4]</Code>
+            は、先頭の4バイトを借ります。数字は1文字が1バイトなので、4文字と同じです。漢字の途中で切ると止まるため、先に数字だけかを調べています。
+          </li>
+        </Bullets>
+        <p>
+          <Code>cargo test</Code>
+          に文字を付けると、名前にその文字があるテストだけを動かせます。
+          <Code>csv</Code>を付けて、<Code>csv.rs</Code>のテストを動かします。
+        </p>
+        <Terminal run={RUNS.dates} />
+        <p>
+          ほかのテストも<Code>cargo test --lib</Code>
+          で確かめたら、ビルドし直して送ります。
+        </p>
+        <Terminal run={{ cmd: UPDATE }} />
+      </Section>
+
       <Section title="自分の明細に合わせて広げる">
         <p>
-          ここから先は、自分の明細に合わせて変えられます。変えたら
+          同じように、自分の明細に合わせて変えられます。変えたら
           <Code>cargo test</Code>
           を動かします。通らないテストがあり、思ったとおりの変わり方なら、テストのほうを書き直します。
         </p>
@@ -357,13 +383,9 @@ export default function Raises() {
         </ul>
         <p>
           サーバーの側もRustで書くなら、
-          <Link href="/laravel-rust" className={LINK}>
-            Laravel Rust入門
-          </Link>
+          <PageLink href="/laravel-rust">Laravel Rust入門</PageLink>
           があります。書き方を見返すときは、
-          <Link href="/rust" className={LINK}>
-            はじめのページ
-          </Link>
+          <PageLink href="/rust">はじめのページ</PageLink>
           の目次から選べます。
         </p>
       </Section>
@@ -378,7 +400,7 @@ export default function Raises() {
         explanation="借りずに受け取ると、明細の持ち主が1つ目の関数へ移り、その関数の終わりに片づけられます。借りて受け取れば、1つの明細を、複製せずにいくつもの集計で使い回せます。"
       />
 
-      <StepFiles step="meisai" files={FILES} />
+      <StepFiles step="meisai" />
     </RustPage>
   );
 }

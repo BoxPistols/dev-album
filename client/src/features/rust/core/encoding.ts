@@ -35,11 +35,31 @@ function shiftJisBytes(char: string): number[] | null {
   return shiftJisTable.get(char) ?? null;
 }
 
+/** バイトを、2桁の16進数で書く */
+export const hex = (byte: number) =>
+  byte.toString(16).toUpperCase().padStart(2, "0");
+
 /** 1文字を保存したときのバイト。その文字コードに無い文字ならnull */
+export function bytesOf(char: string, encoding: "UTF-8"): number[];
+export function bytesOf(char: string, encoding: Encoding): number[] | null;
 export function bytesOf(char: string, encoding: Encoding): number[] | null {
   return encoding === "UTF-8"
     ? [...new TextEncoder().encode(char)]
     : shiftJisBytes(char);
+}
+
+/** 文章を保存したファイルのバイト */
+export function encode(
+  text: string,
+  encoding: Encoding,
+): Uint8Array<ArrayBuffer> {
+  return Uint8Array.from(
+    [...text].flatMap((char) => {
+      const bytes = bytesOf(char, encoding);
+      if (!bytes) throw new Error(`「${char}」は${encoding}に無い`);
+      return bytes;
+    }),
+  );
 }
 
 /** src/main.rsのstr::from_utf8にあたる。UTF-8の並び方に合わなければnull */

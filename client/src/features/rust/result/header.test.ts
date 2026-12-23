@@ -1,19 +1,10 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 import appSource from "@tutorials/rust/meisai/src/csv.rs?raw";
+import { loadMeisai } from "../core/load-meisai";
 import { ROLES, checkHeader, splitHeader } from "./header";
 
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
-
 describe("見出しを調べる図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("探す名前は、図が動かすアプリのものと同じ", () => {
     for (const { names } of ROLES) {

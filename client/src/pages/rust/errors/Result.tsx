@@ -1,15 +1,15 @@
 import Quiz from "@/components/Quiz";
-import { excerpt, rustItem } from "@/features/rust/core/rust-source";
+import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import HeaderChecker from "@/features/rust/result/HeaderChecker";
 import OptionToResult from "@/features/rust/result/OptionToResult";
 import cardB from "@/features/rust/result/card-b.csv?raw";
-import { FILES, FIXES, RUNS } from "@/features/rust/result/data";
+import { FIXES, RUNS } from "@/features/rust/result/data";
 import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import previousMain from "@tutorials/rust/step-07-option/src/main.rs?raw";
 import csvSource from "@tutorials/rust/step-08-result/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-08-result/src/main.rs?raw";
@@ -111,12 +111,13 @@ export default function Result() {
         <WriteCode
           file="src/csv.rs"
           action="Statementの前に足す"
-          code={[
-            rustItem(csvSource, "pub enum ParseError"),
-            rustItem(csvSource, "impl fmt::Display"),
-          ].join("\n\n")}
+          code={rustItems(
+            csvSource,
+            "pub enum ParseError",
+            "impl fmt::Display",
+          )}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>use std::fmt;</Code>は、<Code>std::fmt</Code>を
             <Code>fmt</Code>と短く書くための行です。TypeScriptの
@@ -135,7 +136,7 @@ export default function Result() {
             <Code>&'static str</Code>
             は、プログラムに書いた文字列を借りる型です。プログラムが動いている間、ずっと使えます。
           </li>
-        </ul>
+        </Bullets>
       </Section>
 
       <Section title="列を探すコードを書く">
@@ -150,17 +151,15 @@ export default function Result() {
           code={excerpt(csvSource, "/// 日付・店名・金額が", "const YEN")}
         />
         <p>
-          図と同じ順に、日付・店名・金額の列を探します。<Code>any</Code>
+          図と同じ順に、日付・店名・金額の列を探します。<Code>iter()</Code>
+          は、中身を1つずつ借りて、順に取り出します。<Code>any</Code>
           は、どれか1つでも条件に合えば<Code>true</Code>を返します（
           <Code>some</Code>にあたる）。
         </p>
         <WriteCode
           file="src/csv.rs"
           action="parseのあとに足す"
-          code={[
-            rustItem(csvSource, "fn find_columns"),
-            rustItem(csvSource, "fn find_column("),
-          ].join("\n\n")}
+          code={rustItems(csvSource, "fn find_columns", "fn find_column(")}
         />
         <p>
           <Code>parse</Code>
@@ -171,7 +170,7 @@ export default function Result() {
           action="parseを置き換える"
           code={rustItem(csvSource, "pub fn parse")}
         />
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <Bullets>
           <li>
             <Code>return Err(…)</Code>は、そこで関数を終えて理由を返します。
           </li>
@@ -183,7 +182,7 @@ export default function Result() {
             <Code>skip(header + 1)</Code>
             は、見出しの行までを飛ばして、その次の行から読みます。
           </li>
-        </ul>
+        </Bullets>
         <p>
           <Code>read_row</Code>
           は、決まった番号の代わりに、見つけた番号で値を取り出します。
@@ -221,17 +220,17 @@ export default function Result() {
       <Quiz
         question="明細全体を読むparseはResultを、1行を読むread_rowはOptionを返す。read_rowがOptionで足りるのはなぜ？"
         options={[
-          { label: "1行を読むだけなら、途中で失敗することが無いから" },
           {
             label: "呼ぶ側が残すのは行番号だけで、理由は使わないから",
             correct: true,
           },
+          { label: "1行を読むだけなら、途中で失敗することが無いから" },
           { label: "1行ごとに理由を返すと、プログラムが止まるから" },
         ]}
         explanation="合計の行のように、読まない行は明細にふつうにあります。parseは行番号だけを残すので、読めたかどうかが分かれば足ります。見出しの列が足りないときは、どの列かによって直すところが変わるので、理由も返します。"
       />
 
-      <StepFiles step="step-08-result" files={FILES} />
+      <StepFiles step="step-08-result" />
     </RustPage>
   );
 }

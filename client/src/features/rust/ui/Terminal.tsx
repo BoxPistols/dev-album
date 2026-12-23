@@ -17,7 +17,7 @@ export default function Terminal({
   };
   return (
     <figure className="not-prose overflow-hidden rounded-lg border border-border bg-[#1e1e2e] text-[#cdd6f4]">
-      <figcaption className="flex items-center justify-between gap-2 border-b border-[#313244] bg-[#181825] px-4 py-2">
+      <figcaption className="flex items-center justify-between gap-2 border-b border-[#313244] bg-[#181825] px-4 py-0.5">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#45475a] px-2.5 py-0.5 text-xs font-medium">
           <SquareTerminal size={13} aria-hidden="true" />
           {PLACES.terminal.label}
@@ -26,7 +26,7 @@ export default function Terminal({
           type="button"
           onClick={copy}
           aria-label="コマンドをコピー"
-          className="rounded p-1.5 transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="-mr-2 inline-flex size-11 items-center justify-center rounded transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {copied ? (
             <Check size={16} className="text-[#a6e3a1]" />

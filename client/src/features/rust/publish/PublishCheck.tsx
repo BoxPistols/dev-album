@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ListChecks } from "lucide-react";
+import { CHOICE_ROW } from "../ui/buttons";
 import LabFrame from "../ui/LabFrame";
 import Terminal from "../ui/Terminal";
 import Verdict from "../ui/Verdict";
@@ -27,7 +28,7 @@ export default function PublishCheck() {
           >
             <p className="text-sm font-bold text-foreground">{title}</p>
             <Terminal run={{ cmd }} />
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm text-foreground has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
+            <label className={CHOICE_ROW}>
               <input
                 type="checkbox"
                 checked={done.has(title)}

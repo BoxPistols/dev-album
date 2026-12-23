@@ -1,20 +1,12 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import { loadMeisai } from "../core/load-meisai";
 import { analyzeFiles } from "../core/meisai";
 import { STATEMENTS, sortByYen, traceTotals } from "./trace";
 
-const WASM = resolve(
-  import.meta.dirname,
-  "../../../../../tutorials/rust/meisai/docs/pkg/meisai_bg.wasm",
-);
 const rows = STATEMENTS.flatMap((statement) => statement.rows);
 
 describe("箱に足す図", () => {
-  beforeAll(() => {
-    initSync({ module: readFileSync(WASM) });
-  });
+  beforeAll(loadMeisai);
 
   it("最後の結果は、同じ明細をRustで集計したものと同じ", () => {
     const { report } = analyzeFiles(

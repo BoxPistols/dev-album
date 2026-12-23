@@ -5,5 +5,5 @@ export const APP_FILES: Record<string, string> = {
   "main.js": "画面の動き",
   "pkg/meisai.js": "Rustとの受け渡し",
   "pkg/meisai_bg.wasm": "Rustで書いた集計",
-  "sample.csv": "見本の明細",
+  "sample.csv": "サンプルの明細",
 };
