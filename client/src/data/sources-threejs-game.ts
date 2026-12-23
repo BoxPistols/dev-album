@@ -28,7 +28,7 @@ export const THREEJS_GAME_SOURCES: Source[] = [
       "calls are paused in most browsers when running in background tabs or hidden",
       "otherwise, the animation will run faster on high refresh-rate screens.",
     ],
-    usedBy: [OVERVIEW, PHYSICS, CAMERA],
+    usedBy: [OVERVIEW, PHYSICS, CAMERA, "/threejs/basics/animation"],
   },
   {
     id: "flight-mdn-game-loop",
