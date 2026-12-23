@@ -175,6 +175,7 @@ export default function OceanVoyagePage() {
           description="箱の左右の端の高さが、leftとrightに入っています。箱の高さを2つの平均に、傾きを2つの差に合わせて、波に乗って揺れるようにしてください。"
           preview
           initialCode={`const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd6eaf2);
 const tall = 4 * window.innerHeight / window.innerWidth;   // 枠の縦横比に合わせる（箱がゆがまない）
 const camera = new THREE.OrthographicCamera(-4, 4, tall, -tall, 0, 10);
 camera.position.z = 5;
@@ -184,15 +185,19 @@ document.body.appendChild(renderer.domElement);
 
 let t = 0;
 const height = (x) => 0.7 * Math.cos(1.1 * x - 1.8 * t) + 0.2 * Math.cos(2.7 * x - 2.6 * t);   // 波の高さ
-const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-const box = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.7), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-scene.add(line, box);
+const box = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.7), new THREE.MeshBasicMaterial({ color: 0xc07a3a }));
+// 海の断面：横に200等分した面の、上の辺だけを波の高さにする。箱の手前に置き、沈んだ所を透かして見せる
+const sea = new THREE.Mesh(
+  new THREE.PlaneGeometry(8, 20, 200, 1).translate(0, -10, 1),
+  new THREE.MeshBasicMaterial({ color: 0x14607f, transparent: true, opacity: 0.8 })
+);
+scene.add(box, sea);
 
 renderer.setAnimationLoop((ms) => {
   t = ms / 1000;
-  const points = [];
-  for (let x = -6; x <= 6; x += 0.05) points.push(new THREE.Vector3(x, height(x), 0));
-  line.geometry.setFromPoints(points);
+  const points = sea.geometry.attributes.position;
+  for (let i = 0; i <= 200; i++) points.setY(i, height(points.getX(i)));   // 最初の201個が、上の辺の頂点
+  points.needsUpdate = true;
 
   const left = height(-1), right = height(1);
   box.position.y = 0;                     // 左右の平均にする
