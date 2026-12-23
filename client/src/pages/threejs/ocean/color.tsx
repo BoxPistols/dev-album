@@ -7,18 +7,19 @@ import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo, { Toggle } from "@/features/threejs/Demo";
-import { OCEAN_STAGE, oceanScene } from "./snippets";
+import { excerpt } from "@/features/threejs/excerpt";
+import { OCEAN_STAGE, SKY, oceanScene } from "./snippets";
 
 const sea = (reflect: boolean, foam: boolean, foamAt: number, tone: boolean) => `${OCEAN_STAGE}
-view.r = 20; view.phi = 1.48; view.theta = 0.35; view.target.set(0, 1.5, 0); placeCamera();   // 水面に近い低い視点
-${oceanScene({ segments: 256, steep: 0.8, reflect, foam, foamAt, tone })}
+view.r = 14; view.phi = 1.42; view.theta = 0.5; view.target.set(0, 1.6, 0); placeCamera();   // 水面に近い低い視点
+${oceanScene({ segments: 256, steep: 0.9, reflect, foam, foamAt, tone })}
 onFrame.push((t) => { shared.uTime.value = t; });
 `;
 
 export default function OceanColorPage() {
   const [reflect, setReflect] = useState(true);
   const [foam, setFoam] = useState(true);
-  const [foamAt, setFoamAt] = useState(0.6);
+  const [foamAt, setFoamAt] = useState(0.4);
   const [tone, setTone] = useState(true);
 
   return (
@@ -33,12 +34,15 @@ export default function OceanColorPage() {
       </WhyNowBox>
 
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        下のデモは、このページで足す表現をまとめたものです。1つずつ切り替えて、それぞれが何を足しているかを見比べてください。ドラッグで向きを変えると、太陽の方向では海面に光の道ができます。
+        下のデモは、このページで足す表現をまとめたものです。1つずつ切り替えて、それぞれが何を足しているかを見比べてください。切り替えると、向きは最初に戻ります。
+        最初の向きでは太陽が正面にあり、その下の海面に光の道ができています。ドラッグするか、Tabキーで絵を選んで矢印キーを押すと、向きが変わります。映る空の色が変わり、海の色も橙から青に変わります。
+        海面は水平線の近くまで広げ、遠くほど空の色でかすませています。広げ方は次のページで扱います。
       </p>
       <Demo
         title="空の映り込み・泡・画面の色への変換"
+        pausable
         code={sea(reflect, foam, foamAt, tone)}
-        height={360}
+        height={420}
         controls={
           <>
             <div className="flex flex-wrap gap-2">
@@ -46,24 +50,21 @@ export default function OceanColorPage() {
               <Toggle label="泡" value={foam} onChange={setFoam} />
               <Toggle label="画面の色へ変換" value={tone} onChange={setTone} />
             </div>
-            <ParameterSlider label="泡が出る高さ" value={foamAt} min={0.3} max={1.3} step={0.1} unit="m" onChange={setFoamAt} />
+            <ParameterSlider label="泡が出る高さ" value={foamAt} min={0.1} max={1.1} step={0.1} unit="m" onChange={setFoamAt} />
           </>
         }
       />
 
       <h2 className="text-2xl font-bold mt-10 mb-4">空をシェーダーで描く</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        空は、向きを渡すとその方向の色を返す関数として書きます。地平線に近いほど白っぽく、真上ほど濃い青になるように混ぜ、太陽の向きに近い所だけを明るくします。
+        空は、向きを渡すとその方向の色を返す関数として書きます。まず地平線の色を、太陽に近いほど橙色になるように決めます。
+        次に、真上へ向かうほど濃い青へ混ぜ、最後に太陽の向きに近い所だけを明るくします。
         関数にしておくと、背景の空と、海面に映る空の両方で同じものを使えます。画像の空を使うと、太陽の位置を変えるたびに画像を用意し直すことになります。
       </p>
-      <CodeBlock language="glsl" title="向きから空の色を返す関数" code={`uniform vec3 uSun;   // 太陽の向き
-vec3 sky(vec3 d) {
-  float h = max(d.y, 0.0);                                                       // 0：地平線 〜1：真上
-  vec3 col = mix(vec3(0.62, 0.74, 0.84), vec3(0.10, 0.28, 0.60), pow(h, 0.5));
-  float s = max(dot(d, uSun), 0.0);                                              // 太陽の向きにどれだけ近いか
-  col += vec3(1.0, 0.82, 0.55) * (pow(s, 800.0) * 6.0 + pow(s, 10.0) * 0.3);     // 太陽と、周りのにじみ
-  return col;
-}`} />
+      <CodeBlock language="glsl" title="向きから空の色を返す関数" code={excerpt(SKY, "uniform vec3 uSun;", "  }")} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>pow(s, 9000.0)</code>のように大きな数で累乗すると、太陽の向きとほぼ一致した所だけが残り、小さく明るい円になります。数を小さくすると、広くぼんやりした明るさになります。
+      </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         背景は、カメラを囲む大きな球の内側（<code>THREE.BackSide</code>）にこの関数の色を塗って作ります。球の中心をカメラの位置に合わせ続ければ、球の各頂点の位置を、そのまま「カメラから見た向き」として使えます。
         中心を原点に置いたままカメラを動かすと、背景の太陽と海面に映る太陽の位置がずれます。
@@ -83,12 +84,12 @@ float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 col = mix(waterColor, sky(r), fresnel);`} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         水そのものの色は、波の谷を暗い青、峰を明るい青緑にしています。峰は水の層が薄く、向こう側の光が透けて見えるためです。
-        「空の映り込み」をオフにすると、この色だけが残ります。映り込みがないと、遠くの海面まで同じ色になり、奥行きが読み取りにくくなります。
+        「空の映り込み」をオフにすると、この色だけが残ります。波の斜面ごとの明暗が消え、水よりも、なめらかな布に近い見え方になります。
       </p>
       <InfoBox type="info" title="太陽の反射は、別に足さなくてよい">
         <p>
           <Link href="/threejs/ocean/normals" className="text-primary underline mx-1">前のページ</Link>
-          では、太陽の反射（鏡面反射）を別の式で足していました。空の関数に太陽が入っていれば、映り込みの計算だけで海面に太陽が映ります。
+          では、照明の反射（鏡面反射）を別の式で足していました。空の関数に太陽が入っていれば、映り込みの計算だけで海面に太陽が映ります。
           波の法線がばらつくほど、反射は縦に長く伸びます。
         </p>
       </InfoBox>
@@ -98,8 +99,8 @@ col = mix(waterColor, sky(r), fresnel);`} />
         泡は、波の高さがしきい値を超えた所を白に近づけて作ります。<code>smoothstep</code>で幅を持たせると、縁が段にならずに薄く広がります。
         Gerstner波を重ねた海では、高い所は峰が重なって尖った所なので、高さだけでも泡の出る場所として自然に見えます。
       </p>
-      <CodeBlock language="glsl" title="高さから泡の濃さを決める" code={`float foam = smoothstep(uFoamAt, uFoamAt + 0.3, vW.y);   // しきい値から0.3mかけて濃くなる
-col = mix(col, vec3(0.9), foam);`} />
+      <CodeBlock language="glsl" title="高さから泡の濃さを決める" code={`float foam = smoothstep(uFoamAt, uFoamAt + 0.35, vW.y);   // しきい値から0.35mかけて濃くなる
+col = mix(col, vec3(0.66, 0.60, 0.56), foam);              // 夕方の光に照らされた白`} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         この泡は縁がなめらかすぎて、塗ったように見えます。縁を不揃いにする方法は
         <Link href="/threejs/ocean/finish" className="text-primary underline mx-1">細部と仕上げ</Link>
@@ -109,7 +110,7 @@ col = mix(col, vec3(0.9), foam);`} />
       <h2 className="text-2xl font-bold mt-10 mb-4">計算した明るさを、画面の色へ直す</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         シェーダーの中の色は、光の量に比例した数値（リニア）で計算します。太陽の明るさは1を大きく超えます。
-        これを画面に出すには、2つの変換が要ります。1を超える明るさを0〜1に収める<strong>トーンマッピング</strong>と、画面の規格（sRGB）に合わせて数値を持ち上げる<strong>色空間の変換</strong>です。
+        これを画面に出すには、2つの変換が要ります。1を超える明るさを0〜1に収めるトーンマッピングと、画面の規格（sRGB）に合わせて数値を持ち上げる色空間の変換です。
       </p>
       <InfoBox type="warning" title="設定では変換がオン、ShaderMaterialの出力にはかからない">
         <p>

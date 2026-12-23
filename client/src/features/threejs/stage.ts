@@ -1,7 +1,7 @@
 // データ可視化編と海のシェーダー編のプレビューで共通に使う土台。
 // プレビューは素のThree.js（グローバルのTHREE）で動くので、各デモはこの文字列の後ろに自分のコードをつなぐ。
 
-/** 土台：レンダラー・シーン・カメラと、ドラッグで回す・ホイールで寄る操作 */
+/** 土台：レンダラー・シーン・カメラと、視点を回す・寄る操作（マウス・指・キーボード） */
 export const STAGE = `// ---- 土台：レンダラー・シーン・カメラ ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
@@ -12,7 +12,7 @@ scene.background = new THREE.Color(0xdde6e8);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
 
 // カメラは「注視点からの距離・水平の角度・見下ろす角度」で置く（球面座標）
-const view = { r: 15, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
+const view = { r: 15, maxR: 40, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
 function placeCamera() {
   camera.position.set(
     view.target.x + view.r * Math.sin(view.phi) * Math.sin(view.theta),
@@ -22,22 +22,54 @@ function placeCamera() {
   camera.lookAt(view.target);
 }
 placeCamera();
-// ドラッグで角度を、ホイールで距離を変える
-let drag = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; });
-window.addEventListener('pointerup', () => { drag = null; });
-window.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  view.theta -= (e.clientX - drag[0]) * 0.006;
-  view.phi = Math.min(1.5, Math.max(0.15, view.phi - (e.clientY - drag[1]) * 0.006));
-  drag = [e.clientX, e.clientY];
+// ドラッグか矢印キーで角度を、2本の指・1回クリックした後のホイール・＋－キーで距離を変える
+function turn(dTheta, dPhi) {
+  view.theta += dTheta;
+  view.phi = Math.min(1.5, Math.max(0.15, view.phi + dPhi));
   placeCamera();
+}
+function zoom(rate) {
+  view.r = Math.min(view.maxR, Math.max(4, view.r * rate));
+  placeCamera();
+}
+const canvas = renderer.domElement;
+canvas.style.touchAction = 'pan-y';   // 指を縦に払ったときは、ページを動かす
+canvas.tabIndex = 0;
+canvas.setAttribute('role', 'img');
+canvas.setAttribute('aria-label', '3Dの表示。矢印キーで視点を回し、プラスとマイナスのキーで近づく・離れる');
+const held = new Map();                          // 押している指（マウスなら1つ）と、その位置
+let wheelOn = false;
+const between = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+canvas.addEventListener('pointerdown', (e) => {
+  held.set(e.pointerId, [e.clientX, e.clientY]);
+  wheelOn = true;
+  canvas.setPointerCapture(e.pointerId);         // 枠の外まで動かしても、続けて受け取る
 });
-renderer.domElement.addEventListener('wheel', (e) => {
+canvas.addEventListener('pointermove', (e) => {
+  if (!e.buttons) held.delete(e.pointerId);      // 右クリックのメニューなどで、離した合図が届かなかったとき
+  const from = held.get(e.pointerId);
+  if (!from) return;
+  const before = held.size === 2 ? between() : 0;
+  held.set(e.pointerId, [e.clientX, e.clientY]);
+  if (before) zoom(before / between());          // 2本の指の間が広がった分だけ近づく
+  else turn((from[0] - e.clientX) * 0.006, (from[1] - e.clientY) * 0.006);
+});
+['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));
+canvas.addEventListener('pointerleave', () => { if (!held.size) wheelOn = false; });
+canvas.addEventListener('wheel', (e) => {
+  if (!wheelOn) return;                          // 1回クリックするまでは、ページの移動に使う
   e.preventDefault();
-  view.r = Math.min(40, Math.max(4, view.r * (1 + e.deltaY * 0.001)));
-  placeCamera();
+  zoom(1 + e.deltaY * 0.001);
 }, { passive: false });
+canvas.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;   // ブラウザの拡大縮小や「戻る」のキーは、そのまま通す
+  const move = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
+  if (move) turn(...move);
+  else if (e.key === '+' || e.key === ';') zoom(0.9);
+  else if (e.key === '-') zoom(1.1);
+  else return;
+  e.preventDefault();
+});
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -45,9 +77,18 @@ window.addEventListener('resize', () => {
 });
 // 毎フレーム呼ぶ処理をここに足していく
 const onFrame = [];
+// ページの「止める」ボタンが押されている間は時刻を進めず、画面の外にある間は描かない
+let paused = false, visible = true, clock = 0, lastMs = null;
+new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(canvas);
+window.addEventListener('message', (e) => {
+  if (e.source === window.parent && e.data && e.data.type === 'demo-pause') paused = e.data.paused;
+});
+window.parent.postMessage({ type: 'demo-ready' }, '*');
 renderer.setAnimationLoop((ms) => {
-  const t = ms / 1000;
-  for (const f of onFrame) f(t);
+  if (!visible) { lastMs = null; return; }
+  if (!paused && lastMs !== null) clock += (ms - lastMs) / 1000;
+  lastMs = ms;
+  for (const f of onFrame) f(clock);
   renderer.render(scene, camera);
 });
 `;

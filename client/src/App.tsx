@@ -194,6 +194,11 @@ const ThreejsOceanGerstner = lazy(() => import("./pages/threejs/ocean/gerstner")
 const ThreejsOceanNormals = lazy(() => import("./pages/threejs/ocean/normals"));
 const ThreejsOceanColor = lazy(() => import("./pages/threejs/ocean/color"));
 const ThreejsOceanFinish = lazy(() => import("./pages/threejs/ocean/finish"));
+const ThreejsOceanSky = lazy(() => import("./pages/threejs/ocean/sky"));
+const ThreejsOceanFft = lazy(() => import("./pages/threejs/ocean/fft"));
+const ThreejsOceanSurface = lazy(() => import("./pages/threejs/ocean/surface"));
+const ThreejsOceanHdr = lazy(() => import("./pages/threejs/ocean/hdr"));
+const ThreejsOceanVoyage = lazy(() => import("./pages/threejs/ocean/voyage"));
 
 // ── Claude Code マニュアル (40ページ) ──
 // ClaudeCodeHome は /claude-code が CmWelcome (step 1) に統合されたため削除
@@ -698,6 +703,11 @@ function App() {
                 <Route path="/threejs/ocean/normals" component={ThreejsOceanNormals} />
                 <Route path="/threejs/ocean/color" component={ThreejsOceanColor} />
                 <Route path="/threejs/ocean/finish" component={ThreejsOceanFinish} />
+                <Route path="/threejs/ocean/sky" component={ThreejsOceanSky} />
+                <Route path="/threejs/ocean/fft" component={ThreejsOceanFft} />
+                <Route path="/threejs/ocean/surface" component={ThreejsOceanSurface} />
+                <Route path="/threejs/ocean/hdr" component={ThreejsOceanHdr} />
+                <Route path="/threejs/ocean/voyage" component={ThreejsOceanVoyage} />
 
                 {/* === Claude Code マニュアル === */}
                 {/* 学び方マニュアル */}
