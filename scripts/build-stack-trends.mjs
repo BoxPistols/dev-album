@@ -39,6 +39,14 @@ const SPAN = 3;
 const NPM = ["three", "pixi.js", "@babylonjs/core"];
 const NPM_MONTH = "2026-11-01:2026-11-30";
 
+/** 数字として読めなければ止める。読み落としを0や「項目なし」として出さないため */
+function toNumber(text, what) {
+  const value = Number(text);
+  if (!String(text ?? "").trim() || !Number.isFinite(value))
+    throw new Error(`${what}の値を読めない: ${JSON.stringify(text)}`);
+  return value;
+}
+
 async function get(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -66,9 +74,15 @@ async function survey(name, wanted) {
   for (const item of wanted) {
     const column = head.indexOf(item);
     if (column < 0) throw new Error(`${name}に${item}が無い`);
-    usage[item] = rows
-      .slice(2)
-      .map((row) => (row[column] ? Number.parseFloat(row[column]) : null));
+    const cells = rows.slice(2).map((row) => row[column]);
+    // 空欄は、質問に項目ができる前の年だけに認める
+    const first = cells.findIndex(Boolean);
+    if (first < 0) throw new Error(`${item}の値が1つも無い`);
+    usage[item] = cells.map((cell, i) =>
+      i < first
+        ? null
+        : toNumber(cell.replace(/%$/, ""), `${years[i]}年の${item}`),
+    );
   }
   for (const { item, year, listed, actual } of CORRECTIONS) {
     if (!usage[item]) continue;
@@ -99,7 +113,7 @@ async function japan() {
         Number(r[at.quarter]) === last[1],
     );
     if (!row) throw new Error(`${language}の${year}年が無い`);
-    return Number(row[at.num_pushers]);
+    return toNumber(row[at.num_pushers], `${language}の${year}年の人数`);
   };
   const [to, quarter] = last;
   return {
@@ -118,9 +132,10 @@ async function japan() {
 async function npm() {
   const downloads = {};
   for (const name of NPM) {
-    downloads[name] = JSON.parse(
-      await get(`https://api.npmjs.org/downloads/point/${NPM_MONTH}/${name}`),
-    ).downloads;
+    const body = await get(
+      `https://api.npmjs.org/downloads/point/${NPM_MONTH}/${name}`,
+    );
+    downloads[name] = toNumber(JSON.parse(body).downloads, `${name}の取得回数`);
   }
   return { month: NPM_MONTH.slice(0, 7), downloads };
 }

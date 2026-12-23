@@ -1,5 +1,6 @@
 import { ArrowRight, Check } from "lucide-react";
 import { IconItem, PageLink } from "@/features/course/ui/parts";
+import { toSlug } from "@/hooks/useAutoHeadingIds";
 import CompareBars from "./CompareBars";
 import {
   STACK_GUIDES,
@@ -144,14 +145,17 @@ function Demand({ guide }: { guide: Guide }) {
 /** 講座の1ページ目に置く、技術の選び方。中身はguides.ts、決まりはspecs/stack-guide.md */
 export default function StackGuide({ id }: { id: StackGuideId }) {
   const guide: Guide = STACK_GUIDES[id];
+  const heading = `なぜ${guide.name}なのか`;
+  // サイト内の検索は、見出しの文字から作った#へ送る
+  const anchor = toSlug(heading);
   return (
-    <section aria-labelledby="stack-guide" className="space-y-10 text-left">
+    <section aria-labelledby={anchor} className="space-y-10 text-left">
       <div>
         <h2
-          id="stack-guide"
+          id={anchor}
           className="mb-4 scroll-mt-24 text-2xl font-bold text-foreground md:text-3xl"
         >
-          なぜ{guide.name}なのか
+          {heading}
         </h2>
         <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground md:text-base">
           <p>{guide.why}</p>

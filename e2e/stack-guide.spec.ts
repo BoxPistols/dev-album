@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { toSlug } from "../client/src/hooks/useAutoHeadingIds";
 import { STACK_GUIDES } from "../client/src/features/stack-guide/guides";
 
 // 各講座の1ページ目にある「技術の使い分け」。決まりはspecs/stack-guide.md
@@ -49,4 +50,11 @@ test("グラフの年を、キーボードとポインターで選べる", async
 
   await chart.getByText("すべての年を表で見る").click();
   await expect(chart.getByRole("row", { name: /^2017/ })).toContainText("4.2%");
+});
+
+test("検索の結果から、使い分けの見出しへ移る", async ({ page }) => {
+  await page.goto(`/react#${toSlug("なぜReactなのか")}`);
+  await expect(
+    page.getByRole("heading", { name: "なぜReactなのか" }),
+  ).toBeInViewport();
 });

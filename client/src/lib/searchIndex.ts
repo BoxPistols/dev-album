@@ -7,7 +7,7 @@ export const searchIndex: Record<string, string[]> = {
   // ===== react-manual =====
   '/react': [
     'このマニュアルについて', '扱う技術スタック', 'カリキュラム', '前提知識', '学習の進め方',
-    'なぜReactなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
+    'なぜReactなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
   ],
   '/react/intro/setup': [
     '環境構築', 'ターミナル', 'Git', 'Node.js', 'pnpm', 'エディタ', 'VS Code', 'プロジェクト作成',
@@ -381,7 +381,7 @@ export const searchIndex: Record<string, string[]> = {
     'このガイドの特徴',
     'キーボードショートカット',
     '準備はいいですか？',
-    'なぜThree.jsなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
+    'なぜThree.jsなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
   ],
   '/threejs/basics/scene': [
     '最小のコードで、1枚描く',
@@ -783,7 +783,7 @@ export const searchIndex: Record<string, string[]> = {
   // ===== ai-ml-manual =====
   '/ai-ml': [
     'AI', 'Python', '機械学習', 'ディープラーニング', 'LLM', 'LMOps',
-    'なぜPythonなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
+    'なぜPythonなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
   ],
   '/ai-ml/ai-overview/landscape': [
     'AI', 'ML', 'DL', 'LLM', '全体像', 'Transformer', 'ChatGPT', 'Claude',
@@ -1120,7 +1120,7 @@ export const searchIndex: Record<string, string[]> = {
   // ===== vue-manual =====
   '/vue': [
     'このマニュアルについて', 'Vue', 'Nuxt', 'Composition API', 'Pinia', 'カリキュラム', '学習の進め方',
-    'なぜVueなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
+    'なぜVueなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
   ],
   '/vue/basics/setup': [
     '環境構築', 'create-vue', 'Vite', 'プロジェクト作成', 'pnpm', 'npm', 'ディレクトリ構成',
@@ -1345,7 +1345,7 @@ export const searchIndex: Record<string, string[]> = {
   ],
 
   // ===== go-manual =====
-  '/go': ['このマニュアルについて', 'Go', 'Go入門', 'Golang', '更新チェッカー', 'RSS', 'フィード', 'フィードリーダー', 'お気に入りのサイト', '新着記事', 'ブログ', 'ニュース', '通知', 'なぜGoなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要'],
+  '/go': ['このマニュアルについて', 'Go', 'Go入門', 'Golang', '更新チェッカー', 'RSS', 'フィード', 'フィードリーダー', 'お気に入りのサイト', '新着記事', 'ブログ', 'ニュース', '通知', 'なぜGoなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要'],
   '/go/basics/setup': ['環境構築', 'インストール', 'go version', 'go mod init', 'go.mod', 'go run', 'package main', 'import', 'fmt.Println', 'gofmt', 'gopls', 'VS Code', '使っていないimport', 'モジュール'],
   '/go/basics/syntax': ['変数', ':=', 'const', '型', '型変換', 'switch', 'case', 'time.Time', 'time.Duration', '日付の書式', '2006年1月2日', 'fmt.Sprintf', '%d', 'int', 'float64', '何時間前'],
   '/go/basics/functions': ['関数', '複数戻り値', 'error', 'if err != nil', 'nil', 'defer', '後始末', 'os.Open', 'bufio.Scanner', 'for', 'strings.Cut', 'ファイルを読む', 'os.Exit', 'sites.txt'],
@@ -1364,7 +1364,7 @@ export const searchIndex: Record<string, string[]> = {
   '/go/practice/discover': ['フィードの自動検出', 'rel="alternate"', 'application/rss+xml', 'application/atom+xml', '正規表現', 'regexp', 'raw文字列', 'html.UnescapeString', 'io.ReadAll', 'スクレイピング', '更新チェッカーの完成'],
 
   // ===== rust-manual =====
-  '/rust': ['このマニュアルについて', 'Rust', 'Rust入門', '明細', '明細アプリ', 'クレジットカード', '家計', '家計簿', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm', 'なぜRustなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要'],
+  '/rust': ['このマニュアルについて', 'Rust', 'Rust入門', '明細', '明細アプリ', 'クレジットカード', '家計', '家計簿', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm', 'なぜRustなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要'],
   '/rust/ownership/move': ['所有権', '所有者', 'ownership', '移動', 'ムーブ', 'move', '借用', 'borrow', '参照', 'clone', 'Copy', 'String', 'ヒープ', 'E0382', 'E0308', 'コンパイルエラー', 'Rust Playground'],
   '/rust/ownership/borrow': ['借用の決まり', '借用', '参照', 'borrow', '&', '&mut', '可変参照', '不変参照', 'スライス', '&str', '&[T]', '借用チェッカー', 'E0502', 'E0499', 'E0596', 'E0308'],
   '/rust/model/setup': ['自分のPCで動かす', 'インストール', 'rustup', 'cargo', 'cargo new', 'cargo run', 'Cargo.toml', 'Hello World', 'VS Code', 'rust-analyzer', 'リンカー', 'xcode-select', 'Visual Studio', 'println!', 'let', 'mut', 'E0384', 'E0070', '環境構築'],
@@ -1384,7 +1384,7 @@ export const searchIndex: Record<string, string[]> = {
   // ===== laravel-rust-manual =====
   '/laravel-rust': [
     'このマニュアルについて', 'Laravel Rust', 'Laravel for Rust', 'Rust', 'Laravel', 'ベータ', '業務アプリ', 'PHPとの対応',
-    'なぜLaravel Rustなのか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
+    'なぜLaravel Rustなのか', '作りたいもので選ぶ', 'どれくらい使われているか', '使い分け', '技術の選び方', '使用率', 'シェア', '需要',
   ],
   '/laravel-rust/build/hello-world': [
     'Hello World', 'Laravel CLI', 'laravel new', 'laravel dev', 'laravel migrate', 'route:list', 'SQLite', 'PostgreSQL', '.env', 'Cargo.toml', 'database-sqlite', 'cargo test', '#[laravel::test]', '500',
@@ -1552,7 +1552,7 @@ export const searchIndex: Record<string, string[]> = {
   ],
 
   // ===== p5js-manual =====
-  "/p5js": ["このマニュアルについて", "p5.js", "ジェネラティブアート", "メディアアート", "クリエイティブコーディング", "Processing", "スケッチ", "カリキュラム", "進め方", "作例", "なぜp5.jsなのか", "使い分け", "技術の選び方", "使用率", "シェア", "需要"],
+  "/p5js": ["このマニュアルについて", "p5.js", "ジェネラティブアート", "メディアアート", "クリエイティブコーディング", "Processing", "スケッチ", "カリキュラム", "進め方", "作例", "なぜp5.jsなのか", "作りたいもので選ぶ", "どれくらい使われているか", "使い分け", "技術の選び方", "使用率", "シェア", "需要"],
   "/p5js/basics/first-sketch": ["はじめてのスケッチ", "setup", "draw", "createCanvas", "background", "fill", "circle", "座標", "原点", "mouseX", "mouseY", "width", "height", "フレーム", "軌跡", "p5.js Web Editor"],
   "/p5js/basics/shapes-color": ["図形と色", "基本図形", "circle ellipse rect square", "triangle arc line", "stroke strokeWeight noFill", "rectMode CENTER", "beginShape vertex endShape", "RGB HSB", "colorMode", "色相 彩度 明るさ", "透明度 不透明度", "lerpColorグラデーション", "blendMode ADD MULTIPLY SCREEN", "加算合成 乗算", "色相環", "配色"],
   "/p5js/basics/motion-interaction": ["動きとインタラクション", "変数で動かす", "frameCount", "速度vx vy", "壁で跳ね返る", "残像 半透明のbackground", "mouseIsPressed", "mousePressed", "keyIsDown", "keyPressed", "矢印キーLEFT_ARROW", "dist距離", "波紋 クリック", "アニメーション", "余り%"],

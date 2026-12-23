@@ -24,7 +24,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     date: "2026-12-23",
     title: "8つの講座の1ページ目に、技術の使い分けを追加",
     description:
-      "なぜその技術を選ぶのか、使われている現場、別の技術が合う場面を、学び始める前に確かめられる。対象はGo・Rust・Laravel Rust・React・Vue・Three.js・p5.js・Python（AI・ML）。使用率の推移のグラフは、年を動かして比べられる。",
+      "Go・Rust・Laravel Rust・React・Vue・Three.js・p5.js・AI/MLの講座で、選ばれる理由、使われている現場、別の技術が合う場面を、学び始める前に確かめられる。使用率の推移のグラフは、年を動かして比べられる。",
     category: "update",
     link: "/go",
   },
