@@ -32,6 +32,7 @@ export default function Testing() {
   return (
     <GoPage
       path="/go/practice/testing"
+      practice={false}
       title="決めたことをテストにする"
       lead="日時の読み方、時間切れ、未読の付け方と、決めたことが増えてきました。Goに初めから入っているテストで、まとめて確かめます。"
       goal={{

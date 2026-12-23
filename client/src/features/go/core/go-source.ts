@@ -13,7 +13,8 @@ export function goItem(source: string, start: string): string {
   const last = oneLine
     ? at
     : lines.findIndex(
-        (line, i) => i > at && [`${indent}}`, `${indent})`].includes(line),
+        (line, i) =>
+          i > at && [`${indent}}`, `${indent})`, `${indent}})`].includes(line),
       );
   if (last < 0) throw new Error(`「${start}」の終わりが見つからない`);
   return dedent(lines.slice(first, last + 1));

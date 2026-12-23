@@ -16,7 +16,7 @@ var (
 	errNoSite  = errors.New("そのサイトは、一覧にありません")
 )
 
-// statusErrorは、サイトが返した番号。200番台でないときに使う。
+// statusErrorは、サイトが返した番号。200でないときに使う。
 type statusError int
 
 func (e statusError) Error() string {

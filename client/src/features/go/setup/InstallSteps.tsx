@@ -80,7 +80,7 @@ export default function InstallSteps() {
               text: (
                 <>
                   <p>
-                    <Code>.msi</Code>を選びます。多くのPCは
+                    <Code>.msi</Code>を選びます。IntelとAMDのPCは
                     <Code>windows-amd64</Code>、ARMのPCは
                     <Code>windows-arm64</Code>
                     です。「設定」の「バージョン情報」で、PCの種類を確かめられます。

@@ -5,9 +5,12 @@ import { PLACES } from "./places";
 /** ターミナルで打つコマンドと、実際に動かした結果 */
 export default function Terminal({
   run: { cmd, output },
+  prompt = "$",
 }: {
   /** cmdは、改行で区切ると続けて打つコマンドになる */
   run: { cmd: string; output?: string };
+  /** 行の頭に出る印。PowerShellでは>にして、変数の$と見分ける */
+  prompt?: "$" | ">";
 }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -45,7 +48,7 @@ export default function Terminal({
           {cmd.split("\n").map((line) => (
             <span key={line} className="block font-bold text-[#a6e3a1]">
               <span aria-hidden="true" className="select-none">
-                ${" "}
+                {prompt}{" "}
               </span>
               {line}
             </span>

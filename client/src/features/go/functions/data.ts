@@ -26,7 +26,7 @@ export const FIXES = {
       {
         snippet: snippets.fixErrCheck,
         label: "if err != nil { … return }で確かめる",
-        why: "開けなかった理由を表示して、そこで終わる。Goのコードで、いちばんよく見る形になる。",
+        why: "開けなかった理由を表示して、そこで終わる。この講座のコードも、この形で書く。",
       },
     ],
   },

@@ -15,9 +15,14 @@ export default function ReasonTracer() {
       <ul>
         {FAILURES.map(({ label, layers, shown }) => (
           <li key={label}>
-            {label}: 外側から
-            {layers.map(({ type }) => type).join("、")}
-            と包まれていて、「{shown}」と出ます。
+            {label}: エラーの型は、外側から順に
+            {layers.map(({ type }, i) => (
+              <span key={i}>
+                {i > 0 && "、"}
+                <code>{type}</code>
+              </span>
+            ))}
+            。「{shown}」と出ます。
           </li>
         ))}
       </ul>

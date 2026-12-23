@@ -1,6 +1,9 @@
 // 見本では、Goのサーバーの代わりに、ブラウザの中で動くGo（koshin.wasm）を呼ぶ。
 import "./wasm_exec.js";
 
+// Androidのブラウザは、画面のコードから直接出す通知に対応していない。ボタンごと出さない
+if (navigator.userAgent.includes("Android")) delete globalThis.Notification;
+
 const SITES = [
   ["cafe", "駅前カフェ"],
   ["library", "みなみ図書館"],

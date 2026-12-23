@@ -108,15 +108,15 @@ export default function ModulesTooling() {
 
       <Section title="仕上げに確かめる">
         <p>配る前に、いつもの3つを動かします。</p>
-        <PairTable
+        <RowTable
           heads={["コマンド", "すること"]}
-          pairs={[
-            ["gofmt -w .", "全部のファイルの形を整える"],
+          rows={[
+            [<Code>gofmt -w .</Code>, "全部のファイルの形を整える"],
             [
-              "go vet",
+              <Code>go vet</Code>,
               "コンパイルは通るが、間違いらしい書き方を知らせる。何も出なければ問題なし",
             ],
-            ["go test", "決めたことが守られているかを確かめる"],
+            [<Code>go test</Code>, "決めたことが守られているかを確かめる"],
           ]}
         />
         <Terminal run={RUNS.test} />

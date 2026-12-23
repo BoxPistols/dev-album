@@ -31,7 +31,10 @@ export default function BuildLab() {
         value={target}
         onPick={setTarget}
       />
-      <Terminal run={{ cmd: buildCommand(target, selectedOS) }} />
+      <Terminal
+        run={{ cmd: buildCommand(target, selectedOS) }}
+        prompt={selectedOS === "windows" ? ">" : "$"}
+      />
       <p
         role="status"
         className="flex items-center gap-2 text-sm text-foreground"

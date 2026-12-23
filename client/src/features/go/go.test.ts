@@ -229,6 +229,8 @@ describe("そのほかの図", () => {
   it("STEP 14: どの操作にも、受け持つコードがある", () => {
     for (const exchange of EXCHANGES) {
       const code = handlerOf(exchange);
+      expect(code.match(/HandleFunc/g)).toHaveLength(1);
+      expect(code.endsWith("\n})")).toBe(true);
       const call = /^app\.\w+/.exec(exchange.work)![0];
       if (exchange.method !== "GET") expect(code).toContain(`${call}(`);
       if (exchange.status === 400) {

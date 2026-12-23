@@ -132,8 +132,8 @@ export default function Interfaces() {
             は、記事を新しい順に並べます。日時の無い記事は、最後になります。
           </li>
           <li>
-            <Code>Strict = false</Code>
-            にすると、<Code>&amp;nbsp;</Code>
+            <Code>Strict</Code>と<Code>Entity</Code>の設定で、
+            <Code>&amp;nbsp;</Code>
             のようなHTMLの書き方が混ざったフィードも読めます。
           </li>
         </Bullets>

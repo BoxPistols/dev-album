@@ -12,7 +12,7 @@ export const PRACTICE_ID = "practice";
 export const PRACTICE_HREF = `${FETCH.path}#${PRACTICE_ID}`;
 
 /** 途中のページから始める人に、先に要るものの場所を示す */
-function StartHere({ path }: { path: string }) {
+function StartHere({ path, practice }: { path: string; practice: boolean }) {
   const previous = getPreviousPage(path);
   if (!previous || previous.step < SETUP.step) return null;
   return (
@@ -24,7 +24,7 @@ function StartHere({ path }: { path: string }) {
         STEP {previous.step}までの全コード
       </PageLink>
       を写します。
-      {previous.step >= FETCH.step && (
+      {practice && previous.step >= FETCH.step && (
         <>
           <PageLink href={PRACTICE_HREF}>
             STEP {FETCH.step}の練習用のサイト
@@ -37,8 +37,17 @@ function StartHere({ path }: { path: string }) {
 }
 
 /** Goの講座のページの枠 */
-export default function GoPage(
-  props: Omit<ComponentProps<typeof CoursePage>, "startHere">,
-) {
-  return <CoursePage {...props} startHere={<StartHere path={props.path} />} />;
+export default function GoPage({
+  practice = true,
+  ...props
+}: Omit<ComponentProps<typeof CoursePage>, "startHere"> & {
+  /** 練習用のサイトを使うページか。使えるのは、動かし方を説明するSTEPより後だけ */
+  practice?: boolean;
+}) {
+  return (
+    <CoursePage
+      {...props}
+      startHere={<StartHere path={props.path} practice={practice} />}
+    />
+  );
 }
