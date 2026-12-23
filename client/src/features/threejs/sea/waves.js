@@ -85,7 +85,7 @@ const evolvePass = makePass(FFT_GLSL + `
     o0 = vec4(ih * d.x + mulI(ih * d.y), h - mulI(h) * (k.x * d.y));                    // 横のずれx・z、高さ・ずれの傾きxz
     o1 = vec4(ih * k.x + mulI(ih * k.y), -h * (k.x * d.x) - mulI(h) * (k.y * d.y));      // 高さの傾きx・z、ずれの傾きxx・zz
   }`, { tH0: { value: spectrum }, uTime: { value: 0 }, uPatch: { value: new THREE.Vector3(...PATCH) } });
-// 逆FFTの1段：離れた2点を組み合わせて足す。横にlog2(N)回、縦にlog2(N)回くり返す
+// 逆FFTの1段：離れた2点を組み合わせて足す。横にlog2(N)回、縦にlog2(N)回繰り返す
 const butterflyPass = makePass(FFT_GLSL + `
   uniform sampler2D tA, tB; uniform int uHalf; uniform bool uVertical;
   void main() {

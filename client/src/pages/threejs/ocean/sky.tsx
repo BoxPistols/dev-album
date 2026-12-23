@@ -124,7 +124,7 @@ export default function OceanSkyPage() {
       </p>
       <CodeBlock language="glsl" title="雲の無い所は大きく進み、表面は半分ずつ戻って見つける" code={excerpt(SEA.clouds, "// 雲から離れている間は、外形までの距離だけ", "inside = true; t = inner") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>t</code>は進んだ距離（km）、<code>hull</code>は外形までの距離（中が正）、<code>den</code>は雲の濃さです。表面を通り過ぎたら、通り過ぎた分を半分にする計算を4回くり返して、境目の位置を詰めます。
+        <code>t</code>は進んだ距離（km）、<code>hull</code>は外形までの距離（中が正）、<code>den</code>は雲の濃さです。表面を通り過ぎたら、通り過ぎた分を半分にする計算を4回繰り返して、境目の位置を詰めます。
         同じ細かさで全部を刻むより少ない回数で、輪郭のはっきりした雲になります。
       </p>
       <CodeBlock language="glsl" title="太陽の方へ進んで、影と明るさを求める" code={excerpt(SEA.clouds, "float depth = 0.0, ls = 0.026", "a *= 0.66; b *= 0.34;") + "\n}"} />

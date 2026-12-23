@@ -25,6 +25,7 @@ const composer = new EffectComposer(renderer, target);   // 渡さないと、sa
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new UnrealBloomPass(size, 0.15, 0.6, 1.0));   // 強さ、広がり、にじませ始める明るさ
 composer.addPass(new OutputPass());                      // トーンマッピングとsRGBへの変換は、最後に1回
+composer.setSize(innerWidth, innerHeight);               // 渡した画像の大きさに画素の比がもう一度掛かるので、合わせ直す
 renderer.setAnimationLoop(() => composer.render());      // renderer.render()の代わりに呼ぶ`;
 
 export default function OceanHdrPage() {
@@ -121,7 +122,7 @@ export default function OceanHdrPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">にじみ（ブルーム）は、強い光の回り込み</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         強い光は、目やレンズの中でわずかに散り、周りに広がって見えます。画面は太陽ほど明るくならないので、この広がりを描くことで、まぶしさを伝えます。
-        作り方は、下描きを半分の大きさに縮める処理を6回くり返し、今度は広げながら混ぜ戻すだけです。小さく縮めた画像ほど、遠くまで広がる光を受け持ちます。
+        作り方は、下描きを半分の大きさに縮める処理を6回繰り返し、今度は広げながら混ぜ戻すだけです。小さく縮めた画像ほど、遠くまで広がる光を受け持ちます。
       </p>
       <CodeBlock language="glsl" title="4点を平均するときに、飛び抜けて明るい点の重みを下げる" code={excerpt(SEA.stage, "// 4点を平均するときに", "  }")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">

@@ -89,8 +89,8 @@ export default function OceanFftPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">逆FFTで、まとめて足す</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        256×256の点の1つ1つで、256×256本の波を足すと、足し算は約43億回になります。1秒に60回くり返すのは現実的ではありません。
-        逆FFTは、同じ途中の値を使い回すことで、同じ答えをずっと少ない手順で求める計算です。離れた2点を組み合わせて足す処理を、横に8段、縦に8段くり返すと、すべての点の値がそろいます。
+        256×256の点の1つ1つで、256×256本の波を足すと、足し算は約43億回になります。1秒に60回繰り返すのは現実的ではありません。
+        逆FFTは、同じ途中の値を使い回すことで、同じ答えをずっと少ない手順で求める計算です。離れた2点を組み合わせて足す処理を、横に8段、縦に8段繰り返すと、すべての点の値がそろいます。
       </p>
       <CodeBlock language="glsl" title="1段分の処理。画像を2枚読み、2枚に書く" code={excerpt(SEA.waves, "// いま書いている画素", "o1 = texelFetch(tB, p, 0)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
