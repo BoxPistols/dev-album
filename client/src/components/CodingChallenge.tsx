@@ -4,6 +4,7 @@ import { Highlight, themes } from 'prism-react-renderer';
 import {
   buildPreviewHtml,
   buildThreePreviewHtml,
+  isThreeCode,
   buildMarkdownPreviewHtml,
   buildTerminalPreviewHtml,
   buildConfigPreviewHtml,
@@ -103,7 +104,7 @@ export function fuzzyCheck(code: string, answer: string, keywords?: string[], in
 /** プレビュータイプを自動判定 */
 export function resolvePreviewType(code: string, previewType?: string): string {
   if (previewType) return previewType;
-  if (/\bTHREE\b/.test(code)) return 'threejs';
+  if (isThreeCode(code)) return 'threejs';
   if (isP5Sketch(code)) return 'p5';
 
   const trimmed = code.trim();
@@ -317,6 +318,9 @@ export function HighlightedEditor({
   );
 }
 
+/** JSX・CSSなどの結果枠の、最低の高さ（px） */
+const PREVIEW_MIN_HEIGHT = 160;
+
 export default function CodingChallenge({
   title,
   description,
@@ -416,12 +420,12 @@ export default function CodingChallenge({
     setMatchInfo(null);
   };
 
-  // Three.js プレビューは高さを大きめに
   const isP5 = resolvedType === 'p5';
-  const previewMinHeight = isP5 ? 380 : resolvedType === 'threejs' ? 300 : 160;
-  // p5の結果枠はエディタの高さに合わせず固定し、スクロールに追従させる。
+  const isThree = resolvedType === 'threejs';
+  // キャンバスに描く結果枠（p5・Three.js）は、エディタの高さに合わせず固定し、スクロールに追従させる。
   // エディタに合わせると2000px近くまで伸び、キャンバスと操作バーが画面の外に出ていた
-  const p5FrameStyle = { height: 'min(440px, calc(100dvh - 96px))' };
+  const canvasFrameClass = 'rounded-lg overflow-hidden border border-border md:self-start md:sticky md:top-3';
+  const canvasFrameStyle = { height: 'min(440px, calc(100dvh - 96px))' };
 
   return (
     <div className="rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 my-6">
@@ -455,19 +459,22 @@ export default function CodingChallenge({
               code={p5Code}
               isDark={isDark}
               title={`プレビュー: ${title}`}
-              className="rounded-lg overflow-hidden border border-border md:self-start md:sticky md:top-3"
-              style={p5FrameStyle}
+              className={canvasFrameClass}
+              style={canvasFrameStyle}
             />
           ) : (
-          <div className="relative rounded-lg overflow-hidden border border-border bg-white dark:bg-[#1e1e2e]" style={{ minHeight: previewMinHeight }}>
+          <div
+            className={isThree ? `relative bg-muted ${canvasFrameClass}` : 'relative rounded-lg overflow-hidden border border-border bg-white dark:bg-[#1e1e2e]'}
+            style={isThree ? canvasFrameStyle : { minHeight: PREVIEW_MIN_HEIGHT }}
+          >
             <div className="absolute top-2 right-2 text-xs text-muted-foreground z-10 bg-background/80 px-2 py-0.5 rounded">
               プレビュー
             </div>
             {previewHtml && (
               <iframe
                 srcDoc={previewHtml}
-                className="w-full h-full border-0"
-                style={{ minHeight: previewMinHeight }}
+                className={`w-full h-full border-0 ${isThree ? 'block' : ''}`}
+                style={isThree ? undefined : { minHeight: PREVIEW_MIN_HEIGHT }}
                 sandbox="allow-scripts allow-same-origin"
                 title="プレビュー"
               />

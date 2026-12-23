@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   buildPreviewHtml,
   buildThreePreviewHtml,
+  canRunThree,
+  linkThreeImports,
   buildP5PreviewHtml,
   isP5Sketch,
   p5IframeAttributes,
@@ -15,6 +20,10 @@ import {
   resolvePreviewType,
   detectLanguage,
 } from "@/components/CodingChallenge";
+
+const VENDOR = join(import.meta.dirname, "../../public/vendor");
+/** 自分でまとめたスクリプト（中身のハッシュが名前に入っている） */
+const bundleOf = (name: string) => readdirSync(VENDOR).filter((file) => file.startsWith(name));
 
 // ============================================================
 // buildPreviewHtml (JSX/TSX)
@@ -352,6 +361,115 @@ describe("buildThreePreviewHtml", () => {
     expect(html).toContain("THREE.Scene()");
   });
 
+  it("import文を、読み込み済みのグローバルから取り出す形に置き換える", () => {
+    const code = [
+      "import * as THREE from 'three';",
+      "import { Scene, Color as Paint } from \"three\";",
+      "import {",
+      "  OrbitControls,",
+      "} from 'three/addons/controls/OrbitControls.js';",
+      "const scene = new Scene();",
+    ].join("\n");
+    const linked = linkThreeImports(code);
+    expect(linked).not.toMatch(/\bimport\b/);
+    expect(linked).toContain("const { Scene, Color: Paint } = THREE;");
+    expect(linked).toMatch(/const \{\s*OrbitControls,\s*\} = THREE_ADDONS;/);
+    expect(linked).toContain("const scene = new Scene();");
+  });
+
+  it.each([
+    ["行末のコメントは残す", "import * as THREE from 'three'; // 場面用", " // 場面用"],
+    ["名前空間の別名", "import * as T from 'three'; /* 短い名前 */", "const T = THREE; /* 短い名前 */"],
+    ["Reactの既定のエクスポート", "import React from 'react';", ""],
+    ["Reactの別名", "import R from 'react'", "const R = React;"],
+    ["Reactの既定と名前付き", "import React, { useRef, useMemo as memo } from 'react';", "const { useRef, useMemo: memo } = React;"],
+    ["Reactの既定と名前空間", "import React, * as All from 'react';", "const All = React;"],
+    ["別名の付いた型だけの指定", "import { type Mesh as MeshType, Vector3 as V } from 'three';", "const { Vector3: V } = THREE;"],
+    ["threeに既定のエクスポートは無い", "import THREE from 'three';", "import THREE from 'three';"],
+  ])("import文の書き方の違い：%s", (_, code, expected) => {
+    expect(linkThreeImports(code).replace(/\s+/g, " ")).toBe(expected);
+  });
+
+  it("three/addonsを使うコードだけ、追加の部品を本体の後に読む", () => {
+    const plain = buildThreePreviewHtml("import * as THREE from 'three';");
+    expect(plain).not.toContain("/vendor/three-addons");
+    const addons = buildThreePreviewHtml("import { OrbitControls } from 'three/addons/controls/OrbitControls.js';");
+    expect(addons.indexOf("/vendor/three-0.160.1.min.js")).toBeGreaterThan(-1);
+    expect(addons.indexOf("/vendor/three-addons-0.160.1")).toBeGreaterThan(addons.indexOf("/vendor/three-0.160.1.min.js"));
+  });
+
+  it("まとめたaddonsのファイルが、教材で取り出す部品をすべて持つ", () => {
+    const names = ["OrbitControls", "GLTFLoader", "RoomEnvironment", "EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"];
+    const bundle = readFileSync(join(VENDOR, bundleOf("three-addons-")[0]), "utf8");
+    for (const name of names) expect(bundle).toMatch(new RegExp(`\\b${name}:\\(\\)=>`));
+  });
+
+  it.each(["three-addons-", "react-three-fiber-"])("%s：名前に入れたハッシュが中身と合い、プレビューがその名前で読む", (name) => {
+    // /vendor/は1年間取り直さない。中身を変えたのに名前が同じだと、前に開いた人へ古いファイルが返る
+    const files = bundleOf(name);
+    expect(files).toHaveLength(1);
+    const hash = createHash("sha256").update(readFileSync(join(VENDOR, files[0]))).digest("hex").slice(0, 8);
+    expect(files[0]).toContain(`.${hash}.min.js`);
+    const code = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { Canvas } from '@react-three/fiber';\nexport default function App() { return <Canvas />; }";
+    expect(buildThreePreviewHtml(code)).toContain(`/vendor/${files[0]}`);
+  });
+
+  it("模型のファイルを読むコードだけに、模型の置き場所への通信を許す", () => {
+    const cspOf = (html: string) => html.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    expect(cspOf(buildThreePreviewHtml("const a = 1;"))).not.toContain("/models/");
+    const model = cspOf(buildThreePreviewHtml("import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';"));
+    expect(model).toContain(`connect-src ${window.location.origin}/models/ blob:;`);
+    expect(model).toContain("img-src data: blob:;");
+  });
+
+  it("React Three Fiberのコードは、Reactの後に専用のファイルを読み、枠いっぱいに描く", () => {
+    const code = [
+      'import { useRef } from "react";',
+      'import { Canvas, useFrame } from "@react-three/fiber";',
+      'import { OrbitControls } from "@react-three/drei";',
+      'import type { Mesh } from "three";',
+      "function Box() { const ref = useRef<Mesh>(null); useFrame(() => {}); return <mesh ref={ref}><boxGeometry /></mesh>; }",
+      "export default function App() { return <Canvas><Box /><OrbitControls /></Canvas>; }",
+    ].join("\n");
+    const html = buildThreePreviewHtml(code);
+    const order = ["three-0.160.1", "react-18.3.1", "react-dom-18.3.1", "react-three-fiber-8.18.0"].map((name) => html.indexOf(`/vendor/${name}`));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).toContain('<div id="root"></div>');
+    expect(html).toContain("const { Canvas, useFrame } = ReactThreeFiber;");
+    expect(html).toContain("render(React.createElement(App))");
+    expect(html).not.toMatch(/<Mesh>|import type/);
+  });
+
+  it("React Three Fiberのコードは、export defaultのコンポーネントを描く", () => {
+    const code = 'import { Canvas } from "@react-three/fiber";\nfunction Box() { return <mesh />; }\n';
+    expect(buildThreePreviewHtml(`${code}export default function Scene() { return <Canvas><Box /></Canvas>; }`)).toContain("render(React.createElement(Scene))");
+    expect(buildThreePreviewHtml(`${code}const Scene = () => <Canvas><Box /></Canvas>;\nexport default Scene;`)).toContain("render(React.createElement(Scene))");
+    expect(buildThreePreviewHtml(`${code}export function App() { return <Canvas><Box /></Canvas>; }`)).toContain("render(React.createElement(App))");
+  });
+
+  it("Reactの部品だけを使う素のThree.jsのコードでも、Reactを読む", () => {
+    const html = buildThreePreviewHtml("import * as THREE from 'three';\nimport { useRef } from 'react';");
+    expect(html).toContain("/vendor/react-18.3.1");
+    expect(html).not.toContain("/vendor/react-dom-18.3.1");
+    expect(buildThreePreviewHtml("import * as THREE from 'three';")).not.toContain("/vendor/react-");
+  });
+
+  it("待つ処理の失敗（模型の読み込みなど）も、枠の中に理由を出す", () => {
+    expect(buildThreePreviewHtml("new THREE.Scene();")).toContain("addEventListener('unhandledrejection'");
+  });
+
+  it("書きかけで構文が閉じていないReact Three Fiberのコードは、枠の中に理由を出す", () => {
+    const html = buildThreePreviewHtml('import { Canvas } from "@react-three/fiber";\nfunction App() { return <Canvas><mesh></Canvas>; }');
+    expect(html).toMatch(/throw new Error\("[^"]*\(2:\d+\)"\)/);
+  });
+
+  it("まとめたReact Three Fiberのファイルが、教材で取り出す部品をすべて持つ", () => {
+    const names = ["Canvas", "useFrame", "useThree", "useLoader", "extend", "OrbitControls", "Environment", "Lightformer", "ContactShadows", "Float", "RoundedBox", "Edges"];
+    const bundle = readFileSync(join(VENDOR, bundleOf("react-three-fiber-")[0]), "utf8");
+    for (const name of names) expect(bundle).toMatch(new RegExp(`\\b${name}:\\(\\)=>`));
+  });
+
   it("空欄を宣言済みの識別子にする（コードは書き換えない）", () => {
     const html = buildThreePreviewHtml(
       "const texture = new THREE.___(canvas);",
@@ -396,7 +514,7 @@ describe("buildThreePreviewHtml", () => {
 
   it("onerror ハンドラが日本語エラーメッセージを含む", () => {
     const html = buildThreePreviewHtml("const a = 1;");
-    expect(html).toContain("Three.js の読み込みに失敗しました");
+    expect(html).toContain("Three.jsの読み込みに失敗しました");
   });
 });
 
@@ -613,6 +731,24 @@ node server.js`;
 
   it("JSX コンポーネント内の HTML タグは 'jsx'", () => {
     expect(resolvePreviewType("function App() { return <div>Hello</div>; }")).toBe("jsx");
+  });
+
+  it("CodePreviewは、そのまま動く言語指定のときだけ3Dのコードを動かす", () => {
+    const plain = "const mesh = new THREE.Mesh();", fiber = 'import { Canvas } from "@react-three/fiber";';
+    for (const language of ["tsx", "jsx", "js", "javascript"]) {
+      expect(canRunThree(plain, language), language).toBe(true);
+      expect(canRunThree(fiber, language), language).toBe(true);
+    }
+    // 型注釈の入る断片と、説明のためのコマンドは、コードだけを見せる
+    expect(canRunThree("function add(mesh: THREE.Mesh): void;", "ts")).toBe(false);
+    expect(canRunThree("grep -rn THREE client/src", "bash")).toBe(false);
+    expect(canRunThree("const a = 1;", "js")).toBe(false);
+  });
+
+  it("THREEという名前を使わなくても、3Dのパッケージを読むコードは'threejs'", () => {
+    expect(resolvePreviewType('import { Canvas } from "@react-three/fiber";\nexport default function App() { return <Canvas />; }')).toBe("threejs");
+    expect(resolvePreviewType("import { Scene } from 'three';\nconst scene = new Scene();")).toBe("threejs");
+    expect(resolvePreviewType("import * as T from 'three';\nconst scene = new T.Scene();")).toBe("threejs");
   });
 
   it("THREE.Scene() を含むコードは 'threejs'", () => {
