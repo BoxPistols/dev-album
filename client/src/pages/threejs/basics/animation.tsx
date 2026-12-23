@@ -43,10 +43,10 @@ export default function AnimationPage() {
       <CodePreview language="javascript" layout="vertical" title="立方体を回す" code={SAMPLES.loop} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         コードは書き換えられます。手が止まると、上の絵が新しいコードで動き直します。
-        <code>cube.rotation.x += 0.6 * delta;</code>の<code>0.6</code>を<code>3</code>にすると、縦の回転が5倍の速さになります。
+        <code>cube.rotation.x += 0.6 * delta;</code>の<code>0.6</code>を<code>3</code>にすると、x軸のまわりの回転が5倍の速さになります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        繰り返しの中ですることは、いつも同じ3つです。次の1枚を予約する、物を少し動かす、描く。
+        繰り返しの中ですることは、いつも同じ3つです。次の1枚を予約する、物を少し動かす、描く。この1枚を、フレームとも呼びます。
         <code>renderer.render</code>を呼ばなければ、位置を変えても画面は前の絵のままです。
       </p>
 
@@ -56,7 +56,7 @@ export default function AnimationPage() {
           仕様では、<code>requestAnimationFrame</code>の関数は画面を描き換える前に呼ばれます。実測では、1秒に60回の端末も、120回の端末もあります。理由は、画面が1秒に描き換わる回数（リフレッシュレート）が製品ごとに違うためです。描くのに時間がかかる場面では、同じ端末でも回数が減ります。
         </p>
       </InfoBox>
-      <p className="text-muted-foreground mb-4 leading-relaxed">
+      <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
         そこで、「1枚ごとに0.01ラジアン」ではなく「1秒に0.6ラジアン」と決めます。前の1枚から経過した秒数を掛ければ、1枚分の量が求まります。
         <code>THREE.Clock</code>の<code>getDelta()</code>は、前に呼んでから経過した秒数を返します。
       </p>
@@ -80,7 +80,7 @@ export default function AnimationPage() {
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「1枚ごとに決まった角度を足す」を選んで、1秒に描く枚数を60から10へ下げると、灯の回る速さは6分の1になります。「経過した時間から決める」なら、枚数を下げても動きが粗くなるだけで、1周にかかる時間は変わりません。枚数のスライダーは、描く回数をわざと減らしています。端末が描ける枚数より多くはなりません。
+        「1枚ごとに決まった角度を足す」を選んで、1秒に描く枚数を60から10へ下げると、灯の回る速さは6分の1になります。「経過した時間から決める」なら、枚数を下げても動きが粗くなるだけで、1周にかかる時間は変わりません。枚数のスライダーは、描く回数をわざと減らしています。端末が描ける枚数より多くはなりません。「1秒に回す角度」のradは、ラジアンの記号です。
       </p>
       <CodeBlock
         language="js"
@@ -91,7 +91,7 @@ export default function AnimationPage() {
         このデモの<code>clock</code>は、土台が数えている「動き始めてからの秒数」です。<code>params</code>には、上の操作で選んだ値が入ります。回しているのは、2本の光の筋をまとめた入れ物（<code>beams</code>）だけです。灯台の本体は動きません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        光の筋がこちらを向いた瞬間、灯がまぶしく光ります。これも、1枚ごとに計算し直している値です。筋の向きと、灯からカメラへの向きの内積を取ると、向きがそろうほど1に近く、直角なら0になります。この値を90乗して、ほぼ正面を向いたときだけ光るようにしています。
+        光の筋がこちらを向いた瞬間、灯がまぶしく光ります。これも、1枚ごとに計算し直している値です。筋の向きと、灯からカメラへの向きの内積（向きのそろい方を表す計算）を取ると、向きがそろうほど1に近く、直角なら0になります。この値を90乗して、ほぼ正面を向いたときだけ光るようにしています。
       </p>
       <CodeBlock
         language="js"
@@ -130,24 +130,26 @@ export default function AnimationPage() {
         code={"const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;\nif (!calm) animate();      // 設定が無ければ、そのまま動かす\nelse renderer.render(scene, camera);      // 設定があれば、1枚だけ描く"}
       />
 
-      <InfoBox type="warning" title="繰り返しの中で、新しく作らない">
-        <p>
-          <code>new THREE.Vector3()</code>のような書き方を繰り返しの中に置くと、1秒に何十個も作っては捨てることになります。捨てた物をまとめて片付ける処理（ガベージコレクション）が走ると、その間は描画が止まり、動きが引っかかります。使い回す入れ物を外で1つ作り、中では<code>set</code>や<code>copy</code>で値だけを変えます。
-        </p>
-        <p className="mt-2">
-          形（geometry）・材質（material）・画像（texture）は、GPUにも場所を取ります。使い終わったら<code>dispose()</code>を呼ぶまで残るので、繰り返しの中では作らないようにします。
-        </p>
-      </InfoBox>
+      <div className="space-y-4">
+        <InfoBox type="warning" title="繰り返しの中で、新しく作らない">
+          <p>
+            <code>new THREE.Vector3()</code>のような書き方を繰り返しの中に置くと、1秒に何十個も作っては捨てることになります。捨てた物をまとめて片付ける処理（ガベージコレクション）が走ると、その間は描画が止まり、動きが引っかかります。使い回す入れ物を外で1つ作り、中では<code>set</code>や<code>copy</code>で値だけを変えます。
+          </p>
+          <p className="mt-2">
+            形（geometry）・材質（material）・画像（texture）は、GPUにも場所を取ります。使い終わったら<code>dispose()</code>を呼ぶまで残るので、繰り返しの中では作らないようにします。
+          </p>
+        </InfoBox>
 
-      <InfoBox type="info" title="ClockとTimer">
-        <p>
-          公式ドキュメントは<code>Clock</code>をr183で非推奨とし、<code>Timer</code>を代わりに案内しています（2026-08-23時点、three r183で確認）。
-          <code>Timer</code>は<code>update()</code>で時刻を進めるため、1枚の中で<code>getDelta()</code>を何度呼んでも同じ値を返します。
-        </p>
-        <p className="mt-2">
-          このサイトのプレビューはThree.js 0.160.1の本体で動いていて、<code>Timer</code>は入っていません。このページのコードは<code>Clock</code>のまま試してください。
-        </p>
-      </InfoBox>
+        <InfoBox type="info" title="ClockとTimer">
+          <p>
+            公式ドキュメントは<code>Clock</code>をr183で非推奨とし、<code>Timer</code>を代わりに案内しています（2026-08-23時点、three r183で確認）。
+            <code>Timer</code>は<code>update()</code>で時刻を進めるため、1枚の中で<code>getDelta()</code>を何度呼んでも同じ値を返します。
+          </p>
+          <p className="mt-2">
+            このサイトのプレビューはThree.js 0.160.1の本体で動いていて、<code>Timer</code>は入っていません。このページのコードは<code>Clock</code>のまま試してください。
+          </p>
+        </InfoBox>
+      </div>
 
       <CodingChallenge
         title="風車を、経過した時間で回す"
@@ -167,9 +169,9 @@ renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf2f6, 0x9aa5a6, 2));
 const sun = new THREE.DirectionalLight(0xfff0dc, 3);
-sun.position.set(-3, 5, 4);
+sun.position.set(-3, 5, 3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(2048, 2048);      // 塔に落ちる、細い羽根の影をはっきり写す
 scene.add(sun);
 
 // 部品を1つ作って、親に付ける
