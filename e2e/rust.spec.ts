@@ -30,11 +30,16 @@ const APP = "/apps/meisai/index.html";
 const status = (page: Page) => page.getByRole("status").first();
 
 for (const path of ["/rust", APP]) {
-  test(`${path}: サンプルを集計し、選んだ明細に入れ替える`, async ({
+  test(`${path}: サンプルを集計し、選んだ明細に入れ替える。明細は送信も保存もしない`, async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    const sent: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (request.method() !== "GET" || url.includes("VIDEO")) sent.push(url);
+    });
 
     await page.goto(path);
     await expect(status(page)).toContainText("30件を集計しました");
@@ -47,6 +52,11 @@ for (const path of ["/rust", APP]) {
     await expect(page.getByText("3か月連続").first()).toBeVisible();
     await expect(page.getByText("ジム駅前")).toHaveCount(0);
     expect(errors).toEqual([]);
+    expect(sent).toEqual([]);
+    const saved = await page.evaluate(() =>
+      JSON.stringify([localStorage, sessionStorage]),
+    );
+    expect(saved).not.toContain("VIDEO");
   });
 }
 
