@@ -2,7 +2,6 @@ import { Ban, FileText, Network, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { ssrf } from "@/features/security/labs/ssrf";
@@ -280,8 +279,6 @@ const image = await http.get(url.href, { followRedirects: false });`}
               ]}
               explanation="確認と送信の時刻が離れているほど、DNSの答えは変えやすくなります。送信のたびに解決したIPを確かめ、そのIPに接続し、リダイレクトはたどらない（たどるなら移動先も確かめる）形にします。"
             />
-
-            <PageSources path="/security/access/ssrf" />
           </div>
         </div>
 

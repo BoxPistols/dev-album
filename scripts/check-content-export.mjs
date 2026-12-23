@@ -1,10 +1,11 @@
 // ビルド後の`dist/public`を読み、書き出したMarkdownが全ページぶん揃っていて崩れていないかを確かめる。
 // 使い方: pnpm build && pnpm check:content-export
-// 見るもの: ファイルの有無、本文の長さ、コードブロックの閉じ忘れ、HTMLやJSXの断片、llms.txtと分野ごとの全文
+// 見るもの: ファイルの有無、本文の長さ、コードブロックの閉じ忘れ、HTMLやJSXの断片、出典欄、llms.txtと分野ごとの全文
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { manualBundleFileOf, markdownFileOf, markdownUrlOf } from "../client/src/export/catalog";
 import { findJsxTraces, findMarkdownProblems } from "../client/src/export/markdown-lint";
+import { PAGE_SOURCES } from "../client/src/data/page-sources";
 import { manuals, pages } from "../client/src/lib/navigation";
 import { SITE_ORIGIN } from "../client/src/lib/seo";
 
@@ -43,6 +44,12 @@ for (const page of pages) {
       report(page.path, `コードブロックの外にJSXの書き方がある: ${line.slice(0, 80)}`);
     }
   }
+  // 出典は、登録しただけでは画面に出ない。出典欄を置き忘れたページと、二重に置いたページを見つける
+  for (const { source } of PAGE_SOURCES.curated.filter((entry) => entry.pages.includes(page.path))) {
+    // 書き出しは、URLをブラウザと同じ形（日本語は%つき）に直す
+    if (source.url && !markdown.includes(new URL(source.url).href)) report(page.path, `登録した出典が出ていない: ${source.id}`);
+  }
+  if (markdown.split("このページの出典").length > 2) report(page.path, "出典欄が2つある");
 }
 
 const llmsFile = join(root, "llms.txt");

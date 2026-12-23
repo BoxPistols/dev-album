@@ -2,7 +2,6 @@ import { Ban, FileText, FolderOpen, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { pathTraversal } from "@/features/security/labs/pathTraversal";
@@ -292,8 +291,6 @@ if (!resolved.startsWith(MANUAL_DIR + '/')) {
               ]}
               explanation="置き換えを1回だけ行うと、取り除いた残りがつながって ../ になります。繰り返し置き換えても、絶対パスや別の表記が残ります。入力の文字列ではなく、解決した後のパスが基準の中にあるかを確かめます。"
             />
-
-            <PageSources path="/security/access/path-traversal" />
           </div>
         </div>
 

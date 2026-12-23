@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import StackGuide from "@/features/stack-guide/StackGuide";
 import CourseMap, { getChapters } from "@/features/course/ui/CourseMap";
 import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
@@ -41,7 +40,6 @@ export default function Home() {
           places="コードには、どこで動かすかの印を付けています。最初のページでGoを自分のPCに入れ、そのPCで作っていきます。図と演習は、ブラウザだけで試せます。"
         />
 
-        <PageSources path="/go" />
         <PageNavigation />
       </div>
     </div>

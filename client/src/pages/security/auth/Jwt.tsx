@@ -2,7 +2,6 @@ import { Ban, DoorOpen, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { jwt } from "@/features/security/labs/jwt";
@@ -274,8 +273,6 @@ export default function Jwt() {
               ]}
               explanation="入口の1か所だけで確かめる設計は、入口を迂回された場合に何も残りません。IDORのページで見たミドルウェアのすり抜けと同じ構造です。トークンを使う側でも検証するか、内部サービスへの経路をゲートウェイだけに限ります。"
             />
-
-            <PageSources path="/security/auth/jwt" />
           </div>
         </div>
 

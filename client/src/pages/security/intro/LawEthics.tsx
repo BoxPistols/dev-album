@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import {
   Code,
@@ -223,8 +222,6 @@ export default function LawEthics() {
             ]}
             explanation="エラーが出たこと自体は、偶然の入力でも起こりえます。そこから先を確かめる操作は、許可がなければ不正アクセス行為に当たるおそれがあります。修正前に公開すると、攻撃者に手がかりを渡すことにもなります。取引関係は、相手のシステムを調べる許可にはなりません。"
           />
-
-          <PageSources path="/security/intro/law-ethics" />
         </div>
 
         <PageNavigation />

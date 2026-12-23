@@ -2,7 +2,6 @@ import { BookOpen, Code2, Layers, Palette, Rocket, Server, Layout, Sparkles, Zap
 import { Link } from 'wouter';
 import { getManualPages } from '@/lib/navigation';
 import PageNavigation from '@/components/PageNavigation';
-import PageSources from '@/components/PageSources';
 import StackGuide from '@/features/stack-guide/StackGuide';
 import { modKey } from '@/lib/keyLabels';
 
@@ -589,10 +588,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-
-        <div className="mb-8">
-          <PageSources path="/react" />
-        </div>
 
         <PageNavigation />
       </div>

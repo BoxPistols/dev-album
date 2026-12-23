@@ -6,7 +6,6 @@ import CodingChallenge from "@/components/CodingChallenge";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
@@ -907,7 +906,6 @@ function App() {
                 },
               ]}
             />
-            <PageSources path="/ai-ml/jev/jev-dashboard-app" />
           </section>
         </div>
 

@@ -8,7 +8,6 @@ import SliderChallenge from "@/components/SliderChallenge";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
@@ -850,7 +849,6 @@ describe("decide", () => {
                 },
               ]}
             />
-            <PageSources path="/ai-ml/jev/jev-triage-app" />
           </section>
         </div>
 

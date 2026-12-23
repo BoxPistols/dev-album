@@ -5,7 +5,6 @@ import PageNavigation from '@/components/PageNavigation';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
-import PageSources from '@/components/PageSources';
 
 export default function Next15Features() {
   return (
@@ -1079,7 +1078,6 @@ const nextConfig: NextConfig = {
           </section>
 
           <section>
-            <PageSources path="/react/nextjs-advanced/next15-features" />
           </section>
         </div>
 

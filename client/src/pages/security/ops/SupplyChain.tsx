@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import LineReview from "@/features/security/ui/LineReview";
 import {
@@ -266,8 +265,6 @@ onlyBuiltDependencies:
             ]}
             explanation="package.jsonの範囲は「入ってよいバージョン」の指定で、実際に入っているバージョンはlockfileが決めます。仕様の範囲と実際のバージョンがずれるのはよくあることです。間接的な依存として入っている場合もあるので、npm lsやpnpm whyで確かめます。"
           />
-
-          <PageSources path="/security/ops/supply-chain" />
         </div>
 
         <PageNavigation />

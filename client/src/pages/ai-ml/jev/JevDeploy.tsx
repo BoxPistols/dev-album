@@ -11,7 +11,6 @@ import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
@@ -567,7 +566,6 @@ export async function POST(request: Request) {
                 },
               ]}
             />
-            <PageSources path="/ai-ml/jev/jev-deploy" />
           </section>
         </div>
 

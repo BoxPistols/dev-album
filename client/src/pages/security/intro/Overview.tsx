@@ -2,7 +2,6 @@ import { Link } from "wouter";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import {
   Code,
@@ -365,7 +364,6 @@ export default function Overview() {
             のドメインと模擬ブラウザの仕組みもそこで扱います。
           </p>
 
-          <PageSources path="/security/intro/overview" />
         </div>
 
         <PageNavigation />

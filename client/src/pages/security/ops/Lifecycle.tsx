@@ -3,7 +3,6 @@ import { Link } from "wouter";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import {
   Code,
@@ -344,8 +343,6 @@ Set-Cookie: __Host-sid=…; Path=/; Secure; HttpOnly; SameSite=Lax`}
             ]}
             explanation="サーバーから利用者の指定した宛先へ通信する設計は、SSRFが成立する条件にあたります。宛先を許可リストにするのか、どの層でIPを検査するのかは、実装の前に決めておかないと、後から足すのが難しくなります。診断やWAFは、設計の欠落を埋めるものではありません。"
           />
-
-          <PageSources path="/security/ops/lifecycle" />
         </div>
 
         <PageNavigation />

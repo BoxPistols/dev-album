@@ -2,7 +2,6 @@ import { Ban, FileText, Server, Terminal, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { osCommand } from "@/features/security/labs/osCommand";
@@ -277,8 +276,6 @@ execFile('ping', ['-c', '1', host]);`}
               ]}
               explanation="コマンドを呼ばなければ、シェルの解釈そのものが起きません。記号を取り除く方法は別の記号や置換で回避されます。結果を画面に出さなくても、コマンドは実行されています（結果を見ずに副作用だけを狙う攻撃もあります）。"
             />
-
-            <PageSources path="/security/injection/os-command" />
           </div>
         </div>
 

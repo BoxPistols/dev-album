@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import { CookieAttributeExplorer } from "@/features/security/ui/Explorers";
 import {
@@ -217,8 +216,6 @@ Cookie: sid=4f9c2b7e8a1d6c30e5b4a9f2c7d8e1a0`}
             ]}
             explanation="HttpOnlyは、JavaScriptからCookieを読めなくする属性です。スクリプトの実行そのものや、そのページから送るリクエストにCookieが付くことは止めません。別のサイトからのPOSTに効くのはSameSiteです。"
           />
-
-          <PageSources path="/security/basics/http-session" />
         </div>
 
         <PageNavigation />

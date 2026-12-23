@@ -22,12 +22,13 @@
 5. 描画結果から本文を戻せない部品と、本文でない部品は、書き出しのときだけ`client/src/export/stubs/`の置き換えに差し替える。置き換えは元の部品と同じ相対パスに置き、元の部品のpropsの型をそのまま受け取る
    - 内容を素直なHTMLで出すもの: `CodeBlock`・`CodePreview`・`CodingChallenge`・`LiveEditor`・`Quiz`・`Faq`・`InfoBox`・`WhyNowBox`・`MermaidDiagram`・`ReferenceLinks`・`SliderChallenge`・Three.jsの`Demo`（`features/threejs/Demo.tsx`）
    - 位置と説明だけを1行で残すもの: `SketchFrame`・`previewOnly`の`CodePreview`
-   - 何も出さないもの: `Navigation`・`ChatWidget`・`PageNavigation`・`BookmarkButton`・`StepIndicator`・`SectionBadge`・`PageNotes`・`PageToc`・`OSToggle`など
+   - 出典欄だけを残すもの: `PageNavigation`・Three.jsの`PageLayout`
+   - 何も出さないもの: `Navigation`・`ChatWidget`・`BookmarkButton`・`StepIndicator`・`SectionBadge`・`PageNotes`・`PageToc`・`OSToggle`など
 6. OSの選択で本文を出し分けるページ（`useOS`・`usePlatform`を読むページ）は、macOSとWindowsの両方で描画する。同じブロックは1回だけ出し、違う部分だけを「macOSの場合」「Windowsの場合」に分けて並べる
 7. 各ページを`dist/public/<path>.md`に書く。先頭にfrontmatter（`title`・`url`・`manual`・`manualId`・`section`・`sectionId`・`exportedOn`）を置く
 8. `dist/public/llms.txt`（分野ごとに各`.md`へのリンクを並べた目次）と、`dist/public/llms-full/<manualId>.md`（分野の全ページを1つにまとめたもの）を書く
 9. `scripts/build-skill.ts`が、書き出した`.md`から条件に合うページを選び、`<out>/<name>/SKILL.md`（frontmatterに`name`と`description`）と`references/<path>.md`を作る
-10. `scripts/check-content-export.mjs`が`dist/public`を読み、全ページぶんの`.md`があること、本文が短すぎないこと、コードブロックが閉じていること、HTMLやJSXの断片が残っていないこと、`llms.txt`と分野ごとの全文に全ページが入っていることを確かめる
+10. `scripts/check-content-export.mjs`が`dist/public`を読み、全ページぶんの`.md`があること、本文が短すぎないこと、コードブロックが閉じていること、HTMLやJSXの断片が残っていないこと、登録した出典がそのページに出ていて出典欄が1つだけであること、`llms.txt`と分野ごとの全文に全ページが入っていることを確かめる
 
 ## ビルドへの組み込み
 - `package.json`に`build:client`（`vite build`のあとに書き出し）を足し、`build`はそれを呼ぶ。`vercel.json`の`buildCommand`も`pnpm build:client`にする。本番とCIが同じ手順で書き出す

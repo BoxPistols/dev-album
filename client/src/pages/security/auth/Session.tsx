@@ -2,7 +2,6 @@ import { Ban, DoorOpen, Server, User, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { sessionFixation } from "@/features/security/labs/sessionFixation";
@@ -270,8 +269,6 @@ app.post('/login', (req, res) => {
               ]}
               explanation="HttpOnlyはスクリプトから読まれることを防ぎますが、IDを仕込まれることは防ぎません。ログインの時点でIDを作り直せば、仕込まれたIDはログイン後の権限を持ちません。"
             />
-
-            <PageSources path="/security/auth/session" />
           </div>
         </div>
 

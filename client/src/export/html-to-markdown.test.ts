@@ -113,6 +113,11 @@ describe("htmlToMarkdown: 引用とカード", () => {
     expect(md).toBe("> **注意: 題**\n>\n> 本文\n>\n> ```bash\n> ls\n> ```");
   });
 
+  it("カードの題名がコードの記号で始まっていても、リンクを残す", () => {
+    const md = convert('<a href="/git"><div>`git` の使い方</div><p>履歴の管理</p></a>');
+    expect(md).toContain("[`git` の使い方](https://example.com/git)");
+  });
+
   it("カード全体のリンクは、先頭の文をリンクにして説明を続ける", () => {
     const md = convert('<a href="/git"><div>Git入門</div><p>履歴の管理</p></a>');
     expect(md).toBe("[Git入門](https://example.com/git)\n\n履歴の管理");

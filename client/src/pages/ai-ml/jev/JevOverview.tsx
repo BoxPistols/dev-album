@@ -4,7 +4,6 @@ import CodeBlock from "@/components/CodeBlock";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
@@ -579,7 +578,6 @@ console.log(response.answers.category.choice);`}
                 },
               ]}
             />
-            <PageSources path="/ai-ml/jev/jev-overview" />
           </section>
         </div>
 
