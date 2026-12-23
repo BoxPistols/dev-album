@@ -3,7 +3,7 @@
 // なぜ要るか: プレビューの枠は、React 18とThree.js 0.160.1のグローバル版で動く。どちらの配布物にもグローバル版が無いので、
 // React 18に対応した最後の系列（fiber 8・drei 9）を、読み込み済みのグローバルを使う形でまとめる。
 //
-// いつ回すか: 教材で使う部品を足したとき。下のDREIに名前を足して回し、書き出したファイルをcommitする。
+// いつ回すか: 教材で使う部品を足したとき。下のDREIに名前を足して回し、書き出したファイルと、名前の変わったpreview.tsをcommitする。
 // npmのレジストリから配布物を取るので、ネットワークが要る。
 //
 //   node scripts/build-r3f.mjs
@@ -11,12 +11,11 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { build } from "esbuild";
+import { writeVendorBundle } from "./lib/vendor-bundle.mjs";
 
 const FIBER = "8.18.0", DREI_VERSION = "9.122.0", THREE = "0.160.1", REACT = "18.3.1";
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), `../client/public/vendor/react-three-fiber-${FIBER}.min.js`);
 const DREI = {
   OrbitControls: "OrbitControls", Environment: "Environment", Lightformer: "Lightformer",
   ContactShadows: "ContactShadows", Float: "Float", RoundedBox: "RoundedBox", Edges: "Edges",
@@ -35,9 +34,9 @@ try {
     'export { Canvas, extend, useFrame, useLoader, useThree } from "@react-three/fiber";',
     ...Object.entries(DREI).map(([name, file]) => `export { ${name} } from "./node_modules/@react-three/drei/core/${file}.js";`),
   ].join("\n"));
-  await build({
+  const { outputFiles } = await build({
     entryPoints: [join(work, "entry.js")],
-    outfile: OUT,
+    write: false,
     bundle: true,
     minify: true,
     format: "iife",
@@ -53,6 +52,7 @@ try {
       },
     }],
   });
+  writeVendorBundle(`react-three-fiber-${FIBER}`, outputFiles[0].contents);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

@@ -13,9 +13,9 @@ const REACT_UMD_URL = '/vendor/react-18.3.1.production.min.js';
 const REACT_DOM_UMD_URL = '/vendor/react-dom-18.3.1.production.min.js';
 const THREE_UMD_URL = '/vendor/three-0.160.1.min.js';
 // three/addonsのうち教材で使う部品だけを、グローバルのTHREE_ADDONSにまとめたもの（scripts/build-three-addons.mjs）
-const THREE_ADDONS_URL = '/vendor/three-addons-0.160.1.min.js';
+const THREE_ADDONS_URL = '/vendor/three-addons-0.160.1.78ebea19.min.js';
 // React Three FiberのうちReact 18に対応した系列と、dreiの部品を、グローバルのReactThreeFiberにまとめたもの（scripts/build-r3f.mjs）
-const R3F_URL = '/vendor/react-three-fiber-8.18.0.min.js';
+const R3F_URL = '/vendor/react-three-fiber-8.18.0.2041e1bf.min.js';
 // p5.jsは2.x系のIIFEビルド（グローバルにp5を置き、setup / drawを見つけて自動で起動する）
 const P5_URL = '/vendor/p5-2.4.0.min.js';
 const MUI_UMD_URL = '/vendor/mui-material-5.18.0.umd.min.js';
@@ -305,10 +305,10 @@ function linkR3f(code: string): string {
   return `${script}\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(${root}));`;
 }
 
-// 模型のファイルを読むプレビューだけに、同じサイトのファイルと、ファイルから取り出した画像（blob:）を許す。
-// 枠は親と同一オリジンなので、これで届く範囲は広がらない。外部のホストへの通信は、引き続き遮断する
-const THREE_MODEL_CSP = PREVIEW_CSP
-  .replace(`connect-src ${PREVIEW_MOCK_API_ORIGIN}`, "connect-src 'self' blob:")
+// 模型のファイルを読むプレビューだけに、模型の置き場所（/models/）と、ファイルから取り出した画像（blob:）を許す。
+// 外部のホストと、同じサイトのほかの場所（/api/など）への通信は、引き続き遮断する
+const threeModelCsp = () => PREVIEW_CSP
+  .replace(`connect-src ${PREVIEW_MOCK_API_ORIGIN}`, `connect-src ${window.location.origin}/models/ blob:`)
   .replace('img-src data: https:', 'img-src data: blob:');
 
 /**
@@ -331,7 +331,7 @@ export function buildThreePreviewHtml(code: string, isDark = true): string {
     ...(isR3f || /\bReact\b/.test(linked) ? [REACT_UMD_URL] : []),
     ...(isR3f ? [REACT_DOM_UMD_URL, R3F_URL] : []),
   ];
-  const csp = /\bGLTFLoader\b/.test(linked) ? THREE_MODEL_CSP : PREVIEW_CSP;
+  const csp = /\bGLTFLoader\b/.test(linked) ? threeModelCsp() : PREVIEW_CSP;
 
   return `<!DOCTYPE html>
 <html lang="ja">

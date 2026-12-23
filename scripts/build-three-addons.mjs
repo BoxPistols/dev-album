@@ -3,7 +3,7 @@
 // なぜ要るか: プレビューの枠は、three.jsのグローバル版（r160で配布が終わった）で動く。グローバル版にはaddonsが無い。
 // 同じr160の配布物からESモジュールのaddonsを取り出し、threeの読み込み先をグローバルのTHREEに差し替えてまとめる。
 //
-// いつ回すか: 教材で使う部品を足したとき。下のADDONSに1行足して回し、書き出したファイルをcommitする。
+// いつ回すか: 教材で使う部品を足したとき。下のADDONSに1行足して回し、書き出したファイルと、名前の変わったpreview.tsをcommitする。
 // npmのレジストリから配布物を取るので、ネットワークが要る。
 //
 //   node scripts/build-three-addons.mjs
@@ -11,12 +11,11 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { build } from "esbuild";
+import { writeVendorBundle } from "./lib/vendor-bundle.mjs";
 
 const VERSION = "0.160.1";
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), `../client/public/vendor/three-addons-${VERSION}.min.js`);
 const ADDONS = {
   OrbitControls: "controls/OrbitControls.js",
   GLTFLoader: "loaders/GLTFLoader.js",
@@ -41,9 +40,9 @@ try {
       .map(([name, path]) => `export { ${name} } from "./package/examples/jsm/${path}";`)
       .join("\n"),
   );
-  await build({
+  const { outputFiles } = await build({
     entryPoints: [entry],
-    outfile: OUT,
+    write: false,
     bundle: true,
     minify: true,
     format: "iife",
@@ -58,6 +57,7 @@ try {
       },
     }],
   });
+  writeVendorBundle(`three-addons-${VERSION}`, outputFiles[0].contents);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

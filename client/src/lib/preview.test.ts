@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
@@ -19,6 +20,10 @@ import {
   resolvePreviewType,
   detectLanguage,
 } from "@/components/CodingChallenge";
+
+const VENDOR = join(import.meta.dirname, "../../public/vendor");
+/** 自分でまとめたスクリプト（中身のハッシュが名前に入っている） */
+const bundleOf = (name: string) => readdirSync(VENDOR).filter((file) => file.startsWith(name));
 
 // ============================================================
 // buildPreviewHtml (JSX/TSX)
@@ -390,22 +395,31 @@ describe("buildThreePreviewHtml", () => {
     expect(plain).not.toContain("/vendor/three-addons");
     const addons = buildThreePreviewHtml("import { OrbitControls } from 'three/addons/controls/OrbitControls.js';");
     expect(addons.indexOf("/vendor/three-0.160.1.min.js")).toBeGreaterThan(-1);
-    expect(addons.indexOf("/vendor/three-addons-0.160.1.min.js")).toBeGreaterThan(addons.indexOf("/vendor/three-0.160.1.min.js"));
+    expect(addons.indexOf("/vendor/three-addons-0.160.1")).toBeGreaterThan(addons.indexOf("/vendor/three-0.160.1.min.js"));
   });
 
   it("まとめたaddonsのファイルが、教材で取り出す部品をすべて持つ", () => {
     const names = ["OrbitControls", "GLTFLoader", "RoomEnvironment", "EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"];
-    const bundle = readFileSync(join(import.meta.dirname, "../../public/vendor/three-addons-0.160.1.min.js"), "utf8");
+    const bundle = readFileSync(join(VENDOR, bundleOf("three-addons-")[0]), "utf8");
     for (const name of names) expect(bundle).toMatch(new RegExp(`\\b${name}:\\(\\)=>`));
   });
 
-  it("模型のファイルを読むコードだけに、同じサイトへの通信を許す（外部のホストは許さない）", () => {
+  it.each(["three-addons-", "react-three-fiber-"])("%s：名前に入れたハッシュが中身と合い、プレビューがその名前で読む", (name) => {
+    // /vendor/は1年間取り直さない。中身を変えたのに名前が同じだと、前に開いた人へ古いファイルが返る
+    const files = bundleOf(name);
+    expect(files).toHaveLength(1);
+    const hash = createHash("sha256").update(readFileSync(join(VENDOR, files[0]))).digest("hex").slice(0, 8);
+    expect(files[0]).toContain(`.${hash}.min.js`);
+    const code = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { Canvas } from '@react-three/fiber';\nexport default function App() { return <Canvas />; }";
+    expect(buildThreePreviewHtml(code)).toContain(`/vendor/${files[0]}`);
+  });
+
+  it("模型のファイルを読むコードだけに、模型の置き場所への通信を許す", () => {
     const cspOf = (html: string) => html.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
-    expect(cspOf(buildThreePreviewHtml("const a = 1;"))).not.toContain("connect-src 'self'");
+    expect(cspOf(buildThreePreviewHtml("const a = 1;"))).not.toContain("/models/");
     const model = cspOf(buildThreePreviewHtml("import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';"));
-    expect(model).toContain("connect-src 'self' blob:;");
+    expect(model).toContain(`connect-src ${window.location.origin}/models/ blob:;`);
     expect(model).toContain("img-src data: blob:;");
-    expect(model).not.toMatch(/connect-src[^;]*https?:/);
   });
 
   it("React Three Fiberのコードは、Reactの後に専用のファイルを読み、枠いっぱいに描く", () => {
@@ -452,7 +466,7 @@ describe("buildThreePreviewHtml", () => {
 
   it("まとめたReact Three Fiberのファイルが、教材で取り出す部品をすべて持つ", () => {
     const names = ["Canvas", "useFrame", "useThree", "useLoader", "extend", "OrbitControls", "Environment", "Lightformer", "ContactShadows", "Float", "RoundedBox", "Edges"];
-    const bundle = readFileSync(join(import.meta.dirname, "../../public/vendor/react-three-fiber-8.18.0.min.js"), "utf8");
+    const bundle = readFileSync(join(VENDOR, bundleOf("react-three-fiber-")[0]), "utf8");
     for (const name of names) expect(bundle).toMatch(new RegExp(`\\b${name}:\\(\\)=>`));
   });
 
