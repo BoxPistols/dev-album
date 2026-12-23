@@ -131,7 +131,7 @@ version = "old";
     await visible(page);
     if (page.missing.length) throw new Error(`404: ${page.missing.join(", ")}`);
   });
-  // Rustの講座のはじめのページは、wasmを読めたときだけ集計の結果を出す
+  // Rustの講座のはじめのページは、wasmを読めたときだけ「件を集計しました」と出す（サンプルの結果は、読み込む前から出ている）
   const openWasmPage = async () => {
     await page.goto(`${base}rust`);
     await page.getByText("件を集計しました").waitFor({ timeout: 10_000 });

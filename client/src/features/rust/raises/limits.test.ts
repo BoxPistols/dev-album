@@ -44,18 +44,25 @@ describe("「見つけるもの・見つけないもの」の表", () => {
     ).raises.map(({ before, after }) => [before, after]);
   const other = (yen: number) => monthly("アプリ", [yen, yen, yen]);
 
-  it("値上げの月に、新しい金額が2つ以上あるときと、前の金額も払ったときは、値上げに出ない", () => {
+  it("値上げの月か、そのあとの月に、前の金額も払ったときは、値上げに出ない", () => {
     expect(raisesWith()).toEqual([[980, 1080]]);
+    for (const month of ["09", "10", "12"]) {
+      expect(raisesWith(`2026/${month}/20,アプリ,980`), month).toEqual([]);
+    }
+  });
+
+  it("値上げの月に、新しい金額が2つ以上あるときは、値上げに出ない", () => {
     expect(raisesWith("2026/09/20,アプリ,480")).toEqual([]);
-    expect(raisesWith("2026/09/20,アプリ,980")).toEqual([]);
     // 2つの契約の金額が、同じ月に変わった
     expect(raisesWith(...other(130), "2026/09/03,アプリ,150")).toEqual([]);
     expect(raisesWith(...other(500), "2026/09/03,アプリ,300")).toEqual([]);
   });
 
-  it("同じ月に別の契約を解約しても、新しい金額に近いほうの値上げだけが出る", () => {
+  it("同じ月に別の契約を解約しても、決まりに合うもののうち、高いほうの値上げだけが出る", () => {
     expect(raisesWith(...other(130))).toEqual([[980, 1080]]);
     expect(raisesWith(...other(1500))).toEqual([[980, 1080]]);
+    // 1,080円に近いのは1,100円だが、値下げになるので選ばれない
+    expect(raisesWith(...other(1100))).toEqual([[980, 1080]]);
   });
 
   it("同じ店の別の契約・返金・買い物があっても、値上げは見つかる", () => {
