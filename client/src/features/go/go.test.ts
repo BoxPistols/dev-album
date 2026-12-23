@@ -29,6 +29,8 @@ import { AGO_SOURCE, PASSED, traceAgo } from "./syntax/ago";
 import { BOARDS, TEST_ROWS } from "./testing/data";
 import errorsSource from "@tutorials/go/koshin/errors.go?raw";
 import practiceSource from "@tutorials/go/practice/sites.go?raw";
+import mainJs14 from "@tutorials/go/step-14-http-server/web/main.js?raw";
+import mainJs15 from "@tutorials/go/step-15-notify/web/main.js?raw";
 
 const TUTORIALS = resolve(import.meta.dirname, "../../../../tutorials/go");
 
@@ -250,6 +252,13 @@ describe("そのほかの図", () => {
     const stopped = watch.interrupt(later);
     expect(stopped.output.at(-1)).toBe("止めました");
     expect(watch.tick(stopped)).toBe(stopped);
+  });
+
+  it("STEP 15: 置き換える行より上のmain.jsは、前のSTEPと同じ", () => {
+    const before = (source: string) =>
+      source.split("/** 開いてあるサイトのURL");
+    expect(before(mainJs14)).toHaveLength(2);
+    expect(before(mainJs15)[0]).toBe(before(mainJs14)[0]);
   });
 
   it("STEP 17: 見つかったところで探すのをやめる", () => {

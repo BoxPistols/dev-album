@@ -133,6 +133,9 @@ export default function Errors() {
         />
         <Terminal run={RUNS.reasons} />
         <p>
+          壊れている行の番号は、ファイルの最後に改行があるかどうかで、1つ変わります。
+        </p>
+        <p>
           最後の写真帖まで読めました。<Code>%w</Code>
           は、エラーを包む印です。<Code>%v</Code>
           でも文は同じになりますが、包まれないので、

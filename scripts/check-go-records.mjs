@@ -16,6 +16,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -52,7 +53,7 @@ if (found.status !== 0 || version !== `go${VERSION}`) {
   process.exit(1);
 }
 
-const work = mkdtempSync(join(tmpdir(), "go-records-"));
+const work = realpathSync(mkdtempSync(join(tmpdir(), "go-records-")));
 let runs = 0;
 
 /** 動いているプログラム。途中で失敗しても、ポートを使ったまま残らないように止める */
@@ -85,7 +86,7 @@ function exec(command, argv, { stopAfter, ...options }) {
 const tidy = (output, dir) =>
   output.replaceAll(dir, "/Users/you/koshin").replaceAll(goroot, "/usr/local/go").trimEnd();
 
-/** 時間・時刻・メモリの番地は動かすたびに変わるので、比べるときだけ伏せる */
+/** 時間・時刻・メモリの番地と、OSの名前・一時フォルダは、動かす回やPCで変わるので、比べるときだけ伏せる */
 const mask = (output) =>
   output
     .replace(/[\d.]+秒で/g, "秒で")
@@ -93,7 +94,8 @@ const mask = (output) =>
     .replace(/\(\d+\.\d+s\)/g, "(s)")
     .replace(/\t(\d+\.\d+s|\(cached\))$/gm, "")
     .replace(/0x[0-9a-f]+/g, "0x")
-    .replace(/go-build\d+/g, "go-build")
+    .replace(/\S*\/go-build\d+/g, "go-build")
+    .replace(/\b(linux|darwin|windows)\/(amd64|arm64)\b/g, "os/arch")
     .replace(/goroutine \d+/g, "goroutine");
 
 /** 記録と結果で違う行。CIだけで違うときにも、理由が分かるようにする */

@@ -3,32 +3,32 @@
   "snippets": {},
   "runs": {
     "failed": {
-      "input": "dbacb2cd37d71246",
+      "input": "87ac8c5d89c5dbd6",
       "code": 1,
-      "output": "--- FAIL: TestParseDate (0.00s)\n    --- FAIL: TestParseDate/日が1桁 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 18:00:00 +0900\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\n    --- FAIL: TestParseDate/GMTと書いた日時 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 09:00:00 GMT\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\nFAIL\nexit status 1\nFAIL\tkoshin\t0.055s"
+      "output": "--- FAIL: TestParseDate (0.00s)\n    --- FAIL: TestParseDate/日が1桁 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 18:00:00 +0900\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\n    --- FAIL: TestParseDate/GMTと書いた日時 (0.00s)\n        date_test.go:23: parseDate(\"Wed, 2 Dec 2026 09:00:00 GMT\") = 0001-01-01 00:00:00 +0000 UTC、期待した値は2026-12-02 09:00:00 +0000 UTC\nFAIL\nexit status 1\nFAIL\tkoshin\t0.057s"
     },
     "passed": {
-      "input": "a73af94ea17a2134",
+      "input": "216554c0a5aba904",
       "code": 0,
-      "output": "=== RUN   TestParseDate\n=== RUN   TestParseDate/RSSの日時\n=== RUN   TestParseDate/日が1桁\n=== RUN   TestParseDate/GMTと書いた日時\n=== RUN   TestParseDate/Atomの日時\n=== RUN   TestParseDate/前後に改行\n--- PASS: TestParseDate (0.00s)\n    --- PASS: TestParseDate/RSSの日時 (0.00s)\n    --- PASS: TestParseDate/日が1桁 (0.00s)\n    --- PASS: TestParseDate/GMTと書いた日時 (0.00s)\n    --- PASS: TestParseDate/Atomの日時 (0.00s)\n    --- PASS: TestParseDate/前後に改行 (0.00s)\nPASS\nok  \tkoshin\t0.004s"
+      "output": "=== RUN   TestParseDate\n=== RUN   TestParseDate/RSSの日時\n=== RUN   TestParseDate/日が1桁\n=== RUN   TestParseDate/GMTと書いた日時\n=== RUN   TestParseDate/Atomの日時\n=== RUN   TestParseDate/前後に改行\n--- PASS: TestParseDate (0.00s)\n    --- PASS: TestParseDate/RSSの日時 (0.00s)\n    --- PASS: TestParseDate/日が1桁 (0.00s)\n    --- PASS: TestParseDate/GMTと書いた日時 (0.00s)\n    --- PASS: TestParseDate/Atomの日時 (0.00s)\n    --- PASS: TestParseDate/前後に改行 (0.00s)\nPASS\nok  \tkoshin\t0.003s"
     },
     "all": {
-      "input": "ed989c190d522aae",
+      "input": "cb65c9002a478405",
       "code": 0,
       "output": "PASS\nok  \tkoshin\t0.059s"
     },
     "noScheme": {
-      "input": "f205f7706e740eb3",
+      "input": "14206452a7e89186",
       "code": 1,
-      "output": "--- FAIL: TestFetchFeed (0.00s)\n    fetch_test.go:42: 開けないURLが残っている: \"javascript:alert(1)\"\nFAIL\nexit status 1\nFAIL\tkoshin\t0.056s"
+      "output": "--- FAIL: TestFetchFeed (0.00s)\n    fetch_test.go:42: 開けないURLが残っている: \"javascript:alert(1)\"\nFAIL\nexit status 1\nFAIL\tkoshin\t0.055s"
     },
     "noWait": {
-      "input": "63e88420a73c4454",
+      "input": "4d2a6844757594e9",
       "code": 1,
-      "output": "--- FAIL: TestFetchFeedFailure (0.05s)\n    fetch_test.go:54: 返事の無いサイトのエラー = サイトにつながりませんでした\nFAIL\nexit status 1\nFAIL\tkoshin\t0.061s"
+      "output": "--- FAIL: TestFetchFeedFailure (0.05s)\n    fetch_test.go:54: 返事の無いサイトのエラー = サイトにつながりませんでした\nFAIL\nexit status 1\nFAIL\tkoshin\t0.055s"
     },
     "firstUnread": {
-      "input": "821560c4b76235ca",
+      "input": "d450f51802dc54a2",
       "code": 1,
       "output": "--- FAIL: TestUpdate (0.00s)\n    history_test.go:10: 初めて確かめたときの新しい記事 = 1件、期待した値は0件\n    history_test.go:16: 未読の付き方が違う: [{Title:2 URL:/2 Date:0001-01-01 00:00:00 +0000 UTC Unread:true} {Title:1 URL:/1 Date:0001-01-01 00:00:00 +0000 UTC Unread:true}]\nFAIL\nexit status 1\nFAIL\tkoshin\t0.056s"
     }

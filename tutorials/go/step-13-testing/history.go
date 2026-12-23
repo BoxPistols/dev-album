@@ -5,6 +5,7 @@ const keepItems = 200
 
 // Historyは、1つのサイトについて覚えておくこと。
 type History struct {
+	Read  bool   `json:"read"` // 1度でも読めたか
 	Items []Item `json:"items"`
 	Error string `json:"error,omitempty"`
 }
@@ -22,7 +23,8 @@ func (h *History) update(result Result) int {
 		seen[item.key()] = true
 	}
 	fresh := pickNew(result.Feed.Items, seen)
-	if len(h.Items) == 0 {
+	if !h.Read {
+		h.Read = true
 		h.Items = fresh
 		return 0
 	}

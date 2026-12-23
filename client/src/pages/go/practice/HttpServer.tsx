@@ -86,6 +86,10 @@ export default function HttpServer() {
             は、サイトの返事を待つ間、ロックを外します。待つ間も、画面で記事を読んだり、サイトを足したりできます。
           </li>
           <li>
+            <Code>add</Code>も、<Code>siteTimeout</Code>
+            までしか待ちません。返事の無いサイトを足そうとしても、画面が待ち続けることはありません。
+          </li>
+          <li>
             <Code>SiteView</Code>の中に<Code>Site</Code>
             とだけ書くと、<Code>Site</Code>
             のフィールドが、そのまま入ります。

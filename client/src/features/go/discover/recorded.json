@@ -24,7 +24,7 @@
   },
   "runs": {
     "test": {
-      "input": "6a2e42b6982a8470",
+      "input": "ee42e80c89f14191",
       "code": 0,
       "output": "=== RUN   TestFeedLinks\n--- PASS: TestFeedLinks (0.00s)\nPASS\nok  \tkoshin\t0.005s"
     }

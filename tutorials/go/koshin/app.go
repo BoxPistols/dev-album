@@ -106,6 +106,8 @@ func (a *App) add(ctx context.Context, address string) error {
 	if err != nil {
 		return err
 	}
+	ctx, cancel := context.WithTimeout(ctx, siteTimeout)
+	defer cancel()
 	address, feed, err := discover(ctx, address)
 	if err != nil {
 		return err

@@ -24,7 +24,7 @@
   },
   "runs": {
     "serve": {
-      "input": "f96fb498dc8a79cc",
+      "input": "fcc5efaa282ad48c",
       "code": 1,
       "output": "更新チェッカー: http://localhost:8321\n止めるときはCtrl+C\nsignal: interrupt"
     }

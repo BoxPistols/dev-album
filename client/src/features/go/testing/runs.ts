@@ -36,7 +36,7 @@ export const RUNS = {
     patch: [
       {
         file: "history.go",
-        from: "	if len(h.Items) == 0 {\n		h.Items = fresh\n		return 0\n	}\n",
+        from: "	if !h.Read {\n		h.Read = true\n		h.Items = fresh\n		return 0\n	}\n",
         to: "",
       },
     ],

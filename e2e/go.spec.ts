@@ -22,6 +22,10 @@ for (const path of ["/go", APP]) {
 
     await expect(body.getByText("準備ができました")).toBeVisible();
     await body.getByRole("button", { name: "いま確かめる" }).click();
+    // キーボードで続けて押せるように、選んでいた場所を残す
+    await expect(
+      body.getByRole("button", { name: "いま確かめる" }),
+    ).toBeFocused();
     await expect(
       body.getByRole("heading", { name: /^新しい記事\s1件$/ }),
     ).toBeVisible();

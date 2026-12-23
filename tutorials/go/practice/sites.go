@@ -19,6 +19,7 @@ type site struct {
 }
 
 type post struct {
+	id    string // URLの最後に付ける。動かし直しても、前に足した記事と重ならないようにする
 	title string
 	at    time.Time
 }
@@ -48,7 +49,7 @@ func posts(title1 string, hours1 int, title2 string, hours2 int) []post {
 	ago := func(hours int) time.Time {
 		return time.Now().Add(-time.Duration(hours) * time.Hour)
 	}
-	return []post{{title1, ago(hours1)}, {title2, ago(hours2)}}
+	return []post{{"2", title1, ago(hours1)}, {"1", title2, ago(hours2)}}
 }
 
 // addPostは、記事を1件足して、その題名を返す。
@@ -56,7 +57,8 @@ func (s *site) addPost() string {
 	mu.Lock()
 	defer mu.Unlock()
 	title := s.next[len(s.posts)%len(s.next)]
-	s.posts = append([]post{{title, time.Now()}}, s.posts...)
+	now := time.Now()
+	s.posts = append([]post{{fmt.Sprint(now.UnixMilli()), title, now}}, s.posts...)
 	return title
 }
 
@@ -81,8 +83,8 @@ func (s *site) feed() string {
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, `<?xml version="1.0" encoding="UTF-8"?>`+"\n"+head+"\n", s.name)
-	for i, p := range s.posts {
-		link := fmt.Sprintf("%s%s#%d", base, s.path, len(s.posts)-i)
+	for _, p := range s.posts {
+		link := base + s.path + "#" + p.id
 		fmt.Fprintf(&out, "  "+item+"\n", html.EscapeString(p.title), link, p.at.Format(layout))
 	}
 	return out.String() + foot + "\n"

@@ -19,3 +19,11 @@ func TestUpdate(t *testing.T) {
 		t.Errorf("読めなかったときに、覚えた記事が変わった: %+v", history)
 	}
 }
+
+func TestUpdateFromEmpty(t *testing.T) {
+	var history History
+	history.update(Result{}) // 記事が、まだ1件も無いサイト
+	if got := history.update(Result{Feed: Feed{Items: []Item{{Title: "1"}}}}); got != 1 {
+		t.Errorf("最初の記事 = %d件、期待した値は1件", got)
+	}
+}

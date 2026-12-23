@@ -50,7 +50,7 @@ export const BOARDS = [
     run: RUNS.firstUnread,
     change: {
       file: "history.go",
-      text: "updateから、len(h.Items) == 0のときの処理を消す",
+      text: "updateから、初めて読めたとき（!h.Read）の処理を消す",
     },
     note: "サイトを足したときに、前からある記事が、全部未読で並びます。",
   },
@@ -66,4 +66,5 @@ export const TEST_ROWS = [
   ["TestFetchFeed", "記事のURLが、開ける形になる"],
   ["TestFetchFeedFailure", "404と時間切れを、見分けられる"],
   ["TestUpdate", "初めて読んだ記事は既読、増えた記事は未読になる"],
+  ["TestUpdateFromEmpty", "記事が無かったサイトの、最初の1件も知らせる"],
 ] as const;

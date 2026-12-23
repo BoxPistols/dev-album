@@ -82,6 +82,10 @@ export default function Generics() {
             は、スライスの中身を1つずつ渡す印です。新しい記事が前に来ます。
           </li>
           <li>
+            <Code>Read</Code>は、初めて読めたときに<Code>true</Code>
+            になります。記事が無かったサイトの、最初の1件も知らせられます。
+          </li>
+          <li>
             読めなかったときは、理由だけを覚えて、記事はそのまま残します。
           </li>
         </Bullets>
@@ -117,7 +121,7 @@ export default function Generics() {
           </li>
           <li>
             <Code>replaceFile</Code>
-            は、別の名前で書き終えてから、入れ替えます。書いている途中でPCが止まっても、前の中身が残ります。
+            は、別の名前で書き終えてから、入れ替えます。書いている途中でアプリが止まっても、前の中身が残ります。
           </li>
         </Bullets>
         <p>

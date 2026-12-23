@@ -47,8 +47,8 @@ func (s *site) showPage(w http.ResponseWriter, r *http.Request) {
 	mu.Lock()
 	defer mu.Unlock()
 	body := `<link rel="alternate" type="application/rss+xml" href="/` + s.path + `.xml"><ul>`
-	for i, p := range s.posts {
-		body += fmt.Sprintf(`<li id="%d">%s</li>`, len(s.posts)-i, html.EscapeString(p.title))
+	for _, p := range s.posts {
+		body += fmt.Sprintf(`<li id="%s">%s</li>`, p.id, html.EscapeString(p.title))
 	}
 	fmt.Fprint(w, page(s.name, body+"</ul>"))
 }

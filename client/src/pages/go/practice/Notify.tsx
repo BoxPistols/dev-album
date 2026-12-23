@@ -87,7 +87,9 @@ export default function Notify() {
           </li>
           <li>
             <Code>server.Shutdown</Code>
-            は、返している途中のものを返し終えてから、サーバーを止めます。
+            は、返している途中のものを返し終えるまで待ちます。待つ間に取りに行っている通信は、
+            <Code>BaseContext</Code>で渡した<Code>ctx</Code>
+            が取り消すので、すぐに終わります。
           </li>
         </Bullets>
       </Section>
@@ -103,7 +105,7 @@ export default function Notify() {
         />
         <WriteCode
           file="web/main.js"
-          action="showから下を、全部置き換える"
+          action="「開いてあるサイトのURL」の行から下を、全部置き換える"
           code={jsSource
             .slice(jsSource.indexOf("/** 開いてあるサイトのURL"))
             .trimEnd()}

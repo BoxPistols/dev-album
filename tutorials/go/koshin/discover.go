@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"errors"
 	"html"
 	"io"
 	"net/url"
@@ -47,6 +48,12 @@ func discover(ctx context.Context, address string) (string, Feed, error) {
 		if feed, err := fetchFeed(ctx, candidate); err == nil {
 			return candidate, feed, nil
 		}
+	}
+	switch {
+	case ctx.Err() != nil:
+		return "", Feed{}, ctx.Err()
+	case !errors.Is(err, errNotFeed): // フィードだけれど、読めなかった
+		return "", Feed{}, err
 	}
 	return "", Feed{}, errNoFeed
 }

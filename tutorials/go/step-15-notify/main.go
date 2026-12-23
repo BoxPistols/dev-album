@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -40,12 +41,17 @@ func run(every time.Duration) error {
 	server := &http.Server{
 		Addr:    "127.0.0.1:8321",
 		Handler: newServer(app, os.DirFS("web")),
+		// 画面から頼まれた通信も、Ctrl+Cで取り消す
+		BaseContext: func(net.Listener) context.Context { return ctx },
 	}
-	go func() {
-		<-ctx.Done()
-		server.Shutdown(context.Background())
-	}()
-	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+	stopped := make(chan error, 1)
+	go func() { stopped <- server.ListenAndServe() }()
+	select {
+	case err := <-stopped: // ポートを使えないときなど
+		return err
+	case <-ctx.Done():
+	}
+	if err := server.Shutdown(context.Background()); err != nil {
 		return err
 	}
 	fmt.Println("止めました")

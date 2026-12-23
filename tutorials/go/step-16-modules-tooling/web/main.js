@@ -84,7 +84,6 @@ function show(sites) {
     .sort((a, b) => new Date(b.date ?? 0) - new Date(a.date ?? 0));
   find("count").textContent = fresh.length;
   document.title = fresh.length ? `(${fresh.length}) 更新チェッカー` : "更新チェッカー";
-  find("read-all").disabled = fresh.length === 0;
   find("fresh").replaceChildren(
     ...(fresh.length
       ? fresh.map((item) => itemRow(item, item.site))
@@ -128,6 +127,8 @@ async function busy(button, message, action) {
   find("status").textContent = message;
   await action();
   button.disabled = false;
+  // 押せなくしたボタンからは、選んでいた場所が外れる。続けて押せるように戻す
+  if (document.activeElement === document.body) button.focus();
 }
 
 find("check").onclick = (event) =>

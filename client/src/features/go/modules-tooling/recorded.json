@@ -3,24 +3,24 @@
   "snippets": {},
   "runs": {
     "tidy": {
-      "input": "c0500a9547fd8af2",
+      "input": "f0afdf538bd10563",
       "code": 0,
       "output": ""
     },
     "test": {
-      "input": "127b41e5315d2d94",
+      "input": "d6c202b52f97bfcb",
       "code": 0,
-      "output": "PASS\nok  \tkoshin\t0.061s"
+      "output": "PASS\nok  \tkoshin\t0.055s"
     },
     "help": {
-      "input": "df0e6a2a295a63e4",
+      "input": "2ab208d3a3ea5851",
       "code": 0,
-      "output": "Usage of /tmp/go-build4174128622/b001/exe/koshin:\n  -dir string\n    \t一覧を置くフォルダ（無ければ、OSの決めた場所）\n  -every duration\n    \t確かめる間隔 (default 30m0s)\n  -port string\n    \t画面を開くポート番号 (default \"8321\")\n  -quiet\n    \tブラウザを開かない"
+      "output": "Usage of /tmp/go-build1894854087/b001/exe/koshin:\n  -dir string\n    \t一覧を置くフォルダ（無ければ、OSの決めた場所）\n  -every duration\n    \t確かめる間隔 (default 30m0s)\n  -port string\n    \t画面を開くポート番号 (default \"8321\")\n  -quiet\n    \tブラウザを開かない"
     },
     "here": {
-      "input": "05e537bdc6d1c4af",
+      "input": "4eedd5595faee622",
       "code": 1,
-      "output": "更新チェッカー: http://localhost:8321\n一覧の場所: .\n止めるときはCtrl+C\n22:44 新しい記事0件\n止めました"
+      "output": "更新チェッカー: http://localhost:8321\n一覧の場所: .\n止めるときはCtrl+C\n23:01 新しい記事0件\n止めました"
     }
   }
 }

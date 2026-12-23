@@ -56,6 +56,10 @@ export default function Discover() {
             <Code>io.ReadAll</Code>で、いったん全部を受け取ります。
           </li>
           <li>
+            探すのは、全部で10秒までです。<Code>add</Code>
+            で決めた時間が、ここでの通信にも効きます。
+          </li>
+          <li>
             <Code>html.UnescapeString</Code>
             は、URLの中の<Code>&amp;amp;</Code>を<Code>&amp;</Code>
             に戻します。

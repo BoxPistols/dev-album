@@ -73,12 +73,19 @@ func run(dir string, every time.Duration, port string, quiet bool) error {
 	defer stop()
 	go app.watch(ctx, every)
 
-	server := &http.Server{Handler: newServer(app, web)}
-	go func() {
-		<-ctx.Done()
-		server.Shutdown(context.Background())
-	}()
-	if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
+	server := &http.Server{
+		Handler: newServer(app, web),
+		// 画面から頼まれた通信も、Ctrl+Cで取り消す
+		BaseContext: func(net.Listener) context.Context { return ctx },
+	}
+	stopped := make(chan error, 1)
+	go func() { stopped <- server.Serve(listener) }()
+	select {
+	case err := <-stopped: // ポートを使えないときなど
+		return err
+	case <-ctx.Done():
+	}
+	if err := server.Shutdown(context.Background()); err != nil {
 		return err
 	}
 	fmt.Println("止めました")
