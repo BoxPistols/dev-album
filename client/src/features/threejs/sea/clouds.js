@@ -131,6 +131,7 @@ let tile = 0;
 function drawTile(index, amount) {
   panoPass.blendAlpha = amount;
   pano.scissor.set((index % COLS) * PANO_W / COLS, Math.floor(index / COLS) * PANO_H / ROWS, PANO_W / COLS, PANO_H / ROWS);
+  pano.texture.generateMipmaps = amount < 1 || index === COLS * ROWS - 1;   // 縮小した画像は、最後に1回だけ作る
   drawPass(panoPass, pano);
 }
 // 雲はゆっくり動くので、空の画像を小さく分け、1フレームに1つずつ更新する。太陽や雲の量が変わったときだけ、全部を描き直す

@@ -115,7 +115,7 @@ export default function OceanHdrPage() {
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         求めた倍率は、前のフレームの値に少しずつ混ぜます。視点を動かしたときに、明るさがゆっくり追いつくのはこのためです。
-        最初の向きで測ると、太陽の高さが5度のときの倍率は約0.6、1度まで沈むと約1.6でした。
+        最初の向きで測ると、太陽の高さが5度のときの倍率は0.5台、1度まで沈むと約1.5でした。波が動くので、同じ場面でも1割ほど上下します。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">にじみ（ブルーム）は、強い光の回り込み</h2>
