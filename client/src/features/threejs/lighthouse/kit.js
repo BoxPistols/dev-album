@@ -1,4 +1,4 @@
-// ---- 模型を作る道具：塗料と素材、物の置き方、角を丸めた円柱 ----
+// ---- 模型を作る道具：材質、物の置き方、角を丸めた円柱 ----
 const { MeshStandardMaterial, MeshPhysicalMaterial, Vector2, Vector3 } = THREE;
 const relief = (n) => new Vector2(n, n);                 // 凹凸の画像をどれだけ効かせるか
 const paint = {
@@ -24,7 +24,7 @@ const paint = {
     color: 0xfff2d0, roughness: 0.3, emissive: 0xffc765, emissiveIntensity: 1.4,
   }),
 };
-// 形と素材から物を作り、親の中の決まった位置に置く
+// 形と材質から物を作り、親の中の決まった位置に置く
 function put(parent, shape, material, x, y, z) {
   const part = new THREE.Mesh(shape, material);
   part.position.set(x, y, z);

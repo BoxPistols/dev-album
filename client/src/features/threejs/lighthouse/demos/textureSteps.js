@@ -12,12 +12,6 @@ function arrange() {
 }
 arrange();
 window.addEventListener('resize', arrange);
-// 窓台は小さく、石積みの絵がまるごと縮んで入るので、漆喰に替える
-lighthouse.traverse((part) => {
-  if (part.material === paint.stone && part.parent !== lighthouse) part.material = paint.white;
-});
-// 木の画像は上下の端がつながらないので、1枚ごとに折り返して並べる
-for (const map of Object.values(wood)) map.wrapT = THREE.MirroredRepeatWrapping;
 
 // ---- 石の粗さの画像：へこみに波しぶきが残り、そこだけつやがある ----
 stone.roughnessMap = paintMap((i) => {

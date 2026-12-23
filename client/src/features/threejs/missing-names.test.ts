@@ -36,6 +36,7 @@ function missingNames(code: string): string[] {
     if (node.type === "VariableDeclarator") declare(node.id);
     if (/Function|^Class/.test(node.type)) declare(node.id, node.params);
     if (node.type === "CatchClause") declare(node.param);
+    if (/^Import.*Specifier$/.test(node.type)) declare(node.local);
     // `a.b`や`{ b: 1 }`のbは、変数ではなくプロパティの名前
     const label = node.computed ? undefined : node.type === "MemberExpression" ? node.property : node.key;
     for (const child of childrenOf(node)) if (child !== label) visit(child);
@@ -45,7 +46,7 @@ function missingNames(code: string): string[] {
 }
 
 /** デモの枠の中に、はじめからある名前 */
-const BROWSER = new Set(["THREE", "window", "document", "matchMedia", "IntersectionObserver", "Path2D"]);
+const BROWSER = new Set(["THREE", "window", "document", "matchMedia", "IntersectionObserver", "Path2D", "innerWidth", "innerHeight"]);
 
 const FLIGHT: FlightPage[] = ["overview", "aircraft", "terrain", "physics", "camera", "hud-gameloop"];
 const HARBOR: HarborDemoName[] = [

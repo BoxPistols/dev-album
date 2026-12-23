@@ -99,12 +99,10 @@ function label() {
 const drawLayers = draw;
 draw = () => {
   camera.updateMatrixWorld();
-  if (!main.seen.equals(camera.matrixWorld)) redraw();   // 視点が動いたら、最初から重ね直す
-  const before = main.count;
-  drawLayers();
+  const drawn = drawLayers();
   placeCamera();                                         // レンズの中でずらした分を、元に戻す
   camera.updateMatrixWorld();
-  if (main.count !== before) label();                    // 重ね終わったら、ラベルもそのまま残す
+  if (drawn) label();                                    // 重ね終わったら、ラベルもそのまま残す
 };
 
 // ---- 操作：ピントの合う距離と、レンズの直径を変える ----

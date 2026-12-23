@@ -81,10 +81,7 @@ const list = (title, { position, rotation }) => `<b>${title}</b>
 const drawLayers = draw;
 draw = () => {
   camera.updateMatrixWorld();
-  if (!main.seen.equals(camera.matrixWorld)) redraw();   // 視点が動いたら、最初から重ね直す
-  const before = main.count;
-  drawLayers();
-  if (main.count === before) return;                     // 重ね終わったら、ラベルもそのまま残す
+  if (!drawLayers()) return;                             // 重ね終わったら、ラベルもそのまま残す
   for (const { bar, letter, y, shift } of arms) place(letter, bar, 0, y, 0, shift);
   if (innerWidth < 560) {                                // 狭い画面では、上の左右の角に置く
     childCard.style.transform = 'translate(10px, 10px)';

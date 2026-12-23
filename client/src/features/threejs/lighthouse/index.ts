@@ -78,7 +78,7 @@ const PARTS = {
   studio: { name: "撮影台（照明・影・床）", code: studio, page: "basics/light" },
   layers: { name: "重ね描き", code: layers, page: "basics/renderer" },
   maps: { name: "質感の画像（漆喰・石積み・木）", code: maps, page: "applied/textures" },
-  kit: { name: "素材と、形を作る道具", code: kit, page: "basics/geometry" },
+  kit: { name: "材質と、形を作る道具", code: kit, page: "basics/geometry" },
   model: { name: "灯台の模型", code: model, page: "basics/geometry" },
 } as const satisfies Record<string, { name: string; code: string; page: BasicsPage }>;
 

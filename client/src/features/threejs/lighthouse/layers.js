@@ -44,7 +44,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.8;
 
 // n番目の点が、それまでの点のすき間に入る列（0〜1）。乱数より早く、むらが消える
-const STEPS = [0.7548776662, 0.5698402910, 0.8191725134, 0.6710436067, 0.5497004779, 0.4501];
+const STEPS = [0.7548776662, 0.5698402910, 0.8191725134, 0.6710436067, 0.5497004779, 0.2360679775];
 const spread = (n, k) => (0.5 + (n + 1) * STEPS[k]) % 1;
 for (const lamp of LAMPS) lamp.size = Math.sqrt(lamp.w * lamp.h) / lamp.panel.position.length();
 dome.size = 1.6;                                         // 照明の大きさ ÷ 距離
@@ -86,7 +86,8 @@ function shoot(film, eye, w, h) {
   }
   if (moving || !film.seen.equals(eye.matrixWorld)) film.count = 0;
   film.seen.copy(eye.matrixWorld);
-  for (const end = Math.min(STILL, film.count + LAYERS); film.count < end; film.count++) {
+  const end = Math.min(STILL, film.count + LAYERS), drawn = film.count < end;   // drawnは、重ね終わるとfalse
+  for (; film.count < end; film.count++) {
     aim(film.count, eye);
     // 1画素の中でも、見る位置をずらす。平均すると、輪郭がなめらかになる
     eye.setViewOffset(w, h, spread(film.count, 4) - 0.5, spread(film.count, 5) - 0.5, w, h);
@@ -101,6 +102,7 @@ function shoot(film, eye, w, h) {
   }
   eye.clearViewOffset();
   renderer.setRenderTarget(null);
+  return drawn;
 }
 function show(film) {
   all.map.value = film.sum.texture;
@@ -137,8 +139,7 @@ films.push(main);
 draw = () => {
   camera.updateMatrixWorld();
   renderer.getDrawingBufferSize(pixels);
-  const before = main.count;
-  shoot(main, camera, pixels.x, pixels.y);
-  if (main.count === before && !moving) return;          // 重ね終わったら、画面はそのまま残す
-  show(main);
+  const drawn = shoot(main, camera, pixels.x, pixels.y);
+  if (drawn) show(main);                                 // 重ね終わったら、画面はそのまま残す
+  return drawn;
 };

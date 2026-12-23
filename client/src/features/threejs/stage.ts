@@ -61,7 +61,8 @@ canvas.addEventListener('pointermove', (e) => {
 ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));
 canvas.addEventListener('pointerleave', () => { if (!held.size) wheelOn = false; });
 canvas.addEventListener('wheel', (e) => {
-  if (!wheelOn) return;                          // 1回クリックするまでは、ページの移動に使う
+  // 1回クリックするまでと、距離を変えられないデモでは、ページの移動に使う
+  if (!wheelOn || view.minR === view.maxR) return;
   e.preventDefault();
   zoom(1 + e.deltaY * 0.001);
 }, { passive: false });

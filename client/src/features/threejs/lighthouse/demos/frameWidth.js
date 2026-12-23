@@ -81,7 +81,5 @@ listen(params, layout);
 draw = () => {
   camera.updateMatrixWorld();
   renderer.getDrawingBufferSize(pixels);
-  const before = main.count;
-  shoot(main, camera, Math.round(pixels.y * aspect), pixels.y);
-  if (main.count !== before) show(main);
+  if (shoot(main, camera, Math.round(pixels.y * aspect), pixels.y)) show(main);
 };
