@@ -32,9 +32,12 @@ function scrollToHash() {
   if (!hash) return;
   // ID付与後にスクロールするため少し遅延
   setTimeout(() => {
+    // 待つ間に「戻る」で#が変わっていたら送らない。ブラウザが戻した位置から外れる
+    if (window.location.hash.slice(1) !== hash) return;
     const target = document.getElementById(decodeURIComponent(hash));
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // なめらかに動かすと、動いている間に「戻る」を押したとき、元の位置に戻らない
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
       target.classList.add('search-highlight');
       setTimeout(() => target.classList.remove('search-highlight'), 2000);
     }

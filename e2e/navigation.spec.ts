@@ -33,9 +33,12 @@ test("図をあとから描くページでも、「戻る」で元の位置に�
   // Webフォントが届く前に描いた図は、覚えずに描き直す。届く順番で結果が変わらないように止める
   await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
   const diagrams = page.locator(".mermaid-svg svg");
+  // Mermaidの読み込みは、遅いマシンでは既定の5秒を超える
   const drawn = async () => {
-    await expect(diagrams.first()).toBeVisible();
-    await expect(page.getByText("図を描画中…")).toHaveCount(0);
+    await expect(diagrams.first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("図を描画中…")).toHaveCount(0, {
+      timeout: 15_000,
+    });
   };
 
   await page.goto("/infra/aws/iam-account");
@@ -57,7 +60,7 @@ test("図をあとから描くページでも、「戻る」で元の位置に�
   await expect.poll(() => scrollY(page)).toBe(reading);
 });
 
-test("今いるページの見出しを検索から選ぶと、その見出しに着く", async ({
+test("今いるページの見出しを検索から選ぶと、その見出しに着く。すぐに「戻る」を押しても、元の位置に戻る", async ({
   page,
 }) => {
   const path = "/react/react-basics/components";
@@ -67,11 +70,24 @@ test("今いるページの見出しを検索から選ぶと、その見出し�
     exact: true,
   });
   await expect(heading).toBeVisible();
+  await scrollTo(page, 6000);
   await expect(heading).not.toBeInViewport();
 
-  await page
-    .getByPlaceholder("全マニュアルを検索...")
-    .fill("関数コンポーネント");
-  await page.locator(`a[href="${path}#関数コンポーネント"]`).click();
+  const search = page.getByPlaceholder("全マニュアルを検索...");
+  const result = page.locator(`a[href="${path}#関数コンポーネント"]`);
+  await search.fill("関数コンポーネント");
+  await result.click();
   await expect(heading).toBeInViewport();
+  await page.goBack();
+  await expect.poll(() => scrollY(page)).toBe(6000);
+
+  // 見出しへ送る前と、送った直後に戻る。戻ったあとで動かないことを、間を空けて見る
+  for (const wait of [0, 300]) {
+    await search.fill("関数コンポーネント");
+    await result.click();
+    await page.waitForTimeout(wait);
+    await page.goBack();
+    await page.waitForTimeout(1_800);
+    expect(await scrollY(page), `${wait}ms後に戻る`).toBe(6000);
+  }
 });
