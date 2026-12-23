@@ -65,6 +65,87 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/rust",
   },
   {
+    id: "2026-12-23-threejs-ocean-sky",
+    date: "2026-12-23",
+    title: "空と雲を計算で描く",
+    description:
+      "空気とちりで光が散る量を計算し、昼の青空から夕焼けまでを1つの式で描くページを、海のシェーダー編に追加した。雲は立体の濃さから光の届き方を求め、太陽の高さ・もやの濃さ・雲の量をスライダーで変えられる。",
+    category: "feature",
+    link: "/threejs/ocean/sky",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-fft",
+    date: "2026-12-23",
+    title: "風から波を作る（FFT）",
+    description:
+      "風速と吹き渡る距離から数万本の波の強さを決め、逆FFTでまとめて足すページを、海のシェーダー編に追加した。波の強さ・高さ・泡の途中の画像を、海と並べて見られる。",
+    category: "feature",
+    link: "/threejs/ocean/fft",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-surface",
+    date: "2026-12-23",
+    title: "海面の光",
+    description:
+      "空の映り込み・太陽の反射・波を透ける光・泡を1つずつ切り替えるページを、海のシェーダー編に追加した。画素より細かい波を、ばらつきとして残す方法も確かめられる。",
+    category: "feature",
+    link: "/threejs/ocean/surface",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-hdr",
+    date: "2026-12-23",
+    title: "HDRと後処理",
+    description:
+      "画面の範囲を超える明るさのまま描き、にじみ・自動露出・トーンマッピングで画面の色に直すページを、海のシェーダー編に追加した。処理を1つずつ外して、役割を見比べられる。",
+    category: "feature",
+    link: "/threejs/ocean/hdr",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-voyage",
+    date: "2026-12-23",
+    title: "船を浮かべて仕上げる",
+    description:
+      "GPUで作った波の高さを受け取って船を揺らし、水面に船を映し、航跡の泡を残すページを、海のシェーダー編に追加した。昼・朝・夕方・荒れた海を切り替えられる。",
+    category: "feature",
+    link: "/threejs/ocean/voyage",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-gerstner-slab",
+    date: "2026-12-23",
+    title: "Gerstner波のデモを、断面の見える海に変えた",
+    description:
+      "波の形が横からも読み取れるように、海を四角く切り出した。重ねる波を増やし、動きを止めるボタンと全画面のボタンも付けた。",
+    category: "update",
+    link: "/threejs/ocean/gerstner",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-normals-slab",
+    date: "2026-12-23",
+    title: "波の法線のデモを、断面の見える海に変えた",
+    description:
+      "Gerstner波のページと同じ切り出した海にそろえ、法線の求め方を切り替えたときの陰影の違いを見やすくした。動きを止めて見比べられる。",
+    category: "update",
+    link: "/threejs/ocean/normals",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-color-horizon",
+    date: "2026-12-23",
+    title: "海の色のデモを、水平線まで続く海に変えた",
+    description:
+      "海の広さを、80m四方の板から水平線まで広げ、重ねる波も4本から16本に増やした。「止める」を押した状態で設定を行き来すると、同じ瞬間の波で見比べられる。",
+    category: "update",
+    link: "/threejs/ocean/color",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-finish-lod",
+    date: "2026-12-23",
+    title: "細部と仕上げのデモで、手前ほど細かく分割するようにした",
+    description:
+      "板の頂点を手前に集めて、同じ三角形の数で近くの波を細かく描く。動きを止める手段についての説明と、次のページへのつながりも足した。",
+    category: "update",
+    link: "/threejs/ocean/finish",
+  },
+  {
     id: "2026-12-22-os-command-comment",
     date: "2026-12-22",
     title: "OSコマンドインジェクションのコード例の説明を、実際の検証に合わせた",

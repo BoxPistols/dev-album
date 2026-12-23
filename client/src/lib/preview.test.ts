@@ -342,6 +342,10 @@ function App() { return <div css={css\`color: red;\`}>x</div>; }`;
 // buildThreePreviewHtml
 // ============================================================
 describe("buildThreePreviewHtml", () => {
+  it("エラー欄は、空の間は場所を取らない（3Dの下端が枠からはみ出さないように）", () => {
+    expect(buildThreePreviewHtml("const a = 1;")).toMatch(/#error:empty\s*\{\s*display:\s*none;\s*\}/);
+  });
+
   it("セルフホストの Three.js を含む", () => {
     const html = buildThreePreviewHtml("const scene = new THREE.Scene();");
     expect(html).toContain("/vendor/three-0.160.1.min.js");

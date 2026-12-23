@@ -70,7 +70,7 @@ pnpm dev
 | Git / GitHub 入門 | 基本操作、ブランチ、PR、AI エージェント連携 |
 | React / TypeScript / Next.js入門 | React 19、Next.js 16、CSS、Storybook、a11y、アーキテクチャ |
 | Claude Code & 開発環境 | CLI、MCP、AI コーディングエージェント、Hooks、CI/CD |
-| Three.js / React Three Fiber 入門 | シーン構築、R3F、飛行シミュレーション |
+| Three.js / React Three Fiber入門 | シーン構築、R3F、飛行シミュレーション、海のシェーダー |
 | p5.js / ジェネラティブアート入門 | 図形と色、三角関数、乱数とノイズ、フラクタル、カメラと音、3D、ゲーム、物理シミュレーション、作品の公開 |
 | AI / Python / 機械学習 | Python・機械学習・LLM・LMOps の基礎 |
 | UX デザイン入門 | ユーザーリサーチからプロトタイピング・評価まで |
@@ -97,7 +97,7 @@ client/src/
 │   └── ...
 ├── contexts/            ThemeContext, LayoutContext
 ├── data/                トレーニングチャレンジ、お知らせ
-├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview）
+├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── features/security/   Webセキュリティの演習の模擬環境
 ├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）

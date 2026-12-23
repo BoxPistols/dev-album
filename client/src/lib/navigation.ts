@@ -522,6 +522,11 @@ export const pages: PageInfo[] = [
   { step: 36, path: '/threejs/ocean/normals', title: '波の法線と光', sectionId: 'ocean', manualId: 'threejs' },
   { step: 37, path: '/threejs/ocean/color', title: '海の色・空・泡', sectionId: 'ocean', manualId: 'threejs' },
   { step: 38, path: '/threejs/ocean/finish', title: '細部と仕上げ', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 39, path: '/threejs/ocean/sky', title: '空と雲を計算で描く', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 40, path: '/threejs/ocean/fft', title: '風から波を作る（FFT）', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 41, path: '/threejs/ocean/surface', title: '海面の光', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 42, path: '/threejs/ocean/hdr', title: 'HDRと後処理', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 43, path: '/threejs/ocean/voyage', title: '船を浮かべて仕上げる', sectionId: 'ocean', manualId: 'threejs' },
 
   // ===========================
   // Claude Code マニュアル (40ページ)

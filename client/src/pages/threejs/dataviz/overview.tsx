@@ -72,7 +72,7 @@ export default function DatavizOverviewPage() {
 
       <h2 className="text-2xl font-bold mb-4">この編で組み立てるもの</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        下のプレビューは、2〜3ページ目の内容だけで作った地形です。ドラッグで回し、ホイールで寄れます。
+        下のプレビューは、2〜3ページ目の内容だけで作った地形です。ドラッグで回し、1回クリックしてからホイールで寄れます。
         「高さの強調」を変えると、深さの方向だけが伸び縮みします。
       </p>
       <Demo
