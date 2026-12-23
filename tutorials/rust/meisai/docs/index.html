@@ -14,11 +14,14 @@
         カードの明細から、毎月続いている支払いを見つけます。明細はブラウザの中で読み、送信も保存もしません。
       </p>
       <form>
-        <label for="file">明細のCSV</label>
-        <input type="file" id="file" accept=".csv,text/csv" />
+        <label for="files">明細のCSV（いくつでも）</label>
+        <input type="file" id="files" accept=".csv,text/csv" multiple />
         <button type="button" id="sample">サンプルで試す</button>
       </form>
-      <p id="status" role="status">準備しています</p>
+      <div role="status">
+        <p id="status">準備しています</p>
+        <ul id="notes"></ul>
+      </div>
 
       <div id="result" hidden>
         <section>

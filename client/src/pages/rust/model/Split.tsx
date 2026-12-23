@@ -1,8 +1,8 @@
-import { ArrowRight, FileCode2 } from "lucide-react";
 import Quiz from "@/components/Quiz";
 import ByteRuler from "@/features/rust/split/ByteRuler";
 import SplitTracer from "@/features/rust/split/SplitTracer";
 import { FILES, FIXES, RUNS, SNIPPETS } from "@/features/rust/split/data";
+import Compare from "@/features/rust/ui/Compare";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
@@ -20,9 +20,9 @@ const FIRST_MAIN = `fn main() {
 }`;
 
 const MODULES = [
-  { js: "export function splitLine", rust: "pub fn split_line" },
-  { js: 'import * as csv from "./csv"', rust: "mod csv;" },
-  { js: "csv.splitLine(line)", rust: "csv::split_line(line)" },
+  { ts: "export function splitLine", rust: "pub fn split_line" },
+  { ts: 'import * as csv from "./csv"', rust: "mod csv;" },
+  { ts: "csv.splitLine(line)", rust: "csv::split_line(line)" },
 ];
 
 export default function Split() {
@@ -107,33 +107,9 @@ export default function Split() {
       <Section title="別のファイルの関数を呼ぶ">
         <p>
           <Code>csv.rs</Code>の関数を、<Code>main.rs</Code>
-          から呼びます。JavaScriptの書き方と並べると、こうなります。
+          から呼びます。TypeScriptの書き方と並べると、こうなります。
         </p>
-        <ul className="not-prose space-y-2">
-          {MODULES.map(({ js, rust }) => (
-            <li
-              key={rust}
-              className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-xs text-foreground sm:flex-row sm:items-center sm:gap-3"
-            >
-              <code className="min-w-0 flex-1 break-words text-muted-foreground">
-                {js}
-              </code>
-              <ArrowRight
-                size={16}
-                aria-hidden="true"
-                className="hidden shrink-0 text-primary sm:block"
-              />
-              <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                <FileCode2
-                  size={14}
-                  aria-hidden="true"
-                  className="shrink-0 text-primary"
-                />
-                <code className="min-w-0 break-words font-bold">{rust}</code>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Compare pairs={MODULES} />
         <WriteCode
           file="src/main.rs"
           action="全体を書き換える"

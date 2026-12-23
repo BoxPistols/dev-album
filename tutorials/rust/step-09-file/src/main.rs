@@ -1,7 +1,7 @@
 mod csv;
 
 use std::error::Error;
-use std::{env, fs, process};
+use std::{env, fs, io, process};
 
 use encoding_rs::SHIFT_JIS;
 
@@ -13,24 +13,26 @@ fn main() {
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
-    let path = env::args()
-        .nth(1)
-        .ok_or("使い方: cargo run -- 明細のファイル")?;
-    let statement = csv::parse(&read_text(&path)?)?;
-    show(&statement);
+    let paths: Vec<String> = env::args().skip(1).collect();
+    if paths.is_empty() {
+        return Err("使い方: cargo run -- 明細のファイル".into());
+    }
+    for path in &paths {
+        println!("{path}");
+        let statement = csv::parse(&read_text(path)?)?;
+        show(&statement);
+    }
     Ok(())
 }
 
 /// ファイルを読む。UTF-8でなければ、Shift_JISとして読む
-fn read_text(path: &str) -> Result<String, String> {
-    let bytes = fs::read(path).map_err(|error| format!("{path}を開けません: {error}"))?;
-    match String::from_utf8(bytes) {
-        Ok(text) => Ok(text),
-        Err(error) => {
-            let (text, _, _) = SHIFT_JIS.decode(error.as_bytes());
-            Ok(text.into_owned())
-        }
+fn read_text(path: &str) -> Result<String, io::Error> {
+    let bytes = fs::read(path)?;
+    if let Ok(text) = str::from_utf8(&bytes) {
+        return Ok(text.to_string());
     }
+    let (text, _, _) = SHIFT_JIS.decode(&bytes);
+    Ok(text.into_owned())
 }
 
 fn show(statement: &csv::Statement) {

@@ -2,15 +2,30 @@
 /* eslint-disable */
 
 /**
- * 明細を読み、集計の結果をJSONで返す
+ * 読み込んだ明細。JavaScriptからはクラスとして使う
  */
-export function analyze(text: string): string;
+export class Meisai {
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * 明細を1つ足す。読めずに飛ばした行の番号を返す
+     */
+    add(text: string): Uint32Array;
+    constructor();
+    /**
+     * 足した明細を集計し、結果をJSONの文字列で返す
+     */
+    report(): string;
+}
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly analyze: (a: number, b: number) => [number, number, number, number];
+    readonly __wbg_meisai_free: (a: number, b: number) => void;
+    readonly meisai_add: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly meisai_new: () => number;
+    readonly meisai_report: (a: number) => [number, number, number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

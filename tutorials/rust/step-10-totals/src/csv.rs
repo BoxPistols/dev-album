@@ -18,7 +18,7 @@ pub struct Month {
 
 impl Month {
     /// 年か月が範囲の外なら、Noneを返す
-    fn new(year: u16, month: u8) -> Option<Month> {
+    pub fn new(year: u16, month: u8) -> Option<Month> {
         if (2000..=2099).contains(&year) && (1..=12).contains(&month) {
             Some(Month { year, month })
         } else {
@@ -67,8 +67,16 @@ struct Columns {
 }
 
 const DATE: &[&str] = &["日付", "利用日", "取引日", "年月日"];
-const SHOP: &[&str] = &["店名", "利用先", "利用店", "利用場所", "摘要", "内容"];
-const YEN: &[&str] = &["金額"];
+const SHOP: &[&str] = &[
+    "店名",
+    "利用先",
+    "利用店",
+    "利用場所",
+    "利用箇所",
+    "内容",
+    "摘要",
+];
+const YEN: &[&str] = &["金額", "利用額"];
 
 /// 明細を読む。日付の列がある最初の行を見出しとし、その下を1行ずつ読む
 pub fn parse(text: &str) -> Result<Statement, ParseError> {

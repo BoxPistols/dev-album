@@ -1,6 +1,7 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import Examples from "../ui/Examples";
 import LabFrame from "../ui/LabFrame";
+import TextField from "../ui/TextField";
 
 const EXAMPLES = [
   { label: "動画見放題", value: "動画見放題" },
@@ -13,7 +14,6 @@ const bytesOf = (text: string) => encoder.encode(text);
 /** 店名の文字が、メモリの中で何バイトずつ並ぶかを見る */
 export default function ByteRuler() {
   const [text, setText] = useState(EXAMPLES[0].value);
-  const inputId = useId();
   const chars = [...text];
   return (
     <LabFrame
@@ -21,21 +21,7 @@ export default function ByteRuler() {
       hint="店名を書き換えると、1文字が何バイトになるかが分かります。"
     >
       <Examples items={EXAMPLES} value={text} onPick={setText} />
-      <div>
-        <label
-          htmlFor={inputId}
-          className="mb-1 block text-xs text-muted-foreground"
-        >
-          店名
-        </label>
-        <input
-          id={inputId}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          autoComplete="off"
-          className="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        />
-      </div>
+      <TextField label="店名" value={text} onChange={setText} />
       <ul className="flex flex-wrap gap-2">
         {chars.map((c, i) => (
           <li

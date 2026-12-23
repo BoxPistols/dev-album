@@ -1,4 +1,4 @@
-import init, { analyze } from "./pkg/meisai.js";
+import init, { Meisai } from "./pkg/meisai.js";
 
 const find = (id) => document.getElementById(id);
 const yen = (value) => `${value.toLocaleString("ja-JP")}円`;
@@ -20,7 +20,7 @@ function fill(id, items, empty) {
     }
     return row;
   });
-  if (rows.length === 0) {
+  if (rows.length === 0 && empty) {
     const row = document.createElement("li");
     row.textContent = empty;
     rows.push(row);
@@ -28,21 +28,24 @@ function fill(id, items, empty) {
   find(id).replaceChildren(...rows);
 }
 
-/** 明細をRustに渡し、返ってきたJSONを画面に並べる */
-function show(name, text) {
-  let report;
-  try {
-    report = JSON.parse(analyze(text));
-  } catch (error) {
-    find("result").hidden = true;
-    find("status").textContent = `${name}: ${error.message}`;
-    return;
+/** 明細を1つずつRustに足し、まとめた結果を画面に並べる */
+function show(files) {
+  const meisai = new Meisai();
+  const notes = [];
+  for (const { name, text } of files) {
+    try {
+      const skipped = meisai.add(text);
+      if (skipped.length > 0) {
+        notes.push(`${name}: 読めずに飛ばした行 ${skipped.join("、")}`);
+      }
+    } catch (error) {
+      notes.push(`${name}: ${error.message}`);
+    }
   }
-  const { count, skipped, recurring, raises, months, shops } = report;
-  const skippedText = skipped.length
-    ? `（読めずに飛ばした行: ${skipped.join("、")}）`
-    : "";
-  find("status").textContent = `${name}: ${count}件を集計しました${skippedText}`;
+  const report = JSON.parse(meisai.report());
+  const { count, recurring, raises, months, shops } = report;
+  find("status").textContent = `${count}件を集計しました`;
+  fill("notes", notes.map((name) => ({ name })));
   find("yearly").textContent = yen(
     recurring.reduce((sum, item) => sum + item.yen * 12, 0),
   );
@@ -68,7 +71,7 @@ function show(name, text) {
     items.map(({ name, yen: value }) => ({ name, value: yen(value), bar: value }));
   fill("months", bars(months));
   fill("shops", bars(shops.slice(0, 5)));
-  find("result").hidden = false;
+  find("result").hidden = count === 0;
 }
 
 /** カードの明細はShift_JISのことが多い。UTF-8として読めなければShift_JISで読む */
@@ -82,13 +85,17 @@ function decode(bytes) {
 
 async function showSample() {
   const response = await fetch("sample.csv");
-  show("サンプル", await response.text());
+  show([{ name: "サンプル", text: await response.text() }]);
+}
+
+async function readFile(file) {
+  return { name: file.name, text: decode(await file.arrayBuffer()) };
 }
 
 await init();
 find("sample").addEventListener("click", showSample);
-find("file").addEventListener("change", async (event) => {
-  const [file] = event.target.files;
-  if (file) show(file.name, decode(await file.arrayBuffer()));
+find("files").addEventListener("change", async (event) => {
+  const files = [...event.target.files];
+  if (files.length > 0) show(await Promise.all(files.map(readFile)));
 });
 await showSample();

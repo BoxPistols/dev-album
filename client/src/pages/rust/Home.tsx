@@ -33,7 +33,7 @@ export default function Home() {
           </p>
           <MeisaiApp />
           <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
-            「日付（利用日）」「店名（利用先・摘要）」「金額」の列があるCSVを読めます。サンプルは架空の明細です。
+            「日付（利用日）」「店名（利用先・摘要）」「金額」の列があるCSVを読めます。1か月ごとに分かれた明細は、まとめて選べます。サンプルは架空の明細です。
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link href={chapters[0].pages[0].path} className={PRIMARY_BUTTON}>

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -13,16 +13,30 @@ import {
 } from "lucide-react";
 import sampleCsv from "@tutorials/rust/meisai/docs/sample.csv?raw";
 import {
+  LOAD_FAILED,
+  analyzeFiles,
   decodeCsv,
-  useReport,
+  useMeisai,
+  type FileNote,
   type Report,
+  type SourceFile,
   type Total,
 } from "../core/meisai";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../ui/buttons";
 
-const SAMPLE = { name: "サンプルの明細", text: sampleCsv };
+const SAMPLE: Picked = {
+  files: [{ name: "サンプルの明細", text: sampleCsv }],
+  tooLarge: [],
+};
 const MAX_BYTES = 5 * 1024 * 1024;
 const SHOP_LIMIT = 5;
+const SKIPPED_LIMIT = 5;
+
+interface Picked {
+  files: SourceFile[];
+  /** 大きすぎて読まなかったファイル */
+  tooLarge: FileNote[];
+}
 
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 
@@ -142,40 +156,82 @@ function RaisePanel({ items }: { items: Report["raises"] }) {
   );
 }
 
+/** 読めなかった明細と、読めずに飛ばした行 */
+function Notes({ notes }: { notes: FileNote[] }) {
+  const items = notes.filter((note) => note.message || note.skipped.length > 0);
+  if (items.length === 0) return null;
+  return (
+    <ul className="space-y-1">
+      {items.map(({ name, skipped, message }, i) => (
+        <li
+          key={i}
+          className="flex items-start gap-1.5 text-sm text-foreground"
+        >
+          <AlertTriangle
+            size={16}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0"
+          />
+          <span className="min-w-0 break-words">
+            {name}:{" "}
+            {message ??
+              `${skipped.length}行は日付・店名・金額を読めず、集計から外しました（${skipped.slice(0, SKIPPED_LIMIT).join("、")}行目${skipped.length > SKIPPED_LIMIT ? "など" : ""}）`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function readFiles(files: File[]): Promise<Picked> {
+  const small = files.filter((file) => file.size <= MAX_BYTES);
+  return {
+    files: await Promise.all(
+      small.map(async (file) => ({
+        name: file.name,
+        text: decodeCsv(await file.arrayBuffer()),
+      })),
+    ),
+    tooLarge: files
+      .filter((file) => file.size > MAX_BYTES)
+      .map((file) => ({
+        name: file.name,
+        skipped: [],
+        message: "5MBまでのCSVを選んでください",
+      })),
+  };
+}
+
 /** Rust（WebAssembly）で動く明細アプリ。明細はブラウザの外に出さない */
 export default function MeisaiApp() {
-  const [source, setSource] = useState(SAMPLE);
-  const [tooLarge, setTooLarge] = useState("");
+  const [picked, setPicked] = useState(SAMPLE);
   const fileRef = useRef<HTMLInputElement>(null);
   // 続けて選んだとき、先に選んだ明細で上書きしない
   const latest = useRef(0);
-  const result = useReport(source.text);
+  const state = useMeisai();
+  const result = useMemo(
+    () => (state === "ready" ? analyzeFiles(picked.files) : null),
+    [state, picked],
+  );
 
-  const pick = async (file: File) => {
+  const pick = async (files: File[]) => {
     const id = ++latest.current;
-    if (file.size > MAX_BYTES) {
-      setTooLarge(file.name);
-      return;
-    }
-    const text = decodeCsv(await file.arrayBuffer());
-    if (id !== latest.current) return;
-    setTooLarge("");
-    setSource({ name: file.name, text });
+    const next = await readFiles(files);
+    if (id === latest.current) setPicked(next);
   };
 
   const showSample = () => {
     latest.current++;
-    setTooLarge("");
-    setSource(SAMPLE);
+    setPicked(SAMPLE);
   };
 
   const status = () => {
-    if (tooLarge) return `${tooLarge}: 5MBまでのCSVを選んでください`;
-    if (!result) return "読み込んでいます";
-    if (!result.ok) return `${source.name}: ${result.message}`;
-    return `${source.name}: ${result.report.count}件を集計しました`;
+    if (state === "loading") return "読み込んでいます";
+    if (!result) return LOAD_FAILED;
+    const { files } = picked;
+    const from = files.length === 1 ? files[0].name : `${files.length}つの明細`;
+    return `${from}: ${result.report.count}件を集計しました`;
   };
-  const report = !tooLarge && result?.ok ? result.report : null;
 
   return (
     <div className="rounded-2xl border border-border bg-muted p-4 md:p-6 space-y-4 text-left">
@@ -186,17 +242,18 @@ export default function MeisaiApp() {
           className={PRIMARY_BUTTON}
         >
           <FileUp size={16} aria-hidden="true" />
-          CSVを選ぶ
+          CSVを選ぶ（いくつでも）
         </button>
         <input
           ref={fileRef}
           type="file"
           accept=".csv,text/csv"
+          multiple
           aria-label="明細のCSV"
           className="hidden"
           onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void pick(file);
+            const files = [...(event.target.files ?? [])];
+            if (files.length > 0) void pick(files);
             // 同じファイルを選び直しても反応するようにする
             event.target.value = "";
           }}
@@ -211,35 +268,22 @@ export default function MeisaiApp() {
         </p>
       </div>
 
-      <p role="status" className="text-sm text-foreground">
-        {status()}
-      </p>
+      <div role="status" className="space-y-2">
+        <p className="text-sm text-foreground">{status()}</p>
+        {result && <Notes notes={[...result.notes, ...picked.tooLarge]} />}
+      </div>
 
-      {report && (
-        <>
-          {report.skipped.length > 0 && (
-            <p className="flex items-start gap-1.5 text-sm text-foreground">
-              <AlertTriangle
-                size={16}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              {report.skipped.length}行は日付・店名・金額を読めず、集計から外しました（
-              {report.skipped.slice(0, 5).join("、")}行目
-              {report.skipped.length > 5 ? "など" : ""}）
-            </p>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <RecurringPanel items={report.recurring} />
-            <RaisePanel items={report.raises} />
-            <Panel icon={CalendarDays} title="月ごとの合計">
-              <Bars items={report.months} />
-            </Panel>
-            <Panel icon={Store} title="使った額が多い店">
-              <Bars items={report.shops.slice(0, SHOP_LIMIT)} />
-            </Panel>
-          </div>
-        </>
+      {result && result.report.count > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <RecurringPanel items={result.report.recurring} />
+          <RaisePanel items={result.report.raises} />
+          <Panel icon={CalendarDays} title="月ごとの合計">
+            <Bars items={result.report.months} />
+          </Panel>
+          <Panel icon={Store} title="使った額が多い店">
+            <Bars items={result.report.shops.slice(0, SHOP_LIMIT)} />
+          </Panel>
+        </div>
       )}
     </div>
   );

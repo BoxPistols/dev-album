@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
 import wasmRecord from "./core/wasm-input.json";
-import { analyze, decodeCsv } from "./core/meisai";
+import { analyze, analyzeFiles, decodeCsv } from "./core/meisai";
 import {
   readProject,
   runInput,
@@ -29,10 +29,9 @@ const recorded = import.meta.glob<{ default: RecordedFile }>(
   "./*/recorded.json",
   { eager: true },
 );
-const data = import.meta.glob<{ FIXES?: Record<string, Fix> }>(
-  "./*/data.ts",
-  { eager: true },
-);
+const data = import.meta.glob<{ FIXES?: Record<string, Fix> }>("./*/data.ts", {
+  eager: true,
+});
 const scenes = import.meta.glob<{ SCENES: Record<string, Scene> }>(
   "./*/scenes.ts",
   { eager: true },
@@ -150,6 +149,29 @@ describe("明細アプリ（WebAssembly）", () => {
     expect(() => analyze("日付,店名\n")).toThrow(
       "「金額」の列が見つかりません",
     );
+  });
+
+  it("月ごとに分かれた明細を足して集計し、読めない明細は理由を残す", () => {
+    const month = (n: number) => ({
+      name: `${n}月.csv`,
+      text: `日付,店名,金額\n2026-${n}-05,動画見放題,990\n合計,,990\n`,
+    });
+    const { report, notes } = analyzeFiles([
+      month(12),
+      month(10),
+      { name: "写真.csv", text: "" },
+      month(11),
+    ]);
+    expect(report.count).toBe(3);
+    expect(report.recurring).toEqual([
+      { shop: "動画見放題", yen: 990, months: 3 },
+    ]);
+    expect(notes).toEqual([
+      { name: "12月.csv", skipped: [3] },
+      { name: "10月.csv", skipped: [3] },
+      { name: "写真.csv", skipped: [], message: "明細が空です" },
+      { name: "11月.csv", skipped: [3] },
+    ]);
   });
 
   it("大きい明細を続けて渡しても、結果が変わらない", () => {

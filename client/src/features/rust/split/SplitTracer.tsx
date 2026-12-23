@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ChevronRight, Quote } from "lucide-react";
 import Examples from "../ui/Examples";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
+import TextField from "../ui/TextField";
 import { traceSplit, type Arm } from "./trace";
 
 const EXAMPLES = [
@@ -47,7 +48,6 @@ function Variable({ name, value }: { name: string; value: string }) {
 export default function SplitTracer() {
   const [line, setLine] = useState(EXAMPLES[0].value);
   const [index, setIndex] = useState(0);
-  const inputId = useId();
   const states = traceSplit(line);
   const state = states[index];
   const chars = [...line];
@@ -63,22 +63,7 @@ export default function SplitTracer() {
       hint="つまみを動かすか「次の文字へ」を押すと、matchのどの行に当てはまり、変数がどう変わるかが分かります。1行の中身は書き換えられます。"
     >
       <Examples items={EXAMPLES} value={line} onPick={change} />
-      <div>
-        <label
-          htmlFor={inputId}
-          className="mb-1 block text-xs text-muted-foreground"
-        >
-          明細の1行
-        </label>
-        <input
-          id={inputId}
-          value={line}
-          onChange={(event) => change(event.target.value)}
-          spellCheck={false}
-          autoComplete="off"
-          className="min-h-11 w-full rounded-lg border border-border bg-card px-3 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        />
-      </div>
+      <TextField label="明細の1行" value={line} onChange={change} mono />
 
       <ol aria-label="1行の文字" className="flex flex-wrap gap-1">
         {chars.map((c, i) => (

@@ -15,7 +15,7 @@ pub struct Month {
 
 impl Month {
     /// 年か月が範囲の外なら、Noneを返す
-    fn new(year: u16, month: u8) -> Option<Month> {
+    pub fn new(year: u16, month: u8) -> Option<Month> {
         if (2000..=2099).contains(&year) && (1..=12).contains(&month) {
             Some(Month { year, month })
         } else {
