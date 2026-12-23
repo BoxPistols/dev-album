@@ -82,9 +82,11 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/agent-teams",
     url: "https://code.claude.com/docs/en/agent-teams",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "to use iTerm2 native split panes explicitly. This mode requires the [`it2` CLI](https://github.com/mkusaka/it2) and shows an error with the install command if `it2` is missing.",
+      "Split-pane mode requires either [tmux](https://github.com/tmux/tmux/wiki) or iTerm2 with the [`it2` CLI](https://github.com/mkusaka/it2). Set up the one you'll run Claude Code in:",
+      "* **iTerm2**: install the [`it2` CLI](https://github.com/mkusaka/it2), then enable the Python API in **iTerm2 > Settings > General > Magic > Enable Python API**.",
+      "If a setup prompt for `it2` appears in iTerm2, select **Install it2 now** to open the panes in your iTerm2 window.",
       "Teammates work independently, each in its own context window, and communicate directly with each other.",
     ],
     usedByFiles: [
@@ -191,12 +193,16 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/fast-mode",
     url: "https://code.claude.com/docs/en/fast-mode",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Fast mode is supported on Opus 5.5, Opus 5, and Opus 4.8. It is not available on Sonnet, Haiku, or other models.",
-      "Fast mode for Claude Opus 5.5 is available, and fast mode for Claude Opus 5 and Claude Opus 4.8 is in [research preview](#research-preview).",
-      "Fast mode for Opus 4.8 was deprecated on October 30, 2026, and will be removed on November 30, 2026.",
-      "Fast mode pricing per MTok input/output is \\$8/\\$40 on Opus 5.5 and \\$10/\\$50 on Opus 5 and Opus 4.8.",
+      "On the Anthropic API, fast mode is supported on Fable 5.2, Opus 5.5, and Opus 5. It isn't generally available for [Opus 5.6](#opus-5-6-and-fast-mode).",
+      "Fast mode for Claude Fable 5.2 and Claude Opus 5.5 is available. Fast mode for Claude Opus 5 is in [research preview](#research-preview).",
+      "Fast mode for Opus 4.8 was deprecated on October 30, 2026, and removed on November 30, 2026.",
+      "* **If you select Opus 5.6**: it runs at standard speed, even though `/fast` shows **ON**.",
+      "On Fable 5.2, that setting alone has no effect until you run `/fast` while using Fable 5.2.",
+      "* On the Anthropic API, Claude Code switches you from most models without fast mode to Opus 5.5 by default",
+      "| Fable 5.2 | \\$16 | \\$80 |",
+      "| Opus 5.5 | \\$8 | \\$40 |\n| Opus 5 | \\$10 | \\$50 |",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/best-practices/EffectiveWorkflows.tsx",
@@ -207,13 +213,14 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/hooks",
     url: "https://code.claude.com/docs/en/hooks",
     kind: "official-docs",
-    verifiedAt: "2026-11-08",
+    verifiedAt: "2026-12-23",
     quotes: [
       "* **Agent hooks** (type: \"agent\"): spawn a subagent that can use tools like Read, Grep, and Glob to verify conditions before returning a decision. Agent hooks are experimental and may change.",
       "Hook events receive these fields as JSON, in addition to event-specific fields documented in each hook event section. For command hooks, this JSON arrives via stdin.",
       "| `PreModelSwitch` | Yes | Blocks the model switch and shows stderr to the user |",
       "| `WorktreeCreate` | Yes | Any non-zero exit code causes worktree creation to fail |",
-      "`SessionStart` and `Setup` support `command` and `mcp_tool` hooks, and [MCP tool hook fields](#mcp-tool-hook-fields) describes when their `mcp_tool` hooks run. They don't support `http`, `prompt`, or `agent` hooks.",
+      "* **`Setup`**: only `command` hooks\n* **`SessionStart`**: only `command` and `mcp_tool` hooks.",
+      "When `SessionStart` fires again later in the session, after `/clear` or a compaction, its `mcp_tool` hooks run.",
       "For anything the session needs at launch, use a `type: \"command\"` hook on `SessionStart` instead.",
     ],
     usedByFiles: [
@@ -240,14 +247,15 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/mcp",
     url: "https://code.claude.com/docs/en/mcp",
     kind: "official-docs",
-    verifiedAt: "2026-11-08",
+    verifiedAt: "2026-12-23",
     quotes: [
       // 2026-08-23 再照合。本文は変わっていないが、箇条書きを 1 行に潰した引用は
       // 行頭記号の正規化が効かず照合できない。原文の改行のまま持つ
-      "* **Output warning threshold**: Claude Code displays a warning when any MCP tool output exceeds 10,000 tokens\n* **Configurable limit**: you can adjust the maximum allowed MCP output tokens using the `MAX_MCP_OUTPUT_TOKENS` environment variable\n* **Default limit**: the default maximum is 25,000 tokens",
-      "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in ~/.claude.json under that project's path, so the same server won't appear in your other projects. Use local scope for personal development servers, experimental configurations, or servers with credentials you don't want in version control.",
-      "a project-scoped server from `.mcp.json` that you haven't approved yet. Claude Code shows it in both `claude mcp list` and `claude mcp get <name>`. Run `claude` interactively to review and approve it.",
-      "Pending approval (run `claude` to approve)",
+      "* **Output warning threshold**: the [transcript viewer](https://code.claude.com/docs/en/interactive-mode.md#transcript-viewer) displays a warning when any MCP tool output exceeds a fixed 10,000 tokens\n* **Configurable limit**: you can adjust the maximum allowed MCP output tokens using the `MAX_MCP_OUTPUT_TOKENS` environment variable\n* **Default limit**: the default maximum is 25,000 tokens",
+      "when a successful result with no image content exceeds the token limit, Claude Code saves it to a file and replaces it in the conversation with a message that names the file path",
+      "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in `~/.claude.json` under that project's path. Use local scope for personal development servers, experimental configurations, or servers with credentials you don't want in version control.",
+      "a project-scoped server from `.mcp.json` that you haven't approved yet. Run `claude` in your terminal from the project folder and approve the server when asked.",
+      "Pending approval (run `claude` here and approve when asked)",
       "A cloned repository can't approve its own servers:",
     ],
     usedByFiles: [
@@ -259,12 +267,13 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/memory",
     url: "https://code.claude.com/docs/en/memory",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Both relative and absolute paths are allowed. Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops.",
+      "Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops.",
+      "On Windows, write import paths with forward slashes, as in `@C:/Users/me/docs/api-conventions.md`. If you separate folders with backslashes, the file isn't loaded.",
       // 2026-08-23 再照合。「walking up the directory tree」の一文は
       // 「How CLAUDE.md files load」節の下記の書き方に差し替わっていた（読み込み順の説明は同じ）
-      "Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and every directory above it. Run Claude Code in `foo/bar/` and it loads instructions from `foo/bar/CLAUDE.md`, `foo/CLAUDE.md`, and any `CLAUDE.local.md` files alongside them.",
+      "Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and the directories above it. If you start in `/app`, put your instructions in `/app/CLAUDE.md` instead of `/CLAUDE.md`, because Claude Code skips the filesystem root when it checks parent directories.",
       "By default, Claude reads `AGENTS.md` only when you have no `CLAUDE.md` in your working directory or above it.",
       "Reading `AGENTS.md` directly requires Claude Code v2.1.277 or later.",
       "**Don't count, and keep loading alongside `AGENTS.md`**: your `~/.claude/CLAUDE.md`, your organization's managed `CLAUDE.md`, and `.claude/rules/` files",
@@ -286,11 +295,11 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/memory.md",
     url: "https://code.claude.com/docs/en/memory.md",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
       "**Size**: target under 200 lines per CLAUDE.md file. Longer files consume more context and reduce adherence.",
-      "All discovered files are concatenated into context rather than overriding each other. Across the directory tree, content is ordered from the filesystem root down to your working directory. For the foo/bar/ example, foo/CLAUDE.md appears in context before foo/bar/CLAUDE.md, so instructions closer to where you launched Claude are read last. Within each directory, CLAUDE.local.md is appended after CLAUDE.md, so your personal notes are the last thing Claude reads at that level.",
-      "Both relative and absolute paths are allowed. Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops.",
+      "All discovered files are concatenated into context rather than overriding each other. Across the directory tree, content is ordered from the highest directory down to your working directory, so instructions closer to where you launched Claude are read last. Within each directory, `CLAUDE.local.md` is appended after `CLAUDE.md`, so your personal notes are the last thing Claude reads at that level.",
+      "Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops.",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/multi-ai-architecture/AgentDocs.tsx",
@@ -301,19 +310,23 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/model-config",
     url: "https://code.claude.com/docs/en/model-config",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
       // 2026-08-23 再照合。既定モデルの対応表は原文のまま。改行を戻して照合できる形にした
-      "* **Pro, Max, Ultra, Team, Enterprise, and Anthropic API**: defaults to Opus 5.5",
-      "except that Opus 5.5, Sonnet 5.5, and Haiku 5.5 default to `medium` and Opus 4.7 defaults to `xhigh`",
+      "| Pro, Max, Ultra, Team, and Anthropic API | Opus 5.6 |\n| Enterprise | Opus 5.5. To select Opus 5.6, [your organization must allow it](#organization-model-restrictions) |",
+      "* `medium`: Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5\n   * `xhigh`: Opus 4.7\n   * `high`: other models",
+      "| Opus 4.7 and later, Sonnet 5 and later, and Haiku 5.5 | `low`, `medium`, `high`, `xhigh`, `max` |\n| Opus 4.6 and Sonnet 4.6 | `low`, `medium`, `high`, `max` |",
+      "You can't turn thinking off on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, or the Fable models.",
       "2. **At startup**: launch with claude --model <alias|name>",
-      "Aliases point to the recommended version for your provider and update over time. To pin to a specific version, use the full model name, for example `claude-opus-5-5`, or set the corresponding environment variable like `ANTHROPIC_DEFAULT_OPUS_MODEL`.",
-      "the `fable` alias resolves to Fable 5.1",
-      "a top-level `effortLevel` in your user settings file doesn't count for Opus 5.5",
+      "Aliases [update over time](#version-history). To pin a model version, use its full name, such as `claude-opus-5-5`, or set the alias's environment variable, such as `ANTHROPIC_DEFAULT_OPUS_MODEL`.",
+      "The `fable` alias gives you Fable 5.2, or Fable 5 in [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sessions.",
+      "In your user settings file, Claude Code ignores a top-level `effortLevel` key for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and newer models.",
       "`s` in the `/effort` slider or the `/model` picker: apply the level to this session only",
+      "Include `ultrathink` anywhere in your prompt to request deeper reasoning on that turn without changing your session effort setting.",
+      "* The terminal prompt, where the word shows in rainbow colors when it can raise the turn. Requires Claude Code v2.1.311 or later.",
       "2. A level you pick in the session, such as with `/effort`, the `/model` picker, or [`applyFlagSettings()`](https://code.claude.com/docs/en/agent-sdk/typescript#applyflagsettings)",
       "3. Launching with `--effort`",
-      "except in [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sessions, where `fable` and `best` resolve to Fable 5.",
+      "In [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sessions, run `/model claude-fable-5-2` instead.",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/claude-core/ExtendedThinking.tsx",
@@ -327,13 +340,14 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/permission-modes",
     url: "https://code.claude.com/docs/en/permission-modes",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
       // 2026-08-23 再照合。「cycle modes」が「cycle permission modes」になり、
       // 循環の記述に「→ back to default」が加わっていた
-      "press `Shift+Tab` to cycle permission modes. From `auto`, the first press switches to `default`, and the cycle then runs `default` → `acceptEdits` → `plan`. Optional modes slot in after `plan`.",
+      "press `Shift+Tab` to cycle permission modes. From `auto`, the first press switches to `default`, and the cycle then runs `default` → `acceptEdits`, then `plan` where available.",
+      "When enabled, `bypassPermissions` and `auto` come last in the cycle, in that order.",
       "If you set `dontAsk` mode, Claude Code auto-denies every tool call that would otherwise prompt you",
-      "Use this mode for CI pipelines or restricted environments where you pre-define what Claude may do; the session never waits for input.",
+      "Use this mode for CI pipelines or restricted environments where you pre-define what Claude may do.",
       "With Claude Code v2.1.283 or later, auto mode is the built-in starting permission mode for interactive terminal and VS Code sessions. On earlier versions, it's the built-in starting permission mode only on Pro, Max, Ultra, and Team plans.",
       "**Plan**: All plans.",
       "In Claude Code v2.1.302 or later, `claude -p` and [Agent SDK](https://code.claude.com/docs/en/agent-sdk/permissions.md#permission-modes) runs with [no permission mode set](#which-mode-a-session-starts-in) start in Manual mode.",
@@ -375,15 +389,15 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/settings",
     url: "https://code.claude.com/docs/en/settings",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
       // 2026-08-23 再照合。優先順位の節が書き直され、各段の呼び名が
       // Managed settings / Command line arguments / Project local settings /
       // Shared project settings / User settings になった（順位そのものは同じ 5 段）
       "When the same key appears in more than one place, Claude Code uses the value from the highest level that sets it. The stack below shows the levels, highest on top; a key at a higher level overrides the same key anywhere below it.",
       "Nothing in your own settings files or `--settings` overrides a managed key",
-      "2. **Command line**: JSON you pass with `--settings <file-or-json>` when you start `claude`, for that session only",
-      "3. **Project local settings** (`.claude/settings.local.json`): your personal settings for this project.\n4. **Shared project settings** (`.claude/settings.json`): settings your team checks into source control.\n5. **User settings** (`~/.claude/settings.json`): your personal settings for every project.",
+      "2. **Command line**: JSON you pass with `--settings <file-or-json>`, for one session only.",
+      "3. **Project local settings** (`.claude/settings.local.json`): your personal settings for this project.\n4. **Shared project settings** (`.claude/settings.json`): settings checked into source control.\n5. **User settings** (`~/.claude/settings.json`): your personal settings for every project.",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/claude-core/SecurityPermissions.tsx",
@@ -394,14 +408,15 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/setup",
     url: "https://code.claude.com/docs/en/setup",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
       // 2026-08-23 再照合。動作要件は原文のまま。入れ子の箇条書きを改行のまま持つ
       "* **Operating system**:\n  * macOS 13.0+\n  * Windows 10 1809+ or Windows Server 2019+\n  * Ubuntu 20.04+\n  * Debian 10+\n  * Alpine Linux 3.19+\n* **Hardware**: 4 GB+ RAM, x64 or ARM64 processor",
       "Claude Code requires a Pro, Max, Ultra, Team, Enterprise, or Console account. The free claude.ai plan does not include Claude Code access.",
       "You can also install Claude Code as a global npm package.",
-      "On an older Node.js version, npm prints an `EBADENGINE` warning during install rather than failing; the install completes and `claude` still runs, since the package downloads a native binary that doesn't use your Node.js at runtime.",
-      "The npm package requires [Node.js 22 or later](https://nodejs.org/en/download).",
+      "On an older Node.js version, npm by default prints an `EBADENGINE` warning and completes the install.",
+      "The installed `claude` binary does not itself invoke Node.",
+      "The npm package requires [Node.js 18 or later](https://nodejs.org/en/download).",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/claude-intro/ClaudeCodeIntro.tsx",
@@ -414,9 +429,10 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/skills",
     url: "https://code.claude.com/docs/en/skills",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "**Custom commands have been merged into skills.** A file at.claude/commands/deploy.md and a skill at.claude/skills/deploy/SKILL.md both create /deploy and work the same way. Your existing.claude/commands/ files keep working. Skills add optional features: a directory for supporting files, frontmatter to control whether you or Claude invokes them, and the ability for Claude to load them automatically when relevant.",
+      "**Custom commands have been merged into skills.** Your existing `.claude/commands/` files keep working.",
+      "| File under `.claude/commands/` | File name without extension | `.claude/commands/deploy.md` → `/deploy` |",
       "Claude Code skills follow the Agent Skills open standard, which works across multiple AI tools. Claude Code extends the standard with additional features like invocation control, subagent execution, and dynamic context injection.",
     ],
     usedByFiles: [
@@ -428,9 +444,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "code.claude.com/docs/en/sub-agents",
     url: "https://code.claude.com/docs/en/sub-agents",
     kind: "official-docs",
-    verifiedAt: "2026-11-07",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "The subagent definition's `model` frontmatter, where `inherit` selects the main conversation's model",
+      "2. The `model` field in the subagent's definition, including `inherit`",
       "The main conversation's model",
       "1. The per-invocation `model` parameter",
     ],
@@ -439,13 +455,16 @@ export const GENERATED_SOURCES: Source[] = [
     ],
   },
   {
-    id: "code-claude-com-docs-en-vs-code",
-    title: "code.claude.com/docs/en/vs-code",
-    url: "https://code.claude.com/docs/en/vs-code",
+    id: "code-claude-com-docs-en-discover-plugins",
+    title: "code.claude.com/docs/en/discover-plugins",
+    url: "https://code.claude.com/docs/en/discover-plugins",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "The VS Code extension includes a graphical interface for installing and managing plugins. Type /plugins in the prompt box to open the **Manage plugins** interface.",
+      "Type `/plugins` in the prompt box to open **Manage plugins**.",
+      "On the **Plugins** tab, search for `commit-commands` and click **Install**. If the tab lists no plugins, add `anthropics/claude-plugins-official` on the **Marketplaces** tab first.",
+      "run `/plugin` with no plugin name: the panel opens on the **Discover** tab, which lists the plugins from your marketplaces",
+      "The **Installed** tab in `/plugin` lists your plugins with actions to enable, disable, update, or uninstall each one. In a Claude Code session, run `/plugin` and press **Tab** to reach it, or run `/plugin enable`, `/plugin disable`, or `/plugin uninstall` to open the panel and make that change there.",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/ide-agent-teams/PluginsEcosystem.tsx",
@@ -979,9 +998,11 @@ export const GENERATED_SOURCES: Source[] = [
     title: "github.com/features/copilot/plans",
     url: "https://github.com/features/copilot/plans",
     kind: "official-repo",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Free For getting started with GitHub Copilot. $ 0 USD Get started Open in VS Code What's included: 2,000 completions per month Access to Haiku 4.5, GPT-5 mini, and more Copilot CLI Community Support No credit card required. Verified students have access to the GitHub Copilot Student plan. Learn more Pro For everyday coding with agents in GitHub Copilot. $ 10 USD per user",
+      "Free For getting started with GitHub Copilot. $ 0 USD Get started Open in VS Code What's included: 2,000 completions per month",
+      "Pro For everyday coding with agents in GitHub Copilot. $ 10 USD per user / month Get started Everything in Free and: Access to Copilot in the cloud and code review Unlimited code completion and next edit suggestions",
+      "Free plan Limited chat and agent usage",
     ],
     usedByFiles: [
       "client/src/pages/claude-code/ai-coding-agents/GithubCopilot.tsx",
@@ -1507,9 +1528,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "platform.claude.com/docs/en/models/overview",
     url: "https://platform.claude.com/docs/en/models/overview",
     kind: "official-docs",
-    verifiedAt: "2026-11-08",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "| Claude API ID | `claude-fable-5-1` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |",
+      "| Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |",
       "| [Context window](https://platform.claude.com/docs/en/build-with-claude/context-windows) | 1M tokens | 1M tokens | 1M tokens | 1M tokens |",
     ],
     usedByFiles: [
@@ -1682,10 +1703,10 @@ export const GENERATED_SOURCES: Source[] = [
   },
   {
     id: "raw-githubusercontent-com-nuxt-nuxt-main-docs-1-getting-started-15-pre",
-    title: "raw.githubusercontent.com/nuxt/nuxt/main/docs/1.getting-started/15.prerendering.md",
-    url: "https://raw.githubusercontent.com/nuxt/nuxt/main/docs/1.getting-started/15.prerendering.md",
+    title: "raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/1.getting-started/17.prerendering.md",
+    url: "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/1.getting-started/17.prerendering.md",
     kind: "official-repo",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
       "You can now deploy the.output/public directory to any static hosting service or preview it locally with npx serve.output/public.",
     ],
@@ -1765,9 +1786,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "pyenv COMMANDS.md",
     url: "https://raw.githubusercontent.com/pyenv/pyenv/master/COMMANDS.md",
     kind: "official-repo",
-    verifiedAt: "2026-11-08",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Usage: pyenv latest [-k|--known] <prefix>",
+      "Usage: pyenv latest [-k|--known] [--pre[release]] <prefix>",
       "-k/--known      Select from all known versions instead of installed",
     ],
     usedByFiles: [

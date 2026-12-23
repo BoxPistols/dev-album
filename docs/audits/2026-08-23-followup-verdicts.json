@@ -40,9 +40,9 @@
     "claim": "PerspectiveCamera の既定値は 50 で、このページのデモでは 75 を使っています。",
     "verdict": "CONFIRMED",
     "sourceUrl": "https://raw.githubusercontent.com/mrdoob/three.js/dev/docs/pages/PerspectiveCamera.html.md",
-    "quote": "The vertical field of view. Default is 50.",
+    "quote": "**fov**\n\nThe vertical field of view, in degrees.\n\nDefault is `50`.",
     "correction": "",
-    "evidence": "three.js のドキュメント原本で fov の既定値 50 を確認した。2026-08-16 の監査が確定できなかった「一般的に 50〜75 を使います」という推奨レンジは一次情報に無く、ページからは既に落ちている。現在の記述は既定値（一次情報）とこのページのデモ値（自リポジトリで確認できる事実）だけを述べている。"
+    "evidence": "three.js のドキュメント原本で fov の既定値 50 を確認した。2026-08-16 の監査が確定できなかった「一般的に 50〜75 を使います」という推奨レンジは一次情報に無く、ページからは既に落ちている。現在の記述は既定値（一次情報）とこのページのデモ値（自リポジトリで確認できる事実）だけを述べている。 2026-12-23再照合: three.jsのdevの文書が書き直され、説明と既定値が別の行になった。内容は同じ。"
   },
   {
     "file": "threejs/basics/geometry.tsx",

@@ -212,8 +212,8 @@ export default function FileMap() {
 ローカル       ./CLAUDE.local.md            ← 最後に読まれる`}
             />
             <p className="leading-relaxed mt-6 text-muted-foreground">
-              作業ディレクトリより上の階層にある CLAUDE.md も、ルート側から順に
-              すべて載ります。逆に<strong>下の階層にあるものは起動時には載らず</strong>、
+              作業ディレクトリより上の階層にあるCLAUDE.mdも、上の階層から順に
+              載ります（ファイルシステムのルート直下の/CLAUDE.mdは対象外）。逆に<strong>下の階層にあるものは起動時には載らず</strong>、
               Claudeがそのディレクトリのファイルを読む・書く・編集する時点で追加されます。
             </p>
           </section>

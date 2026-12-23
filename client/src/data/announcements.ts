@@ -20,6 +20,42 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-claude-code-models-december",
+    date: "2026-12-23",
+    title: "Claude Codeの既定モデルとeffort、Fast Modeの説明を、12月時点の公式ドキュメントに合わせた",
+    description:
+      "既定モデルはPro / Max / Ultra / TeamとAPIでOpus 5.6、EnterpriseでOpus 5.5。effortの既定がmediumになる範囲、ユーザー設定のeffortLevelが無視される範囲、ultrathinkの働き、Fast Modeの対応モデルと料金も更新した。",
+    category: "fix",
+    link: "/claude-code/claude-core/extended-thinking",
+  },
+  {
+    id: "2026-12-23-claude-code-sandbox-boundary",
+    date: "2026-12-23",
+    title: "サンドボックスの説明に、セキュリティ境界ではないことを書き足した",
+    description:
+      "公式ドキュメントの説明が変わったので、できることを「書き込み先と接続先の制限」に書き直した。確実に隔離したいときは、コンテナか仮想マシンの中で動かす。",
+    category: "fix",
+    link: "/claude-code/claude-core/security-permissions",
+  },
+  {
+    id: "2026-12-23-claude-code-setup-and-tools",
+    date: "2026-12-23",
+    title: "Claude Codeの導入要件と、プラグイン・Hooks・Chrome連携の説明を更新した",
+    description:
+      "npmで入れるときの要件はNode.js 18以上。/pluginの画面のタブ、Setupで使えるHookの種類、MCPの出力の上限、Chrome連携が使えない構成も、いまの公式ドキュメントに合わせた。",
+    category: "fix",
+    link: "/claude-code/claude-intro/install-setup",
+  },
+  {
+    id: "2026-12-23-claude-api-thinking-blocks",
+    date: "2026-12-23",
+    title: "Claude APIのコード例を、思考のブロックが返るモデルでも動く形にした",
+    description:
+      "モデルをclaude-sonnet-5-6にし、応答から種類がtextのブロックを選んで取り出すようにした。max_tokensは思考の分も含むので、余裕を持たせている。",
+    category: "fix",
+    link: "/ai-ml/lmops/llm-basics",
+  },
+  {
     id: "2026-12-23-go-koshin",
     date: "2026-12-23",
     title: "Go入門を、更新チェッカーを作る講座に作り直した",

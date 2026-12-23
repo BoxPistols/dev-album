@@ -78,7 +78,7 @@ export default function ContextManagement() {
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2">相対・絶対パス対応</h4>
-                <p className="text-xs text-muted-foreground"><code>@./local-file.md</code> や <code>@~/global.md</code> の両方に対応。再帰インポートは最大深度4。</p>
+                <p className="text-xs text-muted-foreground"><code>@./local-file.md</code> や <code>@~/global.md</code> の両方に対応。相対パスは、作業ディレクトリではなくimportを書いたファイルの場所から解決されます。再帰インポートは最大深度4。</p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2">パス条件付きルール</h4>
@@ -152,7 +152,7 @@ export default function ContextManagement() {
   }
 }`} language="json" />
             <InfoBox type="warning" title="セキュリティ">
-              permissions.deny とサンドボックス（macOS: Seatbelt / Linux: bubblewrap）は補完的なセキュリティレイヤーです。組み合わせることで、エージェントによる意図しないファイルアクセスを防止できます。
+              permissions.denyとサンドボックス（macOS: Seatbelt / Linux: bubblewrap）は、組み合わせると意図しないファイルアクセスを減らせます。ただしサンドボックスはセキュリティ境界ではないと公式ドキュメントに明記されているので、確実に隔離したいときはコンテナか仮想マシンの中で動かします。
             </InfoBox>
           </section>
 
