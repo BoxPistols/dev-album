@@ -9,7 +9,7 @@ listen(params, (p) => {
 camera.fov = 62;
 camera.updateProjectionMatrix();
 // 注視点のすぐ近くを回ると、その場で見回す動きになる
-setView({ r: 1, minR: 1, maxR: 1, theta: 4.35, phi: 1.74, maxPhi: 2.3 });
+setView({ r: 1, minR: 1, maxR: 1, theta: 4.0, phi: 1.74, maxPhi: 2.3, drift: 0 });
 view.target.set(0, 12, 0);
 
 onFrame.push((t, dt, real) => {

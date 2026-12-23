@@ -28,7 +28,7 @@ export default function OceanFftPage() {
       <WhyNowBox tags={["波のスペクトル", "逆FFT", "繰り返しを隠す", "泡の判定"]}>
         <p>
           <Link href="/threejs/ocean/gerstner" className="text-primary underline mx-1">Gerstner波</Link>
-          の海は、16本の波の長さと向きを手で決めました。実際の海面には、長さも向きも違う波が数えきれないほど重なっています。
+          の海は、16本の波の長さと向きを、手と簡単な式で決めました。実際の海面には、長さも向きも違う波が数えきれないほど重なっています。
           このページでは、風速から数万本の波の強さを決め、逆FFT（逆高速フーリエ変換）という計算でまとめて足します。映画やゲームの海で、広く使われている方法です。
         </p>
       </WhyNowBox>
@@ -62,10 +62,10 @@ export default function OceanFftPage() {
         風が作る波には、決まった偏りがあります。いちばん強い長さの波があり、それより長い波は急に弱く、短い波はなだらかに弱くなります。
         この「波の細かさごとの強さ」の分布を、波のスペクトルと呼びます。デモで使うのは、1968〜69年の北海での観測から作られ、1973年に発表されたJONSWAPスペクトルです。
       </p>
-      <CodeBlock language="js" title="風速・距離・波の速さから、強さを返す" code={excerpt(SEA.waves, "function jonswap(", "return { power, peakW }") + "\n}"} />
+      <CodeBlock language="js" title="風速・距離・波の揺れの速さから、強さを返す" code={excerpt(SEA.waves, "function jonswap(", "return { power, peakW }") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>w</code>は波の揺れの速さ（角周波数）で、長い波ほど小さくなります。<code>peakW</code>が、いちばん強い波の揺れの速さです。
-        風が強いほど、また吹き渡る距離が長いほど小さくなるので、波は長く育ちます。このデモの海では、次のようになります。
+        風が強いほど、また吹き渡る距離が長いほど小さくなるので、波は長く育ちます。このデモの海は、「うねりの高さ」を0mにすると、次のようになります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -79,10 +79,10 @@ export default function OceanFftPage() {
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         弱い風の波は途中で育ちきり、それ以上長く吹き渡っても大きくなりません。5m/sでは約58kmがその境目で、デモでも距離をそこで打ち切っています。
-        波の高さは、式の強さをすべて足し合わせた値です。実際の海の予測には観測から作られた別の式が使われ、9m/sなら約1.4mと、デモより低めになります。
+        波の高さは、式の強さをすべて足し合わせ、その平方根を4倍して求めた値で、高い方から3分の1の波の平均とほぼ同じになります。風速と距離から実際の波の高さを見積もるときは、観測から作られた別の式も使われ、9m/sなら約1.4mと、デモより低めになります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        この強さに乱数を掛けて、波ごとの振幅とずれを決めます。乱数の種を固定しているので、ページを開き直しても同じ海になります。
+        この強さに乱数を掛けて、波ごとの振幅と、揺れの始まりの位置（位相）を決めます。乱数の種を固定しているので、ページを開き直しても同じ海になります。
         「うねり」は、遠くの嵐から届く、向きのそろった長い波です。いま吹いている風とは別に決まるので、風の波とは別の波として足しています。
       </p>
 
@@ -91,19 +91,21 @@ export default function OceanFftPage() {
         256×256の点の1つ1つで、256×256本の波を足すと、足し算は約43億回になります。1秒に60回くり返すのは現実的ではありません。
         逆FFTは、同じ途中の値を使い回すことで、同じ答えをずっと少ない手順で求める計算です。離れた2点を組み合わせて足す処理を、横に8段、縦に8段くり返すと、すべての点の値がそろいます。
       </p>
-      <CodeBlock language="glsl" title="1段分の処理。画像を2枚読み、1枚に書く" code={excerpt(SEA.waves, "// いま書いている画素", "o1 = texelFetch(tB, p, 0)")} />
+      <CodeBlock language="glsl" title="1段分の処理。画像を2枚読み、2枚に書く" code={excerpt(SEA.waves, "// いま書いている画素", "o1 = texelFetch(tB, p, 0)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         1段あたり65,536点、16段で約105万回になり、1本ずつ足す場合の約4,000分の1です。1段が1回の描画に当たり、結果の画像を次の段の入力にします。
         このデモの部品は、数か所の点で波を1本ずつ足した値と比べ、差が約0.001mに収まることを確かめています。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        答えを使うのは、高さだけではありません。横のずれ、傾き、傾きの変化まで8種類の値が要ります。逆FFTの答えは実数なので、複素数の実部と虚部に1つずつ載せれば、2種類を1回で求められます。
+        使うのは、高さだけではありません。横のずれが2つ、高さの傾きが2つ、横のずれの傾き（隣の点と、ずれがどれだけ違うか）が3つで、高さと合わせて8種類の値が要ります。ずれの傾きは、後で面の縮み具合を測るのに使います。
+        途中の計算では、波の大きさと位相を、2つの数の組（複素数）で表します。答えの8種類はどれも普通の数（実数）なので、複素数の実部と虚部に1つずつ載せれば、2種類を1回で求められます。
         赤・緑・青・透明度の4つの枠に2組ずつ入れ、2枚の画像で8種類を一度に計算しています。
       </p>
       <InfoBox type="info" title="WebGL 2だけでは、小数の画像に描けるとは限らない">
         <p>
           仕様では、WebGL 2の標準の範囲に、小数の画像へ描く機能は入っていません。実際には、多くの端末が<code>EXT_color_buffer_float</code>という拡張で対応しています。
           理由は、対応できないGPUにも仕様を実装できるようにするためです。このデモは拡張の有無を調べ、無いときは精度を半分に落とした画像を使います。
+          こちらに描くにも、別の拡張（<code>EXT_color_buffer_half_float</code>）が要ります。どちらも、端末が対応していれば、Three.jsが起動時に有効にします。
         </p>
       </InfoBox>
 
@@ -123,6 +125,9 @@ export default function OceanFftPage() {
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
+        表は、256×256の点で計算するときの値です。スマートフォンやタブレットでは負荷を減らすために128×128の点で計算するので、小の画像が受け持つのは約12cm〜1.2m、約10,300本です。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         受け持つ長さを分けているのは、同じ波を2回数えないためです。一辺を250・41・7のように互いに割り切れない長さにすると、重ねたときに同じ組み合わせが現れるまでの距離が伸び、並びが目立たなくなります。
         デモで「大きい波だけ」をオンにすると、海面がのっぺりします。海らしく見えるかどうかは、細かい波で大きく変わります。
       </p>
@@ -135,7 +140,7 @@ export default function OceanFftPage() {
       <CodeBlock language="glsl" title="面の縮み具合から、泡をためる" code={excerpt(SEA.waves, "vec2 s = 1.0 + uChop * b.zw;", "foam = clamp(foam + max(0.0, uFoamAt - area)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>area</code>は、動かす前に面積1だった小さな四角が、動かした後にいくつになったかを表す値です（ヤコビアンと呼びます）。1なら元のまま、0に近いほど縮んでいて、負なら裏返っています。
-        しきい値の<code>uFoamAt</code>は、折りたたまれる少し手前の0.72〜0.84に置いています。見た目に合わせて選んだ値です。
+        しきい値の<code>uFoamAt</code>は0.72〜0.84で、面が2割ほど縮んだ所に当たります。このデモの波では、<code>area</code>が0になる所はほぼ無いので、早めに泡が出るように、見た目に合わせて選びました。
         しきい値を下回った分だけ泡を足し、前のフレームの泡は少しずつ薄めます。泡が波の通った後に残って消えていくのは、この「前のフレームを読む」処理によるものです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">

@@ -15,10 +15,10 @@ export const WAVES = `// ---- 波の一覧：向きx・向きz・尖り具合の
 const WAVES = [
   new THREE.Vector4(1.0, 0.2, 0.40, 12.0),   // 大きなうねり
   new THREE.Vector4(0.7, 0.7, 0.30, 7.0),
-  new THREE.Vector4(0.2, 1.0, 0.20, 4.0),
+  new THREE.Vector4(0.2, 1.0, 0.20, 4.3),
   new THREE.Vector4(-0.5, 0.9, 0.10, 2.5),   // 小さな波
 ];
-// 5本目からは式で作る。波長を少しずつ短くし、向きを風下（右奥）の周りに散らす
+// 5本目からは式で作る。波長を少しずつ短くし、向きを風下（最初の視点では右手前）の周りに散らす
 for (let i = 0; i < 12; i++) {
   const angle = 0.6 + Math.sin(i * 2.4) * 1.1;
   WAVES.push(new THREE.Vector4(Math.cos(angle), Math.sin(angle), 0.17 * Math.pow(0.96, i), 9.7 * Math.pow(0.84, i)));

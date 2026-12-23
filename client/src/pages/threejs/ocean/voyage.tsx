@@ -72,7 +72,8 @@ export default function OceanVoyagePage() {
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        天候のボタンは、空・雲・波の値をまとめて切り替えます。「夕方」を選ぶと、最初の向きのまま船の奥に太陽が来て、帆を透けた光と、水面に伸びる太陽の反射が一緒に見えます。
+        天候のボタンは、空・雲・波の値をまとめて切り替えます。ドラッグするまでは、カメラが船の周りをゆっくり回ります。
+        「夕方」を選び、船の奥に太陽が来る向きにすると、帆を透けた光と、水面に伸びる太陽の反射が一緒に見えます。
         「荒れた海」では、船が波に乗り上げて傾きます。船の速さを0にすると、船首の波と航跡が消えます。
       </p>
 
@@ -100,7 +101,7 @@ export default function OceanVoyagePage() {
       </p>
       <CodeBlock language="js" title="高さ・前後の傾き・左右の傾きを、それぞれのばねで追いかける" code={excerpt(SEA.boat, "const goal = {", "};") + "\n" + excerpt(SEA.boat, "m.vy += ((goal.y", "m.vRoll += ((goal.roll")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        前後の傾きは船首と船尾の高さの差から、左右の傾きは右と左の差から求めます。掛けている数（14と5など）は、ばねの強さと抵抗です。
+        前後の傾きは船首と船尾の高さの差から、左右の傾きは左と右の高さの差から求めます。左から右を引くのは、船首の向きを軸にした正の回転が、右側を下げる向きだからです。掛けている数（14と5など）は、ばねの強さと抵抗です。
         大きな船にするなら、ばねを弱くして、ゆっくり揺れるようにします。届く値が1、2フレーム古くても、このばねが間をなめらかにつなぎます。
       </p>
 
@@ -136,10 +137,10 @@ export default function OceanVoyagePage() {
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">部品</th><th className="p-2 text-left">1フレームの計算</th><th className="p-2 text-left">重いときに減らすもの</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2">海面・空・船</td><td className="p-2">約169万画素。輪郭は1画素を4点で調べる</td><td className="p-2">画面の解像度。4つとも同時に軽くなる</td></tr>
+            <tr className="border-t border-border"><td className="p-2">海面・空・船</td><td className="p-2">約169万画素。輪郭は1画素を4点で調べる</td><td className="p-2">画面の解像度。にじみも一緒に軽くなる（波と雲の量は変わらない）</td></tr>
             <tr className="border-t border-border"><td className="p-2">波（FFT）</td><td className="p-2">約354万画素。1画素の計算は軽い</td><td className="p-2">一辺を256から128へ。約4分の1になる</td></tr>
             <tr className="border-t border-border"><td className="p-2">雲</td><td className="p-2">約7万画素。1画素につき最大128歩進むので重い</td><td className="p-2">画像の大きさと、歩数</td></tr>
-            <tr className="border-t border-border"><td className="p-2">にじみ</td><td className="p-2">約113万画素。1画素につき数回読むだけ</td><td className="p-2">画面の解像度に合わせて減る</td></tr>
+            <tr className="border-t border-border"><td className="p-2">にじみ</td><td className="p-2">約113万画素。1画素につき10回ほど読むだけ</td><td className="p-2">画面の解像度に合わせて減る</td></tr>
           </tbody>
         </table>
       </div>
@@ -154,12 +155,12 @@ export default function OceanVoyagePage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">自分の場面に持ち込む</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        海の編で作った部品は、上から順につなぐ作りです。船を別の物に替えるなら、最後の部品だけを書き換えます。
+        海の編で作った部品は、上から順につなぐ作りです。船を別の物に替えるなら、「船・浮力・映り込み」の部品だけを書き換えます。
       </p>
       <ul className="list-disc pl-6 mb-6 text-muted-foreground space-y-2 leading-relaxed">
         <li>灯台や岩のように動かない物は、波の高さを受け取る処理が要りません。映り込みと、水際の泡だけを足します</li>
-        <li>カメラを水面のすぐ上に置くと、うねりの向こうに物が隠れて、広さが伝わります。<code>setView</code>の<code>phi</code>を1.5に近づけます</li>
-        <li>外部の3Dモデルを使うときは、<code>add</code>の代わりに<code>GLTFLoader</code>で読み込んだものを<code>boat</code>に入れます。船体の内側を捨てる式は、その形に合わせて直します</li>
+        <li>カメラを水面のすぐ上に置くと、うねりの向こうに物が隠れて、広さが伝わります。組み立ての<code>setView</code>の<code>phi</code>を1.65にし、下げられる限度の<code>maxPhi: 1.65</code>も渡すと、海面から2.5mほどの高さになります</li>
+        <li>外部の3Dモデルを使うときは、<code>add</code>の代わりに<code>GLTFLoader</code>で読み込んだものを<code>boat</code>に入れます。映り込みと影の対象は起動時に決めているので、入れた後に<code>{"boat.traverse((o) => { o.layers.enable(BOAT_LAYER); o.castShadow = o.receiveShadow = true; })"}</code>を呼びます。船体の内側を捨てる式は、その形に合わせて直します</li>
         <li>React Three Fiberでは、毎フレームの処理を<code>useFrame</code>に、部品の用意を<code>useMemo</code>に移します</li>
         <li>
           海が背景に少し見えるだけの場面なら、
@@ -174,7 +175,8 @@ export default function OceanVoyagePage() {
           description="箱の左右の端の高さが、leftとrightに入っています。箱の高さを2つの平均に、傾きを2つの差に合わせて、波に乗って揺れるようにしてください。"
           preview
           initialCode={`const scene = new THREE.Scene();
-const camera = new THREE.OrthographicCamera(-6, 6, 3.4, -3.4, 0, 10);
+const tall = 4 * window.innerHeight / window.innerWidth;   // 枠の縦横比に合わせる（箱がゆがまない）
+const camera = new THREE.OrthographicCamera(-4, 4, tall, -tall, 0, 10);
 camera.position.z = 5;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);

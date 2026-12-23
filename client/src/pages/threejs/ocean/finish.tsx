@@ -14,9 +14,9 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const finished = (detail: boolean, segments: number, fullRes: boolean, motion: boolean) => `${OCEAN_STAGE}
 view.r = 14; view.phi = 1.42; view.theta = 0.5; view.target.set(0, 1.6, 0); placeCamera();
-const FULL_RES = ${fullRes};   // 端末の解像度で描く（falseなら等倍）
+const FULL_RES = ${fullRes};   // 端末の解像度で描く（falseなら縦横とも半分）
 const MOTION = ${motion};     // 波を動かす（falseなら止めた1枚を描く）
-renderer.setPixelRatio(FULL_RES ? Math.min(2, window.devicePixelRatio) : 1);
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio) * (FULL_RES ? 1 : 0.5));
 ${oceanScene({ segments, steep: 0.9, reflect: true, foam: true, foamAt: 0.35, tone: true, detail })}
 // ---- 計測：三角形の数・描く画素の数・fpsを左上に出す ----
 const hud = document.createElement('div');
@@ -89,7 +89,7 @@ export default function OceanFinishPage() {
           試作の段階ではこの書き方で進め、複数の端末で揃える必要が出たら、整数の演算で作る乱数や、ノイズを焼いた画像に替えます。
           整数の演算で作る例は、次の
           <Link href="/threejs/ocean/sky" className="text-primary underline mx-1">空と雲を計算で描く</Link>
-          で使います。
+          のデモの下に折りたたんである、「雲」の部品（<code>pcg3</code>）にあります。
         </p>
       </InfoBox>
 
@@ -106,7 +106,7 @@ export default function OceanFinishPage() {
         遠くの海面では、ノイズの模様が画面の1画素より細かくなります。そのまま法線を揺らすと、隣り合う画素の明るさがばらばらになり、動かしたときにちらつきます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「細部」をオフにして見比べると、映り込む空の輪郭が細かく崩れ、太陽の反射が粒になって散るのが分かります。
+        「細部」のオンとオフを見比べると、オンのときは、映り込む空の輪郭が細かく崩れ、太陽の反射が粒になって散るのが分かります。
         泡も、同じノイズでしきい値をずらして縁を不揃いにし、中に穴をあけています。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -131,6 +131,7 @@ export default function OceanFinishPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         海面は、カメラを中心に700m先まで広げた1枚の板です。均等に分割すると、遠くの三角形は1画素より小さくなり、手前は粗くなります。
         そこで頂点シェーダーの中で、手前ほど頂点を密に、遠くほど粗く並べ直しています。頂点の間隔より短い波は折れ線になるだけなので、その場所では形に足しません。
+        次のコードの<code>{"${SEGMENTS}"}</code>の所には、JavaScriptの側で板の分割数が入ります。
       </p>
       <CodeBlock language="glsl" title="手前ほど頂点を密に並べる" code={excerpt(SAMPLE, "float r = max(abs(position.x)", "vW = oceanAt(")} />
       <div className="overflow-x-auto mb-6">
@@ -144,7 +145,7 @@ export default function OceanFinishPage() {
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         この海は、fbmを画素ごとに7回呼んでいます（さざ波に3回、映り込む雲に3回、泡に1回）。1回のfbmはノイズを4回重ねます。
-        さらに、法線のために16本の波も画素ごとに計算しています。画素あたりの計算が多いので、画素の数の影響を強く受けます。
+        さらに、頂点が粗い遠くでも短い波の陰影が出るように、法線のための16本の波を、頂点ではなく画素ごとに計算しています。画素あたりの計算が多いので、画素の数の影響を強く受けます。
         画素の比率が3の端末でそのまま描くと、等倍の9倍の画素を計算します。<code>Math.min(2, window.devicePixelRatio)</code>で上限を付けておくのは、このためです。
       </p>
       <InfoBox type="warning" title="fpsは、手元の端末の値でしかない">

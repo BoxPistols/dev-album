@@ -40,7 +40,7 @@ export default function OceanHdrPage() {
 
       <WhyNowBox tags={["HDR", "トーンマッピング", "自動露出", "ブルーム"]}>
         <p>
-          空も海も計算で描けるようになると、明るさの幅が画面に収まらなくなります。太陽の反射は、日陰の波より何万倍も明るいからです。
+          空も海も計算で描けるようになると、明るさの幅が画面に収まらなくなります。日陰の波と比べると、海に映った太陽の反射は1,000倍以上、太陽そのものは10万倍以上も明るいからです。
           このページでは、明るさを切り捨てずに描いておき、カメラと同じ手順で画面の色に直します。海に限らず、実写らしい3Dの絵作りの仕上げに共通する工程です。
         </p>
       </WhyNowBox>
@@ -65,28 +65,37 @@ export default function OceanHdrPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「明るさの変換」をオフにすると、太陽の近くの空が黄色く濁り、反射の縁に不自然な色の帯が出ます。
         「にじみ」をオフにすると、反射の輪郭が切り抜いたようにくっきりして、まぶしさが消えます。太陽を高くしてから「自動露出」をオフにすると、空と海が白っぽくなります。
+        「露出の補正」は、1段上げるごとに画面全体の明るさを2倍に、1段下げるごとに半分にします。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        描いた後の画像に手を加えるこの工程を、後処理（ポストプロセシング）と呼びます。部品を使ったにじみの足し方は、
+        <Link href="/threejs/applied/post-processing" className="text-primary underline mx-1">ポストプロセシング入門</Link>
+        で扱っています。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">1を超える明るさを、捨てずに持つ</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         画面に出せる明るさは、0から1までです。計算した明るさをそのまま画面に描くと、1を超えた分は1に切り捨てられます。
-        このデモの最初の場面を640×320の大きさで描き、下描きの画像の明るさを測ると次のようになりました。
+        このデモの最初の場面を640×320の大きさで描き、画面の色に直す前の明るさを測ると、次のようになりました。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">場所</th><th className="p-2 text-left">明るさ（実測）</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2">暗い波（暗い方から5％の画素）</td><td className="p-2">約0.02</td></tr>
+            <tr className="border-t border-border"><td className="p-2">暗い波（暗い方から5％の画素）</td><td className="p-2">約0.03</td></tr>
             <tr className="border-t border-border"><td className="p-2">全体の真ん中の明るさ</td><td className="p-2">約0.3</td></tr>
-            <tr className="border-t border-border"><td className="p-2">明るい方から1％の画素（太陽の反射）</td><td className="p-2">約25</td></tr>
+            <tr className="border-t border-border"><td className="p-2">明るい方から1％の画素（太陽の反射）</td><td className="p-2">約30</td></tr>
             <tr className="border-t border-border"><td className="p-2">いちばん明るい画素</td><td className="p-2">約6,000</td></tr>
           </tbody>
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        1を超える画素は約13％あり、この幅を残したまま描くために、小数を入れられる画像を下描きに使います。この幅の広い明るさをHDR（ハイダイナミックレンジ）と呼びます。
+        1を超える画素は約15％あり、この幅を残したまま描くために、小数を入れられる画像を下描きに使います。この幅の広い明るさをHDR（ハイダイナミックレンジ）と呼びます。
       </p>
       <CodeBlock language="js" title="下描き用の画像" code={excerpt(SEA.stage, "const hdrTarget =", "});") + "\n\n" + excerpt(SEA.stage, "const hdr = hdrTarget(1, 1")} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        最初は1×1で作り、画面の大きさが決まってから<code>setSize</code>で広げています。
+      </p>
       <InfoBox type="warning" title="画像に描くと、antialiasの設定は効かない">
         <p>
           <code>{"new THREE.WebGLRenderer({ antialias: true })"}</code>が輪郭をなめらかにするのは、画面へ直接描いたときだけです。下描きの画像に描くときは、画像の側に<code>samples: 4</code>を指定します。
@@ -101,7 +110,7 @@ export default function OceanHdrPage() {
       </p>
       <CodeBlock language="glsl" title="縮めた画像の64か所から、平均の明るさを求める" code={excerpt(SEA.stage, "for (int i = 0; i < 64; i++) {", "o = vec4(mix(1.0, pow(0.36")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        平均は、明るさの対数（<code>log2</code>）で取ります。そのまま平均すると、数千の明るさを持つ太陽の反射に値が引っ張られるためです。写真のトーンマッピングでも使われてきた測り方です。
+        平均は、明るさの対数（<code>log2</code>）で取ります。そのまま平均すると、数千の明るさを持つ太陽や、数十から数百の明るさを持つ反射に値が引っ張られるためです。写真のトーンマッピングでも使われてきた測り方です。
         目標の明るさの0.36と0.8乗は、この場面に合わせて選んだ値です。0.8乗にすると、明るい場面は少し明るく、暗い場面は少し暗く残ります。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -109,7 +118,7 @@ export default function OceanHdrPage() {
         最初の向きで測ると、太陽の高さが5度のときの倍率は約0.6、1度まで沈むと約1.6でした。
       </p>
 
-      <h2 className="text-2xl font-bold mt-10 mb-4">にじみは、強い光の回り込み</h2>
+      <h2 className="text-2xl font-bold mt-10 mb-4">にじみ（ブルーム）は、強い光の回り込み</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         強い光は、目やレンズの中でわずかに散り、周りに広がって見えます。画面は太陽ほど明るくならないので、この広がりを描くことで、まぶしさを伝えます。
         作り方は、下描きを半分の大きさに縮める処理を6回くり返し、今度は広げながら混ぜ戻すだけです。小さく縮めた画像ほど、遠くまで広がる光を受け持ちます。
@@ -145,9 +154,12 @@ export default function OceanHdrPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">自分のプロジェクトでは、部品を使う</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        ここまでの処理は、Three.jsのaddonsにそろっています。次の並びで、下描き・にじみ・最後の変換がひととおり入ります。
+        下描き・にじみ・最後の変換は、Three.jsのaddonsにそろっています。次の並びで、この3つがひととおり入ります。
       </p>
       <CodeBlock language="js" title="addonsで組む場合" code={ADDONS} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>UnrealBloomPass</code>は、にじみを元の絵に足す方式です。画面全体の光をにじませて足すと絵が明るくなりすぎるので、見本では最後の値を1.0にして、1を超えた所だけをにじませています。このページのデモは、にじみを5％だけ混ぜる方式なので、この切り分けを使いません。
+      </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         自動露出のパスは、いまのaddons（three@0.187で確認）には入っていません。必要なら、このページの処理を1つのパスとして足します。React Three Fiberでは<code>@react-three/postprocessing</code>が同じ役割を持ちます。
       </p>

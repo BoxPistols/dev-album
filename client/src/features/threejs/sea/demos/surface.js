@@ -10,7 +10,7 @@ listen(params, (p) => {
   seaUniforms.uFoam.value = on(p.foam);        // 泡
 });
 makeWater();
-setView({ r: 25, theta: 3.08, phi: 1.39, maxPhi: 1.5, minR: 5, maxR: 160, drift: 0 });
+setView({ r: 25, theta: 3.5, phi: 1.39, maxPhi: 1.5, minR: 5, maxR: 160, drift: 0 });
 view.target.set(0, 1.2, 0);
 
 onFrame.push((t, dt, real) => {

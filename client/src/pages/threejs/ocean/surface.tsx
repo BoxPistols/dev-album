@@ -72,9 +72,9 @@ export default function OceanSurfacePage() {
       <CodeBlock language="glsl" title="3枚の画像から、傾きの平均とばらつきを求める" code={excerpt(SEA.water, "vec4 s0 = texture(tSlope0", "var = var * uRough + 0.0009;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         ばらつきが大きい画素では、映り込む空をぼかし、太陽の反射を広げます。近くで見える細かい波は形として、遠くで見えなくなった波はばらつきとして、同じ量の光を返し続けるわけです。
-        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.4倍になりました。これがちらつきの正体です。
+        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約2倍になりました。これがちらつきの正体です。
       </p>
-      <InfoBox type="info" title="式では水平線で全反射、実際の海は水平線でも空より暗い">
+      <InfoBox type="info" title="式では水平線の反射が100％、実際の海は水平線でも空より暗い">
         <p>
           水面に対して浅い角度で見るほど反射は強くなり、式の上では水平線で100％になります。実際の海を見ると、水平線の近くでも空より暗く見えます。
           理由は、波の斜面のうち目に入るのが、こちらを向いた斜面ばかりだからです。その斜面は、水平な水面より高い所の空を映し、反射も100％より弱くなります。
@@ -108,14 +108,18 @@ export default function OceanSurfacePage() {
         水の中の光を正確に追うのではなく、条件を3つ掛け合わせた近似です。波の高い所か（<code>lift</code>）、太陽に向かって見ているか、太陽と反対側の斜面か。
         どれか1つでも外れると消えるので、昼に太陽を背にして見る海では、この光は現れません。
       </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        デモでは、「空の映り込み」と「泡」をオフにしてから「波を透ける光」を切り替えると分かりやすくなります。太陽の側にある波の上の方で、緑の光が付いたり消えたりします。
+      </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">泡は、濃さで網目の太さを変える</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         FFTのページで求めた泡の濃さを、そのまま白く塗ると、ぼんやりした白い染みになります。実際の泡は、砕けた直後は面で、時間がたつと網目になり、細く切れて消えます。
       </p>
-      <CodeBlock language="glsl" title="泡の濃さで、模様を切り取る高さを変える" code={excerpt(SEA.water, "float cover = (sqrt(old)", "float foam = mix(near, distant")} />
+      <CodeBlock language="glsl" title="泡の濃さで、模様を切り取る高さを変える" code={excerpt(SEA.water, "float old = texture(tDisp0", "float foam = mix(near, distant")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>tFoam</code>は、あらかじめ作った網目の画像です。網目の中心ほど1に近い値が入っています。<code>smoothstep</code>で切り取る高さを、泡が濃いほど低くすると、薄い所では網目の芯だけが残り、濃い所では全体が白くなります。
+        <code>old</code>は大きな波の泡、<code>fresh</code>は中くらいの波の泡のうち、波の高い所にある分です。<code>extraFoam</code>は船などが足す泡で、このデモでは0です。
+        <code>tFoam</code>は、あらかじめ作った網目の画像です。網の線の真ん中ほど1に近く、線に囲まれた穴の真ん中ほど0に近い値が入っています。<code>smoothstep</code>で切り取る高さを、泡が濃いほど低くすると、薄い所では線の芯だけが残り、濃い所では全体が白くなります。
         色を混ぜるのではなく、模様を切り取る高さを動かすのが要点です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -125,7 +129,7 @@ export default function OceanSurfacePage() {
       <div className="mt-8">
         <CodingChallenge
           title="平均とばらつきを取り出す"
-          description="左半分は細かく波打つ傾き、右半分は平らな傾きです。mには「傾きの平均（m.x）」と「傾きの2乗の平均（m.y）」が入っています。2つの値から分散を求めて、波打っている側だけが明るくなるようにしてください。"
+          description="左半分は細かく波打つ傾き、右半分はどこも同じ傾き（0.5）です。mには「傾きの平均（m.x）」と「傾きの2乗の平均（m.y）」が入っています。2つの値から分散を求めて、波打っている側だけが明るくなるようにしてください。"
           preview
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

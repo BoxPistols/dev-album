@@ -42,7 +42,7 @@ function buildSpectrum({ wind, fetch, dir = 0.5, swell = 0, swellDir = -0.5 }) {
       const r = Math.sqrt(-2 * Math.log(1 - random())), a = 2 * Math.PI * random();   // 平均0・ばらつき1の乱数の組
       const kx = (i < N / 2 ? i : i - N) * dk, kz = (j < N / 2 ? j : j - N) * dk, k = Math.hypot(kx, kz);
       if (k < CUT[c] || k >= CUT[c + 1] || k < 1e-4 || k > dk * N * 0.45) continue;
-      const w = Math.sqrt(9.81 * k + 7.4e-5 * k ** 3);                 // 波の速さを決める式（7.4e-5の項は、細かい波に効く表面張力）
+      const w = Math.sqrt(9.81 * k + 7.4e-5 * k ** 3);                 // 波の揺れの速さを決める式（7.4e-5の項は、細かい波に効く表面張力）
       const dwdk = (9.81 + 2.22e-4 * k * k) / (2 * w), angle = Math.atan2(kz, kx), sea = jonswap(w, wind, fetch);
       const s = sea.power * spread(wrap(angle - dir), w / sea.peakW);
       const size = r * Math.sqrt(s * dwdk / k / 2) * dk / Math.SQRT2;   // 強さを、この1マス分の振幅に直す

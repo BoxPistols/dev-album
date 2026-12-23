@@ -237,7 +237,7 @@ function updateBoat(dt) {
   const goal = {
     y: (bow + stern + right + left + mid * 2) / 6,
     pitch: Math.atan2(bow - stern, 8.4),        // 船首と船尾は8.4m離れている
-    roll: Math.atan2(right - left, 3) * 0.6,
+    roll: Math.atan2(left - right, 3) * 0.6,   // 正の回転は右側を下げるので、左から右を引く
   };
   if (!m.ready) { Object.assign(m, goal); m.ready = true; }
   m.vy += ((goal.y - m.y) * 14 - m.vy * 5) * step; m.y += m.vy * step;
@@ -315,8 +315,10 @@ const BOAT_GLSL = `
   bool extraHole(vec3 p) {
     vec3 b = (uBoatInverse * vec4(p, 1.0)).xyz;
     float drop = clamp((1.0 - b.y) / 1.65, 0.0, 1.0);                                    // 船べりから船底へ、どれだけ下がったか
-    float wide = hull(b.x) * pow(max(1.0 - pow(drop, 2.56), 0.0), 0.31) * 0.88 - 0.03;   // その深さでの、船体の幅の半分
-    return b.x > -5.2 && b.x < 4.9 - 1.6 * drop && abs(b.z) < wide;
+    float x = b.x + 2.8 * clamp((b.x / 11.0 + 0.08) / 0.58, 0.0, 1.0) * drop;            // 船首は、下ほど後ろへ下がっている
+    float wide = hull(x) * mix(0.72, 1.0, smoothstep(-6.6, -0.55, b.x));                 // 船べりの高さでの、幅の半分。船尾は少し細い
+    wide *= pow(max(1.0 - pow(drop, 2.56), 0.0), 0.31) * 0.88;                           // 下ほど細くなる分。船体より少し内側に収める
+    return b.x > -5.2 && abs(b.z) < wide - 0.05;
   }
   float extraShadow(vec3 p) {
     vec4 q = uShadow * vec4(p, 1.0); vec3 c = q.xyz / q.w; float sum = 0.0;

@@ -141,7 +141,8 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         body += uScatter * (sunIn * (through + 0.032 * max(dot(n, uSun), 0.0) * lift) + skyMean * 0.05 * lift) * uThrough;
 
         // 泡：濃さが上がるほど、網目が太って、やがて面になる
-        float old = texture(tDisp0, vP / uPatch.x).a, fresh = texture(tDisp1, vP / uPatch.y).a * smoothstep(-0.2, 0.7, vLift / uCrest);
+        float old = texture(tDisp0, vP / uPatch.x).a;                        // 大きな波の泡
+        float fresh = texture(tDisp1, vP / uPatch.y).a * smoothstep(-0.2, 0.7, vLift / uCrest);   // 中くらいの波の泡のうち、波の高い所にある分
         float cover = (sqrt(old) * 0.8 + sqrt(fresh) * 0.4) * uFoam + extraFoam(vW.xz);
         cover = clamp(cover, 0.0, 0.96);                                     // 泡の濃さ
         vec2 big = texture(tFoam, vP / 6.1).rg, small = texture(tFoam, vP / 1.9 + 0.37).rg;
