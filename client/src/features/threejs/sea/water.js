@@ -143,17 +143,22 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         // 泡：濃さが上がるほど、網目が太って、やがて面になる
         float old = texture(tDisp0, vP / uPatch.x).a;                        // 大きな波の泡
         float fresh = texture(tDisp1, vP / uPatch.y).a * smoothstep(-0.2, 0.7, vLift / uCrest);   // 中くらいの波の泡のうち、波の高い所にある分
-        float cover = (sqrt(old) * 0.8 + sqrt(fresh) * 0.4) * uFoam + extraFoam(vW.xz);
-        cover = clamp(cover, 0.0, 0.96);                                     // 泡の濃さ
-        vec2 big = texture(tFoam, vP / 6.1).rg, small = texture(tFoam, vP / 1.9 + 0.37).rg;
+        float cover = (sqrt(old) * 0.8 + sqrt(fresh) * 0.4) * uFoam;
+        // 網目の画像は、風下の向き（0.5ラジアン）へ引き伸ばして使う
+        vec2 q = vec2(dot(vP, vec2(0.878, 0.479)) * 0.4, dot(vP, vec2(-0.479, 0.878)));
+        vec2 big = texture(tFoam, q / 6.1).rg, small = texture(tFoam, q / 1.9 + 0.37).rg;
         vec2 wide = texture(tFoam, vP / 37.0).rg;
-        float near = smoothstep(0.92 - cover, 1.12 - cover, big.r * 0.62 + small.r * 0.38);
+        // 泡の濃さ。大きな模様で、むらを付ける
+        cover = clamp(cover * (0.4 + wide.g) + extraFoam(vW.xz), 0.0, 0.96);
+        float near = smoothstep(0.92 - cover, 1.42 - cover, big.r * 0.62 + small.r * 0.38);
         float web = wide.r * 0.55 + big.r * 0.3 + 0.1;                       // 遠くは、大きな模様に替える
         float distant = smoothstep(1.0 - cover, 1.5 - cover, web) * 0.85;
         float foam = mix(near, distant, smoothstep(40.0, 260.0, dist)) * smoothstep(0.02, 0.2, cover);
         body += uScatter * (sunIn * 0.35 + skyMean) * cover * 0.16;      // 巻き込まれた気泡で、泡の周りの水が明るむ
         vec3 fn = normalize(vec3(-s.x * 1.5, 1.0, -s.y * 1.5) + vec3(big.g - 0.57, 0.0, small.g - 0.57) * 0.9);
-        vec3 foamL = 0.8 * (sunL * max(dot(fn, uSun), 0.0) / PI + skyMean) * (0.45 + 0.35 * small.g + 0.45 * big.r);
+        // 泡は中まで光が回るので、陰の側も、まわりの光で白く見える
+        vec3 around = mix(skyMean, vec3(dot(skyMean, vec3(0.2126, 0.7152, 0.0722))), 0.4);
+        vec3 foamL = 0.8 * (sunL * (0.6 * max(dot(fn, uSun), 0.0) + 0.4 * uSun.y) / PI + around) * (0.45 + 0.35 * small.g + 0.45 * big.r);
 
         vec3 c = mix(mix(body, sky, schlick(max(dot(n, v), 0.02)) * uMirror) + sunL * glint, foamL, clamp(foam, 0.0, 1.0));
         c = mix(skyAt(normalize(vec3(-v.x, 0.012, -v.z)), 3.0), c, exp(-dist * uFog));   // 遠くは、間の空気でかすむ
@@ -180,6 +185,7 @@ function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, f
   waveKey = key;
   buildSpectrum({ wind, fetch: fetch * 1000, swell });
   seaUniforms.uCrest.value = Math.max(0.15, Math.hypot(0.0072 * Math.sqrt(fetch) * wind, swell * 0.3));   // 波の峰の高さの目安（m）
+  view.floor = 0.4 + seaUniforms.uCrest.value * 3;                      // カメラの高さの下限（m）。波の峰より下へ行くと、海面が消えて見える
 }
 // 空と波を1フレーム進める。最初だけ、少し前の時刻から計算して泡をためておく
 let seaStarted = false;

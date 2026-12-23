@@ -55,6 +55,7 @@ export default function OceanFftPage() {
         「風速」を上げると、波が高く、長くなり、峰に泡が出ます。左下の3枚は計算の途中の画像で、左から、波の強さ・高さ・泡です。
         風速を2m/s、うねりを3mにすると、1枚目の明るい所が中心の近くにまとまり、2枚目に向きのそろった長い波だけが残ります。
         ドラッグで見回せます。絵を1回クリックしてからホイールを回すか、2本の指を広げると近づきます。
+        キーボードでは、Tabキーで絵を選び、矢印キーで見回し、＋と－のキーで近づいたり離れたりします。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">風から、波ごとの強さを決める</h2>
@@ -140,7 +141,7 @@ export default function OceanFftPage() {
       <CodeBlock language="glsl" title="面の縮み具合から、泡をためる" code={excerpt(SEA.waves, "vec2 s = 1.0 + uChop * b.zw;", "foam = clamp(foam + max(0.0, uFoamAt - area)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>area</code>は、動かす前に面積1だった小さな四角が、動かした後にいくつになったかを表す値です（ヤコビアンと呼びます）。1なら元のまま、0に近いほど縮んでいて、負なら裏返っています。
-        しきい値の<code>uFoamAt</code>は0.72〜0.84で、面が2割ほど縮んだ所に当たります。このデモの波では、<code>area</code>が0になる所はほぼ無いので、早めに泡が出るように、見た目に合わせて選びました。
+        しきい値の<code>uFoamAt</code>は0.8で、面が2割縮んだ所に当たります。このデモの波では、<code>area</code>が0になる所はほぼ無いので、早めに泡が出るように、見た目に合わせて選びました。
         しきい値を下回った分だけ泡を足し、前のフレームの泡は少しずつ薄めます。泡が波の通った後に残って消えていくのは、この「前のフレームを読む」処理によるものです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">

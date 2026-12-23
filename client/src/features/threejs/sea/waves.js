@@ -55,7 +55,6 @@ function buildSpectrum({ wind, fetch, dir = 0.5, swell = 0, swellDir = -0.5 }) {
     }
   }
   spectrum.needsUpdate = true;
-  assemblePass.uniforms.uFoamAt.value = 0.72 + Math.min(wind, 20) * 0.006;   // 縮み具合がこの値を下回ると、泡を出す。風が強いほど出やすくする
 }
 
 const FFT_GLSL = `
@@ -124,7 +123,7 @@ const assemblePass = makePass(FFT_GLSL + `
     vec2 slope = b.xy / max(s, 0.25);
     o0 = vec4(a.x * uChop, a.z, a.y * uChop, uIndex == 2 ? 0.0 : foam);
     o1 = vec4(slope, slope * slope);                                     // 傾きと、その2乗。縮小した画像から、ばらつきを求めるのに使う
-  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.78 } });
+  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.8 } });
 
 // 海面のシェーダーが読む値。bindWaves()で、できたばかりの組に差し替える
 const waveUniforms = {

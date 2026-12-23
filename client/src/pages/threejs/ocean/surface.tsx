@@ -121,6 +121,7 @@ export default function OceanSurfacePage() {
         <code>old</code>は大きな波の泡、<code>fresh</code>は中くらいの波の泡のうち、波の高い所にある分です。<code>extraFoam</code>は船などが足す泡で、このデモでは0です。
         <code>tFoam</code>は、あらかじめ作った網目の画像です。網の線の真ん中ほど1に近く、線に囲まれた穴の真ん中ほど0に近い値が入っています。<code>smoothstep</code>で切り取る高さを、泡が濃いほど低くすると、薄い所では線の芯だけが残り、濃い所では全体が白くなります。
         色を混ぜるのではなく、模様を切り取る高さを動かすのが要点です。
+        網目の画像は、風下の向きへ引き伸ばして使い、大きな模様で濃さにむらを付けています。どこでも同じ大きさの穴が並ぶのを避けるためです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         遠くでは網目が画素より細かくなるので、大きな模様（<code>wide</code>）に切り替えます。40mから260mまでの間で、少しずつ入れ替えています。
