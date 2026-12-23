@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-practical-r3f-drei",
+    date: "2026-12-23",
+    title: "dreiの部品を、灯台守の家の模型で試せる形に改訂",
+    description:
+      "周りの光・接地の影・模型の読み込み・3Dに重ねるHTMLを、1つずつ付け外しして見比べられるようにした。動いているファイルを、そのまま本文に載せている。",
+    category: "update",
+    link: "/threejs/practical/r3f-drei",
+  },
+  {
+    id: "2026-12-23-threejs-basics-animation",
+    date: "2026-12-23",
+    title: "アニメーションのページを、回る灯台の灯と小さな海で改訂",
+    description:
+      "1秒に描く枚数を変えても同じ速さで動く書き方を、灯台の灯を回して確かめられる。書き換えて試せる短いコードと、水面を波打たせる例を足した。",
+    category: "update",
+    link: "/threejs/basics/animation",
+  },
+  {
     id: "2026-12-23-threejs-ocean-surface-reflection",
     date: "2026-12-23",
     title: "海面に映る空のぼかし方を改善",

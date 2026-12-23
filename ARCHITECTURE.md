@@ -24,7 +24,8 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 - 教材ページは `client/src/pages/<manual>/<section>/*.tsx`。ページ・セクション・ステップの一覧は `client/src/lib/navigation.ts` が単一の真実として持ち、`App.tsx` のルートと対応する。
 - ライブプレビュー基盤: 学習者のコードを Sucrase でブラウザ内トランスパイルし、iframe 内で描画する（JSX / terminal / config / markdown / threejs を `resolvePreviewType()` で判定）。
 - 3Dのプレビュー（`threejs`）は、素のThree.jsとReact Three Fiberの両方を動かす。教材には自分のプロジェクトでそのまま使える`import`文を載せ、`linkThreeImports()`が、読み込み済みのグローバル（`THREE`・`THREE_ADDONS`・`React`・`ReactThreeFiber`）から取り出す形に置き換える。
-- 海のシェーダー編と開発編（飛行ゲーム）の3Dは、`client/src/features/threejs/`の`sea/`と`flight/`にある素のJavaScriptの部品を`?raw`で読み、ページごとに必要な分をつないでプレビューに渡す。本文に載せるコードも同じ部品から抜き出す。操作した値は、作り直さずに`postMessage`で届ける（`features/threejs/useDemoChannel.ts`、[specs/threejs-ocean.md](./specs/threejs-ocean.md)・[specs/threejs-game-dev.md](./specs/threejs-game-dev.md)）。
+- 海のシェーダー編と開発編（飛行ゲーム）の3Dは、`client/src/features/threejs/`の`sea/`と`flight/`にある素のJavaScriptの部品を`?raw`で読み、ページごとに必要な分をつないでプレビューに渡す。本文に載せるコードも同じ部品から抜き出す。操作した値は、作り直さずに`postMessage`で届ける（`features/threejs/useDemoChannel.ts`、[specs/threejs-ocean.md](./specs/threejs-ocean.md)・[specs/threejs-game-dev.md](./specs/threejs-game-dev.md)）。基礎編と応用編の灯台も、`lighthouse/`の部品で同じように作る（[specs/threejs-basics.md](./specs/threejs-basics.md)）。
+- 実践編の3Dは、iframeを使わずページの中で直接描く（`features/threejs/R3fDemo.tsx`。React 19・fiber 9・drei 10・Three.js 0.187）。描いているファイルを`?raw`でも読み、そのまま本文に載せる。読み込む模型（`client/public/models/`）は、`scripts/build-models.mjs`が計算で作る。
 - 3 テーマ（Light / Dark 高コントラスト / Dracula）は CSS 変数（`client/src/index.css` の `:root` / `.dark` / `.dark-soft`）＋ html クラス切替で実現。Dracula は `.dark` に `.dark-soft` を重ねて適用する（`.dark` の上に上書き）。
 
 ## 主要な制約
