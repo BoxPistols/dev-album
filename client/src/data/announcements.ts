@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-ocean-tools-and-page-zoom",
+    date: "2026-12-23",
+    title: "海のデモの上でも、Ctrlキーとホイールでページを拡大できるようにした",
+    description:
+      "デモを1回押した後は視点の拡大に使われていた操作を、ページの拡大に戻した。船のページの部品の一覧では、物を作る道具と、日差しと影を2つに分けた。前の部品だけを、海や空の無い場面でも使える。",
+    category: "update",
+    link: "/threejs/ocean/voyage",
+  },
+  {
     id: "2026-12-23-page-sources-everywhere",
     date: "2026-12-23",
     category: "fix",

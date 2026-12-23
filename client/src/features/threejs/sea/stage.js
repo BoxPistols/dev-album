@@ -199,7 +199,7 @@ function drawToScreen(dt) {
   for (const f of onScreen) f();
 }
 
-// ---- カメラ：ドラッグか矢印キーで回り込み、2本の指・クリックした後のホイール・＋－キーで近づく ----
+// ---- カメラ：ドラッグか矢印キーで回り込み、2本の指・クリックした後のホイール・＋－キーで近づく（view.lockedをtrueにすると操作を受けず、view.wheelをfalseにするとホイールだけ受けない） ----
 let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // OSで動きを減らす設定なら、止めた状態から始める
 const view = { target: new THREE.Vector3(0, 4, 0), r: 30, theta: 2.4, phi: 1.46, minR: 9, maxR: 90, minPhi: 0.3, maxPhi: 1.53, drift: 0.01 };
 const eased = { r: 30, theta: 2.4, phi: 1.46 };
@@ -226,7 +226,7 @@ canvas.addEventListener('webglcontextrestored', () => window.location.reload());
 const held = new Map();   // 触れている指（マウスなら押している間）の位置
 let wheelOn = false;
 const between = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
-canvas.addEventListener('pointerdown', (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); wheelOn = true; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', (e) => { if (view.locked) return; held.set(e.pointerId, [e.clientX, e.clientY]); wheelOn = true; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!e.buttons) held.delete(e.pointerId);   // 離した合図は、右クリックのメニューが開くと届かないことがある
   const from = held.get(e.pointerId);
@@ -238,12 +238,13 @@ canvas.addEventListener('pointermove', (e) => {
 ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));
 canvas.addEventListener('pointerleave', () => { if (!held.size) wheelOn = false; });
 canvas.addEventListener('wheel', (e) => {
-  if (!wheelOn || view.minR === view.maxR) return;   // 1回押すまでと、近づけない場面では、ページの移動に使う
+  if (!wheelOn || view.locked || view.wheel === false || view.minR === view.maxR) return;   // 1回押すまでと、近づけない場面では、ページの移動に使う
+  if (e.ctrlKey || e.metaKey) return;                               // ページの拡大縮小は、そのまま通す
   e.preventDefault();
   zoom(1 + e.deltaY * 0.001);
 }, { passive: false });
 canvas.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;    // ブラウザの拡大縮小や「戻る」のキーは、そのまま通す
+  if (view.locked || e.ctrlKey || e.metaKey || e.altKey) return;    // ブラウザの拡大縮小や「戻る」のキーは、そのまま通す
   const move = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
   if (move) turn(...move); else if (e.key === '+' || e.key === ';') zoom(0.9); else if (e.key === '-') zoom(1.1); else return;
   e.preventDefault();

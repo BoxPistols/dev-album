@@ -12,11 +12,12 @@ import voyageDemo from "./demos/voyage.js?raw";
 import model from "./model.js?raw";
 import sky from "./sky.js?raw";
 import stage from "./stage.js?raw";
+import tools from "./tools.js?raw";
 import water from "./water.js?raw";
 import waves from "./waves.js?raw";
 
 /** 部品のコード。`excerpt`で行を取り出すときに使う */
-export const SEA = { stage, sky, clouds, waves, water, model, boat } as const;
+export const SEA = { stage, sky, clouds, waves, water, tools, model, boat } as const;
 
 /** パスの末尾で表した、海の編の後半のページ */
 export type SeaPage = "sky" | "fft" | "surface" | "hdr" | "voyage";
@@ -37,7 +38,8 @@ const PARTS: readonly SeaPart[] = [
   { name: "雲", code: clouds, page: "sky" },
   { name: "波（FFT）", code: waves, page: "fft" },
   { name: "海面の形と光", code: water, page: "surface" },
-  { name: "物を作る道具（曲面・塗装・影）", code: model, page: "voyage" },
+  { name: "物を作る道具（曲面・模様・塗装）", code: tools, page: "voyage" },
+  { name: "日差しと影・空の映り込み", code: model, page: "voyage" },
   { name: "船・浮力・映り込み", code: boat, page: "voyage" },
 ];
 
@@ -47,7 +49,7 @@ const DEMOS: Record<SeaPage, { count: number; code: string }> = {
   fft: { count: 5, code: fftDemo },
   surface: { count: 5, code: surfaceDemo },
   hdr: { count: 5, code: hdrDemo },
-  voyage: { count: 7, code: voyageDemo },
+  voyage: { count: 8, code: voyageDemo },
 };
 
 /**

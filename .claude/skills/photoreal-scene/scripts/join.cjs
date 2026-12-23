@@ -24,14 +24,25 @@ let code = files.map((f) => fs.readFileSync(path.resolve(f), 'utf8').trimEnd()).
 for (const [from, to] of RULES) code = code.replace(from, to);
 const left = code.split('\n').map((line, i) => [i + 1, line]).filter(([, line]) => /MultipleRenderTargets|unpackRGBAToDepth|PCFSoft/.test(line));
 if (left.length) { console.error('自動では直せない書き方が残っている（つないだ後の行）\n' + left.map(([n, line]) => `${n}: ${line.trim()}`).join('\n')); process.exit(1); }
-if (/ShaderChunk/.test(code)) console.error('注意：ShaderChunkを書き換える部品がある。three.jsのバージョンが変わると、黙って効かなくなる。置き換える前の文字列が今もあるかを確かめる');
+if (/ShaderChunk/.test(code)) console.error('注意：three.jsの中のシェーダー（ShaderChunk）の文面に頼る部品がある。three.jsのバージョンが変わると、置き換えが黙って効かなくなることがある。組み込んだ後の絵を、shoot.cjsの絵と見比べる');
 
 const module_ = `import * as THREE from 'three';
 
 function build(element, again) {
   // 部品から見えるページ。大きさは置き場所の要素に合わせ、登録した処理は片付けのときに外す
   const page = globalThis, sizes = [], inbox = [], undo = [];
+  // 自分のループ（starters/game.jsを使うゲームなど）も、片付けのときに止める。止めないと、消えた画面に描き続ける
+  const waiting = new Set(); let gone = false;
+  const requestAnimationFrame = (run) => {
+    if (gone) return 0;
+    const id = page.requestAnimationFrame((ms) => { waiting.delete(id); run(ms); });
+    waiting.add(id);
+    return id;
+  };
+  const cancelAnimationFrame = (id) => { waiting.delete(id); page.cancelAnimationFrame(id); };
+  undo.push(() => { gone = true; waiting.forEach((id) => page.cancelAnimationFrame(id)); });
   const window = {
+    requestAnimationFrame, cancelAnimationFrame,
     get innerWidth() { return Math.max(1, element.clientWidth); },
     get innerHeight() { return Math.max(1, element.clientHeight); },
     get devicePixelRatio() { return page.devicePixelRatio; },

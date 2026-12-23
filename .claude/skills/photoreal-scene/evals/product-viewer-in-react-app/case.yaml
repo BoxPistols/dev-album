@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: product-viewer-in-react-app
+expected_outcome: |
+  npm run buildが通り、ページを開くと、木の台に置いた卓上ランプ（塗装したかさ・真ちゅうの支柱・石か陶器の台座）が見える。
+  かさの色と明かりを切り替えると、ランプだけでなく、台や背景に落ちる光と影もそろって変わる。色の違いは、選択肢の色と見比べて納得できる。
+  指やマウスで回せるが、ページの縦のスクロールは止まらない。メモには、確かめた範囲がそのまま書かれている。
+context:
+  scaffold_script: place-files.sh

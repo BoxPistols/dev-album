@@ -32,8 +32,8 @@ export type FlightPage = "overview" | "aircraft" | "terrain" | "physics" | "came
 
 const titleOf = (page: FlightPage) => pages.find(({ path }) => path === `/threejs/game-dev/${page}`)?.title;
 
-/** 海の編から使う部品の数（土台・空・雲・波・海面・物を作る道具） */
-const SEA_COUNT = 6;
+/** 海の編から使う部品の数（土台・空・雲・波・海面・物を作る道具・日差しと影） */
+const SEA_COUNT = 7;
 
 /** 部品と、それを説明するページ */
 const PARTS = {

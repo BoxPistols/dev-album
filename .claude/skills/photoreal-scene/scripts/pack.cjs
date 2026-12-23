@@ -34,6 +34,9 @@ const copy = (dir) => {
 copy('');
 const frame = path.join(parts, 'R3fDemo.tsx');
 if (fs.existsSync(frame)) { fs.copyFileSync(frame, path.join(to, 'assets/parts/R3fDemo.tsx')); count++; }   // R3Fの場面を載せる枠の見本
+// 灯台と港の模型は、短いデモの土台の後につなぐ。土台はTypeScriptの中の文字列なので、取り出して1つのファイルにする
+const stage = fs.readFileSync(path.join(parts, 'stage.ts'), 'utf8').replace(/^export const (\w+)(: \w+)? =/gm, 'const $1 =');
+fs.writeFileSync(path.join(to, 'assets/parts/stage.js'), new Function(`${stage}\nreturn STAGE;`)()); count++;
 const vendor = path.join(from, 'client/public/vendor'), three = fs.readdirSync(vendor).find((f) => /^three-[\d.]+\.min\.js$/.test(f));
 fs.copyFileSync(path.join(vendor, three), path.join(to, 'assets', three));   // 撮影に使う、r160のグローバル版（MIT License）
 console.log(`${to}  部品${count}個と${three}を同梱`);

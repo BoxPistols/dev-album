@@ -1,6 +1,7 @@
 # すぐ使える部品
 
 海・空・雲・波・船の描画は、動くものがそろっています。海の場面を作るときは、式から書き直さず、ここから始めます。
+室内・夜・商品のように、太陽を使わない場面は、照明の一覧から組む`starters/`があります。選び方は`apply.md`にあります。
 素のThree.js（r160のグローバル版`THREE`）のスクリプトで、上から順につなぐと1本のコードとして動きます。外部の画像は使いません。
 
 ## 置き場所
@@ -21,7 +22,8 @@
 | `clouds.js` | 3Dのノイズの雲と、空の画像。背景・映り込み・環境光が同じ画像を使う | `pano` `updateBackdrop()` `cloudUniforms` `SUN_POWER` |
 | `waves.js` | 風から決めた波を、逆FFTで足し合わせた高さ・傾き・泡の画像 | `waveUniforms` `buildSpectrum()` |
 | `water.js` | 海面の形と光、天候の切り替え | `makeWater(差し込み口, uniform, 広さ)` `setWeather()` `updateSea()` `seaUniforms` |
-| `model.js` | 物を作る道具、日差しと影、空の映り込み | `surface()` `addTo()` `glossy()` `matte()` `canvasTexture()` `sunLamp` `shadowReach()` `aimSun()` `updateEnvironment()` |
+| `tools.js` | 物を作る道具（なめらかな面・その場で描いた模様・塗装）。空や海が無い場面でも使える | `surface()` `addTo()` `glossy()` `matte()` `canvasTexture()` |
+| `model.js` | 日差しと影、空の映り込み | `sunLamp` `shadowReach()` `aimSun()` `updateEnvironment()` |
 | `boat.js` | 船、波に合わせて浮く動き、水面への映り込み、航跡 | `boat` `motion` `updateBoat()` `drawMirror()` `BOAT_GLSL` `boatUniforms` |
 
 海のほかに、次の部品もあります。どれも同じ`$PARTS`の下にあります。
@@ -30,9 +32,20 @@
 |---|---|---|
 | `sea/deep.js`・`reef.js` | 水中の光（揺らぎ・光の筋・水面の裏側）と、海底・岩礁・海藻 | `sea/stage.js`から`water.js`までの後につなぐ |
 | `flight/` | 広い陸の景色（山・海岸・森）、飛行機、速さと力の計算 | `sea/`の空と波の後につなぐ |
-| `harbor/` | 港と海底の模型、模型の水、撮影台 | `features/threejs/stage.ts`（短いデモの土台） |
+| `harbor/` | 港と海底の模型、模型の水、撮影台 | 持ち出したスキルでは`stage.js`。dev-albumの中では`features/threejs/stage.ts`の`STAGE`（短いデモの土台） |
 | `lighthouse/` | 灯台と浮きの模型、撮影台 | 同上 |
 | `island/`・`buoys/`・`house/` | React Three Fiberの場面。島と海、浮き、家の模型 | `R3fDemo.tsx` |
+
+模型の部品は、次の順でつなぎます。前の部品で作った値を、後ろの部品が使います。最後の`demos/*.js`を、自分の組み立てに差し替えます。
+
+```bash
+L=$PARTS/lighthouse; H=$PARTS/harbor
+node $SKILL/scripts/shoot.cjs out/table.png   $PARTS/stage.js $L/{studio,layers,maps,kit}.js $L/demos/finishes.js        # 撮影台に物を並べる
+node $SKILL/scripts/shoot.cjs out/tower.png   $PARTS/stage.js $L/{studio,layers,maps,kit,model}.js $L/demos/family.js    # 灯台の模型
+node $SKILL/scripts/shoot.cjs out/harbor.png  $PARTS/stage.js $H/{studio,data,terrain,colors,land,water}.js $H/demos/overview.js
+```
+
+dev-albumの中には`stage.js`が無いので、`node $SKILL/scripts/pack.cjs <一時フォルダ>`で作った`assets/parts`を`$PARTS`にします。
 
 `island/`の空と波は、`sea/`のシェーダーを写した物で、npmの新しいthree.jsで動きます。R3Fで海の場面を作るなら、ここから始めるのが早道です。
 
@@ -104,7 +117,7 @@ onFrame.push((t, dt, real) => {
 
 ```bash
 P=$PARTS/sea
-node $SKILL/scripts/shoot.cjs out/mine.png --w 1280 --h 640 --opt '{"sun":4}' $P/{stage,sky,clouds,waves,water,model}.js mine.js
+node $SKILL/scripts/shoot.cjs out/mine.png --w 1280 --h 640 --opt '{"sun":4}' $P/{stage,sky,clouds,waves,water,tools,model}.js mine.js
 ```
 
 ## ReactやNext.jsへ持っていく
@@ -113,7 +126,7 @@ node $SKILL/scripts/shoot.cjs out/mine.png --w 1280 --h 640 --opt '{"sun":4}' $P
 置き場所の要素の大きさに合わせて描き、片付けの処理と、TypeScriptの型（`sea.d.ts`）も付きます。
 
 ```bash
-node $SKILL/scripts/join.cjs src/scenes/sea.js $P/{stage,sky,clouds,waves,water,model}.js mine.js
+node $SKILL/scripts/join.cjs src/scenes/sea.js $P/{stage,sky,clouds,waves,water,tools,model}.js mine.js
 ```
 
 ```tsx

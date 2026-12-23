@@ -105,6 +105,18 @@ export const THREEJS_PRACTICAL_SOURCES: Source[] = [
     usedBy: [DREI_PAGE],
   },
   {
+    id: "practical-khronos-neutral",
+    title: "Khronos PBR Neutral Tone Mapper（NeutralToneMappingの元になった式）",
+    url: `${GITHUB_RAW}/KhronosGroup/ToneMapping/main/PBR_Neutral/README.md`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "This tone mapper does not apply any gamut mapping",
+      "there are no hue shifts (angle around the white axis)",
+    ],
+    usedBy: [DREI_PAGE],
+  },
+  {
     id: "practical-drei-contact-shadows",
     title: "drei v10.7.9: ContactShadows",
     url: `${DREI}/staging/contact-shadows.mdx`,
