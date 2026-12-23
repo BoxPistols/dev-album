@@ -32,7 +32,7 @@ const WAVES_GLSL = \`
   uniform float uSteep;     // 尖り具合の倍率
   uniform float uCount;     // 重ねる波の数
   uniform vec4 uWaves[16];
-  // 波1本を足す。offset：位置のずれ、rise：高さの微分（x・z）、gather：横のずれの微分（x方向・斜め・z方向）
+  // 波1本を足す。offset：位置のずれ、rise：高さの微分（x・z）、gather：横の縮み（横のずれの微分の、符号を逆にした値。x方向・斜め・z方向）
   void addWave(vec4 wave, float steep, vec2 at, inout vec3 offset, inout vec2 rise, inout vec3 gather) {
     vec2 dir = normalize(wave.xy);                               // 進む向き
     float k = 6.2831853 / wave.w;                                // 波数：1m進むごとに増えるラジアン

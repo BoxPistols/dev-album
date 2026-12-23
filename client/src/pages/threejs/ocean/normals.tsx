@@ -112,9 +112,9 @@ export default function OceanNormalsPage() {
         平らな板なら、傾きは<code>(1, 0, 0)</code>と<code>(0, 0, 1)</code>です。波1本ごとに位置の式をxとzで微分して足し合わせ、最後に2本の傾きへまとめます。
       </p>
       <CodeBlock language="glsl" title="波1本ぶんの傾きを足し、最後に外積を取る" code={`vec2 rise = vec2(0.0);     // 高さの微分（x・z）
-vec3 gather = vec3(0.0);   // 横のずれの微分（x方向・斜め・z方向）
+vec3 gather = vec3(0.0);   // 横の縮み。横のずれの微分の、符号を逆にした値（x方向・斜め・z方向）
 
-// 波1本ごとに（微分すると、sinはcosに、cosは-sinに変わる）
+// 波1本ごとに（微分すると、sinはcosに、cosは-sinに変わる。gatherには、マイナスを外して足す）
 rise += dir * steep * cos(theta);
 gather += steep * sin(theta) * vec3(dir.x * dir.x, dir.x * dir.y, dir.y * dir.y);
 
