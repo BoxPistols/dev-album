@@ -55,7 +55,10 @@ export default function House({ moving, evening, labels }: HouseProps) {
 
   return (
     <>
-      <primitive object={scene} rotation-y={MathUtils.degToRad(-24)} />
+      {/* 読み込んだ模型は、同じURLを使う場面の間で使い回される。向きは、模型ではなく外側のgroupに付ける */}
+      <group rotation-y={MathUtils.degToRad(-24)}>
+        <primitive object={scene} />
+      </group>
       <AttachTo part={nodes.Lantern}>
         <pointLight position={[0, -0.05, 0.1]} intensity={evening ? 1.4 : 0} distance={5} color="#ffb066" />
       </AttachTo>

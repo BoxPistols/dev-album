@@ -1,6 +1,6 @@
 // 灯台と家：GLBを読み込み、明かりをともす
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useGraph, useThree } from "@react-three/fiber";
 import { useAnimations, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { exposureFor } from "./sky";
@@ -10,6 +10,21 @@ import { useWorld } from "./World";
 const SCALE = 4.6;   // 模型の1を、4.6mとして置く（扉の高さが約2.3mになる）
 const TOWER = "/models/lighthouse.glb", HOUSE = "/models/keeper-house.glb";
 const WARM = new THREE.Color(1, 0.62, 0.26);
+
+/** 模型を読み込み、写しを返す。同じURLの模型は、ほかのページとも同じ物を使い回す。大きさや材質を変える前に写しを作る */
+function useModel(url: string) {
+  const { scene: shared, animations } = useGLTF(url, false);
+  const scene = useMemo(() => {
+    const copy = shared.clone(), own = new Map<THREE.Material, THREE.Material>();
+    copy.traverse((part) => {                                            // clone()は材質を写さないので、1つずつ写す
+      if (!(part instanceof THREE.Mesh)) return;
+      if (!own.has(part.material)) own.set(part.material, part.material.clone());
+      part.material = own.get(part.material);
+    });
+    return copy;
+  }, [shared]);
+  return { scene, animations, ...useGraph(scene) };
+}
 
 /** 明かりの色と強さを、名前で選んだ材質に入れる */
 function glow(materials: Record<string, THREE.Material>, name: string, strength: number) {
@@ -45,7 +60,7 @@ const beamMaterial = () => new THREE.ShaderMaterial({
 export default function Station() {
   const gl = useThree((state) => state.gl);
   const { lamp, time, weather } = useWorld();
-  const tower = useGLTF(TOWER, false), house = useGLTF(HOUSE, false);
+  const tower = useModel(TOWER), house = useModel(HOUSE);
   const beams = useRef<THREE.Group>(null);
   const { actions } = useAnimations(house.animations, house.scene);
 
