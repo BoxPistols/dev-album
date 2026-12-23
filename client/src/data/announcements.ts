@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-ocean-surface-reflection",
+    date: "2026-12-23",
+    title: "海面に映る空のぼかし方を改善",
+    description:
+      "手前の海に散っていた細かい点を抑え、映り込みがなめらかにつながるようにした。空の画像の作りに合わせてぼかす量を決める考え方も、本文に足している。",
+    category: "update",
+    link: "/threejs/ocean/surface",
+  },
+  {
     id: "2026-12-23-threejs-game-hud-gameloop",
     date: "2026-12-23",
     title: "島を一周する飛行ゲームを遊べる形に改訂",
