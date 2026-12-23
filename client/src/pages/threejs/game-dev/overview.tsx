@@ -138,7 +138,7 @@ export default function OverviewPage() {
           <tbody>
             <tr className="border-t border-border"><td className="p-2">土台</td><td className="p-2">描く先、明るさと色の仕上げ、カメラを動かす操作</td><td className="p-2"><PageLink href="/threejs/ocean/hdr">HDRと後処理</PageLink></td></tr>
             <tr className="border-t border-border"><td className="p-2">空・雲・波・海面</td><td className="p-2">海のシェーダー編で作った部品を、そのまま使う</td><td className="p-2"><PageLink href="/threejs/ocean/sky">空と雲を計算で描く</PageLink>、<PageLink href="/threejs/ocean/fft">風から波を作る（FFT）</PageLink>、<PageLink href="/threejs/ocean/surface">海面の光</PageLink></td></tr>
-            <tr className="border-t border-border"><td className="p-2">物を作る道具</td><td className="p-2">曲面の形、塗装の素材、物が落とす影</td><td className="p-2"><PageLink href="/threejs/ocean/voyage">船を浮かべて仕上げる</PageLink></td></tr>
+            <tr className="border-t border-border"><td className="p-2">物を作る道具、日差しと影</td><td className="p-2">曲面の形、塗装の素材、物が落とす影、物に映る空</td><td className="p-2"><PageLink href="/threejs/ocean/voyage">船を浮かべて仕上げる</PageLink></td></tr>
             <tr className="border-t border-border"><td className="p-2">島</td><td className="p-2">山の形、岩・草・木・砂、波打ち際、地面の高さ</td><td className="p-2"><PageLink href="/threejs/game-dev/terrain">地形と空の環境</PageLink></td></tr>
             <tr className="border-t border-border"><td className="p-2">機体、操縦席と計器盤</td><td className="p-2">胴体と翼の形、塗装、プロペラ、舵（翼の後ろで動く面）</td><td className="p-2"><PageLink href="/threejs/game-dev/aircraft">飛行機モデルと操作</PageLink></td></tr>
             <tr className="border-t border-border"><td className="p-2">飛び方と操縦の助け</td><td className="p-2">推力（エンジンが前へ引く力）・抗力（空気の抵抗）・揚力（翼が機体を持ち上げる力）・重力から、速さと向きを求める計算</td><td className="p-2"><PageLink href="/threejs/game-dev/physics">飛行物理シミュレーション</PageLink></td></tr>

@@ -121,7 +121,7 @@ export default function AircraftPage() {
       <CodeBlock
         language="javascript"
         title="点を格子に並べて面を張る道具と、胴体での使い方"
-        code={excerpt(SEA.model, "function surface(", "return g;") + "\n}\n" + excerpt(FLIGHT.plane, "const skin = surface(", ");")}
+        code={excerpt(SEA.tools, "function surface(", "return g;") + "\n}\n" + excerpt(FLIGHT.plane, "const skin = surface(", ");")}
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>surface</code>は、2つの数<code>u</code>と<code>v</code>から点を返す関数を受け取り、頂点を並べて作る形（<code>BufferGeometry</code>）を返します。胴体では、<code>u</code>が機首から尾部まで（<code>along</code>でz座標に直します）、<code>v</code>が断面の1周です。

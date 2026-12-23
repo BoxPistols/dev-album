@@ -17,20 +17,20 @@ const o = { w: 960, h: 480, dpr: 1, frames: 3, t: 20, dt: 1 / 30, seed: 1, opt: 
 while (args.length) { const a = args.shift(); if (a.startsWith('--')) o[a.slice(2)] = args.shift(); else files.push(a); }
 if (!files.length) { console.error('描く部品（.js）を1つ以上指定する'); process.exit(2); }
 
-// three.jsのUMDは、リポジトリに置いてあるものか、スキルに同梱したものを使う。--threeで差し替えられる
+// three.jsのUMDは、スキルに同梱したもの（部品と合わせて確かめた物）か、リポジトリに置いてあるものを使う。--threeで差し替えられる
 const findThree = () => {
   const own = path.join(__dirname, '../assets'), kept = fs.existsSync(own) && fs.readdirSync(own).find((f) => /^three-[\d.]+\.min\.js$/.test(f));
+  if (kept) return path.join(own, kept);
   for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
     const vendor = path.join(dir, 'client/public/vendor'), hit = fs.existsSync(vendor) && fs.readdirSync(vendor).find((f) => /^three-[\d.]+\.min\.js$/.test(f));
     if (hit) return path.join(vendor, hit);
-    if (dir === path.dirname(dir)) {
-      if (kept) return path.join(own, kept);
-      console.error('three.jsのUMDが見つからない。--three <ファイル>で指定する'); process.exit(2);
-    }
+    if (dir === path.dirname(dir)) { console.error('three.jsのUMDが見つからない。--three <ファイル>で指定する'); process.exit(2); }
   }
 };
 const three = o.three ? path.resolve(o.three) : findThree();
 let code = files.map((f) => fs.readFileSync(path.resolve(f), 'utf8')).join('\n');
+// 時刻を1枚ごとに決めて進めるので、重いときに画素を減らす処理（sea/stage.jsのkeepSmooth）が、45枚目で誤って働く。撮影では止める
+if (!+o.fps) code = code.replace(/function keepSmooth\(dt\) \{/, '$& return;');
 if (+o.full) code = code.replace(/const LIGHT = .*;/, 'const LIGHT = false;');
 const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><style>*{margin:0}body{background:#111;overflow:hidden}canvas{display:block}</style></head><body><script src="/three.js"></script><script>
 window.__opt = ${o.opt}; window.__frames = 0;
