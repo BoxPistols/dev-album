@@ -80,27 +80,34 @@ pub fn find_recurring(rows: &[Row]) -> Vec<Recurring> {
     found
 }
 
-/// 毎月続いた支払いが終わった次の月に、同じ店への金額が上がっているものを探す
+/// 毎月続いた支払いが終わった次の月に、同じ店で、代わりに高い金額を払っているものを探す
 pub fn find_raises(rows: &[Row]) -> Vec<Raise> {
+    let groups = group_months(rows);
     let mut found = Vec::new();
-    for ((shop, before), months) in group_months(rows) {
+    for (&(shop, before), months) in &groups {
         let Some(&last) = months.last() else { continue };
-        if count_run(&months, last) < MIN_MONTHS {
+        if count_run(months, last) < MIN_MONTHS {
             continue;
         }
-        // 次の月の、同じ店への支払い
-        let next: Vec<&Row> = rows
+        let next = rows
             .iter()
-            .filter(|row| row.yen > 0 && row.shop == shop && row.month.previous() == last)
+            .map(|row| row.month)
+            .find(|month| month.previous() == last);
+        let Some(next) = next else { continue };
+        // 同じ店で、前の月には無く、次の月にある金額
+        let prices: Vec<i64> = groups
+            .iter()
+            .filter(|(key, paid)| key.0 == shop && paid.contains(&next) && !paid.contains(&last))
+            .map(|(key, _)| key.1)
             .collect();
-        let Some(first) = next.first() else { continue };
-        // 違う金額が混ざると、どれが毎月の支払いか分からないので、出さない
-        if first.yen > before && next.iter().all(|row| row.yen == first.yen) {
+        // 2つ以上あると、どれが代わりか分からないので、出さない
+        let [after] = prices[..] else { continue };
+        if after > before {
             found.push(Raise {
                 shop: shop.to_string(),
                 before,
-                after: first.yen,
-                since: first.month.label(),
+                after,
+                since: next.label(),
             });
         }
     }
@@ -238,13 +245,19 @@ mod tests {
     }
 
     #[test]
-    fn 次の月に違う金額もある店は値上げにしない() {
+    fn 買い物や別の契約を値上げと取り違えない() {
         let rows = [
             row(2026, 8, "コンビニ", 150),
             row(2026, 9, "コンビニ", 150),
             row(2026, 10, "コンビニ", 150),
             row(2026, 11, "コンビニ", 320),
             row(2026, 11, "コンビニ", 1200),
+            // 2つの契約のうち、130円だけを解約した
+            row(2026, 8, "アプリ", 130),
+            row(2026, 9, "アプリ", 130),
+            row(2026, 10, "アプリ", 130),
+            row(2026, 10, "アプリ", 980),
+            row(2026, 11, "アプリ", 980),
         ];
         assert!(find_raises(&rows).is_empty());
     }

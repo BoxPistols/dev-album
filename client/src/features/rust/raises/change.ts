@@ -14,11 +14,11 @@ export type NextMonth = "after" | "none" | "both";
 
 /** 6月から払い始めた支払いの、金額の変わり方 */
 export interface Change {
-  /** あとの金額 */
+  /** 新しい金額 */
   after: number;
   /** 前の金額を払った月の数 */
   run: number;
-  /** 次の月に、あとの金額だけを払う・払わない・ほかの買い物もする */
+  /** 次の月に、新しい金額だけを払う・払わない・ほかの買い物もする */
   next: NextMonth;
 }
 
@@ -70,18 +70,20 @@ export const RULES: Rule[] = [
     }),
   },
   {
-    text: "すぐ次の月に払ったのは、あとの金額だけ",
-    check: ({ after, run, next }) => ({
-      ok: next === "after",
-      seen: {
-        after: `${MONTHS[run]}月は${formatYen(after)}だけ`,
-        none: `${MONTHS[run]}月は払っていない`,
-        both: `${MONTHS[run]}月は${formatYen(after)}と${formatYen(OTHER)}`,
-      }[next],
-    }),
+    text: "すぐ次の月に、新しい金額を1つだけ払った",
+    check: ({ after, run, next }) => {
+      const month = `${MONTHS[run]}月`;
+      const yen = formatYen(after);
+      if (next === "none") return { ok: false, seen: `${month}は払っていない` };
+      if (next === "both")
+        return { ok: false, seen: `${month}は${yen}と${formatYen(OTHER)}` };
+      return after === BEFORE
+        ? { ok: false, seen: `${month}も${yen}のまま` }
+        : { ok: true, seen: `${month}は${yen}だけ` };
+    },
   },
   {
-    text: "あとの金額のほうが高い",
+    text: "新しい金額のほうが高い",
     check: ({ after }) => ({
       ok: after > BEFORE,
       seen:

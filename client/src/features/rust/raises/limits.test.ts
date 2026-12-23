@@ -26,29 +26,43 @@ describe("「見つけるもの・見つけないもの」の表", () => {
 
   it("何度も買う店は、同じ金額が3か月続くと、毎月の支払いに出る", () => {
     const coffee = monthly("コンビニ", [150, 150, 150]);
-    const { recurring, raises } = analyze(
-      csv(...coffee, "2026/08/20,コンビニ,820", "2026/09/12,コンビニ,702"),
-    );
+    const { recurring } = analyze(csv(...coffee, "2026/08/20,コンビニ,820"));
     expect(recurring).toEqual([{ shop: "コンビニ", yen: 150, months: 3 }]);
-    // 次の月に買ったのが、それより高い1つだけ
-    expect(raises).toHaveLength(1);
+    const raisesWith = (...next: string[]) =>
+      analyze(csv(...coffee, "2026/08/20,コンビニ,820", ...next)).raises;
+    // 次の月の新しい金額が1つだけで、それより高い
+    expect(raisesWith("2026/09/12,コンビニ,702")).toHaveLength(1);
     expect(
-      analyze(
-        csv(...coffee, "2026/09/12,コンビニ,702", "2026/09/20,コンビニ,320"),
-      ).raises,
+      raisesWith("2026/09/12,コンビニ,702", "2026/09/20,コンビニ,320"),
     ).toEqual([]);
   });
 
-  it("前の月に、ほかの買い物や返金があっても、値上げは見つかる", () => {
+  it("値上げの月に前の金額も払ったときと、同じ月に2つ変わったときは、値上げに出ない", () => {
+    const old = monthly("アプリ", [980, 980, 980]);
+    const raisesOf = (...rows: string[]) => analyze(csv(...rows)).raises;
+    expect(
+      raisesOf(...old, "2026/08/20,アプリ,1080", "2026/09/20,アプリ,1080"),
+    ).toEqual([]);
+    expect(
+      raisesOf(
+        ...old,
+        ...monthly("アプリ", [130, 130, 130, 150]),
+        "2026/09/03,アプリ,1080",
+      ),
+    ).toEqual([]);
+  });
+
+  it("同じ店の別の契約・返金・買い物があっても、値上げは見つかる", () => {
     const { raises } = analyze(
       csv(
-        ...monthly("動画", [990, 990, 990, 1290]),
-        "2026/08/20,動画,480",
-        "2026/09/05,動画,-990",
+        ...monthly("アプリ", [980, 980, 980, 1080]),
+        ...monthly("アプリ", [130, 130, 130, 130]),
+        "2026/08/20,アプリ,480",
+        "2026/09/05,アプリ,-980",
       ),
     );
     expect(raises).toEqual([
-      { shop: "動画", before: 990, after: 1290, since: "2026-09" },
+      { shop: "アプリ", before: 980, after: 1080, since: "2026-09" },
     ]);
   });
 

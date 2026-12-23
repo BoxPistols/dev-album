@@ -21,7 +21,7 @@ import {
 
 const RUNS = [1, 2, 3, 4].map((run) => ({ label: `${run}か月`, value: run }));
 const NEXTS: { label: string; value: NextMonth }[] = [
-  { label: "あとの金額だけ", value: "after" },
+  { label: "新しい金額だけ", value: "after" },
   { label: "払わない", value: "none" },
   { label: "ほかの買い物も", value: "both" },
 ];
@@ -65,7 +65,12 @@ function Timeline({ change }: { change: Change }) {
                 className="flex flex-wrap justify-center text-xs font-bold tabular-nums sm:text-sm"
               >
                 {yen.toLocaleString("ja-JP")}
-                <span>円</span>
+                {/* 2つの金額が入る月は、狭い画面では単位を目に見せない（下の決まりに、円を付けて出る） */}
+                <span
+                  className={yens.length > 1 ? "max-sm:sr-only" : undefined}
+                >
+                  円
+                </span>
               </span>
             ))}
             {yens.length < 2 && (
@@ -166,7 +171,7 @@ export default function RaiseLab() {
       onPick={(next) => set({ next })}
     />,
     <Choices
-      label="あとの金額"
+      label="新しい金額"
       items={AFTERS}
       value={change.after}
       onPick={(after) => set({ after })}
