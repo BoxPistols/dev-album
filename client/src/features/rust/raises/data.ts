@@ -16,16 +16,16 @@ export const FIXES = {
       {
         snippet: snippets.fixCollectLazy,
         label: "collect()を消す",
-        why: "filterは、条件を決めるだけで、まだ1件も調べていない。件数は、collect()で集めてから分かる。",
+        why: "filterは、条件を決めるだけで、まだ1件も調べていない。len()は、collect()で集めたあとに使える。",
       },
       {
         snippet: snippets.fixCollectOwn,
-        label: "nextの型をVec<Row>と書く",
+        label: "paymentsの型をVec<Row>と書く",
         why: "iter()は、行を借りて1つずつ渡す。集まるのは借りた行なので、行そのものを持つVec<Row>には入らない。",
       },
       {
         snippet: snippets.fixCollectBorrow,
-        label: "nextの型をVec<&Row>と書く",
+        label: "paymentsの型をVec<&Row>と書く",
         why: "collect()は、いろいろな入れ物に集められるので、どれに集めるかを型で決める。借りて集めるだけなので、rowsはそのまま残る。エラーにあるVec<_>と書いても動く。",
       },
     ],

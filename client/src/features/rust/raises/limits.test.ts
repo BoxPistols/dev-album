@@ -37,19 +37,25 @@ describe("「見つけるもの・見つけないもの」の表", () => {
     ).toEqual([]);
   });
 
-  it("値上げの月に前の金額も払ったときと、同じ月に2つ変わったときは、値上げに出ない", () => {
-    const old = monthly("アプリ", [980, 980, 980]);
-    const raisesOf = (...rows: string[]) => analyze(csv(...rows)).raises;
-    expect(
-      raisesOf(...old, "2026/08/20,アプリ,1080", "2026/09/20,アプリ,1080"),
-    ).toEqual([]);
-    expect(
-      raisesOf(
-        ...old,
-        ...monthly("アプリ", [130, 130, 130, 150]),
-        "2026/09/03,アプリ,1080",
-      ),
-    ).toEqual([]);
+  /** 9月に980円から1,080円へ上がった支払いに、同じ店の行を足して、値上げを探す */
+  const raisesWith = (...rows: string[]) =>
+    analyze(
+      csv(...monthly("アプリ", [980, 980, 980, 1080, 1080]), ...rows),
+    ).raises.map(({ before, after }) => [before, after]);
+  const other = (yen: number) => monthly("アプリ", [yen, yen, yen]);
+
+  it("値上げの月に、新しい金額が2つ以上あるときと、前の金額も払ったときは、値上げに出ない", () => {
+    expect(raisesWith()).toEqual([[980, 1080]]);
+    expect(raisesWith("2026/09/20,アプリ,480")).toEqual([]);
+    expect(raisesWith("2026/09/20,アプリ,980")).toEqual([]);
+    // 2つの契約の金額が、同じ月に変わった
+    expect(raisesWith(...other(130), "2026/09/03,アプリ,150")).toEqual([]);
+    expect(raisesWith(...other(500), "2026/09/03,アプリ,300")).toEqual([]);
+  });
+
+  it("同じ月に別の契約を解約しても、新しい金額に近いほうの値上げだけが出る", () => {
+    expect(raisesWith(...other(130))).toEqual([[980, 1080]]);
+    expect(raisesWith(...other(1500))).toEqual([[980, 1080]]);
   });
 
   it("同じ店の別の契約・返金・買い物があっても、値上げは見つかる", () => {
@@ -106,6 +112,30 @@ describe("「見つけるもの・見つけないもの」の表", () => {
       expect(report.recurring).toEqual(once.recurring);
       expect(report.raises).toEqual(once.raises);
       expect(report.months).not.toEqual(once.months);
+    }
+  });
+
+  it("途中の月を選び忘れると、毎月の支払いや値上げが出ないことがあり、月ごとの合計で気づける", () => {
+    const year = (raised: number) =>
+      Array.from({ length: 12 }, (_, i) => ({
+        name: `${i + 1}月.csv`,
+        text: csv(`2026/${i + 1}/03,動画,${i + 1 < raised ? 990 : 1290}`),
+      }));
+    for (let missed = 2; missed < 12; missed++) {
+      const without = (raised: number) =>
+        analyzeFiles(year(raised).filter((_, i) => i + 1 !== missed)).report;
+      const { recurring, months } = without(13);
+      expect(recurring.length > 0, `${missed}月`).toBe(12 - missed >= 3);
+      expect(months.map(({ name }) => name)).not.toContain(
+        `2026-${String(missed).padStart(2, "0")}`,
+      );
+      for (let raised = 4; raised <= 12; raised++) {
+        const hidden = missed <= raised && raised <= missed + 3;
+        expect(
+          without(raised).raises,
+          `${missed}月が無く、${raised}月に上がった`,
+        ).toHaveLength(hidden ? 0 : 1);
+      }
     }
   });
 });

@@ -83,7 +83,7 @@ pub fn find_recurring(rows: &[Row]) -> Vec<Recurring> {
 /// 毎月続いた支払いが終わった次の月に、同じ店で、代わりに高い金額を払っているものを探す
 pub fn find_raises(rows: &[Row]) -> Vec<Raise> {
     let groups = group_months(rows);
-    let mut found = Vec::new();
+    let mut found = BTreeMap::new();
     for (&(shop, before), months) in &groups {
         let Some(&last) = months.last() else { continue };
         if count_run(months, last) < MIN_MONTHS {
@@ -103,15 +103,17 @@ pub fn find_raises(rows: &[Row]) -> Vec<Raise> {
         // 2つ以上あると、どれが代わりか分からないので、出さない
         let [after] = prices[..] else { continue };
         if after > before {
-            found.push(Raise {
+            let raise = Raise {
                 shop: shop.to_string(),
                 before,
                 after,
                 since: next.label(),
-            });
+            };
+            // 同じ店の支払いが、同じ月に2つ終わっていたら、高いほうと入れ替える
+            found.insert((shop, next), raise);
         }
     }
-    found
+    found.into_values().collect()
 }
 
 /// 店と金額の組ごとに、支払いがあった月を集める
@@ -219,6 +221,10 @@ mod tests {
             row(2026, 11, "動画", 990),
             row(2026, 12, "動画", 990),
             row(2027, 1, "動画", 1290),
+            // 同じ店の、同じ月に終わった別の契約
+            row(2026, 10, "動画", 500),
+            row(2026, 11, "動画", 500),
+            row(2026, 12, "動画", 500),
         ];
         assert_eq!(
             find_raises(&rows),

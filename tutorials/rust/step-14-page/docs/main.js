@@ -65,7 +65,7 @@ function show(files) {
   find("result").hidden = count === 0;
 }
 
-/** カードの明細はShift_JISのことが多い。UTF-8として読めなければShift_JISで読む */
+/** カードの明細には、Shift_JISのものがある。UTF-8として読めなければShift_JISで読む */
 function decode(bytes) {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);

@@ -106,7 +106,7 @@ export function useReport(text: string): ReportResult | null {
   }, [state, text]);
 }
 
-/** カードの明細はShift_JISのことが多い。UTF-8として読めなければShift_JISで読む */
+/** カードの明細には、Shift_JISのものがある。UTF-8として読めなければShift_JISで読む */
 export function decodeCsv(bytes: ArrayBuffer): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);

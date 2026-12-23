@@ -71,7 +71,7 @@ const IDEAS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
     title: "店名をまとめる",
     text: (
       <>
-        店名の終わりに、日付や番号が付く明細があります。<Code>read_row</Code>
+        店名の終わりに、番号が付く明細があります。<Code>read_row</Code>
         で、終わりの数字を取り除いてから<Code>Row</Code>に入れます。
       </>
     ),
@@ -82,7 +82,8 @@ const IDEAS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
     text: (
       <>
         <Code>previous</Code>のように、12か月前の月を返すメソッドを
-        <Code>Month</Code>に足し、去年の同じ月と比べます。
+        <Code>Month</Code>
+        に足し、去年の同じ月と比べます。毎月続いているものは除きます。
       </>
     ),
   },
@@ -105,7 +106,7 @@ export default function Raises() {
         </p>
         <RaiseLab />
         <p>
-          2つ目の決まりに「1つだけ」と付けるのは、コンビニのように、何度も買う店があるためです。付けないと、次の月の高い買い物が、どれも値上げに出ます。前の月にもある金額は、同じ店の別の契約とみなし、新しい金額に数えません。
+          2つ目の決まりに「1つだけ」と付けるのは、コンビニのように、何度も買う店があるためです。付けないと、次の月の高い買い物が、どれも値上げに出ます。前の月にもある金額は、同じ店の別の契約とみなし、新しい金額に数えません。同じ店の支払いが、同じ月に2つ終わったときは、新しい金額に近いほうを、前の金額とみなします。
         </p>
         <p>
           「毎月続いている支払い」に出るのは、新しい金額が3か月続いてからです。値上げとしてなら、上がった最初の月から分かります。前の金額を「4か月」にすると、図で確かめられます。
@@ -143,15 +144,27 @@ export default function Raises() {
           </li>
           <li>
             <Code>find</Code>
-            で、次の月を明細から探します。まだ無ければ、値上げかどうかは分からないので飛ばします。
+            で、次の月を明細から探します。まだ無ければ、値上げかどうかは分からないので飛ばします。見つかれば、その月を、同じ名前の新しい変数
+            <Code>next</Code>に入れます。
           </li>
           <li>
-            <Code>key</Code>は店と金額の組です。<Code>key.0</Code>が店名、
-            <Code>key.1</Code>が金額です。
+            <Code>key</Code>は店と金額の組で、<Code>key.0</Code>が店名、
+            <Code>key.1</Code>が金額です。<Code>paid</Code>
+            は、その金額を払った月の集まりです。
           </li>
           <li>
             <Code>let [after] = prices[..]</Code>
             は、金額がちょうど1つのときだけ当てはまります。
+          </li>
+          <li>
+            <Code>found</Code>のキーは、店と月の組です。同じキーで
+            <Code>insert</Code>すると、TypeScriptの<Code>Map</Code>の
+            <Code>set</Code>と同じように、中身が入れ替わります。
+            <Code>groups</Code>
+            は金額の小さい順に並ぶので、高いほうが残ります。
+          </li>
+          <li>
+            <Code>into_values()</Code>は、キーを外して、中身だけを取り出します。
           </li>
         </Bullets>
       </Section>
@@ -160,7 +173,7 @@ export default function Raises() {
 
       <Section title="決まりを、テストにする">
         <p>
-          見つけるものを1つ、見つけないものを2つ、テストにします。1つ目は、年をまたいだ値上げです。3つ目は、何度も買う店と、契約が2つある店です。
+          見つけるものを1つ、見つけないものを2つ、テストにします。1つ目は、年をまたいだ値上げです。同じ月に終わった、別の契約も混ぜてあります。3つ目は、何度も買う店と、契約が2つある店です。
           <Code>mod tests</Code>の最後の<Code>{"}"}</Code>の前に足します。
         </p>
         <WriteCode

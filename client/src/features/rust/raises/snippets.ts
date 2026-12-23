@@ -1,6 +1,6 @@
 // このページのコード例。結果はrecorded.jsonにある（core/records.tsを参照）
 
-const collect = (next: string) => `struct Row {
+const collect = (type: string, end = "\n        .collect()") => `struct Row {
     month: u8,
     yen: i64,
 }
@@ -11,19 +11,19 @@ fn main() {
         Row { month: 9, yen: 1290 },
     ];
     // 9月の支払いを集める
-    let ${next};
-    println!("{}件", next.len());
-    for row in next {
+    let payments${type} = rows
+        .iter()
+        .filter(|row| row.month == 9)${end};
+    println!("{}件", payments.len());
+    for row in payments {
         println!("{}円", row.yen);
     }
 }`;
 
-const FILTER = "rows.iter().filter(|row| row.month == 9)";
-
 export const SOURCES = {
   // 演習: 集める入れ物の型を書く
-  fixCollect: collect(`next = ${FILTER}.collect()`),
-  fixCollectLazy: collect(`next = ${FILTER}`),
-  fixCollectOwn: collect(`next: Vec<Row> = ${FILTER}.collect()`),
-  fixCollectBorrow: collect(`next: Vec<&Row> = ${FILTER}.collect()`),
+  fixCollect: collect(""),
+  fixCollectLazy: collect("", ""),
+  fixCollectOwn: collect(": Vec<Row>"),
+  fixCollectBorrow: collect(": Vec<&Row>"),
 };
