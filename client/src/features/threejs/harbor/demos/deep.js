@@ -21,7 +21,7 @@ scene.remove(backdrop);
 
 const params = { sun: 34, murk: 5, caustic: true, shaft: true, absorb: true };
 listen(params, (p) => {
-  setWeather({ sun: p.sun, azimuth: 262, cover: 0.3, wind: 5, fetch: 40, swell: 0.4 });
+  setWeather({ sun: p.sun, azimuth: 262, cover: 0.2, wind: 5, fetch: 40, swell: 0.4 });
   view.floor = -FOCUS;                     // カメラの高さの下限を、水面の上から海底まで下げる
   lightTheDeep();
   deepUniforms.uMurk.value = p.murk / 100;

@@ -1,7 +1,7 @@
 // ---- 組み立て：風を変えて、波の形を確かめる ----
 const params = { wind: 9, fetch: 90, swell: 1.6, chop: true, one: false, inset: true };
 listen(params, (p) => {
-  setWeather({ sun: 24, azimuth: 60, cover: 0.42, wind: p.wind, fetch: p.fetch, swell: p.swell });
+  setWeather({ sun: 24, azimuth: 60, cover: 0.24, wind: p.wind, fetch: p.fetch, swell: p.swell });
   assemblePass.uniforms.uChop.value = p.chop ? 1 : 0;           // 頂点を横にも動かすか
   waveUniforms.uUse.value.set(1, p.one ? 0 : 1, p.one ? 0 : 1);   // 使う画像（大・中・小）
 });

@@ -1,5 +1,5 @@
 // ---- 組み立て：毎フレーム「空 → 波 → 船 → 映り込み → 画面」の順に描く ----
-const params = { sun: 38, azimuth: 60, cover: 0.5, haze: 1, wind: 9, fetch: 90, swell: 1.6, speed: 3.6 };
+const params = { sun: 38, azimuth: 60, cover: 0.25, haze: 1, wind: 9, fetch: 90, swell: 1.6, speed: 3.6 };
 listen(params, (p) => {
   setWeather(p);
   sunLamp.color.copy(seaUniforms.uSunColor.value).multiplyScalar(1 / SUN_POWER);

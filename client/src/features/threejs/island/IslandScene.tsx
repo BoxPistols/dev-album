@@ -25,7 +25,7 @@ const ALL = { ocean: true, land: true, effects: true };
 
 export default function IslandScene({ sun, wind, lamp, moving, parts = ALL }: IslandSceneProps) {
   return (
-    <World weather={{ sun, azimuth: -118, cover: 0.42, haze: 1.3 }} wind={wind} lamp={lamp} moving={moving}>
+    <World weather={{ sun, azimuth: -118, cover: 0.2, haze: 1.3, overhead: [22, 5] }} wind={wind} lamp={lamp} moving={moving}>
       <Sky />
       {parts.land && (
         <Land>

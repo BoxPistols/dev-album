@@ -1,6 +1,6 @@
 // ---- 組み立て：機体の作り込みを、箱と円柱 → 断面をつないだ形 → 塗装と映り込み の順に見る ----
 const params = {
-  sun: 34, azimuth: 40, cover: 0.42, haze: 1, wind: 7, fetch: 60, swell: 0.8,
+  sun: 34, azimuth: 40, cover: 0.3, haze: 1, wind: 7, fetch: 60, swell: 0.8,
   pitch: 0, roll: 0, yaw: 0, power: 60, step: 2,
 };
 // 箱と円柱だけの機体

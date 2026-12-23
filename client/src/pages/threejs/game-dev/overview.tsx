@@ -24,12 +24,12 @@ interface Weather {
   haze: number;
 }
 
-const NOON: Weather = { sun: 38, azimuth: 60, cover: 45, haze: 1 };
+const NOON: Weather = { sun: 38, azimuth: 60, cover: 30, haze: 1 };
 // 計器の方位では-zが北なので、朝は東寄り、夕方は西寄りから照らす
 const WEATHERS: readonly { name: string; values: Weather }[] = [
   { name: "昼", values: NOON },
-  { name: "朝", values: { sun: 11, azimuth: 12, cover: 35, haze: 2.6 } },
-  { name: "夕方", values: { sun: 6, azimuth: 205, cover: 50, haze: 1.4 } },
+  { name: "朝", values: { sun: 11, azimuth: 12, cover: 20, haze: 2.6 } },
+  { name: "夕方", values: { sun: 6, azimuth: 205, cover: 35, haze: 1.4 } },
 ];
 
 const R3F_CODE = `import { useRef, type ReactNode, type RefObject } from "react";
@@ -237,7 +237,7 @@ export default function OverviewPage() {
         タブを離れたときは、関数そのものが呼ばれず、<code>last</code>は古いまま残ります。こちらは0.1秒の上限が受け止めます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「止める」を押すと<code>paused</code>が<code>true</code>になり、<code>dt</code>は0、<code>real</code>は進み続けます。場面を進める計算には<code>dt</code>を、視点の回り込みには<code>real</code>を渡しておくと、止めた景色を見回せます。<code>idle</code>は止めてから描いた回数で、絵が落ち着いたら描くのをやめます。
+        「止める」を押すと<code>paused</code>が<code>true</code>になり、<code>dt</code>は0、<code>real</code>は進み続けます。場面を進める計算には<code>dt</code>を、視点の回り込みには<code>real</code>を渡しておくと、止めた景色を見回せます。<code>idle</code>は、止めてから絵が落ち着くまでの進み具合です。1になったら描くのをやめます。<code>stale</code>は、描く画素の数が変わったことを覚えておく印で、描く直前に画像の大きさを作り直します。
         <code>dt</code>が0になる作りでは、割り算に気をつけます。<code>posePlane</code>は舵の動きを「傾きの変化÷<code>dt</code>」から求めるので、<code>dt</code>が0より大きいときだけ割っています。
       </p>
       <InfoBox type="info" title="計算の刻みを固定する方法は、このデモでは使っていない">
@@ -273,7 +273,7 @@ export default function OverviewPage() {
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         山の影は、パソコンでは1024×1024の画像です。1画素ごとに、太陽の方へ最大56回、周りの8方向へ9回ずつ、その場所で1回の、合わせて最大129回、島の高さを調べます。1枚で約1億3500万回になり、太陽が動かなければ、答えは毎回同じです。
-        描く命令を数えて確かめると、太陽を1度動かしたフレームだけ、空の全区画・山の影・映り込みを描き直し、次のフレームからは空の1区画と波だけに戻りました。
+        描く命令を数えて確かめると、太陽を1度動かしたフレームだけ、空全体の粗い絵・山の影・映り込みを描き直し、次のフレームからは空の1区画と波だけに戻りました。空は、続く64フレームで1区画ずつ細かくなります。
         空の画像を区画に分けて描く方法は、<Link href="/threejs/ocean/sky" className="text-primary underline mx-1">空と雲を計算で描く</Link>で扱っています。
       </p>
       <CodeBlock language="js" title="天気の値が届いたとき" code={excerpt(FLIGHT.world, "function setFlightWeather(values) {", "landLit = false;") + "\n}"} />

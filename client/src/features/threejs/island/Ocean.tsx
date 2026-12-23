@@ -8,23 +8,41 @@ import { AIR_GLSL, CLOUD_GLSL, HASH_GLSL } from "./sky";
 import { waveGlsl } from "./waves";
 import { useWorld } from "./World";
 
-// 泡の模様：細胞の境目のような網目を、大きさを変えて3枚重ねる
+// 泡の模様。r：泡の残りやすさ（大きなむらと、ちぎれた網の目）、g：細かい気泡、b：大きなむら
 const FOAM = /* glsl */ `
   in vec2 vUv; out vec4 o;
-  // いちばん近い点までの距離と、2番目との差（差が0の所が、細胞の境目）
+  // なめらかに濃淡が変わるノイズ（nマスで端がつながる）。細かさを倍にしながら5枚重ねる
+  float soft(vec2 p, int n, int seed) {
+    p *= float(n); ivec2 i = ivec2(floor(p)); vec2 f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); float c[4];
+    for (int k = 0; k < 4; k++) {
+      ivec2 b = ivec2(k & 1, k >> 1);
+      c[k] = dot(hash3(ivec3((i + b + n) % n, seed)).xy * 2.0 - 1.0, f - vec2(b));
+    }
+    return mix(mix(c[0], c[1], u.x), mix(c[2], c[3], u.x), u.y);
+  }
+  float layers(vec2 p, int n, int seed) {
+    float v = 0.0, a = 0.9;
+    for (int k = 0; k < 5; k++) { v += a * soft(p, n, seed + k); n *= 2; a *= 0.5; }
+    return v;
+  }
+  // 細胞のような模様。いちばん近い点までの距離と、2番目との差（差が0の所が、泡と泡の境目）
   vec2 cell(vec2 p, int n) {
-    ivec2 i = ivec2(floor(p)); vec2 f = fract(p); float a = 9.0, b = 9.0;
+    p *= float(n); ivec2 i = ivec2(floor(p)); vec2 f = fract(p); float a = 9.0, b = 9.0;
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      ivec2 c = ivec2(x, y); vec2 r = vec2(c) + hash3(ivec3((i + c + n) % n, n)).xy - f; float d = length(r);
+      ivec2 c = ivec2(x, y); float d = length(vec2(c) + hash3(ivec3((i + c + n) % n, n)).xy - f);
       if (d < a) { b = a; a = d; } else if (d < b) b = d;
     }
     return vec2(a, b - a);
   }
   void main() {
-    vec2 p = vUv + vec2(cell(vUv * 6.0, 6).x, cell(vUv * 6.0 + 3.0, 6).x) * 0.05;   // 少しゆがめて、規則正しさを消す
-    vec2 a = cell(p * 9.0, 9), b = cell(p * 21.0, 21), c = cell(p * 48.0, 48);
-    float web = (1.0 - smoothstep(0.0, 0.5, a.y)) * 0.55 + (1.0 - smoothstep(0.0, 0.5, b.y)) * 0.3 + (1.0 - smoothstep(0.0, 0.6, c.y)) * 0.15;
-    o = vec4(web, (1.0 - c.x) * 0.6 + (1.0 - b.x) * 0.4, 0.0, 1.0);                  // r：網目、g：気泡の凹凸
+    vec2 warp = vec2(layers(vUv, 6, 1), layers(vUv, 6, 11));             // 渦でかき混ぜるように位置をずらし、規則正しさを消す
+    float web = 0.0, patches = clamp(layers(vUv, 5, 21) + 0.5, 0.0, 1.0);
+    for (int k = 0; k < 3; k++) {                                        // 大きさの違う網を、3枚重ねる
+      float edge = cell(vUv + warp * 0.05 / float(k + 1), 7 << k).y;
+      web = max(web, (1.0 - smoothstep(0.0, 0.42, edge)) * (1.0 - 0.18 * float(k)));
+    }
+    float bubbles = clamp(1.0 - 0.6 * cell(vUv, 90).x - 0.5 * cell(vUv, 170).x, 0.0, 1.0);
+    o = vec4(clamp(web * 0.75 + patches * 0.35 - 0.05, 0.0, 1.0), bubbles, patches, 1.0);
   }`;
 
 const NEAR = 0.6, REACH = 22000;   // 海の網の、いちばん内側と外側の半径（m）
@@ -96,8 +114,8 @@ const SHORE_GLSL = /* glsl */ `
   // 岸で砕ける波。岸へ寄せる縞に、泡の模様でむらを付ける
   float surf(vec2 p, float shore) {
     if (shore > uShore.y - 0.5) return 0.0;
-    float rag = texture(tFoam, p / 11.0).g * 0.6 + texture(tFoam, p / 3.7).g * 0.4 - 0.57, d = shore * mix(4.0, 1.0, uShoal) + rag * 4.0;
-    float surge = 0.5 + 0.5 * sin(d * 1.15 + uTime * 0.85 + texture(tFoam, p / 47.0).g * 9.0);
+    float rag = texture(tFoam, p / 23.0).b * 0.6 + texture(tFoam, p / 9.0).r * 0.4 - 0.48, d = shore * mix(4.0, 1.0, uShoal) + rag * 4.0;
+    float surge = 0.5 + 0.5 * sin(d * 1.15 + uTime * 0.85 + texture(tFoam, p / 97.0).b * 9.0);
     float strong = clamp(0.5 + uCrest * 0.6, 0.0, 1.3) * mix(0.35, 1.0, uShoal);
     return ((1.0 - smoothstep(0.4, 2.6 + surge * 2.6, d)) * 0.95 + exp(-max(d, 0.0) * 0.22) * (0.16 + 0.75 * surge * surge)) * strong;
   }
@@ -112,7 +130,7 @@ const fragmentShader = (n: number, width: number) => /* glsl */ `
       #include <shadowmap_pars_fragment>
       ${AIR_GLSL}${CLOUD_GLSL}${waveGlsl(n)}
       uniform sampler2D tPano, tFoam; uniform vec3 uSun, uSunColor, uDeep, uScatter;
-      uniform float uSunPower, uFog, uCrest, uMirror, uRough, uGlint, uThrough, uFoam;
+      uniform float uSunPower, uFog, uCrest, uStreak, uMirror, uRough, uGlint, uThrough, uFoam;
       in vec3 vW; in vec2 vP; in float vLift; out vec4 o;
       ${SHORE_GLSL}
       vec3 skyAt(vec3 d, float lod) { vec2 uv = skyUv(d); return textureLod(tPano, vec2(uv.x, max(uv.y, 0.012)), lod).rgb * uSunPower; }
@@ -146,17 +164,16 @@ const fragmentShader = (n: number, width: number) => /* glsl */ `
         vec2 seen = s - var * e / (sv * sv) * shift;                         // 見えている斜面の、傾きの平均
         vec3 n = normalize(vec3(-seen.x, 1.0, -seen.y));
 
-        // 空の映り込み。ばらつきが大きいほど、ぼけた空を引く。空の画像は、地平線の近くほど縦を細かく持つので、
-        // 縦と横のうち、細かい方に合わせてぼかす。横だけで決めると、縦の細かい所が点々になって散る
-        vec3 r = reflect(-v, n); r.y = abs(r.y); r = normalize(r); float rough = sqrt(max(var.x, var.y));
+        // 空の映り込み。ばらつきが大きいほど、ぼけた空を引く。空の画像は、地平線の近くほど縦に細かい
+        vec3 r = reflect(-v, n); float rough = sqrt(max(var.x, var.y));
+        r.y = sqrt(r.y * r.y + rough * rough * 0.5); r = normalize(r);       // ばらつきのある面が、水平線ちょうどの細い線だけを映すことはない
         float tall = max(0.5 / max(skyUv(r).y, 0.05), 1.0);                  // 縦の細かさ（横を1とする）
         vec3 sky = skyAt(r, clamp(log2(rough * 2.0 * ${width}.0 / TAU * tall), 0.0, 7.0));
         float shore = toShore(vW.xz);
         vec4 land = landReflection(vW, r, rough, shore); sky = sky * (1.0 - land.a) + land.rgb;
 
         // 太陽の光。雲と陸の影を掛ける。水の中へ入る光は、影の中でも周りから回り込む
-        vec3 cp = vec3(vW.x, 0.0, vW.z) * 1e-3 + uSun * (1.7 / max(uSun.y, 0.08));
-        float clouds = mix(0.12, 1.0, exp(-cloudDensity(vec3(cp.x, 1.7, cp.z), 0.25, 0.0) * 14.0)), blocked = landShadow(vW);
+        float clouds = cloudShade(vW, uSun), blocked = landShadow(vW);
         vec3 sunL = uSunColor * clouds * blocked, sunIn = uSunColor * clouds * mix(0.45, 1.0, blocked);
         vec3 skyMean = textureLod(tPano, vec2(0.5, 0.55), 8.0).rgb * uSunPower;   // 空全体の平均の色
 
@@ -178,27 +195,31 @@ const fragmentShader = (n: number, width: number) => /* glsl */ `
         body += uScatter * (sunIn * (through + 0.032 * max(dot(n, uSun), 0.0) * lift) + skyMean * 0.05 * lift) * uThrough;
         body += uScatter * (sunIn * max(uSun.y, 0.0) / PI + skyMean) * exp(-shore * 0.28) * 0.9 * uShoal;   // 岸に近いほど浅く、底で返った光が混じる
 
-        // 泡：濃さが上がるほど、網目が太って、やがて面になる
-        float old = texture(tDisp0, vP / uPatch.x).a;                        // 大きな波の泡
-        float fresh = texture(tDisp1, vP / uPatch.y).a * uUse.y * smoothstep(-0.2, 0.7, vLift / uCrest);   // 中くらいの波の泡のうち、波の高い所にある分
-        float cover = (sqrt(old) * 0.8 + sqrt(fresh) * 0.4) * uFoam;
-        // 網目の画像は、風下の向き（0.5ラジアン）へ引き伸ばして使う
-        vec2 q = vec2(dot(vP, vec2(0.878, 0.479)) * 0.4, dot(vP, vec2(-0.479, 0.878)));
-        vec2 big = texture(tFoam, q / 6.1).rg, small = texture(tFoam, q / 1.9 + 0.37).rg;
-        vec2 wide = texture(tFoam, vP / 37.0).rg;
-        // 泡の濃さ。大きな模様で、むらを付ける
-        cover = clamp(cover * (0.4 + wide.g) + surf(vW.xz, shore), 0.0, 0.96);
-        float near = smoothstep(0.92 - cover, 1.42 - cover, big.r * 0.62 + small.r * 0.38);
-        float web = wide.r * 0.55 + big.r * 0.3 + 0.1;                       // 遠くは、大きな模様に替える
-        float distant = smoothstep(1.0 - cover, 1.5 - cover, web) * 0.85;
-        float foam = mix(near, distant, smoothstep(40.0, 260.0, dist)) * smoothstep(0.02, 0.2, cover);
-        body += uScatter * (sunIn * 0.35 + skyMean) * cover * 0.16;      // 巻き込まれた気泡で、泡の周りの水が明るむ
-        vec3 fn = normalize(vec3(-s.x * 1.5, 1.0, -s.y * 1.5) + vec3(big.g - 0.57, 0.0, small.g - 0.57) * 0.9);
+        // 泡の量（0〜1）。大きな波の泡と、中くらいの波の泡のうち、波の高い所にある分
+        float old = texture(tDisp0, vP / uPatch.x).a, high = smoothstep(-0.2, 0.7, vLift / uCrest);
+        float fresh = texture(tDisp1, vP / uPatch.y).a * uUse.y * high;
+        // 泡の模様。風下の向き（0.5ラジアン）へ引き伸ばした大きな模様と、小さな模様を重ねる
+        vec2 q = vec2(dot(vP, vec2(0.878, 0.479)), dot(vP, vec2(-0.479, 0.878)));    // 風下へ向かう軸と、それに直交する軸での位置（m）
+        vec3 big = texture(tFoam, q * vec2(0.6, 1.0) / 11.0).rgb, small = texture(tFoam, vP.yx / 4.3 + 0.3).rgb;
+        // 強い風では、残った泡が吹き寄せられて、風下へ伸びる細い筋になる
+        float lane = texture(tFoam, q * vec2(0.05, 1.0) / 19.0 + 0.13).r + 0.7 * texture(tFoam, q * vec2(0.08, 1.0) / 61.0).b;
+        float streak = uStreak * smoothstep(1.2, 1.48, lane) * 0.6;
+        float amount = clamp(((old + fresh * 0.5) * (0.5 + big.b) + streak) * uFoam + surf(vW.xz, shore), 0.0, 1.0);
+        // 模様の濃い所から順に、量と同じ割合の面積を塗る。cutは、模様の濃さの分布から決めた、切り取る高さ
+        float grain = big.r * 0.55 + small.r * 0.35 + small.g * 0.1;
+        float cut = 0.81 - 0.34 * amount - 0.12 * pow(amount, 8.0);
+        float near = smoothstep(cut - 0.05, cut + 0.05, grain) * smoothstep(0.02, 0.1, amount);
+        float thick = smoothstep(cut - 0.05, cut + 0.3, grain);              // 塊の内側ほど厚く、縁は水が透ける
+        // 1画素が模様より広い範囲を覆う遠くでは、塗られた面積の割合だけを残す
+        float foot = max(length(dFdx(vP)), length(dFdy(vP)));
+        float foam = mix(near * mix(0.5, 1.0, thick), amount * 0.8, smoothstep(0.4, 4.0, foot));
+        body += uScatter * (sunIn * 0.35 + skyMean) * amount * 0.3;      // 巻き込まれた気泡で、泡の周りの水が明るむ
+        vec3 fn = normalize(vec3(-s.x * 1.3, 1.0, -s.y * 1.3) + vec3(small.g - 0.5 + big.r - 0.45, 0.0, small.r - 0.45) * 0.8);
         // 泡は中まで光が回るので、陰の側も、まわりの光で白く見える
         vec3 around = mix(skyMean, vec3(dot(skyMean, vec3(0.2126, 0.7152, 0.0722))), 0.4);
-        vec3 foamL = 0.8 * (sunL * (0.6 * max(dot(fn, uSun), 0.0) + 0.4 * uSun.y) / PI + around) * (0.45 + 0.35 * small.g + 0.45 * big.r);
+        vec3 foamL = 0.8 * (sunL * (0.6 * max(dot(fn, uSun), 0.0) + 0.4 * max(uSun.y, 0.0)) / PI + around) * (0.42 + 0.4 * small.g + 0.45 * thick);
 
-        vec3 c = mix(mix(body, sky, schlick(max(dot(n, v), 0.02)) * uMirror) + sunL * glint, foamL, clamp(foam, 0.0, 1.0));
+        vec3 c = mix(mix(body, sky, schlick(max(dot(n, v), 0.02)) * uMirror) + sunL * glint, foamL, foam);
         c = mix(skyAt(normalize(vec3(-v.x, 0.012, -v.z)), 5.5), c, exp(-dist * uFog));   // 遠くは、間の空気でかすむ
         o = vec4(min(c, 2000.0), 1.0);                                   // 半精度で表せる上限を超えないようにする
         #define gl_FragColor o
@@ -213,7 +234,7 @@ export default function Ocean() {
 
   const made = useMemo(() => {
     const { grid, grow } = radialGrid(modest ? 210 : 420, modest ? 192 : 384);
-    const foam = new THREE.WebGLRenderTarget(512, 512, {
+    const size = modest ? 512 : 1024, foam = new THREE.WebGLRenderTarget(size, size, {
       depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping,
       minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8,
     });

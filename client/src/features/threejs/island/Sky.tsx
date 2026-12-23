@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { drawPass, hdrTarget, makePass } from "./passes";
-import { AIR_GLSL } from "./sky";
+import { AIR_GLSL, SMOOTH_GLSL } from "./sky";
 import { LAND_LAYER } from "./shore";
 import { useWorld } from "./World";
 
@@ -17,17 +17,9 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   precision highp sampler2D;
-  ${AIR_GLSL}
+  ${AIR_GLSL}${SMOOTH_GLSL}
   uniform sampler2D tPano, tTrans; uniform vec3 uSun; uniform float uSunPower;
   in vec3 vDir; out vec4 o;
-  // 周りの4×4画素からなめらかに補間する。引き伸ばした空の画像の粗さを隠す
-  vec4 smoothSample(sampler2D t, vec2 uv) {
-    vec2 s = vec2(textureSize(t, 0)), p = uv * s - 0.5, f = fract(p); p -= f;
-    vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3;
-    vec2 g0 = w0 + w1, g1 = w2 + w3, a = (p - 0.5 + w1 / g0) / s, b = (p + 1.5 + w3 / g1) / s; a.y = max(a.y, 0.5 / s.y);
-    return (textureLod(t, a, 0.0) * g0.x + textureLod(t, vec2(b.x, a.y), 0.0) * g1.x) * g0.y
-      + (textureLod(t, vec2(a.x, b.y), 0.0) * g0.x + textureLod(t, b, 0.0) * g1.x) * g1.y;
-  }
   void main() {
     vec3 d = normalize(vDir); float below = clamp(-d.y * 8.0, 0.0, 1.0); d.y = max(d.y, 0.0005);
     vec4 s = smoothSample(tPano, skyUv(d));
@@ -83,7 +75,7 @@ export default function Sky() {
 
   useFrame(() => {
     if (!sky.update(weather, time.value) && environment.current) return;
-    // 天気が変わったら、まわりからの光・日差し・影を作り直す
+    // 天気が変わったときと、空が細かく描けたときに、まわりからの光・日差し・影を作り直す
     drawPass(gl, surroundings, around);
     environment.current = prefilter.fromEquirectangular(around.texture, environment.current);
     scene.environment = environment.current.texture;
