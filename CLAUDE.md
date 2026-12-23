@@ -64,7 +64,7 @@ client/src/
     ├── ux-design/  UX デザインマニュアル
     ├── api/        API 設計マニュアル
     ├── vue/        Vue / Nuxt マニュアル
-    ├── go/         Goマニュアル
+    ├── go/         Goマニュアル（アプリ本体は tutorials/go/koshin、部品は features/go/）
     ├── p5js/       p5.js / ジェネラティブアートマニュアル
     ├── rust/       Rustマニュアル（アプリ本体は tutorials/rust/meisai、部品は features/rust/）
     ├── laravel-rust/ Laravel Rustマニュアル（アプリ本体は tutorials/laravel-rust/）
@@ -225,6 +225,7 @@ client/src/
 - 全チャレンジコードのトランスパイル検証: `editor-validation.test.ts`
 - p5.jsのスケッチ: 構文と書き方は`p5-sketches.test.ts`、実ブラウザでの実行は`pnpm check:p5`（描画時のエラーは後者でしか分からない。既定のブラウザが無い環境では`CHROMIUM_PATH`で実行ファイルを指す）
 - Rustのコード例とターミナルの結果: `pnpm check:rust`（手元のrustcとcargoで動かし、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリのRustを変えたら`pnpm build:rust`でwasmを作り直す（wasm-packが要る）
+- Goのコード例とターミナルの結果: `pnpm check:go`（手元のgoで動かして記録と比べる。コードを変えたら`--write`で取り直す）。更新チェッカーか練習用のサイトのGoを変えたら`pnpm build:go`でwasmを作り直す
 
 ## Git ワークフロー
 

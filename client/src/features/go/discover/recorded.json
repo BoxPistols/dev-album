@@ -24,9 +24,9 @@
   },
   "runs": {
     "test": {
-      "input": "0605cae6bcc5edb3",
+      "input": "39f5839ec7877c47",
       "code": 0,
-      "output": "=== RUN   TestFeedLinks\n--- PASS: TestFeedLinks (0.00s)\nPASS\nok  \tkoshin\t0.006s"
+      "output": "=== RUN   TestFeedLinks\n--- PASS: TestFeedLinks (0.00s)\nPASS\nok  \tkoshin\t0.010s"
     }
   }
 }

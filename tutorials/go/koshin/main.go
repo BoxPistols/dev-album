@@ -64,7 +64,7 @@ func run(dir string, every time.Duration, port string, quiet bool) error {
 	address := "http://localhost:" + port
 	fmt.Println("更新チェッカー:", address)
 	fmt.Println("一覧の場所:", dir)
-	fmt.Println("止めるときは Ctrl+C")
+	fmt.Println("止めるときはCtrl+C")
 	if !quiet {
 		openBrowser(address)
 	}

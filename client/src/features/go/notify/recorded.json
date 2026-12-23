@@ -3,9 +3,9 @@
   "snippets": {},
   "runs": {
     "watch": {
-      "input": "5a25a8c82539a060",
+      "input": "ccf082c94622894e",
       "code": 1,
-      "output": "更新チェッカー: http://localhost:8321\n止めるときは Ctrl+C\n22:18 新しい記事0件\n22:18 新しい記事0件\n止めました"
+      "output": "更新チェッカー: http://localhost:8321\n止めるときはCtrl+C\n22:41 新しい記事0件\n22:41 新しい記事0件\n止めました"
     }
   }
 }

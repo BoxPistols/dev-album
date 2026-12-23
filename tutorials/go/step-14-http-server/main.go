@@ -20,6 +20,6 @@ func run() error {
 		return err
 	}
 	fmt.Println("更新チェッカー: http://localhost:8321")
-	fmt.Println("止めるときは Ctrl+C")
+	fmt.Println("止めるときはCtrl+C")
 	return http.ListenAndServe("127.0.0.1:8321", newServer(app, os.DirFS("web")))
 }

@@ -1,23 +1,10 @@
-import type { ReactNode } from "react";
-import {
-  CircleCheck,
-  Download,
-  Puzzle,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
-import OSToggle from "@/components/OSToggle";
-import { useOS } from "@/contexts/OSContext";
+import { CircleCheck, Download, Puzzle, Wrench } from "lucide-react";
+import OsSteps, {
+  type OsGuides,
+  type OsStep,
+} from "@/features/course/ui/OsSteps";
 import { Code } from "@/features/course/ui/parts";
-import Terminal from "@/features/course/ui/Terminal";
 import { RUNS } from "./data";
-
-interface Step {
-  icon: LucideIcon;
-  title: string;
-  text: ReactNode;
-  run?: { cmd: string; output?: string };
-}
 
 const TOOLS = (
   <>
@@ -27,7 +14,7 @@ const TOOLS = (
   </>
 );
 
-const CHECK: Step = {
+const CHECK: OsStep = {
   icon: CircleCheck,
   title: "入ったことを確かめる",
   text: (
@@ -39,7 +26,7 @@ const CHECK: Step = {
   run: RUNS.version,
 };
 
-const EDITOR: Step = {
+const EDITOR: OsStep = {
   icon: Puzzle,
   title: "エディタの準備をする",
   text: (
@@ -50,7 +37,7 @@ const EDITOR: Step = {
   ),
 };
 
-const STEPS: Record<"mac" | "windows", { label: string; steps: Step[] }> = {
+const STEPS: OsGuides = {
   mac: {
     label: "Macの手順",
     steps: [
@@ -138,41 +125,5 @@ const STEPS: Record<"mac" | "windows", { label: string; steps: Step[] }> = {
 
 /** Rustを入れる手順。選んだOSの分だけを出す */
 export default function InstallSteps() {
-  const { selectedOS } = useOS();
-  const { label, steps } = STEPS[selectedOS];
-  return (
-    <div className="not-prose space-y-3">
-      <OSToggle />
-      <p role="status" className="text-sm font-bold text-foreground">
-        {label}
-      </p>
-      <ol className="space-y-3">
-        {steps.map(({ icon: Icon, title, text, run }, i) => (
-          <li
-            key={title}
-            className="space-y-3 rounded-xl border border-border bg-card p-4"
-          >
-            <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
-              <span
-                aria-hidden="true"
-                className="flex size-7 shrink-0 items-center justify-center rounded-full border border-primary text-sm tabular-nums text-primary"
-              >
-                {i + 1}
-              </span>
-              <Icon
-                size={18}
-                aria-hidden="true"
-                className="shrink-0 text-primary"
-              />
-              {title}
-            </h3>
-            <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-              {text}
-            </div>
-            {run && <Terminal run={run} />}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+  return <OsSteps guides={STEPS} />;
 }

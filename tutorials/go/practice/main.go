@@ -31,7 +31,7 @@ func main() {
 	})
 
 	fmt.Println("練習用のサイト: http://localhost:9000")
-	fmt.Println("止めるときは Ctrl+C")
+	fmt.Println("止めるときはCtrl+C")
 	log.Fatal(http.ListenAndServe("127.0.0.1:9000", mux))
 }
 

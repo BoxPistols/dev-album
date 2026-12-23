@@ -31,7 +31,7 @@ func run(every time.Duration) error {
 		return err
 	}
 	fmt.Println("更新チェッカー: http://localhost:8321")
-	fmt.Println("止めるときは Ctrl+C")
+	fmt.Println("止めるときはCtrl+C")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
