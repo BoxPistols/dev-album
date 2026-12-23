@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: split-scene-same-picture
+expected_outcome: |
+  役割ごとに3つ以上のファイルに分かれ、順につなぐと元と同じ絵になる。
+  同じGLSL・同じ材質・太陽の向きのくり返しがまとまり、時刻と乱数をそろえて前後を画素で比べた結果がメモにある。
+context:
+  scaffold_script: place-files.sh
