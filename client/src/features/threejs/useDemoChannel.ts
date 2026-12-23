@@ -1,0 +1,40 @@
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+
+/** 動いているデモに渡す値（スライダーや切り替えの状態） */
+export type DemoParams = Record<string, number | boolean>;
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+/** デモの側の受け口は、sea/stage.jsの`listen` */
+type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-pause"; paused: boolean };
+
+/**
+ * iframeの中で動いているデモに、値と一時停止の状態を届ける。
+ *
+ * 準備に時間がかかるデモは、値が変わるたびに作り直すと操作に付いてこない。作り直さずに、postMessageで値だけを渡す。
+ * デモは読み込みが終わるたびに`demo-ready`を送ってくるので、そのときの最新の状態をまとめて送り返す
+ */
+export function useDemoChannel(frame: RefObject<HTMLIFrameElement | null>, params: DemoParams | undefined) {
+  const [paused, setPaused] = useState(() => typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches);
+  const serialized = JSON.stringify(params ?? {});   // オブジェクトは描画のたびに作り直されるので、中身で比べる
+  const latest = useRef({ serialized, paused });
+  latest.current = { serialized, paused };
+
+  const send = useCallback(
+    (message: DemoMessage) => frame.current?.contentWindow?.postMessage(message, "*"),
+    [frame],
+  );
+  useEffect(() => { send({ type: "demo-params", values: JSON.parse(serialized) as DemoParams }); }, [send, serialized]);
+  useEffect(() => { send({ type: "demo-pause", paused }); }, [send, paused]);
+  useEffect(() => {
+    const handle = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || (event.data as { type?: string } | null)?.type !== "demo-ready") return;
+      send({ type: "demo-params", values: JSON.parse(latest.current.serialized) as DemoParams });
+      send({ type: "demo-pause", paused: latest.current.paused });
+    };
+    window.addEventListener("message", handle);
+    return () => window.removeEventListener("message", handle);
+  }, [frame, send]);
+
+  return { paused, setPaused };
+}

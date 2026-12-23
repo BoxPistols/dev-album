@@ -12,7 +12,7 @@ scene.background = new THREE.Color(0xdde6e8);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
 
 // カメラは「注視点からの距離・水平の角度・見下ろす角度」で置く（球面座標）
-const view = { r: 15, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
+const view = { r: 15, maxR: 40, theta: 0.75, phi: 0.95, target: new THREE.Vector3(0, -1, 0) };
 function placeCamera() {
   camera.position.set(
     view.target.x + view.r * Math.sin(view.phi) * Math.sin(view.theta),
@@ -35,7 +35,7 @@ window.addEventListener('pointermove', (e) => {
 });
 renderer.domElement.addEventListener('wheel', (e) => {
   e.preventDefault();
-  view.r = Math.min(40, Math.max(4, view.r * (1 + e.deltaY * 0.001)));
+  view.r = Math.min(view.maxR, Math.max(4, view.r * (1 + e.deltaY * 0.001)));
   placeCamera();
 }, { passive: false });
 window.addEventListener('resize', () => {

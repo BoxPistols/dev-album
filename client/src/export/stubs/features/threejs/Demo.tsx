@@ -13,7 +13,24 @@ export default function Demo({ title, code }: ComponentProps<typeof Original>) {
   return (
     <figure>
       <InteractiveNote kind="3Dのデモ" label={title} />
-      <CodeBlock language="js" title={title} code={code} />
+      {typeof code === "string" ? (
+        <CodeBlock language="js" title={title} code={code} />
+      ) : (
+        <>
+          <p>このデモのコードは、次の部品を上から順につないだものです。</p>
+          <ul>
+            {code.map((part) => (
+              <li key={part.name}>
+                {part.name}
+                {part.shownIn && `（コードは「${part.shownIn}」に掲載）`}
+              </li>
+            ))}
+          </ul>
+          {code.filter((part) => !part.shownIn).map((part) => (
+            <CodeBlock key={part.name} language="js" title={part.name} code={part.code} />
+          ))}
+        </>
+      )}
     </figure>
   );
 }

@@ -263,6 +263,8 @@ ${STORAGE_FALLBACK_SCRIPT}
   body { background: ${bgColor}; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; }
   #error { color: #ff6b6b; font-family: monospace; font-size: 13px; padding: 12px; white-space: pre-wrap; }
+  /* 空のままでも余白の分だけ場所を取り、3Dの下端が枠からはみ出す。文字が入ったときだけ出す */
+  #error:empty { display: none; }
 </style>
 </head>
 <body>

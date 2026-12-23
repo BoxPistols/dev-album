@@ -34,6 +34,7 @@ const languageMap: Record<string, Language> = {
   python: 'python',
   go: 'go',
   rust: 'rust',
+  glsl: 'cpp', // GLSLの文法は同梱されていないので、書き方の近いC++で色を付ける
 };
 
 function resolveLanguage(lang: string): Language {
