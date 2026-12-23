@@ -4,11 +4,13 @@ import { Highlight, themes, type Language } from 'prism-react-renderer';
 import {
   buildThreePreviewHtml,
   isP5Sketch,
+  isThreeCode,
   useDebouncedPreview,
   type PreviewLib,
 } from '@/lib/preview';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useNearViewport } from '@/hooks/useNearViewport';
 import { useSketchDraft } from '@/hooks/useSketchDraft';
 import P5Frame from '@/features/p5/P5Frame';
 
@@ -29,12 +31,14 @@ interface CodePreviewProps {
    */
 }
 
-/** p5の結果枠の高さの上限（px）。これより長いコード欄の横では、枠がスクロールに追従する */
-const P5_STICKY_HEIGHT = 460;
-/** 狭い画面でp5の結果をコードの上に積むときの枠の高さ（px） */
-const P5_STACKED_HEIGHT = 360;
-/** これより狭い画面では、p5の結果とコードを横に並べない（キャンバスが小さくなりすぎる） */
-const P5_STACK_QUERY = '(max-width: 767px)';
+/** キャンバスに描く結果枠（p5・Three.js）の高さの上限（px）。これより長いコード欄の横では、枠がスクロールに追従する */
+const CANVAS_STICKY_HEIGHT = 460;
+/** キャンバスに描く結果をコードの上に積むときの枠の高さ（px） */
+const CANVAS_STACKED_HEIGHT = 360;
+/** これより狭い画面では、キャンバスに描く結果とコードを横に並べない（キャンバスが小さくなりすぎる） */
+const CANVAS_STACK_QUERY = '(max-width: 767px)';
+/** キャンバスに描くコードを、打鍵が止まってから動かし直すまでの時間（ms） */
+const CANVAS_REBUILD_DELAY_MS = 400;
 
 const languageMap: Record<string, Language> = {
   ts: 'typescript', tsx: 'tsx', js: 'javascript', jsx: 'jsx',
@@ -82,42 +86,46 @@ export default function CodePreview({
   const { theme } = useTheme();
   const isModified = editableCode !== code;
   const prismLanguage = resolveLanguage(language);
-  // 素のThree.jsはReactを経由しないので、JSX用の組み立てでは描画されない
-  const isThree = /\bTHREE\b/.test(editableCode);
+  // 素のThree.jsとReact Three Fiberは、3D用の組み立てで動かす。JSX用の組み立てでは描画されない。
+  // p5と同じ理由で、元のコードでも判定する
+  const isThree = isThreeCode(code) || isThreeCode(editableCode);
   // p5.jsのスケッチは素のJavaScriptで書くので、languageがjsでもプレビューする。
   // 元のコードで判定する。編集中に括弧を1つ消しただけで判定が外れ、結果欄ごと消えていた
   const isP5 = isP5Sketch(code) || isP5Sketch(editableCode);
-  const canPreview = language === 'tsx' || language === 'jsx' || isP5;
-  // 狭い画面で横に並べるとキャンバスが極端に小さくなる。p5は結果を上、コードを下に積む
-  const stackP5 = useMediaQuery(P5_STACK_QUERY) && isP5;
-  const isHorizontal = layout === 'horizontal' && !stackP5;
+  const isCanvas = isP5 || isThree;
+  const canPreview = language === 'tsx' || language === 'jsx' || isCanvas;
+  // 狭い画面で横に並べるとキャンバスが極端に小さくなる。結果を上、コードを下に積む
+  const isNarrow = useMediaQuery(CANVAS_STACK_QUERY);
+  const stackCanvas = isCanvas && (isNarrow || (isThree && layout === 'vertical'));
+  const isHorizontal = layout === 'horizontal' && !stackCanvas;
+  // 広い画面で積んだときは、下のコードを書き換えている間も結果が見えるように、上端に留める
+  const pinStacked = stackCanvas && !isNarrow;
+  // Three.jsの枠は、画面に近づいてから作る（p5の枠は、P5Frameが同じことをする）
+  const near = useNearViewport(containerRef);
 
   const jsxPreviewHtml = useDebouncedPreview(
     editableCode,
     css,
-    canPreview && !isThree && !isP5,
+    canPreview && !isCanvas,
     300,
     isDarkTheme(theme),
     libs,
   );
-  // p5は入力のたびにiframeを作り直すと描画が始まらないので、打鍵が止まってから反映する
+  // 入力のたびにiframeを作り直すと描画が始まらないので、打鍵が止まってから反映する
   const isDark = isDarkTheme(theme);
-  const [p5Code, setP5Code] = useState(editableCode);
+  const [canvasCode, setCanvasCode] = useState(editableCode);
   useEffect(() => {
-    if (!isP5) return;
-    const timer = setTimeout(() => setP5Code(editableCode), 400);
+    if (!isCanvas) return;
+    const timer = setTimeout(() => setCanvasCode(editableCode), CANVAS_REBUILD_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [editableCode, isP5]);
+  }, [editableCode, isCanvas]);
   // 書き換えたコードを動かす前に「実行中」の印を付ける。枠の中のスケッチは親ページと同じスレッドで
   // 動くので、印はiframeが実行を始める前（DOMに入れた直後の同期処理）に付ける
   useLayoutEffect(() => {
-    if (isP5) markRunning(p5Code);
-  }, [isP5, p5Code, markRunning]);
-  const previewHtml = isP5
-    ? ''
-    : canPreview && isThree
-      ? buildThreePreviewHtml(editableCode, isDark)
-      : jsxPreviewHtml;
+    if (isP5) markRunning(canvasCode);
+  }, [isP5, canvasCode, markRunning]);
+  const threePreviewHtml = near ? buildThreePreviewHtml(canvasCode, isDark) : '';
+  const previewHtml = isP5 ? '' : isThree ? threePreviewHtml : jsxPreviewHtml;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(editableCode);
@@ -191,18 +199,20 @@ export default function CodePreview({
   const previewCollapsed = Math.max(200, previewHeight);
   const previewExpanded = Math.max(previewCollapsed + 300, 600);
   const showSplit = showCode && showPreview && isHorizontal;
-  // p5の結果枠はコード欄の高さに合わせず、キャンバスが収まる高さで固定する。
+  // キャンバスに描く結果枠は、コード欄の高さに合わせず、キャンバスが収まる高さで固定する。
   // 横並びのときだけ、コード欄と同じ高さの領域の中で枠を上端に留めてスクロールに追従させる
-  const p5FrameHeight = !showCode
+  const canvasHeight = !showCode
     ? (isExpanded ? previewExpanded : previewCollapsed)
-    : stackP5
-      ? P5_STACKED_HEIGHT
-      : Math.min(editorHeight, P5_STICKY_HEIGHT);
+    : stackCanvas
+      ? CANVAS_STACKED_HEIGHT
+      : Math.min(editorHeight, CANVAS_STICKY_HEIGHT);
   const previewPanelHeight = !showCode
     ? (isExpanded ? previewExpanded : previewCollapsed)
-    : isP5 && !showSplit
-      ? p5FrameHeight
+    : isCanvas && !showSplit
+      ? canvasHeight
       : editorHeight;
+  // 背の低い画面でも枠の下端（p5は操作バー）が見えるよう、画面の高さも上限にする
+  const canvasStyle = { height: `min(${canvasHeight}px, calc(100dvh - 96px))` };
 
   // コードエディタパネル
   const codePanel = showCode ? (
@@ -271,7 +281,7 @@ export default function CodePreview({
   const previewPanel = showPreview ? (
     <div
       className={`flex flex-col min-w-0 ${
-        !showSplit ? (showCode ? (stackP5 ? 'order-first border-b border-[#313244]' : 'border-t border-[#313244]') : '') : ''
+        !showSplit ? (showCode ? (stackCanvas ? `order-first border-b border-[#313244] ${pinStacked ? 'sticky top-0 z-20' : ''}` : 'border-t border-[#313244]') : '') : ''
       }`}
       style={showSplit ? { width: `${100 - splitRatio}%` } : undefined}
     >
@@ -285,23 +295,23 @@ export default function CodePreview({
         style={{ height: previewPanelHeight, ...(isP5 ? { backgroundColor: isDark ? '#16161e' : '#ececf0' } : {}) }}
       >
         {isP5 ? (
-          // p5のスケッチはコードが長くなりやすい。結果の枠をコード欄と同じ高さまで伸ばすと
-          // キャンバスが画面の外に出るので、枠の高さを固定し、上端に留めてスクロールに追従させる。
-          // 背の低い画面でも操作バー（一時停止）が見えるよう、画面の高さも上限にする
+          // キャンバスに描くコードは長くなりやすい。結果の枠をコード欄と同じ高さまで伸ばすと
+          // キャンバスが画面の外に出るので、枠の高さを固定し、上端に留めてスクロールに追従させる
           <P5Frame
-            code={p5Code}
+            code={canvasCode}
             isDark={isDark}
             title={`プレビュー: ${title ?? 'p5.jsのスケッチ'}`}
             className="w-full sticky top-3"
-            style={{ height: `min(${p5FrameHeight}px, calc(100dvh - 96px))` }}
+            style={canvasStyle}
             onAlive={markAlive}
           />
         ) : previewHtml && (
           <iframe
             srcDoc={previewHtml}
             sandbox="allow-scripts allow-same-origin"
-            title="プレビュー"
-            className="w-full h-full border-0"
+            title={isThree && title ? `プレビュー: ${title}` : 'プレビュー'}
+            className={isThree ? 'w-full border-0 block sticky top-3' : 'w-full h-full border-0'}
+            style={isThree ? canvasStyle : undefined}
           />
         )}
         {/* ドラッグ中は iframe がマウスイベントを奪うのを防止 */}
@@ -395,7 +405,7 @@ export default function CodePreview({
   return (
     <div
       ref={containerRef}
-      className={`rounded-xl border border-border my-6 ${isP5 ? 'overflow-clip' : 'overflow-hidden'}`}
+      className={`rounded-xl border border-border my-6 ${isCanvas ? 'overflow-clip' : 'overflow-hidden'}`}
     >
       {headerBar}
       <div className={`flex ${
