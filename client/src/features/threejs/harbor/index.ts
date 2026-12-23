@@ -66,12 +66,11 @@ interface HarborDemo {
   code: string;
 }
 
-const MODEL = ["stage", "studio", "data", "terrain", "colors", "land", "water"] as const satisfies readonly PartName[];
 /** 海の編から使う部品の数（土台・空・雲・波・海面） */
 const SEA_COUNT = 5;
 
 const DEMOS = {
-  overview: { page: "overview", sea: 0, parts: MODEL, code: overviewDemo },
+  overview: { page: "overview", sea: 0, parts: ["stage", "studio", "data", "terrain", "colors", "land", "water"], code: overviewDemo },
   smallGrid: { page: "grid-terrain", sea: 0, parts: ["stage", "studio"], code: smallGridDemo },
   grid: { page: "grid-terrain", sea: 0, parts: ["stage", "studio", "data", "terrain"], code: gridDemo },
   contour: { page: "color-mapping", sea: 0, parts: ["stage", "studio", "data", "terrain", "colors"], code: contourDemo },
@@ -79,12 +78,12 @@ const DEMOS = {
   shadow: { page: "shading", sea: 0, parts: ["stage", "studio", "data", "terrain", "colors", "land"], code: shadowDemo },
   glsl: { page: "glsl-basics", sea: 0, parts: ["stage", "data", "terrain"], code: glslDemo },
   waves: { page: "glsl-basics", sea: 0, parts: ["stage"], code: wavesDemo },
-  modelWater: { page: "underwater", sea: 0, parts: MODEL, code: modelWaterDemo },
+  modelWater: { page: "underwater", sea: 0, parts: ["stage", "studio", "data", "terrain", "land", "water"], code: modelWaterDemo },
   deep: { page: "underwater", sea: SEA_COUNT, parts: ["deep", "reef"], code: deepScene },
   school: { page: "particles", sea: SEA_COUNT, parts: ["deep", "reef"], code: schoolScene },
   snow: { page: "particles", sea: 0, parts: ["stage"], code: snowDemo },
   picking: { page: "picking", sea: 0, parts: ["stage", "studio", "data", "terrain", "colors"], code: pickingDemo },
-  workflow: { page: "workflow", sea: 0, parts: ["stage", "studio", "data", "terrain", "colors", "land"], code: workflowDemo },
+  workflow: { page: "workflow", sea: 0, parts: ["stage", "studio", "data", "terrain", "land"], code: workflowDemo },
 } as const satisfies Record<string, HarborDemo>;
 
 export type HarborDemoName = keyof typeof DEMOS;

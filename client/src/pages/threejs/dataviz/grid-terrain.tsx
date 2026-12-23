@@ -225,7 +225,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       </p>
       <CodeBlock language="js" title="細かさを変えるときは、前の形を捨ててから作り直す" code={excerpt(HARBOR.gridDemo, "function build(n) {", "cells.value = n;") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>geometry</code>や画像を変数から外しても、GPUのメモリがすぐに空くとは限りません。<code>dispose()</code>で捨ててから、新しい形を作ります。<code>clay</code>は石こうのような材質、<code>sidesOf</code>は次の節で作る切り口、<code>cells</code>は三角形の辺を描くときに使う、一辺の目の数です。
+        <code>geometry</code>や画像を変数から外しても、GPUのメモリがすぐに空くとは限りません。<code>dispose()</code>で捨ててから、新しい形を作ります。<code>values</code>は、その細かさで読み取った水深の配列です。<code>clay</code>は石こうのような材質、<code>buildSides</code>は次の節で作る切り口、<code>cells</code>は三角形の辺を描くときに使う、一辺の目の数です。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">切り口を、同じ方法で埋める</h2>
@@ -237,11 +237,10 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>line</code>は、地形の端に沿って並べた点です。1つの点から、地形の高さと底の高さの2つの頂点を作ります。上の頂点が偶数番、下の頂点が奇数番になるので、となりの点との4つの頂点を、2つの三角形でつなぎます。
       </p>
-      <CodeBlock language="js" title="地形の端の頂点を、そのまま使う" code={excerpt(HARBOR.gridDemo, "// 切り口：地形の4辺の頂点を", "return sides;") + "\n}"} />
+      <CodeBlock language="js" title="地形の4辺から、底までを埋める" code={excerpt(HARBOR.terrain, "function buildSides(values = depth) {", "return sides;") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>north</code>などは、その辺の<code>k</code>番目の頂点の番号を返す関数です。どの辺も、外から見て左から右へたどります。こうすると切り口の三角形が反時計回りになり、外側が表になります。
-        端の高さは、データから読み直さず、地形の頂点から写します。256×256のデータで作った切り口に32×32の地形を合わせると、端の高さが最大で約0.4m食い違い、すき間や出っ張りになるためです。
-        格子の細かさを変えないほかのデモでは、部品にある<code>buildSides</code>を使います。水深の配列から端の高さを求めるだけの違いで、面の埋め方は同じです。
+        <code>edges</code>は、4つの辺ごとに、<code>k</code>番目の目の番号を返す関数です。どの辺も、外から見て左から右へたどります。こうすると切り口の三角形が反時計回りになり、外側が表になります。
+        <code>values</code>には、地形を作ったときと同じ配列を渡します。256×256のデータで作った切り口に32×32の地形を合わせると、端の高さが最大で約0.4m食い違い、すき間や出っ張りになるためです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         切り口のしま模様（材質の<code>layers</code>）は、高さから色を決めて付けた飾りです。実際の地層を測ったデータではありません。

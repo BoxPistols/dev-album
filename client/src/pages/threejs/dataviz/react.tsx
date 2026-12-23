@@ -6,6 +6,7 @@ import InfoBox from "@/components/InfoBox";
 import CodeBlock from "@/components/CodeBlock";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
+import CodeFold from "@/features/threejs/CodeFold";
 import { Toggle } from "@/features/threejs/Demo";
 import { excerpt } from "@/features/threejs/excerpt";
 import SeabedViewer from "./SeabedViewer";
@@ -17,9 +18,9 @@ import hookCode from "./useSeabedScene.ts?raw";
 const LOG_LINES = 5;
 
 const SOURCES = [
-  { title: "useSeabedScene.ts：Reactと3Dの境目", code: hookCode },
-  { title: "SeabedViewer.tsx：枠・ボタン・計測値の表示", code: viewerCode },
-  { title: "harbor.ts：3Dのクラスと、港の模型", code: harborCode },
+  { title: "useSeabedScene.ts", summary: "useSeabedScene.ts：Reactと3Dの境目", code: hookCode },
+  { title: "SeabedViewer.tsx", summary: "SeabedViewer.tsx：枠・ボタン・計測値の表示", code: viewerCode },
+  { title: "harbor.ts", summary: "harbor.ts：3Dのクラスと、港の模型", code: harborCode },
 ];
 
 export default function DatavizReactPage() {
@@ -139,7 +140,7 @@ export default function DatavizReactPage() {
       )}
       <div className="mt-2 mb-6">
         <p className="text-sm text-muted-foreground">このデモの全コード</p>
-        {SOURCES.map((source) => <CodeFold key={source.title} {...source} />)}
+        {SOURCES.map((source) => <CodeFold key={source.title} language="tsx" {...source} />)}
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「高さの強調」を動かすと「形を作り直した」、「水」を切り替えると「形はそのまま」と記録されます。どちらの操作でも「作成」は増えません。
@@ -250,16 +251,5 @@ export default function DatavizReactPage() {
         />
       </div>
     </PageLayout>
-  );
-}
-
-/** 全コードの折りたたみ。閉じている間は中身を作らず、数百行に色を付ける処理を後回しにする */
-function CodeFold({ title, code }: { title: string; code: string }) {
-  const [opened, setOpened] = useState(false);
-  return (
-    <details className="mt-2" onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
-      <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground py-1">{title}</summary>
-      {opened && <CodeBlock language="tsx" title={title} code={code} />}
-    </details>
   );
 }

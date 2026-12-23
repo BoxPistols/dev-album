@@ -2,6 +2,7 @@
 // 書式と規則はsources.tsと同じ（引用は逐語のみ）。
 // 論文の多くはPDFで配られていて、本文を機械で照合できない。著者の公開実装や、論文名を挙げている公式の実装を出典にしている。
 import type { Source } from "./sources";
+import { THREEJS_DATAVIZ_SOURCES } from "./sources-threejs-dataviz";
 import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
 import { THREEJS_PRACTICAL_SOURCES } from "./sources-threejs-practical";
 
@@ -111,8 +112,12 @@ const OCEAN_SOURCES: Source[] = [
     url: `${HORVATH}/src/EncinoWaves/Dispersion.h`,
     kind: "official-repo",
     verifiedAt: "2026-12-23",
-    quotes: ["omega^2 = ( g*k + (sigma/rho)k^3 ) tanh( k * h )"],
-    usedBy: [FFT],
+    quotes: [
+      "omega^2 = ( g*k + (sigma/rho)k^3 ) tanh( k * h )",
+      "A simple deep water dispersion relationship, in which ocean depth is vastly",
+      "o_omega    = std::sqrt(std::abs(m_gravity * i_k));",
+    ],
+    usedBy: [FFT, "/threejs/dataviz/glsl-basics"],
   },
   {
     id: "ocean-horvath-direction",
@@ -261,8 +266,10 @@ const OCEAN_SOURCES: Source[] = [
     quotes: [
       "Operations like readPixels and getBufferSubData are typically synchronous, but using the same APIs, non-blocking, asynchronous data readback can be achieved.",
       "Instead, use GPU-GPU readPixels in conjunction with async data readback.",
+      "A common (and easy) way to trade off quality for speed is rendering into a smaller back buffer, and upscaling the result.",
+      "draw calls into fewer, larger draw calls will generally improve performance.",
     ],
-    usedBy: [VOYAGE],
+    usedBy: [VOYAGE, "/threejs/dataviz/performance"],
   },
   {
     id: "ocean-webgl2-spec",
@@ -281,8 +288,11 @@ const OCEAN_SOURCES: Source[] = [
     url: `${GITHUB_RAW}/mrdoob/three.js/r160/docs/api/en/extras/PMREMGenerator.html`,
     kind: "official-docs",
     verifiedAt: "2026-12-23",
-    quotes: ["This allows different levels of blur to be quickly accessed based on material roughness."],
-    usedBy: [VOYAGE],
+    quotes: [
+      "This allows different levels of blur to be quickly accessed based on material roughness.",
+      "Specifies a blur radius in radians to be applied to the scene before PMREM generation.",
+    ],
+    usedBy: [VOYAGE, "/threejs/dataviz/shading"],
   },
   {
     id: "ocean-wcag-pause",
@@ -310,4 +320,9 @@ const OCEAN_SOURCES: Source[] = [
 ];
 
 /** 編ごとに書いた出典を、1つにまとめたもの */
-export const THREEJS_SOURCES: Source[] = [...OCEAN_SOURCES, ...THREEJS_GAME_SOURCES, ...THREEJS_PRACTICAL_SOURCES];
+export const THREEJS_SOURCES: Source[] = [
+  ...OCEAN_SOURCES,
+  ...THREEJS_DATAVIZ_SOURCES,
+  ...THREEJS_GAME_SOURCES,
+  ...THREEJS_PRACTICAL_SOURCES,
+];

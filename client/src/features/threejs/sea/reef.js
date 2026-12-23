@@ -1,11 +1,11 @@
 // ---- 海底の景色：砂、岩、消波ブロック、海草、魚の群れ、漂う粒 ----
-const reefRandom = seededRandom(11), pick = (a, b) => a + reefRandom() * (b - a);   // aからbまでの、毎回同じ並びの乱数
+const reefRandom = seededRandom(11), pick = (a, b) => a + reefRandom() * (b - a);   // aからbまでの、種を固定した乱数
 const bump = (x, z) => Math.sin(x * 0.21 + Math.sin(z * 0.17) * 1.3) * Math.cos(z * 0.19 + Math.sin(x * 0.11));
 const groundY = (x, z) => -FOCUS + bump(x, z) * 0.5 + bump(x * 2.7 + 4, z * 2.7) * 0.14;   // 海底の高さ
 const seabedGrid = LIGHT ? 160 : 260;
 const seabed = new THREE.PlaneGeometry(2, 2, seabedGrid, seabedGrid).rotateX(-Math.PI / 2);
 {
-  const p = seabed.attributes.position, wide = (v) => Math.sign(v) * Math.abs(v) ** 1.9 * 80;   // 中央ほど網目を細かくする
+  const p = seabed.attributes.position, wide = (v) => Math.sign(v) * Math.abs(v) ** 1.9 * 80;   // 中央ほど格子を細かくする
   for (let i = 0; i < p.count; i++) {
     const x = wide(p.getX(i)), z = wide(p.getZ(i));
     p.setXYZ(i, x, groundY(x, z), z);
@@ -16,7 +16,7 @@ const sand = new THREE.Mesh(seabed, deepMaterial(`
   out vec3 vW, vN;
   void main() { vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`, `
   in vec3 vW, vN;
-  // 砂の高さ：波紋の山はとがり、谷は丸い
+  // 砂の高さ：細かな波模様の山はとがり、谷は丸い
   float grain(vec2 p) {
     vec4 w = textureLod(tNoise, vec3(p * 0.045, 0.3), 0.0);
     float a = dot(p, vec2(0.83, 0.55)) * 26.0 + (w.a - 0.5) * 34.0 + (w.g - 0.5) * 12.0;
@@ -141,11 +141,15 @@ function seagrass(count, spots) {
   const mesh = new THREE.Mesh(g, deepMaterial(`
     in vec4 iAt; in vec3 iLook; out vec3 vW, vN; out vec2 vLeaf;
     void main() {
-      float h = position.y, t = uTime, far = distance(iAt.xyz, cameraPosition);        // hは根元が0、先が1
-      float sway = 0.32 + 0.34 * sin(t * 0.8 + iAt.x * 0.55 + iAt.z * 0.4) + 0.14 * sin(t * 1.9 + iLook.z * 9.0);
-      vec2 flow = vec2(0.7, 0.45) * sway + (iLook.z - 0.5) * vec2(0.35, -0.3);         // うねりに合わせて往復する流れ
+      float h = position.y, t = uTime;                                                 // hは根元が0、先が1
+      float far = distance(iAt.xyz, cameraPosition);
+      // うねりに合わせて往復する流れ
+      float sway = 0.32 + 0.34 * sin(t * 0.8 + iAt.x * 0.55 + iAt.z * 0.4);
+      sway += 0.14 * sin(t * 1.9 + iLook.z * 9.0);
+      vec2 flow = vec2(0.7, 0.45) * sway + (iLook.z - 0.5) * vec2(0.35, -0.3);
       vec2 lean = flow * h * h * iLook.x;
-      vec2 side = vec2(cos(iAt.w), sin(iAt.w)) * iLook.y * (1.0 + far * 0.09) * (1.0 - 0.75 * pow(h, 3.0));
+      vec2 side = vec2(cos(iAt.w), sin(iAt.w)) * iLook.y;
+      side *= (1.0 + far * 0.09) * (1.0 - 0.75 * pow(h, 3.0));                         // 先ほど細い
       vW = iAt.xyz + vec3(lean.x, h * iLook.x * (1.0 - 0.28 * dot(flow, flow) * h), lean.y);
       vW.xz += side * position.x * 2.0;
       vN = normalize(vec3(-side.y, 0.25 + 0.5 * h * length(flow), side.x));
@@ -163,7 +167,7 @@ function seagrass(count, spots) {
       vec3 sun = sunAt(vW, 0.0) * k.x * deepIn / 3.14159;
       float front = max(dot(n, uSunWater), 0.0), back = max(dot(-n, uSunWater), 0.0);
       vec3 c = leaf * (sun * front + skyAtDepth(vW.y) * k.y * deepIn * 0.8);
-      c += leaf * vec3(1.15, 1.35, 0.5) * sun * back * 0.8;                            // 葉を透ける光は黄緑になる
+      c += leaf * vec3(1.15, 1.35, 0.5) * sun * back * 0.8;                            // 葉を透ける光は、黄緑に見える
       o = vec4(throughWater(c, vW), distance(vW, cameraPosition));
     }`, { side: THREE.DoubleSide }));
   mesh.frustumCulled = false;
@@ -184,7 +188,7 @@ function fishGeometry() {
   }
   for (let i = 0; i < shape.length - 1; i++) for (let j = 0; j < ROUND; j++) {
     const a = i * ROUND + j, b = i * ROUND + (j + 1) % ROUND;
-    index.push(a, a + ROUND, b, b, a + ROUND, b + ROUND);
+    index.push(a, b, a + ROUND, b, b + ROUND, a + ROUND);                              // 外から見て反時計回り
   }
   const plate = (...points) => {
     const from = pos.length / 3;
@@ -236,20 +240,21 @@ function fishSchool(count, { center, radius, size, speed }) {
     in vec3 vW, vN, vBody; in float vFin;
     void main() {
       vec3 n = normalize(vN), d = normalize(vW - cameraPosition);
-      if (dot(n, d) > 0.0) n = -n;
+      if (vFin > 0.5 && dot(n, d) > 0.0) n = -n;                                       // ひれは薄い板なので、見えている側へ向ける
       float high = vBody.y / 0.11, scales = 0.85 + 0.15 * sin(vBody.z * 190.0) * sin(vBody.y * 260.0);
-      float side = smoothstep(0.55, 0.1, high);                                        // 背は暗く、腹は銀色
+      float side = 1.0 - smoothstep(0.1, 0.55, high);                                  // 背は暗く、腹は銀色
       vec3 albedo = mix(vec3(0.045, 0.085, 0.1), vec3(0.5, 0.54, 0.54), side) * scales;
-      albedo = mix(albedo, vec3(0.5, 0.42, 0.12), 0.45 * smoothstep(0.12, 0.0, abs(high - 0.32)));   // 体側の黄色い帯
+      albedo = mix(albedo, vec3(0.5, 0.42, 0.12), 0.45 - 0.45 * smoothstep(0.0, 0.12, abs(high - 0.32)));   // 体側の黄色い帯
       float eye = length(vec2(vBody.z - 0.425, vBody.y - 0.012));
-      albedo = mix(albedo, vec3(0.6), smoothstep(0.017, 0.014, eye));
-      albedo = mix(albedo, vec3(0.01), smoothstep(0.011, 0.009, eye));
+      albedo = mix(vec3(0.6), albedo, smoothstep(0.014, 0.017, eye));                  // 白目と、黒い瞳
+      albedo = mix(vec3(0.01), albedo, smoothstep(0.009, 0.011, eye));
       if (vFin > 0.5) albedo = vec3(0.16, 0.17, 0.13);
       vec3 c = surface(albedo, vW, n, vFin > 0.5 ? 0.9 : 0.2);
       vec3 r = reflect(d, n), h = normalize(uSunWater - d);                            // 銀色のうろこは、周りの水を鏡のように映す
       float shine = side * (1.0 - vFin) * 0.55;
       c = mix(c, openWater(vW.y, r) * 1.6, shine);
-      c += sunAt(vW, 0.5) * pow(max(dot(n, h), 0.0), 60.0) * 1.6 * (shine + 0.05);
+      float tight = 1.0 / (1.0 + 20.0 * length(fwidth(n)));                            // 小さく写る魚は、光る点を広げて弱める
+      c += sunAt(vW, 0.5) * pow(max(dot(n, h), 0.0), 60.0 * tight) * tight * 1.6 * (shine + 0.05);
       o = vec4(throughWater(c, vW), distance(vW, cameraPosition));
     }`, {
     side: THREE.DoubleSide,
@@ -272,11 +277,11 @@ function marineSnow(count) {
       gl_Position = projectionMatrix * v;
       gl_PointSize = clamp(big * uHigh / max(dist, 0.1), 1.2, 9.0);
       vec3 d = normalize(p - cameraPosition);
-      float fade = smoothstep(0.35, 1.2, dist) * smoothstep(5.5, 3.0, dist) * step(p.y, -0.1);
+      float fade = smoothstep(0.35, 1.2, dist) * (1.0 - smoothstep(3.0, 5.5, dist)) * step(p.y, -0.1);
       vC = (sunAt(p, 1.0) * (0.03 + forward(dot(d, uSunWater)) * 0.25) + skyAtDepth(p.y) * 0.1) * exp(-lost() * dist) * fade;
     }`, `
     in vec3 vC;
-    void main() { float r = length(gl_PointCoord - 0.5) * 2.0; o = vec4(vC * smoothstep(1.0, 0.2, r), 0.0); }`, {
+    void main() { float r = length(gl_PointCoord - 0.5) * 2.0; o = vec4(vC * (1.0 - smoothstep(0.2, 1.0, r)), 0.0); }`, {
     uniforms: { uHigh: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
   }));

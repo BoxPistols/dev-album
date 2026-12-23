@@ -1,5 +1,7 @@
 // ---- 組み立て：このあとのページで作る物を、段階ごとに重ねる ----
 setFloor(BASE_Y);
+Object.assign(view, { theta: 4.2, phi: 1 });             // 沖の側から、港と町を見る
+fitView(SIZE, 0.6, BASE_Y);
 // 色を塗る前の、石こうのような材質
 const clay = new THREE.MeshStandardMaterial({ color: 0xcfcbc2, roughness: 0.95 });
 const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });

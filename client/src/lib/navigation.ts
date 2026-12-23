@@ -466,7 +466,7 @@ export const pages: PageInfo[] = [
   { step: 43, path: '/git/ai-agent/sub-tools', title: '予備ツール（Gemini / Warp / Antigravity）', sectionId: 'ai-agent', manualId: 'git' },
 
   // ===========================
-  // Three.js マニュアル (23ページ)
+  // Three.jsマニュアル
   // ===========================
   { step: 1, path: '/threejs', title: 'はじめに', sectionId: 'threejs-intro', manualId: 'threejs' },
   { step: 2, path: '/threejs/basics/scene', title: 'シーンを作ろう', sectionId: 'basics', manualId: 'threejs' },

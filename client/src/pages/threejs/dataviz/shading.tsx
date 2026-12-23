@@ -167,8 +167,8 @@ export default function DatavizShadingPage() {
       <CodeBlock language="js" title="1つの点から8方向を見て、空がどれだけ隠れるかを測る" code={excerpt(HARBOR.terrain, "const i = iz * n + ix, y =", "data.fill(255 *")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>ix</code>と<code>iz</code>は調べる目の番号、<code>y</code>はその高さです。<code>pos</code>は頂点の位置を並べた配列、<code>n</code>は格子の一辺の目の数、<code>step</code>は目の間隔です。
-        8方向それぞれへ、間隔を1.7倍ずつ広げながら<code>far</code>まで進み、見上げる傾きがいちばん急な所を<code>top</code>に残します。
-        間隔を広げるのは、近くは細かく、遠くは大まかに調べて、読む回数を減らすためです。
+        8方向それぞれへ、1目ずつ<code>far</code>まで進み、見上げる傾きがいちばん急な所を<code>top</code>に残します。模型の外に出た方向は、そこで終わりです。
+        <code>far</code>は、一辺の目の数の12分の1です。この模型の起伏は低く、それより遠い所はほとんど空を隠さないので、調べません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         見上げる角度がhのとき、地平線からその角度までの空は、半球全体の<code>sin(h)</code>倍の広さです。8方向の平均<code>hidden</code>が、隠れた空の割合になります。
@@ -294,6 +294,11 @@ seabed.receiveShadow = true;         // 4. 影を受ける物（地形は、落�
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>contact</code>は、模型が光をさえぎる量を計算したものではなく、ぼかした四角の画像を1枚敷いただけです。模型の形が四角く、動かないので、これで足ります。
         ぼかしには、Canvasの<code>shadowBlur</code>（図形に付ける影のぼけ）を使います。四角そのものは要らないので、枠の左へ1,000画素ずらして描き、影だけを右へ1,000画素ずらして、枠の中に落としています。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        画像には色を付けず、濃さだけを白黒で描いて<code>alphaMap</code>に渡します。色の付いた半透明の画像を貼ると、暗がりの縁に色の輪が出ます。Canvasは、色に透明度を掛けた値を8bitで持つので、薄い所ほど色の段が粗くなるためです。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>depthWrite: false</code>は、この板が奥行きを記録して、すぐ下の床を隠すのを防ぐ設定です。
       </p>
 

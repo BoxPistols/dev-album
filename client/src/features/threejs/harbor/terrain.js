@@ -25,7 +25,7 @@ function buildTerrain(material, values = depth) {
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, material);
   mesh.castShadow = mesh.receiveShadow = true;
-  if (material && 'aoMap' in material) material.aoMap = shadeOfTerrain(pos, n);   // くぼみの暗さ
+  if (material && 'aoMap' in material) material.aoMap = shadeOfTerrain(pos, n);
   return mesh;
 }
 
@@ -38,9 +38,10 @@ function shadeOfTerrain(pos, n) {
     for (let k = 0; k < 8; k++) {
       const dx = Math.cos(k * Math.PI / 4), dz = Math.sin(k * Math.PI / 4);
       let top = 0;
-      for (let r = 1; r < far; r *= 1.7) {
+      for (let r = 1; r < far; r++) {
         const jx = Math.round(ix + dx * r), jz = Math.round(iz + dz * r);
-        if (jx >= 0 && jz >= 0 && jx < n && jz < n) top = Math.max(top, (pos[(jz * n + jx) * 3 + 1] - y) / (r * step));
+        if (jx < 0 || jz < 0 || jx >= n || jz >= n) break;       // 模型の外
+        top = Math.max(top, (pos[(jz * n + jx) * 3 + 1] - y) / (r * step));
       }
       hidden += Math.sin(Math.atan(top)) / 8;
     }
@@ -52,15 +53,18 @@ function shadeOfTerrain(pos, n) {
   return map;
 }
 
-// ---- 切り口：模型の側面を、地層の色で埋める ----
+// ---- 切り口：模型の四方を、地層の色で埋める ----
 const layers = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide });
 layers.onBeforeCompile = (shader) => {
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
     .replace('#include <color_fragment>', `#include <color_fragment>
-      float layer = vAt.y * 9.0 + sin(vAt.x * 1.3 + vAt.z * 1.7) * 0.5 + sin(vAt.x * 3.1 - vAt.z * 2.3) * 0.2;
-      float band = fract(sin(floor(layer) * 91.7) * 437.5);                       // 層ごとに違う値
+      float layer = vAt.y * 9.0 + sin(vAt.x * 1.3 + vAt.z * 1.7) * 0.5;
+      layer += sin(vAt.x * 3.1 - vAt.z * 2.3) * 0.2;
+      float band = fract(sin(floor(layer) * 91.7) * 437.5);          // 層ごとに違う値
       diffuseColor.rgb = mix(vec3(0.33, 0.27, 0.21), vec3(0.56, 0.49, 0.39), band);
       diffuseColor.rgb *= 0.88 + 0.12 * smoothstep(0.0, 0.12, fract(layer));`);
 };
@@ -79,30 +83,43 @@ function buildWall(line, material) {
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
-function buildSides() {
-  const sides = new THREE.Group(), last = N - 1;
-  for (const at of [(k) => [last - k, 0], (k) => [0, k], (k) => [k, last], (k) => [last, last - k]]) {
-    sides.add(buildWall(Array.from({ length: N }, (_, k) => {
+// 切り口：地形と同じ水深から4辺の端の高さを求め、底まで面で埋める
+function buildSides(values = depth) {
+  const n = Math.sqrt(values.length), last = n - 1, sides = new THREE.Group();
+  // 辺ごとに、k番目の目の番号（横と縦）。どの辺も、外から見て左から右へたどる
+  const edges = [
+    (k) => [last - k, 0], (k) => [0, k], (k) => [k, last], (k) => [last, last - k],
+  ];
+  for (const at of edges) {
+    const line = Array.from({ length: n }, (_, k) => {
       const [ix, iz] = at(k);
-      return [across(ix), heightOf(depth[iz * N + ix]), across(iz), BASE_Y];
-    }), layers));
+      return [across(ix, n), heightOf(values[iz * n + ix]), across(iz, n), BASE_Y];
+    });
+    sides.add(buildWall(line, layers));
   }
   return sides;
 }
 
-// ---- 見る位置：幅size・上端top・下端bottomの模型が、枠の中央にちょうど収まる所まで、カメラを近づける ----
+// ---- 見る位置：模型（幅size・上端top・下端bottom）が枠の中央に収まる所まで、カメラを近づける ----
 function fitView(size, top, bottom, margin = 0.9) {
   const corners = [];
-  for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) for (const y of [top, bottom]) corners.push(new THREE.Vector3(x * size, y, z * size));
+  for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) for (const y of [top, bottom]) {
+    corners.push(new THREE.Vector3(x * size, y, z * size));
+  }
   // 8つの角の、画面の上での位置。縦横とも、枠の端が-1と1になる
-  const projected = () => { placeCamera(); camera.updateMatrixWorld(); return corners.map((c) => c.clone().project(camera)); };
+  const projected = () => {
+    placeCamera();
+    return corners.map((c) => c.clone().project(camera));
+  };
   view.target.set(0, (top + bottom) / 2, 0);
   for (view.r = size * 6; view.r > size; view.r *= 0.98) {
     const ys = projected().map((p) => p.y), middle = (Math.max(...ys) + Math.min(...ys)) / 2;
-    view.target.y += middle * Math.tan(camera.fov * Math.PI / 360) * view.r / Math.sin(view.phi);   // 上下の余白をそろえる
+    // 上下の余白をそろえる
+    view.target.y += middle * Math.tan(camera.fov * Math.PI / 360) * view.r / Math.sin(view.phi);
     if (projected().some((p) => Math.max(Math.abs(p.x), Math.abs(p.y)) > margin)) break;
   }
   view.maxR = Math.max(40, view.r * 1.5);
+  view.minR = size * 0.75;         // 角までの距離より大きいので、模型の中には入らない
 }
 Object.assign(view, { theta: 0.62, phi: 0.98 });
 fitView(SIZE, 0.35, BASE_Y);

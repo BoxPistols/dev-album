@@ -36,6 +36,8 @@ export default function KeyboardNav() {
     function handler(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      // スライダーのHomeキーのように、部品が先に使ったキーでは、ページを動かさない
+      if (e.defaultPrevented) return;
 
       // Cmd+K / Ctrl+K → 検索
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {

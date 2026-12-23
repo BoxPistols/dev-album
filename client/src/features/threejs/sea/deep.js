@@ -1,5 +1,5 @@
 // ---- 水中の光：波で曲がった太陽の光を集めて、海底の模様・光の筋・水面の裏側を同じ光で照らす ----
-const FOCUS = 9;                              // 集光模様を計算する深さ（m）。海底の平均の深さに合わせる
+const FOCUS = 9;                              // 光の揺らぎを計算する深さ（m）。海底の平均の深さに合わせる
 const CAUSTIC_SIZE = LIGHT ? 512 : 1024;
 const caustics = hdrTarget(CAUSTIC_SIZE, CAUSTIC_SIZE, {
   wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4,
@@ -18,7 +18,7 @@ const deepUniforms = {
   uThings: { value: Array.from({ length: THINGS }, () => new THREE.Vector4(0, 99, 0, 0)) },   // 物を囲む球（中心と半径）
 };
 
-// 集光模様：水面の網目を、光が曲がって届く海底の位置へ動かして描く。網目が縮んだ所ほど、光が集まって明るい
+// 光の揺らぎ：水面の格子を、光が曲がって届く海底の位置へ動かして描く。マスが縮んだ所ほど、光が集まって明るい
 const causticPass = new THREE.ShaderMaterial({
   glslVersion: THREE.GLSL3, uniforms: deepUniforms, side: THREE.DoubleSide, depthTest: false, depthWrite: false,
   transparent: true, blending: THREE.CustomBlending,
@@ -64,7 +64,7 @@ const DEEP_GLSL = `
     const float g = 0.8; float k = 1.0 + g * g - 2.0 * g * c;
     return 0.0795775 * (1.0 - g * g) / (k * sqrt(k));
   }
-  // 位置pに届く太陽の光。太陽へ向かって水面までさかのぼり、その場所の集光模様を引く
+  // 位置pに届く太陽の光。太陽へ向かって水面までさかのぼり、その場所の光の揺らぎを読む
   vec3 sunAt(vec3 p, float blur) {
     float z = max(-p.y, 0.0);
     vec2 q = (p.xz + uSunWater.xz / uSunWater.y * z) / ${PATCH[1]}.0, c = uSunWater.xz * 0.0011;
@@ -103,7 +103,7 @@ const THING_GLSL = `
     }
     return k;
   }
-  // 太陽と空の光を受け、海底で跳ね返った光も少し受ける。wrapを上げると、薄い物のように裏まで光が回る
+  // 太陽と空の光を受け、海底ではね返った光も少し受ける。wrapを上げると、薄い物のように裏まで光が回る
   vec3 surface(vec3 albedo, vec3 p, vec3 n, float wrap) {
     vec2 k = shade(p + n * 0.02, n);
     float facing = max((dot(n, uSunWater) + wrap) / (1.0 + wrap), 0.0);
@@ -134,11 +134,12 @@ const openSea = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), deepMaterial(`
 openSea.frustumCulled = false; openSea.renderOrder = -10;
 
 // 水面の裏側：真上の円の中だけに空が見え（スネルの窓）、外側は水中を映す鏡になる
-const ceiling = new THREE.Mesh(radialGrid(), deepMaterial(WAVE_GLSL + `
+const ceilingGrow = Math.log(22000 / R_NEAR) / (RINGS - 1);       // 水面の格子を、22kmまで広げる
+const ceiling = new THREE.Mesh(radialGrid(ceilingGrow), deepMaterial(WAVE_GLSL + `
   out vec3 vW; out vec2 vP;
   void main() {
     vP = position.xz + cameraPosition.xz;
-    vW = vec3(vP.x, 0.0, vP.y) + waveAt(vP, length(position.xz) * ${GROW.toFixed(5)});
+    vW = vec3(vP.x, 0.0, vP.y) + waveAt(vP, length(position.xz) * ${ceilingGrow.toFixed(5)});
     gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
   }`, AIR_GLSL + WAVE_GLSL + `
   uniform sampler2D tPano; uniform vec3 uSun; uniform float uSunPower; in vec3 vW; in vec2 vP;
@@ -160,7 +161,7 @@ const ceiling = new THREE.Mesh(radialGrid(), deepMaterial(WAVE_GLSL + `
 ceiling.frustumCulled = false;
 scene.add(openSea, ceiling);
 
-// ---- 光の筋：視線に沿って水の中を進み、集光模様で明るくなった水を足し合わせる ----
+// ---- 光の筋：視線に沿って水の中を進み、光の揺らぎで明るくなった水を足し合わせる ----
 const shaftTarget = hdrTarget(1, 1);
 const shaftPass = makePass(DEEP_GLSL + `
   uniform sampler2D tScene; uniform mat4 uInverse; uniform vec3 uEye; uniform float uSeed; in vec2 vUv; out vec4 o;
@@ -203,7 +204,7 @@ onScene.push(() => {
 // 水面を通り抜けた光を、天候から求める。空の光は、晴れた日の空の平均として太陽の光に比例させる
 function lightTheDeep() {
   const sun = airUniforms.uSun.value, u = deepUniforms;
-  const inside = 1 - (0.02 + 0.98 * (1 - sun.y) ** 5);             // 水面で跳ね返らずに、中へ入る割合
+  const inside = 1 - (0.02 + 0.98 * (1 - sun.y) ** 5);             // 水面ではね返らずに、中へ入る割合
   u.uSunIn.value.copy(seaUniforms.uSunColor.value).multiplyScalar(inside);
   u.uSkyIn.value.setRGB(0.05, 0.075, 0.1).multiplyScalar(SUN_POWER * (0.35 + 0.65 * sun.y));
   u.uSunWater.value.set(sun.x / 1.33, 0, sun.z / 1.33);            // 水に入ると、光は真下へ寄る

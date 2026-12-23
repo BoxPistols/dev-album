@@ -106,7 +106,7 @@ export default function DatavizUnderwaterPage() {
         Three.jsが描く順は、不透明な物、透過する物、透明な物です。水の上に出ている物の材質に<code>transparent: true</code>を付けると、見た目は不透明のままでも、透明な物として扱われます。
         水が使う画像には入らず、水を描いた後に描かれるので、二重の像が消えます。
       </p>
-      <CodeBlock language="js" title="水の上に出ている物の材質" code={excerpt(HARBOR.land, "const above = (options)")} />
+      <CodeBlock language="js" title="水の上に出ている物の材質" code={excerpt(HARBOR.land, "const above = (options)", "new THREE.MeshStandardMaterial({ roughness: 0.85, transparent")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>above</code>は、町・船・灯台と、防波堤や岸壁の水から出ている部分に使っています。海底や、岸壁の水に沈んだ部分のように、水を通して見せたい物には付けません。
       </p>

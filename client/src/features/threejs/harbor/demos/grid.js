@@ -31,23 +31,9 @@ function build(n) {
   model.traverse((part) => part.geometry?.dispose());    // 前の形と、くぼみの暗さの画像を捨てる
   clay.aoMap?.dispose();
   model.clear();
-  const terrain = buildTerrain(clay, sampleGrid(n));
-  model.add(terrain, sidesOf(terrain.geometry.attributes.position, n));
+  const values = sampleGrid(n);
+  model.add(buildTerrain(clay, values), buildSides(values));
   cells.value = n;
-}
-// 切り口：地形の4辺の頂点を読み取り、底まで面で埋める。同じ頂点を使うので、すき間ができない
-function sidesOf(pos, n) {
-  const sides = new THREE.Group(), last = n - 1;
-  const north = (k) => last - k, west = (k) => k * n;
-  const south = (k) => last * n + k, east = (k) => (last - k) * n + last;
-  for (const at of [north, west, south, east]) {
-    const line = Array.from({ length: n }, (_, k) => {
-      const i = at(k);                                   // その辺の、k番目の頂点の番号
-      return [pos.getX(i), pos.getY(i), pos.getZ(i), BASE_Y];
-    });
-    sides.add(buildWall(line, layers));
-  }
-  return sides;
 }
 
 // ---- 読み取り欄：倍率と細かさは、見た目から読み取れないので、数で出す ----

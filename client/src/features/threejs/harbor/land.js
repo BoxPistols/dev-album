@@ -2,15 +2,18 @@
 const LAND_Y = 0.3;                                        // 岸壁の上の高さ
 const place = (x, z, y = 0) => new THREE.Vector3((x - 0.5) * SIZE, y, (z - 0.5) * SIZE);   // 0〜1の位置から、3Dの位置へ
 const land = new THREE.Group();
+land.scale.set(1.0008, 1, 1.0008);                         // 地形や水の端と、ぴったり同じ面に重ねない
 scene.add(land);
-let landSeed = 11;                                         // 開き直しても同じ町になるよう、決まった順の乱数を使う
+// 開き直しても同じ町になるよう、種を固定した乱数を使う
+let landSeed = 11;
 const rand = () => (landSeed = (landSeed * 16807) % 2147483647) / 2147483647;
 const between = (a, b) => a + (b - a) * rand();
 const pick = (list) => list[Math.floor(rand() * list.length)];
 
 // 同じ形をたくさん置く。1つずつ物を作ると描画の命令が増えるので、InstancedMeshで1回にまとめる
 function many(geo, material, list) {
-  const mesh = new THREE.InstancedMesh(geo, material, list.length), o = new THREE.Object3D(), c = new THREE.Color();
+  const mesh = new THREE.InstancedMesh(geo, material, list.length);
+  const o = new THREE.Object3D(), c = new THREE.Color();
   list.forEach(({ p, turn = 0, size = [1, 1, 1], tilt = 0, color = '#ffffff' }, i) => {
     o.position.copy(p);
     o.rotation.set(tilt, turn, 0, 'YXZ');
@@ -45,9 +48,11 @@ function joined(list) {
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
   return geo;
 }
-// 水の屈折は「先に描いた不透明な物の画像」をずらして作る。水の上に出ている物がその画像に入ると、水面に二重に写る。
-// そこで、水の上の物には透明な物の印（transparent）を付け、水より後に描く。水の中に見える物には付けない
-const above = (options) => new THREE.MeshStandardMaterial({ roughness: 0.85, transparent: true, ...options });
+// 水の屈折は「先に描いた不透明な物の画像」をずらして作る。
+// 水の上に出ている物がその画像に入ると、水面に二重に写る。
+// そこで、水の上の物には透明な物の印（transparent）を付け、水より後に描く。水の中の物には付けない
+const above = (options) =>
+  new THREE.MeshStandardMaterial({ roughness: 0.85, transparent: true, ...options });
 
 // ---- 地面：岸の線から南の端までを、格子で埋める ----
 // 岸の線。港の入り江では、線が奥（南）へ下がる
@@ -111,7 +116,9 @@ pierLines.forEach((line, side) => line.slice(1).forEach(([x1, z1], i) => {
 }));
 const caisson = (high, y) => new THREE.BoxGeometry(1, high, 1).translate(0, y, 0.5);
 many(caisson(0.22, 0.11), above({}), piers);
-many(caisson(0.9, -0.45), new THREE.MeshStandardMaterial({ roughness: 0.95 }), piers);
+const foot = caisson(0.9, -0.45);
+foot.setIndex([...foot.index.array].filter((_, i) => i < 12 || i >= 18));                  // 水面と重なる上の面を外す
+many(foot, new THREE.MeshStandardMaterial({ roughness: 0.95 }), piers);
 // 消波ブロック：中心から4方向に伸びる、先の細い足
 const legs = [[0, 1, 0], [0.94, -0.33, 0], [-0.47, -0.33, 0.82], [-0.47, -0.33, -0.82]].map((d) => {
   const toward = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...d).normalize());
@@ -189,7 +196,8 @@ function hullShape(half, long, high) {
   const RINGS = 14, pos = [], index = [], ring = [];
   for (let r = 0; r <= RINGS; r++) {
     const t = r / RINGS, z = (t - 0.5) * long, top = high * (0.62 + 0.55 * t * t), keel = -high * 0.45 * (1 - t ** 4);
-    const taper = Math.max(0, 1 - Math.max(0, (t - 0.42) / 0.58) ** 2.2) ** 0.8;             // 前の6割で細くする
+    const narrow = Math.max(0, (t - 0.42) / 0.58) ** 2.2;                                    // 前の6割で細くする
+    const taper = Math.max(0, 1 - narrow) ** 0.8;
     const w = half * taper * (0.86 + 0.14 * Math.min(1, t * 5));
     const section = [[-w, top], [-w * 0.92, 0], [-w * 0.35, keel], [w * 0.35, keel], [w * 0.92, 0], [w, top]];
     ring.push(section.map(([x, y]) => [x, y, z + (y > 0 ? t ** 3 * long * 0.06 : 0)]));      // 船首は前へ傾ける

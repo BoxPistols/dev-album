@@ -1,5 +1,6 @@
 // ---- 水深を色にする（浅い→深い） ----
-const STOPS = ['#f2e2b0', '#9fdccb', '#45b0cc', '#2577b3', '#1b4a86', '#162f5c'].map((h) => new THREE.Color(h));
+const STOPS = ['#f2e2b0', '#9fdccb', '#45b0cc', '#2577b3', '#1b4a86', '#162f5c']
+  .map((h) => new THREE.Color(h));
 const LAND = new THREE.Color('#cfcfcc');
 const MAX_DEPTH = 26;
 // 水深d(m)の色を返す。stepを渡すと、その幅(m)の段に丸める
@@ -12,6 +13,9 @@ function colorOfDepth(d, out, step = 0) {
 }
 function paintByDepth(geo, step = 0) {
   const col = new Float32Array(N * N * 3), c = new THREE.Color();
-  for (let i = 0; i < N * N; i++) { colorOfDepth(depth[i], c, step); col.set([c.r, c.g, c.b], i * 3); }
+  for (let i = 0; i < N * N; i++) {
+    colorOfDepth(depth[i], c, step);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }

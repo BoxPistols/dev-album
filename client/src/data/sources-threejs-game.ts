@@ -28,7 +28,7 @@ export const THREEJS_GAME_SOURCES: Source[] = [
       "calls are paused in most browsers when running in background tabs or hidden",
       "otherwise, the animation will run faster on high refresh-rate screens.",
     ],
-    usedBy: [OVERVIEW, PHYSICS, CAMERA, "/threejs/basics/animation"],
+    usedBy: [OVERVIEW, PHYSICS, CAMERA, "/threejs/basics/animation", "/threejs/dataviz/performance"],
   },
   {
     id: "flight-mdn-game-loop",
@@ -95,8 +95,10 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     verifiedAt: "2026-12-23",
     quotes: [
       "hence React Three Fiber will attempt to free resources for you by calling `object.dispose()`, if present, on all unmounted objects.",
+      "React Three Fiber will attempt to free resources for you by calling `object.dispose()`, if present, on all unmounted objects.",
+      "Primitives will not dispose of the object they carry on unmount, you are responsible for disposing of it!",
     ],
-    usedBy: [TERRAIN],
+    usedBy: [TERRAIN, "/threejs/dataviz/react"],
   },
   {
     id: "flight-banked-turn",
@@ -200,12 +202,15 @@ export const THREEJS_GAME_SOURCES: Source[] = [
   },
   {
     id: "flight-bcd-key-code",
-    title: "MDN browser-compat-data v8.1.13: KeyboardEvent.code",
+    title: "MDN browser-compat-data v8.1.13: KeyboardEvent（code・isComposing）",
     url: `${GITHUB_RAW}/mdn/browser-compat-data/v8.1.13/api/KeyboardEvent.json`,
     kind: "official-repo",
     verifiedAt: "2026-12-23",
-    quotes: ["The value is always empty."],
-    usedBy: [AIRCRAFT],
+    quotes: [
+      "The value is always empty.",
+      "The `keydown` and `input` events dispatch after the `compositionend` event fires instead of before. Consequently, the `isComposing` value is unexpectedly `false` instead of `true`.",
+    ],
+    usedBy: [AIRCRAFT, "/threejs/dataviz/workflow"],
   },
   {
     id: "flight-three-euler",
@@ -228,8 +233,9 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     quotes: [
       "Non-metallic materials such as wood or stone use `0.0`, metallic use `1.0`, with nothing (usually) in between.",
       "Bump doesn't actually affect the geometry of the object, only the lighting.",
+      "The aoMap requires a second set of UVs.",
     ],
-    usedBy: [AIRCRAFT],
+    usedBy: [AIRCRAFT, "/threejs/dataviz/shading"],
   },
   {
     id: "flight-three-physical-material",
@@ -240,8 +246,11 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     quotes: [
       "require a clear, reflective layer on top of another layer that may be irregular or rough.",
       "is that highly transparent materials are less reflective.",
+      "The color that white light turns into due to absorption when reaching the attenuation distance.",
+      "The thickness of the volume beneath the surface. The value is given in the coordinate space of the mesh.",
+      "A texture that defines the thickness, stored in the green channel.",
     ],
-    usedBy: [AIRCRAFT],
+    usedBy: [AIRCRAFT, "/threejs/dataviz/underwater"],
   },
   {
     id: "flight-erosion-notices",
@@ -347,8 +356,9 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     verifiedAt: "2026-12-23",
     quotes: [
       "will help you to reduce the number of draw calls and thus improve the overall rendering performance in your application.",
+      "reduce the number of draw calls and thus improve the overall rendering performance in your application.",
     ],
-    usedBy: [TERRAIN],
+    usedBy: [TERRAIN, "/threejs/dataviz/overview"],
   },
   {
     id: "flight-mdn-math",
@@ -450,12 +460,17 @@ export const THREEJS_GAME_SOURCES: Source[] = [
   },
   {
     id: "flight-three-log-depth",
-    title: "three.js r160: WebGLRenderer（logarithmicDepthBuffer）",
+    title: "three.js r160: WebGLRenderer（logarithmicDepthBuffer・shadowMap・info）",
     url: `${THREE_DOCS}/renderers/WebGLRenderer.html`,
     kind: "official-docs",
     verifiedAt: "2026-12-23",
-    quotes: ["It may be necessary to use this if dealing with huge differences in scale in a single scene."],
-    usedBy: [CAMERA],
+    quotes: [
+      "It may be necessary to use this if dealing with huge differences in scale in a single scene.",
+      "When set to `true`, shadow maps in the scene will be updated in the next `render` call.",
+      "If you do not require dynamic lighting / shadows, you may set this to `false` when the renderer is instantiated.",
+      "By default these data are reset at each render call",
+    ],
+    usedBy: [CAMERA, "/threejs/dataviz/shading"],
   },
   {
     id: "flight-z-buffering",
@@ -515,8 +530,10 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     verifiedAt: "2026-12-23",
     quotes: [
       "returns the ratio of the resolution in physical pixels to the resolution in CSS pixels for the current display device.",
+      "Modern mobile device screens - which offer high display resolutions at small physical sizes - often yield a devicePixelRatio value greater than 2.",
+      "A <canvas> can appear too blurry on retina screens. Use window.devicePixelRatio to determine how much extra pixel density should be added to allow for a sharper image.",
     ],
-    usedBy: [HUD],
+    usedBy: [HUD, "/threejs/dataviz/picking", "/threejs/dataviz/performance"],
   },
   {
     id: "flight-mdn-live-regions",
@@ -535,8 +552,11 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role",
     kind: "official-docs",
     verifiedAt: "2026-12-23",
-    quotes: ["Do not give focus to the status when its content updates."],
-    usedBy: [HUD],
+    quotes: [
+      "Do not give focus to the status when its content updates.",
+      "Elements with the role status have an implicit aria-live value of polite and an implicit aria-atomic value of true.",
+    ],
+    usedBy: [HUD, "/threejs/dataviz/picking"],
   },
   {
     id: "flight-three-vector-project",
