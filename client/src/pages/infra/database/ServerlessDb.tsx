@@ -320,17 +320,17 @@ DATABASE_URL="postgres://user:pass@db.pooler.example.com:6543/app?pgbouncer=true
               language="bash"
               title="ブランチを作って検証する（イメージ）"
               code={`# 本番からブランチを切る
-neonctl branches create --name preview/pr-123
+neon branches create --name preview/pr-123
 
 # そのブランチ専用の接続文字列を取得
-neonctl connection-string preview/pr-123
+neon connection-string preview/pr-123
 
 # 検証が終わったら破棄
-neonctl branches delete preview/pr-123`}
+neon branches delete preview/pr-123`}
             />
 
             <p className="text-sm text-muted-foreground mt-3 mb-4">
-              これから入れるときは、<code>npm install --global neon</code>で入る<code>neon</code>コマンドが勧められています。<code>neonctl</code>も同じCLIを呼び出すので、既存のスクリプトはそのまま動きます。
+              <code>neon</code>コマンドは<code>npm install --global neon</code>で入ります。以前からの<code>neonctl</code>パッケージも同じCLIを呼び出すので、<code>neonctl</code>で書いた既存のスクリプトはそのまま動きます。
             </p>
             <InfoBox type="success" title="プレビュー環境と相性がよい">
               ブランチごとに独立したデータを持てるため、

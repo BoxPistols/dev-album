@@ -122,8 +122,8 @@ const UA_PLAIN = "dev-album-source-verifier";
 // web.archive.org のように 1 回の実行で何十件も引くホストの間隔が足りず、
 // 503 が返って「取得できない」に落ちる（実測: 703 URL の実行で Wayback 3 件 / Cursor 2 件）。
 // ホストごとに最後の要求時刻を覚えて、足りない分だけ待つ。
-// 待つ前に自分の順番の時刻を書いておく。github.comとraw.githubusercontent.comのように、
-// 別のホストの処理が同じ取得先に重なっても、間隔が保たれる。
+// 待ち終えたら空いているかを確かめ直す。github.comとraw.githubusercontent.comのように、
+// 別のホストの処理が同じ取得先に重なっても、待機が遅れても、間隔が保たれる。
 const HOST_INTERVAL_MS = 1200;
 
 // Wikipediaは、ブラウザを名乗る自動取得と短い間隔の連続取得を429で断る。
@@ -141,11 +141,15 @@ async function waitForHostSlot(url) {
     return;
   }
   const interval = isWikipedia(url) ? WIKIPEDIA_INTERVAL_MS : HOST_INTERVAL_MS;
-  const now = Date.now();
-  const last = lastRequestAt.get(host);
-  const slot = last === undefined ? now : Math.max(now, last + interval);
-  lastRequestAt.set(host, slot);
-  if (slot > now) await sleep(slot - now);
+  for (;;) {
+    const now = Date.now();
+    const next = (lastRequestAt.get(host) ?? -Infinity) + interval;
+    if (now >= next) {
+      lastRequestAt.set(host, now);
+      return;
+    }
+    await sleep(next - now);
+  }
 }
 
 /** 同時に当たるホストの数。多すぎると実行環境の回線とchromiumが詰まる */
@@ -245,8 +249,9 @@ export async function fetchText(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetchOnce(url);
     if (!RETRY_STATUSES.has(res.status)) return res;
-    // 相手が待ち時間を指定していれば従う。長すぎる指定で検査が止まらないよう1分までにする
-    await sleep(Math.max(wait, Math.min(res.retryAfterMs ?? 0, 60_000)));
+    // 相手が待ち時間を指定していれば従う。同じホストのURLが
+    // 何十件も続くとジョブの制限時間を使い切るので、20秒までにする
+    await sleep(Math.max(wait, Math.min(res.retryAfterMs ?? 0, 20_000)));
     wait *= 2;
   }
   return fetchOnce(url);

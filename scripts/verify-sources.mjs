@@ -118,6 +118,8 @@ async function main() {
 
   // 一時的に取れなかった分の扱いは、監査の判定の照合（verify-verdicts.mjs）と揃える。
   // 割合が小さければ報告だけにし、多ければ検査が働いていないとみなして落とす
+  // 実測の出典だけを指定したときは、取りに行くものが無いので判定しない
+  if (fetchable.length === 0 && measured.length > 0) return;
   const { failed, tooManyUnreachable } = decideOutcome({
     mismatched: failures,
     problems: 0,

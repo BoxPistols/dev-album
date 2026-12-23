@@ -33,7 +33,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     date: "2026-12-23",
     title: "ChromaticのTurboSnapが既定で有効になったことを反映した",
     description:
-      "Chromatic CLI 19.0.0以降のStorybookのビルドでは、変更の影響を受けるストーリーだけの撮影が自動で有効になる。--only-changedを使うのはそれより前のバージョン。",
+      "Chromatic CLI 19.0.0以降のStorybookのビルドでは、CIで10回ビルドを終えたあと、変更の影響を受けるストーリーだけの撮影が自動で有効になる。pull_requestでの実行には対応していないので、CIの設定例もpushに直した。",
     category: "fix",
     link: "/react/storybook/figma",
   },

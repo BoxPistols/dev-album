@@ -157,8 +157,7 @@ npx chromatic --project-token=chpt_xxxxxxxxxxxxxxx
               GitHub Actions との連携
             </h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              PR を作成するたびに自動で Chromatic を実行し、差分検出結果を PR
-              のステータスチェックに反映させます。
+              pushするたびにChromaticを自動で実行し、差分検出結果をPRのステータスチェックに反映させます。
             </p>
 
             <CodeBlock
@@ -166,11 +165,8 @@ npx chromatic --project-token=chpt_xxxxxxxxxxxxxxx
               title=".github/workflows/chromatic.yml"
               code={`name: Chromatic
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+# 全ブランチのpushで動かす。TurboSnapはpull_requestでの実行に対応していない
+on: push
 
 jobs:
   chromatic:
