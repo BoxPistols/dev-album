@@ -1,0 +1,50 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "length": {
+      "input": "35b666bed063c364",
+      "kind": "ok",
+      "output": "15バイト\n5文字"
+    },
+    "cases": {
+      "input": "4c7034174eba7616",
+      "kind": "ok",
+      "output": "[\"2026/09/03\", \"動画見放題\", \"1290\"]\n[\"2026/09/21\", \"本, 雑誌のあおぞら\", \"1980\"]\n[\"2026/10/09\", \"スーパーみどり\", \"4,280\"]\n[\"\"]\n[\"\", \"\", \"\"]\n[\"閉じていない,300\"]"
+    },
+    "fixMatch": {
+      "input": "bfa54e2c9b168947",
+      "kind": "compile",
+      "errorCode": "E0004",
+      "output": "error[E0004]: non-exhaustive patterns: `'\\0'..='/'`, `':'..='\\u{d7ff}'` and `'\\u{e000}'..='\\u{10ffff}'` not covered\n --> main.rs:5:15\n  |\n5 |         match c {\n  |               ^ patterns `'\\0'..='/'`, `':'..='\\u{d7ff}'` and `'\\u{e000}'..='\\u{10ffff}'` not covered\n  |\n  = note: the matched value is of type `char`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern, a match arm with multiple or-patterns as shown, or multiple match arms\n  |\n6 ~             '0'..='9' => digits.push(c),\n7 ~             '\\0'..='/' | ':'..='\\u{d7ff}' | '\\u{e000}'..='\\u{10ffff}' => todo!(),\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
+    },
+    "fixMatchComma": {
+      "input": "76a8b449a13413ff",
+      "kind": "compile",
+      "errorCode": "E0004",
+      "output": "error[E0004]: non-exhaustive patterns: `'\\0'..='+'`, `'-'..='/'`, `':'..='\\u{d7ff}'` and 1 more not covered\n --> main.rs:5:15\n  |\n5 |         match c {\n  |               ^ patterns `'\\0'..='+'`, `'-'..='/'`, `':'..='\\u{d7ff}'` and 1 more not covered\n  |\n  = note: the matched value is of type `char`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern as shown, or multiple match arms\n  |\n7 ~             ',' => {},\n8 +             _ => todo!()\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
+    },
+    "fixMatchBoth": {
+      "input": "ce74cf6ac0e82c85",
+      "kind": "compile",
+      "errorCode": "E0004",
+      "output": "error[E0004]: non-exhaustive patterns: `'\\0'..='+'`, `'-'..='/'`, `':'..='内'` and 2 more not covered\n --> main.rs:5:15\n  |\n5 |         match c {\n  |               ^ patterns `'\\0'..='+'`, `'-'..='/'`, `':'..='内'` and 2 more not covered\n  |\n  = note: the matched value is of type `char`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern as shown, or multiple match arms\n  |\n7 ~             ',' | '円' => {},\n8 +             _ => todo!()\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
+    },
+    "fixMatchRest": {
+      "input": "01e5023e33327593",
+      "kind": "ok",
+      "output": "1280"
+    }
+  },
+  "runs": {
+    "comma": {
+      "input": "8002f76fccfe2abe",
+      "code": 0,
+      "output": "[\"日付\", \"店名\", \"金額\"]\n[\"2026/09/03\", \"動画見放題\", \"1290\"]\n[\"2026/09/10\", \"スーパーみどり\", \"4730\"]\n[\"2026/09/21\", \"\\\"本\", \" 雑誌のあおぞら\\\"\", \"1980\"]"
+    },
+    "quoted": {
+      "input": "10b5969a3a501bb1",
+      "code": 0,
+      "output": "[\"日付\", \"店名\", \"金額\"]\n[\"2026/09/03\", \"動画見放題\", \"1290\"]\n[\"2026/09/10\", \"スーパーみどり\", \"4730\"]\n[\"2026/09/21\", \"本, 雑誌のあおぞら\", \"1980\"]"
+    }
+  }
+}

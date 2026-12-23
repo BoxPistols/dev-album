@@ -1,0 +1,15 @@
+{
+  "name": "meisai",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "meisai_bg.wasm",
+    "meisai.js",
+    "meisai.d.ts"
+  ],
+  "main": "meisai.js",
+  "types": "meisai.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

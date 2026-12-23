@@ -16,6 +16,7 @@ const TYPES = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".wasm": "application/wasm",
   ".webmanifest": "application/manifest+json",
 };
 
@@ -130,14 +131,21 @@ version = "old";
     await visible(page);
     if (page.missing.length) throw new Error(`404: ${page.missing.join(", ")}`);
   });
-  await step("オフラインでも、開いたことのある画面が出る", async () => {
-    await page.reload();
+  // Rustの講座のはじめのページは、wasmを読めたときだけ「件を集計しました」と出す（サンプルの結果は、読み込む前から出ている）
+  const openWasmPage = async () => {
+    await page.goto(`${base}rust`);
+    await page.getByText("件を集計しました").waitFor({ timeout: 10_000 });
+  };
+  await step("オフラインでも、開いたことのある画面と、wasmの図が出る", async () => {
+    await openWasmPage();
+    await page.goto(base);
     await visible(page);
     await page.waitForTimeout(500);
     await context.setOffline(true);
     server.closeAllConnections();
     await page.reload();
     await visible(page);
+    await openWasmPage();
   });
   await context.close();
 }

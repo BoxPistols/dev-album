@@ -16,6 +16,10 @@ function loadMermaid(): Promise<MermaidModule> {
 // レンダリングごとに一意な id を発番する（mermaid.render の要件）。
 let renderSeq = 0;
 
+// 描いた図を、配色とソースの組で覚える。開き直したページで、はじめから図の高さで出すため。
+// あとから図の分だけ伸びると、ブラウザの「戻る」で、読んでいた位置に戻らない
+const drawn = new Map<string, string>();
+
 interface UseMermaidResult {
   svg: string;
   error: string | null;
@@ -28,17 +32,25 @@ interface UseMermaidResult {
  */
 export function useMermaid(code: string): UseMermaidResult {
   const { theme } = useTheme();
-  const [svg, setSvg] = useState("");
+  const key = `${theme}\n${code}`;
+  const [svg, setSvg] = useState(() => drawn.get(key) ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !drawn.has(key));
   // 直近のレンダリング要求だけを反映するためのトークン。
   const tokenRef = useRef(0);
 
   useEffect(() => {
     const token = ++tokenRef.current;
     let cancelled = false;
-    setLoading(true);
     setError(null);
+
+    const known = drawn.get(key);
+    if (known !== undefined) {
+      setSvg(known);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
 
     loadMermaid()
       .then(async (mermaid) => {
@@ -57,6 +69,8 @@ export function useMermaid(code: string): UseMermaidResult {
         const id = `mermaid-${token}-${++renderSeq}`;
         const { svg: rendered } = await mermaid.render(id, code);
         if (!cancelled && token === tokenRef.current) {
+          // Webフォントが届く前に描いた図は、文字の幅が合わないので使い回さない
+          if (document.fonts.status === "loaded") drawn.set(key, rendered);
           setSvg(rendered);
           setLoading(false);
         }
@@ -71,7 +85,7 @@ export function useMermaid(code: string): UseMermaidResult {
     return () => {
       cancelled = true;
     };
-  }, [code, theme]);
+  }, [code, theme, key]);
 
   return { svg, error, loading };
 }

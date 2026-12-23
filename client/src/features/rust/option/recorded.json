@@ -1,0 +1,43 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixSum": {
+      "input": "4b5ebed240f29013",
+      "kind": "compile",
+      "errorCode": "E0277",
+      "output": "error[E0277]: cannot add-assign `Option<i64>` to `{integer}`\n --> main.rs:9:13\n  |\n9 |         sum += read_yen(cell);\n  |             ^^ no implementation for `{integer} += Option<i64>`\n  |\n  = help: the trait `AddAssign<Option<i64>>` is not implemented for `{integer}`\n  = help: the following other types implement trait `AddAssign<Rhs>`:\n            `f128` implements `AddAssign<&f128>`\n            `f128` implements `AddAssign`\n            `f16` implements `AddAssign<&f16>`\n            `f16` implements `AddAssign`\n            `f32` implements `AddAssign<&f32>`\n            `f32` implements `AddAssign`\n            `f64` implements `AddAssign<&f64>`\n            `f64` implements `AddAssign`\n          and 24 others\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+    },
+    "fixSumUnwrap": {
+      "input": "6d57aebbf3be3433",
+      "kind": "panic",
+      "output": "\nthread 'main' (13993) panicked at main.rs:9:31:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "fixSumZero": {
+      "input": "27220fd480199566",
+      "kind": "ok",
+      "output": "3件で2280円"
+    },
+    "fixSumIfLet": {
+      "input": "f98d9098b58970ca",
+      "kind": "ok",
+      "output": "2件で2280円"
+    }
+  },
+  "runs": {
+    "stopped": {
+      "input": "b0f395ea181c0fd7",
+      "code": 101,
+      "output": "\nthread 'main' (14131) panicked at src/csv.rs:32:31:\ncalled `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "skipped": {
+      "input": "94796860a05af103",
+      "code": 0,
+      "output": "2026-06    990円 動画見放題\n2026-06   4280円 スーパーみどり\n2026-06   7700円 ジム駅前\n2026-06    980円 音楽聞き放題\n2026-06    250円 クラウド保存\n2026-07    990円 動画見放題\n2026-07   5120円 スーパーみどり\n2026-07   7700円 ジム駅前\n2026-07    980円 音楽聞き放題\n2026-07    250円 クラウド保存\n2026-07  18400円 家電のひかり\n2026-08    990円 動画見放題\n2026-08   3960円 スーパーみどり\n2026-08   7700円 ジム駅前\n2026-08    980円 音楽聞き放題\n2026-08    250円 クラウド保存\n2026-09   1290円 動画見放題\n2026-09   4730円 スーパーみどり\n2026-09   7700円 ジム駅前\n2026-09    250円 クラウド保存\n2026-09   1980円 本, 雑誌のあおぞら\n2026-10   1290円 動画見放題\n2026-10   4510円 スーパーみどり\n2026-10   7700円 ジム駅前\n2026-10    250円 クラウド保存\n2026-11   1290円 動画見放題\n2026-11   5340円 スーパーみどり\n2026-11   7700円 ジム駅前\n2026-11    250円 クラウド保存\n2026-11   1450円 喫茶こもれび\n30件で107250円\n読めずに飛ばした行: [32]"
+    },
+    "tried": {
+      "input": "5c19b519193061ae",
+      "code": 0,
+      "output": "Some((\"店\", Month { year: 2026, month: 9 }, 1))\nSome((\"店\", Month { year: 2026, month: 10 }, 1))\nSome((\"店\", Month { year: 2026, month: 12 }, 1))\nNone\nNone\nNone\nNone\nNone\nNone\nSome((\"本, 雑誌のあおぞら\", Month { year: 2026, month: 9 }, 1))\nNone\nNone\nSome((\"店\", Month { year: 2026, month: 9 }, 1280))\nSome((\"店\", Month { year: 2026, month: 9 }, 1280))\nSome((\"店\", Month { year: 2026, month: 9 }, -300))\nNone\nNone\nNone\nNone\nNone\n0件で0円"
+    }
+  }
+}

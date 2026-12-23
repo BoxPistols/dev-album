@@ -92,7 +92,7 @@ export default function CodeBlock({
               </span>
             )}
             {title && (
-              <span className="text-sm font-medium text-[#cdd6f4] truncate">
+              <span className="min-w-0 break-words text-sm font-medium text-[#cdd6f4]">
                 {title}
               </span>
             )}

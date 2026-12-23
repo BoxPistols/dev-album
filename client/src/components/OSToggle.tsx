@@ -16,8 +16,10 @@ export default function OSToggle({ onOSChange }: OSToggleProps) {
   return (
     <div className="inline-flex gap-1 p-1 bg-muted rounded-lg">
       <button
+        type="button"
+        aria-pressed={selectedOS === 'mac'}
         onClick={() => handleOSChange('mac')}
-        className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all font-medium ${
+        className={`flex min-h-11 items-center gap-2 px-4 py-2 rounded-md transition-all font-medium ${
           selectedOS === 'mac'
             ? 'bg-card text-primary shadow-sm'
             : 'text-muted-foreground hover:text-foreground'
@@ -27,8 +29,10 @@ export default function OSToggle({ onOSChange }: OSToggleProps) {
         <span>Mac</span>
       </button>
       <button
+        type="button"
+        aria-pressed={selectedOS === 'windows'}
         onClick={() => handleOSChange('windows')}
-        className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all font-medium ${
+        className={`flex min-h-11 items-center gap-2 px-4 py-2 rounded-md transition-all font-medium ${
           selectedOS === 'windows'
             ? 'bg-card text-primary shadow-sm'
             : 'text-muted-foreground hover:text-foreground'

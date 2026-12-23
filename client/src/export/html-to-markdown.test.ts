@@ -94,6 +94,13 @@ describe("htmlToMarkdown: 表", () => {
     expect(md).toBe("| 書き方 | 意味 |\n| --- | --- |\n| `a \\| b` | どちらか |");
   });
 
+  it("セルの中のコードブロックは、字下げを残したまま1行ずつインラインコードにする", () => {
+    const md = convert(
+      "<table><thead><tr><th>前</th><th>後</th></tr></thead><tbody><tr><td><pre><code>a();</code></pre></td><td><pre>match a {\n    b | c =&gt; `d`,\n}</pre></td></tr></tbody></table>",
+    );
+    expect(md).toBe("| 前 | 後 |\n| --- | --- |\n| `a();` | `match a {`<br>``    b \\| c => `d`,``<br>`}` |");
+  });
+
   it("見出し行の無い表には空の見出し行を足し、結合したセルは列の数を合わせる", () => {
     const md = convert('<table><tr><td colspan="2">全体</td></tr><tr><td>左</td><td>右</td></tr></table>');
     expect(md).toBe("|  |  |\n| --- | --- |\n| 全体 |  |\n| 左 | 右 |");

@@ -12,7 +12,8 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
-      if (name === "assets" || name === "vendor") continue;
+      // appsは講座で作るアプリの画面で、サイトのページではない
+      if (["assets", "vendor", "apps"].includes(name)) continue;
       walk(p, out);
     } else if (name === "index.html") {
       out.push(p);

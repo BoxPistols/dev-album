@@ -92,6 +92,20 @@ export default function Home() {
               Laravel Rustはベータで、1.0より前はAPIや設定が変わることがあると公式に書かれています。各ページの冒頭に、確かめたバージョンと日付を載せます。
             </li>
             <li>
+              Rustの書き方（構造体、
+              <code className="bg-muted px-1 py-0.5 rounded text-xs">Option</code>
+              、
+              <code className="bg-muted px-1 py-0.5 rounded text-xs">?</code>
+              など）は、
+              <Link
+                href="/rust"
+                className="text-primary underline underline-offset-2"
+              >
+                Rust入門
+              </Link>
+              で扱います。
+            </li>
+            <li>
               手順の途中で出たエラーは、原因と直し方とともに本文に残します。
             </li>
             <li>

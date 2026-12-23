@@ -1,0 +1,44 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "parse": {
+      "input": "dc690b1584ed2de0",
+      "kind": "ok",
+      "output": "0 255\n0 65535\n-9223372036854775808 9223372036854775807\nErr(ParseIntError { kind: PosOverflow })\nOk(1290)\nOk(1290)\nOk(9)\nOk(9)\nOk(9)\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nOk(-1290)\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nOk(255)\nOk(255)\nOk(255)\nErr(ParseIntError { kind: PosOverflow })\nOk(256)\nOk(256)\nErr(ParseIntError { kind: PosOverflow })\nErr(ParseIntError { kind: PosOverflow })\nOk(65536)\nErr(ParseIntError { kind: PosOverflow })\nErr(ParseIntError { kind: PosOverflow })\nErr(ParseIntError { kind: PosOverflow })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: NegOverflow })\nErr(ParseIntError { kind: Empty })\nErr(ParseIntError { kind: Empty })\nErr(ParseIntError { kind: Empty })\nOk(5)\nOk(5)\nOk(5)\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: PosOverflow })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })\nErr(ParseIntError { kind: InvalidDigit })"
+    },
+    "fixLabel": {
+      "input": "292cf0277c71e118",
+      "kind": "compile",
+      "errorCode": "E0507",
+      "output": "error[E0507]: cannot move out of `row.month` which is behind a shared reference\n  --> main.rs:21:28\n   |\n21 |         println!(\"{} {}円\", row.month.label(), row.yen);\n   |                             ^^^^^^^^^ ------- `row.month` moved due to this method call\n   |                             |\n   |                             move occurs because `row.month` has type `Month`, which does not implement the `Copy` trait\n   |\nnote: `Month::label` takes ownership of the receiver `self`, which moves `row.month`\n  --> main.rs:7:14\n   |\n 7 |     fn label(self) -> String {\n   |              ^^^^\nnote: if `Month` implemented `Clone`, you could clone the value\n  --> main.rs:1:1\n   |\n 1 | struct Month {\n   | ^^^^^^^^^^^^ consider implementing `Clone` for this type\n...\n21 |         println!(\"{} {}円\", row.month.label(), row.yen);\n   |                             --------- you could clone this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0507`."
+    },
+    "fixLabelClone": {
+      "input": "b4bd3abaa67106fe",
+      "kind": "compile",
+      "errorCode": "E0507",
+      "output": "error[E0507]: cannot move out of `row.month` which is behind a shared reference\n  --> main.rs:22:28\n   |\n22 |         println!(\"{} {}円\", row.month.label(), row.yen);\n   |                             ^^^^^^^^^ ------- `row.month` moved due to this method call\n   |                             |\n   |                             move occurs because `row.month` has type `Month`, which does not implement the `Copy` trait\n   |\nnote: `Month::label` takes ownership of the receiver `self`, which moves `row.month`\n  --> main.rs:8:14\n   |\n 8 |     fn label(self) -> String {\n   |              ^^^^\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n22 |         println!(\"{} {}円\", row.month.clone().label(), row.yen);\n   |                                      ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0507`."
+    },
+    "fixLabelCopy": {
+      "input": "bba2c7208dd2a3f5",
+      "kind": "ok",
+      "output": "2026-09 1290円"
+    },
+    "fixLabelBorrow": {
+      "input": "fbc0178de5a5a82b",
+      "kind": "ok",
+      "output": "2026-09 1290円"
+    }
+  },
+  "runs": {
+    "total": {
+      "input": "31afe371c8fce2c4",
+      "code": 0,
+      "output": "2026-09   1290円 動画見放題\n2026-09   4730円 スーパーみどり\n2026-09   1980円 本, 雑誌のあおぞら\n3件で8000円"
+    },
+    "debug": {
+      "input": "8a663e7b1ac1f836",
+      "code": 0,
+      "output": "2026-09   1290円 動画見放題 Row { month: Month { year: 2026, month: 9 }, shop: \"動画見放題\", yen: 1290 }\n2026-09   4730円 スーパーみどり Row { month: Month { year: 2026, month: 9 }, shop: \"スーパーみどり\", yen: 4730 }\n2026-09   1980円 本, 雑誌のあおぞら Row { month: Month { year: 2026, month: 9 }, shop: \"本, 雑誌のあおぞら\", yen: 1980 }\n3件で8000円"
+    }
+  }
+}
