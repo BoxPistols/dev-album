@@ -1,0 +1,4 @@
+:root { font-family: system-ui, sans-serif; color: #26303a; background: #f6f7f8; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 480px; }
+.stage { height: 480px; margin: 16px 0; border-radius: 12px; overflow: hidden; background: #dfe5ea; }

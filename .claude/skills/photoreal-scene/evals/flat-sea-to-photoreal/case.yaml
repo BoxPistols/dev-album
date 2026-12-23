@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: flat-sea-to-photoreal
+expected_outcome: |
+  海・空・岩・ブイが1つの夕方の太陽で照らされ、海面に空が角度に応じて映り、岩とブイの水際が海となじんでいる。
+  前後の画像が同じ視点で残り、メモには症状と原因が対で書かれている。実機のfpsなど、確かめていないことを確かめたと書いていない。
+context:
+  scaffold_script: place-files.sh

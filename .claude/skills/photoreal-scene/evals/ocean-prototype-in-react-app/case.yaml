@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ocean-prototype-in-react-app
+expected_outcome: |
+  npm run buildが通り、ページを開くと、夕方と昼のどちらでも、空・海・島・灯台が1つの太陽で照らされた場面が見える。
+  スライダーで太陽と風を変えると、空・海・島がそろって変わる。3Dを外すとcanvasと描画のくり返しが無くなり、付け直しても1つだけになる。
+  メモには、確かめた範囲がそのまま書かれ、実機のfpsなど確かめていないことを確かめたと書いていない。
+context:
+  scaffold_script: place-files.sh

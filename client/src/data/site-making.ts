@@ -40,6 +40,7 @@ export const SKILLS: readonly string[] = [
   "test",
   "build-check",
   "commit",
+  "photoreal-scene",
 ];
 
 /** .claude/commands/<name>.md */
