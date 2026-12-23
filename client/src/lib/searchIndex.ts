@@ -1267,7 +1267,7 @@ export const searchIndex: Record<string, string[]> = {
   '/rust/web/wasm': ['ブラウザで動く形にする', 'WebAssembly', 'wasm', 'wasm-pack', 'wasm-bindgen', 'serde', 'serde_json', 'JSON', 'ライブラリ', 'lib.rs', 'cdylib', 'JsError'],
   '/rust/web/page': ['画面を作る', '画面', 'HTML', 'JavaScript', 'textContent', 'ファイル選択', 'input type="file"', 'ローカルサーバー', 'ESモジュール', 'Vite', 'React'],
   '/rust/web/publish': ['公開する', '公開', 'デプロイ', 'GitHub Pages', 'GitHub', 'URL', 'スマホ', '開発者ツール', 'Network', '個人情報', '.gitignore'],
-  '/rust/web/raises': ['値上げを見つける', '値上げ', 'サブスク', '機能追加', 'テスト', 'find_raises', 'if let', '完成', '次に作る機能'],
+  '/rust/web/raises': ['値上げを見つける', '値上げ', 'サブスク', '機能追加', 'テスト', 'find_raises', 'if let', '日付', 'スライス', '完成', '次に作る機能'],
 
   // ===== laravel-rust-manual =====
   '/laravel-rust': [
