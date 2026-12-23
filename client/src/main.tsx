@@ -1,6 +1,7 @@
 // ストレージを遮断したブラウザーでも起動できるよう、ほかのどのモジュールより先に評価する
 import "./lib/install-storage-fallback";
 import { createRoot } from "react-dom/client";
+import { Router, type AroundNavHandler } from "wouter";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./index.css";
@@ -15,9 +16,25 @@ window.addEventListener("vite:preloadError", (event) => {
   handleVitePreloadError(event, { reload: () => window.location.reload() });
 });
 
+// 別のページへ移ったら、一番上から見せる。一度開いたページは待たずに出るので、送らないと、
+// 前のページで見ていた高さのまま出る。ブラウザの「戻る・進む」はここを通らず、元の位置に戻る
+const openFromTop: AroundNavHandler = (navigate, to, options) => {
+  const from = window.location.pathname;
+  navigate(to, options);
+  // 今いるページの見出しを検索から選んだとき。パスが変わらず、hashchangeも起きないので、
+  // 見出しへ送るuseAutoHeadingIdsに知らせる
+  if (window.location.pathname === from && window.location.hash) {
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    return;
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+};
+
 // 自動再読込をやめた後のチャンク読込失敗など、描画中のエラーをエラー画面と再読込ボタンで受ける
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
-    <App />
+    <Router aroundNav={openFromTop}>
+      <App />
+    </Router>
   </ErrorBoundary>,
 );

@@ -23,6 +23,7 @@ const config: StorybookConfig = {
       ...config.resolve.alias,
       "@": resolve(HERE, "../client/src"),
       "@shared": resolve(HERE, "../shared"),
+      "@tutorials": resolve(HERE, "../tutorials"),
     };
     return config;
   },

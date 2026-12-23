@@ -66,6 +66,7 @@ client/src/
     ├── vue/        Vue / Nuxt マニュアル
     ├── go/         Goマニュアル
     ├── p5js/       p5.js / ジェネラティブアートマニュアル
+    ├── rust/       Rustマニュアル（アプリ本体は tutorials/rust/meisai、部品は features/rust/）
     ├── laravel-rust/ Laravel Rustマニュアル（アプリ本体は tutorials/laravel-rust/）
     ├── security/   Webセキュリティマニュアル（演習の模擬環境は features/security/）
     ├── infra/      インフラマニュアル
@@ -137,6 +138,7 @@ client/src/
 | vue | #047253 | #42B883 | #50FA7B |
 | go | #006C84 | #00ADD8 | #8BE9FD |
 | p5js | #A21CAF | #E879F9 | #F0ABFC |
+| rust | #7C4A2D | #DEA584 | #EDC1A6 |
 | laravel-rust | #B91C1C | #F87171 | #FFA89F |
 | security | #3B5878 | #9DB7D6 | #B3C8E6 |
 
@@ -222,6 +224,7 @@ client/src/
 - Storybook の a11y: `pnpm test:storybook`（`vitest.storybook.config.ts`。story を 1 件ずつ chromium で描画し、`.storybook/preview.tsx` の `a11y.test: "error"` により違反があれば落ちる。初回は `pnpm exec playwright install chromium` が要る）
 - 全チャレンジコードのトランスパイル検証: `editor-validation.test.ts`
 - p5.jsのスケッチ: 構文と書き方は`p5-sketches.test.ts`、実ブラウザでの実行は`pnpm check:p5`（描画時のエラーは後者でしか分からない。既定のブラウザが無い環境では`CHROMIUM_PATH`で実行ファイルを指す）
+- Rustのコード例とターミナルの結果: `pnpm check:rust`（手元のrustcとcargoで動かし、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリのRustを変えたら`pnpm build:rust`でwasmを作り直す（wasm-packが要る）
 
 ## Git ワークフロー
 

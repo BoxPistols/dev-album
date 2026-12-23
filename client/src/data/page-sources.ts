@@ -11,6 +11,7 @@ import {
   type Source,
 } from "./sources";
 import { P5JS_SOURCES } from "./sources-p5js";
+import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
 import { THREEJS_SOURCES } from "./sources-threejs";
 
@@ -43,6 +44,7 @@ function buildPageSources(): PageSourceData {
     ...CURATED_SOURCES,
     ...P5JS_SOURCES,
     ...SECURITY_SOURCES,
+    ...RUST_SOURCES,
     ...THREEJS_SOURCES,
   ].flatMap((source) =>
     source.usedBy?.length

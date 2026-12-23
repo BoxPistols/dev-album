@@ -69,7 +69,13 @@ async function main(): Promise<void> {
     mode: "production",
     root: join(root, "client"),
     plugins: [stubPlugin(), react()],
-    resolve: { alias: { "@": srcDir, "@shared": join(root, "shared") } },
+    resolve: {
+      alias: {
+        "@": srcDir,
+        "@shared": join(root, "shared"),
+        "@tutorials": join(root, "tutorials"),
+      },
+    },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     appType: "custom",
     logLevel: "error",

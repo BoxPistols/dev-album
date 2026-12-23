@@ -70,6 +70,7 @@ export default function Quiz({ question, options, explanation }: QuizProps) {
           return (
             <button
               key={i}
+              aria-pressed={selected === i}
               onClick={() => handleSelect(i)}
               disabled={showResult}
               className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${borderClass} ${bgClass} ${showResult ? '' : 'cursor-pointer'}`}

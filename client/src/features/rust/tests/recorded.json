@@ -1,0 +1,64 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixCompare": {
+      "input": "d81e4b91e1afde34",
+      "kind": "compile",
+      "errorCode": "E0369",
+      "output": "error[E0369]: binary operation `==` cannot be applied to type `Total`\n  --> main.rs:15:5\n   |\n15 |     assert_eq!(actual, expected);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |     |\n   |     Total\n   |     Total\n   |\nnote: an implementation of `PartialEq` might be missing for `Total`\n  --> main.rs:1:1\n   |\n 1 | struct Total {\n   | ^^^^^^^^^^^^ must implement `PartialEq`\nhelp: consider annotating `Total` with `#[derive(PartialEq)]`\n   |\n 1 + #[derive(PartialEq)]\n 2 | struct Total {\n   |\n\nerror[E0277]: `Total` doesn't implement `Debug`\n  --> main.rs:15:5\n   |\n15 |     assert_eq!(actual, expected);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `Total`\n   |\nhelp: consider annotating `Total` with `#[derive(Debug)]`\n   |\n 1 + #[derive(Debug)]\n 2 | struct Total {\n   |\n\nerror[E0277]: `Total` doesn't implement `Debug`\n  --> main.rs:15:5\n   |\n15 |     assert_eq!(actual, expected);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `Total`\n   |\nhelp: consider annotating `Total` with `#[derive(Debug)]`\n   |\n 1 + #[derive(Debug)]\n 2 | struct Total {\n   |\n\nerror: aborting due to 3 previous errors\n\nSome errors have detailed explanations: E0277, E0369.\nFor more information about an error, try `rustc --explain E0277`."
+    },
+    "fixCompareEq": {
+      "input": "4afe99a765224547",
+      "kind": "compile",
+      "errorCode": "E0277",
+      "output": "error[E0277]: `Total` doesn't implement `Debug`\n  --> main.rs:16:5\n   |\n16 |     assert_eq!(actual, expected);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `Total`\n   |\nhelp: consider annotating `Total` with `#[derive(Debug)]`\n   |\n 2 + #[derive(Debug)]\n 3 | struct Total {\n   |\n\nerror[E0277]: `Total` doesn't implement `Debug`\n  --> main.rs:16:5\n   |\n16 |     assert_eq!(actual, expected);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `Total`\n   |\nhelp: consider annotating `Total` with `#[derive(Debug)]`\n   |\n 2 + #[derive(Debug)]\n 3 | struct Total {\n   |\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`."
+    },
+    "fixCompareDebug": {
+      "input": "0b044c4a1b927162",
+      "kind": "ok",
+      "output": "喫茶こもれびは800円"
+    },
+    "fixCompareYen": {
+      "input": "da3ddf4946c2ee94",
+      "kind": "ok",
+      "output": "喫茶こもれびは800円"
+    }
+  },
+  "runs": {
+    "failing": {
+      "input": "3382891e815b54e1",
+      "code": 101,
+      "output": "\nrunning 1 test\ntest summary::tests::年をまたいで続く支払いを見つける ... FAILED\n\nfailures:\n\n---- summary::tests::年をまたいで続く支払いを見つける stdout ----\n\nthread 'summary::tests::年をまたいで続く支払いを見つける' (23016) panicked at src/summary.rs:114:9:\nassertion `left == right` failed\n  left: []\n right: [Recurring { shop: \"動画\", yen: 990, months: 3 }]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    summary::tests::年をまたいで続く支払いを見つける\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--bin meisai`"
+    },
+    "fixed": {
+      "input": "e5226edaf7faed90",
+      "code": 0,
+      "output": "\nrunning 1 test\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    },
+    "all": {
+      "input": "f660a6e3fc67cda7",
+      "code": 0,
+      "output": "\nrunning 7 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    },
+    "months": {
+      "input": "94319d98bb651813",
+      "code": 101,
+      "output": "\nrunning 7 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... FAILED\n\nfailures:\n\n---- summary::tests::間が空いた支払いは数えない stdout ----\n\nthread 'summary::tests::間が空いた支払いは数えない' (23577) panicked at src/summary.rs:153:9:\nassertion failed: find_recurring(&rows).is_empty()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    summary::tests::間が空いた支払いは数えない\n\ntest result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--bin meisai`"
+    },
+    "ended": {
+      "input": "ba0e5aa6a009b661",
+      "code": 101,
+      "output": "\nrunning 7 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... FAILED\ntest summary::tests::間が空いた支払いは数えない ... ok\n\nfailures:\n\n---- summary::tests::終わった支払いは出さない stdout ----\n\nthread 'summary::tests::終わった支払いは出さない' (23804) panicked at src/summary.rs:166:9:\nassertion failed: find_recurring(&rows).is_empty()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    summary::tests::終わった支払いは出さない\n\ntest result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--bin meisai`"
+    },
+    "refund": {
+      "input": "327ee88d137fc959",
+      "code": 101,
+      "output": "\nrunning 7 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... FAILED\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\nfailures:\n\n---- summary::tests::月と店ごとに合計する stdout ----\n\nthread 'summary::tests::月と店ごとに合計する' (24029) panicked at src/summary.rs:135:9:\nassertion `left == right` failed\n  left: [(\"2026-10\", 1700), (\"2026-11\", 300)]\n right: [(\"2026-10\", 1500), (\"2026-11\", 300)]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    summary::tests::月と店ごとに合計する\n\ntest result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nerror: test failed, to rerun pass `--bin meisai`"
+    },
+    "comma": {
+      "input": "248009dc0d6a07ce",
+      "code": 101,
+      "output": "\nrunning 7 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... FAILED\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\nfailures:\n\n---- csv::tests::見出しの順番と書き方が違っても読める stdout ----\n\nthread 'csv::tests::見出しの順番と書き方が違っても読める' (24182) panicked at src/csv.rs:190:9:\nassertion `left == right` failed\n  left: [Row { month: Month { year: 2026, month: 11 }, shop: \"喫茶\", yen: 300 }]\n right: [Row { month: Month { year: 2026, month: 10 }, shop: \"本, 雑誌の店\", yen: 1280 }, Row { month: Month { year: 2026, month: 11 }, shop: \"喫茶\", yen: 300 }]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    csv::tests::見出しの順番と書き方が違っても読める\n\ntest result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nerror: test failed, to rerun pass `--bin meisai`"
+    }
+  }
+}

@@ -498,6 +498,38 @@
   --sidebar-ring: #F0ABFC;
 }
 
+/* Rust: 錆の色に近い茶系。ai-ml（琥珀）・laravel-rust（赤）より彩度を下げて分ける */
+[data-manual="rust"] {
+  --primary: #7C4A2D;
+  --primary-foreground: #F9FAFB;
+  --sidebar-primary: #7C4A2D;
+  --sidebar-primary-foreground: #F9FAFB;
+  --accent: #7C4A2D;
+  --accent-foreground: #F9FAFB;
+  --ring: #7C4A2D;
+  --sidebar-ring: #7C4A2D;
+}
+.dark[data-manual="rust"] {
+  --primary: #DEA584;
+  --primary-foreground: #2A1509;
+  --sidebar-primary: #DEA584;
+  --sidebar-primary-foreground: #2A1509;
+  --accent: #DEA584;
+  --accent-foreground: #2A1509;
+  --ring: #DEA584;
+  --sidebar-ring: #DEA584;
+}
+.dark-soft[data-manual="rust"] {
+  --primary: #EDC1A6;
+  --primary-foreground: #282A36;
+  --sidebar-primary: #EDC1A6;
+  --sidebar-primary-foreground: #282A36;
+  --accent: #EDC1A6;
+  --accent-foreground: #282A36;
+  --ring: #EDC1A6;
+  --sidebar-ring: #EDC1A6;
+}
+
 /* Laravel Rust: Laravelのロゴに近い赤。git（ローズ）より朱に寄せ、ai-ml（琥珀）とも色相を分ける */
 [data-manual="laravel-rust"] {
   --primary: #B91C1C;

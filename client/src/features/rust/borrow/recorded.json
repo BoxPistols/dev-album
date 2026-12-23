@@ -1,0 +1,66 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "read": {
+      "input": "0ee24dcc6daca1bd",
+      "kind": "ok",
+      "output": "2件: [990, 7700]"
+    },
+    "write": {
+      "input": "df3f1f2b1e134e37",
+      "kind": "ok",
+      "output": "2件: [990, 7700]"
+    },
+    "fixAdd": {
+      "input": "5a865f1de8f73d27",
+      "kind": "compile",
+      "errorCode": "E0596",
+      "output": "error[E0596]: cannot borrow `*list` as mutable, as it is behind a `&` reference\n --> main.rs:2:5\n  |\n2 |     list.push(yen);\n  |     ^^^^ `list` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference\n  |\n1 | fn add(list: &mut Vec<i64>, yen: i64) {\n  |               +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`."
+    },
+    "fixAddArgOnly": {
+      "input": "5204910836db3665",
+      "kind": "compile",
+      "errorCode": "E0308",
+      "output": "error[E0308]: mismatched types\n --> main.rs:8:9\n  |\n8 |     add(&rows, 7700);\n  |     --- ^^^^^ types differ in mutability\n  |     |\n  |     arguments to this function are incorrect\n  |\n  = note: expected mutable reference `&mut Vec<i64>`\n                     found reference `&Vec<{integer}>`\nnote: function defined here\n --> main.rs:1:4\n  |\n1 | fn add(list: &mut Vec<i64>, yen: i64) {\n  |    ^^^ -------------------\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`."
+    },
+    "fixAddBoth": {
+      "input": "b40f31574e028a42",
+      "kind": "ok",
+      "output": "3件"
+    },
+    "fixAddMutName": {
+      "input": "6c3b970b2de83985",
+      "kind": "compile",
+      "errorCode": "E0596",
+      "output": "error[E0596]: cannot borrow `*list` as mutable, as it is behind a `&` reference\n --> main.rs:2:5\n  |\n2 |     list.push(yen);\n  |     ^^^^ `list` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference\n  |\n1 | fn add(mut list: &mut Vec<i64>, yen: i64) {\n  |                   +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`."
+    },
+    "pushBefore": {
+      "input": "86698381db823f62",
+      "kind": "ok",
+      "output": "990円"
+    },
+    "pushBetween": {
+      "input": "43c0b140ce18bed1",
+      "kind": "compile",
+      "errorCode": "E0502",
+      "output": "error[E0502]: cannot borrow `rows` as mutable because it is also borrowed as immutable\n --> main.rs:4:5\n  |\n3 |     let first = &rows[0];\n  |                  ---- immutable borrow occurs here\n4 |     rows.push(7700);\n  |     ^^^^^^^^^^^^^^^ mutable borrow occurs here\n5 |     println!(\"{first}円\");\n  |                ----- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`."
+    },
+    "pushAfter": {
+      "input": "a2dd1ab92e5575e5",
+      "kind": "ok",
+      "output": "990円"
+    },
+    "writeTwice": {
+      "input": "c6d88bf4099d27a1",
+      "kind": "compile",
+      "errorCode": "E0499",
+      "output": "error[E0499]: cannot borrow `rows` as mutable more than once at a time\n --> main.rs:4:13\n  |\n3 |     let a = &mut rows;\n  |             --------- first mutable borrow occurs here\n4 |     let b = &mut rows;\n  |             ^^^^^^^^^ second mutable borrow occurs here\n5 |     a.push(7700);\n  |     - first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`."
+    },
+    "slice": {
+      "input": "cc5346781f51f46c",
+      "kind": "ok",
+      "output": "動画見放題: [990, 990, 1290]\n値上げの前: [990, 990]"
+    }
+  },
+  "runs": {}
+}

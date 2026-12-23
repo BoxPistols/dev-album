@@ -1,6 +1,6 @@
 # Dev Album
 
-Web開発を「読んで、書いて、その場で動かして」学ぶ日本語の技術マニュアル。React・Claude Code・Three.jsなど13のマニュアルを、Web標準とアクセシビリティの観点で解説する。
+Web開発を「読んで、書いて、その場で動かして」学ぶ日本語の技術マニュアル。React・Claude Code・Three.jsなどのマニュアルを、Web標準とアクセシビリティの観点で解説する。
 
 **デモ: https://dev-album.vercel.app**
 
@@ -77,7 +77,9 @@ pnpm dev
 | API 設計 / OpenAPI 入門 | REST API 設計、OpenAPI/Swagger、API 検証 |
 | Vue 3 / Nuxt 入門 | Composition API、Pinia、Nuxt |
 | Go入門 | 文法、構造体とインターフェース、goroutine、go test、net/http |
+| Rust入門 | 所有権と借用、struct、Option / Result、集計、テスト、WebAssembly（カードの明細から毎月続いている支払いを見つけるアプリを作り、公開する） |
 | Laravel Rust入門 | Laravel CLI、SQLite、モデルとマイグレーション、入力チェック、業務アプリのCRUD |
+| Webセキュリティ入門 | インジェクション、認証とアクセス制御、設定、依存の管理（ページの中の模擬環境で試す） |
 | バックエンド / インフラ / DevOps 入門 | ホスティング、エッジ、BaaS、DB、BFF、CI/CD |
 | 開発フロー / チーム / DesignOps 入門 | アジャイル、スクラム、コードレビュー、DesignOps |
 
@@ -97,6 +99,8 @@ client/src/
 ├── data/                トレーニングチャレンジ、お知らせ
 ├── features/threejs/    Three.js 専用（枠はDemoとR3fDemo、部品は編ごとにsea/・harbor/・flight/・lighthouse/・house/・island/・buoys/）
 ├── features/p5/         p5.js専用（SketchFrame）
+├── features/security/   Webセキュリティの演習の模擬環境
+├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）
 ├── hooks/               useBookmarks, useProgress
 ├── lib/
 │   ├── navigation.ts      マニュアル・セクション・ページ定義（SSOT）
@@ -106,6 +110,7 @@ client/src/
     ├── git/ react/ claude-code/ threejs/     マニュアル別ページ
     ├── ai-ml/ ux-design/ api/ vue/          〃
     ├── go/ p5js/ infra/ devflow/            〃
+    ├── rust/                                 〃
     ├── laravel-rust/                         〃
     ├── Training.tsx     UI トレーニング
     ├── Landing.tsx      LP
@@ -137,6 +142,7 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 - `allow-same-origin`を外さないのは`localStorage`を使う教材のため。外すとiframeが不透明オリジンになり、`localStorage`が`SecurityError`を投げる。例: `/react/hooks-deep/custom-hooks`のuseLocalStorageデモは、外すとリロード後に値が残らない（Chromiumで確認）。`/vendor/`のUMD読み込みは外しても動く。
 - p5.jsのスケッチ（`setup()`と`createCanvas()`を含むコード）は`buildP5PreviewHtml`が組み立てる。iframeは`allow-downloads`（PNG保存）を足し、カメラ・マイクは使うスケッチの枠にだけ許す。CSPは`P5_PREVIEW_CSP`を使い、枠の中からの外部ホストへの通信は遮断したまま、データURLと利用者が選んだファイル（`blob:`）だけを通す（親ページを経由した通信はJSXプレビューと同じく止められない）。枠は画面に近づいてからマウントする（`P5Frame`。srcdocのiframeには`loading="lazy"`が効かない）。動き続ける表示は一時停止でき、画面外では自動で止まる
 - p5.jsのスケッチは`pnpm check:p5`で実ブラウザに通す（`scripts/check-p5-sketches.mjs`）。教材ページから全スケッチを取り出して数フレーム回し、描画時のエラーを検出する
+- Rustのコード例とターミナルの結果は、`pnpm check:rust`で手元のrustcとcargoに通して記録と比べる（`scripts/check-rust-records.mjs`）。ページの図が使う明細アプリのwasmは`pnpm build:rust`で作り直す
 - `detectComponentName()`: `App` が定義されていれば優先的にレンダリング
 - `detectLanguage()`: tsx / css / bash / markup を自動判定（ハイライト用）
 - Tab / Shift+Tab でインデント操作対応
@@ -243,6 +249,7 @@ CSS 変数ベース。Light / Dark（高コントラスト）/ Dracula（ソフ�
 | `vue` | #047253 | #42B883 | #50FA7B |
 | `go` | #006C84 | #00ADD8 | #8BE9FD |
 | `p5js` | #A21CAF | #E879F9 | #F0ABFC |
+| `rust` | #7C4A2D | #DEA584 | #EDC1A6 |
 | `laravel-rust` | #B91C1C | #F87171 | #FFA89F |
 
 `infra` / `devflow` は上書きを持たず、既定の `--primary` を使う。

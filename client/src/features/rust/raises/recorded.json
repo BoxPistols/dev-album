@@ -1,0 +1,45 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixCollect": {
+      "input": "d0fc5e3067f34a0b",
+      "kind": "compile",
+      "errorCode": "E0282",
+      "output": "error[E0282]: type annotations needed\n  --> main.rs:12:9\n   |\n12 |     let payments = rows\n   |         ^^^^^^^^\n...\n16 |     println!(\"{}件\", payments.len());\n   |                      -------- type must be known at this point\n   |\nhelp: consider giving `payments` an explicit type\n   |\n12 |     let payments: Vec<_> = rows\n   |                 ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0282`."
+    },
+    "fixCollectLazy": {
+      "input": "d85041bd33d5330e",
+      "kind": "compile",
+      "errorCode": "E0599",
+      "output": "error[E0599]: no method named `len` found for struct `Filter<I, P>` in the current scope\n  --> main.rs:15:30\n   |\n15 |     println!(\"{}件\", payments.len());\n   |                               ^^^\n   |\nhelp: there is a method `le` with a similar name, but with different arguments\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:3983:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`."
+    },
+    "fixCollectOwn": {
+      "input": "b6e60f87d7e15b4a",
+      "kind": "compile",
+      "errorCode": "E0277",
+      "output": "error[E0277]: a value of type `Vec<Row>` cannot be built from an iterator over elements of type `&Row`\n  --> main.rs:15:10\n   |\n15 |         .collect();\n   |          ^^^^^^^ value of type `Vec<Row>` cannot be built from `std::iter::Iterator<Item=&Row>`\n   |\nhelp: the trait `FromIterator<&Row>` is not implemented for `Vec<Row>`\n      but trait `FromIterator<Row>` is implemented for it\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/vec/mod.rs:3955:0\n   = help: for that trait implementation, expected `Row`, found `&Row`\nnote: the method call chain might not have had the expected associated types\n  --> main.rs:13:10\n   |\n 7 |       let rows = vec![\n   |  ________________-\n 8 | |         Row { month: 8, yen: 990 },\n 9 | |         Row { month: 9, yen: 1290 },\n10 | |     ];\n   | |_____- this expression has type `Vec<Row>`\n...\n13 |           .iter()\n   |            ^^^^^^ `Iterator::Item` is `&Row` here\n14 |           .filter(|row| row.month == 9)\n   |            ---------------------------- `Iterator::Item` remains `&Row` here\nnote: required by a bound in `collect`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:2073:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+    },
+    "fixCollectBorrow": {
+      "input": "6cad1cb0f25324c9",
+      "kind": "ok",
+      "output": "1件\n1290円"
+    }
+  },
+  "runs": {
+    "test": {
+      "input": "c64d8d76ab75fabb",
+      "code": 0,
+      "output": "\nrunning 10 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::買い物や別の契約を値上げと取り違えない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    },
+    "sample": {
+      "input": "6b68c3f8e3294d79",
+      "code": 0,
+      "output": "sample.csv\n30件を読みました\n読めずに飛ばした行: [32]\n\n毎月続いている支払い\n    7700円 ジム駅前（6か月）\n    1290円 動画見放題（3か月）\n     250円 クラウド保存（6か月）\n\n値上げ\n    1290円 動画見放題（2026-09に990円から）\n\n月ごとの合計\n   14200円 2026-06\n   33440円 2026-07\n   13880円 2026-08\n   15950円 2026-09\n   13750円 2026-10\n   16030円 2026-11\n\n店ごとの合計\n   46200円 ジム駅前\n   27940円 スーパーみどり\n   18400円 家電のひかり\n    6840円 動画見放題\n    2940円 音楽聞き放題\n    1980円 本, 雑誌のあおぞら\n    1500円 クラウド保存\n    1450円 喫茶こもれび"
+    },
+    "dates": {
+      "input": "24a3f3410471ce1e",
+      "code": 0,
+      "output": "\nrunning 4 tests\ntest csv::tests::数字だけの日付も読める ... ok\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s"
+    }
+  }
+}
