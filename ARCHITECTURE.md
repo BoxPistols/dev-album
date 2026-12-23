@@ -23,13 +23,14 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 - Jevの代理エンドポイント: `api/jev.ts`。質問はサーバ固定で、利用枠はチャットと共用する（[specs/jev-live-triage.md](./specs/jev-live-triage.md)）。
 - 教材ページは `client/src/pages/<manual>/<section>/*.tsx`。ページ・セクション・ステップの一覧は `client/src/lib/navigation.ts` が単一の真実として持ち、`App.tsx` のルートと対応する。
 - ライブプレビュー基盤: 学習者のコードを Sucrase でブラウザ内トランスパイルし、iframe 内で描画する（JSX / terminal / config / markdown / threejs を `resolvePreviewType()` で判定）。
+- 3Dのプレビュー（`threejs`）は、素のThree.jsとReact Three Fiberの両方を動かす。教材には自分のプロジェクトでそのまま使える`import`文を載せ、`linkThreeImports()`が、読み込み済みのグローバル（`THREE`・`THREE_ADDONS`・`React`・`ReactThreeFiber`）から取り出す形に置き換える。
 - 海のシェーダー編と開発編（飛行ゲーム）の3Dは、`client/src/features/threejs/`の`sea/`と`flight/`にある素のJavaScriptの部品を`?raw`で読み、ページごとに必要な分をつないでプレビューに渡す。本文に載せるコードも同じ部品から抜き出す。操作した値は、作り直さずに`postMessage`で届ける（`features/threejs/useDemoChannel.ts`、[specs/threejs-ocean.md](./specs/threejs-ocean.md)・[specs/threejs-game-dev.md](./specs/threejs-game-dev.md)）。
 - 3 テーマ（Light / Dark 高コントラスト / Dracula）は CSS 変数（`client/src/index.css` の `:root` / `.dark` / `.dark-soft`）＋ html クラス切替で実現。Dracula は `.dark` に `.dark-soft` を重ねて適用する（`.dark` の上に上書き）。
 
 ## 主要な制約
 
 - **アクセシビリティは必須要件**。WCAG AA（コントラスト 4.5:1）を満たす。色トークンは実測値で決める（手計算しない）。`text-black`/`text-white`/`bg-white` 直接使用は禁止（テーマ非対応になるため）。
-- プレビューiframeは既定`sandbox="allow-scripts allow-same-origin"`。`allow-same-origin`はセルフホストした`/vendor/`のUMDを同一オリジンとして解決するために要る。緩めた分はiframe内のCSP（`default-src 'none'` / `script-src 'self' 'unsafe-inline'` / `connect-src 'none'`）で多層防御する。`'unsafe-inline'`はトランスパイル済みの学習者コードをインラインで実行するために外せない。p5.jsのスケッチだけは`allow-downloads`を足し、カメラ・マイクは使うスケッチの枠にだけ`allow`で許す（使わない枠には`'none'`を明示する。付けないだけでは同一オリジンの枠は既定で許可される）。専用のCSP（`P5_PREVIEW_CSP`）で`'unsafe-eval'`（p5.strandsがシェーダーを組み立てるために使う）と`connect-src data: blob:`を許し、`img-src`は`data:`と`blob:`だけにする。ただしCSPが止めるのは枠の中からの直接の通信だけで、同一オリジンの親ページ（`parent.fetch`など）を経由した通信や`localStorage`への到達は止められない。JSXプレビューと同じく、プレビューが実行するのは教材のコードと学習者が自分で書いたコードに限られる、という前提に立つ。
+- プレビューiframeは既定`sandbox="allow-scripts allow-same-origin"`。`allow-same-origin`はセルフホストした`/vendor/`のUMDを同一オリジンとして解決するために要る。緩めた分はiframe内のCSP（`default-src 'none'` / `script-src 'self' 'unsafe-inline'` / `connect-src 'none'`）で多層防御する。`'unsafe-inline'`はトランスパイル済みの学習者コードをインラインで実行するために外せない。3Dのコードのうち`GLTFLoader`を使う物だけは、同じサイトの模型のファイルを読めるように`connect-src 'self' blob:`にし、`img-src`は`data:`と`blob:`だけにする（`THREE_MODEL_CSP`）。p5.jsのスケッチだけは`allow-downloads`を足し、カメラ・マイクは使うスケッチの枠にだけ`allow`で許す（使わない枠には`'none'`を明示する。付けないだけでは同一オリジンの枠は既定で許可される）。専用のCSP（`P5_PREVIEW_CSP`）で`'unsafe-eval'`（p5.strandsがシェーダーを組み立てるために使う）と`connect-src data: blob:`を許し、`img-src`は`data:`と`blob:`だけにする。ただしCSPが止めるのは枠の中からの直接の通信だけで、同一オリジンの親ページ（`parent.fetch`など）を経由した通信や`localStorage`への到達は止められない。JSXプレビューと同じく、プレビューが実行するのは教材のコードと学習者が自分で書いたコードに限られる、という前提に立つ。
 - 学習記録などは`localStorage`に置く。サイトのデータを遮断したブラウザーでは読むだけで例外になるので、`main.tsx`の先頭で読み込む`lib/install-storage-fallback.ts`が、読めないストレージをメモリ上の`MemoryStorage`に差し替える（記録はタブを閉じると消える）。プレビューのiframeは別の`window`なので、`STORAGE_FALLBACK_SCRIPT`をJSX・Three.js・p5のHTMLの先頭に入れて同じことをする。読めても書けない環境（容量切れなど）があるので、書き込みは`writeStorage`・`removeFromStorage`を通し、例外を出さない。`useSyncExternalStore`で読む学習記録（完了・ブックマーク・ストリーク・実績）は`lib/stored-json.ts`の`createStoredJson`で作り、書き込みに失敗してもそのタブの中では新しい値を返す。
 - 教材のトーンはフラットで実用的。エモーショナルなコピー・ネガティブ訴求・クリシェを禁止。
 
@@ -40,8 +41,8 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 
 ### 採用: Sucrase によるブラウザ内トランスパイル + セルフホスト UMD でプレビュー描画
 - 理由: ビルドを挟まず「書いて即結果」を実現するのが教材の核。
-- 配信:プレビューが読むUMDはReact / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.jsを**すべて`client/public/vendor/`にセルフホスト**する（`client/src/lib/preview.ts`）。CDNを単一障害点にせず、オフライン・社内網でも動かすため。iframeのCSPは`script-src 'self' 'unsafe-inline'`のため、外部ホストのスクリプトは構造的に読み込めない（インライン許可は学習者コードの実行にのみ効く）。
-- 制約: プレビューの React は **18.3.1**、Three.js は **0.160.1**、MUI は **v5.18** に固定する。React 19 / Three.js 0.161+ / MUI v6+ は UMD ビルドを配布しておらず、セルフホストする成果物が存在しないため。
+- 配信:プレビューが読むUMDはReact / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.js、3Dのコードが使うThree.jsの追加の部品（`OrbitControls`・`EffectComposer`など）とReact Three Fiber（dreiの一部を含む）を**すべて`client/public/vendor/`にセルフホスト**する（`client/src/lib/preview.ts`）。最後の2つはグローバル版が配布されていないので、`scripts/build-three-addons.mjs`と`scripts/build-r3f.mjs`でまとめて作る。使うコードの枠だけが読み込む。CDNを単一障害点にせず、オフライン・社内網でも動かすため。iframeのCSPは`script-src 'self' 'unsafe-inline'`のため、外部ホストのスクリプトは構造的に読み込めない（インライン許可は学習者コードの実行にのみ効く）。
+- 制約: プレビューのReactは**18.3.1**、Three.jsは**0.160.1**、React Three Fiberは**8.18.0**（dreiは9.122.0）、MUIは**v5.18**に固定する。React 19 / Three.js 0.161+ / MUI v6+はUMDビルドを配布しておらず、セルフホストする成果物が存在しないため。
 - 版ずれ検知: `pnpm freshness` で npm レジストリの最新版との乖離を検出する。
 
 ### 採用: 3 テーマ + CSS 変数トークン
