@@ -28,7 +28,6 @@ fn run() -> Result<(), Box<dyn Error>> {
     for item in summary::find_recurring(rows) {
         println!("{:>8}円 {}（{}か月）", item.yen, item.shop, item.months);
     }
-
     println!("\n月ごとの合計");
     for total in summary::total_by_month(rows) {
         println!("{:>8}円 {}", total.yen, total.name);

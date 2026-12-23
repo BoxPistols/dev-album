@@ -281,7 +281,11 @@ export const sections: SectionInfo[] = [
 
   // === Rustマニュアル ===
   { id: 'rust-intro', title: 'はじめに', manualId: 'rust' },
-  { id: 'rust-ownership', title: '所有権', manualId: 'rust' },
+  { id: 'rust-ownership', title: '所有権', manualId: 'rust', description: '1つの明細を、いくつもの集計で使い回せるようにする' },
+  { id: 'rust-model', title: '明細を表す', manualId: 'rust', description: 'CSVの1行を、月・店名・金額を持つ型にする' },
+  { id: 'rust-errors', title: '読めない行に備える', manualId: 'rust', description: '崩れた行があっても止まらず、自分の明細を読む' },
+  { id: 'rust-summary', title: '集計する', manualId: 'rust', description: '月と店の合計と、毎月続いている支払いを出す' },
+  { id: 'rust-web', title: '画面につなぐ', manualId: 'rust', description: 'ブラウザで動くアプリにして、自分のURLで公開する' },
 
   // === Laravel Rustマニュアル ===
   { id: 'lr-intro', title: 'はじめに', manualId: 'laravel-rust' },
@@ -706,6 +710,20 @@ export const pages: PageInfo[] = [
   // ── Rustマニュアル ──
   { step: 1, path: '/rust', title: 'このマニュアルについて', sectionId: 'rust-intro', manualId: 'rust' },
   { step: 2, path: '/rust/ownership/move', title: '所有権と移動', sectionId: 'rust-ownership', manualId: 'rust' },
+  { step: 3, path: '/rust/ownership/borrow', title: '借用の決まり', sectionId: 'rust-ownership', manualId: 'rust' },
+  { step: 4, path: '/rust/model/setup', title: '自分のPCで動かす', sectionId: 'rust-model', manualId: 'rust' },
+  { step: 5, path: '/rust/model/split', title: 'CSVの1行を分ける', sectionId: 'rust-model', manualId: 'rust' },
+  { step: 6, path: '/rust/model/struct', title: '明細の型を作る', sectionId: 'rust-model', manualId: 'rust' },
+  { step: 7, path: '/rust/errors/option', title: '読めない行で止まらない', sectionId: 'rust-errors', manualId: 'rust' },
+  { step: 8, path: '/rust/errors/result', title: '失敗の理由を伝える', sectionId: 'rust-errors', manualId: 'rust' },
+  { step: 9, path: '/rust/errors/file', title: '自分の明細を読む', sectionId: 'rust-errors', manualId: 'rust' },
+  { step: 10, path: '/rust/summary/totals', title: '月と店で合計する', sectionId: 'rust-summary', manualId: 'rust' },
+  { step: 11, path: '/rust/summary/recurring', title: '毎月続いている支払いを見つける', sectionId: 'rust-summary', manualId: 'rust' },
+  { step: 12, path: '/rust/summary/tests', title: 'テストで見落としを直す', sectionId: 'rust-summary', manualId: 'rust' },
+  { step: 13, path: '/rust/web/wasm', title: 'ブラウザで動く形にする', sectionId: 'rust-web', manualId: 'rust' },
+  { step: 14, path: '/rust/web/page', title: '画面を作る', sectionId: 'rust-web', manualId: 'rust' },
+  { step: 15, path: '/rust/web/publish', title: '公開する', sectionId: 'rust-web', manualId: 'rust' },
+  { step: 16, path: '/rust/web/raises', title: '値上げを見つける', sectionId: 'rust-web', manualId: 'rust' },
 
   // ── Laravel Rustマニュアル ──
   { step: 1, path: '/laravel-rust', title: 'このマニュアルについて', sectionId: 'lr-intro', manualId: 'laravel-rust' },

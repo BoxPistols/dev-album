@@ -64,12 +64,14 @@ STEP 11の`Month::previous`は、1月の前の月を正しく返さない。サ�
 
 ## 部品（`client/src/features/rust`）
 - `ui/`: 全ページで使う部品（ページの枠、コードの表示、ターミナルの表示、1つずつ進む図の操作、ここまでの全コード）
-- `<ページ名>/`: そのページだけで使うコード例・図・演習。コード例は`snippets.ts`、ターミナルの実行は`runs.ts`、記録は`recorded.json`
-- `lab/`: アプリの中の関数を、読者の入力で動かすためのwasm（`tutorials/rust/lab`）。`csv.rs`の実物を取り込んで作る
+- `core/`: 記録の形と読み込み、明細アプリのwasmの呼び出し、アプリのファイルから載せる部分を取り出す関数
+- `<ページ名>/`: そのページだけで使うコード例・図・演習。コード例は`snippets.ts`、ターミナルの実行は`runs.ts`、記録は`recorded.json`、所有権の図は`scenes.ts`、ページに渡す値は`data.ts`
+- 読者の入力で結果が変わる図は、`core/meisai.ts`の`useReport`で実物のwasmを動かす。Rustと同じ動きをTypeScriptで書いた図は、Rustの実行結果と比べるテストを付ける
 
 ## 正しさの確かめ方
 - `pnpm check:rust`: コード例をrustcに通し、各stepで`cargo run`などを動かして、`recorded.json`と比べる。変えたら`--write`で取り直す
-- `rust.test.ts`: コードと記録のずれ、図の行と持ち主の数、step間で関数が食い違っていないこと、wasmの集計結果を確かめる
+- `rust.test.ts`: コードと記録のずれ、図の行と持ち主の数、wasmが古くなっていないこと、wasmの集計結果を確かめる
+- `rust-pages.test.tsx`: 前のstepから増えた行が、そのページにすべて載っていることを確かめる（stepどうしの食い違いも、ここで見つかる）
 - CI（`tutorials-rust.yml`）: 各stepの整形・clippy・テスト・wasmのビルドを、Rustの講座に触れたPRで走らせる
 - e2e: 読者が公開する画面（`/apps/meisai/`）で、CSVを選んで結果が出ることを確かめる
 

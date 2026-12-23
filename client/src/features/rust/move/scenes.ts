@@ -1,37 +1,12 @@
-import type { SnippetId } from "./snippets";
+import type { Scene } from "../ui/OwnershipStepper";
+import { SOURCES } from "./snippets";
 
-/** 変数がいまどうなっているか */
-export type VarState = "owner" | "borrow" | "moved" | "value" | "dropped";
-
-export interface SceneVar {
-  name: string;
-  state: VarState;
-  /** ownerとborrowが指すヒープの値の番号 */
-  heap?: number;
-  /** 変数がそのまま持つ値（整数など） */
-  value?: string;
-}
-
-export interface SceneStep {
-  /** いま実行した行（1始まり） */
-  line: number;
-  note: string;
-  vars: SceneVar[];
-  heap: { text: string; freed?: boolean }[];
-}
-
-export interface Scene {
-  snippet: SnippetId;
-  title: string;
-  steps: SceneStep[];
-}
-
-const SHOP = { text: "喫茶" };
-const FREED = { text: "喫茶", freed: true };
+const SHOP = { text: '"喫茶"' };
+const FREED = { text: '"喫茶"', freed: true };
 
 export const SCENES = {
   scope: {
-    snippet: "scope",
+    source: SOURCES.scope,
     title: "持ち主がいなくなると片付く",
     steps: [
       {
@@ -61,7 +36,7 @@ export const SCENES = {
     ],
   },
   move: {
-    snippet: "move",
+    source: SOURCES.move,
     title: "代入すると持ち主が移る",
     steps: [
       {
@@ -100,7 +75,7 @@ export const SCENES = {
     ],
   },
   copy: {
-    snippet: "copy",
+    source: SOURCES.copy,
     title: "整数は値がコピーされる",
     steps: [
       {
@@ -130,7 +105,7 @@ export const SCENES = {
     ],
   },
   clone: {
-    snippet: "clone",
+    source: SOURCES.clone,
     title: "cloneは文字列をもう1つ作る",
     steps: [
       {
@@ -160,7 +135,7 @@ export const SCENES = {
     ],
   },
   callMove: {
-    snippet: "callMove",
+    source: SOURCES.callMove,
     title: "関数に渡しても持ち主が移る",
     steps: [
       {
@@ -196,7 +171,7 @@ export const SCENES = {
     ],
   },
   callBorrow: {
-    snippet: "callBorrow",
+    source: SOURCES.callBorrow,
     title: "借りるだけなら持ち主は変わらない",
     steps: [
       {
@@ -231,4 +206,4 @@ export const SCENES = {
       },
     ],
   },
-} as const satisfies Record<string, Scene>;
+} satisfies Record<string, Scene>;

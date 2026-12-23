@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { pageSourcesPlugin } from "./vite-page-sources-plugin";
 import { apiDevPlugin } from "./vite-api-plugin";
+import { rustAppPlugin } from "./vite-rust-app-plugin";
 import { seoPlugin } from "./vite-seo-plugin";
 import { parsePort, resolveDevPort } from "./client/src/lib/port";
 
@@ -21,6 +22,7 @@ export default defineConfig({
     apiDevPlugin(),
     seoPlugin(),
     pageSourcesPlugin(),
+    rustAppPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],
@@ -71,7 +73,8 @@ export default defineConfig({
         ],
         // ルート別に prerender した <route>/index.html はクローラー向けなので precache しない。
         // オフライン時の画面遷移は、precache済みの既定のindex.htmlが受ける
-        globIgnores: ["vendor/**", "*/**/index.html"],
+        // apps/は講座で作るアプリの画面。サイトの表示には使わない
+        globIgnores: ["vendor/**", "apps/**", "*/**/index.html"],
         // HTMLは必ずネットワークから取る（下のruntimeCachingの先頭）。precacheのindex.htmlを先に返すと、
         // デプロイ後の再訪で、サーバーに無くなった古いチャンクを参照して画面が出なくなる。
         // directoryIndexも切らないと、"/"だけprecacheのindex.htmlが先に返る
@@ -147,6 +150,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
       "@shared": path.resolve(import.meta.dirname, "shared"),
+      "@tutorials": path.resolve(import.meta.dirname, "tutorials"),
     },
   },
   envDir: path.resolve(import.meta.dirname),

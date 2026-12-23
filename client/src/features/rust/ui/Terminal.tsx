@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { Check, Copy, SquareTerminal } from "lucide-react";
+import { PLACES } from "./places";
+
+/** ターミナルで打つコマンドと、実際に動かした結果 */
+export default function Terminal({
+  run: { cmd, output },
+}: {
+  /** cmdは、改行で区切ると続けて打つコマンドになる */
+  run: { cmd: string; output?: string };
+}) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(cmd);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <figure className="not-prose overflow-hidden rounded-lg border border-border bg-[#1e1e2e] text-[#cdd6f4]">
+      <figcaption className="flex items-center justify-between gap-2 border-b border-[#313244] bg-[#181825] px-4 py-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#45475a] px-2.5 py-0.5 text-xs font-medium">
+          <SquareTerminal size={13} aria-hidden="true" />
+          {PLACES.terminal.label}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="コマンドをコピー"
+          className="rounded p-1.5 transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {copied ? (
+            <Check size={16} className="text-[#a6e3a1]" />
+          ) : (
+            <Copy size={16} />
+          )}
+        </button>
+      </figcaption>
+      <pre
+        tabIndex={0}
+        aria-label={`${cmd}の結果`}
+        className="max-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <code>
+          {cmd.split("\n").map((line) => (
+            <span key={line} className="block font-bold text-[#a6e3a1]">
+              <span aria-hidden="true" className="select-none">
+                ${" "}
+              </span>
+              {line}
+            </span>
+          ))}
+          {output}
+        </code>
+      </pre>
+    </figure>
+  );
+}

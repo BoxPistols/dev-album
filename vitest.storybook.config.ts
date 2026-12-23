@@ -31,6 +31,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(HERE, "client", "src"),
       "@shared": path.resolve(HERE, "shared"),
+      "@tutorials": path.resolve(HERE, "tutorials"),
     },
   },
   test: {

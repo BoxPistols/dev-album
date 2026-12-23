@@ -1,22 +1,55 @@
 import { useState } from "react";
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   Crown,
   Eye,
   Hash,
   MoveRight,
-  RotateCcw,
+  Pencil,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import { SNIPPETS } from "./snippets";
-import type { Scene, SceneStep, VarState } from "./scenes";
+import CodeLines from "./CodeLines";
+import LabFrame from "./LabFrame";
+import StepControls from "./StepControls";
+
+/** 変数がいまどうなっているか */
+export type VarState =
+  | "owner"
+  | "borrow"
+  | "borrowMut"
+  | "moved"
+  | "value"
+  | "dropped";
+
+export interface SceneVar {
+  name: string;
+  state: VarState;
+  /** ownerとborrowが指すヒープの値の番号 */
+  heap?: number;
+  /** 変数がそのまま持つ値（整数など） */
+  value?: string;
+}
+
+export interface SceneStep {
+  /** いま実行した行（1始まり） */
+  line: number;
+  note: string;
+  vars: SceneVar[];
+  /** textは、コードに書く形のまま出す（文字列なら"を付ける） */
+  heap: { text: string; freed?: boolean }[];
+}
+
+export interface Scene {
+  source: string;
+  title: string;
+  steps: SceneStep[];
+}
 
 const STATE: Record<VarState, { icon: LucideIcon; label: string }> = {
   owner: { icon: Crown, label: "持ち主" },
-  borrow: { icon: Eye, label: "借りている" },
+  borrow: { icon: Eye, label: "借りている（読む）" },
+  borrowMut: { icon: Pencil, label: "借りている（書き換える）" },
   moved: { icon: MoveRight, label: "移動済み" },
   value: { icon: Hash, label: "値を持つ" },
   dropped: { icon: Trash2, label: "範囲の終わり" },
@@ -27,9 +60,6 @@ const ROW = 64;
 const GAP = 12;
 const LINK_WIDTH = 56;
 const centerOf = (index: number) => index * (ROW + GAP) + ROW / 2;
-
-const BUTTON =
-  "inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-lg text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed";
 
 function Diagram({ step }: { step: SceneStep }) {
   const rows = Math.max(1, step.vars.length, step.heap.length);
@@ -89,7 +119,7 @@ function Diagram({ step }: { step: SceneStep }) {
                   y2={centerOf(variable.heap)}
                   strokeWidth={2}
                   strokeDasharray={
-                    variable.state === "borrow" ? "5 4" : undefined
+                    variable.state === "owner" ? undefined : "5 4"
                   }
                 />
                 <circle
@@ -112,7 +142,7 @@ function Diagram({ step }: { step: SceneStep }) {
               <span
                 className={`font-mono text-sm font-bold ${value.freed ? "text-muted-foreground line-through" : "text-foreground"}`}
               >
-                "{value.text}"
+                {value.text}
               </span>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 {value.freed ? (
@@ -142,80 +172,24 @@ function Diagram({ step }: { step: SceneStep }) {
 export default function OwnershipStepper({ scene }: { scene: Scene }) {
   const [index, setIndex] = useState(0);
   const step = scene.steps[index];
-  const lines = SNIPPETS[scene.snippet].split("\n");
-  const last = scene.steps.length - 1;
-
   return (
-    <figure className="not-prose rounded-2xl border border-border bg-muted p-4 space-y-4">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-bold text-foreground">{scene.title}</span>
-        <span className="text-xs text-muted-foreground">
-          {index + 1} / {scene.steps.length}
-        </span>
-      </figcaption>
-
+    <LabFrame title={scene.title}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <pre
-          tabIndex={0}
-          aria-label="コード"
-          className="overflow-x-auto rounded-lg border border-border bg-card py-3 text-xs leading-6 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <code className="block w-max min-w-full">
-            {lines.map((line, i) => {
-              const active = i + 1 === step.line;
-              return (
-                <span
-                  key={i}
-                  aria-current={active ? "step" : undefined}
-                  className={`flex pr-4 ${active ? "bg-primary/10 font-bold" : ""}`}
-                >
-                  <span className="flex w-6 shrink-0 items-center justify-center text-primary">
-                    {active && <ChevronRight size={14} aria-hidden="true" />}
-                  </span>
-                  {line || " "}
-                </span>
-              );
-            })}
-          </code>
-        </pre>
+        <CodeLines source={scene.source} active={step.line} />
         <Diagram step={step} />
       </div>
-
       <p
         role="status"
         className="min-h-12 text-sm leading-relaxed text-foreground"
       >
         {step.note}
       </p>
-
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setIndex(index - 1)}
-          disabled={index === 0}
-          className={`${BUTTON} border border-border bg-card text-foreground hover:bg-background`}
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
-          戻る
-        </button>
-        <button
-          type="button"
-          onClick={() => setIndex(index === last ? 0 : index + 1)}
-          className={`${BUTTON} bg-primary text-primary-foreground hover:opacity-90`}
-        >
-          {index === last ? (
-            <>
-              <RotateCcw size={16} aria-hidden="true" />
-              最初から
-            </>
-          ) : (
-            <>
-              次の行へ
-              <ChevronRight size={16} aria-hidden="true" />
-            </>
-          )}
-        </button>
-      </div>
-    </figure>
+      <StepControls
+        index={index}
+        count={scene.steps.length}
+        onChange={setIndex}
+        nextLabel="次の行へ"
+      />
+    </LabFrame>
   );
 }

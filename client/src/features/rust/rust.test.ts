@@ -1,91 +1,161 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { FIXES } from "./fixes";
-import { SAMPLE_CSV, analyzeWith, decodeCsv, type MeisaiExports } from "./meisai";
-import recorded from "./recorded.json";
-import { resultOf } from "./recorded";
-import { SCENES, type Scene } from "./scenes";
-import { SNIPPETS } from "./snippets";
+import { initSync } from "@tutorials/rust/meisai/docs/pkg/meisai.js";
+import wasmRecord from "./core/wasm-input.json";
+import { analyze, decodeCsv } from "./core/meisai";
+import {
+  readProject,
+  runInput,
+  snippetInput,
+  wasmInput,
+} from "./core/record-input";
+import type { RecordedFile, RunSpec } from "./core/records";
+import type { Fix } from "./ui/FixLab";
+import type { Scene } from "./ui/OwnershipStepper";
 
-describe("Rustのコードの記録", () => {
-  it("全コードに、いまのコードで取った記録がある", () => {
-    const sources = Object.fromEntries(
-      Object.entries(recorded.results).map(([id, r]) => [id, r.source]),
+const TUTORIALS = resolve(import.meta.dirname, "../../../../tutorials/rust");
+const MEISAI = join(TUTORIALS, "meisai");
+
+const sources = import.meta.glob<{ SOURCES: Record<string, string> }>(
+  "./*/snippets.ts",
+  { eager: true },
+);
+const runs = import.meta.glob<{ RUNS: Record<string, RunSpec> }>(
+  "./*/runs.ts",
+  { eager: true },
+);
+const recorded = import.meta.glob<{ default: RecordedFile }>(
+  "./*/recorded.json",
+  { eager: true },
+);
+const data = import.meta.glob<{ FIXES?: Record<string, Fix> }>(
+  "./*/data.ts",
+  { eager: true },
+);
+const scenes = import.meta.glob<{ SCENES: Record<string, Scene> }>(
+  "./*/scenes.ts",
+  { eager: true },
+);
+
+describe("コード例とターミナルの記録", () => {
+  // 違うときは`pnpm check:rust --write`で取り直す
+  it.each(Object.keys(recorded))("%sは、いまのコードで取った記録", (path) => {
+    const folder = path.replace("recorded.json", "");
+    const record = recorded[path].default;
+    const inputs = (entries: Record<string, { input: string }>) =>
+      Object.fromEntries(
+        Object.entries(entries).map(([id, entry]) => [id, entry.input]),
+      );
+    expect(inputs(record.snippets)).toEqual(
+      Object.fromEntries(
+        Object.entries(sources[`${folder}snippets.ts`]?.SOURCES ?? {}).map(
+          ([id, source]) => [id, snippetInput(source)],
+        ),
+      ),
     );
-    // 違うときは`pnpm check:rust --write`で取り直す
-    expect(sources).toEqual(SNIPPETS);
+    expect(inputs(record.runs)).toEqual(
+      Object.fromEntries(
+        Object.entries(runs[`${folder}runs.ts`]?.RUNS ?? {}).map(
+          ([id, spec]) => [id, runInput(spec, TUTORIALS)],
+        ),
+      ),
+    );
   });
 
   it("演習は、直す前がエラーで、動く直し方と動かない直し方の両方がある", () => {
-    for (const fix of Object.values(FIXES)) {
-      expect(resultOf(fix.broken).ok).toBe(false);
-      const results = fix.choices.map((c) => resultOf(c.snippet).ok);
-      expect(new Set(results)).toEqual(new Set([true, false]));
+    const fixes = Object.values(data).flatMap(({ FIXES }) =>
+      Object.values(FIXES ?? {}),
+    );
+    expect(fixes.length).toBeGreaterThan(0);
+    for (const fix of fixes) {
+      expect(fix.broken.result.kind, fix.title).not.toBe("ok");
+      const kinds = fix.choices.map((c) => c.snippet.result.kind === "ok");
+      expect(new Set(kinds), fix.title).toEqual(new Set([true, false]));
     }
   });
 });
 
 describe("所有権の図", () => {
-  it.each(Object.entries(SCENES))("%s: 行・値・持ち主の数が合う", (_, value) => {
-    const scene: Scene = value;
-    const lines = SNIPPETS[scene.snippet].split("\n");
-    for (const step of scene.steps) {
-      expect(lines[step.line - 1]?.trim()).toBeTruthy();
-      step.heap.forEach((heap, i) => {
-        const owners = step.vars.filter(
-          (v) => v.state === "owner" && v.heap === i,
-        );
-        expect(owners).toHaveLength(heap.freed ? 0 : 1);
-      });
-      for (const v of step.vars) {
-        if (v.heap !== undefined) expect(step.heap[v.heap]).toBeDefined();
+  const all = Object.values(scenes).flatMap(({ SCENES }) =>
+    Object.values(SCENES),
+  );
+  it.each(all.map((scene) => [scene.title, scene] as const))(
+    "%s: 行・値・持ち主の数が合う",
+    (_, scene) => {
+      const lines = scene.source.split("\n");
+      for (const step of scene.steps) {
+        expect(lines[step.line - 1]?.trim()).toBeTruthy();
+        step.heap.forEach((heap, i) => {
+          const owners = step.vars.filter(
+            (v) => v.state === "owner" && v.heap === i,
+          );
+          expect(owners).toHaveLength(heap.freed ? 0 : 1);
+          const writers = step.vars.filter(
+            (v) => v.state === "borrowMut" && v.heap === i,
+          );
+          const readers = step.vars.filter(
+            (v) => v.state === "borrow" && v.heap === i,
+          );
+          // 書き換える借用は1つだけで、読む借用と同時には無い
+          expect(writers.length).toBeLessThanOrEqual(readers.length ? 0 : 1);
+        });
+        for (const v of step.vars) {
+          if (v.heap !== undefined) expect(step.heap[v.heap]).toBeDefined();
+        }
       }
-    }
-  });
+    },
+  );
 });
 
 describe("明細アプリ（WebAssembly）", () => {
-  let rust: MeisaiExports;
-
-  beforeAll(async () => {
-    const bytes = readFileSync(resolve(import.meta.dirname, "meisai.wasm"));
-    const { instance } = await WebAssembly.instantiate(new Uint8Array(bytes));
-    rust = instance.exports as unknown as MeisaiExports;
-  });
-
-  it("サンプルから毎月の支払いを見つける", () => {
-    const result = analyzeWith(rust, SAMPLE_CSV);
-    if (!result.ok) throw new Error(result.message);
-    expect(result.skipped).toEqual([]);
-    expect(result.months.map((m) => m.name)).toEqual([
-      "2026-09",
-      "2026-10",
-      "2026-11",
-    ]);
-    expect(result.recurring).toEqual([
-      { shop: "ジム駅前", yen: 7700, months: 3 },
-      { shop: "動画見放題", yen: 990, months: 3 },
-      { shop: "クラウド保存", yen: 250, months: 3 },
-    ]);
-  });
-
-  it("空の明細と、列の足りない明細は理由を返す", () => {
-    expect(analyzeWith(rust, "")).toEqual({ ok: false, message: "明細が空です" });
-    expect(analyzeWith(rust, "日付,店名\n")).toEqual({
-      ok: false,
-      message: "1行目に「金額」の列が見つかりません",
+  beforeAll(() => {
+    initSync({
+      module: readFileSync(join(MEISAI, "docs/pkg/meisai_bg.wasm")),
     });
   });
 
+  it("wasmは、いまのRustのコードから作ったもの", () => {
+    // 違うときは`pnpm build:rust`で作り直す
+    expect(wasmRecord.input).toBe(wasmInput(TUTORIALS));
+  });
+
+  it("画面が読むサンプルは、ターミナルで読むサンプルと同じ", () => {
+    const files = new Map(readProject(MEISAI));
+    expect(files.get("docs/sample.csv")).toBe(files.get("sample.csv"));
+  });
+
+  it("サンプルから、毎月の支払いと値上げを見つける", () => {
+    const sample = readFileSync(join(MEISAI, "sample.csv"), "utf8");
+    const report = analyze(sample);
+    expect(report.count).toBe(30);
+    // 最後の合計の行は、日付が無いので飛ばす
+    expect(report.skipped).toEqual([sample.trimEnd().split("\n").length]);
+    expect(report.recurring).toEqual([
+      { shop: "ジム駅前", yen: 7700, months: 6 },
+      { shop: "動画見放題", yen: 1290, months: 3 },
+      { shop: "クラウド保存", yen: 250, months: 6 },
+    ]);
+    expect(report.raises).toEqual([
+      { shop: "動画見放題", before: 990, after: 1290, since: "2026-09" },
+    ]);
+    const sum = (items: { yen: number }[]) =>
+      items.reduce((total, item) => total + item.yen, 0);
+    expect(sum(report.months)).toBe(107_250);
+    expect(sum(report.shops)).toBe(107_250);
+  });
+
+  it("空の明細と、列の足りない明細は理由を投げる", () => {
+    expect(() => analyze("")).toThrow("明細が空です");
+    expect(() => analyze("日付,店名\n")).toThrow(
+      "「金額」の列が見つかりません",
+    );
+  });
+
   it("大きい明細を続けて渡しても、結果が変わらない", () => {
-    const big =
-      "日付,店名,金額\n" + "2026-10-01,喫茶,1\n".repeat(100_000);
+    const big = "日付,店名,金額\n" + "2026-10-01,喫茶,1\n".repeat(100_000);
     for (let i = 0; i < 3; i++) {
-      const result = analyzeWith(rust, big);
-      expect(result.ok && result.months).toEqual([
-        { name: "2026-10", yen: 100_000 },
-      ]);
+      expect(analyze(big).months).toEqual([{ name: "2026-10", yen: 100_000 }]);
     }
   });
 

@@ -220,7 +220,7 @@ client/src/
 - Storybook の a11y: `pnpm test:storybook`（`vitest.storybook.config.ts`。story を 1 件ずつ chromium で描画し、`.storybook/preview.tsx` の `a11y.test: "error"` により違反があれば落ちる。初回は `pnpm exec playwright install chromium` が要る）
 - 全チャレンジコードのトランスパイル検証: `editor-validation.test.ts`
 - p5.jsのスケッチ: 構文と書き方は`p5-sketches.test.ts`、実ブラウザでの実行は`pnpm check:p5`（描画時のエラーは後者でしか分からない。既定のブラウザが無い環境では`CHROMIUM_PATH`で実行ファイルを指す）
-- Rustのコード例: `pnpm check:rust`（手元のrustcに通し、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリは`pnpm build:rust`でwasmを作り直す
+- Rustのコード例とターミナルの結果: `pnpm check:rust`（手元のrustcとcargoで動かし、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリのRustを変えたら`pnpm build:rust`でwasmを作り直す（wasm-packが要る）
 
 ## Git ワークフロー
 

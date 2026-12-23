@@ -378,6 +378,20 @@ const GoTesting = lazy(() => import("./pages/go/practice/Testing"));
 const GoHttpServer = lazy(() => import("./pages/go/practice/HttpServer"));
 const RustHome = lazy(() => import("./pages/rust/Home"));
 const RustMove = lazy(() => import("./pages/rust/ownership/Move"));
+const RustBorrow = lazy(() => import("./pages/rust/ownership/Borrow"));
+const RustSetup = lazy(() => import("./pages/rust/model/Setup"));
+const RustSplit = lazy(() => import("./pages/rust/model/Split"));
+const RustStruct = lazy(() => import("./pages/rust/model/Struct"));
+const RustOption = lazy(() => import("./pages/rust/errors/Option"));
+const RustResult = lazy(() => import("./pages/rust/errors/Result"));
+const RustFile = lazy(() => import("./pages/rust/errors/File"));
+const RustTotals = lazy(() => import("./pages/rust/summary/Totals"));
+const RustRecurring = lazy(() => import("./pages/rust/summary/Recurring"));
+const RustTests = lazy(() => import("./pages/rust/summary/Tests"));
+const RustWasm = lazy(() => import("./pages/rust/web/Wasm"));
+const RustWebPage = lazy(() => import("./pages/rust/web/Page"));
+const RustPublish = lazy(() => import("./pages/rust/web/Publish"));
+const RustRaises = lazy(() => import("./pages/rust/web/Raises"));
 const LaravelRustHome = lazy(() => import("./pages/laravel-rust/Home"));
 const LaravelRustHelloWorld = lazy(() => import("./pages/laravel-rust/build/HelloWorld"));
 const LaravelRustCustomers = lazy(() => import("./pages/laravel-rust/build/Customers"));
@@ -971,6 +985,20 @@ function App() {
                 <Route path="/go/practice/http-server" component={GoHttpServer} />
                 <Route path="/rust" component={RustHome} />
                 <Route path="/rust/ownership/move" component={RustMove} />
+                <Route path="/rust/ownership/borrow" component={RustBorrow} />
+                <Route path="/rust/model/setup" component={RustSetup} />
+                <Route path="/rust/model/split" component={RustSplit} />
+                <Route path="/rust/model/struct" component={RustStruct} />
+                <Route path="/rust/errors/option" component={RustOption} />
+                <Route path="/rust/errors/result" component={RustResult} />
+                <Route path="/rust/errors/file" component={RustFile} />
+                <Route path="/rust/summary/totals" component={RustTotals} />
+                <Route path="/rust/summary/recurring" component={RustRecurring} />
+                <Route path="/rust/summary/tests" component={RustTests} />
+                <Route path="/rust/web/wasm" component={RustWasm} />
+                <Route path="/rust/web/page" component={RustWebPage} />
+                <Route path="/rust/web/publish" component={RustPublish} />
+                <Route path="/rust/web/raises" component={RustRaises} />
                 <Route path="/laravel-rust" component={LaravelRustHome} />
                 <Route path="/laravel-rust/build/hello-world" component={LaravelRustHelloWorld} />
                 <Route path="/laravel-rust/build/customers" component={LaravelRustCustomers} />

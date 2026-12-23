@@ -1,8 +1,6 @@
-// Rustマニュアルに載せるコードの正本。
-// 実行結果とコンパイルエラーは手で書かず、`pnpm check:rust --write`が
-// 実際のrustcに通した結果をrecorded.jsonへ書き出したものを画面で使う。
+// このページのコード例。結果はrecorded.jsonにある（core/records.tsを参照）
 
-export const SNIPPETS = {
+export const SOURCES = {
   scope: `fn main() {
     {
         let shop = String::from("喫茶");
@@ -103,6 +101,4 @@ fn main() {
     let sum = total(rows.clone());
     println!("{}件で{sum}円", rows.len());
 }`,
-} as const;
-
-export type SnippetId = keyof typeof SNIPPETS;
+};
