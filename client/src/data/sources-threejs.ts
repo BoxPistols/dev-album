@@ -26,7 +26,7 @@ const GAME_CAMERA = "/threejs/game-dev/camera";
 const OCEAN_SOURCES: Source[] = [
   {
     id: "ocean-trochoidal-wave",
-    title: "Wikipedia: Trochoidal wave（Gerstner波の形と、CGで波を重ねる方法）",
+    title: "Wikipedia: Trochoidal wave（Gerstner波の形と、CGで波を重ねるときの位置・法線の式）",
     url: "https://en.wikipedia.org/w/index.php?title=Trochoidal_wave&oldid=1392750525",
     kind: "secondary",
     verifiedAt: "2026-12-23",
@@ -34,9 +34,10 @@ const OCEAN_SOURCES: Source[] = [
       "with sharper crests and flat troughs",
       "the trajectories of the fluid parcels are closed circles",
       "is used in computer graphics for the simulation of ocean waves",
+      "In rendering, also the normal vector",
     ],
-    note: "波の形の一般的な説明の確認に使っている。URLは、確かめたときの内容に固定してある",
-    usedBy: [GERSTNER],
+    note: "波の形の説明と、位置・法線の式の確認に使っている。教材のコードは、波の始まる位置を4分の1周期ずらし、縦をsin、横をcosで書いている。URLは、確かめたときの内容に固定してある",
+    usedBy: [GERSTNER, NORMALS],
   },
   {
     id: "ocean-deep-water-dispersion",
