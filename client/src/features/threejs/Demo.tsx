@@ -25,6 +25,8 @@ interface DemoProps {
   controls?: ReactNode;
   /** 動いているデモに渡す値。渡すとプレビューを作り直さず、一時停止と全画面のボタンも出す */
   params?: DemoParams;
+  /** 操作のたびに作り直すデモでも、一時停止と全画面のボタンを出す。`STAGE`の上で動き続けるデモに付ける */
+  pausable?: boolean;
 }
 
 const REBUILD_DELAY_MS = 300;
@@ -34,7 +36,7 @@ const BAR_BUTTON =
 // 長いデモをCodePreviewに渡すと、プレビューがコード欄と同じ高さまで伸びて縦長になる。
 // 3Dは指定した高さのiframeで見せ、全コードは折りたたみで読めるようにする。
 // paramsが無いデモは、操作で値が変わったら、少し待ってからプレビューを作り直す
-export default function Demo({ title, code, height = 300, controls, params }: DemoProps) {
+export default function Demo({ title, code, height = 300, controls, params, pausable = false }: DemoProps) {
   const source = typeof code === "string" ? code : code.map((part) => part.code).join("\n");
   const [shown, setShown] = useState(source);
   const [loaded, setLoaded] = useState(false);
@@ -42,8 +44,9 @@ export default function Demo({ title, code, height = 300, controls, params }: De
   const holder = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const near = useNearViewport(holder);
-  const { paused, setPaused } = useDemoChannel(frame, params);
   const live = params !== undefined;
+  const hasButtons = live || pausable;
+  const { paused, setPaused } = useDemoChannel(frame, params, hasButtons);
   // 枠いっぱいに描くデモは背景色が見えないので、テーマを切り替えても作り直さない
   const dark = live || isDarkTheme(theme);
   useEffect(() => {
@@ -57,7 +60,7 @@ export default function Demo({ title, code, height = 300, controls, params }: De
       <div className="rounded-lg overflow-hidden border border-border">
         <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-muted-foreground bg-muted border-b border-border">
           <span>{title}</span>
-          {live && (
+          {hasButtons && (
             <span className="flex flex-shrink-0 gap-1">
               <button type="button" onClick={() => setPaused(!paused)} className={BAR_BUTTON}>
                 {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}

@@ -45,9 +45,16 @@ window.addEventListener('resize', () => {
 });
 // 毎フレーム呼ぶ処理をここに足していく
 const onFrame = [];
+// ページの「止める」ボタンが押されている間は、時刻を進めない
+let paused = false, clock = 0, lastMs = null;
+window.addEventListener('message', (e) => {
+  if (e.source === window.parent && e.data && e.data.type === 'demo-pause') paused = e.data.paused;
+});
+window.parent.postMessage({ type: 'demo-ready' }, '*');
 renderer.setAnimationLoop((ms) => {
-  const t = ms / 1000;
-  for (const f of onFrame) f(t);
+  if (!paused && lastMs !== null) clock += (ms - lastMs) / 1000;
+  lastMs = ms;
+  for (const f of onFrame) f(clock);
   renderer.render(scene, camera);
 });
 `;

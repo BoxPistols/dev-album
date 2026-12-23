@@ -76,6 +76,7 @@ export default function OceanNormalsPage() {
       </p>
       <Demo
         title="法線の求め方を切り替える"
+        pausable
         code={lit(mode, segments, asColor)}
         height={400}
         controls={

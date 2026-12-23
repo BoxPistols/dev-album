@@ -162,6 +162,10 @@ export default function OceanFinishPage() {
         大きく揺れ続ける画面は、人によってはめまいや吐き気の原因になります。OSには動きを減らす設定があり、Webページからは<code>prefers-reduced-motion</code>で読み取れます。
         この設定がオンのときは、波を止めた1枚を見せ、動かすかどうかを本人が選べるようにします。このページのデモも、設定がオンなら「波を動かす」がオフの状態から始まります。
       </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        設定がオフの人にも、止める手段は要ります。Webアクセシビリティの指針（WCAG 2.2の達成基準2.2.2、レベルA）は、自動で始まり、5秒より長く続き、ほかの内容と並んで表示される動きに、一時停止・停止・非表示のどれかを用意するよう求めています。
+        その動きが欠かせない場合は例外です。この編のほかのページで、デモの上に「止める」のボタンを置いているのは、このためです。
+      </p>
       <CodeBlock language="js" title="設定を読み、途中で変えられたら追従する" code={`const query = window.matchMedia('(prefers-reduced-motion: reduce)');
 let motion = !query.matches;
 query.addEventListener('change', (e) => { motion = !e.matches; });

@@ -39,6 +39,7 @@ export default function OceanColorPage() {
       </p>
       <Demo
         title="空の映り込み・泡・画面の色への変換"
+        pausable
         code={sea(reflect, foam, foamAt, tone)}
         height={420}
         controls={

@@ -83,6 +83,7 @@ export default function OceanGerstnerPage() {
       </p>
       <Demo
         title="sin波とGerstner波を比べる"
+        pausable
         code={surface(steep, count, horizontal, grid)}
         height={400}
         controls={

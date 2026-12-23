@@ -5,7 +5,7 @@ export type DemoParams = Record<string, number | boolean>;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-/** デモの側の受け口は、sea/stage.jsの`listen` */
+/** デモの側の受け口は、sea/stage.jsの`listen`と、stage.tsの`STAGE`（一時停止だけ） */
 type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-pause"; paused: boolean };
 
 /**
@@ -13,9 +13,11 @@ type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-p
  *
  * 準備に時間がかかるデモは、値が変わるたびに作り直すと操作に付いてこない。作り直さずに、postMessageで値だけを渡す。
  * デモは読み込みが終わるたびに`demo-ready`を送ってくるので、そのときの最新の状態をまとめて送り返す
+ *
+ * @param pausable 止めるボタンを出すデモか。出さないデモは、動きを減らす設定でも止めない（読者が動かし直せないため）
  */
-export function useDemoChannel(frame: RefObject<HTMLIFrameElement | null>, params: DemoParams | undefined) {
-  const [paused, setPaused] = useState(() => typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches);
+export function useDemoChannel(frame: RefObject<HTMLIFrameElement | null>, params: DemoParams | undefined, pausable: boolean) {
+  const [paused, setPaused] = useState(() => pausable && typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches);
   const serialized = JSON.stringify(params ?? {});   // オブジェクトは描画のたびに作り直されるので、中身で比べる
   const latest = useRef({ serialized, paused });
   latest.current = { serialized, paused };
