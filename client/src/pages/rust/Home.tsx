@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
 import PageSources from "@/components/PageSources";
 import MeisaiApp from "@/features/rust/home/MeisaiApp";
+import StackGuide from "@/features/stack-guide/StackGuide";
 import CourseMap, { getChapters } from "@/features/course/ui/CourseMap";
 import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
 import { getPageByPath } from "@/lib/navigation";
@@ -41,6 +42,8 @@ export default function Home() {
             </NewTabLink>
           </div>
         </section>
+
+        <StackGuide id="rust" />
 
         <CourseMap
           manualId="rust"

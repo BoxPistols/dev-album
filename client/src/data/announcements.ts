@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-stack-guide",
+    date: "2026-12-23",
+    title: "8つの講座の1ページ目に、技術の使い分けを追加",
+    description:
+      "なぜその技術を選ぶのか、使われている現場、別の技術が合う場面を、学び始める前に確かめられる。対象はGo・Rust・Laravel Rust・React・Vue・Three.js・p5.js・Python（AI・ML）。使用率の推移のグラフは、年を動かして比べられる。",
+    category: "update",
+    link: "/go",
+  },
+  {
     id: "2026-12-23-go-koshin",
     date: "2026-12-23",
     title: "Go入門を、更新チェッカーを作る講座に作り直した",

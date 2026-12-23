@@ -1,4 +1,6 @@
 import { Link } from "wouter";
+import PageSources from "@/components/PageSources";
+import StackGuide from "@/features/stack-guide/StackGuide";
 import { ArrowRight, Rocket, Database, KeyRound, Keyboard } from "lucide-react";
 import { modKey } from "@/lib/keyLabels";
 
@@ -79,6 +81,12 @@ export default function Home() {
             学習を始める
             <ArrowRight size={20} />
           </Link>
+        </div>
+      </section>
+
+      <section className="py-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <StackGuide id="laravel-rust" />
         </div>
       </section>
 
@@ -213,6 +221,12 @@ export default function Home() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="py-8 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <PageSources path="/laravel-rust" />
         </div>
       </section>
 

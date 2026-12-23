@@ -55,6 +55,7 @@ import { GO_SOURCES } from "./sources-go";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
+import { STACK_SOURCES } from "./sources-stack";
 import { THREEJS_SOURCES } from "./sources-threejs";
 
 /** 手で書いた出典。ページの出典欄に出す */
@@ -929,6 +930,7 @@ export const SOURCES: Source[] = [
   ...CURATED_SOURCES,
   ...P5JS_SOURCES,
   ...SECURITY_SOURCES,
+  ...STACK_SOURCES,
   ...RUST_SOURCES,
   ...GO_SOURCES,
   ...THREEJS_SOURCES,
@@ -940,6 +942,7 @@ export function getSourcesForPage(path: string): Source[] {
     ...CURATED_SOURCES,
     ...P5JS_SOURCES,
     ...SECURITY_SOURCES,
+    ...STACK_SOURCES,
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...THREEJS_SOURCES,
