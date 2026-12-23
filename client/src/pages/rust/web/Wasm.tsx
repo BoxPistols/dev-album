@@ -220,7 +220,7 @@ export default function Wasm() {
         <Terminal run={{ cmd: "npm install -g wasm-pack" }} />
         <p>
           <Code>meisai</Code>
-          のフォルダでビルドします。手元のターミナルでは行の頭に絵文字が付き、最初の1回は、道具を取り込む行も出ます。
+          のフォルダでビルドします。最初の1回は、道具を取り込む行も出ます。行の頭の絵文字は、ターミナルによっては出ません。
         </p>
         <Terminal run={RUNS.build} />
         <p>
