@@ -59,10 +59,10 @@ const beamMaterial = () => new THREE.ShaderMaterial({
 
 export default function Station() {
   const gl = useThree((state) => state.gl);
-  const { lamp, time, weather } = useWorld();
+  const { lamp, moving, time, weather } = useWorld();
   const tower = useModel(TOWER), house = useModel(HOUSE);
   const beams = useRef<THREE.Group>(null);
-  const { actions } = useAnimations(house.animations, house.scene);
+  const { actions, mixer } = useAnimations(house.animations, house.scene);
 
   const air = useMemo(beamMaterial, []);
   const cone = useMemo(() => new THREE.CylinderGeometry(9, 0.45, 150, 48, 1, true).translate(0, 75, 0), []);
@@ -76,6 +76,9 @@ export default function Station() {
     gl.shadowMap.needsUpdate = true;
     Object.values(actions).forEach((action) => action?.play());
   }, [gl, tower, house, actions]);
+  useEffect(() => {
+    mixer.timeScale = moving ? 1 : 0;                                  // 風見と吊り灯も、場面と一緒に止める
+  }, [mixer, moving]);
 
   // 明かりは、まわりが暗いほど明るく写る。そのまま掛けると夜に白く飛ぶので、平方根で抑える
   const bright = lamp ? Math.sqrt(exposureFor(weather.sun)) : 0;

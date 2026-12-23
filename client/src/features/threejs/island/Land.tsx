@@ -1,8 +1,8 @@
 // 水面に映る物をまとめる。中の部品がそろったら、水ぎわの形を測る
 import { useEffect, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
-import type * as THREE from "three";
-import { LAND_LAYER } from "./shore";
+import * as THREE from "three";
+import { LAND_LAYER, SOLID_LAYER } from "./shore";
 import { useWorld } from "./World";
 
 interface LandProps {
@@ -18,7 +18,10 @@ export default function Land({ afloat = false, revision = 0, children }: LandPro
   const { shore } = useWorld();
   const group = useRef<THREE.Group>(null);
   useEffect(() => {
-    group.current?.traverse((part) => part.layers.enable(LAND_LAYER));
+    group.current?.traverse((part) => {
+      part.layers.enable(LAND_LAYER);
+      if (part instanceof THREE.Mesh && !part.material.transparent) part.layers.enable(SOLID_LAYER);
+    });
     shore.measure(scene, afloat);
     return () => shore.clear();
   }, [scene, shore, afloat, revision]);

@@ -74,7 +74,8 @@ export default function Sky() {
     return () => { gl.shadowMap.autoUpdate = true; };
   }, [gl]);
   useEffect(() => () => {
-    scene.environment = null;
+    // 場面を作り直したときは、次の空が先に描き始めていることがある。自分が入れた物だけを外す
+    if (scene.environment === environment.current?.texture) scene.environment = null;
     environment.current?.dispose();
     environment.current = null;
     [board, backdrop, around, surroundings, prefilter].forEach((item) => item.dispose());

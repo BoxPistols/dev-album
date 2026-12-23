@@ -1,4 +1,4 @@
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Canvas, useThree, type CanvasProps } from "@react-three/fiber";
 import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { MathUtils, PerspectiveCamera } from "three";
@@ -71,6 +71,21 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+/**
+ * ブラウザがGPUの記憶を手放して（コンテキストの消失）、また使えるようになったら、中身を作り直す。
+ * 空や距離の画像のように、最初に1度だけGPUで描いた物は、復帰しても戻らないため。
+ */
+function Restorable({ children }: { children: ReactNode }) {
+  const canvas = useThree((state) => state.gl.domElement);
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => {
+    const rebuild = () => setGeneration((count) => count + 1);
+    canvas.addEventListener("webglcontextrestored", rebuild);
+    return () => canvas.removeEventListener("webglcontextrestored", rebuild);
+  }, [canvas]);
+  return <Fragment key={generation}>{children}</Fragment>;
+}
+
 /** WebGLが使えないときや、3Dの中で例外が出たときに、ページ全体ではなく、この枠の中に理由を出す */
 class SceneBoundary extends Component<{ children: ReactNode }, { message: string | null }> {
   override state: { message: string | null } = { message: null };
@@ -140,7 +155,7 @@ export default function R3fDemo({ title, height = 460, controls, files = [], cam
               <PerformanceMonitor onDecline={() => setSharpness(1)} />
               <FitFrame fov={camera.fov} />
               <Suspense fallback={null}>
-                {children({ moving: !paused })}
+                <Restorable>{children({ moving: !paused })}</Restorable>
                 <Ready onReady={showScene} />
               </Suspense>
               <OrbitControls ref={orbit} target={target} enableZoom={selected} enablePan={false} minDistance={distance[0]} maxDistance={distance[1]} maxPolarAngle={1.5} />

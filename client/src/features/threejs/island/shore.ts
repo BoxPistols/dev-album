@@ -4,6 +4,8 @@ import { drawPass, hdrTarget, makePass } from "./passes";
 
 /** 水面に映る物を入れる層。映り込みを描くカメラは、この層だけを見る */
 export const LAND_LAYER = 1;
+/** 陸までの距離を測る物を入れる層。光の筋のような、向こうの透ける物は入れない */
+export const SOLID_LAYER = 2;
 const AREA = 150, REACH = 14;   // 距離の画像が覆う一辺と、測る距離の上限（m）
 
 // 陸までの距離：まわりの点を渦巻きの順に調べ、陸に当たった点のうち、いちばん近い物を残す
@@ -33,7 +35,7 @@ export function createShore(gl: THREE.WebGLRenderer, modest: boolean) {
   const measure = makePass(DISTANCE, { tMask: { value: mask.texture }, uArea: { value: AREA }, uReach: { value: REACH } });
   const above = new THREE.OrthographicCamera(-AREA / 2, AREA / 2, AREA / 2, -AREA / 2, 0, 60);
   const mirrored = new THREE.PerspectiveCamera(), screen = new THREE.Vector2(), facing = new THREE.Vector3();
-  above.layers.set(LAND_LAYER);
+  above.layers.set(SOLID_LAYER);
   mirrored.layers.set(LAND_LAYER);
 
   /** 陸だけを描く。影の画像は、画面を描くときに作り直すので、ここでは前の物を使う */

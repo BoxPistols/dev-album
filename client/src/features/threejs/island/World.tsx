@@ -12,6 +12,8 @@ interface Shared {
   wind: number;
   /** 灯台と家の明かりをともすか */
   lamp: boolean;
+  /** 動かしてよいか。falseの間は、時刻も模型の動きも止める */
+  moving: boolean;
   /** 場面の時刻（秒）。止めている間は進まない。シェーダーにもそのまま渡す */
   time: { value: number };
   sky: Sky;
@@ -29,8 +31,7 @@ export function useWorld(): Shared {
   return shared;
 }
 
-interface WorldProps extends Pick<Shared, "weather" | "wind" | "lamp"> {
-  moving: boolean;
+interface WorldProps extends Pick<Shared, "weather" | "wind" | "lamp" | "moving"> {
   children: ReactNode;
 }
 
@@ -52,5 +53,5 @@ export default function World({ weather, wind, lamp, moving, children }: WorldPr
     if (moving) made.time.value += Math.min(delta, 0.1);     // 裏のタブから戻った直後の、長い間隔を1コマ分に縮める
   }, -3);
 
-  return <WorldContext.Provider value={{ ...made, weather, wind, lamp }}>{children}</WorldContext.Provider>;
+  return <WorldContext.Provider value={{ ...made, weather, wind, lamp, moving }}>{children}</WorldContext.Provider>;
 }
