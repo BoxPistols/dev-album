@@ -5,8 +5,15 @@ import type * as THREE from "three";
 import { LAND_LAYER } from "./shore";
 import { useWorld } from "./World";
 
-/** afloatは、船や浮きのように、水に浮かぶ物か（まわりに浅瀬を作らない） */
-export default function Land({ afloat = false, children }: { afloat?: boolean; children: ReactNode }) {
+interface LandProps {
+  /** 船や浮きのように、水に浮かぶ物か（まわりに浅瀬を作らない） */
+  afloat?: boolean;
+  /** 中の物が増えたり減ったりしたら変える値。変わると、水ぎわの形を測り直す */
+  revision?: number;
+  children: ReactNode;
+}
+
+export default function Land({ afloat = false, revision = 0, children }: LandProps) {
   const scene = useThree((state) => state.scene);
   const { shore } = useWorld();
   const group = useRef<THREE.Group>(null);
@@ -14,6 +21,6 @@ export default function Land({ afloat = false, children }: { afloat?: boolean; c
     group.current?.traverse((part) => part.layers.enable(LAND_LAYER));
     shore.measure(scene, afloat);
     return () => shore.clear();
-  }, [scene, shore, afloat]);
+  }, [scene, shore, afloat, revision]);
   return <group ref={group}>{children}</group>;
 }

@@ -74,7 +74,7 @@ export default function Station() {
 
   useFrame(() => { if (beams.current) beams.current.rotation.y = time.value * 0.35; });
 
-  const { lighthouse, house: home } = PLACES, lampAt = tower.nodes.Lamp.position.y * SCALE;
+  const { lighthouse, house: home } = PLACES, lampAt = (tower.nodes.Lighthouse.position.y + tower.nodes.Lamp.position.y) * SCALE;
   return (
     <>
       <group position={[lighthouse.x, lighthouse.y - 0.25, lighthouse.z]}>

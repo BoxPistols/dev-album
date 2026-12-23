@@ -36,7 +36,7 @@ const TARGET: [number, number, number] = [-2, 10, 0];
 const FILES = [
   { name: "IslandScene.tsx", role: "値を受け取り、部品を並べる", code: sceneCode },
   { name: "World.tsx", role: "天気・時刻・空と波の計算を、中の部品へ配る", code: worldCode },
-  { name: "Sky.tsx", role: "背景・日差し・まわりからの光を、1枚の空の画像から作る", code: skyPartCode },
+  { name: "Sky.tsx", role: "背景とまわりからの光を空の画像から作り、日差しを同じ大気の計算で決める", code: skyPartCode },
   { name: "sky.ts", role: "空と雲を、横長の1枚の画像に描く", code: skyCode },
   { name: "Ocean.tsx", role: "海面の形と色。泡、陸の影、陸の映り込み", code: oceanCode },
   { name: "waves.ts", role: "風の強さから、波の形の画像を作る", code: wavesCode },
@@ -56,7 +56,7 @@ const REVIEW = [
   { part: "光のにじみと、画面の色への変換", href: "/threejs/applied/post-processing" },
   { part: "空と雲、空から作る光", href: "/threejs/ocean/sky" },
   { part: "風の強さから作る波", href: "/threejs/ocean/fft" },
-  { part: "水の色・泡・水しぶき", href: "/threejs/ocean/finish" },
+  { part: "太陽の反射・波を透ける光・泡", href: "/threejs/ocean/surface" },
   { part: "描く回数とGPUの負担の測り方", href: "/threejs/dataviz/performance" },
 ];
 
@@ -88,6 +88,7 @@ export default function Stage() {
     <Canvas
       shadows="percentage"
       camera={{ position: [-36, 16, 80], fov: 34, near: 0.5, far: 30000 }}
+      onCreated={({ camera }) => camera.lookAt(-2, 10, 0)}
       role="img"
       aria-label="夕暮れの海に立つ、灯台の島"
     >
@@ -211,7 +212,7 @@ export default function PortfolioScenePage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">1枚の空を、場面の全部で使う</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        実写のように見えるかどうかは、部品どうしの光がそろっているかで大きく変わります。この場面では、太陽の高さから空の画像を1枚描き、背景・日差しの色・まわりからの光・水面の映り込みのすべてに使います。太陽を動かせば全部が一緒に変わるので、夕焼けの空の下で岩だけが昼の色になる、というずれが起きません。
+        実写のように見えるかどうかは、部品どうしの光がそろっているかで大きく変わります。この場面では、太陽の高さから空の画像を1枚描き、背景・まわりからの光・水面の映り込みに使います。日差しの色も、空と同じ大気の計算で求めます。太陽を動かせば全部が一緒に変わるので、夕焼けの空の下で岩だけが昼の色になる、というずれが起きません。
       </p>
       <CodeBlock language="tsx" title="Sky.tsx（天気が変わったとき）" code={excerpt(skyPartCode, "if (!sky.update(weather, time.value)", "gl.shadowMap.needsUpdate = true;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -261,7 +262,7 @@ export default function PortfolioScenePage() {
       </p>
       <ul className="list-disc list-inside space-y-2 text-muted-foreground mb-4">
         <li>影の画像は、太陽が動いたときと、形が変わったときだけ描く</li>
-        <li>雲は、空の画像を32に区切り、1枚につき1区画ずつ描き直す</li>
+        <li>雲は、空の画像を32に区切り、1フレームに1区画ずつ描き直す</li>
         <li>水面に映る陸は、縦横それぞれ半分の解像度で描く。波でぼけるので、粗さは目立たない</li>
         <li>スマートフォンでは、島の網の目・草の数・波の画像の細かさを減らす</li>
         <li>描くのが追いつかないときは、画面の解像度を下げる（dreiの<code>PerformanceMonitor</code>）</li>
@@ -302,6 +303,9 @@ export default function PortfolioScenePage() {
       </p>
       <CodeBlock language="tsx" title="Hero.tsx" code={NEXT_PAGE} />
       <CodeBlock language="tsx" title="Stage.tsx" code={NEXT_STAGE} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>Station.tsx</code>は、<code>/models/lighthouse.glb</code>と<code>/models/keeper-house.glb</code>を読み込みます。<a href="/models/lighthouse.glb" download className="text-primary underline">灯台</a>と<a href="/models/keeper-house.glb" download className="text-primary underline">家</a>のファイルを、自分のプロジェクトの<code>public/models/</code>に置いてください。
+      </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">自分の作品に作り替える</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -405,7 +409,7 @@ export default function App() {
         <ul className="list-disc list-inside space-y-1">
           <li>いちばん外側の部品は、並べるだけにする。計算は、Reactを使わないファイルへ分ける</li>
           <li>操作で変わる値は状態に、描くたびに変わる値は<code>useFrame</code>の中で書き換える</li>
-          <li>背景・日差し・映り込みを、同じ1枚の空から作ると、光がそろう</li>
+          <li>背景と映り込みを同じ1枚の空から作り、日差しも同じ計算で決めると、光がそろう</li>
           <li>順番だけを決めるときは、<code>useFrame</code>に負の優先度を渡す</li>
           <li>片付け・重ねる文字の読みやすさ・代わりの説明・止めるボタンを整えてから公開する</li>
         </ul>

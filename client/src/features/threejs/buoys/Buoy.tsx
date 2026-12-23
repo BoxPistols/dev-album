@@ -32,7 +32,7 @@ export default function Buoy({ position: [x, z], kind, lit, kit, afloat, onToggl
   useFrame(() => {
     if (!body.current || !core.current || !glass.current || !light.current) return;
     body.current.position.y = afloat.y;                      // 水面と同じ高さに置き、傾きに合わせて倒す
-    body.current.rotation.set(afloat.slopeZ * 0.8, x + 0.12 * Math.sin(time.value * 0.21 + x), -afloat.slopeX * 0.8);
+    body.current.rotation.set(-afloat.slopeZ * 0.8, x + 0.12 * Math.sin(time.value * 0.21 + x), afloat.slopeX * 0.8, "XZY");
     const beat = Math.max(0, Math.sin(time.value * 2.1 + x)) ** 2;      // 約3秒に1回、明るくなる
     const power = lit ? 0.35 + 0.65 * beat : 0;
     core.current.emissiveIntensity = 26 * power * bright;

@@ -1,6 +1,5 @@
 // 夕暮れの航路に、浮きを並べた場面。空・海・後処理は島の場面（island/）と同じ部品を使う
 import { useEffect, useMemo } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
 import Effects from "../island/Effects";
 import Land from "../island/Land";
 import Ocean from "../island/Ocean";
@@ -20,11 +19,9 @@ interface BuoysProps {
 }
 
 function Buoys({ lit, onToggle }: BuoysProps) {
-  const gl = useThree((state) => state.gl);
   const kit = useMemo(createKit, []);
   useEffect(() => () => disposeKit(kit), [kit]);
   const afloat = useFloat(PLACES, 2.6);
-  useFrame(() => { gl.shadowMap.needsUpdate = true; });      // 浮きは揺れ続けるので、影も描くたびに作り直す
   return lit.map((on, i) => (
     <Buoy
       key={i} position={PLACES[i]} kind={i % 2 ? "green" : "red"} lit={on}
@@ -37,7 +34,7 @@ export default function BuoyScene({ lit, onToggle, wind, moving }: BuoysProps & 
   return (
     <World weather={{ sun: -1, azimuth: -104, cover: 0.45, haze: 1.4 }} wind={wind} lamp moving={moving}>
       <Sky />
-      <Land key={lit.length} afloat>
+      <Land revision={lit.length} afloat>
         <Buoys lit={lit} onToggle={onToggle} />
       </Land>
       <Ocean />

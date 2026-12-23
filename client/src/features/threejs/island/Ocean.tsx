@@ -1,5 +1,5 @@
 // 海面：網を波の高さへ動かし、画素ごとに、映り込み・太陽の反射・水の色・泡を重ねる。
-// 計算の中身は「光・泡・水しぶき」で1つずつ作る。
+// 計算の中身は「海面の光」で1つずつ作る。
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";

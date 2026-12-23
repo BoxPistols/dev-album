@@ -1,4 +1,4 @@
-// 空：背景・日差し・まわりからの光。3つとも、同じ空の画像から作る
+// 空：背景とまわりからの光は空の画像から、日差しの色は、空と同じ大気の計算から作る
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
