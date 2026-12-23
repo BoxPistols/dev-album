@@ -106,16 +106,19 @@ export default function OceanGerstnerPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">波1本の式</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        波1本は、進む向き・波長・尖り具合の3つで決まります。頂点が波のどの位置にいるかを表す値<code>f</code>を作り、縦には<code>sin(f)</code>、横には<code>cos(f)</code>で動かします。
+        波1本は、進む向き・波長・尖り具合の3つで決まります。頂点が波のどの位置にいるかを表す値<code>theta</code>を作り、縦には<code>sin(theta)</code>、横には<code>cos(theta)</code>で動かします。
       </p>
-      <CodeBlock language="glsl" title="波1本ぶんの、頂点のずれ" code={`float k = 6.2831853 / wavelength;            // 波数：1mあたり何ラジアン進むか
-float c = sqrt(9.8 / k);                     // 速さ
-float f = k * (dot(dir, p.xz) - c * uTime);  // 波のどの位置にいるか
-float a = steep / k;                         // 振幅
+      <CodeBlock language="glsl" title="波1本ぶんの、頂点のずれ" code={`float k = 6.2831853 / wavelength;                  // 波数：1m進むごとに増えるラジアン
+float omega = sqrt(9.8 * k);                       // 角振動数：1秒ごとに増えるラジアン
+float theta = k * dot(dir, p.xz) - omega * uTime;  // 波のどの位置にいるか
+float a = steep / k;                               // 振幅
 
-p.x += dir.x * a * cos(f);   // 横：峰に向かって寄る
-p.y += a * sin(f);           // 縦
-p.z += dir.y * a * cos(f);   // 横`} />
+p.x += dir.x * a * cos(theta);   // 横：峰に向かって寄る
+p.y += a * sin(theta);           // 縦
+p.z += dir.y * a * cos(theta);   // 横`} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        資料によっては、縦を<code>cos</code>、横を<code>-sin</code>で書いています。波の始まる位置が4分の1周期ずれるだけで、波の形は同じです。
+      </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">値</th><th className="p-2 text-left">意味</th><th className="p-2 text-left">変えるとどうなるか</th></tr></thead>
@@ -128,8 +131,8 @@ p.z += dir.y * a * cos(f);   // 横`} />
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         振幅を直接決めずに尖り具合から求めているのは、波長の違う波でも同じ感覚で形を調整できるようにするためです。
-        速さの式<code>sqrt(9.8 / k)</code>は、深い水の波で成り立つ関係（重力加速度9.8m/s²と波数から速さが決まる）です。
-        この速さには、物理の式をそのまま使っています。長い波ほど速く進むという見え方が、これで揃います。この編の後半では、空の色や波の強さにも物理の式を使います。座標の1単位を1mとして扱っています。
+        角振動数の式<code>sqrt(9.8 * k)</code>は、深い水の波で成り立つ関係（重力加速度9.8m/s²と波数から、揺れの速さが決まる）です。
+        波が進む速さは<code>omega / k</code>、つまり<code>sqrt(9.8 / k)</code>になります。物理の式をそのまま使うので、長い波ほど速く進むという見え方が揃います。この編の後半では、空の色や波の強さにも物理の式を使います。座標の1単位を1mとして扱っています。
       </p>
 
       <InfoBox type="warning" title="波1本なら1まで、重ねるときは合計で考える">
@@ -188,9 +191,9 @@ const mat = new THREE.ShaderMaterial({
     void main() {
       vec3 p = position;
       float k = 6.2831853 / 6.0;                // 波長6m
-      float f = k * (position.x - sqrt(9.8 / k) * uTime);
+      float theta = k * position.x - sqrt(9.8 * k) * uTime;
       float a = 0.8 / k;                        // 尖り具合0.8
-      p.y += a * sin(f);
+      p.y += a * sin(theta);
       p.x += a * 0.0;   // 0.0を書き換える
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }\`,
@@ -201,9 +204,9 @@ renderer.setAnimationLoop((ms) => {
   mat.uniforms.uTime.value = ms / 1000;
   renderer.render(scene, camera);
 });`}
-          answer={`p.x += a * cos(f);`}
-          keywords={["cos(f)"]}
-          hints={["縦がsin(f)なら、横は4分の1周期ずれたcos(f)。この2つで頂点が円を描きます"]}
+          answer={`p.x += a * cos(theta);`}
+          keywords={["cos(theta)"]}
+          hints={["縦がsin(theta)なら、横は4分の1周期ずれたcos(theta)。この2つで頂点が円を描きます"]}
         />
       </div>
 

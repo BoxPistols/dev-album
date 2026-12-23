@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-ocean-wave-formula-source",
+    date: "2026-12-23",
+    title: "海の波のコードを、出典の式と見比べられる書き方にした",
+    description:
+      "Gerstner波の位置と、法線を求める式を、ページの下の出典に載っている式の順に書き直した。変数の名前も、出典に合わせてthetaとomegaにした。波の見た目は変わらない。",
+    category: "update",
+    link: "/threejs/ocean/normals",
+  },
+  {
     id: "2026-12-23-ocean-tools-and-page-zoom",
     date: "2026-12-23",
     title: "海のデモの上でも、Ctrlキーとホイールでページを拡大できるようにした",

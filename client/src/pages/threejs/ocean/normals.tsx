@@ -109,19 +109,25 @@ export default function OceanNormalsPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">式の微分：傾きを2本作り、外積で法線にする</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         法線は面に垂直な向きです。面の上で向きの違う2本の傾き（x方向に進んだときの変化と、z方向に進んだときの変化）が分かれば、その2本の外積が法線になります。
-        平らな板なら、傾きは<code>(1, 0, 0)</code>と<code>(0, 0, 1)</code>です。波1本ごとに、位置の式をxとzで微分したものをここへ足していきます。
+        平らな板なら、傾きは<code>(1, 0, 0)</code>と<code>(0, 0, 1)</code>です。波1本ごとに位置の式をxとzで微分して足し合わせ、最後に2本の傾きへまとめます。
       </p>
-      <CodeBlock language="glsl" title="波1本ぶんの傾きを足し、最後に外積を取る" code={`vec3 tangent = vec3(1.0, 0.0, 0.0);    // x方向の傾き
-vec3 binormal = vec3(0.0, 0.0, 1.0);   // z方向の傾き
+      <CodeBlock language="glsl" title="波1本ぶんの傾きを足し、最後に外積を取る" code={`vec2 rise = vec2(0.0);     // 高さの微分（x・z）
+vec3 gather = vec3(0.0);   // 横のずれの微分（x方向・斜め・z方向）
 
-// 波1本ごとに（位置の式のcosはsinに、sinはcosに変わる）
-tangent  += vec3(-d.x * d.x * steep * sin(f), d.x * steep * cos(f), -d.x * d.y * steep * sin(f));
-binormal += vec3(-d.x * d.y * steep * sin(f), d.y * steep * cos(f), -d.y * d.y * steep * sin(f));
+// 波1本ごとに（微分すると、sinはcosに、cosは-sinに変わる）
+rise += dir * steep * cos(theta);
+gather += steep * sin(theta) * vec3(dir.x * dir.x, dir.x * dir.y, dir.y * dir.y);
 
-// すべての波を足した後で
-vec3 n = normalize(cross(binormal, tangent));`} />
+// すべての波を足した後で、2本の傾きにまとめる
+vec3 alongX = vec3(1.0 - gather.x, rise.x, -gather.y);   // xに進めたとき
+vec3 alongZ = vec3(-gather.y, rise.y, 1.0 - gather.z);   // zに進めたとき
+vec3 n = normalize(cross(alongZ, alongX));`} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        外積は掛ける順番で向きが逆になります。<code>cross(binormal, tangent)</code>は、平らな板のとき<code>(0, 1, 0)</code>（真上）になる順番です。
+        振幅は<code>steep / k</code>で、微分すると<code>k</code>が掛かるので、式には<code>steep</code>だけが残ります。
+        <code>1.0 - gather.x</code>は、横に寄り集まって縮んだ後の幅です。x方向に進む波1本なら、尖り具合が1を超えると峰でこの値が負になり、面が裏返ります。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        外積は掛ける順番で向きが逆になります。<code>cross(alongZ, alongX)</code>は、平らな板のとき<code>(0, 1, 0)</code>（真上）になる順番です。
         逆にすると法線が下を向きます。このデモでは、面全体が周りの明かりを映して白くなります。ライトの当たり方で明るさを決める材質では、逆に暗くなります。
       </p>
 

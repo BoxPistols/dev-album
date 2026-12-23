@@ -32,27 +32,30 @@ const WAVES_GLSL = \`
   uniform float uSteep;     // 尖り具合の倍率
   uniform float uCount;     // 重ねる波の数
   uniform vec4 uWaves[16];
-  // 波1本ぶんのずれを返し、傾き（tangent・binormal）に足し込む
-  vec3 gerstner(vec4 w, float steep, vec3 p, inout vec3 tangent, inout vec3 binormal) {
-    float k = 6.2831853 / w.w;                  // 波数：1mあたり何ラジアン進むか
-    float c = sqrt(9.8 / k);                    // 速さ：波長が長いほど速い（深い水の波の性質）
-    vec2 d = normalize(w.xy);                   // 進む向き
-    float f = k * (dot(d, p.xz) - c * uTime);   // この頂点が、波のどの位置にいるか
-    float a = steep / k;                        // 振幅：尖り具合と波長から決まる
-    tangent += vec3(-d.x * d.x * steep * sin(f), d.x * steep * cos(f), -d.x * d.y * steep * sin(f));
-    binormal += vec3(-d.x * d.y * steep * sin(f), d.y * steep * cos(f), -d.y * d.y * steep * sin(f));
-    return vec3(d.x * a * cos(f), a * sin(f), d.y * a * cos(f));   // 横・縦・横
+  // 波1本を足す。offset：位置のずれ、rise：高さの微分（x・z）、gather：横のずれの微分（x方向・斜め・z方向）
+  void addWave(vec4 wave, float steep, vec2 at, inout vec3 offset, inout vec2 rise, inout vec3 gather) {
+    vec2 dir = normalize(wave.xy);                               // 進む向き
+    float k = 6.2831853 / wave.w;                                // 波数：1m進むごとに増えるラジアン
+    float omega = sqrt(9.8 * k);                                 // 角振動数：1秒ごとに増えるラジアン（深い水の波の性質）
+    float theta = k * dot(dir, at) - omega * uTime;              // この頂点が、波のどの位置にいるか
+    float up = steep * sin(theta), along = steep * cos(theta);   // 縦と、進む向き
+    offset += vec3(dir.x * along, up, dir.y * along) / k;        // 振幅はsteep / k
+    rise += dir * along;
+    gather += up * vec3(dir.x * dir.x, dir.x * dir.y, dir.y * dir.y);
   }
   // 元の位置pから、波で動いた後の位置と法線を求める。fineより短い波は足さない
   vec3 oceanAt(vec3 p, float fine, out vec3 n) {
-    vec3 tangent = vec3(1.0, 0.0, 0.0), binormal = vec3(0.0, 0.0, 1.0), q = p;
+    vec3 offset = vec3(0.0), gather = vec3(0.0);
+    vec2 rise = vec2(0.0);
     for (int i = 0; i < 16; i++) {
       float keep = fine > 0.0 ? smoothstep(fine, fine * 2.0, uWaves[i].w) : 1.0;
       float steep = uWaves[i].z * uSteep * step(float(i) + 0.5, uCount) * keep;
-      q += gerstner(uWaves[i], steep, p, tangent, binormal);
+      addWave(uWaves[i], steep, p.xz, offset, rise, gather);
     }
-    n = normalize(cross(binormal, tangent));
-    return q;
+    vec3 alongX = vec3(1.0 - gather.x, rise.x, -gather.y);       // 元の位置をxに進めたときの、動いた後の位置の変わり方
+    vec3 alongZ = vec3(-gather.y, rise.y, 1.0 - gather.z);       // zに進めたとき
+    n = normalize(cross(alongZ, alongX));
+    return p + offset;
   }
 \`;
 `;
