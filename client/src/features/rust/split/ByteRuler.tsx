@@ -44,22 +44,24 @@ export default function ByteRuler() {
           </li>
         ))}
       </ul>
-      <dl role="status" className="grid grid-cols-2 gap-2 text-foreground">
-        {[
-          { term: "text.chars().count()", value: `${chars.length}文字` },
-          { term: "text.len()", value: `${bytesOf(text).length}バイト` },
-        ].map(({ term, value }) => (
-          <div
-            key={term}
-            className="rounded-lg border border-border bg-card p-3"
-          >
-            <dt className="break-words font-mono text-xs text-muted-foreground">
-              {term}
-            </dt>
-            <dd className="mt-1 text-lg font-bold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div role="status">
+        <dl className="grid grid-cols-2 gap-2 text-foreground">
+          {[
+            { term: "text.chars().count()", value: `${chars.length}文字` },
+            { term: "text.len()", value: `${bytesOf(text).length}バイト` },
+          ].map(({ term, value }) => (
+            <div
+              key={term}
+              className="rounded-lg border border-border bg-card p-3"
+            >
+              <dt className="break-words font-mono text-xs text-muted-foreground">
+                {term}
+              </dt>
+              <dd className="mt-1 text-lg font-bold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </LabFrame>
   );
 }
