@@ -133,8 +133,10 @@ function place(el, from, to, rate, lowest, panel) {      // 枠の上の辺の�
 draw = () => {
   const list = panels(), ratio = renderer.getPixelRatio();
   for (const { film, eye, w, h } of list) {
-    if (eye.aspect !== w / h) {                          // 枠の形が変わったら、縦横比を合わせる
-      eye.aspect = w / h;
+    // 枠の形が変わったら、縦横比を合わせる。eye.aspectは、重ね描きのsetViewOffsetが
+    // 画素数に丸めた比へ書き換えるので、比べる相手には使わない
+    if (film.shape !== w / h) {
+      film.shape = eye.aspect = w / h;
       eye.updateProjectionMatrix();
       outline();
       redraw();

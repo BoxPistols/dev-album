@@ -1,5 +1,5 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
-import { collectProblems, openDemo, PATIENT, waitAbove } from "./demo";
+import { collectProblems, framesPass, openDemo, PATIENT, waitAbove } from "./demo";
 
 // 基礎編・応用編のデモ。ページの操作が、枠の中の3Dまで届くかを、枠の中に出る値の文字で確かめる
 
@@ -98,4 +98,34 @@ test("/threejs/applied/post-processing: にじみのパスを通して、エラ�
   await demo.waitForFunction(() => window.demoRecord.sent.bloomStrength?.[0] === 1.5, null, PATIENT);
   await expect(demo.locator("#error")).toBeEmpty();
   expect(problems).toEqual([]);
+});
+
+// 重ね描きのデモは、上限の枚数まで重ねたら描くのを休む。countは、画面に出すときに渡す、重ねた枚数
+const LAST_LAYER = 47;
+
+test("/threejs/applied/interaction: 画面の外で枠の大きさが変わって戻っても、もう一度描く", async ({ page }) => {
+  const demo = await openDemo(page, "/threejs/applied/interaction", "部品に触れると名前が、選ぶと説明が出る");
+  await waitAbove(demo, "count", LAST_LAYER);
+  const width = await demo.evaluate(() => window.innerWidth);
+  // 画面の外に出たことは、少し遅れてデモに届く。届く前に大きさを変えると描き直すので、何回か待つ
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await framesPass(demo, 10);
+  await page.setViewportSize({ width: 420, height: 800 });
+  await demo.waitForFunction((before) => window.innerWidth < before, width);
+  await framesPass(demo, 10);
+  await page.setViewportSize({ width: 480, height: 800 });
+  await demo.waitForFunction((before) => window.innerWidth === before, width);
+  await framesPass(demo, 10);
+  await demo.evaluate(() => { window.demoRecord.sent.count = [0]; });
+  await (await demo.frameElement()).scrollIntoViewIfNeeded();
+  await waitAbove(demo, "count", 0);
+});
+
+test.describe("画素の比が端数の画面", () => {
+  test.use({ deviceScaleFactor: 1.25 });
+
+  test("/threejs/basics/camera: 重ね描きが、最後の枚数まで進む", async ({ page }) => {
+    const demo = await openDemo(page, "/threejs/basics/camera", "カメラに写る範囲を、外から見る");
+    await waitAbove(demo, "count", LAST_LAYER);
+  });
 });
