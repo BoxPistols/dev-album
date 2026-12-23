@@ -2,6 +2,7 @@
 // 書式と規則はsources.tsと同じ（引用は逐語のみ）。
 // 論文の多くはPDFで配られていて、本文を機械で照合できない。著者の公開実装や、論文名を挙げている公式の実装を出典にしている。
 import type { Source } from "./sources";
+import { THREEJS_BASICS_SOURCES } from "./sources-threejs-basics";
 import { THREEJS_DATAVIZ_SOURCES } from "./sources-threejs-dataviz";
 import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
 import { THREEJS_PRACTICAL_SOURCES } from "./sources-threejs-practical";
@@ -331,6 +332,7 @@ const OCEAN_SOURCES: Source[] = [
 
 /** 編ごとに書いた出典を、1つにまとめたもの */
 export const THREEJS_SOURCES: Source[] = [
+  ...THREEJS_BASICS_SOURCES,
   ...OCEAN_SOURCES,
   ...THREEJS_DATAVIZ_SOURCES,
   ...THREEJS_GAME_SOURCES,

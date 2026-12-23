@@ -331,7 +331,8 @@ new GLTFLoader().load('/models/keeper-house.glb', (gltf) => {
   house.traverse((part) => {
     if (!part.isMesh) return;
     part.receiveShadow = true; // ほかの物の影を受ける
-    part.castShadow = false; // ここを書き換える
+    // 次の行を書き換える
+    part.castShadow = false;
   });
   scene.add(house);
   renderer.render(scene, camera);

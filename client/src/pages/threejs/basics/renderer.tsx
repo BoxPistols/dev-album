@@ -272,7 +272,8 @@ renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
 // 明るさを画面の範囲に収める計算と、その前に掛ける倍率
-renderer.toneMapping = THREE.NoToneMapping;  // ここを書き換える
+// 次の行を書き換える
+renderer.toneMapping = THREE.NoToneMapping;
 renderer.toneMappingExposure = 0.2;
 
 // 夕方の光。日の当たる壁の明るさは、1を大きく超える

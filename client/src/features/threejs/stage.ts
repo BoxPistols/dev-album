@@ -1,7 +1,7 @@
 // 基礎編・応用編・データ可視化編と、海のシェーダー編の前半のプレビューで共通に使う土台。
 // プレビューは素のThree.js（グローバルのTHREE）で動くので、各デモはこの文字列の後ろに自分のコードをつなぐ。
 
-const SCREEN = `// ---- 土台：レンダラー・シーン・カメラ ----
+const SCREEN = `// ---- 土台：レンダラー・場面・カメラ ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -115,7 +115,7 @@ renderer.setAnimationLoop((ms) => {
 });
 `;
 
-/** 土台：レンダラー・シーン・カメラと、視点を回す・寄る操作（マウス・指・キーボード） */
+/** 土台：レンダラー・場面・カメラと、視点を回す・寄る操作（マウス・指・キーボード） */
 export const STAGE = SCREEN + VIEW + LOOP;
 
 /** 視点の操作を外した土台。`OrbitControls`のような、別の操作を付けるデモで使う */

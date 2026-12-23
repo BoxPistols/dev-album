@@ -41,6 +41,9 @@ export default function ScenePage() {
         <p>
           このページでは、短いコードで1枚の絵を描き、それを立体に見える絵へ変えます。続けて、基礎編と応用編を通して使う灯台の模型を回し、たくさんの部品をまとめて動かす仕組みを確かめます。
         </p>
+        <p>
+          基礎編と応用編のコードは、このサイトのプレビューに合わせて、Three.js 0.160.1で動きます。本文に出てくるr160やr183は、Three.jsのバージョンの番号です。r160は0.160と同じ物を指します。
+        </p>
       </WhyNowBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">最小のコードで、1枚描く</h2>
@@ -214,7 +217,8 @@ add(scene, new THREE.CylinderGeometry(0.42, 0.48, 0.5, 64), 0xb02a20, 1.95);
 
 // 灯室：床・灯・屋根・飾りを、1つの入れ物にまとめる
 const lantern = new THREE.Group();
-lantern.position.y = 1.5; // ここを書き換える
+// 次の行を書き換える
+lantern.position.y = 1.5;
 scene.add(lantern);
 add(lantern, new THREE.CylinderGeometry(0.58, 0.52, 0.1, 64), 0xf1ece2, 0.05);
 add(lantern, new THREE.CylinderGeometry(0.26, 0.26, 0.4, 64), 0xffd27a, 0.3);

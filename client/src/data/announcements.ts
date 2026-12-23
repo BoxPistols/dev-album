@@ -20,6 +20,114 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-basics-scene",
+    date: "2026-12-23",
+    title: "はじめの1ページを、立方体から灯台までつながる内容に改訂",
+    description:
+      "平らな四角が立体に見えるまでを1段ずつ書き換え、続けて灯台の模型で親子関係を試せる。基礎編と応用編のデモは、どのページも同じ灯台を使う。",
+    category: "update",
+    link: "/threejs/basics/scene",
+  },
+  {
+    id: "2026-12-23-threejs-basics-camera",
+    date: "2026-12-23",
+    title: "カメラのページに、写る範囲を外から見るデモとレンズのぼけを追加",
+    description:
+      "画角・距離・手前と奥の限界を動かすと、カメラの外から見た図と、撮った絵が一緒に変わる。遠くの面がちらつく理由と、nearの決め方も数値で示している。",
+    category: "update",
+    link: "/threejs/basics/camera",
+  },
+  {
+    id: "2026-12-23-threejs-basics-renderer",
+    date: "2026-12-23",
+    title: "レンダラーのページに、設定の見比べと、重ねて描く仕組みを追加",
+    description:
+      "画素の比・輪郭・影・トーンマッピングを、左右に並べた灯台で見比べられる。位置を少しずつずらして何枚も描き、平均して輪郭と影をなめらかにする方法も扱う。",
+    category: "update",
+    link: "/threejs/basics/renderer",
+  },
+  {
+    id: "2026-12-23-threejs-basics-geometry",
+    date: "2026-12-23",
+    title: "ジオメトリのページで、灯台を部品までばらせるように",
+    description:
+      "三角形の網と面の向きを見ながら分割数を変え、続けて灯台を部品に分けて、どの形でできているかを調べられる。角を丸めた形の作り方も載せた。",
+    category: "update",
+    link: "/threejs/basics/geometry",
+  },
+  {
+    id: "2026-12-23-threejs-basics-material",
+    date: "2026-12-23",
+    title: "マテリアルのページに、粗さと金属らしさの一覧を追加",
+    description:
+      "粗さと金属らしさを変えた球を並べ、周りの映り込みを消したときの差も確かめられる。塗料・ガラス・金属などの作り分けは、同じ形を並べて示している。",
+    category: "update",
+    link: "/threejs/basics/material",
+  },
+  {
+    id: "2026-12-23-threejs-basics-light",
+    date: "2026-12-23",
+    title: "ライトのページに、昼・夕方・夜の照らし分けを追加",
+    description:
+      "光の種類を1つずつ当てて影の形を比べ、同じ灯台を3つの時間帯で照らせる。強さの単位と、影の設定の決め方も表と図でまとめている。",
+    category: "update",
+    link: "/threejs/basics/light",
+  },
+  {
+    id: "2026-12-23-threejs-applied-textures",
+    date: "2026-12-23",
+    title: "テクスチャのページに、石と木の画像を1枚ずつ足すデモを追加",
+    description:
+      "色・凹凸・粗さの画像を順に貼り、灯台の足もとが変わる様子を見比べられる。画像の点と面の点の対応（UV）と、使うメモリの求め方も扱う。",
+    category: "update",
+    link: "/threejs/applied/textures",
+  },
+  {
+    id: "2026-12-23-threejs-applied-model-loading",
+    date: "2026-12-23",
+    title: "モデル読み込みのページを、灯台守の家を題材に改訂",
+    description:
+      "自作のglTFの模型を読み込み、部品の一覧・風見の動き・夜の明かりを試せる。大きさの合わせ方と、ファイルを軽くする手順も載せた。",
+    category: "update",
+    link: "/threejs/applied/model-loading",
+  },
+  {
+    id: "2026-12-23-threejs-applied-interaction",
+    date: "2026-12-23",
+    title: "インタラクションのページに、部品の説明が出るデモを追加",
+    description:
+      "灯台の部品に触れると名前が、選ぶと説明が出る。マウス・指・キーボードのどれでも選べる作り方を、当たりを調べる形と一緒に説明している。",
+    category: "update",
+    link: "/threejs/applied/interaction",
+  },
+  {
+    id: "2026-12-23-threejs-applied-responsive",
+    date: "2026-12-23",
+    title: "レスポンシブのページに、枠の幅を変えられるデモを追加",
+    description:
+      "縦横比の更新と、カメラの距離の調整を別々に切り替え、3基の灯台が枠に収まる条件を確かめられる。",
+    category: "update",
+    link: "/threejs/applied/responsive",
+  },
+  {
+    id: "2026-12-23-threejs-applied-orbit-controls",
+    date: "2026-12-23",
+    title: "OrbitControlsのページに、カメラの動きを外から見るデモを追加",
+    description:
+      "慣性・距離・角度の範囲を変えると、カメラが動ける面が一緒に変わる。スマートフォンでページを送れる設定と、キーボードでの操作も扱う。",
+    category: "update",
+    link: "/threejs/applied/orbit-controls",
+  },
+  {
+    id: "2026-12-23-threejs-applied-post-processing",
+    date: "2026-12-23",
+    title: "ポストプロセスのページに、にじみの途中の絵を見るデモを追加",
+    description:
+      "夜の灯台を題材に、明るい所の抜き出し・ぼかし・足し合わせを1段ずつ見られる。強さ・広がり・しきい値の役割を、途中の絵と対応させている。",
+    category: "update",
+    link: "/threejs/applied/post-processing",
+  },
+  {
     id: "2026-12-23-threejs-ocean-sky-clouds",
     date: "2026-12-23",
     title: "海のシェーダー編の雲を、輪郭のはっきりした積雲に改訂",

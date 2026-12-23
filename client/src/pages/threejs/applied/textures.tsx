@@ -203,7 +203,7 @@ export default function TexturesPage() {
 
       <h2 className="text-2xl font-bold mt-10 mb-4">画像ファイルを読み込む</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        写真から作った素材など、画像ファイルを貼るときは<code>TextureLoader</code>を使います。設定する所は、<code>CanvasTexture</code>と同じです。
+        写真など、画像ファイルを貼るときは<code>TextureLoader</code>を使います。設定する所は、<code>CanvasTexture</code>と同じです。
       </p>
       <CodeBlock
         language="js"
@@ -303,7 +303,8 @@ const paving = new THREE.CanvasTexture(paper);
 paving.colorSpace = THREE.SRGBColorSpace;
 paving.wrapS = paving.wrapT = THREE.RepeatWrapping;
 paving.anisotropy = 8;
-paving.repeat.set(1, 1); // ここを書き換える
+// 次の行を書き換える
+paving.repeat.set(1, 1);
 
 // 突堤：幅2.4・長さ12。上の面に石畳を貼る
 add(new THREE.BoxGeometry(2.4, 1, 12), { color: 0x8f8b83 }, 0, -0.5, -2);

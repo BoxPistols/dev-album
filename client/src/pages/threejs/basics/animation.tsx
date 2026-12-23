@@ -200,7 +200,8 @@ for (let i = 0; i < 4; i++) {
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
-  const delta = 0;                              // ここを書き換える
+  // 次の行を書き換える
+  const delta = 0;
   blades.rotation.z -= 2 * delta;               // 1秒に2ラジアン
   renderer.render(scene, camera);
 }

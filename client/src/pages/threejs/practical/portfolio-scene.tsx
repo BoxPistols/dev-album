@@ -351,7 +351,8 @@ function Sea() {
 }
 
 function Lighthouse({ evening }) {
-  const power = 0;                              // ここを書き換える
+  // 次の行を書き換える
+  const power = 0;
   return (
     <group>
       <mesh position-y={1.1} castShadow receiveShadow>

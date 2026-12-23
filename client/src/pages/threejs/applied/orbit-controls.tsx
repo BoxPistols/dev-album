@@ -313,7 +313,8 @@ add(new THREE.BoxGeometry(0.26, 0.5, 0.1).rotateX(-0.12), 0x6a4a30, 0, 0.24, 0.4
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1, 0);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI;               // ここを書き換える
+// 次の行を書き換える
+controls.maxPolarAngle = Math.PI;
 function animate() {
   requestAnimationFrame(animate);
   controls.update();

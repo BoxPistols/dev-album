@@ -293,7 +293,8 @@ globe.position.y = lamp.position.y = 0.62;
 lamp.shadow.mapSize.set(1024, 1024);
 lamp.shadow.camera.near = 0.1;  // 灯の近くの柱と手すりも、影に入れる
 lamp.shadow.radius = 3;
-lamp.castShadow = false;  // ここを書き換える
+// 次の行を書き換える
+lamp.castShadow = false;
 scene.add(globe, lamp);
 
 renderer.render(scene, camera);`}

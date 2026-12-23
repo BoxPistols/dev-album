@@ -34,11 +34,11 @@ test.describe('CodingChallenge プレビュー', () => {
     expect(count).toBeGreaterThanOrEqual(1);
   });
 
-  test('Three.js Scene: 左右分割で3Dキャンバスが表示される', async ({ page }) => {
+  test('Three.js Scene: 書き換えられるコードの枠に、3Dのキャンバスが表示される', async ({ page }) => {
     await page.goto('/threejs/basics/scene');
-    // Three.js の canvas 要素が存在する
-    const canvas = page.locator('canvas').first();
-    await expect(canvas).toBeVisible({ timeout: 10_000 });
+    // 3Dは、ページではなくプレビューの枠の中に描かれる
+    const canvas = page.frameLocator('iframe[title="プレビュー: 立方体を1枚描く"]').locator('canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
   });
 });
 

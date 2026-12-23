@@ -1,6 +1,6 @@
 import { themes, type PrismTheme } from 'prism-react-renderer';
 
-// vsDarkの一部の色は、コードの背景 #1e1e2e の上でWCAG AA（4.5:1）を満たさない。その色だけ、色相を保った近い色へ替える。
+// vsDarkの一部の色は、コードの背景（#1e1e2e）の上でWCAG AA（4.5:1）を満たさない。その色だけ、色相を保った近い色へ替える。
 // 実測（対 #1e1e2e）: prolog rgb(0,0,128)=1.02 / constant rgb(100,102,149)=3.03 / punctuation #808080=4.15
 const AA_CONTRAST_FIXES: Record<string, string> = {
   'rgb(0, 0, 128)': '#569cd6', // prolog: 1.02 → 5.56

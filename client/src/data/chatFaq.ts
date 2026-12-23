@@ -213,7 +213,7 @@ export const faqEntries: FaqEntry[] = [
     keywords: ["シーン", "カメラ", "レンダラー", "基本", "構成"],
     answer:
       "**シーン**はオブジェクトを配置する空間、**カメラ**は視点、**レンダラー**はシーンを画面に描画する役割です。この 3 つが Three.js の基本構成です。",
-    relatedPages: ["/threejs/basics/scene-camera-renderer"],
+    relatedPages: ["/threejs/basics/scene"],
   },
 
   // ── Claude Code マニュアル ──

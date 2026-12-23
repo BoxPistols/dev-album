@@ -283,7 +283,8 @@ for (let i = 0; i < 5; i++) {
 }
 const map = new THREE.CanvasTexture(pen.canvas);
 map.colorSpace = THREE.SRGBColorSpace;
-const tower = new THREE.CylinderGeometry(0.5, 0.5, 2.2, 8);      // ここを書き換える
+// 次の行を書き換える
+const tower = new THREE.CylinderGeometry(0.5, 0.5, 2.2, 8);
 add(tower, { map }, 1.34);
 
 // 見晴らし台・灯室・屋根・てっぺんの玉

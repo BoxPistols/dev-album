@@ -223,7 +223,8 @@ for (let i = 0; i < 6; i++) {
 const width = innerWidth;
 const height = innerHeight;
 renderer.setSize(width, height);
-camera.aspect = 16 / 9;                         // ここを書き換える
+// 次の行を書き換える
+camera.aspect = 16 / 9;
 camera.updateProjectionMatrix();
 renderer.render(scene, camera);`}
         answer={`camera.aspect = width / height;`}

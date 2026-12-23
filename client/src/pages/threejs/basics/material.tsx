@@ -251,7 +251,8 @@ scene.add(sun);
 const wall = new THREE.MeshStandardMaterial({ color: 0xe9e6dd, roughness: 0.6 });
 const red = new THREE.MeshStandardMaterial({ color: 0xb02a20, roughness: 0.6 });
 const pane = new THREE.MeshStandardMaterial({ color: 0x0c1a20, roughness: 0.05 });
-const brass = new THREE.MeshStandardMaterial({ color: 0xd8a648, roughness: 0.25 });  // ここを書き換える
+// 次の行を書き換える
+const brass = new THREE.MeshStandardMaterial({ color: 0xd8a648, roughness: 0.25 });
 
 // 部品を1つ作って、壁の手前に置く
 function add(geometry, material, x, y, z) {
