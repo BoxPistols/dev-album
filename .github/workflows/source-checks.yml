@@ -134,8 +134,9 @@ jobs:
 
       # 失敗した検査があれば issue を作る / 既存の issue に追記する。
       # ステップの出力は env 経由で渡す（untrusted な式を run に直挿ししない）
+      # 人が実行を止めたときは報告しない。測れていないだけの検査が「失敗」と書かれてしまう
       - name: 失敗を issue に報告
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
