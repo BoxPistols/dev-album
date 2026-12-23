@@ -11,7 +11,7 @@ Rustの入門マニュアル（`rust`）。対象はTypeScript/JavaScriptを書�
 - 明細は送信も保存もしない。ブラウザの中だけで読む
 - 読者は、最後のページまで進むと、自分のGitHub Pagesでアプリを公開している
 
-完成形の正本は`tutorials/rust/meisai`。`docs/`が公開される画面で、このサイトも同じファイルを`/apps/meisai/`の下で配信する（画面のURLは`/apps/meisai/index.html`）。はじめのページの画面はこのサイトの見た目に合わせたReactだが、呼んでいるRustは`docs/pkg`の同じwasm。
+完成形の正本は`tutorials/rust/meisai`。`docs/`が公開される画面で、このサイトも同じファイルを`/apps/meisai/`の下で配信する（画面のURLは`/apps/meisai/index.html`）。はじめのページの画面はこのサイトの見た目に合わせたReactだが、呼んでいるRustは`docs/pkg`の同じwasm。wasmを読み込むまでは、同じwasmで取っておいたサンプルの結果（`home/sample-result.json`）を出し、読み込みの前後で下の本文が動かないようにする。
 
 ## 講座の決まり
 - F1: 最初のページで、完成したアプリを触れるようにする
@@ -73,7 +73,7 @@ STEP 11の`Month::previous`は、1月の前の月を正しく返さない。サ�
 
 ## 正しさの確かめ方
 - `pnpm check:rust`: コード例をrustcに通し、各stepで`cargo run`などを動かして、`recorded.json`と比べる。変えたら`--write`で取り直す
-- `rust.test.ts`: コードと記録のずれ、図の行と持ち主の数、wasmが古くなっていないこと、wasmの集計結果を確かめる
+- `rust.test.ts`: コードと記録のずれ、図の行と持ち主の数、wasmが古くなっていないこと、wasmの集計結果、`sample-result.json`がいまの結果と同じことを確かめる
 - `rust-pages.test.tsx`: 前のstepから増えた行が、そのページにすべて載っていることを確かめる（stepどうしの食い違いも、ここで見つかる）
 - CI（`tutorials-rust.yml`）: 各stepの整形・clippy・テスト・wasmのビルドを、Rustの講座に触れたPRで走らせる
 - e2e: 読者が公開する画面（`/apps/meisai/index.html`）で、CSVを選んで結果が出ることを確かめる

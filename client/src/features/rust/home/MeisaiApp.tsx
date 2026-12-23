@@ -11,7 +11,6 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import sampleCsv from "@tutorials/rust/meisai/docs/sample.csv?raw";
 import {
   LOADING,
   LOAD_FAILED,
@@ -25,11 +24,10 @@ import {
   type Total,
 } from "../core/meisai";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../ui/buttons";
+import { SAMPLE_FILE } from "./sample";
+import sampleResult from "./sample-result.json";
 
-const SAMPLE: Picked = {
-  files: [{ name: "サンプルの明細", text: sampleCsv }],
-  unread: [],
-};
+const SAMPLE: Picked = { files: [SAMPLE_FILE], unread: [] };
 const MAX_BYTES = 5 * 1024 * 1024;
 const SHOP_LIMIT = 5;
 const SKIPPED_LIMIT = 5;
@@ -219,10 +217,11 @@ export default function MeisaiApp() {
   // 続けて選んだとき、先に選んだ明細で上書きしない
   const latest = useRef(0);
   const state = useMeisai();
-  const result = useMemo(
-    () => (state === "ready" ? analyzeFiles(picked.files) : null),
-    [state, picked],
-  );
+  const result = useMemo(() => {
+    if (state === "ready") return analyzeFiles(picked.files);
+    // 読み込みが終わったときに、下の本文をずらさない。サンプルなら、同じ結果を先に出しておける
+    return state === "loading" && picked === SAMPLE ? sampleResult : null;
+  }, [state, picked]);
 
   const pick = async (files: File[]) => {
     const id = ++latest.current;

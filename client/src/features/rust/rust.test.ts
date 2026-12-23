@@ -13,6 +13,7 @@ import {
   wasmInput,
 } from "./core/record-input";
 import type { RecordedFile, RunSpec } from "./core/records";
+import { SAMPLE_FILE } from "./home/sample";
 import type { Fix } from "./ui/FixLab";
 import type { Scene } from "./ui/OwnershipStepper";
 
@@ -154,6 +155,14 @@ describe("明細アプリ（WebAssembly）", () => {
       items.reduce((total, item) => total + item.yen, 0);
     expect(sum(report.months)).toBe(107_250);
     expect(sum(report.shops)).toBe(107_250);
+  });
+
+  it("最初のページが先に出しておく結果は、いまのアプリの結果と同じ", async () => {
+    // 違うときは`pnpm test rust.test -u`で取り直す
+    const result = JSON.stringify(analyzeFiles([SAMPLE_FILE]), null, 2);
+    await expect(`${result}\n`).toMatchFileSnapshot(
+      "./home/sample-result.json",
+    );
   });
 
   it("空の明細と、列の足りない明細は理由を投げる", () => {
