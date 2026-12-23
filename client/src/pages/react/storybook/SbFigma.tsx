@@ -762,9 +762,9 @@ jobs:
             <InfoBox type="warning" title="Chromatic の無料枠">
               <p>
                 Chromatic の無料プランでは月 5,000 スナップショットまで利用できます。
-                ストーリー数が多いプロジェクトでは、<code>--only-changed</code> オプションで
-                変更のあったストーリーだけテストすることで、スナップショット数を節約できます。
-                <code>npx chromatic --only-changed</code> で実行します。
+                変更の影響を受けるストーリーだけを撮影するTurboSnapを使うと、スナップショット数を節約できます。
+                Chromatic CLI 19.0.0以降のStorybookのビルドでは、CIで10回ビルドを終えたあと自動で有効になります。
+                それより前のバージョンでは<code>npx chromatic --only-changed</code>で有効にします。
               </p>
             </InfoBox>
           </section>

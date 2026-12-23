@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-codex-plans",
+    date: "2026-12-23",
+    title: "Codexのプラン別の使える範囲と利用枠を、12月時点の料金ページに合わせた",
+    description:
+      "FreeとGoはデスクトップアプリでの利用、CLIやIDE拡張はPlus以上とされるようになった。利用枠の目安、Proの価格、上限に達したあとの続け方も更新した。",
+    category: "fix",
+    link: "/claude-code/ai-coding-agents/openai-codex",
+  },
+  {
+    id: "2026-12-23-chromatic-turbosnap",
+    date: "2026-12-23",
+    title: "ChromaticのTurboSnapが既定で有効になったことを反映した",
+    description:
+      "Chromatic CLI 19.0.0以降のStorybookのビルドでは、変更の影響を受けるストーリーだけの撮影が自動で有効になる。--only-changedを使うのはそれより前のバージョン。",
+    category: "fix",
+    link: "/react/storybook/figma",
+  },
+  {
+    id: "2026-12-23-edge-runtime-deprecated",
+    date: "2026-12-23",
+    title: "Next.js 16.3からのEdge Runtimeの扱いを書き直した",
+    description:
+      "runtimeにedgeを指定する書き方は非推奨になり、指定を外してNode.jsランタイムで動かすよう案内されている。",
+    category: "fix",
+    link: "/infra/edge/edge-functions",
+  },
+  {
     id: "2026-12-23-claude-code-models-december",
     date: "2026-12-23",
     title: "Claude Codeの既定モデルとeffort、Fast Modeの説明を、12月時点の公式ドキュメントに合わせた",

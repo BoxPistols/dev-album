@@ -357,7 +357,7 @@ git push origin feature/new-header
             <InfoBox type="success" title="HTTPS は自動">
               <p>
                 Vercel はカスタムドメインに対して SSL/TLS 証明書を自動的に発行し、更新も自動で行います。
-                証明書の発行にはLet's Encryptを使います。
+                証明書の発行には既定でLet's Encryptを使い、使えないときは別の認証局へ自動で切り替わります。
                 すべてのサイトが最初から HTTPS で配信されます。
               </p>
             </InfoBox>

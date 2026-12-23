@@ -475,9 +475,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
     url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "RateLimit header fields for HTTP draft-ietf-httpapi-ratelimit-headers-11",
+      "RateLimit header fields for HTTP draft-ietf-httpapi-ratelimit-headers-12",
     ],
     usedByFiles: [
       "client/src/pages/api/build/RateLimiting.tsx",
@@ -2051,9 +2051,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "vercel.com/docs/functions/runtimes/edge",
     url: "https://vercel.com/docs/functions/runtimes/edge",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "We recommend migrating from edge to Node.js for improved performance and",
+      "Vercel recommends [migrating to Node.js](/docs/functions/runtimes/node-js) for improved performance and reliability.",
     ],
     usedByFiles: [
       "client/src/pages/infra/edge/EdgeFunctions.tsx",

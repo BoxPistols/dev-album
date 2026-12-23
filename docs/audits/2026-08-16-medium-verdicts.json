@@ -3064,9 +3064,9 @@
   "claim": "Let's Encrypt を使用しており、追加費用は一切かかりません。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://vercel.com/docs/domains/working-with-ssl",
-  "quote": "Vercel will automatically try to generate a certificate for every domain once it is added to a project, regardless of if it was registered through Vercel or not. [...] Vercel uses Let's Encrypt for certificates.",
+  "quote": "Vercel will automatically try to generate a certificate for every domain once it is added to a project, regardless of if it was registered through Vercel or not. [...] Vercel uses Let's Encrypt by default for custom domain certificates and fails over automatically to Google Trust Services and then ZeroSSL.",
   "correction": "",
-  "evidence": "https://vercel.com/docs/domains/working-with-ssl（last_updated: 2026-06-08）を WebFetch で取得し、CA が Let's Encrypt である記述を逐語確認。自動発行は同ページの「Vercel will automatically try to generate a certificate for every domain once it is added to a project, regardless of if it was registered through Vercel or not.」と https://vercel.com/docs/domains/custom-SSL-certificate.md の「By default, Vercel provides all domains with custom SSL certificates.」で裏取り。費用面は https://vercel.com/docs/cdn-security/encryption の「Vercel automatically generates SSL certificates for these unique URLs at no cost.」が該当するが、この at no cost の文言はデプロイ固有 URL（*.vercel.app）にスコープされている。カスタムドメイン側について「無料」と明言した文はドキュメント上に見当たらないものの、https://vercel.com/docs/limits.md と https://vercel.com/docs/plans/hobby.md の課金項目一覧を全件確認して SSL 証明書の課金行が存在しないことも確認した（Enterprise が任意でアップロードする custom SSL のみ別扱い）。 2026-08-23 に https://vercel.com/docs/domains/working-with-ssl を取得し直した。元の引用には Markdown のリンク記法（[HTTP-01 challenge method](https://letsencrypt.org/...)）が混ざっていたので、装飾の無い逐語 2 文に取り直し、プロジェクトへ追加した全ドメインに対して証明書が自動生成される旨を足した。費用については 'free' / 'cost' / 'charge' / 'price' / 'included' / 'plan' を全文 grep して 0 件で、追加費用が一切かからないと述べた文はこのページに無い。 2026-11-07再照合: LetsEncryptの表記がLet's Encryptに直り、自動発行とLet's Encryptの利用は確認できるが、このページに費用の記述は無い。"
+  "evidence": "https://vercel.com/docs/domains/working-with-ssl（last_updated: 2026-06-08）を WebFetch で取得し、CA が Let's Encrypt である記述を逐語確認。自動発行は同ページの「Vercel will automatically try to generate a certificate for every domain once it is added to a project, regardless of if it was registered through Vercel or not.」と https://vercel.com/docs/domains/custom-SSL-certificate.md の「By default, Vercel provides all domains with custom SSL certificates.」で裏取り。費用面は https://vercel.com/docs/cdn-security/encryption の「Vercel automatically generates SSL certificates for these unique URLs at no cost.」が該当するが、この at no cost の文言はデプロイ固有 URL（*.vercel.app）にスコープされている。カスタムドメイン側について「無料」と明言した文はドキュメント上に見当たらないものの、https://vercel.com/docs/limits.md と https://vercel.com/docs/plans/hobby.md の課金項目一覧を全件確認して SSL 証明書の課金行が存在しないことも確認した（Enterprise が任意でアップロードする custom SSL のみ別扱い）。 2026-08-23 に https://vercel.com/docs/domains/working-with-ssl を取得し直した。元の引用には Markdown のリンク記法（[HTTP-01 challenge method](https://letsencrypt.org/...)）が混ざっていたので、装飾の無い逐語 2 文に取り直し、プロジェクトへ追加した全ドメインに対して証明書が自動生成される旨を足した。費用については 'free' / 'cost' / 'charge' / 'price' / 'included' / 'plan' を全文 grep して 0 件で、追加費用が一切かからないと述べた文はこのページに無い。 2026-11-07再照合: LetsEncryptの表記がLet's Encryptに直り、自動発行とLet's Encryptの利用は確認できるが、このページに費用の記述は無い。 2026-12-23再照合: Let's Encryptは既定で、使えないときは別の認証局へ切り替わると変わった。本文も直した。"
  },
  {
   "file": "threejs/practical/portfolio-scene.tsx",
@@ -3118,9 +3118,9 @@
   "claim": "Node.js / Python / Go ランタイム",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://vercel.com/docs/functions/runtimes",
-  "quote": "Vercel Functions support the following official runtimes: […] The Node.js runtime takes an entrypoint of a Node.js function, builds its dependencies (if any) and bundles them into a Vercel Function. […] The Python runtime runs ASGI and WSGI applications, such as FastAPI, Flask, and Django, as Vercel Functions. […] The Go runtime takes in a Go program that defines a singular HTTP handler and outputs it as a Vercel Function.",
+  "quote": "| [Node.js](/docs/functions/runtimes/node-js) | Run JavaScript or TypeScript handlers with access to Node.js APIs. | [...] | [Python](/docs/functions/runtimes/python) | Deploy ASGI or WSGI applications such as FastAPI, Flask, and Django. |",
   "correction": "",
-  "evidence": "引用を、表の罫線ごと貼っていた形から、各ランタイムの説明文（表内の連続した 1 文）だけを中略記号で繋ぐ形に取り直した（https://vercel.com/docs/functions/runtimes、last_updated 2026-07-29）。Node.js / Python / Go の 3 つがいずれも Official runtimes に掲載されている。補足として公式ランタイムは他に Bun / Rust / Ruby / Wasm も含むため、教材の 3 つは正しいが網羅ではない。また Vercel は現在この機能を『Serverless Functions』ではなく『Vercel Functions』と呼称している。"
+  "evidence": "引用を、表の罫線ごと貼っていた形から、各ランタイムの説明文（表内の連続した 1 文）だけを中略記号で繋ぐ形に取り直した（https://vercel.com/docs/functions/runtimes、last_updated 2026-07-29）。Node.js / Python / Go の 3 つがいずれも Official runtimes に掲載されている。補足として公式ランタイムは他に Bun / Rust / Ruby / Wasm も含むため、教材の 3 つは正しいが網羅ではない。また Vercel は現在この機能を『Serverless Functions』ではなく『Vercel Functions』と呼称している。 2026-12-23再照合: 一覧が表に変わった。Node.js・Pythonの行を引用にした。Goの行も同じ表にあり（Deploy a Go HTTP server）、3つとも公式ランタイムのまま。"
  },
  {
   "file": "infra/hosting/Vercel.tsx",
@@ -3388,9 +3388,9 @@
   "claim": "ストーリー数が多いプロジェクトでは、--only-changed オプションで変更のあったストーリーだけテストすることで、スナップショット数を節約できます。npx chromatic --only-changed で実行します。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://www.chromatic.com/docs/turbosnap/setup",
-  "quote": "Enable TurboSnap by running Chromatic's CLI with the --only-changed option. Alternatively, you can use the onlyChanged option for the Chromatic GitHub action. It will build and test stories that may have been affected by the Git changes since the last build. [...] When using TurboSnap, your builds may complete in less time using fewer snapshots.",
+  "quote": "On Chromatic CLI versions before 19.0.0, TurboSnap is off until you turn it on with the --only-changed flag or the onlyChanged: true option.",
   "correction": "",
-  "evidence": "https://chromatic.com/docs/llms/turbosnap/setup.txt（レンダリング先 https://www.chromatic.com/docs/turbosnap/setup は curl で HTTP 200）の冒頭を引用。同ページ「Configure」節にも「To enable TurboSnap for your project, add the `--only-changed` flag to your `chromatic` script」とあり、package.json 例は \"chromatic\": \"chromatic --only-changed\"。スナップショット節約は https://chromatic.com/docs/llms/turbosnap.txt の「Chromatic will _not_ capture a new snapshot for stories that do not have associated code changes. This results in faster test runs and reduces the number of billed snapshots.」で裏付け。オプション名の正本として Configuration reference (https://www.chromatic.com/docs/configure) も確認し、onlyChanged / Flag: --only-changed / Type: glob | boolean / Default: false / 「Enables TurboSnap. Runs Chromatic for stories affected by files and dependencies that have changed since the baseline build」と一致。npx 実行形態は https://chromatic.com/docs/llms/cli.txt の「If you don't install `chromatic` as a dependency, `npx` automatically downloads and runs the latest version.」で成立。npm view chromatic version = 18.2.0 でパッケージ実在も確認。 2026-08-23 に https://www.chromatic.com/docs/turbosnap/setup を取得し直し、--only-changed の直後にある「Git の変更に影響されうるストーリーだけをビルド・テストする」文と、「fewer snapshots で完了しうる」文を確認して引用を取り直した。元の引用は CLI オプション名の指定方法だけで、変更ストーリー限定もスナップショット節約も含んでいなかった。"
+  "evidence": "https://chromatic.com/docs/llms/turbosnap/setup.txt（レンダリング先 https://www.chromatic.com/docs/turbosnap/setup は curl で HTTP 200）の冒頭を引用。同ページ「Configure」節にも「To enable TurboSnap for your project, add the `--only-changed` flag to your `chromatic` script」とあり、package.json 例は \"chromatic\": \"chromatic --only-changed\"。スナップショット節約は https://chromatic.com/docs/llms/turbosnap.txt の「Chromatic will _not_ capture a new snapshot for stories that do not have associated code changes. This results in faster test runs and reduces the number of billed snapshots.」で裏付け。オプション名の正本として Configuration reference (https://www.chromatic.com/docs/configure) も確認し、onlyChanged / Flag: --only-changed / Type: glob | boolean / Default: false / 「Enables TurboSnap. Runs Chromatic for stories affected by files and dependencies that have changed since the baseline build」と一致。npx 実行形態は https://chromatic.com/docs/llms/cli.txt の「If you don't install `chromatic` as a dependency, `npx` automatically downloads and runs the latest version.」で成立。npm view chromatic version = 18.2.0 でパッケージ実在も確認。 2026-08-23 に https://www.chromatic.com/docs/turbosnap/setup を取得し直し、--only-changed の直後にある「Git の変更に影響されうるストーリーだけをビルド・テストする」文と、「fewer snapshots で完了しうる」文を確認して引用を取り直した。元の引用は CLI オプション名の指定方法だけで、変更ストーリー限定もスナップショット節約も含んでいなかった。 2026-12-23再照合: CLI 19.0.0から既定で有効になり、--only-changedはそれより前のバージョンで使う指定になった。本文も直した。"
  },
  {
   "file": "react/storybook/SbFigma.tsx",
@@ -3451,9 +3451,9 @@
   "claim": "TurboSnap\n                を有効にすると、変更の影響を受けるコンポーネントだけをテスト対象にできます。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://www.chromatic.com/docs/turbosnap",
-  "quote": "TurboSnap is an advanced Chromatic feature that speeds up UI Tests by skipping stories that your code changes could not have affected. It analyzes your project's Git history and builder's dependency graph to find which files changed since the last build and which stories depend on them. Chromatic captures new snapshots for those stories. For every other story, it reuses the snapshot from the story's baseline.",
+  "quote": "TurboSnap speeds up UI Tests by skipping tests that your code changes could not have affected.",
   "correction": "",
-  "evidence": "https://chromatic.com/docs/llms/turbosnap.txt を取得して冒頭を引用（https://www.chromatic.com/docs/turbosnap は curl で HTTP 200）。「変更の影響を受けるコンポーネントだけ」は引用第 2〜3 文と一致する。有効化方法も https://chromatic.com/docs/llms/turbosnap/setup.txt の「Enable TurboSnap by running Chromatic's CLI with the `--only-changed` option.」で確認済み。補足（教材の断定を覆すものではない）: 実際の粒度は story file 単位で、依存グラフ経由の変更も対象になる。また preview.js から import されるファイル、Storybook 設定、静的フォルダ、lockfile 不整合を伴う package.json 変更などでは全件再撮影になる（同ページ「Full rebuilds」節）。公式は「configuration is more complicated」として導入直後の利用を勧めていない旨も明記している。 2026-12-11再照合: 導入の段落が書き直された。変更の影響を受けるストーリーだけを撮り直すという内容は同じ。"
+  "evidence": "https://chromatic.com/docs/llms/turbosnap.txt を取得して冒頭を引用（https://www.chromatic.com/docs/turbosnap は curl で HTTP 200）。「変更の影響を受けるコンポーネントだけ」は引用第 2〜3 文と一致する。有効化方法も https://chromatic.com/docs/llms/turbosnap/setup.txt の「Enable TurboSnap by running Chromatic's CLI with the `--only-changed` option.」で確認済み。補足（教材の断定を覆すものではない）: 実際の粒度は story file 単位で、依存グラフ経由の変更も対象になる。また preview.js から import されるファイル、Storybook 設定、静的フォルダ、lockfile 不整合を伴う package.json 変更などでは全件再撮影になる（同ページ「Full rebuilds」節）。公式は「configuration is more complicated」として導入直後の利用を勧めていない旨も明記している。 2026-12-11再照合: 導入の段落が書き直された。変更の影響を受けるストーリーだけを撮り直すという内容は同じ。 2026-12-23再照合: 説明の文が書き直された。既定で有効になったことを本文に足した。"
  },
  {
   "file": "react/accessibility/TableDesign.tsx",
@@ -6430,9 +6430,9 @@
   "claim": "初回起動時に「Sign in with ChatGPT」で認証する。ChatGPT の 各プラン（Free / Go / Plus / Pro / Business / Edu / Enterprise）に Codex の利用枠が含まれており",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://developers.openai.com/codex/pricing.md",
-  "quote": "ChatGPT Plus and Pro users who reach their usage limit can purchase additional credits to continue working without needing to upgrade their existing plan. Business, Edu, and Enterprise plans with flexible pricing can purchase additional workspace credits to continue working. [...] All users may also run extra local chats using an API key, with usage charged at standard API rates.",
+  "quote": "All users may also run extra local chats using an API key, with usage charged at [standard API rates](https://platform.openai.com/docs/pricing).",
   "correction": "",
-  "evidence": "OpenAI 公式の Codex 料金ページを markdown 版（.md）で取得。個人向けに Free / Go / Plus / Pro、法人向けに Business / Enterprise & Edu のカードが並び、Free カードの説明が引用文のとおり Codex 利用を前提にしている。教材が列挙する 6 プラン名はすべて実在し、いずれも Codex の利用枠を伴う。 2026-08-23 に https://developers.openai.com/codex/pricing.md を取得し直し、「What happens when you hit usage limits?」の節から、プラン側に Codex の利用枠があること（枠を使い切ったら追加クレジットを買う）と、API キーなら標準 API レートの従量課金になることを述べた地の文を取り直した。元の引用は Free プランカードの subtitle 属性（サイト部品の断片）で、claim のどの断定にも触れていなかった。なお同ページ全文に \"sign in\" / \"authenticate\" / \"log in\" は 0 件で、「Sign in with ChatGPT」は本出典から取れない。Free / Go は PricingCard の部品としてしか載らず、地の文では Plus / Pro / Business / Edu / Enterprise までしか名指しされない。"
+  "evidence": "OpenAI 公式の Codex 料金ページを markdown 版（.md）で取得。個人向けに Free / Go / Plus / Pro、法人向けに Business / Enterprise & Edu のカードが並び、Free カードの説明が引用文のとおり Codex 利用を前提にしている。教材が列挙する 6 プラン名はすべて実在し、いずれも Codex の利用枠を伴う。 2026-08-23 に https://developers.openai.com/codex/pricing.md を取得し直し、「What happens when you hit usage limits?」の節から、プラン側に Codex の利用枠があること（枠を使い切ったら追加クレジットを買う）と、API キーなら標準 API レートの従量課金になることを述べた地の文を取り直した。元の引用は Free プランカードの subtitle 属性（サイト部品の断片）で、claim のどの断定にも触れていなかった。なお同ページ全文に \"sign in\" / \"authenticate\" / \"log in\" は 0 件で、「Sign in with ChatGPT」は本出典から取れない。Free / Go は PricingCard の部品としてしか載らず、地の文では Plus / Pro / Business / Edu / Enterprise までしか名指しされない。 2026-12-23再照合: 上限後の説明が書き直された。FreeとGoはデスクトップアプリでの利用と示されるようになり、利用枠の目安とProの価格も変わったので、本文を直した。"
  },
  {
   "file": "claude-code/ai-coding-agents/OpenAiCodex.tsx",
@@ -6952,9 +6952,9 @@
   "claim": "Figma の Variables 機能を使えば、Figma 上でデザイントークンを定義し、\n                プラグイン（Token Studio for Figma など）で JSON に出力できます。",
   "verdict": "REFUTED",
   "sourceUrl": "https://tokens.studio/",
-  "quote": "Design systems, fully automated | Tokens Studio",
+  "quote": "Tokens Studio | Your brand and design system in one place",
   "correction": "プラグインの正式名称は Tokens Studio for Figma（Token ではなく Tokens）。表記を修正する。",
-  "evidence": "tokens.studio の公式サイトを取得。製品名は Tokens Studio で、Figma プラグインの名称も Tokens Studio for Figma。Token Studio という表記は公式には存在しない。"
+  "evidence": "tokens.studio の公式サイトを取得。製品名は Tokens Studio で、Figma プラグインの名称も Tokens Studio for Figma。Token Studio という表記は公式には存在しない。 2026-12-23再照合: ページの題名が変わった。製品名がTokens Studioである点は同じ。"
  },
  {
   "file": "react/cdd-flow/ComponentDriven.tsx",

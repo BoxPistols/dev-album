@@ -217,7 +217,7 @@ export default async function handler(req: Request): Promise<Response> {
               に走り、 リダイレクト・リライト・ヘッダ付与などを行えます。
               ルートやページ自体も <code>runtime: "edge"</code>{" "}
               を指定すればエッジで動かせますが、 その場合は前述の制約（Node API
-              不可）を受けます。Next.js 16.3以降は<code>runtime: "edge"</code>に対応せず、Node.jsランタイムで動きます。
+              不可）を受けます。Next.js 16.3からは<code>runtime: "edge"</code>の指定が非推奨になり、指定を外してNode.jsランタイムで動かすよう案内されています。
             </p>
 
             <CodeBlock

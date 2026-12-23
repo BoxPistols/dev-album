@@ -1255,9 +1255,9 @@
   "claim": "エージェントスキル入門（公式ラーニングパス）https://academy.claude.com/ja/courses/introduction-to-agent-skills",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://academy.claude.com/courses/introduction-to-agent-skills",
-  "quote": "Introduction to agent skills Teach Claude Code your standards once with skills, so it applies them consistently.",
+  "quote": "Introduction to agent skills Use skills to teach Claude Code how you want a task done, so you only need to explain it once.",
   "correction": "",
-  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。/ja/ 版は HTTP 200 だが本文が JS 描画のため平文化できず、内容照合は英語版で行った。 2026-12-11再照合: コースの紹介文が変わった。コースは現存し、題も同じ。"
+  "evidence": "Claude Academy の当該コースが実在することを英語版 URL で確認。/ja/ 版は HTTP 200 だが本文が JS 描画のため平文化できず、内容照合は英語版で行った。 2026-12-11再照合: コースの紹介文が変わった。コースは現存し、題も同じ。 2026-12-23再照合: 講座の説明文が変わった。講座は同じ。"
  },
  {
   "file": "claude-code/multi-ai-architecture/FileMap.tsx",

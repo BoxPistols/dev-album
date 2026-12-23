@@ -56,3 +56,27 @@ Issue #246（定期検査の失敗）を受けて、出典レジストリ（`cli
 お知らせは`client/src/data/announcements.ts`の先頭に4件足した。
 
 `scripts/check-links.mjs`は、説明用のドメイン（`.example`で終わるもの）を点検の対象から外した。実在しないホストなので、毎回「切れている」と出ていた。
+
+## 追補: 全件の定期検査で見つかった残り
+
+手元から届かないホストも含めて`source-checks.yml`を作業ブランチで走らせ、残っていた不一致を直した。
+
+- 出典レジストリ: Storybook 8の3件は公式リポジトリの`v8.6.14`のタグへ移した。R2の料金、Vercelのログ（出典を2つに分けた）、VercelのEdge、TypeSafeのモデル、IETFのRateLimitヘッダーの原案（-12）は、今の文面に取り直した
+- 監査の判定: medium 16件、reaudit 2件。Nuxtの5件は公式リポジトリの`v4.7.1`のタグ、MUI Xの1件は`v9.20.0`のタグ、Neonの1件は公式リポジトリへ移した。ほかは今の文面に取り直した
+
+| 教材ファイル | 直した内容 |
+|---|---|
+| `claude-code/ai-coding-agents/OpenAiCodex.tsx` | プランごとに使える場所、利用枠の目安、Proの価格、上限後の続け方 |
+| `react/storybook/SbFigma.tsx`、`react/cdd-flow/DesignCodeSync.tsx` | TurboSnapが既定で有効になったこと |
+| `infra/edge/EdgeFunctions.tsx` | Next.js 16.3からの`runtime: "edge"`は「非対応」ではなく「非推奨」 |
+| `react/deploy/Vercel.tsx` | Let's Encryptが使えないときは別の認証局へ切り替わること |
+| `infra/database/ServerlessDb.tsx` | 新しく入れるときは`neon`コマンドが勧められていること |
+
+次の取得失敗は、引用の誤りではなく相手側の応答によるものなので据え置いた。web.archive.org（429・応答なし）、bundlephobia.com・orval.dev・measuringu.com（403）、eur-lex.europa.eu（202）、romanpichler.com（時間切れ）。
+
+### 検査側の変更
+
+- 別々のホストは並行に取りに行く。同じホストへの間隔は守る
+- Wikipediaは、汎用のUser-Agentで3秒おきに取り、無いと分かっている`.md`を試さない。約100件中26件あった429が0件になった
+- 出典レジストリの照合でも、一時的な失敗（429・5xx・通信の失敗）は5%以内なら落とさない。404・403・不一致は1件でも落とす
+- Issueへの報告には、失敗した箇所だけを載せる
