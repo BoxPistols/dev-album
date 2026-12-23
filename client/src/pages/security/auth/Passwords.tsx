@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import PasswordExplorer from "@/features/security/ui/PasswordExplorer";
 import {
@@ -186,8 +185,6 @@ const ok = await verify(stored, password);`}
             ]}
             explanation="ログインを待つと、ログインしない利用者の弱い値が残り続けます。既存の値をそのまま強い関数で包めば、すぐに全員を守れます。照合のときは、入力をMD5に通してからArgon2idで照合し、成功した時点で平文から計算し直します。一斉のメールは、それ自体がフィッシングと区別しにくくなります。"
           />
-
-          <PageSources path="/security/auth/passwords" />
         </div>
 
         <PageNavigation />

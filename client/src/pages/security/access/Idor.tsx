@@ -2,7 +2,6 @@ import { Ban, Database, FileText, Server, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { idor } from "@/features/security/labs/idor";
@@ -261,8 +260,6 @@ export default function Idor() {
               ]}
               explanation="自分のデータしか扱わない操作なら、対象をリクエストから受け取る必要がありません。セッションから決めれば、他人を指定する経路そのものがなくなります。UUIDやリンクの非表示は推測を難しくするだけで、頻度の制限は件数を減らすだけです。"
             />
-
-            <PageSources path="/security/access/idor" />
           </div>
         </div>
 

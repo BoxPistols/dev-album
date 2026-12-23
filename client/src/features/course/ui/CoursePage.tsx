@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowRight, CheckCircle2, Flag } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import { getPageByPath } from "@/lib/navigation";
 
 interface Goal {
@@ -86,7 +85,6 @@ export default function CoursePage({
         )}
         <div className="space-y-14">
           {children}
-          <PageSources path={path} />
         </div>
         <PageNavigation />
       </div>

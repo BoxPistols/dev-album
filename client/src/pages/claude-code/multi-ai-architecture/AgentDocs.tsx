@@ -4,7 +4,6 @@ import PageNavigation from "@/components/PageNavigation";
 import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
-import PageSources from "@/components/PageSources";
 
 export default function AgentDocs() {
   return (
@@ -33,10 +32,9 @@ export default function AgentDocs() {
           {/* ── 出典 ── */}
           <section>
             <p className="text-foreground mb-4 leading-relaxed">
-              このページの挙動に関する記述は、以下の一次情報に基づく。
+              このページの挙動に関する記述は、ページの下に挙げた一次情報に基づく。
               記載のない挙動については「公式に記述がない」と明示する。
             </p>
-            <PageSources path="/claude-code/multi-ai/agent-docs" />
           </section>
 
           {/* ── 概要 ── */}

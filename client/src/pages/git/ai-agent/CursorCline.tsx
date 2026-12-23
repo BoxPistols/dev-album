@@ -4,6 +4,7 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import CodingChallenge from '@/components/CodingChallenge';
 import OSToggle from '@/components/OSToggle';
+import PageSourcesSection from '@/components/PageSourcesSection';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
 
@@ -343,6 +344,8 @@ index.html の内容を確認して`}
             </div>
           </div>
         </section>
+
+        <PageSourcesSection path="/git/ai-agent/cursor-cline" />
 
         {/* ナビゲーション */}
         <div className="flex justify-between items-center pt-8 border-t border-border">

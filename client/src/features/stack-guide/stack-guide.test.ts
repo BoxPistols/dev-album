@@ -28,7 +28,10 @@ describe("技術の使い分け", () => {
     expect(getPageByPath(`/${id}`)?.step).toBe(1);
     const home = readFileSync(join(PAGES, id, "Home.tsx"), "utf8");
     expect(home).toContain(`<StackGuide id="${id}" />`);
-    expect(home).toMatch(new RegExp(`<PageSources path="/${id}" />`));
+    // 出典欄は前後ナビが描く。前後ナビの無いページは、自分で置く
+    expect(home).toMatch(
+      new RegExp(`<PageNavigation />|<PageSources path="/${id}" />`),
+    );
     expect(
       PAGE_SOURCES.curated.some((entry) => entry.pages.includes(`/${id}`)),
     ).toBe(true);

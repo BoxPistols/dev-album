@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-page-sources-everywhere",
+    date: "2026-12-23",
+    category: "fix",
+    title: "登録してある出典を、すべてのページの下に出した",
+    description:
+      "React・Git・AI・Claude Code・p5.jsの一部のページで、出典の一覧が抜けていた。ページの下の「このページの出典」から、本文が根拠にした資料へ進める。Markdown版にも同じ一覧が入る。",
+    link: "/p5js/basics/first-sketch",
+  },
+  {
     id: "2026-12-23-threejs-page-sources",
     date: "2026-12-23",
     title: "Three.jsの全ページの下に、参考にした資料の一覧を出した",

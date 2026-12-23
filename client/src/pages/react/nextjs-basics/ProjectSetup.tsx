@@ -3,7 +3,6 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import ReferenceLinks from '@/components/ReferenceLinks';
-import PageSources from '@/components/PageSources';
 
 export default function ProjectSetup() {
   return (
@@ -517,10 +516,6 @@ export default function Home() {
                 },
               ]}
             />
-          </section>
-
-          <section className="mt-12">
-            <PageSources path="/react/nextjs-basics/project-setup" />
           </section>
 
         <PageNavigation />

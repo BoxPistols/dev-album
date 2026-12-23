@@ -3,7 +3,6 @@ import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
 import Quiz from "@/components/Quiz";
-import PageSources from "@/components/PageSources";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { sqlLogin, sqlUnion } from "@/features/security/labs/sqlInjection";
 import {
@@ -255,8 +254,6 @@ export default function SqlInjection() {
               ]}
               explanation="列名や並び順のキーワードは値ではないため、プレースホルダでは渡せません（値として渡すと、ただの文字列で並べ替えることになります）。取り除く方式は、別の記号や書き方で回避されます。入力をそのまま使わず、決まった候補の中から選ぶ形にします。"
             />
-
-            <PageSources path="/security/injection/sql-injection" />
           </div>
         </div>
 

@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import { SameSiteMatrix } from "@/features/security/ui/Explorers";
 import {
@@ -275,8 +274,6 @@ X-Frame-Options: SAMEORIGIN`}
             ]}
             explanation="SameSiteが判定するのはオリジンではなくサイトです。サブドメインは同じサイトなので、Strictでも付きます。同じ登録可能ドメインの下に、他人が内容を書けるページがある場合は、トークンやOriginの確認で守ります。"
           />
-
-          <PageSources path="/security/basics/origin-site" />
         </div>
 
         <PageNavigation />

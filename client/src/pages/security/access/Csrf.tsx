@@ -2,7 +2,6 @@ import { Ban, Cookie, Globe, Server, User } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { csrf } from "@/features/security/labs/csrf";
@@ -287,8 +286,6 @@ export default function Csrf() {
               ]}
               explanation="HTMLのフォームが送れるContent-Typeは限られているため、JSONだけを受け付けるAPIは結果としてCSRFが難しくなります。ただしこれは副次的な効果で、Content-Typeを確かめない実装やtext/plainを受け付ける実装では成立します。送信元をサーバーが明示的に確かめる対策を入れます。"
             />
-
-            <PageSources path="/security/access/csrf" />
           </div>
         </div>
 

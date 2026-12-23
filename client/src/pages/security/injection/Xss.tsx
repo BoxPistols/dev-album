@@ -2,7 +2,6 @@ import { Ban, Globe, Server, User, UserX } from "lucide-react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import SecurityLab from "@/features/security/ui/SecurityLab";
 import { xssReflected, xssStored } from "@/features/security/labs/xss";
@@ -402,8 +401,6 @@ export default function Xss() {
               ]}
               explanation="HTMLのエスケープは、値がタグや属性を壊すことを防ぎます。しかしhrefの値としてjavascript:alert(1) は正しい文字列で、符号化しても意味は変わりません。URLの属性では、スキームがhttpsなど許可したものであることを確かめます。"
             />
-
-            <PageSources path="/security/injection/xss" />
           </div>
         </div>
 

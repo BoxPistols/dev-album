@@ -1,7 +1,6 @@
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import LineReview from "@/features/security/ui/LineReview";
 import {
@@ -206,8 +205,6 @@ function canView(user, id) {
             ]}
             explanation="理由を区別すると、登録済みかどうかが分かります（ユーザー列挙）。「会員名かパスワードが違います」のように同じメッセージを返し、処理時間の差でも区別できないようにします。"
           />
-
-          <PageSources path="/security/ops/logging-errors" />
         </div>
 
         <PageNavigation />

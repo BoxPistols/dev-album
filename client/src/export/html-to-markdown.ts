@@ -346,10 +346,11 @@ function renderBlock(el: Element, options: MarkdownOptions): string[] {
       return text ? [`**${text}**`] : [];
     }
     case "a": {
-      // カード全体をリンクにした形。先頭の文をリンクにし、残りは続けて書く
+      // カード全体をリンクにした形。先頭の文をリンクにし、残りは続けて書く。
+      // 先頭が見出し・引用・表・箇条書き・コードブロックのときは、文でないのでリンクにしない
       const [first, ...rest] = renderBlocks(el, options, false);
       if (!first) return [];
-      const head = /^[#>`|-]/.test(first) ? first : link(first, el.getAttribute("href"), options.baseUrl);
+      const head = /^(?:[#>|-]|```)/.test(first) ? first : link(first, el.getAttribute("href"), options.baseUrl);
       return [head, ...rest];
     }
     default:

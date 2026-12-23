@@ -4,7 +4,6 @@ import PageNavigation from "@/components/PageNavigation";
 import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
-import PageSources from "@/components/PageSources";
 
 export default function DesignMd() {
   return (
@@ -35,12 +34,11 @@ export default function DesignMd() {
           {/* ── 出典 ── */}
           <section>
             <p className="text-foreground mb-4 leading-relaxed">
-              このページは公式リポジトリの仕様と、
+              このページは公式リポジトリの仕様（ページの下の出典）と、
               <code className="text-primary mx-1">@google/design.md@0.4.0</code>
               を実際に動かした結果に基づく。仕様の記述と実装の挙動が食い違う箇所は、
               そのことを明示する。
             </p>
-            <PageSources path="/claude-code/multi-ai/design-md" />
           </section>
 
           {/* ── 何のファイルか ── */}

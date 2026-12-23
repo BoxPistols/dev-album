@@ -1,7 +1,6 @@
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import MeisaiApp from "@/features/rust/home/MeisaiApp";
 import StackGuide from "@/features/stack-guide/StackGuide";
 import CourseMap, { getChapters } from "@/features/course/ui/CourseMap";
@@ -57,7 +56,6 @@ export default function Home() {
           }
         />
 
-        <PageSources path="/rust" />
         <PageNavigation />
       </div>
     </div>

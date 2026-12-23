@@ -2,7 +2,6 @@ import { useState } from "react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
-import PageSources from "@/components/PageSources";
 import Quiz from "@/components/Quiz";
 import LineReview from "@/features/security/ui/LineReview";
 import {
@@ -283,7 +282,6 @@ export default function AiAgents() {
             の行の問題は、XSSのページで扱う「出力時のエスケープ」と同じです。AIの出力も、利用者の入力と同じ扱いにします。
           </p>
 
-          <PageSources path="/security/ops/ai-agents" />
         </div>
 
         <PageNavigation />
