@@ -634,9 +634,9 @@
   "claim": "秘密情報は、リポジトリの Settings → Secrets and variables → Actions に登録し、ワークフローからは secrets コンテキスト経由で参照します。",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets",
-  "quote": "In the \"Security\" section of the sidebar, select [...] Secrets and variables, then click Actions. [...] To provide an action with a secret as an input or environment variable, you can use the secrets context to access secrets you've created in your repository.",
+  "quote": "In the \"Security and quality\" section of the sidebar, select [...] Secrets and variables, then click Actions. [...] To provide an action with a secret as an input or environment variable, you can use the secrets context to access secrets you've created in your repository.",
   "correction": "",
-  "evidence": "curl で https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets を取得（HTTP 200）。「Creating secrets for a repository」節に Settings → サイドバー Security セクションの Secrets and variables → Actions という経路が逐語で記載され、「Using secrets in a workflow」節に secrets コンテキストで参照する旨と例（super_secret: ${{ secrets.SuperSecret }}）が逐語で載っている。教材の記述は経路・参照方法とも現行ドキュメントと一致。"
+  "evidence": "curl で https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets を取得（HTTP 200）。「Creating secrets for a repository」節に Settings → サイドバー Security セクションの Secrets and variables → Actions という経路が逐語で記載され、「Using secrets in a workflow」節に secrets コンテキストで参照する旨と例（super_secret: ${{ secrets.SuperSecret }}）が逐語で載っている。教材の記述は経路・参照方法とも現行ドキュメントと一致。 2026-12-23再照合: サイドバーの区分の名前がSecurityからSecurity and qualityに変わった。操作の順は同じ。"
  },
  {
   "file": "git/github-actions/SecretsCd.tsx",
@@ -2811,28 +2811,28 @@
   "file": "api/practice/NuxtApi.tsx",
   "claim": "ファイル名に HTTP メソッドを含めます—— server/api/users.get.ts はGET /api/users、 server/api/users.post.ts は POST /api/users に対応します。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://nuxt.com/docs/guide/directory-structure/server",
+  "sourceUrl": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/2.directory-structure/1.server.md",
   "quote": "Files inside the `~~/server/api` are automatically prefixed with `/api` in their route. [...] Handle file names can be suffixed with `.get`, `.post`, `.put`, `.delete`, ... to match request's HTTP Method.",
   "correction": "",
-  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md を取得。'## Server Routes' 節に /api プレフィックスの記述、'### Matching HTTP Method' 節に `.get` / `.post` サフィックスの記述と server/api/test.get.ts / test.post.ts の例（'GET method: Returns Test get handler' / 'POST method: Returns Test post handler'、それ以外は 405）を確認。なお公式ドキュメントの当該例文は 'fetching `/test` with' と書かれており /api プレフィックスの記述と表記が揃っていないが、プレフィックス規則自体は上記の通り明記されているため、教材の `server/api/users.get.ts` → `GET /api/users` という対応は正しい。公開ページも HTTP 200 で到達確認。"
+  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md を取得。'## Server Routes' 節に /api プレフィックスの記述、'### Matching HTTP Method' 節に `.get` / `.post` サフィックスの記述と server/api/test.get.ts / test.post.ts の例（'GET method: Returns Test get handler' / 'POST method: Returns Test post handler'、それ以外は 405）を確認。なお公式ドキュメントの当該例文は 'fetching `/test` with' と書かれており /api プレフィックスの記述と表記が揃っていないが、プレフィックス規則自体は上記の通り明記されているため、教材の `server/api/users.get.ts` → `GET /api/users` という対応は正しい。公開ページも HTTP 200 で到達確認。 2026-12-23再照合: nuxt.comの文書が書き換わって原文が無くなったため、教材が扱うNuxt 4の文書（v4.7.1のタグ）へ固定した。内容は同じ。"
  },
  {
   "file": "api/practice/NuxtApi.tsx",
   "claim": "server/api/ のハンドラの戻り値の型は、 useFetch('/api/users') の data に自動で推論されます。 自前の API は Nitro が型を繋いでくれます。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://nuxt.com/docs/guide/concepts/server-engine",
-  "quote": "Typed API Routes\n\nWhen using API routes (or middleware), Nitro will generate typings for these routes as long as you are returning a value instead of using res.end() to send a response.\n\nYou can access these types when using $fetch() or useFetch().",
+  "sourceUrl": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/3.guide/1.concepts/4.server-engine.md",
+  "quote": "When using API routes (or middleware), Nitro will generate typings for these routes as long as you are returning a value instead of using `res.end()` to send a response.\n\nYou can access these types when using [`$fetch()`](/docs/api/utils/$fetch) or [`useFetch()`](/docs/api/composables/use-fetch).",
   "correction": "",
-  "evidence": "gh api repos/nuxt/nuxt/contents/docs/3.guide/1.concepts/4.server-engine.md の 'Typed API Routes' 節で確認。公開ページ https://nuxt.com/docs/guide/concepts/server-engine を curl して HTML をタグ除去し、同一文言が配信されていることを実測（HTTP 200）。補足として data-fetching docs に 'Nuxt does its best to convert the return type of `$fetch` and `useFetch` to match the actual value.' と '// Type of `data` is inferred as string even though we returned a Date object' の例があり、戻り値の型が `data` に反映されることも確認できる（ただし JSON.stringify によるシリアライズ結果に合わせた型になる点は教材側で触れておくとよい）。"
+  "evidence": "gh api repos/nuxt/nuxt/contents/docs/3.guide/1.concepts/4.server-engine.md の 'Typed API Routes' 節で確認。公開ページ https://nuxt.com/docs/guide/concepts/server-engine を curl して HTML をタグ除去し、同一文言が配信されていることを実測（HTTP 200）。補足として data-fetching docs に 'Nuxt does its best to convert the return type of `$fetch` and `useFetch` to match the actual value.' と '// Type of `data` is inferred as string even though we returned a Date object' の例があり、戻り値の型が `data` に反映されることも確認できる（ただし JSON.stringify によるシリアライズ結果に合わせた型になる点は教材側で触れておくとよい）。 2026-12-23再照合: nuxt.comの文書が書き換わって原文が無くなったため、教材が扱うNuxt 4の文書（v4.7.1のタグ）へ固定した。内容は同じ。"
  },
  {
   "file": "infra/bff/WhatIsBff.tsx",
   "claim": "server/api/*.ts がサーバールートとして動く。Nitro 上で外部 API を集約できる。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://nuxt.com/docs/guide/directory-structure/server",
-  "quote": "The server/ directory is used to register API and server handlers to your application. Nuxt automatically scans files inside these directories to register API and server handlers with Hot Module Replacement (HMR) support. [...] Files inside the ~~/server/api are automatically prefixed with /api in their route.",
+  "sourceUrl": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/2.directory-structure/1.server.md",
+  "quote": "The server/ directory is used to register API and server handlers to your application. [...] Nuxt automatically scans files inside these directories to register API and server handlers with Hot Module Replacement (HMR) support.",
   "correction": "",
-  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md で server/api がサーバールートとして自動登録されることを確認。Nitro 基盤である点は https://nuxt.com/docs/getting-started/server の 'Nuxt's server is [Nitro](https://github.com/nitrojs/nitro).' と https://nuxt.com/docs/guide/concepts/server-engine の 'Server API endpoints and Middleware are added by Nitro that internally uses h3.' で確認。外部 API 集約は同 server docs の Runtime Config 節の server/api/foo.ts が `$fetch('https://api.github.com/repos/nuxt/nuxt', ...)` を呼ぶ例で確認。全ページ HTTP 200 到達確認済み。"
+  "evidence": "gh api repos/nuxt/nuxt/contents/docs/2.directory-structure/1.server.md で server/api がサーバールートとして自動登録されることを確認。Nitro 基盤である点は https://nuxt.com/docs/getting-started/server の 'Nuxt's server is [Nitro](https://github.com/nitrojs/nitro).' と https://nuxt.com/docs/guide/concepts/server-engine の 'Server API endpoints and Middleware are added by Nitro that internally uses h3.' で確認。外部 API 集約は同 server docs の Runtime Config 節の server/api/foo.ts が `$fetch('https://api.github.com/repos/nuxt/nuxt', ...)` を呼ぶ例で確認。全ページ HTTP 200 到達確認済み。 2026-12-23再照合: nuxt.comの文書が書き換わって原文が無くなったため、教材が扱うNuxt 4の文書（v4.7.1のタグ）へ固定した。内容は同じ。"
  },
  {
   "file": "vue/nuxt-basics/WhatIsNuxt.tsx",
@@ -2874,10 +2874,10 @@
   "file": "vue/nuxt-basics/DataFetching.tsx",
   "claim": "$fetch の実体は ofetch というライブラリで、fetch をラップしてレスポンスの JSON 化やエラー処理を扱いやすくしたものです。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://nuxt.com/docs/api/utils/dollarfetch",
-  "quote": "Nuxt uses ofetch to expose globally the $fetch helper for making HTTP requests within your Vue app or API routes.",
+  "sourceUrl": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/4.api/3.utils/$fetch.md",
+  "quote": "Nuxt uses [ofetch](https://github.com/unjs/ofetch) to expose globally the `$fetch` helper for making HTTP requests within your Vue app or API routes.",
   "correction": "",
-  "evidence": "引用を、複数出典を 1 フィールドに束ねていた形から sourceUrl が指すページ（https://nuxt.com/docs/api/utils/dollarfetch）の地の文 1 本に取り直した。claim の後半（JSON 化・エラー処理）は同ページには無く、ofetch 自身の README（https://github.com/unjs/ofetch）に『ofetch smartly parse JSON responses.』『ofetch Automatically throws errors when response.ok is false with a friendly error message and compact stack (hiding internals).』として存在する（同一監査の NuxtApi.tsx の項で逐語照合済み）。npm view ofetch version = 1.5.1。 2026-08-23 に https://nuxt.com/docs/api/utils/dollarfetch を取得し直して全文を見た。現行の引用「Nuxt uses ofetch to expose globally the $fetch helper for making HTTP requests within your Vue app or API routes.」は原文どおりの 1 文で、主語と述語が閉じており、$fetch の実体が ofetch であるという中心の断定を支えている。レスポンスの JSON 化とエラー処理については、ページ全文に json の語が 0 件、error handling の記述も無く（wrap の語は useAsyncData で包む話にしか出てこない）、この出典では取れない。ofetch 側の説明に当たる内容なので、差し替えても改善しない。"
+  "evidence": "引用を、複数出典を 1 フィールドに束ねていた形から sourceUrl が指すページ（https://nuxt.com/docs/api/utils/dollarfetch）の地の文 1 本に取り直した。claim の後半（JSON 化・エラー処理）は同ページには無く、ofetch 自身の README（https://github.com/unjs/ofetch）に『ofetch smartly parse JSON responses.』『ofetch Automatically throws errors when response.ok is false with a friendly error message and compact stack (hiding internals).』として存在する（同一監査の NuxtApi.tsx の項で逐語照合済み）。npm view ofetch version = 1.5.1。 2026-08-23 に https://nuxt.com/docs/api/utils/dollarfetch を取得し直して全文を見た。現行の引用「Nuxt uses ofetch to expose globally the $fetch helper for making HTTP requests within your Vue app or API routes.」は原文どおりの 1 文で、主語と述語が閉じており、$fetch の実体が ofetch であるという中心の断定を支えている。レスポンスの JSON 化とエラー処理については、ページ全文に json の語が 0 件、error handling の記述も無く（wrap の語は useAsyncData で包む話にしか出てこない）、この出典では取れない。ofetch 側の説明に当たる内容なので、差し替えても改善しない。 2026-12-23再照合: nuxt.comの文書が書き換わって原文が無くなったため、教材が扱うNuxt 4の文書（v4.7.1のタグ）へ固定した。内容は同じ。"
  },
  {
   "file": "vue/nuxt-basics/DataFetching.tsx",
@@ -3100,9 +3100,9 @@
   "claim": "export const config = { runtime: \"edge\" };",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://vercel.com/docs/functions/runtimes/edge",
-  "quote": "To convert your Vercel Function to use the Edge runtime, add the following code to your function: [...] export const config = {\n  runtime: 'edge', // this is a pre-requisite",
+  "quote": "export const config = {\n  runtime: 'edge', // this is a pre-requisite",
   "correction": "",
-  "evidence": "https://vercel.com/docs/functions/runtimes/edge.md を curl で取得（HTTP 200、last_updated: 2026-08-03）し、冒頭の変換手順に同一の記法があることを確認。教材側のコード例（client/src/pages/infra/edge/EdgeFunctions.tsx L171）も handler を default export する Vercel Function 形式なので、公式の用例と同型で問題ない。ただし同ページ先頭に注記として逐語で「Starting in Next.js 16.3, setting `runtime = 'edge'` is no longer supported. Routes and pages run on Node.js.」および「We recommend migrating from edge to Node.js for improved performance and reliability.」がある。教材の別段落（同ファイル L215-217）にある「ルートやページ自体も runtime: \"edge\" を指定すればエッジで動かせます」という Next.js 文脈の記述は、Next.js 16.3 以降には当てはまらないため注記の追加を検討したほうがよい。 2026-11-07再照合: 指定方法は同じだが例からimport行が消え、ページ冒頭にNode.jsへの移行推奨とNext.js 16.3以降の非対応が加わった。"
+  "evidence": "https://vercel.com/docs/functions/runtimes/edge.md を curl で取得（HTTP 200、last_updated: 2026-08-03）し、冒頭の変換手順に同一の記法があることを確認。教材側のコード例（client/src/pages/infra/edge/EdgeFunctions.tsx L171）も handler を default export する Vercel Function 形式なので、公式の用例と同型で問題ない。ただし同ページ先頭に注記として逐語で「Starting in Next.js 16.3, setting `runtime = 'edge'` is no longer supported. Routes and pages run on Node.js.」および「We recommend migrating from edge to Node.js for improved performance and reliability.」がある。教材の別段落（同ファイル L215-217）にある「ルートやページ自体も runtime: \"edge\" を指定すればエッジで動かせます」という Next.js 文脈の記述は、Next.js 16.3 以降には当てはまらないため注記の追加を検討したほうがよい。 2026-11-07再照合: 指定方法は同じだが例からimport行が消え、ページ冒頭にNode.jsへの移行推奨とNext.js 16.3以降の非対応が加わった。 2026-12-23再照合: 前置きの一文が書き直された。コードは同じなので、コードだけを引用にした。"
  },
  {
   "file": "infra/foundations/ComputeModels.tsx",
@@ -4458,10 +4458,10 @@
   "file": "infra/edge/Cloudflare.tsx",
   "claim": "Flexible / 暗号化なし（HTTP） / オリジンまで平文。原則避ける",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/",
-  "quote": "[Flexible](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/flexible/): Traffic from visitors to Cloudflare can be encrypted via HTTPS, but traffic from Cloudflare to the origin server is not. This mode is common for origins that do not support TLS, though upgrading the origin configuration is recommended whenever possible.",
+  "sourceUrl": "https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/flexible/",
+  "quote": "With **Flexible**, HTTPS requests on the default port (`443`) are encrypted between the visitor and Cloudflare. Cloudflare uses HTTP to connect to your origin for those requests, so the origin does not need an SSL certificate for that traffic.",
   "correction": "",
-  "evidence": "curl -sL https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/index.md（HTTP 200、Last updated Apr 16, 2026）で原文を取得。教材の該当表の列見出しが「モード / エッジ⇄オリジン / 備考」であることを /Users/ai/dev/writing/dev-album/client/src/pages/infra/edge/Cloudflare.tsx の 255-273 行で確認し、Flexible 行の「暗号化なし（HTTP）」が Cloudflare→オリジン区間を指すことを確認した上で原文と照合。「原則避ける」は同ページの「If possible, Cloudflare strongly recommends using **Full** or **Full (strict)** modes to prevent malicious connections to your origin.」に対応。Flexible は現行でも Custom SSL/TLS の選択肢として提供されている（廃止されていない）。"
+  "evidence": "curl -sL https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/index.md（HTTP 200、Last updated Apr 16, 2026）で原文を取得。教材の該当表の列見出しが「モード / エッジ⇄オリジン / 備考」であることを /Users/ai/dev/writing/dev-album/client/src/pages/infra/edge/Cloudflare.tsx の 255-273 行で確認し、Flexible 行の「暗号化なし（HTTP）」が Cloudflare→オリジン区間を指すことを確認した上で原文と照合。「原則避ける」は同ページの「If possible, Cloudflare strongly recommends using **Full** or **Full (strict)** modes to prevent malicious connections to your origin.」に対応。Flexible は現行でも Custom SSL/TLS の選択肢として提供されている（廃止されていない）。 2026-12-23再照合: モードごとの説明が個別のページへ分かれたので、Flexibleのページへ移した。一覧のページは、可能ならFull (strict)を使うよう勧めている。内容は同じ。"
  },
  {
   "file": "infra/edge/Cloudflare.tsx",
@@ -4674,10 +4674,10 @@
   "file": "react/mui/MuiIntro.tsx",
   "claim": "<code>@mui/x-data-grid</code> - データグリッド（オプション）",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://mui.com/x/react-data-grid/",
+  "sourceUrl": "https://raw.githubusercontent.com/mui/mui-x/v9.20.0/docs/data/data-grid/overview/overview.md",
   "quote": "import { DataGrid } from '@mui/x-data-grid';",
   "correction": "",
-  "evidence": "curl -sL https://mui.com/x/react-data-grid/ → 200。ページの「Community version (free forever)」節に上記 import 文がそのまま載る。整形前の原文も https://raw.githubusercontent.com/mui/mui-x/master/docs/data/data-grid/overview/overview.md（front matter に packageName: '@mui/x-data-grid'）で確認。実在確認: npm view @mui/x-data-grid version → 9.11.0（dist-tags latest=9.11.0）。@mui/material 9.3.1 の dependencies / peerDependencies には含まれないため「オプション（別パッケージ）」も一致。"
+  "evidence": "curl -sL https://mui.com/x/react-data-grid/ → 200。ページの「Community version (free forever)」節に上記 import 文がそのまま載る。整形前の原文も https://raw.githubusercontent.com/mui/mui-x/master/docs/data/data-grid/overview/overview.md（front matter に packageName: '@mui/x-data-grid'）で確認。実在確認: npm view @mui/x-data-grid version → 9.11.0（dist-tags latest=9.11.0）。@mui/material 9.3.1 の dependencies / peerDependencies には含まれないため「オプション（別パッケージ）」も一致。 2026-12-23再照合: mui.comのページからは取り出せなくなったため、同じ文書の原稿（mui-xのv9.20.0のタグ）へ移した。内容は同じ。"
  },
  {
   "file": "react/mui/MuiIntro.tsx",
@@ -7122,10 +7122,10 @@
   "file": "infra/database/ServerlessDb.tsx",
   "claim": "neonctl branches create --name preview/pr-123",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://neon.com/docs/reference/cli-install",
-  "quote": "is an alias for",
+  "sourceUrl": "https://raw.githubusercontent.com/neondatabase/neon-pkgs/main/packages/neonctl/README.md",
+  "quote": "Existing scripts can keep installing `neonctl`, which provides both the `neonctl` and `neon` commands, as it always has.",
   "correction": "",
-  "evidence": "Neon CLI 公式リファレンスを取得。cli-branches に `neon branches create [options]` と --name オプション（The branch name）があり、cli-install には「The CLI is invoked as neon, and neonctl is an alias for neon.」とあるため neonctl 表記でも動く。ブランチ名は docs/manage/branches に「branch names have no special character restrictions」とあり preview/pr-123 も有効。"
+  "evidence": "Neon CLI 公式リファレンスを取得。cli-branches に `neon branches create [options]` と --name オプション（The branch name）があり、cli-install には「The CLI is invoked as neon, and neonctl is an alias for neon.」とあるため neonctl 表記でも動く。ブランチ名は docs/manage/branches に「branch names have no special character restrictions」とあり preview/pr-123 も有効。 2026-12-23再照合: 「is an alias for」の断片をやめ、neonctlコマンドが今も使えることを述べた公式リポジトリの一文へ移した。新しく入れるときはneonコマンドが勧められているので、本文にも補足した。"
  },
  {
   "file": "infra/devops/Iac.tsx",
@@ -8166,10 +8166,10 @@
   "file": "vue/nuxt-server/ServerApi.tsx",
   "claim": "これらは Nitro が内部で使うサーバーフレームワーク h3 のユーティリティです。やはり自動インポートされるため import は要りません。",
   "verdict": "CONFIRMED",
-  "sourceUrl": "https://nuxt.com/docs/4.x/guide/directory-structure/server",
-  "quote": "Server routes are powered by h3js/h3 which comes with a handy set of helpers.",
+  "sourceUrl": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/docs/2.directory-structure/1.server.md",
+  "quote": "Server routes are powered by [h3js/h3](https://github.com/h3js/h3) which comes with a handy set of helpers.",
   "correction": "",
-  "evidence": "Nuxt 公式の server ディレクトリのドキュメントを取得（引用中の […] は h3js/h3 へのリンク要素）。同ページの Recipes で getRouterParam / setResponseStatus / createError / useRuntimeConfig が import 無しでそのまま使われており、自動インポート対象であることが実例で示されている。setResponseStatus と getRouterParam は h3 のソース（h3js/h3 の src/utils/response.ts, request.ts）にも実在を確認した。 2026-08-23 に https://nuxt.com/docs/4.x/guide/directory-structure/server を取得し直し、Server Utilities 節の原文が h3js/h3 を名指ししていることを確認して、中略を外した 1 文に取り直した（check.mjs で OK）。元の引用は「Server routes are powered by […] which comes with a handy set of helpers.」で、中略の位置がちょうどフレームワーク名を落としていた。自動インポートについては、本ページの Auto-imports の記述は server/types/ の型に限られ（Types placed in ~~/server/types/ are auto-imported in the server context only…）、h3 のユーティリティが自動インポートされるという記述は無い。Nitro が内部で h3 を使うという記述も本ページには無く、Nitro は server/plugins の説明に出てくるだけ。"
+  "evidence": "Nuxt 公式の server ディレクトリのドキュメントを取得（引用中の […] は h3js/h3 へのリンク要素）。同ページの Recipes で getRouterParam / setResponseStatus / createError / useRuntimeConfig が import 無しでそのまま使われており、自動インポート対象であることが実例で示されている。setResponseStatus と getRouterParam は h3 のソース（h3js/h3 の src/utils/response.ts, request.ts）にも実在を確認した。 2026-08-23 に https://nuxt.com/docs/4.x/guide/directory-structure/server を取得し直し、Server Utilities 節の原文が h3js/h3 を名指ししていることを確認して、中略を外した 1 文に取り直した（check.mjs で OK）。元の引用は「Server routes are powered by […] which comes with a handy set of helpers.」で、中略の位置がちょうどフレームワーク名を落としていた。自動インポートについては、本ページの Auto-imports の記述は server/types/ の型に限られ（Types placed in ~~/server/types/ are auto-imported in the server context only…）、h3 のユーティリティが自動インポートされるという記述は無い。Nitro が内部で h3 を使うという記述も本ページには無く、Nitro は server/plugins の説明に出てくるだけ。 2026-12-23再照合: nuxt.comの文書が書き換わって原文が無くなったため、教材が扱うNuxt 4の文書（v4.7.1のタグ）へ固定した。内容は同じ。"
  },
  {
   "file": "vue/nuxt-server/MiddlewarePlugins.tsx",

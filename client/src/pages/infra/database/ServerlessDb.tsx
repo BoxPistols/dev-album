@@ -329,6 +329,9 @@ neonctl connection-string preview/pr-123
 neonctl branches delete preview/pr-123`}
             />
 
+            <p className="text-sm text-muted-foreground mt-3 mb-4">
+              これから入れるときは、<code>npm install --global neon</code>で入る<code>neon</code>コマンドが勧められています。<code>neonctl</code>も同じCLIを呼び出すので、既存のスクリプトはそのまま動きます。
+            </p>
             <InfoBox type="success" title="プレビュー環境と相性がよい">
               ブランチごとに独立したデータを持てるため、
               「本番データを汚さずにマイグレーションを試す」「PR

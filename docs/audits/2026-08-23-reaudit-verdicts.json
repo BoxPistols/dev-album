@@ -4,9 +4,9 @@
   "claim": "エージェントの出力をどこまで信頼できるかは Claude Code の「検証スキル」で扱っています",
   "verdict": "CONFIRMED",
   "sourceUrl": "https://dev-album.vercel.app/claude-code/best-practices/verification-and-trust",
-  "quote": "検証スキル - 無監督実行を信頼する | Claude Code | Dev Album",
+  "quote": "検証スキル — 無監督実行を信頼する",
   "correction": "",
-  "evidence": "本文中のリンク先を実際に取得し、200 で「検証スキル」というページが実在することを確認した。SPA のため平文として取れるのはタイトルのみで、内容の一致はタイトルまでの確認にとどまる。"
+  "evidence": "本文中のリンク先を実際に取得し、200 で「検証スキル」というページが実在することを確認した。SPA のため平文として取れるのはタイトルのみで、内容の一致はタイトルまでの確認にとどまる。 2026-12-23再照合: ページのMarkdown版が配信されるようになり、照合先がtitle要素からMarkdownの見出しに変わった。ページは同じ。"
  },
  {
   "file": "learning/Welcome.tsx",

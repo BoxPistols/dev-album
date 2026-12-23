@@ -125,6 +125,12 @@ const UA_PLAIN = "dev-album-source-verifier";
 // 待つ前に自分の順番の時刻を書いておく。github.comとraw.githubusercontent.comのように、
 // 別のホストの処理が同じ取得先に重なっても、間隔が保たれる。
 const HOST_INTERVAL_MS = 1200;
+
+// Wikipediaは、ブラウザを名乗る自動取得と短い間隔の連続取得を429で断る。
+// 実測（2026-12-23）では、GitHub Actionsからの約100件のうち26件が、やり直しても429だった。
+// 素直なUAで間隔を広げ、存在しない.md版も引かない（要求の数が半分になる）
+const isWikipedia = (url) => /^https:\/\/[a-z-]+\.wikipedia\.org\//.test(url);
+const WIKIPEDIA_INTERVAL_MS = 3000;
 const lastRequestAt = new Map();
 
 async function waitForHostSlot(url) {
@@ -134,9 +140,10 @@ async function waitForHostSlot(url) {
   } catch {
     return;
   }
+  const interval = isWikipedia(url) ? WIKIPEDIA_INTERVAL_MS : HOST_INTERVAL_MS;
   const now = Date.now();
   const last = lastRequestAt.get(host);
-  const slot = last === undefined ? now : Math.max(now, last + HOST_INTERVAL_MS);
+  const slot = last === undefined ? now : Math.max(now, last + interval);
   lastRequestAt.set(host, slot);
   if (slot > now) await sleep(slot - now);
 }
@@ -168,7 +175,7 @@ export async function forEachByHost(items, urlOf, handle, parallel = PARALLEL_HO
   await Promise.all(Array.from({ length: parallel }, worker));
 }
 
-async function get(url, ua = UA_BROWSER) {
+async function get(url, ua = isWikipedia(url) ? UA_PLAIN : UA_BROWSER) {
   await waitForHostSlot(url);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -187,6 +194,7 @@ async function get(url, ua = UA_BROWSER) {
       status: res.status,
       finalUrl: res.url,
       contentType,
+      retryAfterMs: Number(res.headers.get("retry-after")) * 1000 || 0,
       body: bytes.toString("utf8"),
       bytes,
     };
@@ -237,7 +245,8 @@ export async function fetchText(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetchOnce(url);
     if (!RETRY_STATUSES.has(res.status)) return res;
-    await sleep(wait);
+    // 相手が待ち時間を指定していれば従う。長すぎる指定で検査が止まらないよう1分までにする
+    await sleep(Math.max(wait, Math.min(res.retryAfterMs ?? 0, 60_000)));
     wait *= 2;
   }
   return fetchOnce(url);
@@ -254,7 +263,7 @@ async function fetchOnce(url) {
     }
   }
 
-  if (!/\.(md|txt|json)$/.test(url) && !url.includes("?")) {
+  if (!/\.(md|txt|json)$/.test(url) && !url.includes("?") && !isWikipedia(url)) {
     const mdUrl = url.replace(/\/$/, "") + ".md";
     try {
       const md = await get(mdUrl);

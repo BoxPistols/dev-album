@@ -19,6 +19,10 @@ import {
   normalize,
   toPlainText,
 } from "./lib/source-fetch.mjs";
+import { decideOutcome } from "./lib/check-outcome.mjs";
+
+/** 相手の都合で一時的に取れないだけの応答。404や403は出典が動いた合図なので含めない */
+const TEMPORARY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 
 async function main() {
@@ -46,6 +50,7 @@ async function main() {
   }
 
   let failures = 0;
+  let unreachable = 0;
   let checkedQuotes = 0;
   const measured = [];
 
@@ -66,13 +71,14 @@ async function main() {
       fetched = await fetchText(s.url);
     } catch (err) {
       lines.push(`  ✗ 取得できない: ${err.message}`);
-      failures++;
+      unreachable++;
       return;
     }
 
     if (fetched.status !== 200) {
       lines.push(`  ✗ HTTP ${fetched.status}`);
-      failures++;
+      if (TEMPORARY_STATUSES.has(fetched.status)) unreachable++;
+      else failures++;
       return;
     }
     lines.push(`  ✓ HTTP 200${fetched.usedMarkdown ? " (markdown)" : ""}`);
@@ -101,15 +107,31 @@ async function main() {
   }
 
   console.log(
-    `\n照合した引用 ${checkedQuotes} 件 / 失敗 ${failures} 件 / 実測 ${measured.length} 件`,
+    `\n照合した引用 ${checkedQuotes} 件 / 失敗 ${failures} 件 / 一時的に取得できない ${unreachable} 件 / 実測 ${measured.length} 件`,
   );
   if (failures > 0) {
     console.log(
       `\n引用が見つからない場合、原文が変わったか、引用が正確でないかのどちらか。` +
         `\n本文を読み直して、逐語に直すか記述そのものを改めること。`,
     );
-    process.exitCode = 1;
   }
+
+  // 一時的に取れなかった分の扱いは、監査の判定の照合（verify-verdicts.mjs）と揃える。
+  // 割合が小さければ報告だけにし、多ければ検査が働いていないとみなして落とす
+  const { failed, tooManyUnreachable } = decideOutcome({
+    mismatched: failures,
+    problems: 0,
+    unreachable,
+    attempted: fetchable.length,
+  });
+  if (unreachable > 0) {
+    console.log(
+      tooManyUnreachable
+        ? `\n一時的に取得できない出典が多すぎる。検査そのものが機能していない可能性が高い。`
+        : `\n一時的に取得できない出典は少数なので、これだけでは落とさない。続けて落ちるなら差し替える。`,
+    );
+  }
+  if (failed) process.exitCode = 1;
 }
 
 function truncate(s, n = 72) {

@@ -488,9 +488,9 @@ export const GENERATED_SOURCES: Source[] = [
     title: "developers.cloudflare.com/r2/pricing/",
     url: "https://developers.cloudflare.com/r2/pricing/",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "There are no charges for egress bandwidth for any storage class.",
+      "There are no charges for egress for any storage class.",
     ],
     usedByFiles: [
       "client/src/pages/infra/database/BeyondRelational.tsx",
@@ -1944,12 +1944,12 @@ export const GENERATED_SOURCES: Source[] = [
   },
   {
     id: "storybook-js-org-docs-8-builders-vite",
-    title: "storybook.js.org/docs/8/builders/vite",
-    url: "https://storybook.js.org/docs/8/builders/vite",
+    title: "raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/builders/vite.mdx",
+    url: "https://raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/builders/vite.mdx",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Out of the box, Storybook's Vite builder includes a set of configuration defaults for the supported frameworks, which are merged alongside your existing configuration file. For an optimal experience when using the Vite builder, we recommend applying any configuration directly inside Vite's configuration file (i.e., vite.config.js|ts). When Storybook loads, it automatically merges the configuration into its own.",
+      "Out of the box, Storybook's Vite builder includes a set of configuration defaults for the supported frameworks, which are merged alongside your existing configuration file. For an optimal experience when using the Vite builder, we recommend applying any configuration directly inside Vite's configuration file (i.e., [`vite.config.js|ts`](https://vitejs.dev/config/)). When Storybook loads, it automatically merges the configuration into its own.",
     ],
     usedByFiles: [
       "client/src/pages/react/storybook/SbSetup.tsx",
@@ -1957,12 +1957,12 @@ export const GENERATED_SOURCES: Source[] = [
   },
   {
     id: "storybook-js-org-docs-8-essentials",
-    title: "storybook.js.org/docs/8/essentials",
-    url: "https://storybook.js.org/docs/8/essentials",
+    title: "raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/essentials/index.mdx",
+    url: "https://raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/essentials/index.mdx",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "A major strength of Storybook are addons that extend Storybook's UI and behavior. Storybook ships by default with a set of \"essential\" addons that add to the initial user experience. There are many third-party addons as well as \"official\" addons developed by the Storybook core team.",
+      "A major strength of Storybook are [addons](https://storybook.js.org/addons) that extend Storybook's UI and behavior. Storybook ships by default with a set of \"essential\" addons that add to the initial user experience. There are many third-party addons as well as \"official\" addons developed by the Storybook core team.",
     ],
     usedByFiles: [
       "client/src/pages/react/storybook/SbIntro.tsx",
@@ -1970,12 +1970,12 @@ export const GENERATED_SOURCES: Source[] = [
   },
   {
     id: "storybook-js-org-docs-8-writing-tests-test-addon",
-    title: "storybook.js.org/docs/8/writing-tests/test-addon",
-    url: "https://storybook.js.org/docs/8/writing-tests/test-addon",
+    title: "raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/writing-tests/test-addon.mdx",
+    url: "https://raw.githubusercontent.com/storybookjs/storybook/v8.6.14/docs/writing-tests/test-addon.mdx",
     kind: "official-docs",
-    verifiedAt: "2026-08-16",
+    verifiedAt: "2026-12-23",
     quotes: [
-      "Storybook's Test addon allows you to test your components directly inside Storybook. On its own, it transforms your stories into component tests, which test the rendering and behavior of your components in a real browser environment.",
+      "Storybook's Test addon allows you to test your components directly inside Storybook. On its own, it transforms your [stories](../writing-stories/index.mdx) into [component tests](./component-testing.mdx), which test the rendering and behavior of your components in a real browser environment.",
     ],
     usedByFiles: [
       "client/src/pages/react/storybook/SbAdvanced.tsx",
