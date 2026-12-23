@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { toSlug } from "../client/src/hooks/useAutoHeadingIds";
 import { STACK_GUIDES } from "../client/src/features/stack-guide/guides";
 
 // 各講座の1ページ目にある「技術の使い分け」。決まりはspecs/stack-guide.md
@@ -13,15 +12,29 @@ for (const [id, guide] of Object.entries(STACK_GUIDES)) {
     });
     await section.scrollIntoViewIfNeeded();
     await expect(section.getByText(guide.others[0].want)).toBeVisible();
-    const { right, width } = await section.evaluate((el) => ({
-      right: Math.max(
-        ...[...el.querySelectorAll("h2, h3, li, figure, summary")].map(
-          (child) => child.getBoundingClientRect().right,
-        ),
-      ),
-      width: innerWidth,
-    }));
-    expect(right).toBeLessThanOrEqual(width);
+    // 枠だけでなく、中の文字のはみ出しも見る。横に動かせる表などは除く
+    const overflowing = await section.evaluate((el) =>
+      [el, ...el.querySelectorAll("*")]
+        .filter((child) => {
+          const hasText = [...child.childNodes].some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          );
+          if (!hasText || child.closest("svg")) return false;
+          for (
+            let e: Element | null = child;
+            e && el.contains(e);
+            e = e.parentElement
+          )
+            if (getComputedStyle(e).overflowX !== "visible") return false;
+          return (
+            child.getBoundingClientRect().right > innerWidth ||
+            (child.clientWidth > 0 && child.scrollWidth > child.clientWidth + 1)
+          );
+        })
+        .map((child) => `${child.tagName}: ${child.textContent?.slice(0, 40)}`),
+    );
+    expect(overflowing).toEqual([]);
   });
 }
 
@@ -52,9 +65,24 @@ test("グラフの年を、キーボードとポインターで選べる", async
   await expect(chart.getByRole("row", { name: /^2017/ })).toContainText("4.2%");
 });
 
-test("検索の結果から、使い分けの見出しへ移る", async ({ page }) => {
-  await page.goto(`/react#${toSlug("なぜReactなのか")}`);
-  await expect(
-    page.getByRole("heading", { name: "なぜReactなのか" }),
-  ).toBeInViewport();
-});
+for (const heading of ["なぜReactなのか", "作りたいもので選ぶ"]) {
+  test(`検索から「${heading}」へ移る（ページの読み込みが遅いとき）`, async ({
+    page,
+  }) => {
+    await page.route("**/pages/react/Home.tsx*", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.continue();
+    });
+    await page.goto("/go");
+    await page.getByRole("textbox", { name: /検索/ }).first().fill(heading);
+    await page
+      .getByRole("link", { name: /^REACT / })
+      .first()
+      .click();
+    const target = page.getByRole("heading", { name: heading, exact: true });
+    // 画面の上端に来ていること。長いページなので、送られなければここまで上がらない
+    await expect
+      .poll(async () => (await target.boundingBox())?.y ?? Infinity)
+      .toBeLessThan(150);
+  });
+}

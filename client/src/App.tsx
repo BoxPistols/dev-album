@@ -520,15 +520,23 @@ function Loading() {
   );
 }
 
+/** Suspenseの中に置く。遅延読み込みのページが表示されてから、見出しにidを付けて#の場所へ送るため */
+function HeadingAnchors() {
+  useAutoHeadingIds();
+  return null;
+}
+
 function MainContent({ children }: { children: ReactNode }) {
   const { layoutMode } = useLayout();
-  useAutoHeadingIds();
   useManualTheme();
   useSeo();
   return (
     // ワイドモードではサイドバーが引っ込むので、その分の左マージンも外す
     <main className={`flex-1 min-w-0 ${layoutMode === 'wide' ? 'layout-wide' : 'md:ml-64'}`}>
-      <Suspense fallback={<Loading />}>{children}</Suspense>
+      <Suspense fallback={<Loading />}>
+        {children}
+        <HeadingAnchors />
+      </Suspense>
     </main>
   );
 }
