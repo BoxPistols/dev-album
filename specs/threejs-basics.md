@@ -34,7 +34,7 @@ Three.jsマニュアルの基礎編・応用編・実践編を、1つの灯台�
 | `applied/responsive` | 枠の幅を変えて、縦横比の更新と、離れ方の調整を比べる | 枠の幅・縦横比の更新・全体を収める |
 | `applied/orbit-controls` | 本物の`OrbitControls`で灯台を見回す | 慣性・自動回転・距離の範囲・角度の範囲 |
 | `applied/post-processing` | 夜の灯台に、`EffectComposer`でにじみを足す | 強さ・広がり・しきい値・段階 |
-| `practical/r3f-basics` | 航路の浮き。クリックで灯がつき、波に合わせてゆれる | 灯・風 |
+| `practical/r3f-basics` | 航路の浮き。クリックで灯がつき、波に合わせてゆれる | 浮きの数・風・灯（ボタンと3Dのクリック） |
 | `practical/r3f-drei` | 灯台守の家の模型を撮影台に置き、周りに置く部品を付け外しする | 部屋・接地の影・名前の札 |
 | `practical/portfolio-scene` | 灯台の島。空・海・岩・建物・灯を1つの場面にまとめる | 太陽の高さ・風・灯・重ねる文字・置く部品 |
 
