@@ -12,6 +12,7 @@ import {
 } from "./sources";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { SECURITY_SOURCES } from "./sources-security";
+import { THREEJS_SOURCES } from "./sources-threejs";
 
 /** 出典のうち、画面に出す項目 */
 export type DisplaySource = Pick<
@@ -42,6 +43,7 @@ function buildPageSources(): PageSourceData {
     ...CURATED_SOURCES,
     ...P5JS_SOURCES,
     ...SECURITY_SOURCES,
+    ...THREEJS_SOURCES,
   ].flatMap((source) =>
     source.usedBy?.length
       ? [{ source: toDisplay(source), pages: source.usedBy }]
