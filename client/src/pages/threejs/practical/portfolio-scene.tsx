@@ -262,7 +262,7 @@ export default function PortfolioScenePage() {
       </p>
       <ul className="list-disc list-inside space-y-2 text-muted-foreground mb-4">
         <li>影の画像は、太陽が動いたときと、形が変わったときだけ描く</li>
-        <li>雲は、空の画像を32に区切り、1フレームに1区画ずつ描き直す</li>
+        <li>雲は、空の画像を64に区切り、1フレームに1区画ずつ描き直す。太陽を動かしている間は、縦横4分の1の粗い絵で代わりをする</li>
         <li>水面に映る陸は、縦横それぞれ半分の解像度で描く。波でぼけるので、粗さは目立たない</li>
         <li>スマートフォンでは、島の網の目・草の数・波の画像の細かさを減らす</li>
         <li>描くのが追いつかないときは、画面の解像度を下げる（dreiの<code>PerformanceMonitor</code>）</li>

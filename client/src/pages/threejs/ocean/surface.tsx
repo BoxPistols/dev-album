@@ -72,7 +72,7 @@ export default function OceanSurfacePage() {
       <CodeBlock language="glsl" title="3枚の画像から、傾きの平均とばらつきを求める" code={excerpt(SEA.water, "vec4 s0 = texture(tSlope0", "var = var * uRough + 0.0009;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         ばらつきが大きい画素では、映り込む空をぼかし、太陽の反射を広げます。近くで見える細かい波は形として、遠くで見えなくなった波はばらつきとして、同じ量の光を返し続けるわけです。
-        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.4倍になりました（最初の場面で測った値です）。これがちらつきの正体です。
+        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.5倍になりました（最初の場面で測った値です）。これがちらつきの正体です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         空をどれだけぼかすかは、空の画像の作りにも左右されます。この画像は、地平線の近くほど縦に細かく描いてあります。横の細かさだけを見てぼかす量を決めると、地平線に近い空では縦のぼかしが足りず、手前の海に点々が散ります。
@@ -116,19 +116,26 @@ export default function OceanSurfacePage() {
         デモでは、「空の映り込み」と「泡」をオフにしてから「波を透ける光」を切り替えると分かりやすくなります。太陽の側にある波の上の方で、緑の光が付いたり消えたりします。
       </p>
 
-      <h2 className="text-2xl font-bold mt-10 mb-4">泡は、濃さで網目の太さを変える</h2>
+      <h2 className="text-2xl font-bold mt-10 mb-4">泡は、量と同じ割合の面積を塗る</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        FFTのページで求めた泡の濃さを、そのまま白く塗ると、ぼんやりした白い染みになります。実際の泡は、砕けた直後は面で、時間がたつと網目になり、細く切れて消えます。
+        FFTのページで求めた泡の量を、そのまま白さとして重ねると、ぼんやりした白い染みになります。実際の泡は、白い所と水の見える所に分かれています。砕けた直後は面で、時間がたつと網目になり、細く切れて消えます。
       </p>
-      <CodeBlock language="glsl" title="泡の濃さで、模様を切り取る高さを変える" code={excerpt(SEA.water, "float old = texture(tDisp0", "float foam = mix(near, distant")} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        そこで、泡の量を「白く塗る面積の割合」と読み替えます。最初に、量を求めます。
+      </p>
+      <CodeBlock language="glsl" title="泡の量（0〜1）を求める" code={excerpt(SEA.water, "float old = texture(tDisp0", "float amount = clamp(")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>old</code>は大きな波の泡、<code>fresh</code>は中くらいの波の泡のうち、波の高い所にある分です。<code>extraFoam</code>は船などが足す泡で、このデモでは0です。
-        <code>tFoam</code>は、あらかじめ作った網目の画像です。網の線の真ん中ほど1に近く、線に囲まれた穴の真ん中ほど0に近い値が入っています。<code>smoothstep</code>で切り取る高さを、泡が濃いほど低くすると、薄い所では線の芯だけが残り、濃い所では全体が白くなります。
-        色を混ぜるのではなく、模様を切り取る高さを動かすのが要点です。
-        網目の画像は、風下の向きへ引き伸ばして使い、大きな模様で濃さにむらを付けています。どこでも同じ大きさの穴が並ぶのを避けるためです。
+        <code>tFoam</code>は、あらかじめ作った泡の模様の画像で、風下の向きへ引き伸ばして使います。
+        <code>streak</code>は、強い風で風下へ伸びる泡の筋です。風力階級の説明でも、風力7（約14m/s）から、砕けた波の泡が筋になって吹き流されるとされています。風速を18m/sまで上げると見えてきます。
+      </p>
+      <CodeBlock language="glsl" title="模様の濃い所から順に、量の分だけ塗る" code={excerpt(SEA.water, "// 模様の濃い所から順に", "float foam = mix(near")} />
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>grain</code>は模様の濃さ、<code>cut</code>はそれを切り取る高さです。模様の濃さがどう散らばっているかを先に数えておき、量が0.3なら上から約3割の画素が残る高さになるように、<code>cut</code>の式を決めました。
+        量が多い所では一面が白くなり、少ない所では模様のいちばん濃い所だけがちぎれて残ります。色を混ぜるのではなく、模様を切り取る高さを動かすのが要点です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        遠くでは網目が画素より細かくなるので、大きな模様（<code>wide</code>）に切り替えます。40mから260mまでの間で、少しずつ入れ替えています。
+        遠くでは、模様が画素より細かくなります。<code>foot</code>は1画素が覆う海面の長さ（m）で、0.4mから4mまでの間で、模様から<code>amount</code>だけの塗り方へ少しずつ入れ替えます。量は面積の割合なので、模様が見えなくなっても、画素の平均の白さは大きく変わりません。
       </p>
 
       <div className="mt-8">

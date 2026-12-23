@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-ocean-sky-clouds",
+    date: "2026-12-23",
+    title: "海のシェーダー編の雲を、輪郭のはっきりした積雲に改訂",
+    description:
+      "雲の並びを地図にしておき、外形までの距離だけ一気に進む描き方に変えた。スライダーを動かしている間は粗い絵で応え、離すと細かくなる仕組みもコードで読める。",
+    category: "update",
+    link: "/threejs/ocean/sky",
+  },
+  {
+    id: "2026-12-23-threejs-ocean-surface-foam",
+    date: "2026-12-23",
+    title: "海面の泡を、量と同じ割合の面積だけ塗る方法に改訂",
+    description:
+      "模様の濃い所から順に塗るので、泡の量と見た目の白さがそろう。風速を上げると、泡が風下へ伸びる筋になる。",
+    category: "update",
+    link: "/threejs/ocean/surface",
+  },
+  {
     id: "2026-12-23-threejs-practical-r3f-basics",
     date: "2026-12-23",
     title: "React Three Fiber入門を、航路の浮きに灯をともす場面で改訂",

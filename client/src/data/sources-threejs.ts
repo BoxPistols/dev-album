@@ -194,6 +194,16 @@ const OCEAN_SOURCES: Source[] = [
     usedBy: [SURFACE],
   },
   {
+    id: "ocean-beaufort",
+    title: "Wikipedia: Beaufort scale（風力7の海面の様子）",
+    url: "https://en.wikipedia.org/w/index.php?title=Beaufort_scale&oldid=1390640738",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: ["white foam from breaking waves begins to be blown in streaks along the direction of the wind"],
+    note: "気象機関が使う階級の説明を並べた表。日付を固定した記事で文面を確かめられる",
+    usedBy: [SURFACE],
+  },
+  {
     id: "ocean-bloom-downsample",
     title: "Blender 4.2: にじみの縮小（明るい点の重みを下げる処理を含む）",
     url: `${BLENDER_GLARE}/compositor_glare_bloom_downsample.glsl`,

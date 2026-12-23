@@ -141,7 +141,7 @@ export default function OceanFftPage() {
       <CodeBlock language="glsl" title="面の縮み具合から、泡をためる" code={excerpt(SEA.waves, "vec2 s = 1.0 + uChop * b.zw;", "foam = clamp(foam + max(0.0, uFoamAt - area)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>area</code>は、動かす前に面積1だった小さな四角が、動かした後にいくつになったかを表す値です（ヤコビアンと呼びます）。1なら元のまま、0に近いほど縮んでいて、負なら裏返っています。
-        しきい値の<code>uFoamAt</code>は0.8で、面が2割縮んだ所に当たります。このデモの波では、<code>area</code>が0になる所はほぼ無いので、早めに泡が出るように、見た目に合わせて選びました。
+        しきい値の<code>uFoamAt</code>は0.766で、面が2割あまり縮んだ所に当たります。このデモの波では、<code>area</code>が0になる所はほぼ無いので、早めに泡が出るようにしています。値は、風速ごとに泡が海を覆う割合を測り、強い風でも泡だらけにならない所に決めました。
         しきい値を下回った分だけ泡を足し、前のフレームの泡は少しずつ薄めます。泡が波の通った後に残って消えていくのは、この「前のフレームを読む」処理によるものです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">

@@ -237,7 +237,7 @@ export default function OverviewPage() {
         タブを離れたときは、関数そのものが呼ばれず、<code>last</code>は古いまま残ります。こちらは0.1秒の上限が受け止めます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「止める」を押すと<code>paused</code>が<code>true</code>になり、<code>dt</code>は0、<code>real</code>は進み続けます。場面を進める計算には<code>dt</code>を、視点の回り込みには<code>real</code>を渡しておくと、止めた景色を見回せます。<code>idle</code>は止めてから描いた回数で、絵が落ち着いたら描くのをやめます。
+        「止める」を押すと<code>paused</code>が<code>true</code>になり、<code>dt</code>は0、<code>real</code>は進み続けます。場面を進める計算には<code>dt</code>を、視点の回り込みには<code>real</code>を渡しておくと、止めた景色を見回せます。<code>idle</code>は、止めてから絵が落ち着くまでの進み具合です。1になったら描くのをやめます。<code>stale</code>は、描く画素の数が変わったことを覚えておく印で、描く直前に画像の大きさを作り直します。
         <code>dt</code>が0になる作りでは、割り算に気をつけます。<code>posePlane</code>は舵の動きを「傾きの変化÷<code>dt</code>」から求めるので、<code>dt</code>が0より大きいときだけ割っています。
       </p>
       <InfoBox type="info" title="計算の刻みを固定する方法は、このデモでは使っていない">
