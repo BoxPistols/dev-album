@@ -349,7 +349,7 @@ export const CURATED_SOURCES: Source[] = [
       "vercel logs --environment production",
       "vercel logs --deployment dpl_xxxxx",
     ],
-    note: "1つ目の例はRuntime logsのページ（https://vercel.com/docs/logs/runtime）にあり、既定では直近30分の100件を出し、--sinceでさかのぼると説明している。--deploymentはデプロイのIDかURLで絞る",
+    note: "levelとsinceで絞る例はRuntime logsのページにあるので、別の出典（vercel-docs-logs-runtime）に分けた。--deploymentはデプロイのIDかURLで絞る",
     usedBy: ["/ai-ml/jev/jev-deploy"],
   },
   {
@@ -361,7 +361,7 @@ export const CURATED_SOURCES: Source[] = [
     quotes: [
       "vercel logs --environment production --query 'level:error' --since 1h",
     ],
-    note: "1つ目の例はRuntime logsのページ（https://vercel.com/docs/logs/runtime）にあり、既定では直近30分の100件を出し、--sinceでさかのぼると説明している。--deploymentはデプロイのIDかURLで絞る",
+    note: "既定では直近30分の100件を出し、--sinceでさかのぼると説明している",
     usedBy: ["/ai-ml/jev/jev-deploy"],
   },
   {
