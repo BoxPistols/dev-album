@@ -130,7 +130,7 @@ export default function SecurityPermissions() {
               サンドボックス
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              パーミッションとは別に、OS レベルのサンドボックスでプロセスを隔離できます。
+              パーミッションとは別に、OSの仕組みを使うサンドボックスで、シェルコマンドが書き込める場所と接続先を制限できます。既定ではオフです。
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
@@ -143,7 +143,7 @@ export default function SecurityPermissions() {
               </div>
             </div>
             <InfoBox type="warning" title="最小権限の原則">
-              パーミッションルールとサンドボックスは補完的なセキュリティレイヤーです。常に「最小権限の原則」を適用し、必要最小限の権限のみを付与してください。
+              パーミッションルールとサンドボックスは、組み合わせて使うと意図しない操作を減らせます。ただし公式ドキュメントは、Bashのサンドボックスはセキュリティ境界ではないと明記しています。信頼していないリポジトリを扱うときなど、Claude Codeが触れられる範囲そのものを限るには、コンテナか仮想マシンの中で動かします。常に「最小権限の原則」を適用し、必要最小限の権限のみを付与してください。
             </InfoBox>
           </section>
 

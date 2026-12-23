@@ -135,6 +135,7 @@ export default function PermissionModes() {
               code={`# セッション中: Shift+Tab でモードを循環
 #   default → acceptEdits → plan →（使える環境では）bypassPermissions → auto
 #   auto からは 1 回押すと default に戻る
+#   /planがサイドバーで開くセッションでは、planは飛ばされる
 
 # 起動時に指定
 $ claude --permission-mode plan
@@ -169,7 +170,7 @@ $ claude --permission-mode acceptEdits
               autoモードが使える環境では、計画中のシェルコマンド（クリティカルパスへの一部のrm / rmdirを除く）は確認プロンプトの代わりに分類器（classifier）がレビューします（
               <code>useAutoModeDuringPlan</code>
               設定、既定で有効）。承認されたコマンドは実行され、拒否されたものはブロックされます。
-              bypass permissionsが使える対話ターミナルセッションでは、分類器も確認プロンプトも適用されません。
+              bypass permissionsが使える対話ターミナルセッションでは、分類器も確認プロンプトも適用されません。2027年2月16日からは、クラウドプロバイダ経由のセッションなど一部の環境（v2.1.348以降）で、分類器のレビューが確認プロンプトに置き換わることがあります（2026年12月時点の予告）。
             </InfoBox>
           </section>
 
@@ -181,7 +182,7 @@ $ claude --permission-mode acceptEdits
             </h2>
             <p className="leading-relaxed mb-4 text-muted-foreground">
               auto モードでは、通常の確認プロンプトなしで Claude
-              が実行を進めます。代わりに<strong>独立した分類器モデル</strong>
+              が実行を進めます。代わりに<strong>分類器モデル</strong>
               が各アクションを実行前にレビューし、依頼を超えたエスカレーション、未知のインフラへのアクセス、読み込んだ敵対的コンテンツに操られた形跡のある操作をブロックします。
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

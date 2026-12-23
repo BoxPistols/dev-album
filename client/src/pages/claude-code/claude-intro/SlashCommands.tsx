@@ -289,7 +289,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                   モデルの effort level（adaptive reasoning の強度）を切替。引数なしでスライダー、<code>auto</code> でモデル既定値にリセット。<strong>応答完了を待たず即時反映</strong>。<code>/model</code> 内でも左右キーで調整可能。
                 </p>
                 <p className="text-xs text-muted-foreground mb-3">
-                  対応モデル: Fable 5.1 / 5、Opus 5.5 / Sonnet 5.5 / Haiku 5.5、Opus 5 / Sonnet 5、Opus 4.8 / 4.7 / 4.6、Sonnet 4.6（既定は <code>high</code>。Opus 5.5・Sonnet 5.5・Haiku 5.5は <code>medium</code>、Opus 4.7は <code>xhigh</code>）
+                  対応モデル（2026年12月時点）: Fable、Opus 4.6以降、Sonnet 4.6以降、Haiku 5.5（既定は<code>high</code>。Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5は<code>medium</code>、Opus 4.7は<code>xhigh</code>）
                 </p>
                 <div className="overflow-x-auto mb-3">
                   <table className="w-full text-xs">
@@ -308,7 +308,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-slate-900">
                         <td className="p-2 font-mono">medium</td>
-                        <td className="p-2">範囲の明確な日常の実装向き。Opus 5.5 / Sonnet 5.5 / Haiku 5.5の既定</td>
+                        <td className="p-2">範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定</td>
                         <td className="p-2">全対応</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-slate-900">
@@ -319,7 +319,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                       <tr className="border-b border-slate-100 dark:border-slate-900">
                         <td className="p-2 font-mono">xhigh</td>
                         <td className="p-2">より深い推論を高トークン消費で。Opus 4.7 の既定</td>
-                        <td className="p-2">Fable 5.1 / 5、Opus 5.5 / Sonnet 5.5 / Haiku 5.5、Opus 5 / Sonnet 5、Opus 4.8 / 4.7（Opus 4.6・Sonnet 4.6は非対応）</td>
+                        <td className="p-2">Fable、Opus 4.7以降、Sonnet 5以降、Haiku 5.5（Opus 4.6・Sonnet 4.6は非対応）</td>
                       </tr>
                       <tr>
                         <td className="p-2 font-mono">max</td>
@@ -332,7 +332,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                 <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-5 mb-3">
                   <li><code>low</code> / <code>medium</code> / <code>high</code> / <code>xhigh</code> は、スライダーや <code>/model</code> でEnterを押すか <code>/effort high</code> のように打つとモデルごとに保存され、次のセッションにも効く。<code>s</code> で確定するとそのセッションだけ。<code>max</code> はセッション限り。</li>
                   <li>未対応 level を指定すると、対応モデルでサポートされる最高 level に自動降格（例: Opus 4.6 で <code>xhigh</code> → <code>high</code>）。</li>
-                  <li>1 ターンだけ深く考えさせたい場合は、<strong>level を上げず</strong>プロンプトに「ultrathink」を含める（API に送られる effort 値は変わらないまま、Claude Code がキーワードを認識して in-context の指示を追加する）。「think」「think hard」「think more」は通常のプロンプトテキストとして扱われ、キーワードとしては認識されない。</li>
+                  <li>1ターンだけ深く考えさせたい場合は、プロンプトに「ultrathink」を含める。セッションのeffortの設定は変わらず、Claude Codeがキーワードを認識して、深く考える指示をそのターンに足す。ターミナルの入力欄（v2.1.311以降）などで対応モデルを使っていれば、そのターンだけ<code>xhigh</code>にも上がる（上がるときは文字が虹色になる）。「think」「think hard」「think more」は通常のプロンプトテキストとして扱われ、キーワードとしては認識されない。</li>
                   <li>優先順位: 環境変数 <code>CLAUDE_CODE_EFFORT_LEVEL</code> &gt; セッション中の選択（<code>/effort</code> など）&gt; 起動時の <code>--effort</code> &gt; 設定値 &gt; モデル既定。skill / subagent frontmatterの <code>effort</code> はそのskill / subagent実行時のみ上書き。</li>
                 </ul>
                 <pre className="text-xs bg-slate-100 dark:bg-slate-950 rounded p-3 overflow-x-auto"><code>{`/effort              # スライダー UI
@@ -344,7 +344,8 @@ claude --effort xhigh
 
 # 永続設定: /effort highのように打つと、モデルごとに
 # ~/.claude/settings.jsonのmodelSettingsへ保存される
-# （ユーザー設定ファイルの最上位の "effortLevel" は旧形式で、Opus 5.5には効かない）`}</code></pre>
+# （ユーザー設定ファイルの最上位の "effortLevel" は、Opus 5.5・Sonnet 5.5・Haiku 5.5・
+#   Fable 5.2と、それより新しいモデルでは無視される）`}</code></pre>
               </div>
 
               {/* /rewind */}

@@ -57,6 +57,7 @@ const PLACEHOLDER_HOST_SUFFIXES = [
   ".example.org",
   ".example.net",
   ".example.jp",
+  ".example",
   ".internal",
   ".local",
   ".test",

@@ -70,22 +70,23 @@ export default function PluginsEcosystem() {
                   Claude Code のセッション中に <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/plugin</code> コマンドを実行すると、プラグイン管理インターフェースが開く。
                 </p>
                 <CodeBlock language="bash" code={`/plugin
-# → "Manage plugins" インターフェースが開く
-# → "Plugins" タブ: インストール済みプラグインの管理
-# → "Marketplaces" タブ: 公開プラグインの検索・インストール
+# → "Discover" タブが開く: 追加済みのマーケットプレイスにあるプラグインの検索・インストール
+# → "Installed" タブ: インストール済みプラグインの有効化・無効化・更新・削除
+# → "Marketplaces" タブ: マーケットプレイス（プラグインの配布元）の追加・管理
+# → "Errors" タブ: 読み込みに失敗した理由
 
-# Marketplaces タブでプラグインを選択 → Install で完了`} />
+# Discoverタブで入力して絞り込み、Enterで詳細を開いてインストールする`} />
               </div>
 
               <div>
                 <h3 className="text-xl font-bold mb-3">VS Code 拡張からインストール</h3>
                 <p className="leading-relaxed mb-4 text-muted-foreground">
-                  VS Code の Claude Code 拡張にはグラフィカルなプラグイン管理画面がある。管理ダイアログは「Plugins」タブと「Marketplaces」タブで構成されている。
+                  VS CodeのClaude Code拡張では、入力欄で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/plugins</code>と打つとプラグイン管理画面が開く。画面は「Plugins」タブと「Marketplaces」タブで構成されている。
                 </p>
                 <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p><span className="font-bold text-foreground">Plugins タブ:</span> インストール済みプラグインの一覧、有効/無効の切り替え、アンインストール</p>
-                    <p><span className="font-bold text-foreground">Marketplaces タブ:</span> 公開されているプラグインの検索、詳細確認、ワンクリックインストール</p>
+                    <p><span className="font-bold text-foreground">Pluginsタブ：</span>プラグインの検索とインストール、有効/無効の切り替え、アンインストール</p>
+                    <p><span className="font-bold text-foreground">Marketplacesタブ：</span>マーケットプレイスの追加・更新・削除。Pluginsタブに何も出ないときは、先にここで<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">anthropics/claude-plugins-official</code>を追加する</p>
                   </div>
                 </div>
               </div>
@@ -147,7 +148,7 @@ export default function PluginsEcosystem() {
               プラグインの発見
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/plugin</code> の Marketplaces タブ、または VS Code 拡張のプラグイン管理画面から公開プラグインを検索・インストールできる。
+              <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/plugin</code>のDiscoverタブ、またはVS Code拡張のプラグイン管理画面から公開プラグインを検索・インストールできる。
             </p>
 
             <div className="space-y-4">

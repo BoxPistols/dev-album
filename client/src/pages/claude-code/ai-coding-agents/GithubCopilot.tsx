@@ -181,7 +181,7 @@ copilot -p "この PR の変更点を要約して"`}
                     <td className="p-3 font-semibold text-foreground">Free</td>
                     <td className="p-3 text-muted-foreground">$0</td>
                     <td className="p-3 text-muted-foreground">
-                      補完 2,000 回/月・チャット 50 回/月
+                      補完は月2,000回まで。チャットとエージェントは限定
                     </td>
                   </tr>
                   <tr className="border-b border-border">

@@ -230,7 +230,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
               Fast Mode の活用
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Fast Modeは <code>/fast</code> コマンド、Option+O（macOS）/ Alt+O（Windows・Linux）、または設定の <code>"fastMode": true</code> で切り替えます。Opusを高速なAPI構成で動かすもので、対応モデルはOpus 5.5 / Opus 5 / Opus 4.8です（2026年11月時点。Opus 5とOpus 4.8はリサーチプレビューで、Opus 4.8のFast Modeは2026年11月30日に廃止予定）。トークン単価は通常より高く（Opus 5.5で入力 $8 / 出力 $40、Opus 5 / Opus 4.8で $10 / $50 per MTok）、応答速度を優先したい場面で使います。軽量なモデルに切り替えたい場合は <code>/model</code> でモデルを選びます。
+              Fast Modeは <code>/fast</code> コマンド、Option+O（macOS）/ Alt+O（Windows・Linux）、または設定の <code>"fastMode": true</code> で切り替えます。対応モデルを高速な構成で動かすもので、Anthropic APIで使えるのはFable 5.2 / Opus 5.5 / Opus 5です（2026年12月時点。Opus 5はリサーチプレビュー。Opus 5.6は一般提供の対象外で、オンのまま選んでも通常の速度で動きます）。Fable 5.2では設定だけでは有効にならず、Fable 5.2を使っているときに<code>/fast</code>を実行します。トークン単価は通常より高く（100万トークンあたりの入力 / 出力が、Fable 5.2で$16 / $80、Opus 5.5で$8 / $40、Opus 5で$10 / $50）、応答速度を優先したい場面で使います。軽量なモデルに切り替えたい場合は <code>/model</code> でモデルを選びます。
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -246,12 +246,12 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 <h4 className="font-bold text-sm mb-3">通常モードが向く場面（トークン単価を優先）</h4>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li>- 長時間まわす作業で単価を抑えたいとき</li>
-                  <li>- Opus 以外のモデル（Sonnet・Haiku）を使うとき</li>
+                  <li>- SonnetやHaikuなど、Fast Modeに対応していないモデルを使うとき</li>
                 </ul>
               </div>
             </div>
             <InfoBox type="info" title="Shift+Tab と Fast Mode は別の切り替え">
-              <code>Shift+Tab</code> はパーミッションモードを順に巡回するキーです。対象は default（表示上は Manual）/ acceptEdits / plan /（利用できる環境では）bypassPermissions / auto。Fast Mode はこの巡回に含まれず、<code>/fast</code>（macOS は Option+O、Windows・Linux は Alt+O、settings.json なら <code>"fastMode": true</code>）で切り替えます。Fast Mode は同じ Claude Opus モデルを高速出力モードで使用するため、モデル自体は変わりません。
+              <code>Shift+Tab</code>はパーミッションモードを順に巡回するキーです。対象はdefault（表示上はManual）/ acceptEdits / plan /（利用できる環境では）bypassPermissions / auto。Fast Modeはこの巡回に含まれず、<code>/fast</code>（macOSはOption+O、Windows・LinuxはAlt+O、settings.jsonなら<code>"fastMode": true</code>）で切り替えます。Fast Modeはモデルの品質を変えずに応答を速くする設定です。対応していないモデルを使っているときに<code>/fast</code>でオンにすると、Anthropic APIでは多くの場合Opus 5.5へ切り替わります。
             </InfoBox>
           </section>
 

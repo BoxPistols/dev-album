@@ -74,10 +74,7 @@ export default function BrowserVerification() {
               Claude in Chrome（Web アプリ向け）
             </h2>
             <p className="leading-relaxed mb-4 text-muted-foreground">
-              Chrome 拡張と接続すると、ブラウザ操作とコーディングを 1
-              つのワークフローで繋げられます。コンソールエラーと DOM
-              を直接読んで原因のコードを直す、Figma のモックから作った UI
-              を実際に開いて一致を確かめる、といった往復ができます。
+              Chrome拡張と接続すると、ブラウザの操作とコーディングを続けて進められます。コンソールのエラーを読んで原因のコードを直す、直したフォームに無効な値を入れてエラーの表示を確かめる、といった往復ができます。
             </p>
             <CodeBlock
               code={`# Chrome 連携を有効にして起動
@@ -107,8 +104,8 @@ $ claude --chrome
               <p className="text-xs text-muted-foreground mt-3">
                 API キーや <code>claude setup-token</code>{" "}
                 の長期トークンで認証したセッションでは、<code>--chrome</code>{" "}
-                を渡しても連携は無効のままになります（拡張がその資格情報で認証できないため）。Amazon
-                Bedrock などのサードパーティプロバイダ経由でも利用できません。
+                を渡しても連携は使えません。Amazon
+                Bedrockなどのサードパーティプロバイダ経由と、WSLの中でも利用できません。
               </p>
             </div>
           </section>
@@ -141,8 +138,7 @@ $ claude --chrome
               <strong>Pro / Max / Ultraプラン</strong>で使え、Team / Enterpriseでは公開ベータです（Claude Code v2.1.336以降で、Ownerが組織で有効にする必要があります）。
               対話セッション専用で、<code>-p</code>{" "}
               の非対話モードでは使えません。同時に動かせるのは 1
-              セッションのみで、Claude
-              の作業中は承認したアプリ以外の表示中のアプリが隠されます（ターミナルは表示されたまま残り、スクリーンショットからも除外されます）。
+              セッションのみで、Claudeが画面全体を操作している間は、承認したアプリ以外の表示中のアプリが隠されます（ターミナルは表示されたまま残り、スクリーンショットからも除外されます）。
             </InfoBox>
           </section>
 
@@ -254,7 +250,7 @@ $ claude --chrome
             answer={`# 1. ブラウザ連携を有効にして起動\nclaude --chrome\n\n# 2. 再現と修正の指示\n# > localhost:3000 を開いて、幅 800px でヘッダーが折り返す問題を再現して。\n#   コンソールログ を読んでエラーが出ていないかも確認して。\n\n# 3. 証拠を残す指示\n# > 修正前後のスクリーンショットを撮ってディスクに保存して、差分を説明して。`}
             hints={[
               "--chrome フラグで Chrome 連携を有効にして起動します",
-              "Chrome 連携ではコンソールログと DOM の状態を Claude が直接読めます",
+              "Chrome連携では、Claudeがブラウザのコンソールログを直接読めます",
               "スクリーンショットはディスクに保存させ、保存先パスを報告させると証拠として残ります",
             ]}
             keywords={["--chrome", "コンソール", "スクリーンショット"]}

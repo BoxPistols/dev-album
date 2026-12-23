@@ -246,7 +246,7 @@ retriever = vectorstore.as_retriever(
 )
 
 # LLM の初期化
-llm = ChatAnthropic(model="claude-sonnet-5-5")
+llm = ChatAnthropic(model="claude-sonnet-5-6")
 
 # 質問に関連するドキュメントを検索
 query = "プロジェクトのデプロイ手順を教えて"
@@ -263,7 +263,7 @@ prompt = f"""以下のドキュメントを参考に質問に回答してくだ�
 質問: {query}"""
 
 response = llm.invoke(prompt)
-print(response.content)`}
+print(response.text)`}
               language="python"
               title="検索結果を使った回答生成"
             />
@@ -415,8 +415,8 @@ print(response.content)`}
 client = anthropic.Anthropic()
 
 message = client.messages.create(
-    model="claude-sonnet-5-5",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=16000,
     messages=[
         {"role": "user", "content": "Pythonの特徴を3つ教えて"}
     ]
