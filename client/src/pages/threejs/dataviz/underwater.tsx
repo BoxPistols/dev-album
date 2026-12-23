@@ -105,7 +105,7 @@ export default function DatavizUnderwaterPage() {
         水は、通り抜ける光を少しずつ吸います。同じ長さを進むたびに同じ割合だけ減るので、長さが2倍になると、残る割合は2乗になります。
         <code>attenuationDistance</code>だけ進んだときに残る色が<code>attenuationColor</code>です。ほかの深さでの色は、同じ割合で減るという決まりから求まります。デモの「水の透明さ」は、<code>attenuationDistance</code>を変えています。
       </p>
-      <CodeBlock language="js" title="水深を、厚みの画像にする" code={excerpt(HARBOR.water, "const thick = new Uint8Array", "thickMap.needsUpdate = true;")} />
+      <CodeBlock language="js" title="水深を、厚みの画像にする" code={excerpt(HARBOR.water, "const thick = new Uint8ClampedArray", "thickMap.needsUpdate = true;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>depth</code>は水深の配列、<code>N</code>は格子の一辺の目の数です。水深0〜28mを0〜255に直し、格子と同じ大きさの画像にします。陸は<code>NaN</code>なので0にします。この画像を<code>thicknessMap</code>に、いちばん深い28mの長さを<code>thickness</code>に渡すと、画素ごとの厚みが決まります。
       </p>
@@ -199,7 +199,7 @@ export default function DatavizUnderwaterPage() {
         「色の失われ方」を切ると、水の青さが消えて灰色がかり、砂はベージュ、海草は黄緑の元の色に戻ります。「光の揺らぎ」は、海底で揺れる、明るい網目模様です。切ると、網目と一緒に、光の筋も消えます。「光の筋」だけを切ると、網目は残り、水中に差し込む筋だけが消えます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「濁り」は、光が1m進む間に散る割合のめやすです。上げると、奥の消波ブロックはかすんで見えなくなり、手前の岩もぼんやりして、筋は太く明るくなります。1％まで下げると、消波ブロックまでくっきり見え、水は濃い青になります。「太陽の高さ」を下げると、水へ入る太陽の光が減って、海底が暗くなります。低い太陽の光は青が少ないので、水の色は緑へ寄ります。
+        「濁り」は、光が1m進む間に散る割合のめやすです。上げると、奥の消波ブロックはかすんで見えなくなり、手前の岩もぼんやりして、筋は太く明るくなります。1％まで下げると、消波ブロックまでくっきり見え、水は濃い青になります。「太陽の高さ」を下げると、水へ入る太陽の光が減って、海底が暗くなります。残る光は、空から入る青い光の割合が増えるので、水は、太陽のある側を除いて青へ寄ります。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">赤い光から先に失われる</h2>

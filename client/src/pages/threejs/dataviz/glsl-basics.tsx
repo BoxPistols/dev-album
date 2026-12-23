@@ -109,6 +109,7 @@ export default function DatavizGlslBasicsPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>gl_Position</code>には、頂点が画面のどこに来るかを代入します。<code>modelViewMatrix</code>で物体の座標をカメラから見た座標へ、<code>projectionMatrix</code>で画面の座標へ直します。
         <code>vNormal</code>は、物体の座標で表した法線を、シーンの座標（ワールド座標）に直したものです。太陽の向きをシーンの座標で渡すので、法線もそろえます。そろえないと、物体を回したときに、明るい側も一緒に回ります。
+        法線に掛けるのは、<code>modelMatrix</code>そのものではなく、逆行列の転置（<code>transpose(inverse(…))</code>）です。縦だけを2倍に伸ばすと、斜面は急になり、法線は水平に近づきます。<code>modelMatrix</code>をそのまま掛けると、法線の縦の成分も2倍になって、逆に真上へ近づきます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         名前の頭の<code>a</code>・<code>u</code>・<code>v</code>は、<code>attribute</code>・<code>uniform</code>・<code>varying</code>を見分けるための目印です。動きには関係しません。

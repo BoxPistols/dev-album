@@ -1,8 +1,9 @@
 // ---- 水：模型に、透ける水のかたまりを載せる ----
 // 水の厚みは、計測データの水深そのもの。画像にして、物理ベースの材質へ渡す
-const thick = new Uint8Array(N * N * 4);
+const thick = new Uint8ClampedArray(N * N * 4);      // 0〜255からはみ出した値は、端の値で止まる
 depth.forEach((d, i) => thick.fill(Number.isNaN(d) ? 0 : 255 * d / 28, i * 4, i * 4 + 4));
 const thickMap = new THREE.DataTexture(thick, N, N);
+thickMap.flipY = true;                             // 格子の最初の行（北）を、板の奥の辺に合わせる
 thickMap.magFilter = thickMap.minFilter = THREE.LinearFilter;
 thickMap.needsUpdate = true;
 
@@ -40,7 +41,8 @@ waterMat.onBeforeCompile = (shader) => {
   });
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vAt = (modelMatrix * vec4(position, 1.0)).xyz;`);
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
       varying vec3 vAt;
@@ -54,10 +56,6 @@ waterMat.onBeforeCompile = (shader) => {
       normal = normalize((viewMatrix * vec4(up, 0.0)).xyz);`);
 };
 const waterTop = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), waterMat);
-{ // 厚みの画像は南北の向きが地形の格子と同じなので、板のuvもそろえる
-  const { position: p, uv } = waterTop.geometry.attributes;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / SIZE + 0.5, p.getZ(i) / SIZE + 0.5);
-}
 scene.add(waterTop);
 // 模型の端で切った、水の切り口
 const sideMat = waterMat.clone();

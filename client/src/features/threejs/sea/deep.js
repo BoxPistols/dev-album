@@ -209,4 +209,5 @@ function lightTheDeep() {
   u.uSkyIn.value.setRGB(0.05, 0.075, 0.1).multiplyScalar(SUN_POWER * (0.35 + 0.65 * sun.y));
   u.uSunWater.value.set(sun.x / 1.33, 0, sun.z / 1.33);            // 水に入ると、光は真下へ寄る
   u.uSunWater.value.y = Math.sqrt(1 - u.uSunWater.value.lengthSq());
+  u.uSunIn.value.multiplyScalar(sun.y / u.uSunWater.value.y);      // 斜めに入った光の束は、水の中で太くなる分だけ薄まる
 }

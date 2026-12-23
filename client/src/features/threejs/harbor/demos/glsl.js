@@ -9,7 +9,7 @@ const seabed = new THREE.ShaderMaterial({
     varying vec3 vNormal;
     void main() {
       vDepth = aDepth;
-      vNormal = mat3(modelMatrix) * normal;
+      vNormal = transpose(inverse(mat3(modelMatrix))) * normal;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
   fragmentShader: `
