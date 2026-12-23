@@ -80,25 +80,28 @@ pub fn find_recurring(rows: &[Row]) -> Vec<Recurring> {
     found
 }
 
-/// 毎月続いた支払いが終わった次の月から、同じ店への金額が上がっているものを探す
+/// 毎月続いた支払いが終わった次の月に、同じ店への金額が上がっているものを探す
 pub fn find_raises(rows: &[Row]) -> Vec<Raise> {
-    let groups = group_months(rows);
     let mut found = Vec::new();
-    for ((shop, before), months) in &groups {
+    for ((shop, before), months) in group_months(rows) {
         let Some(&last) = months.last() else { continue };
-        if count_run(months, last) < MIN_MONTHS {
+        if count_run(&months, last) < MIN_MONTHS {
             continue;
         }
-        for ((other, after), later) in &groups {
-            let Some(first) = later.first() else { continue };
-            if other == shop && after > before && first.previous() == last {
-                found.push(Raise {
-                    shop: shop.to_string(),
-                    before: *before,
-                    after: *after,
-                    since: first.label(),
-                });
-            }
+        // 次の月の、同じ店への支払い
+        let next: Vec<&Row> = rows
+            .iter()
+            .filter(|row| row.yen > 0 && row.shop == shop && row.month.previous() == last)
+            .collect();
+        let Some(first) = next.first() else { continue };
+        // 違う金額が混ざると、どれが毎月の支払いか分からないので、出さない
+        if first.yen > before && next.iter().all(|row| row.yen == first.yen) {
+            found.push(Raise {
+                shop: shop.to_string(),
+                before,
+                after: first.yen,
+                since: first.month.label(),
+            });
         }
     }
     found
@@ -230,6 +233,18 @@ mod tests {
             row(2026, 11, "動画", 990),
             row(2026, 9, "スーパー", 4000),
             row(2026, 10, "スーパー", 5000),
+        ];
+        assert!(find_raises(&rows).is_empty());
+    }
+
+    #[test]
+    fn 次の月に違う金額もある店は値上げにしない() {
+        let rows = [
+            row(2026, 8, "コンビニ", 150),
+            row(2026, 9, "コンビニ", 150),
+            row(2026, 10, "コンビニ", 150),
+            row(2026, 11, "コンビニ", 320),
+            row(2026, 11, "コンビニ", 1200),
         ];
         assert!(find_raises(&rows).is_empty());
     }

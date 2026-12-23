@@ -9,19 +9,28 @@ import {
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
-import { BEFORE, MONTHS, RULES, spansOf, toCsv, type Change } from "./change";
+import {
+  BEFORE,
+  MONTHS,
+  RULES,
+  spansOf,
+  toCsv,
+  type Change,
+  type NextMonth,
+} from "./change";
 
 const RUNS = [1, 2, 3, 4].map((run) => ({ label: `${run}か月`, value: run }));
-const GAPS = [
-  { label: "続けて払う", value: 0 },
-  { label: "1か月空く", value: 1 },
+const NEXTS: { label: string; value: NextMonth }[] = [
+  { label: "あとの金額だけ", value: "after" },
+  { label: "払わない", value: "none" },
+  { label: "ほかの買い物も", value: "both" },
 ];
 const AFTERS = [1290, 991, BEFORE, 790].map((yen) => ({
   label: formatYen(yen),
   value: yen,
 }));
 
-/** 6か月を横に並べ、同じ金額が続く月を1本の帯にする */
+/** 6か月を横に並べ、同じ払い方が続く月を1本の帯にする */
 function Timeline({ change }: { change: Change }) {
   return (
     <div className="space-y-1 rounded-xl border border-border bg-card p-2 text-center sm:p-3">
@@ -34,12 +43,12 @@ function Timeline({ change }: { change: Change }) {
         ))}
       </div>
       <ol aria-label="動画見放題の支払い" className="grid grid-cols-6 gap-1">
-        {spansOf(change).map(({ yen, months }, i) => (
+        {spansOf(change).map(({ yens, months }, i) => (
           <li
             key={months[0]}
             style={{ gridColumn: `span ${months.length}` }}
             className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg border text-foreground ${
-              yen === null
+              yens.length === 0
                 ? "border-dashed border-border"
                 : i === 0
                   ? "border-border bg-background"
@@ -47,17 +56,21 @@ function Timeline({ change }: { change: Change }) {
             }`}
           >
             <span className="sr-only">{months.join("、")}月</span>
-            <span className="flex flex-wrap justify-center text-xs font-bold tabular-nums sm:text-sm">
-              {yen === null ? (
-                "なし"
-              ) : (
-                <>
-                  {yen.toLocaleString("ja-JP")}
-                  <span>円</span>
-                </>
-              )}
-            </span>
-            <span className="text-xs">{months.length}か月</span>
+            {yens.length === 0 && (
+              <span className="text-xs font-bold sm:text-sm">なし</span>
+            )}
+            {yens.map((yen) => (
+              <span
+                key={yen}
+                className="flex flex-wrap justify-center text-xs font-bold tabular-nums sm:text-sm"
+              >
+                {yen.toLocaleString("ja-JP")}
+                <span>円</span>
+              </span>
+            ))}
+            {yens.length < 2 && (
+              <span className="text-xs">{months.length}か月</span>
+            )}
           </li>
         ))}
       </ol>
@@ -100,7 +113,7 @@ function Answer({ report, change }: { report: SingleReport; change: Change }) {
   const [raise] = report.raises;
   const [recurring] = report.recurring;
   const broken = RULES.filter(({ check }) => !check(change).ok);
-  const paid = MONTHS.length - change.run - change.gap;
+  const paid = MONTHS.length - change.run - (change.next === "none" ? 1 : 0);
   return (
     <>
       <Panel title="値上げ">
@@ -134,7 +147,7 @@ export default function RaiseLab() {
   const [change, setChange] = useState<Change>({
     after: 1290,
     run: 3,
-    gap: 0,
+    next: "after",
   });
   const result = useReport(toCsv(change));
   const set = (part: Partial<Change>) => setChange({ ...change, ...part });
@@ -147,10 +160,10 @@ export default function RaiseLab() {
       onPick={(run) => set({ run })}
     />,
     <Choices
-      label="前の金額とあとの金額の間"
-      items={GAPS}
-      value={change.gap}
-      onPick={(gap) => set({ gap })}
+      label="前の金額が終わった次の月"
+      items={NEXTS}
+      value={change.next}
+      onPick={(next) => set({ next })}
     />,
     <Choices
       label="あとの金額"

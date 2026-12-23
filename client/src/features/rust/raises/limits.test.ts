@@ -1,0 +1,97 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { loadMeisai } from "../core/load-meisai";
+import { analyze, analyzeFiles } from "../core/meisai";
+
+const HEAD = "日付,店名,金額";
+const csv = (...rows: string[]) => [HEAD, ...rows].join("\n");
+
+/** 6月から、毎月同じ日に払った行 */
+const monthly = (shop: string, yens: number[]) =>
+  yens.map((yen, i) => `2026/${i + 6}/03,${shop},${yen}`);
+
+describe("「見つけるもの・見つけないもの」の表", () => {
+  beforeAll(loadMeisai);
+
+  it("毎月変わる金額と、年に1回の支払いは、店ごとの合計にだけ出る", () => {
+    const report = analyze(
+      csv(
+        ...monthly("電気", [4100, 5200, 6900, 6300, 4800]),
+        "2026/08/10,年会費,11000",
+      ),
+    );
+    expect(report.recurring).toEqual([]);
+    expect(report.raises).toEqual([]);
+    expect(report.shops.map(({ name }) => name)).toEqual(["電気", "年会費"]);
+  });
+
+  it("何度も買う店は、同じ金額が3か月続くと、毎月の支払いに出る", () => {
+    const coffee = monthly("コンビニ", [150, 150, 150]);
+    const { recurring, raises } = analyze(
+      csv(...coffee, "2026/08/20,コンビニ,820", "2026/09/12,コンビニ,702"),
+    );
+    expect(recurring).toEqual([{ shop: "コンビニ", yen: 150, months: 3 }]);
+    // 次の月に買ったのが、それより高い1つだけ
+    expect(raises).toHaveLength(1);
+    expect(
+      analyze(
+        csv(...coffee, "2026/09/12,コンビニ,702", "2026/09/20,コンビニ,320"),
+      ).raises,
+    ).toEqual([]);
+  });
+
+  it("前の月に、ほかの買い物や返金があっても、値上げは見つかる", () => {
+    const { raises } = analyze(
+      csv(
+        ...monthly("動画", [990, 990, 990, 1290]),
+        "2026/08/20,動画,480",
+        "2026/09/05,動画,-990",
+      ),
+    );
+    expect(raises).toEqual([
+      { shop: "動画", before: 990, after: 1290, since: "2026-09" },
+    ]);
+  });
+
+  it("年が2桁の行は、飛ばして番号を出す", () => {
+    const report = analyze(csv("26/10/05,本の店,300", "2026/10/06,喫茶,450"));
+    expect(report).toMatchObject({ count: 1, skipped: [2] });
+  });
+
+  it("改行の前だけで3つの列がそろうと集計に入り、続きの行の番号が出る", () => {
+    const memo = [
+      `${HEAD},備考`,
+      '2026/10/05,本の店,300,"メモ1',
+      'メモ2"',
+      "2026/10/06,喫茶,450,",
+    ].join("\n");
+    expect(analyze(memo)).toMatchObject({ count: 2, skipped: [3] });
+  });
+
+  it("2つ目の表も、1つ目の見出しの順番で読む", () => {
+    const report = analyze(
+      csv(
+        "2026/10/05,家電の店,60000",
+        "",
+        "分割払いの内訳",
+        "支払日,店名,今回の額,残り",
+        "2026/10/27,家電の店,20000,40000",
+      ),
+    );
+    expect(report.shops).toEqual([{ name: "家電の店", yen: 80000 }]);
+  });
+
+  it("同じ月を2つ選ぶと、合計だけが変わる", () => {
+    const month = (i: number) => ({
+      name: `${i + 6}月.csv`,
+      text: csv(monthly("動画", [990, 990, 990, 1290, 1290, 1290])[i]),
+    });
+    const files = [0, 1, 2, 3, 4, 5].map(month);
+    const once = analyzeFiles(files).report;
+    for (const twice of files) {
+      const report = analyzeFiles([...files, twice]).report;
+      expect(report.recurring).toEqual(once.recurring);
+      expect(report.raises).toEqual(once.raises);
+      expect(report.months).not.toEqual(once.months);
+    }
+  });
+});

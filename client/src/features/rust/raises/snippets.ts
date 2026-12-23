@@ -1,36 +1,29 @@
 // このページのコード例。結果はrecorded.jsonにある（core/records.tsを参照）
 
-const raise = ({ type = "i64", from = "&prices", star = "" }) => {
-  const field = (name: string) => (star ? `${name}: ${star}${name}` : name);
-  return `struct Raise {
-    before: ${type},
-    after: ${type},
+const collect = (next: string) => `struct Row {
+    month: u8,
+    yen: i64,
 }
 
 fn main() {
-    // 動画見放題に払った金額
-    let prices = vec![990, 1290];
-    let mut found = Vec::new();
-    for before in ${from} {
-        for after in ${from} {
-            if after > before {
-                found.push(Raise {
-                    ${field("before")},
-                    ${field("after")},
-                });
-            }
-        }
-    }
-    for Raise { before, after } in found {
-        println!("{before}円から{after}円");
+    let rows = vec![
+        Row { month: 8, yen: 990 },
+        Row { month: 9, yen: 1290 },
+    ];
+    // 9月の支払いを集める
+    let ${next};
+    println!("{}件", next.len());
+    for row in next {
+        println!("{}円", row.yen);
     }
 }`;
-};
+
+const FILTER = "rows.iter().filter(|row| row.month == 9)";
 
 export const SOURCES = {
-  // 演習: 借りた数から、値を取り出す
-  fixRaise: raise({}),
-  fixRaiseStar: raise({ star: "*" }),
-  fixRaiseMove: raise({ from: "prices" }),
-  fixRaiseRef: raise({ type: "&i64" }),
+  // 演習: 集める入れ物の型を書く
+  fixCollect: collect(`next = ${FILTER}.collect()`),
+  fixCollectLazy: collect(`next = ${FILTER}`),
+  fixCollectOwn: collect(`next: Vec<Row> = ${FILTER}.collect()`),
+  fixCollectBorrow: collect(`next: Vec<&Row> = ${FILTER}.collect()`),
 };

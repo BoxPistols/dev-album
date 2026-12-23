@@ -1,45 +1,45 @@
 {
   "rustc": "1.100.1",
   "snippets": {
-    "fixRaise": {
-      "input": "ccb37a13561bc898",
+    "fixCollect": {
+      "input": "afa41f3b31ec58bc",
       "kind": "compile",
-      "errorCode": "E0308",
-      "output": "error[E0308]: mismatched types\n  --> main.rs:14:21\n   |\n14 |                     before,\n   |                     ^^^^^^ expected `i64`, found `&{integer}`\n   |\nhelp: consider dereferencing the borrow\n   |\n14 |                     before: *before,\n   |                     +++++++++\n\nerror[E0308]: mismatched types\n  --> main.rs:15:21\n   |\n15 |                     after,\n   |                     ^^^^^ expected `i64`, found `&{integer}`\n   |\nhelp: consider dereferencing the borrow\n   |\n15 |                     after: *after,\n   |                     ++++++++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0308`."
+      "errorCode": "E0282",
+      "output": "error[E0282]: type annotations needed\n  --> main.rs:12:9\n   |\n12 |     let next = rows.iter().filter(|row| row.month == 9).collect();\n   |         ^^^^\n13 |     println!(\"{}件\", next.len());\n   |                      ---- type must be known at this point\n   |\nhelp: consider giving `next` an explicit type\n   |\n12 |     let next: Vec<_> = rows.iter().filter(|row| row.month == 9).collect();\n   |             ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0282`."
     },
-    "fixRaiseStar": {
-      "input": "f8d2f81e6daa0cc1",
+    "fixCollectLazy": {
+      "input": "5580e4aa904d74b9",
+      "kind": "compile",
+      "errorCode": "E0599",
+      "output": "error[E0599]: no method named `len` found for struct `Filter<I, P>` in the current scope\n  --> main.rs:13:26\n   |\n13 |     println!(\"{}件\", next.len());\n   |                           ^^^\n   |\nhelp: there is a method `le` with a similar name, but with different arguments\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:3983:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`."
+    },
+    "fixCollectOwn": {
+      "input": "f2f033d32205b806",
+      "kind": "compile",
+      "errorCode": "E0277",
+      "output": "error[E0277]: a value of type `Vec<Row>` cannot be built from an iterator over elements of type `&Row`\n  --> main.rs:12:67\n   |\n12 |     let next: Vec<Row> = rows.iter().filter(|row| row.month == 9).collect();\n   |                                                                   ^^^^^^^ value of type `Vec<Row>` cannot be built from `std::iter::Iterator<Item=&Row>`\n   |\nhelp: the trait `FromIterator<&Row>` is not implemented for `Vec<Row>`\n      but trait `FromIterator<Row>` is implemented for it\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/vec/mod.rs:3955:0\n   = help: for that trait implementation, expected `Row`, found `&Row`\nnote: the method call chain might not have had the expected associated types\n  --> main.rs:12:31\n   |\n 7 |       let rows = vec![\n   |  ________________-\n 8 | |         Row { month: 8, yen: 990 },\n 9 | |         Row { month: 9, yen: 1290 },\n10 | |     ];\n   | |_____- this expression has type `Vec<Row>`\n11 |       // 9月の支払いを集める\n12 |       let next: Vec<Row> = rows.iter().filter(|row| row.month == 9).collect();\n   |                                 ^^^^^^ ---------------------------- `Iterator::Item` remains `&Row` here\n   |                                 |\n   |                                 `Iterator::Item` is `&Row` here\nnote: required by a bound in `collect`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:2073:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+    },
+    "fixCollectBorrow": {
+      "input": "2247875b1cfc2c98",
       "kind": "ok",
-      "output": "990円から1290円"
-    },
-    "fixRaiseMove": {
-      "input": "37c18dd7f9150c4e",
-      "kind": "compile",
-      "errorCode": "E0382",
-      "output": "error[E0382]: use of moved value: `prices`\n  --> main.rs:11:22\n   |\n 8 |     let prices = vec![990, 1290];\n   |         ------ move occurs because `prices` has type `Vec<i64>`, which does not implement the `Copy` trait\n 9 |     let mut found = Vec::new();\n10 |     for before in prices {\n   |                   ------ `prices` moved due to this implicit call to `.into_iter()`\n11 |         for after in prices {\n   |                      ^^^^^^ value used here after move\n   |\nnote: the `for` loop is desugared into a call to `std::iter::IntoIterator::into_iter`, which takes ownership of the receiver `self`, which moves `prices`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/collect.rs:312:17\nhelp: consider iterating over a slice of the `Vec<i64>`'s content to avoid moving into the `for` loop\n   |\n10 |     for before in &prices {\n   |                   +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
-    },
-    "fixRaiseRef": {
-      "input": "34fd0c420662adfa",
-      "kind": "compile",
-      "errorCode": "E0106",
-      "output": "error[E0106]: missing lifetime specifier\n --> main.rs:2:13\n  |\n2 |     before: &i64,\n  |             ^ expected named lifetime parameter\n  |\nhelp: consider introducing a named lifetime parameter\n  |\n1 ~ struct Raise<'a> {\n2 ~     before: &'a i64,\n  |\n\nerror[E0106]: missing lifetime specifier\n --> main.rs:3:12\n  |\n3 |     after: &i64,\n  |            ^ expected named lifetime parameter\n  |\nhelp: consider introducing a named lifetime parameter\n  |\n1 ~ struct Raise<'a> {\n2 |     before: &i64,\n3 ~     after: &'a i64,\n  |\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0106`."
+      "output": "1件\n1290円"
     }
   },
   "runs": {
     "test": {
-      "input": "b96429b5aa7dbf95",
+      "input": "3e781ed1f9efa7ce",
       "code": 0,
-      "output": "\nrunning 9 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      "output": "\nrunning 10 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::次の月に違う金額もある店は値上げにしない ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
     },
     "sample": {
-      "input": "807f4e82ddbdb197",
+      "input": "83f2b67866b594cc",
       "code": 0,
       "output": "sample.csv\n30件を読みました\n読めずに飛ばした行: [32]\n\n毎月続いている支払い\n    7700円 ジム駅前（6か月）\n    1290円 動画見放題（3か月）\n     250円 クラウド保存（6か月）\n\n値上げ\n    1290円 動画見放題（2026-09に990円から）\n\n月ごとの合計\n   14200円 2026-06\n   33440円 2026-07\n   13880円 2026-08\n   15950円 2026-09\n   13750円 2026-10\n   16030円 2026-11\n\n店ごとの合計\n   46200円 ジム駅前\n   27940円 スーパーみどり\n   18400円 家電のひかり\n    6840円 動画見放題\n    2940円 音楽聞き放題\n    1980円 本, 雑誌のあおぞら\n    1500円 クラウド保存\n    1450円 喫茶こもれび"
     },
     "dates": {
-      "input": "1f99f6a206388653",
+      "input": "663bf75113fe0276",
       "code": 0,
-      "output": "\nrunning 4 tests\ntest csv::tests::数字だけの日付も読める ... ok\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s"
+      "output": "\nrunning 4 tests\ntest csv::tests::数字だけの日付も読める ... ok\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s"
     }
   }
 }

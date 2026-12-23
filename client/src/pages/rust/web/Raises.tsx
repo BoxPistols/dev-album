@@ -9,6 +9,7 @@ import Quiz from "@/components/Quiz";
 import { excerpt, rustItem, rustItems } from "@/features/rust/core/rust-source";
 import RaiseLab from "@/features/rust/raises/RaiseLab";
 import { FIXES, RUNS } from "@/features/rust/raises/data";
+import { LIMITS } from "@/features/rust/raises/limits";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
 import FixLab from "@/features/rust/ui/FixLab";
 import RowTable from "@/features/rust/ui/RowTable";
@@ -52,52 +53,6 @@ const UPDATE = `${BUILD}
 git add .
 git commit -m "数字だけの日付を読む"
 git push`;
-
-/** 見つけないものや、合わない数になるもの */
-const LIMITS: { row: ReactNode; result: ReactNode }[] = [
-  {
-    row: "金額が毎月変わる支払い（電気代など）や、年に1回の支払い",
-    result:
-      "毎月の支払いにも、値上げにも出ません。金額が大きければ、使った額が多い店に出ます。",
-  },
-  {
-    row: "値上げの月に、前の金額も払っている",
-    result: "値上げに出ません。次の月から始まったものだけを探すためです。",
-  },
-  {
-    row: (
-      <>
-        日付が数字だけ（<Code>20261005</Code>）
-      </>
-    ),
-    result:
-      "その行を飛ばし、行の番号を出します。下の「数字だけの日付も読む」で、読めるようにします。",
-  },
-  {
-    row: (
-      <>
-        年が2桁（<Code>26/10/05</Code>）、行の途中に改行がある
-      </>
-    ),
-    result: "その行を飛ばし、行の番号を出します。",
-  },
-  {
-    row: "1つのファイルに、表が2つある（分割払いの内訳など）",
-    result: (
-      <>
-        2つ目の表も、1つ目の見出しの順番で読みます。形が合う行は、合計に入ってしまいます。2つ目の表を消した写しを作って選びます。文字が化けて見えるときは、
-        <PageLink href="/rust/errors/file#own-file">STEP 9</PageLink>
-        の「明細をVS
-        Codeで開くと、文字が化けて見える」のとおりに開き直してから消します。
-      </>
-    ),
-  },
-  {
-    row: "同じ月の明細を、2つ選んだ",
-    result:
-      "その月の分が、合計に2回入ります。毎月の支払いと値上げは、変わりません。",
-  },
-];
 
 const IDEAS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
   {
@@ -150,6 +105,9 @@ export default function Raises() {
         </p>
         <RaiseLab />
         <p>
+          2つ目の決まりに「だけ」と付けるのは、コンビニのように、何度も買う店があるためです。付けないと、次の月の高い買い物が、どれも値上げに出ます。
+        </p>
+        <p>
           「毎月続いている支払い」に出るのは、新しい金額が3か月続いてからです。値上げとしてなら、上がった最初の月から分かります。前の金額を「4か月」にすると、図で確かめられます。
         </p>
       </Section>
@@ -174,31 +132,30 @@ export default function Raises() {
         />
         <Bullets>
           <li>
-            外側の<Code>for</Code>
+            <Code>for</Code>
             で、前の金額を1つずつ選びます。3か月続いていないものは、
             <Code>continue</Code>で飛ばします。
           </li>
           <li>
-            内側の<Code>for</Code>
-            で、そのすぐ次の月から始まった、同じ店の高い金額を探します。
+            <Code>filter</Code>
+            で、次の月の、同じ店への支払いを選びます。返金は除きます。
           </li>
           <li>
-            <Code>in &groups</Code>は、<Code>groups</Code>
-            を借りて回します。2つの<Code>for</Code>
-            で、同じものを見るためです。
+            <Code>Vec&lt;&Row&gt;</Code>
+            は、借りた行を集めたものです。行は複製しません。
           </li>
           <li>
-            借りて回すと、<Code>before</Code>は借りた金額になります。
-            <Code>*before</Code>で、金額そのものを取り出します。
+            <Code>all</Code>は、TypeScriptの<Code>every</Code>
+            にあたります。どれも同じ金額なら、その金額だけを払った月です。
           </li>
         </Bullets>
       </Section>
 
-      <FixLab fix={FIXES.raise} />
+      <FixLab fix={FIXES.collect} />
 
       <Section title="決まりを、テストにする">
         <p>
-          見つけるものと、見つけないものを、1つずつテストにします。1つ目は、年をまたいだ値上げです。
+          見つけるものを1つ、見つけないものを2つ、テストにします。1つ目は、年をまたいだ値上げです。3つ目は、何度も買う店です。
           <Code>mod tests</Code>の最後の<Code>{"}"}</Code>の前に足します。
         </p>
         <WriteCode
@@ -208,6 +165,7 @@ export default function Raises() {
             summarySource,
             "値上げを見つける()",
             "値下げと続いていない",
+            "次の月に違う金額もある",
           )}
         />
         <p>
@@ -298,12 +256,9 @@ export default function Raises() {
 
       <Section title="見つけるもの・見つけないもの">
         <p>
-          見つけるのは、同じ店に、同じ金額を3か月以上払い続けているものと、その金額が上がったものです。次の明細では、出ないものや、合わない数があります。
+          見つけるのは、同じ店に、同じ金額を3か月以上払い続けているものと、その金額が上がったものです。次の明細では、出ないものや、余分に出るもの、合わない数があります。
         </p>
-        <RowTable
-          heads={["明細", "このアプリでは"]}
-          rows={LIMITS.map(({ row, result }) => [row, result])}
-        />
+        <RowTable heads={["明細", "このアプリでは"]} rows={LIMITS} />
         <p>
           見つかった支払いを解約するかどうかは、店の画面で契約を確かめてから決めます。
         </p>

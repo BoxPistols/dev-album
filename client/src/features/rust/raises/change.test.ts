@@ -3,12 +3,12 @@ import { loadMeisai } from "../core/load-meisai";
 import { analyze } from "../core/meisai";
 import { BEFORE, RULES, spansOf, toCsv, type Change } from "./change";
 
-const CHANGE: Change = { after: 1290, run: 3, gap: 0 };
+const CHANGE: Change = { after: 1290, run: 3, next: "after" };
 
 /** 図で選べる組み合わせ */
 const CHANGES: Change[] = [1, 2, 3, 4].flatMap((run) =>
-  [0, 1].flatMap((gap) =>
-    [1290, 991, BEFORE, 790].map((after) => ({ after, run, gap })),
+  (["after", "none", "both"] as const).flatMap((next) =>
+    [1290, 991, BEFORE, 790].map((after) => ({ after, run, next })),
   ),
 );
 
@@ -37,11 +37,25 @@ describe("値上げの決まりを試す図", () => {
     expect(recurring).toEqual([]);
   });
 
-  it("払わなかった月を、区間として残す", () => {
-    expect(spansOf({ ...CHANGE, gap: 1 })).toEqual([
-      { yen: BEFORE, months: [6, 7, 8] },
-      { yen: null, months: [9] },
-      { yen: 1290, months: [10, 11] },
+  it("払わなかった月と、ほかの買い物もした月を、区間に分ける", () => {
+    const next = (change: Partial<Change>) =>
+      spansOf({ ...CHANGE, ...change }).map(({ yens, months }) => [
+        ...yens,
+        `${months.length}か月`,
+      ]);
+    expect(next({})).toEqual([
+      [990, "3か月"],
+      [1290, "3か月"],
+    ]);
+    expect(next({ next: "none" })).toEqual([
+      [990, "3か月"],
+      ["1か月"],
+      [1290, "2か月"],
+    ]);
+    expect(next({ next: "both" })).toEqual([
+      [990, "3か月"],
+      [1290, 480, "1か月"],
+      [1290, "2か月"],
     ]);
   });
 });

@@ -6,6 +6,11 @@ export const MONTHS = [6, 7, 8, 9, 10, 11];
 const SHOP = "動画見放題";
 /** 前の金額 */
 export const BEFORE = 990;
+/** 同じ店での、ほかの買い物の金額 */
+const OTHER = 480;
+
+/** 前の金額が終わった次の月に払うもの */
+export type NextMonth = "after" | "none" | "both";
 
 /** 6月から払い始めた支払いの、金額の変わり方 */
 export interface Change {
@@ -13,33 +18,36 @@ export interface Change {
   after: number;
   /** 前の金額を払った月の数 */
   run: number;
-  /** 前の金額とあとの金額の間に、払わなかった月の数 */
-  gap: number;
+  /** 次の月に、あとの金額だけを払う・払わない・ほかの買い物もする */
+  next: NextMonth;
 }
 
 export interface Span {
-  /** 払った金額。払わなかった月はnull */
-  yen: number | null;
-  /** 同じ金額が続く月 */
+  /** その月に払った金額。払わなかった月は空 */
+  yens: number[];
+  /** 同じ払い方が続く月 */
   months: number[];
 }
 
-/** 6か月を、同じ金額が続く区間に分ける */
-export const spansOf = ({ after, run, gap }: Change): Span[] =>
-  [
-    { yen: BEFORE, months: MONTHS.slice(0, run) },
-    { yen: null, months: MONTHS.slice(run, run + gap) },
-    { yen: after, months: MONTHS.slice(run + gap) },
+/** 6か月を、同じ払い方が続く区間に分ける */
+export function spansOf({ after, run, next }: Change): Span[] {
+  const rest = next === "after" ? run : run + 1;
+  const nextYens = next === "none" ? [] : [after, OTHER];
+  return [
+    { yens: [BEFORE], months: MONTHS.slice(0, run) },
+    { yens: nextYens, months: MONTHS.slice(run, rest) },
+    { yens: [after], months: MONTHS.slice(rest) },
   ].filter(({ months }) => months.length > 0);
+}
 
 /** 図の支払いを、アプリに渡す明細にする */
 export const toCsv = (change: Change) =>
   [
     "日付,店名,金額",
-    ...spansOf(change).flatMap(({ yen, months }) =>
-      yen === null
-        ? []
-        : months.map((month) => `2026-${month}-03,${SHOP},${yen}`),
+    ...spansOf(change).flatMap(({ yens, months }) =>
+      months.flatMap((month) =>
+        yens.map((yen) => `2026-${month}-03,${SHOP},${yen}`),
+      ),
     ),
   ].join("\n");
 
@@ -62,11 +70,14 @@ export const RULES: Rule[] = [
     }),
   },
   {
-    text: "すぐ次の月から、あとの金額を払っている",
-    check: ({ run, gap }) => ({
-      ok: gap === 0,
-      seen:
-        gap === 0 ? `${MONTHS[run]}月から` : `${MONTHS[run]}月は払っていない`,
+    text: "すぐ次の月に払ったのは、あとの金額だけ",
+    check: ({ after, run, next }) => ({
+      ok: next === "after",
+      seen: {
+        after: `${MONTHS[run]}月は${formatYen(after)}だけ`,
+        none: `${MONTHS[run]}月は払っていない`,
+        both: `${MONTHS[run]}月は${formatYen(after)}と${formatYen(OTHER)}`,
+      }[next],
     }),
   },
   {

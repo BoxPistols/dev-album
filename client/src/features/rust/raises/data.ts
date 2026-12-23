@@ -8,25 +8,25 @@ const snippets = withResults(SOURCES, recorded);
 export const RUNS = withOutputs(SPECS, recorded);
 
 export const FIXES = {
-  raise: {
-    title: "演習: 借りた金額を、結果に入れる",
-    broken: snippets.fixRaise,
-    question: "Raiseに金額を入れるには、どう直す？",
+  collect: {
+    title: "演習: 次の月の支払いを集める",
+    broken: snippets.fixCollect,
+    question: "9月の支払いを集めて、件数を出すには、どう直す？",
     choices: [
       {
-        snippet: snippets.fixRaiseMove,
-        label: "2つのforを、どちらもin pricesにする",
-        why: "外側のforがpricesを受け取り、持ち主になる。そのため、内側のforでは使えない。同じものを2回見るときは、借りて回す。",
+        snippet: snippets.fixCollectLazy,
+        label: "collect()を消す",
+        why: "filterは、条件を決めるだけで、まだ1件も調べていない。件数は、collect()で集めてから分かる。",
       },
       {
-        snippet: snippets.fixRaiseRef,
-        label: "Raiseのbeforeとafterを&i64にする",
-        why: "借りた値を持つ型には、いつまで借りられるかの印も書くことになる。数は小さいので、借りずに値を持つほうが簡単になる。",
+        snippet: snippets.fixCollectOwn,
+        label: "nextの型をVec<Row>と書く",
+        why: "iter()は、行を借りて1つずつ渡す。集まるのは借りた行なので、行そのものを持つVec<Row>には入らない。",
       },
       {
-        snippet: snippets.fixRaiseStar,
-        label: "before: *before, after: *afterにする",
-        why: "*を付けると、借りている先の数を取り出せる。数はコピーされるので、pricesはそのまま残る。",
+        snippet: snippets.fixCollectBorrow,
+        label: "nextの型をVec<&Row>と書く",
+        why: "collect()は、いろいろな入れ物に集められるので、どれに集めるかを型で決める。借りて集めるだけなので、rowsはそのまま残る。エラーにあるVec<_>と書いても動く。",
       },
     ],
   },
