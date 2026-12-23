@@ -1,4 +1,6 @@
 import { Link } from "wouter";
+import PageSources from "@/components/PageSources";
+import StackGuide from "@/features/stack-guide/StackGuide";
 import { ArrowRight, Eye, SlidersHorizontal, Share2 } from "lucide-react";
 import SketchFrame from "@/features/p5/SketchFrame";
 import ReferenceLinks from "@/components/ReferenceLinks";
@@ -283,6 +285,12 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="py-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <StackGuide id="p5js" />
+        </div>
+      </section>
+
       {/* 進め方 */}
       <section className="py-8 px-4 md:px-8">
         <div className="max-w-5xl mx-auto">
@@ -447,6 +455,12 @@ export default function Home() {
               },
             ]}
           />
+        </div>
+      </section>
+
+      <section className="py-8 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <PageSources path="/p5js" />
         </div>
       </section>
 

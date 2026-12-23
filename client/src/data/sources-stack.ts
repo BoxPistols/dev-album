@@ -1,0 +1,241 @@
+// 各講座の1ページ目「技術の使い分け」が依拠する一次情報。書式と規則はsources.tsと同じ（引用は逐語のみ）。
+// 数字の正本はclient/src/features/stack-guide/trends.json（pnpm build:trends）。
+import type { Source } from "./sources";
+
+const RAW = "https://raw.githubusercontent.com";
+const VERIFIED = "2026-12-23";
+
+export const STACK_SOURCES: Source[] = [
+  {
+    id: "stack-survey-languages",
+    title:
+      "Stack Overflow Developer Survey 2026: 言語の使用率の推移（ODbL 1.0）",
+    url: "https://survey.stackoverflow.co/2026/technology/data/languages-timeseries",
+    kind: "secondary",
+    note: "調査した会社が公開している集計。質問の文と回答者の数も同じページにある",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "have you done extensive development work in over the past year",
+      "| 2026 | 62.0% | 58.4% | 58.0% | 43.8% | 27.6% |",
+    ],
+    usedBy: ["/go", "/rust", "/laravel-rust", "/ai-ml"],
+  },
+  {
+    id: "stack-survey-frameworks",
+    title:
+      "Stack Overflow Developer Survey 2026: Webの技術の使用率の推移（ODbL 1.0）",
+    url: "https://survey.stackoverflow.co/2026/technology/data/web-framework-timeseries",
+    kind: "secondary",
+    note: "調査した会社が公開している集計。質問の文と回答者の数も同じページにある",
+    verifiedAt: VERIFIED,
+    quotes: ["| 2026 | 46.4% | 41.5% | 19.7% | 17.2% | 16.0% |"],
+    usedBy: ["/react", "/vue", "/laravel-rust", "/ai-ml", "/threejs", "/p5js"],
+  },
+  {
+    id: "stack-survey-2022",
+    title: "Stack Overflow Developer Survey 2022（2022年のPHPの値。ODbL 1.0）",
+    url: "https://survey.stackoverflow.co/2022/",
+    kind: "secondary",
+    note: "2026年版の一覧表は、2022年のPHPの欄にPowerShellの値が入っているため、当時の結果で直した",
+    verifiedAt: VERIFIED,
+    quotes: ["C++ 22.55% 16,024 PHP 20.87% 14,827"],
+    usedBy: ["/laravel-rust"],
+  },
+  {
+    id: "stack-innovation-graph",
+    title: "GitHub Innovation Graph: Datasheet（CC0 1.0）",
+    url: `${RAW}/github/innovationgraph/main/docs/datasheet.md`,
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "the number of unique developers in each economy who made at least one git push to a repository with a given programming language during each quarter",
+      "we only report on numbers and activity related to those that are public",
+    ],
+    usedBy: ["/go", "/rust", "/laravel-rust", "/react", "/vue", "/ai-ml"],
+  },
+  {
+    id: "stack-npm-downloads",
+    title: "npm: threeの2026年11月のダウンロード数",
+    url: "https://api.npmjs.org/downloads/point/2026-11-01:2026-11-30/three",
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ['"downloads":157407677'],
+    usedBy: ["/threejs"],
+  },
+  {
+    id: "stack-npm-pixi",
+    title: "npm: pixi.jsの2026年11月のダウンロード数",
+    url: "https://api.npmjs.org/downloads/point/2026-11-01:2026-11-30/pixi.js",
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ['"downloads":8081247,"start"'],
+    usedBy: ["/threejs"],
+  },
+  {
+    id: "stack-npm-babylon",
+    title: "npm: @babylonjs/coreの2026年11月のダウンロード数",
+    url: "https://api.npmjs.org/downloads/point/2026-11-01:2026-11-30/@babylonjs/core",
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ['"downloads":1645439,"start"'],
+    usedBy: ["/threejs"],
+  },
+  {
+    id: "stack-go-faq",
+    title: "Go: Frequently Asked Questions（使われている場所）",
+    url: "https://github.com/golang/website/blob/master/_content/doc/faq.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "A couple of major cloud infrastructure projects written in Go are",
+      "It is also a key part of the software that runs Google Cloud.",
+      "often adding programming overhead",
+    ],
+    usedBy: ["/go", "/rust"],
+  },
+  {
+    id: "stack-go-cli",
+    title: "Go: Command-line Interfaces (CLIs)",
+    url: "https://github.com/golang/website/blob/master/_content/solutions/clis.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "programs written in Go run on any system without requiring any existing libraries, runtimes, or dependencies",
+    ],
+    usedBy: ["/go"],
+  },
+  {
+    id: "stack-rust-book",
+    title: "The Rust Programming Language: Introduction",
+    url: "https://github.com/rust-lang/book/blob/main/src/ch00-00-introduction.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "Hundreds of companies, large and small, use Rust in production for a variety of",
+      "learning, and even major parts of the Firefox web browser.",
+    ],
+    usedBy: ["/rust"],
+  },
+  {
+    id: "stack-linux-rust",
+    title: "Linux kernel: Rust",
+    url: `${RAW}/torvalds/linux/master/Documentation/rust/index.rst`,
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: ["Documentation related to Rust within the kernel."],
+    usedBy: ["/rust"],
+  },
+  {
+    id: "stack-laravel-rust",
+    title: "Laravel for Rust: README",
+    url: "https://github.com/laravel/rust-framework/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "A full-stack Rust web framework, inspired by PHP Laravel.",
+      "so any Axum extractor or Tower layer works",
+    ],
+    usedBy: ["/laravel-rust"],
+  },
+  {
+    id: "stack-react-start",
+    title: "React: Creating a React App",
+    url: "https://github.com/reactjs/react.dev/blob/main/src/content/learn/creating-a-react-app.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "lets you create universal Android, iOS, and web apps with truly native UIs.",
+    ],
+    usedBy: ["/react", "/vue"],
+  },
+  {
+    id: "stack-react-existing",
+    title: "React: Add React to an Existing Project",
+    url: "https://github.com/reactjs/react.dev/blob/main/src/content/learn/add-react-to-an-existing-project.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "If you want to add some interactivity to your existing project, you don't have to rewrite it in React.",
+    ],
+    usedBy: ["/react"],
+  },
+  {
+    id: "stack-vue-ways",
+    title: "Vue: Ways of Using Vue",
+    url: "https://github.com/vuejs/docs/blob/main/src/guide/extras/ways-of-using-vue.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "Vue can be used as a standalone script file - no build step required!",
+      "The upside is that it can ship minimal JS - or no JS at all if the page requires no interaction!",
+    ],
+    usedBy: ["/vue", "/react"],
+  },
+  {
+    id: "stack-vue-faq",
+    title: "Vue: Frequently Asked Questions",
+    url: "https://github.com/vuejs/docs/blob/main/src/about/faq.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "Vue is used in production by renowned organizations in varying capacities all around the world, including Wikimedia Foundation, NASA",
+    ],
+    usedBy: ["/vue"],
+  },
+  {
+    id: "stack-three-readme",
+    title: "three.js: README",
+    url: "https://github.com/mrdoob/three.js/blob/dev/README.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "The aim of the project is to create an easy-to-use, lightweight, cross-browser, general-purpose 3D library.",
+    ],
+    usedBy: ["/threejs"],
+  },
+  {
+    id: "stack-pixi-readme",
+    title: "PixiJS: README",
+    url: "https://github.com/pixijs/pixijs/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "PixiJS is the fastest, most lightweight 2D library available for the web",
+    ],
+    usedBy: ["/threejs", "/p5js"],
+  },
+  {
+    id: "stack-p5-readme",
+    title: "p5.js: README",
+    url: "https://github.com/processing/p5.js/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "welcoming and playful for artists, designers, educators, beginners, and anyone else!",
+    ],
+    usedBy: ["/p5js"],
+  },
+  {
+    id: "stack-python-appetite",
+    title: "Python Tutorial: Whetting Your Appetite",
+    url: "https://github.com/python/cpython/blob/main/Doc/tutorial/appetite.rst",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "Programs written in Python are typically much shorter than equivalent C, C++, or Java programs",
+      "either to perform critical operations at maximum speed",
+    ],
+    usedBy: ["/ai-ml"],
+  },
+  {
+    id: "stack-pytorch-readme",
+    title: "PyTorch: README",
+    url: "https://github.com/pytorch/pytorch/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "PyTorch is a Python package that provides two high-level features:",
+    ],
+    usedBy: ["/ai-ml", "/go"],
+  },
+];

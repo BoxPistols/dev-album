@@ -1,7 +1,9 @@
-import { ArrowRight, Zap, Users, CheckCircle2, Eye, Box, Lightbulb, Layers, Palette, Rocket, Keyboard, Search, Monitor, Code, RotateCcw } from "lucide-react";
+import { ArrowRight, Zap, Users, CheckCircle2, Eye, Box, Lightbulb, Layers, Rocket, Keyboard, Search, Monitor, Code, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getIsMac, modKey, navModKey } from "@/lib/keyLabels";
 import { Link } from "wouter";
+import PageSources from "@/components/PageSources";
+import StackGuide from "@/features/stack-guide/StackGuide";
 
 export default function Home() {
   const isMac = getIsMac();
@@ -60,24 +62,6 @@ export default function Home() {
     },
   ];
 
-  const whyThreeJs = [
-    {
-      icon: <Lightbulb className="w-6 h-6 text-primary" />,
-      title: "Web でそのまま動く 3D",
-      body: "Three.js はブラウザ上で動作する 3D ライブラリです。プラグインやアプリのインストールなしで、誰でもすぐに 3D コンテンツを体験できます。",
-    },
-    {
-      icon: <Palette className="w-6 h-6 text-orange-500" />,
-      title: "表現の幅が一気に広がる",
-      body: "ポートフォリオサイト、製品ビジュアライザー、データの3D可視化、インタラクティブアート。2Dでは伝えきれない情報を立体的に表現できます。",
-    },
-    {
-      icon: <Rocket className="w-6 h-6 text-blue-500" />,
-      title: "React との相性抜群",
-      body: "React Three Fiber を使えば、React のコンポーネントとして 3D シーンを組み立てられます。既存の React プロジェクトにもスムーズに統合可能です。",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       {/* Hero */}
@@ -120,6 +104,12 @@ export default function Home() {
               約 5 時間 20 分
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="py-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <StackGuide id="threejs" />
         </div>
       </section>
 
@@ -280,38 +270,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* なぜ Three.js を学ぶのか */}
-      <section className="py-16 px-4 md:px-8 bg-gradient-to-br from-primary/5 to-primary/10 dark:from-primary/5 dark:to-primary/10">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-sans font-bold text-foreground mb-4">
-              なぜ Three.js を学ぶのか
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Web の表現力を一段上に引き上げる 3D グラフィックス。
-              その入り口として Three.js を学びます。
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {whyThreeJs.map((card) => (
-              <div
-                key={card.title}
-                className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow"
-              >
-                <div className="mb-4">{card.icon}</div>
-                <h3 className="font-semibold text-foreground mb-3 text-base">
-                  {card.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {card.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 学習フロー */}
       <section className="py-16 px-4 md:px-8">
         <div className="max-w-5xl mx-auto">
@@ -410,6 +368,12 @@ export default function Home() {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <section className="py-8 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <PageSources path="/threejs" />
         </div>
       </section>
 

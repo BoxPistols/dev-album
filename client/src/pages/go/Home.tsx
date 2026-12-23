@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import PageNavigation from "@/components/PageNavigation";
 import PageSources from "@/components/PageSources";
+import StackGuide from "@/features/stack-guide/StackGuide";
 import CourseMap, { getChapters } from "@/features/course/ui/CourseMap";
 import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
 import FinishedApp from "@/features/go/ui/FinishedApp";
@@ -32,6 +33,8 @@ export default function Home() {
             </Link>
           </div>
         </section>
+
+        <StackGuide id="go" />
 
         <CourseMap
           manualId="go"

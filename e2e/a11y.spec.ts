@@ -37,7 +37,9 @@ const PAGES = [
   { path: "/claude-code/best-practices/browser-verification", name: "ブラウザと画面での検証" },
   // 章立ての組み替えで追加した比較ページ。表が 2 つ、内部リンクと外部リンクを含む。
   { path: "/claude-code/multi-ai/file-map", name: "AI 向けファイル早見表（表）" },
+  { path: "/threejs", name: "Three.js Home（使い分けの表・横棒）" },
   { path: "/threejs/basics/scene", name: "Three.js（ブランド色）" },
+  { path: "/ai-ml", name: "AI・ML Home（使い分けの表・グラフ）" },
   { path: "/ai-ml/ai-overview/landscape", name: "AI・ML（ブランド色）" },
   // Jevセクション。プレビュー付きCodingChallengeと表を含む
   { path: "/ai-ml/jev/jev-triage-app", name: "Jev（プレビュー付きチャレンジ）" },
@@ -46,6 +48,7 @@ const PAGES = [
   { path: "/ai-ml/jev/jev-dashboard-app", name: "Jev（計測パネル）" },
   { path: "/ai-ml/jev/jev-design-search-app", name: "Jev（重みのスライダー）" },
   { path: "/api/quickstart", name: "API 設計（ブランド色）" },
+  { path: "/vue", name: "Vue Home（使い分けの表・グラフ）" },
   { path: "/vue/basics/setup", name: "Vue / Nuxt（ブランド色）" },
   // Goマニュアル。ブランド色・図・演習・WebAssemblyのアプリを含む
   { path: "/go", name: "Go Home（更新チェッカー）" },

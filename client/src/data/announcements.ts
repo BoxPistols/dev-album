@@ -47,6 +47,15 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/infra/edge/edge-functions",
   },
   {
+    id: "2026-12-23-stack-guide",
+    date: "2026-12-23",
+    title: "8つの講座の1ページ目に、技術の使い分けを追加",
+    description:
+      "Go・Rust・Laravel Rust・React・Vue・Three.js・p5.js・AI/MLの講座で、選ばれる理由、使われている現場、別の技術が合う場面を、学び始める前に確かめられる。使用率の推移のグラフは、年を動かして比べられる。",
+    category: "update",
+    link: "/go",
+  },
+  {
     id: "2026-12-23-claude-code-models-december",
     date: "2026-12-23",
     title: "Claude Codeの既定モデルとeffort、Fast Modeの説明を、12月時点の公式ドキュメントに合わせた",
