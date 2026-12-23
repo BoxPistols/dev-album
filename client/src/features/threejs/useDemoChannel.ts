@@ -14,7 +14,7 @@ type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-p
  * 準備に時間がかかるデモは、値が変わるたびに作り直すと操作に付いてこない。作り直さずに、postMessageで値だけを渡す。
  * デモは読み込みが終わるたびに`demo-ready`を送ってくるので、そのときの最新の状態をまとめて送り返す
  *
- * @param pausable 止めるボタンを出すデモか。出さないデモは、動きを減らす設定でも止めない（読者が動かし直せないため）
+ * `pausable`は、止めるボタンを出すデモで`true`にする。出さないデモは、読者が動かし直せないので、動きを減らす設定でも止めない
  */
 export function useDemoChannel(frame: RefObject<HTMLIFrameElement | null>, params: DemoParams | undefined, pausable: boolean) {
   const [paused, setPaused] = useState(() => pausable && typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches);
