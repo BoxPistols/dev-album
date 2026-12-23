@@ -1,6 +1,6 @@
 import { Eye, Pencil, type LucideIcon } from "lucide-react";
 import type { Snippet } from "../core/records";
-import Verdict from "../ui/Verdict";
+import Verdict from "@/features/course/ui/Verdict";
 import { SNIPPETS } from "./data";
 
 interface Kind {

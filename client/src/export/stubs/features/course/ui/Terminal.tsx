@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type Original from "@/features/rust/ui/Terminal";
+import type Original from "@/features/course/ui/Terminal";
 
 export default function Terminal({
   run: { cmd, output },

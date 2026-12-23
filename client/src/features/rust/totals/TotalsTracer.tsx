@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ChevronRight, PackagePlus, Plus } from "lucide-react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import StepControls from "../ui/StepControls";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import StepControls from "@/features/course/ui/StepControls";
 import type { Row } from "../core/meisai";
 import { STATEMENTS, sortByYen, traceTotals } from "./trace";
 

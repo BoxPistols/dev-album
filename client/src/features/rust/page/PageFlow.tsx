@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 import { hex } from "../core/encoding";
 import { LOADING, LOAD_FAILED, formatYen, useMeisai } from "../core/meisai";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import StepControls from "../ui/StepControls";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import StepControls from "@/features/course/ui/StepControls";
 import {
   GROUPS,
   STAGES,

@@ -1,5 +1,5 @@
 import { FolderOpen, Package } from "lucide-react";
-import CaseTable from "../ui/CaseTable";
+import CaseTable from "@/features/course/ui/CaseTable";
 
 /** 明細を、コンパイルするときに埋め込むか、動かすときに読むか */
 export default function EmbedOrRead() {

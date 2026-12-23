@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type Original from "@/features/rust/ui/LabFrame";
+import type Original from "@/features/course/ui/LabFrame";
 import InteractiveNote from "../../../../InteractiveNote";
 
 // 図は操作して見るものなので、書き出しでは題だけを残す。

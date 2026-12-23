@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "tutorials/rust/**"
+      - "client/src/features/course/**"
       - "client/src/features/rust/**"
       - "scripts/check-rust-records.mjs"
       - ".github/workflows/tutorials-rust.yml"

@@ -130,10 +130,13 @@ export function Section({
 
 const LANGUAGE: Record<string, string> = {
   rs: "rust",
+  go: "go",
+  mod: "go",
   toml: "toml",
   js: "js",
   html: "html",
   css: "css",
+  xml: "markup",
   csv: "text",
 };
 
@@ -199,7 +202,7 @@ export function ReadCode({
   );
 }
 
-/** 説明のための短いコードと、rustcに通した結果 */
+/** 説明のための短いコードと、動かした結果 */
 export function RanCode({
   title,
   snippet,
@@ -209,7 +212,11 @@ export function RanCode({
 }) {
   return (
     <div>
-      <ReadCode title={title} code={snippet.source} />
+      <ReadCode
+        title={title}
+        code={snippet.source}
+        language={snippet.tool.language}
+      />
       <SnippetOutput result={snippet.result} />
     </div>
   );

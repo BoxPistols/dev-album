@@ -1,5 +1,5 @@
-import LabFrame from "./LabFrame";
-import { NewTabLink } from "./parts";
+import LabFrame from "@/features/course/ui/LabFrame";
+import { NewTabLink } from "@/features/course/ui/parts";
 
 const APP = "/apps/meisai/index.html";
 

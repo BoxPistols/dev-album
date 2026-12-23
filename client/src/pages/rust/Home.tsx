@@ -3,11 +3,11 @@ import { ArrowRight } from "lucide-react";
 import PageNavigation from "@/components/PageNavigation";
 import PageSources from "@/components/PageSources";
 import MeisaiApp from "@/features/rust/home/MeisaiApp";
-import PlaceBadge from "@/features/rust/ui/PlaceBadge";
-import { PRIMARY_BUTTON } from "@/features/rust/ui/buttons";
-import { PLACES, type Place } from "@/features/rust/ui/places";
+import PlaceBadge from "@/features/course/ui/PlaceBadge";
+import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
+import { PLACES, type Place } from "@/features/course/ui/places";
 import { getManualPages, sections } from "@/lib/navigation";
-import { NewTabLink } from "@/features/rust/ui/parts";
+import { NewTabLink } from "@/features/course/ui/parts";
 
 const pages = getManualPages("rust");
 const chapters = sections

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { FIXES } from "../borrow/data";
+import { FIXES } from "@/features/rust/borrow/data";
 import FixLab from "./FixLab";
 
 it("直し方を選び直すと、前の直し方の結果を消す", () => {

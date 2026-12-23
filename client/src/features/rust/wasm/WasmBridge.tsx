@@ -9,10 +9,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
-import CodeLines from "../ui/CodeLines";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import StepControls from "../ui/StepControls";
+import CodeLines from "@/features/course/ui/CodeLines";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import StepControls from "@/features/course/ui/StepControls";
 import { SCENES, cross, type Crossing } from "./bridge";
 
 const EXAMPLES = SCENES.map((scene) => ({ label: scene.label, value: scene }));

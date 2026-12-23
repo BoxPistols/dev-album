@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Code, PageLink } from "../ui/parts";
+import { Code, PageLink } from "@/features/course/ui/parts";
 
 /** 見つけないものや、余分に出るもの、合わない数になるもの。結果はlimits.test.tsで確かめる */
 export const LIMITS: [detail: ReactNode, result: ReactNode][] = [

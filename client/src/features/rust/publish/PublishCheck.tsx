@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ListChecks } from "lucide-react";
-import { CHOICE_ROW } from "../ui/buttons";
-import LabFrame from "../ui/LabFrame";
-import Terminal from "../ui/Terminal";
-import Verdict from "../ui/Verdict";
+import { CHOICE_ROW } from "@/features/course/ui/buttons";
+import LabFrame from "@/features/course/ui/LabFrame";
+import Terminal from "@/features/course/ui/Terminal";
+import Verdict from "@/features/course/ui/Verdict";
 import { CHECKS } from "./checks";
 
 /** 公開する前の確認リスト。チェックは、ページを開いているあいだだけ残る */

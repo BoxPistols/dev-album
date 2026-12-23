@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Eye, Pencil, type LucideIcon } from "lucide-react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import { SnippetText, SnippetVerdict } from "../ui/SnippetOutput";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import {
+  SnippetText,
+  SnippetVerdict,
+} from "@/features/course/ui/SnippetOutput";
+import Verdict from "@/features/course/ui/Verdict";
 import { PLACEMENTS } from "./data";
 import { overlapOf, spanOf, type Span } from "./timeline";
 

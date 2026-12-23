@@ -29,7 +29,7 @@ export function SnippetVerdict({ result }: { result: SnippetResult }) {
   );
 }
 
-/** rustcか、動かしたプログラムが出した文字。長い英語なので、role="status"の外に置く */
+/** コンパイラーか、動かしたプログラムが出した文字。長い英語なので、role="status"の外に置く */
 export function SnippetText({ result }: { result: SnippetResult }) {
   return (
     <pre
@@ -43,7 +43,7 @@ export function SnippetText({ result }: { result: SnippetResult }) {
   );
 }
 
-/** rustcに通した結果 */
+/** コンパイラーに通した結果 */
 export default function SnippetOutput({ result }: { result: SnippetResult }) {
   return (
     <div className="space-y-2">

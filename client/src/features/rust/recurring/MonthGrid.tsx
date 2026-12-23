@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Check, CircleMinus, Minus, X } from "lucide-react";
 import { LOADING, useReport } from "../core/meisai";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import Verdict from "@/features/course/ui/Verdict";
 import {
   MARKET,
   MONTHS,

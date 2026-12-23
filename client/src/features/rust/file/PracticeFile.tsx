@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Download } from "lucide-react";
 import { encode } from "../core/encoding";
 import cardB from "../result/card-b.csv?raw";
-import LabFrame from "../ui/LabFrame";
-import Verdict from "../ui/Verdict";
-import { PRIMARY_BUTTON } from "../ui/buttons";
+import LabFrame from "@/features/course/ui/LabFrame";
+import Verdict from "@/features/course/ui/Verdict";
+import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
 
 const FILE_NAME = "card-sjis.csv";
 

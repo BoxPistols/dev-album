@@ -1,5 +1,5 @@
 import { Cog, PackageCheck, Play } from "lucide-react";
-import { IconItem } from "../ui/parts";
+import { IconItem } from "@/features/course/ui/parts";
 
 const LINES = [
   {

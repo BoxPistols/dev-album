@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import OSToggle from "@/components/OSToggle";
 import { useOS } from "@/contexts/OSContext";
-import { Code } from "../ui/parts";
-import Terminal from "../ui/Terminal";
+import { Code } from "@/features/course/ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
 import { RUNS } from "./data";
 
 interface Step {

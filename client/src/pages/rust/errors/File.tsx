@@ -7,18 +7,18 @@ import OwnFileSteps from "@/features/rust/file/OwnFileSteps";
 import PracticeFile from "@/features/rust/file/PracticeFile";
 import { FIXES, RUNS } from "@/features/rust/file/data";
 import Compare from "@/features/rust/ui/Compare";
-import FixLab from "@/features/rust/ui/FixLab";
+import FixLab from "@/features/course/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import Troubles from "@/features/rust/ui/Troubles";
+import Terminal from "@/features/course/ui/Terminal";
+import Troubles from "@/features/course/ui/Troubles";
 import {
   Bullets,
   Code,
   PageLink,
   Section,
   WriteCode,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import cargoToml from "@tutorials/rust/step-09-file/Cargo.toml?raw";
 import csvSource from "@tutorials/rust/step-09-file/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-09-file/src/main.rs?raw";

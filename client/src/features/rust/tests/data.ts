@@ -1,5 +1,5 @@
 import { withOutputs, withResults } from "../core/records";
-import type { Fix } from "../ui/FixLab";
+import type { Fix } from "@/features/course/ui/FixLab";
 import { readOutcomes } from "./outcome";
 import recorded from "./recorded.json";
 import { RUNS as SPECS } from "./runs";

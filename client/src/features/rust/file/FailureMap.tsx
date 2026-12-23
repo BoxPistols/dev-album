@@ -7,7 +7,7 @@ import {
   TextCursorInput,
   type LucideIcon,
 } from "lucide-react";
-import { IconItem } from "../ui/parts";
+import { IconItem } from "@/features/course/ui/parts";
 import { RUNS } from "./data";
 
 /** 最後の行に出る、失敗の理由 */

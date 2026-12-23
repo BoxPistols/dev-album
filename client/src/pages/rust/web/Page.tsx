@@ -7,8 +7,8 @@ import ShopText from "@/features/rust/page/ShopText";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import Troubles from "@/features/rust/ui/Troubles";
+import Terminal from "@/features/course/ui/Terminal";
+import Troubles from "@/features/course/ui/Troubles";
 import {
   Bullets,
   Code,
@@ -16,7 +16,7 @@ import {
   ReadCode,
   Section,
   WriteCode,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import { BUILD } from "@/features/rust/wasm/runs";
 import htmlSource from "@tutorials/rust/step-14-page/docs/index.html?raw";
 import jsSource from "@tutorials/rust/step-14-page/docs/main.js?raw";

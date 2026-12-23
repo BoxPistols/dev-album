@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { CloudDownload, FileCheck, FileUp, ShieldCheck } from "lucide-react";
-import LabFrame from "../ui/LabFrame";
-import { PRIMARY_BUTTON } from "../ui/buttons";
+import LabFrame from "@/features/course/ui/LabFrame";
+import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
 import { APP_FILES } from "./app-files";
 
 const APP = "/apps/meisai/";

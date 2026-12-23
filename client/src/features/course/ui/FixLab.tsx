@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Play } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import { playgroundUrl, type Snippet } from "../core/records";
+import type { Snippet } from "../core/records";
 import { CHOICE_ROW, PRIMARY_BUTTON } from "./buttons";
 import LabFrame from "./LabFrame";
 import SnippetOutput, { SnippetText, SnippetVerdict } from "./SnippetOutput";
@@ -22,24 +22,23 @@ export interface Fix {
   choices: FixChoice[];
 }
 
-/** エラーになるコードの直し方を選び、rustcの結果を見る */
+/** エラーになるコードの直し方を選び、コンパイラーの結果を見る */
 export default function FixLab({ fix }: { fix: Fix }) {
   const name = useId();
   const [picked, setPicked] = useState<FixChoice | null>(null);
   const [compiled, setCompiled] = useState<FixChoice | null>(null);
-  const { source, result } = fix.broken;
+  const { source, result, tool } = fix.broken;
+  const playground = tool.playground(source);
 
   return (
     <LabFrame
       title={fix.title}
-      hint={`直し方を1つ選んでボタンを押すと、Rustのコンパイラー（rustc ${result.rustc}）に通した結果が出ます。`}
+      hint={`直し方を1つ選んでボタンを押すと、${tool.name}に通した結果が出ます。`}
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0">
-          <CodeBlock code={source} language="rust" title="直す前" />
-          <NewTabLink href={playgroundUrl(source)}>
-            Rust Playgroundで自由に書き換える
-          </NewTabLink>
+          <CodeBlock code={source} language={tool.language} title="直す前" />
+          <NewTabLink href={playground.href}>{playground.label}</NewTabLink>
         </div>
         <div className="min-w-0 lg:pt-4">
           <SnippetOutput result={result} />
@@ -94,7 +93,7 @@ export default function FixLab({ fix }: { fix: Fix }) {
           <div className="min-w-0">
             <CodeBlock
               code={compiled.snippet.source}
-              language="rust"
+              language={tool.language}
               title="選んだ直し方"
             />
           </div>

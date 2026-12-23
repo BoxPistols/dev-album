@@ -1,5 +1,5 @@
 import { Hourglass, Monitor, Smartphone, SquarePlus } from "lucide-react";
-import { Code, StepCards } from "../ui/parts";
+import { Code, StepCards } from "@/features/course/ui/parts";
 
 /** 公開を待ってから、スマホのホーム画面に置くまでの順番 */
 export default function OpenSteps({ url }: { url: string }) {

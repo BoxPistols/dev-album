@@ -6,7 +6,7 @@ import {
   MousePointerClick,
   type LucideIcon,
 } from "lucide-react";
-import { StepCards } from "../ui/parts";
+import { StepCards } from "@/features/course/ui/parts";
 
 const STEPS: { icon: LucideIcon; title: string; text: ReactNode }[] = [
   {

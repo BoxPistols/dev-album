@@ -6,7 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { excerpt } from "../core/rust-source";
-import { IconItem } from "../ui/parts";
+import { IconItem } from "@/features/course/ui/parts";
 import { FIXES } from "./data";
 
 const MESSAGE = FIXES.move.broken.result.output;

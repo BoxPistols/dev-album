@@ -1,5 +1,5 @@
 import { CircleCheck, SearchX } from "lucide-react";
-import CaseTable from "../ui/CaseTable";
+import CaseTable from "@/features/course/ui/CaseTable";
 
 const code = (text: string) => <code>{text}</code>;
 

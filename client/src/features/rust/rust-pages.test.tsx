@@ -18,8 +18,8 @@ const seen = vi.hoisted(() => ({
   written: [] as { file: string; code: string }[],
 }));
 
-vi.mock("./ui/parts", async (original) => ({
-  ...(await original<typeof import("./ui/parts")>()),
+vi.mock("@/features/course/ui/parts", async (original) => ({
+  ...(await original<typeof import("@/features/course/ui/parts")>()),
   WriteCode: (props: { file: string; code: string }) => {
     seen.written.push(props);
     return null;
