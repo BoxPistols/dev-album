@@ -140,16 +140,23 @@ function resize() {
     if (i < BLOOM_LEVELS - 1) bloomUp[i].setSize(x, y);
   }
 }
-window.addEventListener('resize', resize);
+// 枠の大きさが変わったら、速さを比べ直す
+window.addEventListener('resize', () => {
+  Object.assign(pace, { sum: 0, count: 0, before: 0, done: false });
+  resize();
+});
 resize();
-// 45フレームの平均が1秒に42回を下回ったら、描く画素を減らす。
+// 45フレームか3秒の平均が1秒に42回を下回ったら、描く画素を減らす。
 // 減らしても速くならないなら、原因は画素の数ではない（省電力で30回に抑えられているなど）。
 // そのときは元に戻して、調整をやめる
-const pace = { sum: 0, count: 0, before: 0, done: false };
+const pace = { sum: 0, count: 0, before: 0, done: false, slow: false };
 function keepSmooth(dt) {
-  if (pace.done || dt > 0.25) return;
+  // 1回だけ長く空いたのは、タブを隠していた間。続けて長いなら、描くのに時間がかかっている
+  const slow = dt > 0.25, hidden = slow && !pace.slow;
+  pace.slow = slow;
+  if (pace.done || hidden) return;
   pace.sum += dt;
-  if (++pace.count < 45) return;
+  if (++pace.count < 45 && pace.sum < 3) return;
   const mean = pace.sum / pace.count;
   pace.sum = pace.count = 0;
   if (pace.before && mean > pace.before * 0.92) { quality /= 0.8; pace.done = true; }
@@ -195,7 +202,8 @@ function placeCamera(dt) {
   const k = 1 - Math.exp(-dt * 9);
   for (const key of ['r', 'theta', 'phi']) eased[key] += (view[key] - eased[key]) * k;
   const s = Math.sin(eased.phi) * eased.r;
-  camera.position.set(view.target.x + s * Math.sin(eased.theta), view.target.y + eased.r * Math.cos(eased.phi), view.target.z + s * Math.cos(eased.theta));
+  const y = Math.max(view.floor || 0, view.target.y + eased.r * Math.cos(eased.phi));
+  camera.position.set(view.target.x + s * Math.sin(eased.theta), y, view.target.z + s * Math.cos(eased.theta));
   camera.lookAt(view.target);
   camera.updateMatrixWorld();
 }
@@ -207,11 +215,14 @@ function zoom(rate) { view.r = Math.min(view.maxR, Math.max(view.minR, view.r * 
 const canvas = renderer.domElement;
 canvas.style.touchAction = 'pan-y'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
 canvas.setAttribute('aria-label', '3Dの海と空。矢印キーで視点を回し、プラスとマイナスのキーで近づく・離れる');
+// GPUの都合で描画が止まり、戻ってきたとき。始めに1回だけ計算した空や波の画像も消えているので、最初から読み込み直す
+canvas.addEventListener('webglcontextrestored', () => window.location.reload());
 const held = new Map();   // 触れている指（マウスなら押している間）の位置
 let wheelOn = false;
 const between = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
 canvas.addEventListener('pointerdown', (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); wheelOn = true; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
+  if (!e.buttons) held.delete(e.pointerId);   // 離した合図は、右クリックのメニューが開くと届かないことがある
   const from = held.get(e.pointerId);
   if (!from) return;
   const before = held.size === 2 ? between() : 0;
@@ -220,8 +231,13 @@ canvas.addEventListener('pointermove', (e) => {
 });
 ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));
 canvas.addEventListener('pointerleave', () => { if (!held.size) wheelOn = false; });
-canvas.addEventListener('wheel', (e) => { if (wheelOn) { e.preventDefault(); zoom(1 + e.deltaY * 0.001); } }, { passive: false });
+canvas.addEventListener('wheel', (e) => {
+  if (!wheelOn || view.minR === view.maxR) return;   // 1回押すまでと、近づけない場面では、ページの移動に使う
+  e.preventDefault();
+  zoom(1 + e.deltaY * 0.001);
+}, { passive: false });
 canvas.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;    // ブラウザの拡大縮小や「戻る」のキーは、そのまま通す
   const move = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
   if (move) turn(...move); else if (e.key === '+' || e.key === ';') zoom(0.9); else if (e.key === '-') zoom(1.1); else return;
   e.preventDefault();

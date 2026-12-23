@@ -251,9 +251,10 @@ ${needsMui ? `    var __previewTheme=MaterialUI.createTheme({palette:{mode:'${is
  */
 export function buildThreePreviewHtml(code: string, isDark = true): string {
   const bgColor = isDark ? '#1a1a2e' : '#e8e8f0';
+  const errorColor = isDark ? '#ff6b6b' : '#b91c1c';
 
   return `<!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
@@ -262,7 +263,12 @@ ${STORAGE_FALLBACK_SCRIPT}
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: ${bgColor}; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; }
-  #error { color: #ff6b6b; font-family: monospace; font-size: 13px; padding: 12px; white-space: pre-wrap; }
+  /* キーボードで選んだときの印。canvasの外側の線は枠で切れるので、内側に2色で出す */
+  body:has(canvas:focus-visible)::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    border: 3px solid #1f5cdb; outline: 2px solid #fff; outline-offset: -5px;
+  }
+  #error { color: ${errorColor}; font-family: monospace; font-size: 13px; padding: 12px; white-space: pre-wrap; }
   /* 空のままでも余白の分だけ場所を取り、3Dの下端が枠からはみ出す。文字が入ったときだけ出す */
   #error:empty { display: none; }
 </style>
@@ -278,7 +284,9 @@ ${STORAGE_FALLBACK_SCRIPT}
       ${BLANK_DECLARATION}
       ${code}
     } catch(e) {
-      document.getElementById('error').textContent = e.message;
+      document.getElementById('error').textContent = /WebGL context/.test(e.message)
+        ? '3Dの表示には、WebGLを使えるブラウザが必要です。ブラウザの設定で「グラフィック アクセラレーション」を有効にして、開き直してください。（' + e.message + '）'
+        : e.message;
     }
   };
   s.onerror = function() {

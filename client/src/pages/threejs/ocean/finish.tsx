@@ -8,9 +8,8 @@ import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo, { Toggle } from "@/features/threejs/Demo";
 import { excerpt } from "@/features/threejs/excerpt";
+import { REDUCED_MOTION_QUERY } from "@/features/threejs/useDemoChannel";
 import { CLOUDS, NOISE, OCEAN_STAGE, oceanScene } from "./snippets";
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const finished = (detail: boolean, segments: number, fullRes: boolean, motion: boolean) => `${OCEAN_STAGE}
 view.r = 14; view.phi = 1.42; view.theta = 0.5; view.target.set(0, 1.6, 0); placeCamera();

@@ -53,6 +53,11 @@ export default function Demo({ title, code, height = 300, controls, params, paus
     const timer = window.setTimeout(() => setShown(source), REBUILD_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [source]);
+  // 全画面にした後、そのまま矢印キーで見回せるように、3Dを選んだ状態にする
+  const openFullscreen = async () => {
+    await frame.current?.requestFullscreen();
+    frame.current?.contentDocument?.querySelector("canvas")?.focus();
+  };
 
   return (
     <div className="mb-8">
@@ -67,7 +72,7 @@ export default function Demo({ title, code, height = 300, controls, params, paus
                 {paused ? "動かす" : "止める"}
               </button>
               {document.fullscreenEnabled && (
-                <button type="button" onClick={() => void frame.current?.requestFullscreen()} className={BAR_BUTTON}>
+                <button type="button" onClick={() => void openFullscreen()} className={BAR_BUTTON}>
                   <Maximize size={12} aria-hidden="true" />
                   全画面
                 </button>

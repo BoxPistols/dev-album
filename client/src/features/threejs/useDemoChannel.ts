@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 /** 動いているデモに渡す値（スライダーや切り替えの状態） */
 export type DemoParams = Record<string, number | boolean>;
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/** OSの「視差効果を減らす」などの、動きを減らす設定 */
+export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** デモの側の受け口は、sea/stage.jsの`listen`と、stage.tsの`STAGE`（一時停止だけ） */
 type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-pause"; paused: boolean };

@@ -15,7 +15,7 @@ import water from "./water.js?raw";
 import waves from "./waves.js?raw";
 
 /** 部品のコード。`excerpt`で行を取り出すときに使う */
-export const SEA = { stage, sky, clouds, waves, water, boat, skyDemo, fftDemo, surfaceDemo, hdrDemo, voyageDemo } as const;
+export const SEA = { stage, sky, clouds, waves, water, boat } as const;
 
 /** パスの末尾で表した、海の編の後半のページ */
 export type SeaPage = "sky" | "fft" | "surface" | "hdr" | "voyage";

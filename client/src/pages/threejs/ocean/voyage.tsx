@@ -147,7 +147,7 @@ export default function OceanVoyagePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         このデモは、スマートフォンやGPUを使えない環境では、最初から雲と波の画像を小さくします。それ以外の環境でも、描く間隔が延びてきたら画面の解像度を1段ずつ下げます。
       </p>
-      <CodeBlock language="js" title="間に合わないときだけ、解像度を下げる" code={excerpt(SEA.stage, "// 45フレームの平均が", "resize();") + "\n}"} />
+      <CodeBlock language="js" title="間に合わないときだけ、解像度を下げる" code={excerpt(SEA.stage, "// 45フレームか3秒の平均が", "  resize();") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         下げても速くならないときは、元に戻します。省電力の設定で描く回数が抑えられていると、いくら解像度を下げても回数は増えず、画質だけが落ちるためです。
         ほかに、画面の外にある間は描かない、OSで動きを減らす設定なら止めた状態から始める、という2つも土台の部品に入れてあります。重い3Dほど、この気配りで使いやすさが変わります。
