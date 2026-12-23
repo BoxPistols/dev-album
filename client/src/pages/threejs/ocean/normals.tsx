@@ -8,7 +8,7 @@ import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo, { Toggle } from "@/features/threejs/Demo";
-import { OCEAN_STAGE, WAVES } from "./snippets";
+import { BLOCK, OCEAN_STAGE, WAVES } from "./snippets";
 
 const NORMAL_MODES = [
   { id: 0, label: "板のまま（真上）" },
@@ -17,45 +17,41 @@ const NORMAL_MODES = [
 ] as const;
 type NormalMode = (typeof NORMAL_MODES)[number]["id"];
 
-const lit = (mode: NormalMode, segments: number, asColor: boolean) => `${OCEAN_STAGE}${WAVES}
+const lit = (mode: NormalMode, segments: number, asColor: boolean) => `${OCEAN_STAGE}${WAVES}${BLOCK}
 const MODE = ${mode};           // 法線の求め方（0：板のまま、1：画素の差分、2：式の微分）
 const SEGMENTS = ${segments};     // 板の一辺の分割数
 const AS_COLOR = ${asColor};   // 法線の向きを色で表示する
 
+const uniforms = {
+  uTime: { value: 0 }, uSteep: { value: steepScale(0.75, 16) }, uCount: { value: 16 }, uWaves: { value: WAVES }, uHorizontal: { value: 1 },
+  uMode: { value: MODE }, uAsColor: { value: AS_COLOR ? 1 : 0 },
+};
 const mat = new THREE.ShaderMaterial({
-  uniforms: {
-    uTime: { value: 0 }, uSteep: { value: 0.7 }, uCount: { value: 4 }, uWaves: { value: WAVES },
-    uMode: { value: MODE }, uAsColor: { value: AS_COLOR ? 1 : 0 },
-    uSun: { value: new THREE.Vector3(-0.6, 0.45, -0.5).normalize() },
-  },
-  vertexShader: WAVES_GLSL + \`
+  uniforms,
+  vertexShader: MOVE_GLSL + \`
     varying vec3 vW;
     varying vec3 vN;
     void main() {
       vec3 n;
-      vec3 q = oceanAt(position, n);   // 位置と一緒に、式から求めた法線も受け取る
-      vW = q; vN = n;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.0);
+      vW = moved(position, n);   // 位置と一緒に、式から求めた法線も受け取る
+      vN = n;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(vW, 1.0);
     }\`,
-  fragmentShader: \`
+  fragmentShader: LOOK_GLSL + \`
     uniform float uMode, uAsColor;
-    uniform vec3 uSun;
     varying vec3 vW;
     varying vec3 vN;
     void main() {
       vec3 n = vec3(0.0, 1.0, 0.0);                                      // 0：動かす前の板の法線
       if (uMode > 0.5) { n = normalize(cross(dFdx(vW), dFdy(vW))); if (n.y < 0.0) n = -n; }   // 1：画素の差分
       if (uMode > 1.5) n = normalize(vN);                                // 2：式の微分
-      vec3 v = normalize(cameraPosition - vW);
-      float diffuse = max(dot(n, uSun), 0.0);
-      float spec = pow(max(dot(n, normalize(uSun + v)), 0.0), 90.0);
-      vec3 col = vec3(0.04, 0.26, 0.4) * (0.3 + 0.7 * diffuse) + spec * 0.8;
       // 法線の各成分（-1〜1）を、色（0〜1）に直して表示する
-      gl_FragColor = vec4(mix(col, n.xzy * 0.5 + 0.5, uAsColor), 1.0);
+      gl_FragColor = vec4(mix(water(vW, n), n.xzy * 0.5 + 0.5, uAsColor), 1.0);
     }\`,
 });
-scene.add(new THREE.Mesh(new THREE.PlaneGeometry(40, 40, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2), mat));
-onFrame.push((t) => { mat.uniforms.uTime.value = t; });
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2), mat));
+addWalls(uniforms, SEGMENTS);
+onFrame.push((t) => { uniforms.uTime.value = t; });
 `;
 
 export default function OceanNormalsPage() {
@@ -76,12 +72,12 @@ export default function OceanNormalsPage() {
 
       <h2 className="text-2xl font-bold mb-4">3つの求め方を見比べる</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        下のデモは、同じ波に対して法線の求め方だけを切り替えます。「板のまま」では、波の輪郭は見えても面の明るさが一様で、太陽の反射は波と関係のない1つの大きな光の塊になります。
+        下のデモは、同じ波に対して法線の求め方だけを切り替えます。「板のまま」では、高さによる色の違いは出ても、斜面ごとの明暗がつきません。照明の反射も、波と関係のない1つの大きな光の塊になります。
       </p>
       <Demo
         title="法線の求め方を切り替える"
         code={lit(mode, segments, asColor)}
-        height={340}
+        height={400}
         controls={
           <>
             <div role="group" aria-label="法線の求め方" className="flex flex-wrap gap-2">
@@ -89,14 +85,14 @@ export default function OceanNormalsPage() {
                 <Toggle key={m.id} label={m.label} value={mode === m.id} onChange={() => setMode(m.id)} />
               ))}
             </div>
-            <ParameterSlider label="板の分割数" value={segments} min={16} max={200} step={8} onChange={setSegments} />
+            <ParameterSlider label="板の分割数" value={segments} min={16} max={240} step={8} onChange={setSegments} />
             <Toggle label="法線を色で表示" value={asColor} onChange={setAsColor} />
           </>
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         分割数を40ほどに下げて「画素の差分」と「式の微分」を切り替えると、差がはっきりします。
-        画素の差分では三角形の1枚1枚が同じ明るさになり、面の継ぎ目が見えます。式の微分では、同じ分割数でも陰影がなめらかにつながります。
+        画素の差分では三角形の1枚1枚が平らな鏡のように光り、面の継ぎ目が見えます。式の微分では、同じ分割数でも照明の反射がなめらかにつながります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">

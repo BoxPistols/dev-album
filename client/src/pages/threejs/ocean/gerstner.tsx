@@ -8,49 +8,53 @@ import CodingChallenge from "@/components/CodingChallenge";
 import Quiz from "@/components/Quiz";
 import ParameterSlider from "@/features/threejs/ParameterSlider";
 import Demo, { Toggle } from "@/features/threejs/Demo";
-import { OCEAN_STAGE, WAVES } from "./snippets";
+import { excerpt } from "@/features/threejs/excerpt";
+import { BLOCK, OCEAN_STAGE, WAVES } from "./snippets";
 
-const surface = (steep: number, count: number, horizontal: boolean, wire: boolean) => `${OCEAN_STAGE}${WAVES}
-const STEEP = ${steep};          // 尖り具合の倍率
-const COUNT = ${count};            // 重ねる波の数（1〜4）
+const surface = (steep: number, count: number, horizontal: boolean, grid: boolean) => `${OCEAN_STAGE}${WAVES}${BLOCK}
+const STEEP = ${steep};          // 尖り具合の合計
+const COUNT = ${count};           // 重ねる波の数（1〜16）
 const HORIZONTAL = ${horizontal};   // 頂点を横にも動かす（falseなら上下だけ＝sin波）
-const WIRE = ${wire};         // 面を線で表示する
+const GRID = ${grid};        // 動く前の位置に引いた、1mごとの線を表示する
+const SEGMENTS = 240;       // 板の一辺の分割数
 
+const uniforms = {
+  uTime: { value: 0 }, uSteep: { value: steepScale(STEEP, COUNT) }, uCount: { value: COUNT }, uWaves: { value: WAVES },
+  uHorizontal: { value: HORIZONTAL ? 1 : 0 }, uGrid: { value: GRID ? 1 : 0 },
+};
 const mat = new THREE.ShaderMaterial({
-  wireframe: WIRE,
-  uniforms: {
-    uTime: { value: 0 }, uSteep: { value: STEEP }, uCount: { value: COUNT }, uWaves: { value: WAVES },
-    uHorizontal: { value: HORIZONTAL ? 1 : 0 },
-  },
-  vertexShader: WAVES_GLSL + \`
-    uniform float uHorizontal;
-    varying vec3 vW;
+  uniforms,
+  vertexShader: MOVE_GLSL + \`
+    varying vec3 vW;   // 波で動いた後の位置
+    varying vec2 vP;   // 動く前の位置
     void main() {
       vec3 n;
-      vec3 q = oceanAt(position, n);
-      q.xz = mix(position.xz, q.xz, uHorizontal);   // 0なら横の動きを捨てる
-      vW = q;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.0);
+      vP = position.xz;
+      vW = moved(position, n);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(vW, 1.0);
     }\`,
-  fragmentShader: \`
+  fragmentShader: LOOK_GLSL + \`
+    uniform float uGrid;
     varying vec3 vW;
+    varying vec2 vP;
     void main() {
       // 法線は前の編と同じく、画素の差分から作る（次のページで別の求め方と比べる）
       vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (n.y < 0.0) n = -n;
-      float light = 0.35 + 0.65 * max(dot(n, normalize(vec3(-0.5, 0.8, 0.3))), 0.0);
-      vec3 col = mix(vec3(0.05, 0.3, 0.45), vec3(0.45, 0.8, 0.85), smoothstep(-0.6, 1.0, vW.y));
-      gl_FragColor = vec4(col * light, 1.0);
+      vec2 away = abs(fract(vP - 0.5) - 0.5) / fwidth(vP);   // いちばん近い線まで、何画素あるか
+      float line = 1.0 - min(min(away.x, away.y), 1.0);
+      gl_FragColor = vec4(mix(water(vW, n), vec3(0.9, 1.0, 1.0), line * uGrid * 0.65), 1.0);
     }\`,
 });
-scene.add(new THREE.Mesh(new THREE.PlaneGeometry(40, 40, 160, 160).rotateX(-Math.PI / 2), mat));
-onFrame.push((t) => { mat.uniforms.uTime.value = t; });
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2), mat));
+addWalls(uniforms, SEGMENTS);
+onFrame.push((t) => { uniforms.uTime.value = t; });
 `;
 
 export default function OceanGerstnerPage() {
   const [steep, setSteep] = useState(0.7);
   const [count, setCount] = useState(4);
   const [horizontal, setHorizontal] = useState(true);
-  const [wire, setWire] = useState(false);
+  const [grid, setGrid] = useState(false);
 
   return (
     <PageLayout>
@@ -79,22 +83,23 @@ export default function OceanGerstnerPage() {
       </p>
       <Demo
         title="sin波とGerstner波を比べる"
-        code={surface(steep, count, horizontal, wire)}
-        height={340}
+        code={surface(steep, count, horizontal, grid)}
+        height={400}
         controls={
           <>
             <ParameterSlider label="尖り具合" value={steep} min={0.2} max={1.4} step={0.1} onChange={setSteep} />
-            <ParameterSlider label="重ねる波の数" value={count} min={1} max={4} step={1} unit="本" onChange={setCount} />
+            <ParameterSlider label="重ねる波の数" value={count} min={1} max={16} step={1} unit="本" onChange={setCount} />
             <div className="flex flex-wrap gap-2">
               <Toggle label="横にも動かす" value={horizontal} onChange={setHorizontal} />
-              <Toggle label="線で表示" value={wire} onChange={setWire} />
+              <Toggle label="格子を表示" value={grid} onChange={setGrid} />
             </div>
           </>
         }
       />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        「横にも動かす」をオフにすると、同じ波がsin波になります。「線で表示」をオンにして見比べると、Gerstner波では峰のあたりで線の間隔が詰まっているのが分かります。
-        「重ねる波の数」を1本にすると、波1本の形だけを確かめられます。デモは、40m四方の海面を切り出して表示しています。
+        「横にも動かす」をオフにすると、同じ波がsin波になります。「格子を表示」は、動く前の位置に引いた1mごとの線です。
+        オンにして見比べると、Gerstner波では峰のあたりで線の間隔が詰まっているのが分かります。
+        「重ねる波の数」を1本にすると波1本の形を、16本まで増やすと海らしい不規則さを確かめられます。デモは、40m四方の海を水槽のように切り出して表示しています。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">波1本の式</h2>
@@ -129,7 +134,8 @@ p.z += dir.y * a * cos(f);   // 横`} />
         <p>
           尖り具合は、波1本なら1まで使えます。1を超えると、峰で頂点が行き過ぎて面が裏返り、輪のような形になります。
           波を重ねたときは、それぞれの尖り具合の合計が1を超えると、峰が重なった場所で同じことが起きます。
-          上のデモは、倍率が1のとき合計がちょうど1になるようにしてあります。1.2以上に上げると、大きな峰の先が裏返るのを確かめられます。
+          上のデモの「尖り具合」は、重ねた波の合計です。「重ねる波の数」を1本にして1.2以上に上げると、峰の先が裏返った筋が見えます。
+          本数を増やすと、峰が重なった場所だけで起きるようになります。
         </p>
       </InfoBox>
 
@@ -138,23 +144,20 @@ p.z += dir.y * a * cos(f);   // 横`} />
         波1本では、同じ形が規則正しく並ぶだけです。向きと波長の違う波を足し合わせると、峰の高さや並びが場所ごとに変わります。
         ずれは元の位置<code>p</code>から計算して足していきます。前の波で動いた後の位置を次の波に渡すと、式の前提が崩れて形が乱れます。
       </p>
-      <CodeBlock language="js" title="波の一覧をuniformの配列で渡す" code={`const WAVES = [                              // 向きx・向きz・尖り具合・波長（m）
-  new THREE.Vector4(1.0, 0.2, 0.40, 12.0),   // 大きなうねり
-  new THREE.Vector4(0.7, 0.7, 0.30, 7.0),
-  new THREE.Vector4(0.2, 1.0, 0.20, 4.0),
-  new THREE.Vector4(-0.5, 0.9, 0.10, 2.5),   // 小さな波
-];
-// GLSL側は「uniform vec4 uWaves[4];」で受け取る
-material.uniforms.uWaves = { value: WAVES };`} />
+      <CodeBlock language="js" title="波の一覧と、尖り具合の割り振り" code={excerpt(WAVES, "const WAVES = [", "const steepScale")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         波長の長い波に大きな尖り具合を、短い波に小さな尖り具合を割り当てると、大きなうねりの上に小さな波が乗った形になります。
+        最初の4本は手で決め、5本目からは波長を少しずつ短くしながら、向きを風下の周りに散らしています。
         波長が互いに整数倍にならないようにしておくと、同じ模様の繰り返しが目立ちにくくなります。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        波の一覧は、<code>uniform vec4 uWaves[16];</code>という配列でシェーダーに渡します。頂点シェーダーの中では、この配列を順番に取り出して、波1本ぶんのずれを足していきます。
       </p>
 
       <InfoBox type="info" title="板の分割数は、いちばん短い波長で決まる">
         <p>
-          頂点は板の分割の交点にしかありません。波長2.5mの波を表すには、その中に頂点が数個は必要です。
-          このデモは40mの板を160分割しているので、頂点の間隔は0.25mです。分割が足りないと、短い波が折れ線に見えます。負荷との釣り合いは
+          頂点は板の分割の交点にしかありません。いちばん短い約1.4mの波を表すには、その中に頂点が数個は必要です。
+          このデモは40mの板を240分割しているので、頂点の間隔は約0.17mです。分割が足りないと、短い波が折れ線に見えます。負荷との釣り合いは
           <Link href="/threejs/ocean/finish" className="text-primary underline mx-1">細部と仕上げ</Link>
           で確かめます。
         </p>
