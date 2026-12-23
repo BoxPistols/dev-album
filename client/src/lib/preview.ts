@@ -257,7 +257,7 @@ const MODULE_GLOBALS: Record<string, string> = {
   '@react-three/fiber': 'ReactThreeFiber',
   '@react-three/drei': 'ReactThreeFiber',
 };
-// import、既定の名前、「* as 名前」か「{ 名前の並び }」、パッケージ。行末のコメントは、そのまま残す
+// 左から、型だけの指定、既定の名前、名前空間の名前か名前の並び、パッケージ。行末のコメントは、そのまま残す
 const THREE_IMPORT = /^[ \t]*import\s+(type\s+)?(?:(\w+)\s*,?\s*)?(?:\*\s+as\s+(\w+)|\{([^}]*)\})?\s*from\s*(['"])(three|three\/addons\/[^'"]+|react|@react-three\/(?:fiber|drei))\5;?(?=[ \t]*(?:\/\/.*|\/\*.*\*\/[ \t]*)?$)/gm;
 
 /**
