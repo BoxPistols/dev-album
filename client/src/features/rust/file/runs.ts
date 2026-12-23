@@ -1,15 +1,5 @@
 import type { Patch, RunSpec } from "../core/records";
 
-/**
- * 記録は2つの出力（結果とエラー）を別々に受け取るので、続けて出すと、まれに順番が入れ替わる。
- * エラーを出す前に少し待って、ターミナルで見える順番にそろえる
- */
-const inOrder: Patch = {
-  file: "src/main.rs",
-  from: '        eprintln!("{error}");',
-  to: '        std::thread::sleep(std::time::Duration::from_millis(50));\n        eprintln!("{error}");',
-};
-
 /** ページに置く練習用の明細。中身は、前のページの明細と同じ */
 const cardB: Patch = {
   file: "card-b.csv",
@@ -31,18 +21,11 @@ export const NAMES = [
 export const RUNS = {
   sample: { step: "step-09-file", cmd: "cargo run -- sample.csv" },
   noArgs: { step: "step-09-file", cmd: "cargo run" },
-  noFile: {
-    step: "step-09-file",
-    cmd: "cargo run -- nai.csv",
-    patch: [inOrder],
-  },
+  noFile: { step: "step-09-file", cmd: "cargo run -- nai.csv" },
   noColumn: {
     step: "step-09-file",
     cmd: "cargo run -- sample.csv",
-    patch: [
-      { file: "sample.csv", from: "日付,店名,金額", to: "日付,店名" },
-      inOrder,
-    ],
+    patch: [{ file: "sample.csv", from: "日付,店名,金額", to: "日付,店名" }],
   },
   // 記録に置けるのはUTF-8の文字だけなので、動かす直前にShift_JISで保存する
   shiftJis: {

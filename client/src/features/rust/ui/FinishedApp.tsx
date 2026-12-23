@@ -1,20 +1,23 @@
 import { ExternalLink } from "lucide-react";
-import LabFrame from "../ui/LabFrame";
+import LabFrame from "./LabFrame";
 
 const APP = "/apps/meisai/index.html";
 
-/** 読者が公開するものと同じ、完成した画面 */
-export default function FinishedApp() {
+/** 読者が作って公開する画面の、完成形 */
+export default function FinishedApp({
+  title,
+  hint,
+}: {
+  title: string;
+  hint: string;
+}) {
   return (
-    <LabFrame
-      title="完成した明細アプリ"
-      hint="あなたのURLで開くものと同じ画面です。ここでも、自分の明細を選べます。明細は、このブラウザの外へ出ません。"
-    >
+    <LabFrame title={title} hint={hint}>
       <iframe
         src={APP}
-        title="完成した明細アプリ"
+        title={title}
         loading="lazy"
-        className="h-[34rem] w-full rounded-2xl border-4 border-border bg-background"
+        className="h-[36rem] w-full rounded-xl border border-border bg-background"
       />
       <a
         href={APP}

@@ -8,4 +8,6 @@ export const RUNS = {
     patch: [{ file: "src/summary.rs", copyOf: "meisai/src/summary.rs" }],
   },
   sample: { step: "meisai", cmd: "cargo run -- sample.csv" },
+  // 数字だけの日付を読めるようにしたあと
+  dates: { step: "meisai", cmd: "cargo test --lib" },
 } satisfies Record<string, RunSpec>;

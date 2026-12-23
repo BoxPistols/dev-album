@@ -148,9 +148,17 @@ fn read_row(cells: &[String], columns: &Columns) -> Option<Row> {
     })
 }
 
-/// 2026/10/5、2026-10-05、2026年10月5日から、年と月を取り出す
+/// 2026/10/5、2026-10-05、2026年10月5日、20261005、261005から、年と月を取り出す
 fn read_month(cell: &str) -> Option<Month> {
-    let mut numbers = cell.trim().split(|c: char| !c.is_ascii_digit());
+    let cell = cell.trim();
+    let digits_only = cell.chars().all(|c| c.is_ascii_digit());
+    // 数字だけの日付は、年と月の間に区切りを入れてから読む
+    let cell = match cell.len() {
+        8 if digits_only => format!("{}/{}", &cell[..4], &cell[4..6]),
+        6 if digits_only => format!("20{}/{}", &cell[..2], &cell[2..4]),
+        _ => cell.to_string(),
+    };
+    let mut numbers = cell.split(|c: char| !c.is_ascii_digit());
     let year = numbers.next()?.parse().ok()?;
     let month = numbers.next()?.parse().ok()?;
     Month::new(year, month)
@@ -221,5 +229,13 @@ mod tests {
             ParseError::MissingColumn("金額").to_string(),
             "「金額」の列が見つかりません"
         );
+    }
+
+    #[test]
+    fn 数字だけの日付も読める() {
+        let october = Month::new(2026, 10);
+        assert_eq!(read_month("20261005"), october);
+        assert_eq!(read_month("261005"), october);
+        assert_eq!(read_month("2026100"), None);
     }
 }

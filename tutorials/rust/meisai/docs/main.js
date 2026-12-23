@@ -36,7 +36,7 @@ function show(files) {
     try {
       const skipped = meisai.add(text);
       if (skipped.length > 0) {
-        notes.push(`${name}: 読めずに飛ばした行 ${skipped.join("、")}`);
+        notes.push(`${name}: ${skipped.join("、")}行目を読めずに飛ばしました`);
       }
     } catch (error) {
       notes.push(`${name}: ${error.message}`);

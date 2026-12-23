@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronRight, Quote } from "lucide-react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
 import TextField from "../ui/TextField";
@@ -62,7 +62,7 @@ export default function SplitTracer() {
       title="1文字ずつ読んで、列に分ける"
       hint="つまみを動かすか「次の文字へ」を押すと、matchのどの行に当てはまり、変数がどう変わるかが分かります。1行の中身は書き換えられます。"
     >
-      <Examples items={EXAMPLES} value={line} onPick={change} />
+      <Choices items={EXAMPLES} value={line} onPick={change} />
       <TextField label="明細の1行" value={line} onChange={change} mono />
 
       <ol aria-label="1行の文字" className="flex flex-wrap gap-1">
@@ -92,7 +92,7 @@ export default function SplitTracer() {
         className="w-full accent-primary"
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ul className="space-y-2">
           {ARMS.map(({ arm, code, text }) => {
             const active = arm === state.arm;

@@ -62,13 +62,12 @@ export default function Split() {
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>
             <Code>collect::&lt;Vec&lt;_&gt;&gt;()</Code>
-            は、分けた文字列を1つの<Code>Vec</Code>
-            （JavaScriptの配列にあたる）に集めます。
+            は、分けた文字列を1つの<Code>Vec</Code>に集めます。
           </li>
           <li>
             <Code>{"{:?}"}</Code>
-            は、中身を確認するための表示です。文字列は<Code>"</Code>
-            で囲んで出します。
+            で表示すると、文字列が<Code>"</Code>
+            で囲まれ、どこで分かれたかが分かります。
           </li>
         </ul>
       </Section>

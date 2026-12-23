@@ -7,9 +7,11 @@
 //   指定したページだけを作り直す
 import { spawn, spawnSync } from "node:child_process";
 import {
+  closeSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -26,6 +28,9 @@ const TUTORIALS = join(ROOT, "tutorials/rust");
 const CACHE = join(ROOT, "node_modules/.cache/rust-records");
 const EDITION = "2024";
 
+// wasm-packは、LANGがUTF-8のときだけ絵文字を付ける。読者のターミナルに出る形にそろえる
+process.env.LANG = "C.UTF-8";
+
 const args = process.argv.slice(2);
 const write = args.includes("--write");
 const only = args.filter((arg) => !arg.startsWith("--"));
@@ -39,16 +44,17 @@ const hasWasmPack = has("wasm-pack");
 const version = spawnSync("rustc", ["--version"], { encoding: "utf8" }).stdout.split(" ")[1];
 const work = mkdtempSync(join(tmpdir(), "rust-records-"));
 
+let runs = 0;
+
+/** 結果とエラーを1つのファイルに書かせ、ターミナルに出るのと同じ順番で受け取る */
 function exec(command, argv, options) {
+  const file = join(work, `output-${runs++}.txt`);
+  const fd = openSync(file, "w");
   return new Promise((done, fail) => {
-    const child = spawn(command, argv, options);
-    let output = "";
-    const add = (chunk) => (output += chunk);
-    child.stdout.setEncoding("utf8").on("data", add);
-    child.stderr.setEncoding("utf8").on("data", add);
+    const child = spawn(command, argv, { ...options, stdio: ["ignore", fd, fd] });
     child.on("error", fail);
-    child.on("close", (code) => done({ code, output }));
-  });
+    child.on("close", (code) => done({ code, output: readFileSync(file, "utf8") }));
+  }).finally(() => closeSync(fd));
 }
 
 /** 作業用の置き場所のパスを、読者のプロジェクトのパスに置き換える */
@@ -61,6 +67,16 @@ const mask = (output) =>
     .replace(/^(thread '.*') \(\d+\)/gm, "$1")
     .replace(/(deps\/\w+)-[0-9a-f]{16}/g, "$1")
     .replace(/\b(in|Done in) [\d.]+(s|ms)\b/g, "$1");
+
+/** 記録と結果で違う行。CIだけで違うときにも、理由が分かるようにする */
+function changedLines(before = "", after = "") {
+  const [a, b] = [before, after].map((output) => mask(output).split("\n"));
+  const lines = [
+    ...a.filter((line) => !b.includes(line)).map((line) => `- ${line}`),
+    ...b.filter((line) => !a.includes(line)).map((line) => `+ ${line}`),
+  ];
+  return lines.length > 0 ? lines : ["出力の行は同じ。入力か、行の順番が違う"];
+}
 
 const CARGO_STATUS =
   /^ *(Compiling|Finished|Running|Updating|Locking|Adding|Downloading|Downloaded|Checking|Blocking) .*\n?/gm;
@@ -199,10 +215,10 @@ for (const page of pages) {
       const same = !after || view(after) === view(before);
       // 伏せた値だけが違うなら前の記録を残し、取り直すたびに差分が出ないようにする
       next[kind][id] = same && sameVersion ? before : (after ?? before);
-      if (!same) bad.push(`${page.name}/${id}`);
+      if (!same) bad.push({ id: `${page.name}/${id}`, lines: changedLines(before?.output, after.output) });
     }
     for (const id of Object.keys(old[kind])) {
-      if (!(id in specs)) bad.push(`${page.name}/${id}`);
+      if (!(id in specs)) bad.push({ id: `${page.name}/${id}`, lines: ["- もう無い例の記録"] });
     }
   }
   if (write) writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
@@ -212,7 +228,10 @@ if (skipped > 0) console.warn(`wasm-packが無いため、${skipped}件は動か
 if (write) {
   console.log(`${count}件を記録した（rustc ${version}）。変わったもの${bad.length}件`);
 } else {
-  for (const id of bad) console.error(`${id}: 記録と違う。変更が正しければ pnpm check:rust --write で取り直す`);
+  for (const { id, lines } of bad) {
+    console.error(`${id}: 記録と違う。変更が正しければ pnpm check:rust --write で取り直す`);
+    for (const line of lines) console.error(`  ${line}`);
+  }
   console.log(`${count}件を確認（rustc ${version}）。不一致${bad.length}件`);
   if (bad.length) process.exit(1);
 }

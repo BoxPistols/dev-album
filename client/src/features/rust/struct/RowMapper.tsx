@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import { DAY_NOTE, FIELDS, LINES, readRow, type Place } from "./row";
 
@@ -67,7 +67,7 @@ export default function RowMapper() {
       title="3つの文字列を、1つのRowにする"
       hint="Rowの中の場所を押すと、どの文字列から来るかと、その型にした理由が分かります。"
     >
-      <Examples items={EXAMPLES} value={cells} onPick={setCells} />
+      <Choices items={EXAMPLES} value={cells} onPick={setCells} />
 
       <div className="grid grid-cols-[minmax(0,5fr)_1.5rem_minmax(0,8fr)] gap-y-2 md:grid-cols-[minmax(0,2fr)_4rem_minmax(0,3fr)]">
         <div

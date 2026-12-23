@@ -48,13 +48,15 @@ export const EXAMPLES: { label: string; value: Cells }[] = [
 /** どの欄も読める行。1つの欄だけを調べるときに、ほかの欄へ入れる */
 const READABLE: Cells = { date: "2026/01/01", shop: "店", yen: "1" };
 
+/** 3つの欄を、CSVの1行にする。"は列を囲む記号なので、中からは取り除く */
+export const lineOf = ({ date, shop, yen }: Cells) =>
+  [date, shop, yen].map((cell) => `"${cell.replaceAll('"', "")}"`).join(",");
+
 /** 1行だけの明細を、Rustで読んで集計する。読めずに飛ばされたらnull */
-function read({ date, shop, yen }: Cells): Report | null {
-  // "は、列を囲む記号なので取り除く
-  const line = [date, shop, yen]
-    .map((cell) => `"${cell.replaceAll('"', "")}"`)
-    .join(",");
-  const report = analyze(`日付,店名,金額\n${line}`);
+function read(cells: Cells): Report | null {
+  // 動かすのは完成形なので、STEP 16で読めるようにする数字だけの日付も読む。このページのコードにそろえる
+  if (/^\d+$/.test(cells.date.trim())) return null;
+  const report = analyze(`日付,店名,金額\n${lineOf(cells)}`);
   return report.count === 1 ? report : null;
 }
 

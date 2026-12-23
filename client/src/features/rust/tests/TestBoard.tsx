@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
 import { BOARDS } from "./data";
@@ -18,7 +18,7 @@ export default function TestBoard() {
       title="決まりを1つ壊して、テストを動かす"
       hint="変え方を選ぶと、cargo testの結果が出ます。どのテストが失敗するかを、先に予想してみてください。"
     >
-      <Examples items={ITEMS} value={board} onPick={setBoard} />
+      <Choices items={ITEMS} value={board} onPick={setBoard} />
       <div className="min-h-22 rounded-lg border border-border bg-card p-3 text-sm text-foreground">
         {change ? (
           <>

@@ -3,16 +3,15 @@ import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
 import meisaiSource from "@/features/rust/core/meisai.ts?raw";
 import DocsFiles from "@/features/rust/page/DocsFiles";
-import FinishedApp from "@/features/rust/page/FinishedApp";
-import LongCode from "@/features/rust/page/LongCode";
 import PageFlow from "@/features/rust/page/PageFlow";
 import ShopText from "@/features/rust/page/ShopText";
 import { FILES } from "@/features/rust/page/data";
+import FinishedApp from "@/features/rust/ui/FinishedApp";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
 import Troubles from "@/features/rust/ui/Troubles";
-import { Code, ReadCode, Section } from "@/features/rust/ui/parts";
+import { Code, ReadCode, Section, WriteCode } from "@/features/rust/ui/parts";
 import htmlSource from "@tutorials/rust/step-14-page/docs/index.html?raw";
 import jsSource from "@tutorials/rust/step-14-page/docs/main.js?raw";
 import cssSource from "@tutorials/rust/step-14-page/docs/style.css?raw";
@@ -75,7 +74,10 @@ export default function Page() {
       }}
     >
       <Section title="このページで作る画面">
-        <FinishedApp />
+        <FinishedApp
+          title="明細アプリの画面"
+          hint="はじめは、架空の明細の結果が出ています。自分のCSVを選ぶと、結果が入れ替わります。「値上げ」の欄は、STEP 16で足します。"
+        />
       </Section>
 
       <Section title="画面のファイルを、docsに置く">
@@ -87,10 +89,11 @@ export default function Page() {
       </Section>
 
       <Section title="画面の部品を並べる">
-        <LongCode
+        <WriteCode
           file="docs/index.html"
           action="新しいファイル"
           code={htmlSource}
+          scroll
         />
         <p className="text-sm">
           長いファイルは、枠の中を送って読めます。コピーのボタンを押すと、ファイル全体が写ります。
@@ -117,10 +120,11 @@ export default function Page() {
           <Code>light-dark()</Code>
           は、PCやスマホの表示の設定に合わせて、左の明るい色か、右の暗い色を使います。
         </p>
-        <LongCode
+        <WriteCode
           file="docs/style.css"
           action="新しいファイル"
           code={cssSource}
+          scroll
         />
       </Section>
 
@@ -131,7 +135,12 @@ export default function Page() {
           です。集計は、どちらも同じRustがします。どの段階もブラウザの中で動き、明細を外へ送る処理はありません。
         </p>
         <PageFlow />
-        <LongCode file="docs/main.js" action="新しいファイル" code={jsSource} />
+        <WriteCode
+          file="docs/main.js"
+          action="新しいファイル"
+          code={jsSource}
+          scroll
+        />
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>
             <Code>await init()</Code>で、<Code>meisai_bg.wasm</Code>

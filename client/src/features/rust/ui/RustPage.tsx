@@ -14,7 +14,7 @@ interface Goal {
 /** アプリが「いまできること」から「このページを終えるとできること」へ進む図 */
 function GoalCard({ before, after }: Goal) {
   return (
-    <div className="mb-10 flex flex-col items-stretch gap-2 md:flex-row md:items-center">
+    <div className="mb-10 flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
       <div className="flex-1 rounded-xl border border-border bg-card p-4">
         <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 size={14} aria-hidden="true" />
@@ -25,12 +25,12 @@ function GoalCard({ before, after }: Goal) {
       <ArrowRight
         size={20}
         aria-hidden="true"
-        className="hidden shrink-0 text-primary md:block"
+        className="hidden shrink-0 text-primary lg:block"
       />
       <ArrowDown
         size={20}
         aria-hidden="true"
-        className="mx-auto shrink-0 text-primary md:hidden"
+        className="mx-auto shrink-0 text-primary lg:hidden"
       />
       <div className="flex-1 rounded-xl border border-primary bg-card p-4">
         <p className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">

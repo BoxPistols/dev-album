@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { CircleDashed, FolderOpen, Plus } from "lucide-react";
-import { SECONDARY_BUTTON } from "../ui/buttons";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import { PROJECT_FILES } from "./folder";
 
+/** cargo runを、もう動かしたか */
 const STAGES = [
-  { label: "cargo newのあと", ran: false },
-  { label: "cargo runのあと", ran: true },
+  { label: "cargo newのあと", value: false },
+  { label: "cargo runのあと", value: true },
 ];
 
 /** cargoが作るファイルの役割と、作られる順番を見る */
 export default function FolderMap() {
-  const [stage, setStage] = useState(STAGES[0]);
+  const [ran, setRan] = useState(false);
   const [picked, setPicked] = useState(PROJECT_FILES[0]);
 
   return (
@@ -19,23 +20,12 @@ export default function FolderMap() {
       title="meisaiフォルダの中身を見る"
       hint="ファイルを押すと、役割が出ます。cargo runのあとに切り替えると、増えるものが分かります。"
     >
-      <div
-        role="group"
-        aria-label="いつの中身か"
-        className="flex flex-wrap gap-2"
-      >
-        {STAGES.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            aria-pressed={item === stage}
-            onClick={() => setStage(item)}
-            className={`${SECONDARY_BUTTON} aria-pressed:border-primary aria-pressed:font-bold`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Choices
+        label="いつの中身か"
+        items={STAGES}
+        value={ran}
+        onPick={setRan}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0 rounded-lg border border-border bg-card p-3">
@@ -46,7 +36,7 @@ export default function FolderMap() {
           <ul className="space-y-1 pl-4">
             {PROJECT_FILES.map((file) => {
               const { name, icon: Icon, madeByRun } = file;
-              const missing = madeByRun && !stage.ran;
+              const missing = madeByRun && !ran;
               return (
                 <li key={name}>
                   <button

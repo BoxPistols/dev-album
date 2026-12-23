@@ -1,11 +1,11 @@
 import Quiz from "@/components/Quiz";
 import BorrowPairs from "@/features/rust/borrow/BorrowPairs";
 import BorrowTimeline from "@/features/rust/borrow/BorrowTimeline";
-import BorrowedTypes from "@/features/rust/borrow/BorrowedTypes";
 import { FIXES, SNIPPETS } from "@/features/rust/borrow/data";
 import { SCENES } from "@/features/rust/borrow/scenes";
 import { excerpt } from "@/features/rust/core/rust-source";
 import Compare from "@/features/rust/ui/Compare";
+import PairTable from "@/features/rust/ui/PairTable";
 import FixLab from "@/features/rust/ui/FixLab";
 import OwnershipStepper from "@/features/rust/ui/OwnershipStepper";
 import RustPage from "@/features/rust/ui/RustPage";
@@ -110,7 +110,14 @@ export default function Borrow() {
           読むだけの引数は、下の表の右の型で受け取ります。<Code>Row</Code>
           は、あとのページで作る明細1件の型です。
         </p>
-        <BorrowedTypes />
+        <PairTable
+          heads={["持っている型", "借りて読む型"]}
+          pairs={[
+            ["String", "&str"],
+            ["Vec<i64>", "&[i64]"],
+            ["Vec<Row>", "&[Row]"],
+          ]}
+        />
         <p>
           <Code>&[i64]</Code>
           は、並んだ値の全体か一部を借りる型で、スライスと呼びます。同じ関数に、全部の支払いも、一部の支払いも渡せます。

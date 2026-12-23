@@ -8,9 +8,9 @@ import {
 import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
-import FinishedApp from "@/features/rust/raises/FinishedApp";
 import RaiseLab from "@/features/rust/raises/RaiseLab";
 import { FILES, FIXES, RUNS } from "@/features/rust/raises/data";
+import FinishedApp from "@/features/rust/ui/FinishedApp";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
@@ -18,6 +18,7 @@ import Terminal from "@/features/rust/ui/Terminal";
 import { Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import htmlSource from "@tutorials/rust/meisai/docs/index.html?raw";
 import jsSource from "@tutorials/rust/meisai/docs/main.js?raw";
+import csvSource from "@tutorials/rust/meisai/src/csv.rs?raw";
 import libSource from "@tutorials/rust/meisai/src/lib.rs?raw";
 import mainSource from "@tutorials/rust/meisai/src/main.rs?raw";
 import summarySource from "@tutorials/rust/meisai/src/summary.rs?raw";
@@ -35,10 +36,13 @@ function raisesSection() {
   return excerpt(htmlSource.slice(line), "<section>", "</section>");
 }
 
-const TRY = `wasm-pack build --target web --out-dir docs/pkg --no-gitignore
+const BUILD = "wasm-pack build --target web --out-dir docs/pkg --no-gitignore";
+
+const TRY = `${BUILD}
 npx serve docs`;
 
-const PUBLISH = `git add .
+const PUBLISH = `${BUILD}
+git add .
 git commit -m "値上げを見つける"
 git push`;
 
@@ -58,11 +62,15 @@ const LIMITS: { row: ReactNode; result: ReactNode }[] = [
   {
     row: (
       <>
-        日付に区切りが無い（<Code>20261005</Code>）、年が2桁（
-        <Code>26/10/05</Code>）、行の途中に改行がある
+        年が2桁（<Code>26/10/05</Code>）、行の途中に改行がある
       </>
     ),
     result: "その行を飛ばし、行の番号を出します。",
+  },
+  {
+    row: "1つのファイルに、表が2つある（分割払いの内訳など）",
+    result:
+      "2つ目の表も、1つ目の見出しの順番で読みます。形が合う行は、合計に入ってしまいます。2つ目の表を消した写しを作って選びます。",
   },
   {
     row: "同じ月の明細を、2つ選んだ",
@@ -243,15 +251,50 @@ export default function Raises() {
         <Terminal run={{ cmd: TRY }} />
       </Section>
 
+      <Section title="数字だけの日付も読む">
+        <p>
+          日付が<Code>261005</Code>や<Code>20261005</Code>
+          のように、数字だけの明細もあります。いまのアプリは、その行を全部飛ばします。こうした明細に出会ったときも、先にテストを足します。
+        </p>
+        <WriteCode
+          file="src/csv.rs"
+          action="mod testsの中に足す"
+          code={rustItem(csvSource, "数字だけの日付も読める(")}
+        />
+        <p>
+          <Code>read_month</Code>
+          で、年と月の間に区切りを入れてから、これまでと同じように読みます。
+        </p>
+        <WriteCode
+          file="src/csv.rs"
+          action="read_monthを置き換える"
+          code={rustItem(csvSource, "fn read_month")}
+        />
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          <li>
+            <Code>8 if digits_only</Code>
+            は、長さが8で、しかも数字だけのときに当てはまります。
+          </li>
+          <li>
+            <Code>&cell[..4]</Code>
+            は、先頭の4バイトを借ります。数字は1文字が1バイトなので、4文字と同じです。漢字の途中で切ると止まるため、先に数字だけかを調べています。
+          </li>
+        </ul>
+        <Terminal run={RUNS.dates} />
+      </Section>
+
       <Section title="もう一度公開して、完成">
         <p>
-          画面に出ることを確かめたら、GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。
+          ブラウザで動く形をもう一度作り、GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。
         </p>
         <Terminal run={{ cmd: PUBLISH }} />
         <p>
           これで、明細アプリは完成です。次の明細が届いたら、前の月までのファイルと一緒に選びます。
         </p>
-        <FinishedApp />
+        <FinishedApp
+          title="完成した明細アプリ"
+          hint="あなたのURLで開くものと同じ画面です。ここでも、自分の明細を選べます。明細は、このブラウザの外へ出ません。"
+        />
       </Section>
 
       <Section title="見つけるもの・見つけないもの">

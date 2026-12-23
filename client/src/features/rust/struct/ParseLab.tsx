@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
@@ -13,7 +13,7 @@ export default function ParseLab() {
       title="型ごとに、数になるかを試す"
       hint="文字列を書き換えると、整数の型ごとに、数になるか、unwrap()で止まるかが分かります。"
     >
-      <Examples items={EXAMPLES} value={text} onPick={setText} />
+      <Choices items={EXAMPLES} value={text} onPick={setText} />
       <TextField label="文字列" value={text} onChange={setText} mono />
       <div role="status">
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-3">

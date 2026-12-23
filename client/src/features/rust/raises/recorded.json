@@ -27,14 +27,19 @@
   },
   "runs": {
     "test": {
-      "input": "965a9632b94bf63b",
+      "input": "f74c44c26059797b",
       "code": 0,
-      "output": "\nrunning 9 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+      "output": "\nrunning 9 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
     },
     "sample": {
-      "input": "38246bfdbf433fd9",
+      "input": "13ed3bea1b66aa54",
       "code": 0,
       "output": "sample.csv\n30件を読みました\n読めずに飛ばした行: [32]\n\n毎月続いている支払い\n    7700円 ジム駅前（6か月）\n    1290円 動画見放題（3か月）\n     250円 クラウド保存（6か月）\n\n値上げ\n    1290円 動画見放題（2026-09に990円から）\n\n月ごとの合計\n   14200円 2026-06\n   33440円 2026-07\n   13880円 2026-08\n   15950円 2026-09\n   13750円 2026-10\n   16030円 2026-11\n\n店ごとの合計\n   46200円 ジム駅前\n   27940円 スーパーみどり\n   18400円 家電のひかり\n    6840円 動画見放題\n    2940円 音楽聞き放題\n    1980円 本, 雑誌のあおぞら\n    1500円 クラウド保存\n    1450円 喫茶こもれび"
+    },
+    "dates": {
+      "input": "ac63e44a0d49540f",
+      "code": 0,
+      "output": "\nrunning 10 tests\ntest csv::tests::数字だけの日付も読める ... ok\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
     }
   }
 }

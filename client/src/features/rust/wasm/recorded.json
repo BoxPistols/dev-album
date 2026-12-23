@@ -3,14 +3,14 @@
   "snippets": {},
   "runs": {
     "terminal": {
-      "input": "940c7a1397ae0413",
+      "input": "e07ef3bbb09403e2",
       "code": 0,
       "output": "sample.csv\n30件を読みました\n読めずに飛ばした行: [32]\n\n毎月続いている支払い\n    7700円 ジム駅前（6か月）\n    1290円 動画見放題（3か月）\n     250円 クラウド保存（6か月）\n\n月ごとの合計\n   14200円 2026-06\n   33440円 2026-07\n   13880円 2026-08\n   15950円 2026-09\n   13750円 2026-10\n   16030円 2026-11\n\n店ごとの合計\n   46200円 ジム駅前\n   27940円 スーパーみどり\n   18400円 家電のひかり\n    6840円 動画見放題\n    2940円 音楽聞き放題\n    1980円 本, 雑誌のあおぞら\n    1500円 クラウド保存\n    1450円 喫茶こもれび"
     },
     "build": {
-      "input": "53685debc98078b0",
+      "input": "e5760192c8a2b6b0",
       "code": 0,
-      "output": "[INFO]: Checking for the Wasm target...\n[INFO]: Compiling to Wasm...\n[INFO]: Installing wasm-bindgen...\n[INFO]: Optimizing wasm binaries with `wasm-opt`...\n[INFO]: Optional fields missing from Cargo.toml: 'description', 'repository', and 'license'. These are not necessary, but recommended\n[INFO]: :-) Done in 1.26s\n[INFO]: :-) Your wasm pkg is ready to publish at /Users/you/meisai/docs/pkg."
+      "output": "[INFO]: 🎯  Checking for the Wasm target...\n[INFO]: 🌀  Compiling to Wasm...\n[INFO]: ⬇️  Installing wasm-bindgen...\n[INFO]: Optimizing wasm binaries with `wasm-opt`...\n[INFO]: Optional fields missing from Cargo.toml: 'description', 'repository', and 'license'. These are not necessary, but recommended\n[INFO]: ✨   Done in 1.01s\n[INFO]: 📦   Your wasm pkg is ready to publish at /Users/you/meisai/docs/pkg."
     }
   }
 }

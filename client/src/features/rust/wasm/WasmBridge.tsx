@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { LOAD_FAILED, useMeisai } from "../core/meisai";
 import CodeLines from "../ui/CodeLines";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
 import { SCENES, cross, type Crossing } from "./bridge";
@@ -122,7 +122,7 @@ export default function WasmBridge() {
       title="JavaScriptから、Rustのクラスを呼ぶ"
       hint="「次の行へ」を押すと、JavaScriptとRustの間を何が通り、どちらに何が残るかが分かります。値は、いまこのページでRustを動かした結果です。"
     >
-      <Examples
+      <Choices
         items={EXAMPLES}
         value={scene}
         onPick={(picked) => {

@@ -60,7 +60,7 @@ export default function FixLab({ fix }: { fix: Fix }) {
         </div>
       </div>
 
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="mb-2 text-sm font-bold text-foreground">
           {fix.question}
         </legend>

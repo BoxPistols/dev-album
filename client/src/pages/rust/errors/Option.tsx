@@ -44,14 +44,12 @@ export default function Option() {
         <p>
           6か月分の明細に入れ替えます。金額にはカンマが入り、最後に合計の行があります。
         </p>
-        {/* 行が多いので、枠の中でスクロールさせる */}
-        <div className="[&_[role=region]]:max-h-80 [&_[role=region]]:overflow-y-auto">
-          <WriteCode
-            file="sample.csv"
-            action="中身を入れ替える"
-            code={sample}
-          />
-        </div>
+        <WriteCode
+          file="sample.csv"
+          action="中身を入れ替える"
+          code={sample}
+          scroll
+        />
         <p>前のページのコードのまま、動かします。</p>
         <Terminal run={RUNS.stopped} />
         <p>

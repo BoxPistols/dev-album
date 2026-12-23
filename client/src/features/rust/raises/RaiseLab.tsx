@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Check, CircleMinus, X } from "lucide-react";
 import { useReport, type SingleReport } from "../core/meisai";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
 import {
@@ -19,34 +20,6 @@ const GAPS = [
   { label: "続けて払う", value: 0 },
   { label: "1か月空く", value: 1 },
 ];
-
-function Choices({
-  label,
-  items,
-  value,
-  onPick,
-}: {
-  label: string;
-  items: { label: string; value: number }[];
-  value: number;
-  onPick: (value: number) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <button
-          key={item.value}
-          type="button"
-          aria-pressed={item.value === value}
-          onClick={() => onPick(item.value)}
-          className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm text-foreground transition duration-150 hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:font-bold"
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** 金額の入力欄。読める金額になったときだけ、図に伝える */
 function YenField({

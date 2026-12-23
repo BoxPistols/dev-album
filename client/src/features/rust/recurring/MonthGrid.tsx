@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Check, CircleMinus, Minus, X } from "lucide-react";
 import { useReport } from "../core/meisai";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
 import {
@@ -123,7 +123,7 @@ export default function MonthGrid() {
       title="どの月に払っていれば、毎月の支払いか"
       hint="月を押すと、払った・払っていないが切り替わります。判定は、明細アプリのRustのコードが出します。"
     >
-      <Examples items={EXAMPLES} value={paid} onPick={setPaid} />
+      <Choices items={EXAMPLES} value={paid} onPick={setPaid} />
       <div className="space-y-2">
         {PAYMENTS.map(({ shop, yen }, at) => {
           const months = paidMonths(paid, at);

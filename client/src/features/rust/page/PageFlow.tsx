@@ -9,7 +9,7 @@ import {
   Cog,
 } from "lucide-react";
 import { LOAD_FAILED, useMeisai } from "../core/meisai";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
 import {
@@ -236,7 +236,7 @@ export default function PageFlow() {
       title="選んだファイルが、画面に出るまで"
       hint="「次へ」を押すと、明細の形が変わっていく順番が分かります。例を切り替えると、同じ段階の値を比べられます。"
     >
-      <Examples items={EXAMPLES} value={statement} onPick={setStatement} />
+      <Choices items={EXAMPLES} value={statement} onPick={setStatement} />
       <div className="@container space-y-4">
         <Pipeline index={index} />
         <StepControls index={index} count={STAGES.length} onChange={setIndex} />

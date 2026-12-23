@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ChevronRight, PackagePlus, Plus } from "lucide-react";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import StepControls from "../ui/StepControls";
-import { SECONDARY_BUTTON } from "../ui/buttons";
 import { STATEMENTS, sortByYen, traceTotals, type Row } from "./trace";
 
 const ROWS = STATEMENTS.flatMap((statement) => statement.rows);
@@ -123,19 +123,15 @@ export default function TotalsTracer() {
       title="1行ずつ読んで、箱に足す"
       hint="「次の行へ」を押すと、いまの行がどの箱に足されるかが分かります。月ごとと店ごとは、途中でも切り替えられます。"
     >
-      <div role="group" aria-label="分け方" className="flex flex-wrap gap-2">
-        {(Object.keys(MODES) as Mode[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === mode}
-            onClick={() => setMode(id)}
-            className={`${SECONDARY_BUTTON} aria-pressed:border-primary aria-pressed:font-bold`}
-          >
-            {MODES[id].label}
-          </button>
-        ))}
-      </div>
+      <Choices
+        label="分け方"
+        items={(Object.keys(MODES) as Mode[]).map((id) => ({
+          label: MODES[id].label,
+          value: id,
+        }))}
+        value={mode}
+        onPick={setMode}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Rows index={index} mode={mode} />

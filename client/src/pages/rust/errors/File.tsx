@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
 import EmbedOrRead from "@/features/rust/file/EmbedOrRead";
@@ -23,6 +24,8 @@ const NODE = [
   { ts: "console.error(…)", rust: "eprintln!(…)" },
   { ts: "process.exit(1)", rust: "process::exit(1)" },
 ];
+
+const LINK = "text-primary underline underline-offset-2";
 
 const TROUBLES = [
   {
@@ -69,9 +72,13 @@ const TROUBLES = [
     symptom: "ほとんどの行が「読めずに飛ばした行」に入る",
     fix: (
       <p>
-        日付の書き方が、<Code>20261005</Code>や<Code>26/10/05</Code>
-        になっていないかを見ます。このアプリが読むのは、<Code>2026/10/05</Code>
-        のように、年を4桁で書き、年と月の間を区切った形です。
+        日付が、<Code>261005</Code>や<Code>20261005</Code>
+        のように、数字だけになっていないかを見ます。STEP 16の
+        <Link href="/rust/web/raises" className={LINK}>
+          「数字だけの日付も読む」
+        </Link>
+        にある<Code>read_month</Code>
+        に置き換えると、読めるようになります。先に置き換えても、次のページからのコードはそのまま使えます。
       </p>
     ),
   },

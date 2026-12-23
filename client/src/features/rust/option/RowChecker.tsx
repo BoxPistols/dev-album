@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, CircleSlash } from "lucide-react";
 import { LOAD_FAILED, useMeisai } from "../core/meisai";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
@@ -23,7 +23,7 @@ export default function RowChecker() {
       title="どの欄でNoneになるかを試す"
       hint="例を選ぶか、欄を書き換えると、どの欄でNoneになり、その行が集計に入るかが分かります。"
     >
-      <Examples items={EXAMPLES} value={cells} onPick={setCells} />
+      <Choices items={EXAMPLES} value={cells} onPick={setCells} />
 
       <div className="space-y-1">
         <ol aria-label="read_rowが調べる順番" className="space-y-1">

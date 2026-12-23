@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 
@@ -20,7 +20,7 @@ export default function ByteRuler() {
       title="文字の数とバイトの数"
       hint="店名を書き換えると、1文字が何バイトになるかが分かります。"
     >
-      <Examples items={EXAMPLES} value={text} onPick={setText} />
+      <Choices items={EXAMPLES} value={text} onPick={setText} />
       <TextField label="店名" value={text} onChange={setText} />
       <ul className="flex flex-wrap gap-2">
         {chars.map((c, i) => (

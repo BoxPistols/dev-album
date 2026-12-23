@@ -1,10 +1,9 @@
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
-import { SECONDARY_BUTTON } from "../ui/buttons";
 import { bytesOf, readAsShiftJis, readAsUtf8, type Encoding } from "./encoding";
 
 const EXAMPLES = ["喫茶こもれび", "動画見放題", "Books & 珈琲"].map((name) => ({
@@ -49,7 +48,6 @@ function Reading({
 export default function EncodingLab() {
   const [name, setName] = useState(EXAMPLES[0].value);
   const [encoding, setEncoding] = useState<Encoding>("Shift_JIS");
-  const labelId = useId();
 
   const chars = [...name].map((char) => ({
     char,
@@ -81,31 +79,16 @@ export default function EncodingLab() {
       title="保存した文字コードと、読んだ文字"
       hint="店名と、保存するときの文字コードを変えると、アプリが読んだ文字が分かります。"
     >
-      <Examples items={EXAMPLES} value={name} onPick={setName} />
+      <Choices items={EXAMPLES} value={name} onPick={setName} />
       <TextField label="店名" value={name} onChange={setName} />
 
-      <div>
-        <p id={labelId} className="text-xs text-muted-foreground">
-          保存するときの文字コード
-        </p>
-        <div
-          role="group"
-          aria-labelledby={labelId}
-          className="mt-1 flex flex-wrap gap-2"
-        >
-          {ENCODINGS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={item === encoding}
-              onClick={() => setEncoding(item)}
-              className={`${SECONDARY_BUTTON} aria-pressed:border-primary aria-pressed:font-bold`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Choices
+        label="保存するときの文字コード"
+        showLabel
+        items={ENCODINGS.map((item) => ({ label: item, value: item }))}
+        value={encoding}
+        onPick={setEncoding}
+      />
 
       <ul aria-label="ファイルのバイト" className="flex flex-wrap gap-2">
         {chars.map(({ char, bytes }, i) => (

@@ -47,13 +47,16 @@ export function WriteCode({
   file,
   action,
   code,
+  scroll = false,
 }: {
   file: string;
   /** ファイルのどこをどうするか（例: 新しいファイル / 全体を書き換える / mainを置き換える / 末尾に足す） */
   action: string;
   code: string;
+  /** 長いファイルを、決まった高さの枠に収める。コピーのボタンは全体を写す */
+  scroll?: boolean;
 }) {
-  return (
+  const block = (
     <CodeBlock
       code={code}
       language={languageOf(file)}
@@ -61,6 +64,12 @@ export function WriteCode({
       badge={PLACES.write.label}
       showLineNumbers={false}
     />
+  );
+  if (!scroll) return block;
+  return (
+    <div className="[&_[role=region]]:max-h-96 [&_[role=region]]:overflow-y-auto">
+      {block}
+    </div>
   );
 }
 

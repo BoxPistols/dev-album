@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LOAD_FAILED, useMeisai } from "../core/meisai";
-import Examples from "../ui/Examples";
+import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import TextField from "../ui/TextField";
 import Verdict from "../ui/Verdict";
@@ -81,7 +81,7 @@ export default function HeaderChecker() {
       title="見出しから、3つの列を探す"
       hint="例を選ぶか、見出しを書き換えると、日付・店名・金額に使う列が変わります。自分の明細の見出しを貼っても試せます。"
     >
-      <Examples items={EXAMPLES} value={header} onPick={setHeader} />
+      <Choices items={EXAMPLES} value={header} onPick={setHeader} />
       <TextField label="見出しの行" value={header} onChange={setHeader} mono />
 
       <ol

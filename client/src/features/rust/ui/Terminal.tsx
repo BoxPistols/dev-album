@@ -38,7 +38,7 @@ export default function Terminal({
       <pre
         tabIndex={0}
         aria-label={`${cmd}の結果`}
-        className="max-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="max-h-[80svh] overflow-auto p-4 font-mono text-sm leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <code>
           {cmd.split("\n").map((line) => (

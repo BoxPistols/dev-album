@@ -141,6 +141,23 @@ mod tests {
     }
 
     #[test]
+    fn 年をまたいで続く支払いを見つける() {
+        let rows = [
+            row(2026, 11, "動画", 990),
+            row(2026, 12, "動画", 990),
+            row(2027, 1, "動画", 990),
+        ];
+        assert_eq!(
+            find_recurring(&rows),
+            [Recurring {
+                shop: "動画".to_string(),
+                yen: 990,
+                months: 3
+            }]
+        );
+    }
+
+    #[test]
     fn 月と店ごとに合計する() {
         let rows = [
             row(2026, 11, "喫茶", 300),
@@ -158,23 +175,6 @@ mod tests {
         assert_eq!(
             names(total_by_shop(&rows)),
             [("書店".to_string(), 1000), ("喫茶".to_string(), 800)]
-        );
-    }
-
-    #[test]
-    fn 年をまたいで続く支払いを見つける() {
-        let rows = [
-            row(2026, 11, "動画", 990),
-            row(2026, 12, "動画", 990),
-            row(2027, 1, "動画", 990),
-        ];
-        assert_eq!(
-            find_recurring(&rows),
-            [Recurring {
-                shop: "動画".to_string(),
-                yen: 990,
-                months: 3
-            }]
         );
     }
 

@@ -4,6 +4,7 @@ import InstallSteps from "@/features/rust/setup/InstallSteps";
 import RunStatus from "@/features/rust/setup/RunStatus";
 import { FILES, FIXES, RUNS } from "@/features/rust/setup/data";
 import Compare from "@/features/rust/ui/Compare";
+import PairTable from "@/features/rust/ui/PairTable";
 import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
@@ -123,13 +124,13 @@ const SYNTAX = [
 ];
 
 const COMMANDS = [
-  { ts: "npm create", rust: "cargo new" },
-  { ts: "npm install <name>", rust: "cargo add <name>" },
-  { ts: "tsc --noEmit", rust: "cargo check" },
-  { ts: "prettier --write .", rust: "cargo fmt" },
-  { ts: "eslint .", rust: "cargo clippy" },
-  { ts: "vitest run", rust: "cargo test" },
-];
+  ["npm create", "cargo new"],
+  ["npm install <name>", "cargo add <name>"],
+  ["tsc --noEmit", "cargo check"],
+  ["prettier --write .", "cargo fmt"],
+  ["eslint .", "cargo clippy"],
+  ["vitest run", "cargo test"],
+] as const;
 
 export default function Setup() {
   return (
@@ -218,7 +219,10 @@ export default function Setup() {
           <Code>cargo</Code>
           は、npmのほかに、型チェック・整形・テストの役割も持っています。使うページで説明するので、いま覚えなくてかまいません。
         </p>
-        <Compare pairs={COMMANDS} />
+        <PairTable
+          heads={["npmなどのコマンド", "cargoのコマンド"]}
+          pairs={COMMANDS}
+        />
       </Section>
 
       <Quiz

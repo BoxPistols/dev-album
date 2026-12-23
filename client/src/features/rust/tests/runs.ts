@@ -18,31 +18,7 @@ const skip = (name: string): Patch => ({
 
 /** はじめに書くのは、年をまたぐテストだけ。あとで足す3つを外す */
 const FIRST_TEST: Patch[] = [
-  {
-    file: SUMMARY,
-    from: `    ${head("月と店ごとに合計する")}
-        let rows = [
-            row(2026, 11, "喫茶", 300),
-            row(2026, 10, "喫茶", 500),
-            row(2026, 10, "書店", 1200),
-            row(2026, 10, "書店", -200),
-        ];
-        let names = |totals: Vec<Total>| -> Vec<(String, i64)> {
-            totals.into_iter().map(|t| (t.name, t.yen)).collect()
-        };
-        assert_eq!(
-            names(total_by_month(&rows)),
-            [("2026-10".to_string(), 1500), ("2026-11".to_string(), 300)]
-        );
-        assert_eq!(
-            names(total_by_shop(&rows)),
-            [("書店".to_string(), 1000), ("喫茶".to_string(), 800)]
-        );
-    }
-
-`,
-    to: "",
-  },
+  skip("月と店ごとに合計する"),
   skip("間が空いた支払いは数えない"),
   skip("終わった支払いは出さない"),
 ];
