@@ -12,6 +12,9 @@ const HILLAIRE = `${GITHUB_RAW}/sebh/UnrealEngineSkyAtmosphere/183ead5bdacc701b3
 const HORVATH = `${GITHUB_RAW}/blackencino/EncinoWaves/b7db46962e8405e2c7fb91b3eb7fda03d78489d4`;
 const BLENDER_GLARE = `${GITHUB_RAW}/blender/blender/v4.2.0/source/blender/compositor/realtime_compositor/shaders`;
 
+const GERSTNER = "/threejs/ocean/gerstner";
+const NORMALS = "/threejs/ocean/normals";
+const COLOR = "/threejs/ocean/color";
 const FINISH = "/threejs/ocean/finish";
 const SKY = "/threejs/ocean/sky";
 const FFT = "/threejs/ocean/fft";
@@ -21,6 +24,85 @@ const VOYAGE = "/threejs/ocean/voyage";
 const GAME_CAMERA = "/threejs/game-dev/camera";
 
 const OCEAN_SOURCES: Source[] = [
+  {
+    id: "ocean-trochoidal-wave",
+    title: "Wikipedia: Trochoidal wave（Gerstner波の形と、CGで波を重ねる方法）",
+    url: "https://en.wikipedia.org/w/index.php?title=Trochoidal_wave&oldid=1392750525",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "with sharper crests and flat troughs",
+      "the trajectories of the fluid parcels are closed circles",
+      "is used in computer graphics for the simulation of ocean waves",
+    ],
+    note: "波の形の一般的な説明の確認に使っている。URLは、確かめたときの内容に固定してある",
+    usedBy: [GERSTNER],
+  },
+  {
+    id: "ocean-deep-water-dispersion",
+    title: "Wikipedia: Dispersion (water waves)（深い水では、長い波ほど速い）",
+    url: "https://en.wikipedia.org/w/index.php?title=Dispersion_(water_waves)&oldid=1388520870",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "So in deep water the phase speed increases with the wavelength, and with the period.",
+      "Deep water corresponds with water depths larger than half the wavelength, which is the common situation in the ocean.",
+    ],
+    note: "波の長さと速さの関係の確認に使っている。URLは、確かめたときの内容に固定してある",
+    usedBy: [GERSTNER],
+  },
+  {
+    id: "ocean-finite-difference-step",
+    title: "Wikipedia: Numerical differentiation（ずらす幅を小さくしすぎると、丸めの誤差が増える）",
+    url: "https://en.wikipedia.org/w/index.php?title=Numerical_differentiation&oldid=1392419340",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "An important consideration in practice when the function is calculated using floating-point arithmetic of finite precision is the choice of step size,",
+    ],
+    note: "差を取る幅の選び方の、一般的な説明の確認に使っている。URLは、確かめたときの内容に固定してある",
+    usedBy: [NORMALS],
+  },
+  {
+    id: "ocean-schlick",
+    title: "Wikipedia: Schlick's approximation（フレネル反射の近似。Christophe Schlickの1994年の論文の書誌を含む）",
+    url: "https://en.wikipedia.org/w/index.php?title=Schlick%27s_approximation&oldid=1379971082",
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "According to Schlick's model, the specular reflection coefficient",
+      "are the indices of refraction of the two media at the interface and",
+    ],
+    note: "1994年の論文の書誌と、式の形の確認に使っている。URLは、確かめたときの内容に固定してある",
+    usedBy: [COLOR],
+  },
+  {
+    id: "ocean-three-colorspace-chunk",
+    title: "three.js r160: 画面の色空間へ変換する部品（colorspace_fragment）",
+    url: `${GITHUB_RAW}/mrdoob/three.js/r160/src/renderers/shaders/ShaderChunk/colorspace_fragment.glsl.js`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["gl_FragColor = linearToOutputTexel( gl_FragColor );"],
+    usedBy: [COLOR],
+  },
+  {
+    id: "ocean-three-tonemapping-chunk",
+    title: "three.js r160: トーンマッピングをかける部品（tonemapping_fragment）",
+    url: `${GITHUB_RAW}/mrdoob/three.js/r160/src/renderers/shaders/ShaderChunk/tonemapping_fragment.glsl.js`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );"],
+    usedBy: [COLOR],
+  },
+  {
+    id: "ocean-three-encodings-chunk",
+    title: "three.js r153: 名前が変わる前の、色空間の部品（encodings_fragment）",
+    url: `${GITHUB_RAW}/mrdoob/three.js/r153/src/renderers/shaders/ShaderChunk/encodings_fragment.glsl.js`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["gl_FragColor = linearToOutputTexel( gl_FragColor );"],
+    usedBy: [COLOR],
+  },
   {
     id: "ocean-hillaire-readme",
     title: "UnrealEngineSkyAtmosphere: README（Sébastien Hillaire、2020年の論文の実装）",
@@ -127,6 +209,25 @@ const OCEAN_SOURCES: Source[] = [
     kind: "official-repo",
     verifiedAt: "2026-12-23",
     quotes: ["const complex_type fwd(cosOmegaT, -sinOmegaT);"],
+    usedBy: [FFT],
+  },
+  {
+    id: "ocean-horvath-spreading",
+    title: "EncinoWaves: 風の向きのまわりに、波を配る割合（DonelanとBannerの式）",
+    url: `${HORVATH}/src/EncinoWaves/DirectionalSpreading.h`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["class DonelanBannerDirectionalSpreading {", "beta_s = 2.61 * std::pow(omega_over_modal_omega, 1.3);"],
+    usedBy: [FFT],
+  },
+  {
+    id: "ocean-mulberry32",
+    title: "bryc: JavaScriptの乱数の一覧（Mulberry32。毎回同じ並びになる乱数。パブリックドメイン）",
+    url: `${GITHUB_RAW}/bryc/code/master/jshash/PRNGs.md`,
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: ["Mulberry32 is minimalistic generator utilizing a 32-bit state", "License: Public domain."],
+    note: "乱数の作り方を比べた公開の資料。URLは枝の名前のままなので、後から文面が変わることがある",
     usedBy: [FFT],
   },
   {
@@ -266,6 +367,15 @@ const OCEAN_SOURCES: Source[] = [
     verifiedAt: "2026-12-23",
     quotes: ["preventing large-scale patterns such as color banding in images."],
     note: "画面の色に直す前に雑音を足すと、しま模様を防げるという一般的な説明として使っている",
+    usedBy: [HDR],
+  },
+  {
+    id: "ocean-interleaved-noise",
+    title: "three.js r182: 画素ごとに違う値を作る式（Interleaved Gradient Noise）",
+    url: `${GITHUB_RAW}/mrdoob/three.js/r182/src/renderers/shaders/ShaderChunk/shadowmap_pars_fragment.glsl.js`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: ["Interleaved Gradient Noise for randomizing sampling patterns", "return fract( 52.9829189 * fract( dot( position, vec2( 0.06711056, 0.00583715 ) ) ) );"],
     usedBy: [HDR],
   },
   {

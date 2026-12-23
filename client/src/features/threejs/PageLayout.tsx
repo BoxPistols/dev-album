@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark } from "lucide-react";
 import { getPageByPath, getNextPage, getPreviousPage, getManualPages } from "@/lib/navigation";
 import { ReactNode, useMemo } from "react";
 import PageNotes from "@/components/PageNotes";
+import PageSources from "@/components/PageSources";
 import { useBookmarks } from "@/hooks/useBookmarks";
 
 interface PageLayoutProps {
@@ -57,6 +58,9 @@ export default function PageLayout({ children }: PageLayoutProps) {
 
         {/* コンテンツ */}
         <div className="prose-content">{children}</div>
+
+        {/* このページの出典。sources-threejs*.tsのusedByに、このページのパスがある物を出す */}
+        <PageSources path={pathname} />
 
         {/* ページメモ */}
         <PageNotes path={pathname} />

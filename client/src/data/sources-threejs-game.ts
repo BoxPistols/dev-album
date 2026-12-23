@@ -326,6 +326,16 @@ export const THREEJS_GAME_SOURCES: Source[] = [
     usedBy: [TERRAIN],
   },
   {
+    id: "flight-book-of-shaders-noise",
+    title: "The Book of Shaders: Noise（格子の値のつなぎ方。5次の曲線）",
+    url: `${GITHUB_RAW}/patriciogonzalezvivo/thebookofshaders/master/11/README.md`,
+    kind: "secondary",
+    verifiedAt: "2026-12-23",
+    quotes: ["with a quintic interpolation curve"],
+    note: "シェーダーの入門書の公開原稿。URLは枝の名前のままなので、後から文面が変わることがある",
+    usedBy: [TERRAIN],
+  },
+  {
     id: "flight-aerial-perspective",
     title: "Wikipedia: Aerial perspective",
     url: "https://en.wikipedia.org/w/index.php?title=Aerial_perspective&oldid=1390947131",

@@ -235,6 +235,19 @@ export const THREEJS_DATAVIZ_SOURCES: Source[] = [
     usedBy: [UNDERWATER],
   },
   {
+    id: "dataviz-webgl-water",
+    title: "Evan Wallace: WebGL Water（水面の網を海底へ動かし、面積の縮み方から光の揺らぎを求める方法）",
+    url: `${GITHUB_RAW}/evanw/webgl-water/master/renderer.js`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-23",
+    quotes: [
+      "float oldArea = length(dFdx(oldPos)) * length(dFdy(oldPos));",
+      "float newArea = length(dFdx(newPos)) * length(dFdy(newPos));",
+    ],
+    note: "同じ考え方の公開の実装。この教材のコードは写しではなく、面積を行列式で求め、波の画像から光の向きを決めている",
+    usedBy: [UNDERWATER],
+  },
+  {
     id: "dataviz-wikipedia-electromagnetic-absorption-by-water",
     title: "Wikipedia: Electromagnetic absorption by water",
     url: "https://en.wikipedia.org/w/index.php?title=Electromagnetic_absorption_by_water&oldid=1374627449",
