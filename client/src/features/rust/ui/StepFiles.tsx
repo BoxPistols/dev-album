@@ -41,7 +41,11 @@ export default function StepFiles({
         このページまでの全コード
       </summary>
       <div className="space-y-3 border-t border-border p-4">
-        <div role="group" aria-label="ファイル" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="ファイル"
+          className="flex flex-wrap gap-2"
+        >
           {files.map((f) => {
             const { icon: Icon, label } = f.change
               ? CHANGE[f.change]

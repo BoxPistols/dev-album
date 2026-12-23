@@ -15,12 +15,7 @@ import StepControls from "./StepControls";
 
 /** 変数がいまどうなっているか */
 export type VarState =
-  | "owner"
-  | "borrow"
-  | "borrowMut"
-  | "moved"
-  | "value"
-  | "dropped";
+  "owner" | "borrow" | "borrowMut" | "moved" | "value" | "dropped";
 
 export interface SceneVar {
   name: string;

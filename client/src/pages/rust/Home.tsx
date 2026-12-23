@@ -94,8 +94,8 @@ export default function Home() {
             コードを動かす場所
           </h2>
           <p className="mb-6 text-sm md:text-base text-muted-foreground leading-relaxed">
-            コードには、どこで動かすかの印を付けています。STEP{" "}
-            {setup.step - 1}まではブラウザだけで進み、STEP {setup.step}
+            コードには、どこで動かすかの印を付けています。STEP {setup.step - 1}
+            まではブラウザだけで進み、STEP {setup.step}
             でRustを自分のPCに入れます。
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

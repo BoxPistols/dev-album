@@ -4,9 +4,7 @@ import { languageOf } from "@/features/rust/ui/parts";
 import CodeBlock from "../../../components/CodeBlock";
 
 // 元の部品は選んだファイルだけを出すので、書き出しでは全部を並べる
-export default function StepFiles({
-  files,
-}: ComponentProps<typeof Original>) {
+export default function StepFiles({ files }: ComponentProps<typeof Original>) {
   return (
     <section>
       <h2>このページまでの全コード</h2>

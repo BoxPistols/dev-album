@@ -126,6 +126,8 @@ describe("ページに載せたコード", () => {
         if (MADE_BY_CARGO.has(file) || (file === "Cargo.toml" && !previous)) {
           continue;
         }
+        // 前からあるファイルの写しは、コピーするコマンドだけを載せる
+        if (!before.has(file) && [...before.values()].includes(code)) continue;
         const known = new Set(before.get(file)?.split("\n"));
         const shown = new Set(
           written

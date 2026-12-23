@@ -56,7 +56,9 @@ export default function Split() {
           code={FIRST_MAIN}
         />
         <Terminal run={RUNS.comma} />
-        <p>3件目が4つに分かれました。店名の途中のカンマでも区切ったためです。</p>
+        <p>
+          3件目が4つに分かれました。店名の途中のカンマでも区切ったためです。
+        </p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>
             <Code>collect::&lt;Vec&lt;_&gt;&gt;()</Code>

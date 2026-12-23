@@ -32,7 +32,10 @@ export function readRunFiles(
   const files = new Map(readProject(join(tutorials, spec.step)));
   for (const change of spec.patch ?? []) {
     if ("copyOf" in change) {
-      files.set(change.file, readFileSync(join(tutorials, change.copyOf), "utf8"));
+      files.set(
+        change.file,
+        readFileSync(join(tutorials, change.copyOf), "utf8"),
+      );
       continue;
     }
     const text = files.get(change.file) ?? "";
@@ -41,7 +44,10 @@ export function readRunFiles(
         `${spec.step}/${change.file}に「${change.from}」が1か所だけある必要がある`,
       );
     }
-    files.set(change.file, text.replace(change.from, () => change.to));
+    files.set(
+      change.file,
+      text.replace(change.from, () => change.to),
+    );
   }
   return [...files];
 }

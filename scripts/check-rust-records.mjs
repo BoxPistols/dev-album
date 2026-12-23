@@ -65,6 +65,9 @@ const mask = (output) =>
 const CARGO_STATUS =
   /^ *(Compiling|Finished|Running|Updating|Locking|Adding|Downloading|Downloaded|Checking|Blocking) .*\n?/gm;
 
+/** PATHにあるwasm-optを使ったときだけ出る行。置き場所が入るので残さない */
+const WASM_OPT_PATH = /^\[INFO\]: found wasm-opt at .*\n/gm;
+
 async function runSnippet(id, source) {
   const dir = join(work, id);
   mkdirSync(dir, { recursive: true });
@@ -114,9 +117,10 @@ async function runStep(id, spec) {
       writeFileSync(join(dir, "src/main.rs"), readFileSync(join(dir, "src/main.rs")));
     }
   }
-  const { code, output } = await exec(command, rest, options);
+  const ran = await exec(command, rest, options);
+  const output = ran.output.replace(WASM_OPT_PATH, "");
   const text = spec.cargoStatus ? output : output.replace(CARGO_STATUS, "");
-  return { input: runInput(spec, TUTORIALS), code, output: tidy(text, dir, target) };
+  return { input: runInput(spec, TUTORIALS), code: ran.code, output: tidy(text, dir, target) };
 }
 
 /** 同時に動かす数をlimitまでにして、すべて動かす */
