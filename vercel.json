@@ -8,6 +8,13 @@
       "main": true
     }
   },
+  "redirects": [
+    {
+      "source": "/apps/meisai",
+      "destination": "/apps/meisai/index.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
     { "source": "/((?!assets/|vendor/).*)", "destination": "/" }

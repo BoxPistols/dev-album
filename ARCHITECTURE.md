@@ -74,7 +74,7 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 
 ### 採用: Rustの実行結果とwasmは、動かした記録をコミットする
 - 理由: 配信のビルド（Vercel）にも読者のブラウザにもrustcが無い。コンパイルエラーや実行結果を手で書くと、実物とずれても気づけない。
-- 構成: コード例の元は`client/src/features/rust/<ページ>/snippets.ts`、ターミナルの実行は`runs.ts`に置き、`pnpm check:rust --write`が動かした結果を`recorded.json`に残す。明細アプリ（`tutorials/rust/meisai`）のwasmは`pnpm build:rust`で作り、`docs/pkg/`ごとコミットする。ページの図はこのwasmを呼び、`vite-rust-app-plugin.ts`が`docs/`をそのまま`/apps/meisai/`として配る。
+- 構成: コード例の元は`client/src/features/rust/<ページ>/snippets.ts`、ターミナルの実行は`runs.ts`に置き、`pnpm check:rust --write`が動かした結果を`recorded.json`に残す。明細アプリ（`tutorials/rust/meisai`）のwasmは`pnpm build:rust`で作り、`docs/pkg/`ごとコミットする。ページの図はこのwasmを呼び、`vite-rust-app-plugin.ts`が`docs/`をそのまま`/apps/meisai/`の下に配る（画面のURLは`/apps/meisai/index.html`。末尾を省いたURLは`vercel.json`が転送する）。
 - 検査: 元のコードと記録（またはwasm）の組がそろっているかは`rust.test.ts`がハッシュで見る。実際に動かした結果との一致は`tutorials-rust.yml`が見る。エラーの文はRustのバージョンで変わるので、記録を取ったのと同じバージョンで動かす。
 - 読者の再現: 講座の各ページの終わりの状態を`tutorials/rust/step-*`に置き、前のページから増えた行がすべてページに載っていることを`rust-pages.test.tsx`で確かめる。
 
