@@ -136,6 +136,7 @@ onFrame.push(() => {
 });
 const main = makeFilm(), pixels = new THREE.Vector2();
 films.push(main);
+window.addEventListener('resize', () => redraw());      // 大きさを入れ直すと画面は消えるので、最初から重ね直す
 draw = () => {
   camera.updateMatrixWorld();
   renderer.getDrawingBufferSize(pixels);

@@ -67,6 +67,12 @@ export const sentTo = (demo: Frame, name: string) => demo.evaluate((key) => wind
 export const waitAbove = (demo: Frame, name: string, value: number) =>
   demo.waitForFunction(([key, least]) => window.demoRecord.sent[key]?.[0] > least, [name, value] as const, PATIENT);
 
+/** 枠の中の処理が、あと何回か呼ばれるまで待つ。画面の外で描くのを休んでいる間も数える */
+export async function framesPass(demo: Frame, count: number) {
+  const from = await demo.evaluate(() => window.demoRecord.frames);
+  await demo.waitForFunction((goal) => window.demoRecord.frames >= goal, from + count, PATIENT);
+}
+
 /** 場面の時刻が、今より進むまで待つ */
 export async function timePasses(demo: Frame) {
   const [now = 0] = await sentTo(demo, "uTime");
