@@ -52,26 +52,9 @@ const RECORD_BUTTON =
   "text-sm px-3 py-1.5 rounded-md border border-border inline-flex items-center gap-1.5 disabled:opacity-50 hover:bg-muted transition-colors duration-150";
 
 export default function DatavizPerformancePage() {
-  const [condition, setCondition] = useState(FIRST);
-  const [latest, setLatest] = useState<SeabedStats | null>(null);
-  const [rows, setRows] = useState<SeabedStats[]>([]);
-  const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const lostDemo = useRef<HTMLDivElement>(null);
   const near = useNearViewport(lostDemo);
-  // 条件を変えた直後は、まだ前の条件の計測値が残っている。条件が一致するまで記録させない
-  const ready = !failed && latest !== null && isMeasured(latest, condition);
-  const choose = (change: Partial<Condition>) => setCondition((now) => ({ ...now, ...change }));
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(toMarkdown(rows));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
   const loseContext = () => {
     const canvas = lostDemo.current?.querySelector("canvas");
     if (canvas) simulateContextLoss(canvas);
@@ -121,6 +104,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>time</code>は描画ループから渡される時刻、<code>busy</code>は<code>render()</code>にかかった時間、<code>shot</code>はこのフレームで影を撮ったかどうかです。
         1フレームごとの値は揺れるので、<code>meter</code>に足し込み、0.5秒（<code>REPORT_MS</code>）ごとに平均を出します。<code>onStats</code>は、値を画面に出す側の関数です。
+        受け取った値の状態は、値を出す小さな部品の中に置きます。ページの側に置くと、0.5秒ごとに本文まで描き直し、その重さが計測値に混ざります。
       </p>
       <InfoBox type="warning" title="仕様では「1回のrender()で描いた分」、r160の実測では影の分が抜ける">
         <p>
@@ -132,57 +116,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         条件を選び、数値が落ち着いてから「この条件で記録」を押します。数値は0.5秒ごとに入れ替わります。記録はMarkdownの表としてコピーでき、READMEや資料にそのまま貼れます。比べるときは、同じ端末・同じブラウザー・同じ画面の大きさで測り、条件は1つずつ変えます。
       </p>
-      <div className="grid gap-3 md:grid-cols-2 mb-3 p-4 bg-card border border-border rounded-lg">
-        <Choice label="格子の細かさ">
-          {RESOLUTIONS.map((resolution) => (
-            <Toggle key={resolution} label={`${resolution}×${resolution}`} value={condition.resolution === resolution} onChange={() => choose({ resolution })} />
-          ))}
-        </Choice>
-        <Choice label="影を撮る回数">
-          {SHADOWS.map(({ value, label }) => (
-            <Toggle key={value} label={label} value={condition.shadows === value} onChange={() => choose({ shadows: value })} />
-          ))}
-        </Choice>
-        <Choice label="画素の密度">
-          {PIXEL_RATIOS.map((pixelRatio) => (
-            <Toggle key={pixelRatio} label={`${pixelRatio}倍`} value={condition.pixelRatio === pixelRatio} onChange={() => choose({ pixelRatio })} />
-          ))}
-        </Choice>
-        <Choice label="透ける水">
-          <Toggle label="水を載せる" value={condition.water} onChange={(water) => choose({ water })} />
-        </Choice>
-      </div>
-      <SeabedViewer title="架空の港の模型" options={{ ...condition, exag: 6, releaseOld: true }} height={360} onStats={setLatest} onError={() => setFailed(true)} />
-
-      <div className="mt-4 mb-8">
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <h3 className="text-lg font-bold m-0 mr-auto">記録</h3>
-          <button
-            type="button"
-            onClick={() => { if (latest) setRows((now) => [...now, latest]); }}
-            disabled={!ready}
-            className="text-sm px-3 py-1.5 rounded-md border border-primary text-foreground font-semibold inline-flex items-center gap-1.5 hover:bg-primary/10 transition-colors duration-150 disabled:opacity-50"
-          >
-            <Plus size={14} className="text-primary" aria-hidden="true" />{failed ? "計測できません" : ready ? "この条件で記録" : "計測中…"}
-          </button>
-          <button type="button" onClick={() => void copy()} disabled={!rows.length} className={RECORD_BUTTON}>
-            <ClipboardCopy size={14} aria-hidden="true" />{copied ? "コピーしました" : "Markdownの表としてコピー"}
-          </button>
-          <button type="button" onClick={() => setRows([])} disabled={!rows.length} className={RECORD_BUTTON}>
-            <Trash2 size={14} aria-hidden="true" />消す
-          </button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border border-border tabular-nums whitespace-nowrap">
-            <thead className="bg-muted"><tr>{COLUMNS.map(({ title }) => <th key={title} className="p-2 text-left">{title}</th>)}</tr></thead>
-            <tbody>
-              {rows.length ? rows.map((row, i) => (
-                <tr key={i} className="border-t border-border">{COLUMNS.map(({ title, cell }) => <td key={title} className="p-2">{cell(row)}</td>)}</tr>
-              )) : <tr><td colSpan={COLUMNS.length} className="p-3 text-muted-foreground whitespace-normal">まだ記録がありません。条件を選んで「この条件で記録」を押してください</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <MeasureDemo onFail={() => setFailed(true)} />
 
       <p className="text-muted-foreground mb-4 leading-relaxed">
         最初の条件（256×256・影は1回だけ・水あり）では、ドローコールは23回、三角形は301,994枚です。ここから1つだけ変えると、次のようになります。この2つは描く物だけで決まるので、どの端末でも同じ値になります。模型の全体が枠に入っているときの数で、近づくと、枠の外に出た物の分だけ減ります。
@@ -272,6 +206,10 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>MAX_PIXEL_RATIO</code>が2です。設定が<code>"device"</code>のときは端末に合わせ、このページのデモのように数を渡したときは、その数で描きます。
         <code>setSize</code>の3つ目の<code>false</code>は、canvasの見た目の大きさをCSSに任せる指定です。最後の<code>fitView</code>は、枠の形が変わっても模型が収まる距離へ、カメラを動かします。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>resize</code>は、枠の大きさが変わった瞬間ではなく、次に描く直前に呼びます。<code>setSize</code>はcanvasの絵を消すので、すぐに描き直さないと、1フレームだけ何も映らない枠が見えます。
+        端末の密度も、描くたびに前の値と比べます。ページを拡大したときや、密度の違う画面へウィンドウを移したときに変わるためです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         2で止める理由は、目で見分けられる細かさです。視力1.0は、角度で60分の1度の隙間を見分ける力です。30cm離れて見る画面なら、1インチに約290画素が境目と計算できます。
@@ -380,6 +318,87 @@ export default function DatavizPerformancePage() {
         />
       </div>
     </PageLayout>
+  );
+}
+
+/**
+ * 条件を選んで測り、記録する部分。計測値は0.5秒ごとに届くので、ページから切り離しておく。
+ * ページの側に状態を置くと、届くたびに本文とコードまで描き直し、その重さが計測値に混ざる
+ */
+function MeasureDemo({ onFail }: { onFail: () => void }) {
+  const [condition, setCondition] = useState(FIRST);
+  const [latest, setLatest] = useState<SeabedStats | null>(null);
+  const [rows, setRows] = useState<SeabedStats[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // 条件を変えた直後は、まだ前の条件の計測値が残っている。条件が一致するまで記録させない
+  const ready = !failed && latest !== null && isMeasured(latest, condition);
+  const choose = (change: Partial<Condition>) => setCondition((now) => ({ ...now, ...change }));
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(rows));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="grid gap-3 md:grid-cols-2 mb-3 p-4 bg-card border border-border rounded-lg">
+        <Choice label="格子の細かさ">
+          {RESOLUTIONS.map((resolution) => (
+            <Toggle key={resolution} label={`${resolution}×${resolution}`} value={condition.resolution === resolution} onChange={() => choose({ resolution })} />
+          ))}
+        </Choice>
+        <Choice label="影を撮る回数">
+          {SHADOWS.map(({ value, label }) => (
+            <Toggle key={value} label={label} value={condition.shadows === value} onChange={() => choose({ shadows: value })} />
+          ))}
+        </Choice>
+        <Choice label="画素の密度">
+          {PIXEL_RATIOS.map((pixelRatio) => (
+            <Toggle key={pixelRatio} label={`${pixelRatio}倍`} value={condition.pixelRatio === pixelRatio} onChange={() => choose({ pixelRatio })} />
+          ))}
+        </Choice>
+        <Choice label="透ける水">
+          <Toggle label="水を載せる" value={condition.water} onChange={(water) => choose({ water })} />
+        </Choice>
+      </div>
+      <SeabedViewer title="架空の港の模型" options={{ ...condition, exag: 6, releaseOld: true }} height={360} onStats={setLatest} onError={() => { setFailed(true); onFail(); }} />
+
+      <div className="mt-4 mb-8">
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <h3 className="text-lg font-bold m-0 mr-auto">記録</h3>
+          <button
+            type="button"
+            onClick={() => { if (latest) setRows((now) => [...now, latest]); }}
+            disabled={!ready}
+            className="text-sm px-3 py-1.5 rounded-md border border-primary text-foreground font-semibold inline-flex items-center gap-1.5 hover:bg-primary/10 transition-colors duration-150 disabled:opacity-50"
+          >
+            <Plus size={14} className="text-primary" aria-hidden="true" />{failed ? "計測できません" : ready ? "この条件で記録" : "計測中…"}
+          </button>
+          <button type="button" onClick={() => void copy()} disabled={!rows.length} className={RECORD_BUTTON}>
+            <ClipboardCopy size={14} aria-hidden="true" />{copied ? "コピーしました" : "Markdownの表としてコピー"}
+          </button>
+          <button type="button" onClick={() => setRows([])} disabled={!rows.length} className={RECORD_BUTTON}>
+            <Trash2 size={14} aria-hidden="true" />消す
+          </button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border border-border tabular-nums whitespace-nowrap">
+            <thead className="bg-muted"><tr>{COLUMNS.map(({ title }) => <th key={title} className="p-2 text-left">{title}</th>)}</tr></thead>
+            <tbody>
+              {rows.length ? rows.map((row, i) => (
+                <tr key={i} className="border-t border-border">{COLUMNS.map(({ title, cell }) => <td key={title} className="p-2">{cell(row)}</td>)}</tr>
+              )) : <tr><td colSpan={COLUMNS.length} className="p-3 text-muted-foreground whitespace-normal">まだ記録がありません。条件を選んで「この条件で記録」を押してください</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
   );
 }
 

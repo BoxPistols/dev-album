@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Maximize, Pause, Play } from "lucide-react";
-import { REDUCED_MOTION_QUERY } from "@/features/threejs/useDemoChannel";
 import type { SeabedOptions, SeabedStats } from "./harbor";
 import { useSeabedScene } from "./useSeabedScene";
 
@@ -16,11 +15,16 @@ interface SeabedViewerProps {
   onError?: () => void;
 }
 
+/** OSの「視差効果を減らす」などの、動きを減らす設定 */
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const BAR_BUTTON =
   "inline-flex items-center gap-1 rounded px-2 py-0.5 text-foreground hover:bg-background transition-colors duration-150";
-// 枠の角丸で外側が切れるので、キーボードで選んだ印は内側に出す
-const FOCUS_RING =
-  "[&>canvas:focus-visible]:outline-2 [&>canvas:focus-visible]:-outline-offset-2 [&>canvas:focus-visible]:outline-primary";
+// キーボードで選んだ印。枠の角丸で外側が切れるので、内側に出す。
+// 3Dの背景はどのテーマでも明るいので、テーマの色を使わず、青と白の2本で囲む（iframeのデモと同じ見た目）
+const FOCUS_RING = [
+  "has-[>canvas:focus-visible]:outline-3 has-[>canvas:focus-visible]:-outline-offset-3 has-[>canvas:focus-visible]:outline-[#1f5cdb]",
+  "[&>canvas:focus-visible]:outline-2 [&>canvas:focus-visible]:-outline-offset-5 [&>canvas:focus-visible]:outline-white",
+].join(" ");
 const count = (value: number) => value.toLocaleString("ja-JP");
 
 /** 計測値の並び。3Dに重ねず、下の欄に出す */

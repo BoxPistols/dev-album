@@ -173,9 +173,10 @@ export default function DatavizReactPage() {
         <code>observers</code>は、枠の大きさと、画面の中に見えているかの監視です。<code>listeners</code>は<code>AbortController</code>で、イベントを登録するときに<code>signal</code>を渡しておくと、<code>abort()</code>の1回でまとめて外れます。
         <code>disposeObject</code>は、物が持つ形・材質・材質の画像を捨てる関数です。<code>traverse</code>が、シーンの中の物を1つずつ渡します。
       </p>
-      <CodeBlock language="ts" title="1つの物が持つ、形・材質・画像を捨てる" code={excerpt(harborCode, "function disposeObject", "if (object instanceof THREE.InstancedMesh)")} />
+      <CodeBlock language="ts" title="1つの物が持つ、形・材質・画像を捨てる" code={excerpt(harborCode, "function disposeObject", "if (object instanceof THREE.InstancedMesh)") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         この関数で見つからない画像が2つあります。影の画像は太陽の光（<code>sun</code>）が、環境光の画像は描いた先（<code>room</code>）が持っているので、それぞれ別に捨てます。
+        このクラスでは使っていませんが、<code>ShaderMaterial</code>の<code>uniforms</code>に入れた画像も、材質の直下には無いので見つかりません。<code>uniforms</code>の中も調べて捨てます。
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">WebGLのコンテキストも手放す</h3>
@@ -200,6 +201,8 @@ export default function DatavizReactPage() {
             <tr className="border-t border-border"><td className="p-2">視点の操作</td><td className="p-2">土台のコードに自分で書く</td><td className="p-2"><code>three/addons</code>の<code>OrbitControls</code></td></tr>
             <tr className="border-t border-border"><td className="p-2">環境光の部屋</td><td className="p-2">球と窓を自分で置く</td><td className="p-2"><code>three/addons</code>の<code>RoomEnvironment</code></td></tr>
             <tr className="border-t border-border"><td className="p-2">やわらかい影</td><td className="p-2"><code>PCFSoftShadowMap</code>を選ぶ</td><td className="p-2">初期値のまま（r182から、<code>PCFShadowMap</code>がやわらかい影になった）</td></tr>
+            <tr className="border-t border-border"><td className="p-2">2枚の画像へ一度に描く（海に潜るデモの波）</td><td className="p-2"><code>WebGLMultipleRenderTargets</code>で作り、<code>texture[0]</code>で読む</td><td className="p-2"><code>WebGLRenderTarget</code>を<code>{"{ count: 2 }"}</code>付きで作り、<code>textures[0]</code>で読む（r162で、前のクラスは無くなった）</td></tr>
+            <tr className="border-t border-border"><td className="p-2">影の画像を、自分のシェーダーで読む（影のデモ）</td><td className="p-2"><code>shadow.map.texture</code>から、<code>unpackRGBAToDepth</code>で深さを取り出す</td><td className="p-2">深さは<code>shadow.map.depthTexture</code>に入る。<code>texture</code>を読むままだと、貼った画像の明暗が逆になる</td></tr>
           </tbody>
         </table>
       </div>

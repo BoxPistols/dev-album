@@ -38,4 +38,11 @@ describe("KeyboardNav", () => {
     fireEvent.keyDown(screen.getByRole("slider", { name: "強さ" }), { key: "Home" });
     expect(scrollTo).not.toHaveBeenCalled();
   });
+
+  it("スライダーを選んだままCtrlと→を押すと、次のページへ進む", () => {
+    window.history.replaceState(null, "", "/threejs/dataviz/picking");
+    renderPage();
+    fireEvent.keyDown(screen.getByRole("slider", { name: "強さ" }), { key: "ArrowRight", ctrlKey: true });
+    expect(window.location.pathname).toBe("/threejs/dataviz/react");
+  });
 });

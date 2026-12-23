@@ -78,6 +78,8 @@ export class SeabedScene {
   private readonly listeners = new AbortController();
   private room: THREE.WebGLRenderTarget | null = null;
   private options = NOTHING;
+  private resized = false;
+  private density = 0;                           // 前に大きさを合わせたときの、端末の画素の密度
   private depth = new Float32Array(0);
   private fitted = 0;
   private last = 0;
@@ -98,7 +100,8 @@ export class SeabedScene {
     this.listen(canvas);
     holder.append(canvas);
 
-    const size = new ResizeObserver(() => this.resize());
+    // setSizeは描いた絵を消す。ここでは印だけ付けて、次に描く直前に合わせる
+    const size = new ResizeObserver(() => { this.resized = true; });
     size.observe(canvas);
     // 画面の外にある間は、描画ループを止める
     const seen = new IntersectionObserver((entries) => {
@@ -222,6 +225,8 @@ export class SeabedScene {
   private resize() {
     const { clientWidth: width, clientHeight: height } = this.renderer.domElement;
     if (!width || !height) return;
+    this.resized = false;
+    this.density = window.devicePixelRatio;
     const { pixelRatio } = this.options;
     const device = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio);
     this.renderer.setPixelRatio(pixelRatio === "device" ? device : pixelRatio);
@@ -251,6 +256,8 @@ export class SeabedScene {
   }
 
   private readonly frame = (time: number) => {
+    // 端末の密度は、ページを拡大したときや、別の画面へ移したときにも変わる
+    if (this.resized || this.density !== window.devicePixelRatio) this.resize();
     const { shadowMap } = this.renderer;
     const seconds = this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
     this.last = time;
@@ -298,9 +305,11 @@ export function simulateContextLoss(canvas: HTMLCanvasElement) {
 
 /** 物が持つ形・材質・材質の画像を捨てる */
 function disposeObject(object: THREE.Object3D) {
-  if (!(object instanceof THREE.Mesh)) return;
-  object.geometry.dispose();
-  for (const material of [object.material].flat() as THREE.Material[]) {
+  // Meshのほかに、点（Points）・線（Line）・板（Sprite）も、形と材質を持つ
+  const { geometry, material: materials } = object as Partial<THREE.Mesh>;
+  if (!geometry || !materials) return;
+  geometry.dispose();
+  for (const material of [materials].flat()) {
     for (const value of Object.values(material)) {
       if (value instanceof THREE.Texture) value.dispose();
     }
@@ -538,7 +547,7 @@ function textureOf(data: Uint8Array<ArrayBuffer>, n: number) {
 function thicknessTexture() {
   const n = 128, data = new Uint8Array(n * n * 4);
   sampleDepth(n).forEach((d, i) => {
-    data.fill(Number.isNaN(d) ? 0 : (255 * d) / MODEL_DEPTH, i * 4, i * 4 + 4);
+    data.fill(Number.isNaN(d) ? 0 : Math.min(255, (255 * d) / MODEL_DEPTH), i * 4, i * 4 + 4);
   });
   return textureOf(data, n);
 }
