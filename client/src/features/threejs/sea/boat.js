@@ -289,13 +289,13 @@ const BOAT_GLSL = `
   float extraFoam(vec2 p) {
     vec2 b = toBoat(p); float side = abs(b.y), back = max(-5.2 - b.x, 0.0), bow = max(5.0 - b.x, 0.0);
     if (b.x > 7.0) return 0.0;
-    float edge = smoothstep(1.1, 0.0, side - hull(b.x)) * smoothstep(5.9, 4.6, b.x) * smoothstep(-6.5, -5.0, b.x);          // 船べりで砕ける波
+    float edge = (1.0 - smoothstep(0.0, 1.1, side - hull(b.x))) * (1.0 - smoothstep(4.6, 5.9, b.x)) * smoothstep(-6.5, -5.0, b.x);          // 船べりで砕ける波
     float arm = exp(-pow((side - 0.35 - bow * 0.34) / (0.28 + bow * 0.035), 2.0)) * smoothstep(0.0, 1.0, bow) * exp(-bow * 0.075);   // 船首から斜めに広がる波
     // 帯の縁と濃さを、まだらに崩す
     float rag = texture(tFoam, p / 13.0).g * 0.6 + texture(tFoam, p / 4.3).g * 0.4 - 0.57;
     // 船尾に残る泡の帯
     float w = 1.3 + back * 0.05, trail = 1.0 - smoothstep(0.0, w, side + rag * w * 1.8);
-    trail *= smoothstep(-4.6, -6.0, b.x) * exp(-back * 0.045) * clamp(1.1 + rag * 2.2, 0.0, 1.4);
+    trail *= (1.0 - smoothstep(-6.0, -4.6, b.x)) * exp(-back * 0.045) * clamp(1.1 + rag * 2.2, 0.0, 1.4);
     return (edge * mix(0.34, 0.76, smoothstep(0.5, 4.8, b.x)) + arm * 0.62 + trail * 0.72) * uWake;
   }
   // 船の作る波で、面が傾く

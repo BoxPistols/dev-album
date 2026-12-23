@@ -142,7 +142,7 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
 
         // 泡：濃さが上がるほど、網目が太って、やがて面になる
         float old = texture(tDisp0, vP / uPatch.x).a;                        // 大きな波の泡
-        float fresh = texture(tDisp1, vP / uPatch.y).a * smoothstep(-0.2, 0.7, vLift / uCrest);   // 中くらいの波の泡のうち、波の高い所にある分
+        float fresh = texture(tDisp1, vP / uPatch.y).a * uUse.y * smoothstep(-0.2, 0.7, vLift / uCrest);   // 中くらいの波の泡のうち、波の高い所にある分
         float cover = (sqrt(old) * 0.8 + sqrt(fresh) * 0.4) * uFoam;
         // 網目の画像は、風下の向き（0.5ラジアン）へ引き伸ばして使う
         vec2 q = vec2(dot(vP, vec2(0.878, 0.479)) * 0.4, dot(vP, vec2(-0.479, 0.878)));
@@ -171,8 +171,11 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
 }
 
 // ---- 天候：太陽・もや・雲・風をまとめて切り替える ----
-let waveKey = '', skyChanged = true;
+let weatherKey = '', waveKey = '', skyChanged = true;
 function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, fetch = 90, swell = 1.6 }) {   // 風速(m/s)、風が吹き渡る距離(km)、うねりの高さ(m)
+  const weather = [sun, azimuth, cover, haze, wind, fetch, swell].join();
+  if (weather === weatherKey) return false;                            // 天気と関係の無い値だけが変わったときは、空を描き直さない
+  weatherKey = weather;
   cloudUniforms.uCover.value = cover;
   if (airUniforms.uHaze.value !== haze) setHaze(haze);
   setSun(sun, azimuth);
@@ -181,11 +184,12 @@ function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, f
   skyChanged = true;
   fetch = Math.min(fetch, 2.32 * wind * wind);                          // 弱い風の波は、この距離（km）で育ちきり、それ以上は大きくならない
   const key = [wind, fetch, swell].join();
-  if (key === waveKey) return;                                          // 波の強さの表は作るのに時間がかかるので、風が変わったときだけ作り直す
+  if (key === waveKey) return true;                                    // 波の強さの表は作るのに時間がかかるので、風が変わったときだけ作り直す
   waveKey = key;
   buildSpectrum({ wind, fetch: fetch * 1000, swell });
   seaUniforms.uCrest.value = Math.max(0.15, Math.hypot(0.0072 * Math.sqrt(fetch) * wind, swell * 0.3));   // 波の峰の高さの目安（m）
   view.floor = 0.4 + seaUniforms.uCrest.value * 3;                      // カメラの高さの下限（m）。波の峰より下へ行くと、海面が消えて見える
+  return true;
 }
 // 空と波を1フレーム進める。最初だけ、少し前の時刻から計算して泡をためておく
 let seaStarted = false;

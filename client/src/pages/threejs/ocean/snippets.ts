@@ -47,7 +47,8 @@ const WAVES_GLSL = \`
   vec3 oceanAt(vec3 p, float fine, out vec3 n) {
     vec3 tangent = vec3(1.0, 0.0, 0.0), binormal = vec3(0.0, 0.0, 1.0), q = p;
     for (int i = 0; i < 16; i++) {
-      float steep = uWaves[i].z * uSteep * step(float(i) + 0.5, uCount) * smoothstep(fine, fine * 2.0, uWaves[i].w);
+      float keep = fine > 0.0 ? smoothstep(fine, fine * 2.0, uWaves[i].w) : 1.0;
+      float steep = uWaves[i].z * uSteep * step(float(i) + 0.5, uCount) * keep;
       q += gerstner(uWaves[i], steep, p, tangent, binormal);
     }
     n = normalize(cross(binormal, tangent));
@@ -115,7 +116,7 @@ function addWalls(uniforms, segments) {
         vec3 col = mix(vec3(0.02, 0.10, 0.20), vec3(0.10, 0.62, 0.66), exp(-depth * 0.42));
         vec3 n = normalize(cross(dFdx(vW), dFdy(vW))), v = normalize(cameraPosition - vW);
         col = mix(col, studio(reflect(-v, n)), 0.04 + 0.5 * pow(1.0 - abs(dot(n, v)), 5.0));
-        gl_FragColor = vec4(mix(col, vec3(0.85, 0.97, 0.98), smoothstep(0.10, 0.0, depth) * 0.8), 1.0);   // 水面との境目の、細い光
+        gl_FragColor = vec4(mix(col, vec3(0.85, 0.97, 0.98), (1.0 - smoothstep(0.0, 0.10, depth)) * 0.8), 1.0);   // 水面との境目の、細い光
       }\`,
   });
   const plane = new THREE.PlaneGeometry(SIZE, 1, segments, 1).translate(0, 0, SIZE / 2);

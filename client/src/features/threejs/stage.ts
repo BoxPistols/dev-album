@@ -22,7 +22,7 @@ function placeCamera() {
   camera.lookAt(view.target);
 }
 placeCamera();
-// ドラッグか矢印キーで角度を、1回クリックした後のホイールか＋－キーで距離を変える
+// ドラッグか矢印キーで角度を、2本の指・1回クリックした後のホイール・＋－キーで距離を変える
 function turn(dTheta, dPhi) {
   view.theta += dTheta;
   view.phi = Math.min(1.5, Math.max(0.15, view.phi + dPhi));
@@ -33,20 +33,29 @@ function zoom(rate) {
   placeCamera();
 }
 const canvas = renderer.domElement;
-canvas.style.touchAction = 'pan-y pinch-zoom';   // 指を縦に払ったときは、ページを動かす
+canvas.style.touchAction = 'pan-y';   // 指を縦に払ったときは、ページを動かす
 canvas.tabIndex = 0;
 canvas.setAttribute('role', 'img');
 canvas.setAttribute('aria-label', '3Dの表示。矢印キーで視点を回し、プラスとマイナスのキーで近づく・離れる');
-let drag = null, wheelOn = false;
-canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; wheelOn = true; });
-canvas.addEventListener('pointerleave', () => { if (!drag) wheelOn = false; });
-['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => { drag = null; }));
-window.addEventListener('pointermove', (e) => {
-  if (!e.buttons) drag = null;                   // 右クリックのメニューなどで、離した合図が届かなかったとき
-  if (!drag) return;
-  turn((drag[0] - e.clientX) * 0.006, (drag[1] - e.clientY) * 0.006);
-  drag = [e.clientX, e.clientY];
+const held = new Map();                          // 押している指（マウスなら1つ）と、その位置
+let wheelOn = false;
+const between = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+canvas.addEventListener('pointerdown', (e) => {
+  held.set(e.pointerId, [e.clientX, e.clientY]);
+  wheelOn = true;
+  canvas.setPointerCapture(e.pointerId);         // 枠の外まで動かしても、続けて受け取る
 });
+canvas.addEventListener('pointermove', (e) => {
+  if (!e.buttons) held.delete(e.pointerId);      // 右クリックのメニューなどで、離した合図が届かなかったとき
+  const from = held.get(e.pointerId);
+  if (!from) return;
+  const before = held.size === 2 ? between() : 0;
+  held.set(e.pointerId, [e.clientX, e.clientY]);
+  if (before) zoom(before / between());          // 2本の指の間が広がった分だけ近づく
+  else turn((from[0] - e.clientX) * 0.006, (from[1] - e.clientY) * 0.006);
+});
+['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));
+canvas.addEventListener('pointerleave', () => { if (!held.size) wheelOn = false; });
 canvas.addEventListener('wheel', (e) => {
   if (!wheelOn) return;                          // 1回クリックするまでは、ページの移動に使う
   e.preventDefault();

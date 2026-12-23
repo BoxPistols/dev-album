@@ -1,6 +1,9 @@
 // ---- 土台：1を超える明るさのまま描き（HDR）、にじみ・自動露出・画面の色への変換をまとめて行う ----
 const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' });
 if (!renderer.capabilities.isWebGL2) throw new Error('この描画には、WebGL 2に対応したブラウザが必要です。');
+if (!['EXT_color_buffer_float', 'EXT_color_buffer_half_float'].some((name) => renderer.getContext().getExtension(name))) {
+  throw new Error('この描画には、半精度の小数の画像に描けるGPUが必要です。別の端末かブラウザで開いてください。');
+}
 renderer.autoClear = false;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
