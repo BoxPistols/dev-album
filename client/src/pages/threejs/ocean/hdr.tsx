@@ -25,7 +25,8 @@ const composer = new EffectComposer(renderer, target);   // 渡さないと、sa
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new UnrealBloomPass(size, 0.15, 0.6, 1.0));   // 強さ、広がり、にじませ始める明るさ
 composer.addPass(new OutputPass());                      // トーンマッピングとsRGBへの変換は、最後に1回
-composer.setSize(innerWidth, innerHeight);               // 渡した画像の大きさに画素の比がもう一度掛かるので、合わせ直す
+const { x, y } = renderer.getSize(new THREE.Vector2());
+composer.setSize(x, y);                                  // 渡した画像の大きさに画素の比がもう一度掛かるので、合わせ直す
 renderer.setAnimationLoop(() => composer.render());      // renderer.render()の代わりに呼ぶ`;
 
 export default function OceanHdrPage() {

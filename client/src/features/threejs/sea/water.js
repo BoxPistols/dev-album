@@ -224,7 +224,9 @@ function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, f
 // 空と波を1フレーム進める。最初と、止めている間に風が変わったときは、少し前の時刻から計算して泡をためておく
 let foamKey = null;
 function updateSea(t, dt) {
+  const before = sharp;
   updateSky(t);
+  if (before < SKY_TILES && sharp >= SKY_TILES) skyChanged = true;       // 空が細かく描けたら、物への映り込みも作り直す
   if (foamKey === null || (dt === 0 && foamKey !== waveKey)) {
     for (let i = 6; i > 0; i--) updateWaves(t - i * 0.5, 0.5, i === 6 ? 0 : undefined);
   }

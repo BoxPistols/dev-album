@@ -75,7 +75,7 @@ export default function Sky() {
 
   useFrame(() => {
     if (!sky.update(weather, time.value) && environment.current) return;
-    // 天気が変わったら、まわりからの光・日差し・影を作り直す
+    // 天気が変わったときと、空が細かく描けたときに、まわりからの光・日差し・影を作り直す
     drawPass(gl, surroundings, around);
     environment.current = prefilter.fromEquirectangular(around.texture, environment.current);
     scene.environment = environment.current.texture;

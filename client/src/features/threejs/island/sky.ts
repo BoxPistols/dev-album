@@ -411,7 +411,7 @@ export function createSky(gl: THREE.WebGLRenderer, light: boolean) {
     width,
     /**
      * 天気が変わったら粗い絵ですぐに置き換え、続くフレームで1区画ずつ細かくする。一巡した後は、雲の動いた分を混ぜていく。
-     * 天気が変わったときだけtrueを返す
+     * 天気が変わったときと、細かい絵がそろったときにtrueを返す。空の画像から作る映り込みは、その2回で作り直す
      */
     update(weather: Weather, time: number): boolean {
       const { sun, azimuth, cover, haze, overhead = [0, 0] } = weather, key = [sun, azimuth, cover, haze, ...overhead].join();
@@ -421,7 +421,7 @@ export function createSky(gl: THREE.WebGLRenderer, light: boolean) {
         drawTile(tile, sharp < tiles ? 1 : 0.35);
         tile = (tile + 1) % tiles;
         sharp++;
-        return false;
+        return sharp === tiles;
       }
       const up = THREE.MathUtils.degToRad(sun), around = THREE.MathUtils.degToRad(azimuth);
       uniforms.uSun.value.set(Math.cos(up) * Math.cos(around), Math.sin(up), Math.cos(up) * Math.sin(around));
