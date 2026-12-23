@@ -61,7 +61,7 @@ export default function SplitTracer() {
                 ? "border-2 border-primary bg-card font-bold text-foreground"
                 : i < index
                   ? "border-border bg-card text-foreground"
-                  : "border-dashed border-border text-muted-foreground"
+                  : "border-dashed border-muted-foreground/50 text-muted-foreground"
             }`}
           >
             {c}

@@ -63,7 +63,7 @@ function Rows({ index, mode }: { index: number; mode: Mode }) {
                       ? "border-primary bg-card font-bold text-foreground"
                       : i < index
                         ? "border-border bg-card text-foreground"
-                        : "border-dashed border-border text-muted-foreground"
+                        : "border-dashed border-muted-foreground/50 text-muted-foreground"
                   }`}
                 >
                   <ChevronRight

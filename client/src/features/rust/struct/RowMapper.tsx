@@ -143,7 +143,7 @@ export default function RowMapper() {
         role="status"
         className="min-h-28 rounded-lg border border-border bg-card p-3 text-sm text-foreground md:min-h-20"
       >
-        <p className="break-all font-mono font-bold">
+        <p className="break-words font-mono font-bold">
           {JSON.stringify(from)} → {field.place}: {field.type} = {to}
         </p>
         <p className="mt-1 leading-relaxed">{field.reason}</p>

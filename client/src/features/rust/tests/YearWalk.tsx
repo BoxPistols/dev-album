@@ -31,23 +31,23 @@ export default function YearWalk() {
             <span className="text-muted-foreground">{code}</span>
             <span className="font-bold">{answer}</span>
           </p>
-          <ol className="grid grid-cols-3 gap-6">
+          <ol className="grid grid-cols-3 gap-5">
             {months.map(({ month, count }, i) => {
               const Icon = count ? Check : Minus;
               return (
                 <li
                   key={month}
-                  className={`relative flex min-h-12 flex-col items-center justify-center rounded-lg border tabular-nums ${
+                  className={`relative flex min-h-12 flex-col items-center justify-center whitespace-nowrap rounded-lg border tabular-nums ${
                     count
                       ? "border-primary bg-primary/10 font-bold"
-                      : "border-dashed border-border text-muted-foreground"
+                      : "border-dashed border-muted-foreground/50 text-muted-foreground"
                   }`}
                 >
                   {i > 0 && (
                     <ArrowRight
                       size={16}
                       aria-hidden="true"
-                      className="absolute -left-5 text-primary"
+                      className="absolute right-full mr-0.5 text-primary"
                     />
                   )}
                   {month}

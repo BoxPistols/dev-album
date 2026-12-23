@@ -56,7 +56,7 @@ function Passing({ label, value }: { label: "渡す" | "返る"; value?: string 
       className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-2 text-center text-xs ${
         value
           ? "border-primary bg-card font-bold text-foreground"
-          : "border-dashed border-border text-muted-foreground"
+          : "border-dashed border-muted-foreground/50 text-muted-foreground"
       }`}
     >
       <span className="flex items-center gap-1 font-normal">

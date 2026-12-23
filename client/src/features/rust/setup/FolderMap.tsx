@@ -43,7 +43,7 @@ export default function FolderMap() {
                     type="button"
                     aria-pressed={file === picked}
                     onClick={() => setPicked(file)}
-                    className={`flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-sm transition-colors duration-150 hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:font-bold ${missing ? "border-dashed border-border text-muted-foreground" : "border-transparent text-foreground"}`}
+                    className={`flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-sm transition-colors duration-150 hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:font-bold ${missing ? "border-dashed border-muted-foreground/50 text-muted-foreground" : "border-transparent text-foreground"}`}
                   >
                     <Icon
                       size={16}

@@ -49,7 +49,7 @@ function Timeline({ change }: { change: Change }) {
             style={{ gridColumn: `span ${months.length}` }}
             className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg border text-foreground ${
               yens.length === 0
-                ? "border-dashed border-border"
+                ? "border-dashed border-muted-foreground/50"
                 : i === 0
                   ? "border-border bg-background"
                   : "border-primary bg-primary/10"

@@ -43,8 +43,8 @@ export interface Scene {
 
 const STATE: Record<VarState, { icon: LucideIcon; label: string }> = {
   owner: { icon: Crown, label: "持ち主" },
-  borrow: { icon: Eye, label: "借りている（読む）" },
-  borrowMut: { icon: Pencil, label: "借りている（書き換える）" },
+  borrow: { icon: Eye, label: "借りて読む" },
+  borrowMut: { icon: Pencil, label: "借りて書き換える" },
   moved: { icon: MoveRight, label: "移動済み" },
   value: { icon: Hash, label: "値を持つ" },
   dropped: { icon: Trash2, label: "範囲の終わり" },
@@ -73,7 +73,7 @@ function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
         className="grid"
         style={{ gridTemplateColumns: `1fr ${LINK_WIDTH}px 1fr` }}
       >
-        <ul className="space-y-3">
+        <ul className="flex flex-col" style={{ gap: GAP }}>
           {step.vars.map((variable) => {
             const { icon: Icon, label } = STATE[variable.state];
             const inactive =
@@ -82,7 +82,7 @@ function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
               <li
                 key={variable.name}
                 style={{ height: ROW }}
-                className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${inactive ? "border-dashed border-border bg-muted" : "border-border bg-card"}`}
+                className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${inactive ? "border-dashed border-muted-foreground/50 bg-muted" : "border-border bg-card"}`}
               >
                 <span
                   className={`font-mono text-sm font-bold ${inactive ? "text-muted-foreground line-through" : "text-foreground"}`}
@@ -127,12 +127,12 @@ function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
             ),
           )}
         </svg>
-        <ul className="space-y-3">
+        <ul className="flex flex-col" style={{ gap: GAP }}>
           {step.heap.map((value, i) => (
             <li
               key={i}
               style={{ height: ROW }}
-              className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${value.freed ? "border-dashed border-border bg-muted" : "border-primary bg-card"}`}
+              className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${value.freed ? "border-dashed border-muted-foreground/50 bg-muted" : "border-primary bg-card"}`}
             >
               <span
                 className={`font-mono text-sm font-bold ${value.freed ? "text-muted-foreground line-through" : "text-foreground"}`}

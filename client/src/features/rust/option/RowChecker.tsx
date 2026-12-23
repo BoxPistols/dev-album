@@ -37,7 +37,7 @@ export default function RowChecker() {
                       ? "border-primary"
                       : i < stop
                         ? "border-border"
-                        : "border-dashed border-border"
+                        : "border-dashed border-muted-foreground/50"
                   }`}
                 >
                   <TextField

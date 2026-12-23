@@ -168,7 +168,7 @@ export default function MonthGrid() {
                           ? "border-primary bg-primary/10 font-bold text-foreground"
                           : months[i]
                             ? "border-border bg-background text-foreground"
-                            : "border-dashed border-border text-muted-foreground"
+                            : "border-dashed border-muted-foreground/50 text-muted-foreground"
                       }`}
                     >
                       {month}月

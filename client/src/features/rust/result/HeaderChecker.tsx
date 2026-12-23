@@ -94,7 +94,7 @@ export default function HeaderChecker() {
           return (
             <li
               key={i}
-              className={`min-w-0 rounded-lg border bg-card p-3 ${used ? "border-primary" : "border-dashed border-border"}`}
+              className={`min-w-0 rounded-lg border bg-card p-3 ${used ? "border-primary" : "border-dashed border-muted-foreground/50"}`}
             >
               <span className="block font-mono text-xs text-muted-foreground">
                 {i}

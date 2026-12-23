@@ -37,7 +37,7 @@ function Reading({
 }) {
   return (
     <li
-      className={`min-w-0 space-y-2 rounded-xl border bg-card p-4 ${used ? "border-primary" : "border-dashed border-border"}`}
+      className={`min-w-0 space-y-2 rounded-xl border bg-card p-4 ${used ? "border-primary" : "border-dashed border-muted-foreground/50"}`}
     >
       <p className="text-sm font-bold text-foreground">{title}</p>
       <code className="block break-words text-xs text-muted-foreground">
