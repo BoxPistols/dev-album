@@ -1,0 +1,99 @@
+import { Link } from "wouter";
+import type { Trouble } from "../ui/Troubles";
+import { Code } from "../ui/parts";
+
+/** コミットする前に気づくこと */
+export const COMMIT_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "自分の明細を、前にコミットしたことがある",
+    fix: (
+      <p>
+        ファイルを消しても、履歴には残っています。GitHubへ送る前なら、プロジェクトの
+        <Code>.git</Code>フォルダを消し、<Code>git init</Code>と
+        <Code>git add .</Code>
+        からやり直します。それまでの履歴は無くなります。
+      </p>
+    ),
+  },
+  {
+    symptom: "コミットに付くメールアドレスを、公開したくない",
+    fix: (
+      <p>
+        GitHubの設定の<Code>Emails</Code>
+        で、メールアドレスを公開しない設定を選ぶと、代わりに使えるアドレスが表示されます。
+        <Code>git config user.email</Code>
+        のあとにそのアドレスを書いて登録してから、コミットします。
+      </p>
+    ),
+  },
+];
+
+/** GitHubへ送るときに出る文 */
+export const PUSH_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "「Permission denied (publickey)」と出る",
+    fix: (
+      <p>
+        鍵がGitHubに登録されていません。
+        <Link
+          href="/git/github/setup"
+          className="text-primary underline underline-offset-2"
+        >
+          Gitローカル設定
+        </Link>
+        のページで登録します。GitHub
+        CLIなどでサインインしてあるなら、上の図でHTTPSを選びます。
+      </p>
+    ),
+  },
+  {
+    symptom: "「remote origin already exists」と出る",
+    fix: (
+      <p>
+        送り先は登録してあります。書き換えるときは、
+        <Code>git remote add</Code>の代わりに
+        <Code>git remote set-url</Code>を使います。
+      </p>
+    ),
+  },
+  {
+    symptom: "「failed to push some refs」と出る",
+    fix: (
+      <p>
+        リポジトリを作るときにREADMEなどを足すと、GitHubの側に先に中身が入ります。何も足さないリポジトリを、別の名前で作り直します。
+      </p>
+    ),
+  },
+];
+
+/** 公開した画面を開いたときに起きること */
+export const OPEN_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "「404」と出る",
+    fix: (
+      <p>
+        公開を待っているか、公開するフォルダが<Code>/docs</Code>
+        になっていません。<Code>Settings</Code>の<Code>Pages</Code>
+        で確かめます。
+      </p>
+    ),
+  },
+  {
+    symptom: "「準備しています」のまま変わらない",
+    fix: (
+      <p>
+        <Code>docs/pkg</Code>が送られていません。
+        <Code>git ls-files docs/pkg</Code>に<Code>meisai_bg.wasm</Code>
+        が出るかを見ます。
+      </p>
+    ),
+  },
+  {
+    symptom: "直して送ったのに、前の画面のまま",
+    fix: (
+      <p>
+        反映にも、10分ほどかかることがあります。待ってから、ブラウザで再読み込みします。
+      </p>
+    ),
+  },
+];

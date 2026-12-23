@@ -1,0 +1,59 @@
+export type Encoding = "UTF-8" | "Shift_JIS";
+
+/** Shift_JISの2バイト文字と、そのバイト。最初に使うときに1回だけ作る */
+let shiftJisTable: Map<string, number[]> | undefined;
+
+/** 2バイトの組を全部並べ、Shift_JISとして読んだ文字から、逆に引ける表を作る */
+function buildShiftJisTable(): Map<string, number[]> {
+  const pairs: number[][] = [];
+  for (let lead = 0x81; lead <= 0xfc; lead++) {
+    // 0xA0～0xDFは1バイトの文字。0xED～0xF9は、保存には使われない
+    if (lead > 0x9f && lead < 0xe0) continue;
+    if (lead > 0xec && lead < 0xfa) continue;
+    for (let trail = 0x40; trail <= 0xfc; trail++) pairs.push([lead, trail]);
+  }
+  const NEWLINE = 0x0a;
+  const bytes = Uint8Array.from(pairs.flatMap((pair) => [...pair, NEWLINE]));
+  const chars = new TextDecoder("shift_jis").decode(bytes).split("\n");
+
+  const table = new Map<string, number[]>();
+  chars.forEach((char, i) => {
+    // 文字にならない組は、置き換え文字の�か、2文字以上になる
+    if (char.length !== 1 || char === "\uFFFD") return;
+    // 同じ文字が2か所にあるときは、先にあるほうを使う
+    if (!table.has(char)) table.set(char, pairs[i]);
+  });
+  return table;
+}
+
+function shiftJisBytes(char: string): number[] | null {
+  const code = char.codePointAt(0)!;
+  if (code < 0x80) return [code];
+  // 半角のカタカナ
+  if (code >= 0xff61 && code <= 0xff9f) return [code - 0xff61 + 0xa1];
+  shiftJisTable ??= buildShiftJisTable();
+  return shiftJisTable.get(char) ?? null;
+}
+
+/** 1文字を保存したときのバイト。その文字コードに無い文字ならnull */
+export function bytesOf(char: string, encoding: Encoding): number[] | null {
+  return encoding === "UTF-8"
+    ? [...new TextEncoder().encode(char)]
+    : shiftJisBytes(char);
+}
+
+/** src/main.rsのstr::from_utf8にあたる。UTF-8の並び方に合わなければnull */
+export function readAsUtf8(bytes: Uint8Array): string | null {
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+      bytes,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** src/main.rsのSHIFT_JIS.decodeにあたる。合わないバイトは�に置き換えて進む */
+export function readAsShiftJis(bytes: Uint8Array): string {
+  return new TextDecoder("shift_jis").decode(bytes);
+}

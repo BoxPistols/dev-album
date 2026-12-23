@@ -1,0 +1,43 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixFind": {
+      "input": "2a55387050059896",
+      "kind": "compile",
+      "errorCode": "E0277",
+      "output": "error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result`\n --> main.rs:5:40\n  |\n2 | fn find(header: &[&str], name: &str) -> Result<usize, String> {\n  | ------------------------------------------------------------- this function returns a `Result`\n...\n5 |         .position(|cell| *cell == name)?;\n  |                                        ^ use `.ok_or(...)?` to provide an error compatible with `Result<usize, String>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+    },
+    "fixFindUnwrap": {
+      "input": "0946f8932a045ab0",
+      "kind": "panic",
+      "output": "\nthread 'main' (6666) panicked at main.rs:6:10:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "fixFindReason": {
+      "input": "2807bc9e8b998b11",
+      "kind": "ok",
+      "output": "列が見つかりません"
+    },
+    "fixFindName": {
+      "input": "dce276adaeb587f2",
+      "kind": "ok",
+      "output": "「金額」の列が見つかりません"
+    }
+  },
+  "runs": {
+    "skipped": {
+      "input": "2af0984b65541b94",
+      "code": 0,
+      "output": "0件で0円\n読めずに飛ばした行: [2, 3, 4, 5]"
+    },
+    "found": {
+      "input": "cd76078bc0bb99fe",
+      "code": 0,
+      "output": "2026-11   3480円 スーパーみどり\n2026-11    980円 音楽聞き放題\n2026-11   1200円 喫茶こもれび\n3件で5660円"
+    },
+    "missing": {
+      "input": "5448c01db8386740",
+      "code": 0,
+      "output": "「金額」の列が見つかりません"
+    }
+  }
+}

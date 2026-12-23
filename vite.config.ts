@@ -145,6 +145,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // vitestは?rawを付けたCSSも空の文字列にする。教材に載せるstyle.cssを、テストでも中身のまま読む
+    css: { include: [/\.css\?raw$/] },
   },
   resolve: {
     alias: {

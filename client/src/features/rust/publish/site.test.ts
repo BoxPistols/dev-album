@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { INITIAL_NAMES, isInvalid, siteOf } from "./site";
+
+describe("公開するURLとコマンド", () => {
+  it("入れた名前から、URLと送り先を作る", () => {
+    const site = siteOf({ owner: "Taro-Y", repo: "my.meisai_1", via: "ssh" });
+    expect(site.url).toBe("https://taro-y.github.io/my.meisai_1/");
+    expect(site.push).toBe(
+      [
+        "git remote add origin git@github.com:Taro-Y/my.meisai_1.git",
+        "git branch -M main",
+        "git push -u origin main",
+      ].join("\n"),
+    );
+    expect(site.create).toBe(
+      "https://github.com/new?name=my.meisai_1&visibility=public",
+    );
+  });
+
+  it("HTTPSを選ぶと、送り先がHTTPSの形になる", () => {
+    const site = siteOf({ owner: "taro", repo: "meisai", via: "https" });
+    expect(site.push).toContain("origin https://github.com/taro/meisai.git\n");
+  });
+
+  it("空と、使えない文字のときは、見本の名前にする", () => {
+    expect(siteOf(INITIAL_NAMES).url).toBe(
+      "https://your-name.github.io/meisai/",
+    );
+    expect(isInvalid(INITIAL_NAMES, "owner")).toBe(false);
+
+    const broken = { ...INITIAL_NAMES, owner: "@taro_y", repo: "明細; ls" };
+    expect(isInvalid(broken, "owner")).toBe(true);
+    expect(isInvalid(broken, "repo")).toBe(true);
+    expect(siteOf(broken)).toEqual(siteOf(INITIAL_NAMES));
+  });
+});

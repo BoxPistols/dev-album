@@ -1,0 +1,49 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixRaise": {
+      "input": "da8127afc4ad5e70",
+      "kind": "compile",
+      "errorCode": "E0384",
+      "output": "error[E0384]: cannot assign twice to immutable variable `yen`\n --> main.rs:4:5\n  |\n2 |     let yen = 990;\n  |         --- first assignment to `yen`\n3 |     println!(\"1年で{}円\", yen * 12);\n4 |     yen = 1290;\n  |     ^^^^^^^^^^ cannot assign twice to immutable variable\n  |\nhelp: consider making this binding mutable\n  |\n2 |     let mut yen = 990;\n  |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0384`."
+    },
+    "fixRaiseMut": {
+      "input": "f71c3855ed15eba7",
+      "kind": "ok",
+      "output": "1年で11880円\n1年で15480円"
+    },
+    "fixRaiseLet": {
+      "input": "0eab76c84f0cb178",
+      "kind": "ok",
+      "output": "1年で11880円\n1年で15480円"
+    },
+    "fixRaiseConst": {
+      "input": "7b81255f3957516c",
+      "kind": "compile",
+      "errorCode": "E0070",
+      "output": "error[E0070]: invalid left-hand side of assignment\n --> main.rs:4:9\n  |\n4 |     yen = 1290;\n  |     --- ^\n  |     |\n  |     cannot assign to this expression\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0070`."
+    }
+  },
+  "runs": {
+    "version": {
+      "input": "5c53fb755dcdb594",
+      "code": 0,
+      "output": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    "create": {
+      "input": "b4f40727da35c9ca",
+      "code": 0,
+      "output": "    Creating binary (application) `meisai` package\nnote: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html"
+    },
+    "hello": {
+      "input": "7db8602ee1fc8243",
+      "code": 0,
+      "output": "   Compiling meisai v0.1.0 (/Users/you/meisai)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s\n     Running `target/debug/meisai`\nHello, world!"
+    },
+    "year": {
+      "input": "2241536c03703976",
+      "code": 0,
+      "output": "動画見放題は1年で15480円"
+    }
+  }
+}

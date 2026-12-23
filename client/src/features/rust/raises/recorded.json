@@ -1,0 +1,40 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {
+    "fixRaise": {
+      "input": "ccb37a13561bc898",
+      "kind": "compile",
+      "errorCode": "E0308",
+      "output": "error[E0308]: mismatched types\n  --> main.rs:14:21\n   |\n14 |                     before,\n   |                     ^^^^^^ expected `i64`, found `&{integer}`\n   |\nhelp: consider dereferencing the borrow\n   |\n14 |                     before: *before,\n   |                     +++++++++\n\nerror[E0308]: mismatched types\n  --> main.rs:15:21\n   |\n15 |                     after,\n   |                     ^^^^^ expected `i64`, found `&{integer}`\n   |\nhelp: consider dereferencing the borrow\n   |\n15 |                     after: *after,\n   |                     ++++++++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0308`."
+    },
+    "fixRaiseStar": {
+      "input": "f8d2f81e6daa0cc1",
+      "kind": "ok",
+      "output": "990円から1290円"
+    },
+    "fixRaiseMove": {
+      "input": "37c18dd7f9150c4e",
+      "kind": "compile",
+      "errorCode": "E0382",
+      "output": "error[E0382]: use of moved value: `prices`\n  --> main.rs:11:22\n   |\n 8 |     let prices = vec![990, 1290];\n   |         ------ move occurs because `prices` has type `Vec<i64>`, which does not implement the `Copy` trait\n 9 |     let mut found = Vec::new();\n10 |     for before in prices {\n   |                   ------ `prices` moved due to this implicit call to `.into_iter()`\n11 |         for after in prices {\n   |                      ^^^^^^ value used here after move\n   |\nnote: the `for` loop is desugared into a call to `std::iter::IntoIterator::into_iter`, which takes ownership of the receiver `self`, which moves `prices`\n  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/collect.rs:312:17\nhelp: consider iterating over a slice of the `Vec<i64>`'s content to avoid moving into the `for` loop\n   |\n10 |     for before in &prices {\n   |                   +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
+    },
+    "fixRaiseRef": {
+      "input": "34fd0c420662adfa",
+      "kind": "compile",
+      "errorCode": "E0106",
+      "output": "error[E0106]: missing lifetime specifier\n --> main.rs:2:13\n  |\n2 |     before: &i64,\n  |             ^ expected named lifetime parameter\n  |\nhelp: consider introducing a named lifetime parameter\n  |\n1 ~ struct Raise<'a> {\n2 ~     before: &'a i64,\n  |\n\nerror[E0106]: missing lifetime specifier\n --> main.rs:3:12\n  |\n3 |     after: &i64,\n  |            ^ expected named lifetime parameter\n  |\nhelp: consider introducing a named lifetime parameter\n  |\n1 ~ struct Raise<'a> {\n2 |     before: &i64,\n3 ~     after: &'a i64,\n  |\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0106`."
+    }
+  },
+  "runs": {
+    "test": {
+      "input": "965a9632b94bf63b",
+      "code": 0,
+      "output": "\nrunning 9 tests\ntest csv::tests::見出しの順番と書き方が違っても読める ... ok\ntest csv::tests::読めない行は飛ばして行番号を返す ... ok\ntest csv::tests::読めなかった理由を伝える ... ok\ntest summary::tests::値上げを見つける ... ok\ntest summary::tests::値下げと続いていない支払いは値上げにしない ... ok\ntest summary::tests::年をまたいで続く支払いを見つける ... ok\ntest summary::tests::月と店ごとに合計する ... ok\ntest summary::tests::終わった支払いは出さない ... ok\ntest summary::tests::間が空いた支払いは数えない ... ok\n\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+    },
+    "sample": {
+      "input": "38246bfdbf433fd9",
+      "code": 0,
+      "output": "sample.csv\n30件を読みました\n読めずに飛ばした行: [32]\n\n毎月続いている支払い\n    7700円 ジム駅前（6か月）\n    1290円 動画見放題（3か月）\n     250円 クラウド保存（6か月）\n\n値上げ\n    1290円 動画見放題（2026-09に990円から）\n\n月ごとの合計\n   14200円 2026-06\n   33440円 2026-07\n   13880円 2026-08\n   15950円 2026-09\n   13750円 2026-10\n   16030円 2026-11\n\n店ごとの合計\n   46200円 ジム駅前\n   27940円 スーパーみどり\n   18400円 家電のひかり\n    6840円 動画見放題\n    2940円 音楽聞き放題\n    1980円 本, 雑誌のあおぞら\n    1500円 クラウド保存\n    1450円 喫茶こもれび"
+    }
+  }
+}
