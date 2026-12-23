@@ -94,12 +94,13 @@ const params = { byTime: true, speed: 0.6, fps: 60 };    // 決め方・1秒に�
 listen(params, () => {});
 const PER_FRAME = 0.01;                                  // 1枚ごとに足す角度（ラジアン）
 const drawLayers = draw;
-let last = 0;
+let last = 0, next = 0;
 draw = () => {
   moving = !paused;                                      // 止めている間は、絵を重ねて細部を出す
   if (moving) {
+    if (clock < next - 0.002) return;                    // 次の1枚の時刻が来るまで描かない
+    next = Math.max(next + 1 / params.fps, clock);
     const delta = clock - last;                          // 前の1枚から経過した秒数
-    if (delta < 0.9 / params.fps) return;                // 次の1枚の時刻が来るまで描かない
     last = clock;
     beams.rotation.y += params.byTime ? params.speed * delta : PER_FRAME;
   }

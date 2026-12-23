@@ -94,3 +94,5 @@ const wood = {
   map: paintMap((i) => { const k = 0.62 + limit(grain[i]) * 0.38; return [k, k * 0.95, k * 0.88]; }, true),
   normalMap: normalMap(grain, 0.7),
 };
+// 木の画像は上下の端がつながらないので、1枚ごとに折り返して並べる
+for (const map of Object.values(wood)) map.wrapT = THREE.MirroredRepeatWrapping;

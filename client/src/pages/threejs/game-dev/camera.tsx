@@ -132,7 +132,7 @@ export default function GameCameraPage() {
         「操縦席」では計器盤と傾く水平線が、「見送る」では近づいて通り過ぎる機体が見えます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        3つの視点は、カメラを置く所も、伝わることも違います。画角は、<Link href="/threejs/basics/camera" className="text-primary underline mx-1">カメラを理解する</Link>で視野角と呼んだ<code>fov</code>のことです。縦の角度で表し、小さくするほど望遠になります。
+        3つの視点は、カメラを置く所も、伝わることも違います。画角は、<Link href="/threejs/basics/camera" className="text-primary underline mx-1">カメラを理解する</Link>で説明した<code>fov</code>のことです。縦の角度で表し、小さくするほど望遠になります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">

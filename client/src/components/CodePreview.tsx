@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Copy, Check, Eye, Code2, Maximize2, Minimize2, RotateCcw, GripVertical } from 'lucide-react';
-import { Highlight, themes, type Language } from 'prism-react-renderer';
+import { Highlight, type Language } from 'prism-react-renderer';
+import { CODE_THEME } from '@/lib/codeTheme';
 import {
   buildThreePreviewHtml,
   canRunThree,
@@ -227,7 +228,7 @@ export default function CodePreview({
           className="absolute inset-0 overflow-auto pointer-events-none"
           aria-hidden="true"
         >
-          <Highlight theme={themes.vsDark} code={editableCode} language={prismLanguage}>
+          <Highlight theme={CODE_THEME} code={editableCode} language={prismLanguage}>
             {({ tokens, getLineProps, getTokenProps }) => (
               <pre
                 className="py-4 px-5 font-mono text-[13px] leading-[1.6] m-0 bg-[#1e1e2e] w-fit min-w-full min-h-full"

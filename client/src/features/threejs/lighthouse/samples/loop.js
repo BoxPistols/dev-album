@@ -19,7 +19,7 @@ sun.position.set(-3, 5, 3);
 sun.castShadow = true;
 sun.shadow.radius = 6;
 sun.shadow.blurSamples = 16;
-sun.shadow.bias = -0.0005;
+sun.shadow.bias = -0.0002;
 scene.add(sun);
 
 // 床と立方体

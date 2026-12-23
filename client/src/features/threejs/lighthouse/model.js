@@ -59,5 +59,5 @@ for (const [turn, i] of [[0.25, 2.2], [-0.4, 3.15], [1.3, 1.35], [3.2, 2.6]]) {
   put(frame, box(0.125, 0.215, 0.044), paint.pane, 0, 0, 0.003);
   put(frame, box(0.012, 0.215, 0.044), paint.white, 0, 0, 0.007);
   put(frame, box(0.125, 0.012, 0.044), paint.white, 0, 0, 0.007);
-  put(frame, box(0.21, 0.03, 0.09), paint.stone, 0, -0.145, 0);
+  put(frame, box(0.21, 0.03, 0.09), paint.white, 0, -0.145, 0);
 }
