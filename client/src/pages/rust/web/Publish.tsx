@@ -58,13 +58,13 @@ export default function Publish() {
         </p>
         <Terminal run={{ cmd: "git add ." }} />
         <PublishCheck />
+        <Troubles items={COMMIT_TROUBLES} />
         <p>
           3つとも確かめたら、コミットします。Gitを初めて使うPCでは、先に
           <PageLink href="/git/github/setup">Gitローカル設定</PageLink>
-          のページで、名前とメールアドレス、GitHubへつなぐ鍵を登録します。
+          のページで、名前とメールアドレス、GitHubへつなぐ鍵を登録します。メールアドレスはコミットに付き、だれでも見られます。
         </p>
         <Terminal run={{ cmd: 'git commit -m "明細アプリを作る"' }} />
-        <Troubles items={COMMIT_TROUBLES} />
       </Section>
 
       <Section title="GitHubへ送る">

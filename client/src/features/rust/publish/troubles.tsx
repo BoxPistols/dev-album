@@ -1,24 +1,40 @@
+import Terminal from "../ui/Terminal";
 import type { Trouble } from "../ui/Troubles";
 import { Code, PageLink } from "../ui/parts";
 
+/** Gitの記録を消したあとに打つ */
+const RESTART = `git init
+git add .`;
+
 /** コミットする前に気づくこと */
 export const COMMIT_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "自分の明細の名前が出た",
+    fix: (
+      <>
+        <p>
+          ファイルを消しても、前にコミットした分は履歴に残り、GitHubへ一緒に送られます。明細がフォルダに残っていれば外へ移し、Gitの記録を消して、作り直します。それまでの履歴は無くなります。
+        </p>
+        <p>
+          Macでは、<Code>meisai</Code>
+          のフォルダで、次の3つを打ちます。
+        </p>
+        <Terminal run={{ cmd: `rm -rf .git\n${RESTART}` }} />
+        <p>Windowsでは、1つ目だけが違います。</p>
+        <Terminal
+          run={{ cmd: `Remove-Item -Recurse -Force .git\n${RESTART}` }}
+        />
+        <p>
+          そのあと、1つ目の確認に戻ります。もうGitHubへ送ってあるときは、GitHubのリポジトリも消して、作り直します。
+        </p>
+      </>
+    ),
+  },
   {
     symptom: "Windowsで「LF will be replaced by CRLF」と出る",
     fix: (
       <p>
         改行の書き方を、Windowsに合わせてそろえるという知らせです。ファイルは正しく入っているので、そのまま進めます。
-      </p>
-    ),
-  },
-  {
-    symptom: "自分の明細を、前にコミットしたことがある",
-    fix: (
-      <p>
-        ファイルを消しても、履歴には残っています。GitHubへ送る前なら、プロジェクトの
-        <Code>.git</Code>フォルダを消し、<Code>git init</Code>と
-        <Code>git add .</Code>
-        からやり直します。それまでの履歴は無くなります。
       </p>
     ),
   },
@@ -29,7 +45,9 @@ export const COMMIT_TROUBLES: readonly Trouble[] = [
         GitHubの設定の<Code>Emails</Code>
         で、メールアドレスを公開しない設定を選ぶと、代わりに使えるアドレスが表示されます。
         <Code>git config user.email</Code>
-        のあとにそのアドレスを書いて登録してから、コミットします。
+        のあとにそのアドレスを書いて登録してから、コミットします。もうコミットしたときは、登録してから
+        <Code>git commit --amend --reset-author --no-edit</Code>
+        を打つと、そのコミットに付け直せます。
       </p>
     ),
   },
@@ -84,9 +102,10 @@ export const OPEN_TROUBLES: readonly Trouble[] = [
     symptom: "「準備しています」のまま変わらない",
     fix: (
       <p>
+        <Code>git ls-files docs/pkg</Code>で何も出なければ、
         <Code>docs/pkg</Code>が送られていません。
-        <Code>git ls-files docs/pkg</Code>に<Code>meisai_bg.wasm</Code>
-        が出るかを見ます。
+        <Code>docs/pkg/.gitignore</Code>を消して、<Code>git add .</Code>
+        からもう一度送ります。
       </p>
     ),
   },

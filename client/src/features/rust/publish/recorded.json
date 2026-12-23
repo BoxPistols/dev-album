@@ -1,0 +1,11 @@
+{
+  "rustc": "1.100.1",
+  "snippets": {},
+  "runs": {
+    "files": {
+      "input": "0310e7bd0e4703b4",
+      "code": 0,
+      "output": ".gitignore\nCargo.lock\nCargo.toml\ndocs/index.html\ndocs/main.js\ndocs/pkg/meisai.d.ts\ndocs/pkg/meisai.js\ndocs/pkg/meisai_bg.wasm\ndocs/pkg/meisai_bg.wasm.d.ts\ndocs/pkg/package.json\ndocs/sample.csv\ndocs/style.css\nsample.csv\nsrc/csv.rs\nsrc/lib.rs\nsrc/main.rs\nsrc/summary.rs"
+    }
+  }
+}

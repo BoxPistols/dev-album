@@ -21,13 +21,16 @@ export default function PublishCheck() {
       hint="自分のPCでコマンドを打ち、書いてあるとおりになったらチェックを付けます。"
     >
       <ol className="space-y-3">
-        {CHECKS.map(({ title, cmd, expect, otherwise }) => (
+        {CHECKS.map(({ title, what, run, expect, otherwise }) => (
           <li
             key={title}
             className="space-y-3 rounded-xl border border-border bg-card p-4"
           >
-            <p className="text-sm font-bold text-foreground">{title}</p>
-            <Terminal run={{ cmd }} />
+            <div className="space-y-1 text-sm leading-relaxed">
+              <p className="font-bold text-foreground">{title}</p>
+              <p className="text-muted-foreground">{what}</p>
+            </div>
+            <Terminal run={run} />
             <label className={CHOICE_ROW}>
               <input
                 type="checkbox"
@@ -37,9 +40,13 @@ export default function PublishCheck() {
               />
               <span className="min-w-0 break-words">{expect}</span>
             </label>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {otherwise}
-            </p>
+            <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+              {otherwise.map((text, i) => (
+                <li key={i} className="break-words">
+                  {text}
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ol>

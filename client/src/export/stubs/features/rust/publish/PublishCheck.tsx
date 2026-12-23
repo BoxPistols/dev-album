@@ -1,4 +1,5 @@
 import { CHECKS } from "@/features/rust/publish/checks";
+import Terminal from "../ui/Terminal";
 
 // チェックを付ける部品なので、書き出しでは、確かめることを順に並べる
 export default function PublishCheck() {
@@ -6,12 +7,15 @@ export default function PublishCheck() {
     <section>
       <p>公開する前に、次の3つを、自分のPCのターミナルで確かめます。</p>
       <ol>
-        {CHECKS.map(({ title, cmd, expect, otherwise }) => (
+        {CHECKS.map(({ title, what, run, expect, otherwise }) => (
           <li key={title}>
             <p>{title}</p>
-            <pre data-lang="bash">{cmd}</pre>
+            <p>{what}</p>
+            <Terminal run={run} />
             <p>こうなれば進めます: {expect}</p>
-            <p>{otherwise}</p>
+            {otherwise.map((text, i) => (
+              <p key={i}>{text}</p>
+            ))}
           </li>
         ))}
       </ol>

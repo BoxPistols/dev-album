@@ -110,8 +110,13 @@ async function runSnippet(id, source) {
 
 async function runStep(id, spec) {
   const [command, ...rest] = spec.cmd.split(" ");
+  // 写した場所はGitのリポジトリではないので、ファイルの一覧だけは元の場所で出す
+  if (spec.cmd === "git ls-files") {
+    const { code, output } = await exec(command, rest, { cwd: join(TUTORIALS, spec.step) });
+    return { input: runInput(spec, TUTORIALS), code, output: output.trimEnd() };
+  }
   if (command !== "cargo" && command !== "wasm-pack") {
-    throw new Error(`${id}: cargoとwasm-pack以外は動かさない（${spec.cmd}）`);
+    throw new Error(`${id}: cargoとwasm-packとgit ls-files以外は動かさない（${spec.cmd}）`);
   }
   if (command === "wasm-pack" && !hasWasmPack) return null;
   const dir = join(work, id, "meisai");
