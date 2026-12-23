@@ -1,6 +1,6 @@
 // ---- 組み立て：揚力係数・出力・重力を直接決めて、機体の動きを真横から見る ----
 const params = {
-  sun: 36, azimuth: 330, cover: 0.45, haze: 1, wind: 7, fetch: 60, swell: 0.8,
+  sun: 36, azimuth: 330, cover: 0.3, haze: 1, wind: 7, fetch: 60, swell: 0.8,
   thrust: 60, lift: 0.32, gravity: 9.8,
 };
 listen(params, (p) => {

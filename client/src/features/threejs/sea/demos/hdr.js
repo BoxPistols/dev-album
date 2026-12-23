@@ -1,7 +1,7 @@
 // ---- 組み立て：同じ海に、仕上げの処理をかけたり外したりする ----
 const params = { sun: 5, ev: 0, tone: true, bloom: true, auto: true };
 listen(params, (p) => {
-  setWeather({ sun: p.sun, azimuth: 60, cover: 0.5, haze: 1.2, wind: 7.5 });
+  setWeather({ sun: p.sun, azimuth: 60, cover: 0.3, haze: 1.2, wind: 7.5 });
   finalPass.uniforms.uTone.value = p.tone ? 1 : 0;         // 明るさを画面の範囲に収める変換
   finalPass.uniforms.uBloom.value = p.bloom ? 0.05 : 0;    // にじみ
   adaptPass.uniforms.uAuto.value = p.auto ? 1 : 0;         // 自動露出

@@ -32,7 +32,7 @@ function Buoys({ lit, onToggle }: BuoysProps) {
 
 export default function BuoyScene({ lit, onToggle, wind, moving }: BuoysProps & { wind: number; moving: boolean }) {
   return (
-    <World weather={{ sun: -1, azimuth: -104, cover: 0.45, haze: 1.4 }} wind={wind} lamp moving={moving}>
+    <World weather={{ sun: -1, azimuth: -104, cover: 0.25, haze: 1.4, overhead: [30, 30] }} wind={wind} lamp moving={moving}>
       <Sky />
       <Land revision={lit.length} afloat>
         <Buoys lit={lit} onToggle={onToggle} />

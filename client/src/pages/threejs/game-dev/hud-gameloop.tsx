@@ -21,11 +21,11 @@ interface Daylight {
   haze: number;
 }
 
-const NOON: Daylight = { sun: 34, azimuth: 60, cover: 0.45, haze: 1 };
+const NOON: Daylight = { sun: 34, azimuth: 60, cover: 0.3, haze: 1 };
 const TIMES: readonly { name: string; values: Daylight }[] = [
   { name: "昼", values: NOON },
-  { name: "朝", values: { sun: 9, azimuth: 335, cover: 0.38, haze: 2.2 } },
-  { name: "夕方", values: { sun: 5, azimuth: 205, cover: 0.5, haze: 1.3 } },
+  { name: "朝", values: { sun: 9, azimuth: 335, cover: 0.2, haze: 2.2 } },
+  { name: "夕方", values: { sun: 5, azimuth: 205, cover: 0.35, haze: 1.3 } },
 ];
 
 export default function HudGameloopPage() {

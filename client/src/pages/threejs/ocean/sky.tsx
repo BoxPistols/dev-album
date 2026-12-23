@@ -16,7 +16,7 @@ const DEMO = seaDemo("sky");
 export default function OceanSkyPage() {
   const [sun, setSun] = useState(12);
   const [haze, setHaze] = useState(1);
-  const [cover, setCover] = useState(45);   // 0〜100。デモには0〜1に直して渡す
+  const [cover, setCover] = useState(30);   // 0〜100。デモには0〜1に直して渡す
   const [again, setAgain] = useState(true);
 
   return (

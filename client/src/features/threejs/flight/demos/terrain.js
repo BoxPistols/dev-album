@@ -1,6 +1,6 @@
 // ---- 組み立て：地形の作り方を、山の形 → 谷と尾根 → 色と植生 → 影とかすみ の順に見る ----
 const params = {
-  sun: 30, azimuth: 60, cover: 0.42, haze: 0.6, wind: 6, fetch: 60, swell: 0.7,
+  sun: 30, azimuth: 60, cover: 0.15, haze: 0.6, wind: 6, fetch: 60, swell: 0.7,
   step: 3, peak: 1, gully: 1, detail: 1,
 };
 let shapeOld = true; // 山の形を、作り直す必要があるか

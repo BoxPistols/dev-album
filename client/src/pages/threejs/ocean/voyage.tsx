@@ -27,12 +27,12 @@ interface Weather {
   swell: number;
 }
 
-const NOON: Weather = { sun: 38, azimuth: 60, cover: 50, haze: 1, wind: 9, fetch: 90, swell: 1.6 };
+const NOON: Weather = { sun: 38, azimuth: 60, cover: 25, haze: 1, wind: 9, fetch: 90, swell: 1.6 };
 const WEATHERS: readonly { name: string; values: Weather }[] = [
   { name: "昼", values: NOON },
-  { name: "朝", values: { sun: 9, azimuth: 150, cover: 38, haze: 2.4, wind: 4, fetch: 60, swell: 0.6 } },
-  { name: "夕方", values: { sun: 4, azimuth: 118, cover: 55, haze: 1.3, wind: 7, fetch: 90, swell: 1.2 } },
-  { name: "荒れた海", values: { sun: 30, azimuth: 60, cover: 100, haze: 3, wind: 18, fetch: 140, swell: 3 } },
+  { name: "朝", values: { sun: 9, azimuth: 150, cover: 20, haze: 2.4, wind: 4, fetch: 60, swell: 0.6 } },
+  { name: "夕方", values: { sun: 4, azimuth: 118, cover: 35, haze: 1.3, wind: 7, fetch: 90, swell: 1.2 } },
+  { name: "荒れた海", values: { sun: 30, azimuth: 60, cover: 90, haze: 2, wind: 18, fetch: 140, swell: 3 } },
 ];
 
 export default function OceanVoyagePage() {

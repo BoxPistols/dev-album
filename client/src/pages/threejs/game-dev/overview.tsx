@@ -24,12 +24,12 @@ interface Weather {
   haze: number;
 }
 
-const NOON: Weather = { sun: 38, azimuth: 60, cover: 45, haze: 1 };
+const NOON: Weather = { sun: 38, azimuth: 60, cover: 30, haze: 1 };
 // 計器の方位では-zが北なので、朝は東寄り、夕方は西寄りから照らす
 const WEATHERS: readonly { name: string; values: Weather }[] = [
   { name: "昼", values: NOON },
-  { name: "朝", values: { sun: 11, azimuth: 12, cover: 35, haze: 2.6 } },
-  { name: "夕方", values: { sun: 6, azimuth: 205, cover: 50, haze: 1.4 } },
+  { name: "朝", values: { sun: 11, azimuth: 12, cover: 20, haze: 2.6 } },
+  { name: "夕方", values: { sun: 6, azimuth: 205, cover: 35, haze: 1.4 } },
 ];
 
 const R3F_CODE = `import { useRef, type ReactNode, type RefObject } from "react";

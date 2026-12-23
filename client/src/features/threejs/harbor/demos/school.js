@@ -14,7 +14,7 @@ const school = fishSchool(1200, home), flakes = marineSnow(8000);
 scene.add(sand, new THREE.Mesh(mergeSolids(), solid), seagrass(LIGHT ? 4200 : 9000, MEADOWS));
 scene.add(school, flakes);
 scene.remove(backdrop);
-setWeather({ sun: 34, azimuth: 262, cover: 0.3, wind: 5, fetch: 40, swell: 0.4 });
+setWeather({ sun: 34, azimuth: 262, cover: 0.2, wind: 5, fetch: 40, swell: 0.4 });
 view.floor = -FOCUS;                   // カメラの高さの下限を、海底まで下げる
 lightTheDeep();
 

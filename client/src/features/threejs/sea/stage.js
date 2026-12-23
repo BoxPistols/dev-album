@@ -128,7 +128,8 @@ const finalPass = makePass(`
 
 // ---- 画面の大きさと、重いときの解像度の自動調整 ----
 let quality = LIGHT ? 0.6 : 1;
-let idle = 0;   // 止めている間に、何も操作が無いまま描いた回数
+let idle = 0;        // 止めてから絵が落ち着くまでの進み具合。1になったら、描くのをやめる
+let stale = false;   // 次に描く前に、画像の大きさを作り直すか
 function resize() {
   idle = 0;
   const w = window.innerWidth, h = window.innerHeight, ratio = Math.min(2, window.devicePixelRatio) * quality;
@@ -166,7 +167,7 @@ function keepSmooth(dt) {
   if (pace.before && mean > pace.before * 0.92) { quality /= 0.8; pace.done = true; }
   else if (mean > 1 / 42 && quality > 0.5) { pace.before = mean; quality *= 0.8; }
   else { pace.before = 0; return; }
-  resize();
+  stale = true;   // 描いた後に大きさを変えると、その1枚が消えて黒くなる。印だけ付けて、次に描く直前に変える
 }
 
 let drawn = 0;
@@ -267,10 +268,11 @@ function listen(params, apply) {
 let visible = true, last = null, time = 20;   // 始まりの時刻を決めておくと、開くたびに同じ海から始まる
 new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(canvas);
 renderer.setAnimationLoop((ms) => {
-  if (!visible || idle > 90) { last = null; return; }
-  idle = paused ? idle + 1 : 0;
+  if (!visible || idle >= 1) { last = null; return; }
   const real = last === null ? 1 / 60 : ms / 1000 - last, dt = paused ? 0 : Math.min(real, 0.1);
   last = ms / 1000;
+  idle = paused ? idle + Math.min(1 / 24, real / 1.5) : 0;     // 止めた後も、24枚と1.5秒のどちらも過ぎるまでは描く
+  if (stale) { stale = false; resize(); }
   time += dt;
   for (const f of onFrame) f(time, dt, Math.min(real, 0.1));   // 海の時刻、海の経過時間、実際の経過時間（止めている間も、視点は動かせる）
   drawToScreen(Math.min(real, 0.1));

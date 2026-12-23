@@ -1,7 +1,7 @@
 // ---- 組み立て：海面の光を、1つずつ足したり外したりする ----
 const params = { sun: 15, wind: 13, sky: true, rough: true, glint: true, through: true, foam: true };
 listen(params, (p) => {
-  setWeather({ sun: p.sun, azimuth: 60, cover: 0.4, wind: p.wind });
+  setWeather({ sun: p.sun, azimuth: 60, cover: 0.22, wind: p.wind });
   const on = (value) => (value ? 1 : 0);
   seaUniforms.uMirror.value = on(p.sky);       // 空の映り込み
   seaUniforms.uRough.value = on(p.rough);      // 画素より細かい波のばらつき

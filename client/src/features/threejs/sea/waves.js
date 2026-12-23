@@ -123,7 +123,7 @@ const assemblePass = makePass(FFT_GLSL + `
     vec2 slope = b.xy / max(s, 0.25);
     o0 = vec4(a.x * uChop, a.z, a.y * uChop, uIndex == 2 ? 0.0 : foam);
     o1 = vec4(slope, slope * slope);                                     // 傾きと、その2乗。縮小した画像から、ばらつきを求めるのに使う
-  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.8 } });
+  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.766 } });   // 泡が海を覆う割合が、風速から求める観測の式に近づく値
 
 // 海面のシェーダーが読む値。bindWaves()で、できたばかりの組に差し替える
 const waveUniforms = {
