@@ -97,7 +97,8 @@ export default function RustPage({
   return (
     // scheme-darkで、選択肢の丸やつまみなど、ブラウザが描く部品の色もテーマに合わせる
     <div className="min-h-screen bg-background page-enter dark:scheme-dark">
-      <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
+      {/* 狭い幅では、左上の「サイドバーを開く」ボタンがSTEPの印に重ならないように、上を空ける */}
+      <div className="max-w-4xl mx-auto px-4 md:px-8 pt-20 pb-12 md:py-12">
         <div className="mb-4">
           <span className="step-badge">STEP {step}</span>
         </div>

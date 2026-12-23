@@ -24,7 +24,8 @@ const setup = pages.find((page) => page.path === "/rust/model/setup")!;
 export default function Home() {
   return (
     <div className="min-h-screen bg-background page-enter">
-      <div className="max-w-6xl mx-auto px-4 md:px-8 py-12 space-y-16">
+      {/* 狭い幅では、左上の「サイドバーを開く」ボタンが題名に触れないように、上を空ける */}
+      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-20 pb-12 md:py-12 space-y-16">
         <section>
           <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
             Rust入門
