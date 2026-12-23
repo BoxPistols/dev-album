@@ -59,8 +59,9 @@ function shareLamps(center = [0, 0.2, 0]) {
     return tint.clone().multiplyScalar(power * width * height / face.position.distanceToSquared(from));   // 明るさ × 見かけの広さ
   });
 }
+let ownShaders = 0;
 /** 見せたい物と台の材質を、上の分担に合わせる。照明を全部置いた後に、材質ごとに1回呼ぶ */
-function forProduct(material, more = () => {}) {
+function forProduct(material, more = null) {
   const count = lamps.length;
   if (!count) throw new Error('forProduct()は、addLamp()で照明を置いた後に呼ぶ');
   material.onBeforeCompile = (s) => {
@@ -75,16 +76,17 @@ function forProduct(material, more = () => {}) {
         #ifdef USE_CLEARCOAT
           clearcoatSpecularDirect = vec3(0.0);
         #endif`);
-    more(s);
+    if (more) more(s);
   };
-  material.customProgramCacheKey = () => `product-${count}-${more}`;   // 足した処理が違う材質を、同じシェーダーで使い回さない
+  const name = `product-${count}-${more ? ++ownShaders : 0}`;
+  material.customProgramCacheKey = () => name;                      // 処理を足した材質には、別々のシェーダーを作る。使い回すと、影の幅などが別の材質の値になる
   return material;
 }
 
 /**
  * 台（高さ0の平らな面）に落ちる影を、開いたときに1回だけ計算して画像に残す。
  * 照明の面の中で位置を変えながら、物の形を台へ写し、重ねて平均する。照明が大きいほど、物から離れた影ほど、縁がぼける。
- * object：影を落とす物。lit：影を付ける照明（addLampの返り値。3つまで）。span：影を付ける正方形の幅（m）。
+ * object：影を落とす物（場面のすぐ下に置いた物かグループ）。lit：影を付ける照明（addLampの返り値。3つまで）。span：影を付ける正方形の幅（m）。
  * 返り値は、赤・緑・青が照明ごとの届く割合、不透明度が部屋全体の光の届く割合の画像
  */
 function bakeShadows(object, lit, { span = 1.2, size = LIGHT ? 512 : 1024, times = LIGHT ? 40 : 96 } = {}) {
