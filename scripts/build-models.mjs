@@ -19,7 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const parts = resolve(root, "client/src/features/threejs/lighthouse");
 const out = resolve(root, "client/public/models");
 // 書き出す模型と、先につなぐ部品（lighthouse/の中のファイル）
-const MODELS = { "keeper-house": ["maps", "kit"] };
+const MODELS = { "keeper-house": ["maps", "kit"], lighthouse: ["maps", "kit", "model"] };
 
 // Three.jsと書き出し用の部品を、グローバルに置く1本のスクリプトにまとめる
 const library = await build({

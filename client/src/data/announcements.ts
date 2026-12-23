@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-practical-r3f-basics",
+    date: "2026-12-23",
+    title: "React Three Fiber入門を、航路の浮きに灯をともす場面で改訂",
+    description:
+      "ボタンでも3Dのクリックでも灯がつく夕暮れの航路で、状態と3Dのつながりを確かめられる。タグと素のThree.jsの対応表と、書き換えて試せる小さな海も載せた。",
+    category: "update",
+    link: "/threejs/practical/r3f-basics",
+  },
+  {
+    id: "2026-12-23-threejs-practical-portfolio-scene",
+    date: "2026-12-23",
+    title: "ポートフォリオの3Dシーンを、夕暮れの海に立つ灯台の島に改訂",
+    description:
+      "空・海・岩・草・水しぶき・明かりが、太陽の高さと風の強さから決まる場面を、部品ごとのファイルに分けて載せた。値の置き場所、描く順番、公開前に整えることも扱う。",
+    category: "update",
+    link: "/threejs/practical/portfolio-scene",
+  },
+  {
     id: "2026-12-23-rust-publish",
     date: "2026-12-23",
     title: "Rust入門: 作ったアプリを自分のURLで公開する",

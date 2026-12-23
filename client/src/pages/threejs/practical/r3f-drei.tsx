@@ -199,6 +199,9 @@ export default function R3FDreiPage() {
         読み込みが終わるまで、部品は表示されません。待っている間に何を出すかは、外側の<code>{"<Suspense>"}</code>の<code>fallback</code>で決めます。次のページで必要になる模型は、<code>useGLTF.preload(url)</code>で先に読んでおけます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
+        同じURLの読み込みは1度だけで、2回目からは同じ物が返ります。読み込んだ<code>scene</code>の大きさや向きを直接変えると、同じ模型を使う別のページにも、変えた後の姿で現れます。このデモでは、向きを外側の<code>{"<group>"}</code>に付けました。材質の色や部品の表示も場面ごとに変えるなら、<code>scene.clone()</code>で写しを作ります。<code>clone()</code>は材質を写さないので、材質は別に<code>material.clone()</code>で写します。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         同じURLを2か所で使っても、読み込みは1度だけです。2か所が同じ物を受け取るので、材質の色を変えれば、両方の見た目が変わります。同じ模型を2つ並べたいときは、<code>{"<Clone object={scene} />"}</code>で複製します。
       </p>
       <InfoBox type="info" title="圧縮されたファイルと、外部への通信">
