@@ -19,7 +19,14 @@ window.addEventListener("vite:preloadError", (event) => {
 // 別のページへ移ったら、一番上から見せる。一度開いたページは待たずに出るので、送らないと、
 // 前のページで見ていた高さのまま出る。ブラウザの「戻る・進む」はここを通らず、元の位置に戻る
 const openFromTop: AroundNavHandler = (navigate, to, options) => {
+  const from = window.location.pathname;
   navigate(to, options);
+  // 今いるページの見出しを検索から選んだとき。パスが変わらず、hashchangeも起きないので、
+  // 見出しへ送るuseAutoHeadingIdsに知らせる
+  if (window.location.pathname === from && window.location.hash) {
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    return;
+  }
   window.scrollTo({ top: 0, behavior: "instant" });
 };
 
