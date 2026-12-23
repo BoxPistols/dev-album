@@ -9,13 +9,14 @@ import hdrDemo from "./demos/hdr.js?raw";
 import skyDemo from "./demos/sky.js?raw";
 import surfaceDemo from "./demos/surface.js?raw";
 import voyageDemo from "./demos/voyage.js?raw";
+import model from "./model.js?raw";
 import sky from "./sky.js?raw";
 import stage from "./stage.js?raw";
 import water from "./water.js?raw";
 import waves from "./waves.js?raw";
 
 /** 部品のコード。`excerpt`で行を取り出すときに使う */
-export const SEA = { stage, sky, clouds, waves, water, boat } as const;
+export const SEA = { stage, sky, clouds, waves, water, model, boat } as const;
 
 /** パスの末尾で表した、海の編の後半のページ */
 export type SeaPage = "sky" | "fft" | "surface" | "hdr" | "voyage";
@@ -36,6 +37,7 @@ const PARTS: readonly SeaPart[] = [
   { name: "雲", code: clouds, page: "sky" },
   { name: "波（FFT）", code: waves, page: "fft" },
   { name: "海面の形と光", code: water, page: "surface" },
+  { name: "物を作る道具（曲面・塗装・影）", code: model, page: "voyage" },
   { name: "船・浮力・映り込み", code: boat, page: "voyage" },
 ];
 
@@ -45,18 +47,23 @@ const DEMOS: Record<SeaPage, { count: number; code: string }> = {
   fft: { count: 5, code: fftDemo },
   surface: { count: 5, code: surfaceDemo },
   hdr: { count: 5, code: hdrDemo },
-  voyage: { count: 6, code: voyageDemo },
+  voyage: { count: 7, code: voyageDemo },
 };
+
+/**
+ * 先頭から`count`個の部品を、つなぐ順に並べる。
+ * `page`のページで説明する部品にはコードを付けて載せ、ほかの部品には説明しているページの題名を付ける。
+ */
+export function seaParts(count: number, page?: SeaPage): DemoPart[] {
+  return PARTS.slice(0, count).map((part) => ({
+    name: part.name,
+    code: part.code,
+    shownIn: part.page === page ? undefined : titleOf(part.page),
+  }));
+}
 
 /** ページのデモを、つなぐ順に並べた部品の一覧にする */
 export function seaDemo(page: SeaPage): readonly DemoPart[] {
   const { count, code } = DEMOS[page];
-  return [
-    ...PARTS.slice(0, count).map((part) => ({
-      name: part.name,
-      code: part.code,
-      shownIn: part.page === page ? undefined : titleOf(part.page),
-    })),
-    { name: "組み立て", code },
-  ];
+  return [...seaParts(count, page), { name: "組み立て", code }];
 }

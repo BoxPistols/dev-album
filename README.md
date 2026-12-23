@@ -97,7 +97,7 @@ client/src/
 │   └── ...
 ├── contexts/            ThemeContext, LayoutContext
 ├── data/                トレーニングチャレンジ、お知らせ
-├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/）
+├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/、飛行ゲームの部品はflight/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── features/security/   Webセキュリティの演習の模擬環境
 ├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）

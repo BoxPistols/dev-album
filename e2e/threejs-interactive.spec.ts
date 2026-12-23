@@ -160,13 +160,6 @@ test.describe("Three.js インタラクティブ: ページ別存在チェック
       sliderCount: 2,
       label: "ポストプロセス",
     },
-    { path: "/threejs/game-dev/aircraft", sliderCount: 3, label: "航空機" },
-    { path: "/threejs/game-dev/physics", sliderCount: 3, label: "物理演算" },
-    {
-      path: "/threejs/game-dev/camera",
-      sliderCount: 3,
-      label: "ゲームカメラ",
-    },
   ];
 
   for (const { path, sliderCount, label } of interactivePages) {

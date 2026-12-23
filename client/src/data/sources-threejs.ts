@@ -1,6 +1,8 @@
-// Three.jsマニュアルの海のシェーダー編が依拠する一次情報。書式と規則はsources.tsと同じ（引用は逐語のみ）。
+// Three.jsマニュアルが依拠する一次情報。海のシェーダー編の分をここに書き、ほかの編は編ごとのファイルに分ける。
+// 書式と規則はsources.tsと同じ（引用は逐語のみ）。
 // 論文の多くはPDFで配られていて、本文を機械で照合できない。著者の公開実装や、論文名を挙げている公式の実装を出典にしている。
 import type { Source } from "./sources";
+import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
 
 const GITHUB_RAW = "https://raw.githubusercontent.com";
 const HILLAIRE = `${GITHUB_RAW}/sebh/UnrealEngineSkyAtmosphere/183ead5bdacc701b3b626347a680a2f3cd3d4fbd`;
@@ -13,8 +15,9 @@ const FFT = "/threejs/ocean/fft";
 const SURFACE = "/threejs/ocean/surface";
 const HDR = "/threejs/ocean/hdr";
 const VOYAGE = "/threejs/ocean/voyage";
+const GAME_CAMERA = "/threejs/game-dev/camera";
 
-export const THREEJS_SOURCES: Source[] = [
+const OCEAN_SOURCES: Source[] = [
   {
     id: "ocean-hillaire-readme",
     title: "UnrealEngineSkyAtmosphere: README（Sébastien Hillaire、2020年の論文の実装）",
@@ -299,7 +302,11 @@ export const THREEJS_SOURCES: Source[] = [
     verifiedAt: "2026-12-23",
     quotes: [
       "The prefers-reduced-motion CSS media feature is used to detect if a user has enabled a setting on their device to minimize the amount of non-essential motion.",
+      "Such animations can trigger discomfort for those with vestibular motion disorders.",
     ],
-    usedBy: [FINISH],
+    usedBy: [FINISH, GAME_CAMERA],
   },
 ];
+
+/** 編ごとに書いた出典を、1つにまとめたもの */
+export const THREEJS_SOURCES: Source[] = [...OCEAN_SOURCES, ...THREEJS_GAME_SOURCES];

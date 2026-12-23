@@ -35,7 +35,7 @@ export default function ParameterSlider({
         className="flex-1"
       />
       <span className="min-w-[60px] text-right text-sm font-mono text-foreground">
-        {value.toFixed(step < 1 ? 1 : 0)}
+        {value.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0)}
         {unit}
       </span>
     </div>
