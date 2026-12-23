@@ -159,11 +159,16 @@ test.describe('プレビューエラー検出', () => {
     }
   });
 
-  test('Three.js Scene: プレビューの枠がThree.jsを読み込み、空欄の場所を伝える', async ({ page }) => {
+  test('Three.js Scene: 演習の枠に3Dが描かれ、書き間違えると理由を伝える', async ({ page }) => {
     await page.goto('/threejs/basics/scene');
+    const preview = page.frameLocator('iframe[title="プレビュー"]').first();
+    const error = preview.locator('#error');
+    await expect(preview.locator('canvas')).toBeVisible({ timeout: 20_000 });
+    await expect(error).toBeEmpty();
     // 理由は、親のページではなく枠の中に出る。読み込みに失敗すると「Three.jsの読み込みに失敗しました」に変わる
-    const error = page.frameLocator('iframe[title="プレビュー"]').first().locator('#error');
-    await expect(error).toHaveText('THREE.___ is not a constructor', { timeout: 20_000 });
+    const editor = page.getByRole('textbox', { name: 'チャレンジのコードエディタ' });
+    await editor.fill('new THREE.Scen();');
+    await expect(error).toHaveText('THREE.Scen is not a constructor', { timeout: 20_000 });
   });
 
   test('Training: レベル1 の全プレビューに実行エラーがない', async ({ page }) => {

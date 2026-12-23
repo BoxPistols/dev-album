@@ -1,5 +1,5 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
-import { collectProblems, openDemo, PATIENT } from "./demo";
+import { collectProblems, openDemo, PATIENT, waitAbove } from "./demo";
 
 // 基礎編・応用編のデモ。ページの操作が、枠の中の3Dまで届くかを、枠の中に出る値の文字で確かめる
 
@@ -81,9 +81,10 @@ test("/threejs/applied/interaction: 枠の中のボタンで選んだ部品の�
 test("/threejs/applied/model-loading: 模型を読み込み、部品の三角形の数が出る", async ({ page }) => {
   const problems = collectProblems(page);
   const demo = await openDemo(page, "/threejs/applied/model-loading", "灯台守の家。部品の一覧・動き・夜の明かり");
-  await expect(shown(demo)).not.toContainText("読み込", PATIENT);
+  await expect(demo.locator("#parts summary").first()).toHaveText(/House44,460/, PATIENT);
   await push("夜にして、明かりをつける")(page);
-  await expect(page.getByRole("button", { name: "夜にして、明かりをつける", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // 夜は、トーンマッピングの露出を0.8から1.4へ上げる
+  await waitAbove(demo, "toneMappingExposure", 1.3);
   await expect(demo.locator("#error")).toBeEmpty();
   expect(problems).toEqual([]);
 });
