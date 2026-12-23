@@ -304,7 +304,7 @@ export default function PortfolioScenePage() {
       <CodeBlock language="tsx" title="Hero.tsx" code={NEXT_PAGE} />
       <CodeBlock language="tsx" title="Stage.tsx" code={NEXT_STAGE} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>Station.tsx</code>は、<code>/models/lighthouse.glb</code>と<code>/models/keeper-house.glb</code>を読み込みます。<a href="/models/lighthouse.glb" download className="text-primary underline">灯台</a>と<a href="/models/keeper-house.glb" download className="text-primary underline">家</a>のファイルを、自分のプロジェクトの<code>public/models/</code>に置いてください。
+        <code>Station.tsx</code>は、<code>/models/lighthouse.glb</code>と<code>/models/keeper-house.glb</code>を読み込みます。<a href="https://github.com/BoxPistols/dev-album/tree/main/client/public/models" target="_blank" rel="noopener noreferrer" className="text-primary underline">このサイトの模型のフォルダ</a>から2つのファイルを取り、自分のプロジェクトの<code>public/models/</code>に置いてください。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">自分の作品に作り替える</h2>
