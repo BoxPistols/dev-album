@@ -1,32 +1,7 @@
 // ---- 船：式で形を作り、波の高さに合わせて浮かべる。船首は+x、単位はm ----
 const boat = new THREE.Group(), LENGTH = 11, BEAM = 1.72;   // 船の長さと、幅の半分
 scene.add(boat);
-const lerp = THREE.MathUtils.lerp, clamp01 = (x) => THREE.MathUtils.clamp(x, 0, 1), V = (x, y, z) => new THREE.Vector3(x, y, z);
-
-// 2つの数(u, v)から点を返す関数を、なめらかな面にする。船体・甲板・帆は、全部これで作る
-function surface(nu, nv, point) {
-  const pos = [], uv = [], index = [];
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const p = point(i / nu, j / nv);
-    pos.push(p[0], p[1], p[2]); uv.push(p[3] ?? i / nu, p[4] ?? j / nv);
-  }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const a = j * (nu + 1) + i, b = a + nu + 1;
-    index.push(a, b, a + 1, b, b + 1, a + 1);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
-}
-function add(geometry, material, x = 0, y = 0, z = 0) {
-  const m = new THREE.Mesh(geometry, material);
-  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
-  boat.add(m);
-  return m;
-}
+const add = (...part) => addTo(boat, ...part);
 // 2点を結ぶ棒・綱
 function rod(a, b, radius, material) {
   const d = b.clone().sub(a), m = add(new THREE.CylinderGeometry(radius, radius, d.length(), 8), material);
@@ -37,15 +12,6 @@ function rod(a, b, radius, material) {
 const tube = (points, radius, material) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 80, radius, 8), material);
 
 // ---- 素材：塗り分け・木目・帆布は、その場で描いた画像を貼る ----
-function canvasTexture(w, h, draw, repeat) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
-  return t;
-}
 const paint = canvasTexture(4, 512, (g, w, h) => {              // 船体の塗り分け。縦が高さ（下から船底・白・紺の帯・白・紺の帯・白）
   [['#f3f1ea', 0, 1], ['#7c2a22', 0, 0.40], ['#1b2f49', 0.43, 0.475], ['#1b2f49', 0.80, 0.825]].forEach(([color, a, b]) => {
     g.fillStyle = color; g.fillRect(0, h * (1 - b), w, h * (b - a));
@@ -59,7 +25,7 @@ const teak = canvasTexture(256, 256, (g, w, h) => {             // 甲板の板�
   }
   g.fillStyle = '#2a221c';
   for (let y = 0; y < 4; y++) g.fillRect(0, y * 64, w, 4);
-}, [2.2, 4.4]);
+}, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: new THREE.Vector2(2.2, 4.4) });
 const cloth = canvasTexture(512, 1024, (g, w, h) => {           // 帆布。継ぎ目と、角の当て布
   g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(120,110,95,0.55)'; g.lineWidth = 2;
@@ -67,7 +33,6 @@ const cloth = canvasTexture(512, 1024, (g, w, h) => {           // 帆布。継�
   g.fillStyle = 'rgba(160,150,132,0.25)';
   [[0, h, 130], [w, h, 110], [0, 0, 90]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
 });
-const glossy = (values) => new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide, ...values });
 const hullPaint = glossy({ map: paint }), white = glossy({ color: 0xece9e0, clearcoat: 0.6 }), varnish = glossy({ color: 0x6b3d1e, roughness: 0.4 });
 const glass = glossy({ color: 0x05080b, roughness: 0.04 }), wood = new THREE.MeshStandardMaterial({ map: teak, roughness: 0.72 });
 const steel = new THREE.MeshStandardMaterial({ color: 0xc9ced2, roughness: 0.22, metalness: 1 });
@@ -80,7 +45,6 @@ sail.onBeforeCompile = (shader) => {
 };
 
 // ---- 船体：船尾(u=0)から船首(u=1)まで、輪切りの形を少しずつ変えながらつなぐ ----
-const smooth = THREE.MathUtils.smoothstep;
 function station(u) {
   const t = clamp01((u - 0.42) / 0.58);
   return {
@@ -169,29 +133,7 @@ function sailSurface({ tack, head, clew, roach, depth, twist }) {
 add(sailSurface({ tack: V(MAST - 0.09, 2.5, 0), head: V(MAST - 0.09, HEAD - 0.5, 0), clew: boomEnd.clone().setY(2.55), roach: 0.75, depth: -0.10, twist: -0.16 }), sail);
 add(sailSurface({ tack: V(5.1, 1.75, 0), head: V(1.12, HEAD - 1.2, 0), clew: V(0.35, 2.15, 1.15), roach: -0.25, depth: -0.12, twist: -0.12 }), sail);
 
-// ---- 日差しと影、空からの光 ----
-const sunLamp = new THREE.DirectionalLight(0xffffff, SUN_POWER);
-sunLamp.castShadow = true;
-sunLamp.shadow.mapSize.set(2048, 2048); sunLamp.shadow.bias = -0.0004; sunLamp.shadow.normalBias = 0.03;
-Object.assign(sunLamp.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 80 });
-scene.add(sunLamp, sunLamp.target);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
-// 空の画像を、塗装や金属に映り込む環境に変える（下半分は海の色）
-const envImage = LIGHT ? hdrTarget(256, 128) : hdrTarget(512, 256), pmrem = new THREE.PMREMGenerator(renderer);
-const envPass = makePass(AIR_GLSL + `
-  uniform sampler2D tPano; uniform float uSunPower; in vec2 vUv; out vec4 o;
-  void main() {
-    float a = (vUv.x - 0.5) * TAU, e = (vUv.y - 0.5) * PI; vec3 d = vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e));
-    vec3 up = textureLod(tPano, skyUv(vec3(d.x, abs(d.y), d.z)), 2.0).rgb * uSunPower;
-    vec3 sea = textureLod(tPano, vec2(0.5, 0.55), 8.0).rgb * uSunPower * vec3(0.07, 0.17, 0.21);
-    o = vec4(d.y > 0.0 ? up : mix(sea, up, 0.02 + 0.98 * pow(1.0 + d.y, 5.0)), 1.0);
-  }`, { tPano: { value: pano.texture }, uSunPower: { value: SUN_POWER } });
-let environment = null;
-function updateEnvironment() {
-  drawPass(envPass, envImage);
-  environment = pmrem.fromEquirectangular(envImage.texture, environment);   // 2回目からは、同じ画像に描き直す
-  scene.environment = environment.texture;
-}
+shadowReach(11, -0.0004, 0.03);
 
 // ---- 浮かべる：船の下の波の高さをGPUで求め、できあがったのを確かめてから後のフレームで受け取る（待たない） ----
 const PROBES = [[4.2, 0], [-4.2, 0], [0, 1.5], [0, -1.5], [0, 0]];   // 高さを調べる点（船首・船尾・右・左・中央）
@@ -315,6 +257,7 @@ const BOAT_GLSL = `
     vec4 c = textureLod(tMirror, uv, min(blur, 5.0));
     return vec4(c.rgb / max(c.a, 1e-3), c.a);
   }
+  vec3 extraBody(vec3 p, vec3 body, vec3 light) { return body; }
   // 船体の内側には水面を描かない（船から見た位置に直し、輪切りの形より内側かどうかを調べる）
   bool extraHole(vec3 p) {
     vec3 b = (uBoatInverse * vec4(p, 1.0)).xyz;
