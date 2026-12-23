@@ -3,6 +3,7 @@
 // 論文の多くはPDFで配られていて、本文を機械で照合できない。著者の公開実装や、論文名を挙げている公式の実装を出典にしている。
 import type { Source } from "./sources";
 import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
+import { THREEJS_PRACTICAL_SOURCES } from "./sources-threejs-practical";
 
 const GITHUB_RAW = "https://raw.githubusercontent.com";
 const HILLAIRE = `${GITHUB_RAW}/sebh/UnrealEngineSkyAtmosphere/183ead5bdacc701b3b626347a680a2f3cd3d4fbd`;
@@ -309,4 +310,4 @@ const OCEAN_SOURCES: Source[] = [
 ];
 
 /** 編ごとに書いた出典を、1つにまとめたもの */
-export const THREEJS_SOURCES: Source[] = [...OCEAN_SOURCES, ...THREEJS_GAME_SOURCES];
+export const THREEJS_SOURCES: Source[] = [...OCEAN_SOURCES, ...THREEJS_GAME_SOURCES, ...THREEJS_PRACTICAL_SOURCES];

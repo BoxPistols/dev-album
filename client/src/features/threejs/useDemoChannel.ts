@@ -6,7 +6,7 @@ export type DemoParams = Record<string, number | boolean>;
 /** OSの「視差効果を減らす」などの、動きを減らす設定 */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-/** デモの側の受け口は、sea/stage.jsの`listen`と、stage.tsの`STAGE`（一時停止だけ） */
+/** デモの側の受け口は、sea/stage.jsとstage.tsの`listen` */
 type DemoMessage = { type: "demo-params"; values: DemoParams } | { type: "demo-pause"; paused: boolean };
 
 /**

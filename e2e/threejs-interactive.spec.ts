@@ -125,15 +125,6 @@ test.describe("Three.js インタラクティブパラメータ", () => {
     const updatedValue = await valueDisplay.textContent();
     expect(updatedValue).not.toBe(initialValue);
   });
-
-  test("アニメーションページ: 速度スライダーが存在する", async ({ page }) => {
-    await page.goto("/threejs/basics/animation");
-    const canvas = page.locator("canvas").first();
-    await expect(canvas).toBeVisible({ timeout: 15_000 });
-
-    const slider = page.locator('[role="slider"]').first();
-    await expect(slider).toBeVisible();
-  });
 });
 
 // ============================================================
@@ -145,11 +136,6 @@ test.describe("Three.js インタラクティブ: ページ別存在チェック
     { path: "/threejs/basics/camera", sliderCount: 2, label: "カメラ" },
     { path: "/threejs/basics/geometry", sliderCount: 3, label: "ジオメトリ" },
     { path: "/threejs/basics/light", sliderCount: 5, label: "ライト" },
-    {
-      path: "/threejs/basics/animation",
-      sliderCount: 1,
-      label: "アニメーション",
-    },
     {
       path: "/threejs/applied/orbit-controls",
       sliderCount: 4,

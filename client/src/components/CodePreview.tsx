@@ -322,8 +322,8 @@ export default function CodePreview({
 
   const headerBar = (
     <div className="flex items-center justify-between px-4 py-2 bg-[#181825] border-b border-[#313244]">
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-[#f38ba8]" />
           <div className="w-2.5 h-2.5 rounded-full bg-[#f9e2af]" />
           <div className="w-2.5 h-2.5 rounded-full bg-[#a6e3a1]" />
@@ -332,7 +332,7 @@ export default function CodePreview({
           <span className="text-xs font-medium text-[#cdd6f4] ml-2">{title}</span>
         )}
         {language && (
-          <span className="text-[12px] font-mono text-[#cdd6f4]/65 uppercase">{language}</span>
+          <span className="hidden sm:inline text-[12px] font-mono text-[#cdd6f4]/65 uppercase">{language}</span>
         )}
         {/* 常に置いておき、文言が変わったときに読み上げられるようにする */}
         <span role="status" className="text-[12px] text-[#f9e2af] ml-1">
@@ -350,7 +350,7 @@ export default function CodePreview({
           </button>
         )}
       </div>
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         {canPreview && !previewOnly && (
           <>
             <button

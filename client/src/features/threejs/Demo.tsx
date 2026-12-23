@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, Maximize, Pause, Play } from "lucide-react";
-import CodeBlock from "@/components/CodeBlock";
+import { Check, Copy } from "lucide-react";
 import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { buildThreePreviewHtml } from "@/lib/preview";
+import CodeFold from "./CodeFold";
+import DemoFrame from "./DemoFrame";
 import { useDemoChannel, type DemoParams } from "./useDemoChannel";
 
 /** 長いデモを分けた部品。つないだ順に1本のコードとして動く */
@@ -30,8 +31,6 @@ interface DemoProps {
 }
 
 const REBUILD_DELAY_MS = 300;
-const BAR_BUTTON =
-  "inline-flex items-center gap-1 rounded px-2 py-0.5 text-foreground hover:bg-background transition-colors duration-150";
 
 // 長いデモをCodePreviewに渡すと、プレビューがコード欄と同じ高さまで伸びて縦長になる。
 // 3Dは指定した高さのiframeで見せ、全コードは折りたたみで読めるようにする。
@@ -62,39 +61,25 @@ export default function Demo({ title, code, height = 300, controls, params, paus
   return (
     <div className="mb-8">
       {controls && <div className="space-y-3 mb-3 p-4 bg-card border border-border rounded-lg">{controls}</div>}
-      <div className="rounded-lg overflow-hidden border border-border">
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-muted-foreground bg-muted border-b border-border">
-          <span>{title}</span>
-          {hasButtons && (
-            <span className="flex flex-shrink-0 gap-1">
-              <button type="button" onClick={() => setPaused(!paused)} className={BAR_BUTTON}>
-                {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-                {paused ? "動かす" : "止める"}
-              </button>
-              {document.fullscreenEnabled && (
-                <button type="button" onClick={() => void openFullscreen()} className={BAR_BUTTON}>
-                  <Maximize size={12} aria-hidden="true" />
-                  全画面
-                </button>
-              )}
-            </span>
-          )}
-        </div>
-        <div ref={holder} className="relative bg-muted" style={{ height }}>
-          {!loaded && <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">3Dの表示を準備しています</p>}
-          {near && (
-            <iframe
-              ref={frame}
-              key={shown}
-              srcDoc={buildThreePreviewHtml(shown, dark)}
-              onLoad={() => setLoaded(true)}
-              sandbox="allow-scripts allow-same-origin"
-              title={`プレビュー: ${title}`}
-              className={`block w-full h-full border-0 ${loaded ? "" : "invisible"}`}
-            />
-          )}
-        </div>
-      </div>
+      <DemoFrame
+        title={title}
+        height={height}
+        loaded={loaded}
+        holder={holder}
+        playback={hasButtons ? { paused, onPausedChange: setPaused, onFullscreen: () => void openFullscreen() } : undefined}
+      >
+        {near && (
+          <iframe
+            ref={frame}
+            key={shown}
+            srcDoc={buildThreePreviewHtml(shown, dark)}
+            onLoad={() => setLoaded(true)}
+            sandbox="allow-scripts allow-same-origin"
+            title={`プレビュー: ${title}`}
+            className={`block w-full h-full border-0 ${loaded ? "" : "invisible"}`}
+          />
+        )}
+      </DemoFrame>
       {typeof code === "string" ? (
         <CodeFold summary="このデモの全コードを見る" title={title} code={code} />
       ) : (
@@ -136,17 +121,6 @@ function CopyAll({ code }: { code: string }) {
       {copied ? <Check size={12} className="text-primary" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
       <span aria-live="polite">{copied ? "コピーしました" : "全部をつないでコピー"}</span>
     </button>
-  );
-}
-
-// 閉じている間は中身を作らない。数百行のコードに色を付ける処理を、ページを開いた時点で走らせないため
-function CodeFold({ summary, title, code }: { summary: string; title: string; code: string }) {
-  const [opened, setOpened] = useState(false);
-  return (
-    <details className="mt-2 group" onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
-      <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground py-1">{summary}</summary>
-      {opened && <CodeBlock language="js" title={title} code={code} />}
-    </details>
   );
 }
 
