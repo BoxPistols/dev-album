@@ -94,8 +94,8 @@ export default defineConfig({
             options: { precacheFallback: { fallbackURL: "index.html" } },
           },
           {
-            // ページチャンク: 一度訪れたページはオフラインでも開ける
-            urlPattern: /\/assets\/.+\.js$/i,
+            // ページチャンクと、Rustの図が使うwasm: 一度訪れたページはオフラインでも開ける
+            urlPattern: /\/assets\/.+\.(js|wasm)$/i,
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "app-assets",
