@@ -1,0 +1,153 @@
+// ---- 波：風から数万本の波の強さを決め、逆FFTでまとめて高さの画像にする ----
+const N = LIGHT ? 128 : 256;           // 画像の一辺（2のべき乗）
+const PATCH = [250, 41, 7];            // 大・中・小の3枚。1枚が表す海の一辺（m）
+const CUT = [0, 0.92, 5.4, 1e9];       // 受け持つ波の細かさの境目（波数）。同じ波を2枚で数えない
+const FULL_FLOAT = renderer.extensions.has('EXT_color_buffer_float');   // 32ビットの小数で描けるか
+
+// 風速(m/s)と、風が吹き渡る距離(m)から、角周波数wの波の強さを返す（JONSWAPスペクトル）
+function jonswap(w, wind, fetch) {
+  const peakW = 22 * Math.cbrt(9.81 * 9.81 / (wind * fetch));                  // いちばん強い波の揺れの速さ
+  const alpha = 0.076 * Math.pow(wind * wind / (fetch * 9.81), 0.22);
+  const s = w <= peakW ? 0.07 : 0.09;
+  const sharp = Math.exp(-((w - peakW) ** 2) / (2 * s * s * peakW * peakW));   // 山の頂上の近くだけで、1に近づく値
+  const power = alpha * 9.81 ** 2 / w ** 5 * Math.exp(-1.25 * (peakW / w) ** 4) * 3.3 ** sharp;
+  return { power, peakW };
+}
+// 風の向きからのずれ角で、波を配る割合。大きな波ほど向きがそろい、細かい波ほど散らばる
+function spread(angle, ratio) {
+  const b = ratio < 0.95 ? 2.61 * Math.max(0.56, ratio) ** 1.3 : ratio < 1.6 ? 2.28 * ratio ** -1.3 : 10 ** (-0.4 + 0.8393 * Math.exp(-0.567 * Math.log(ratio * ratio)));
+  return b / (2 * Math.tanh(b * Math.PI)) / Math.cosh(b * angle) ** 2;
+}
+function seededRandom(seed) {   // 毎回同じ並びになる乱数。開き直しても同じ海になる
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 時刻0の波（波ごとの大きさとずれ）を1枚の表に入れる。3枚分を横に並べる
+const spectrum = new THREE.DataTexture(new Float32Array(N * 3 * N * 4), N * 3, N, THREE.RGBAFormat, THREE.FloatType);
+function buildSpectrum({ wind, fetch, dir = 0.5, swell = 0, swellDir = -0.5 }) {
+  const out = spectrum.image.data, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // うねり（遠くの嵐から届く、向きのそろった長い波）を配る割合。波長100mの前後にある、数本の波が受け持つ
+  const long = 2 * Math.PI / 100, longX = long * Math.cos(swellDir), longZ = long * Math.sin(swellDir);
+  const share = (kx, kz) => Math.exp(-1250 * Math.hypot(kx - longX, kz - longZ) ** 2);
+  let total = 0;
+  for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) total += share(i * 2 * Math.PI / PATCH[0], j * 2 * Math.PI / PATCH[0]);
+  for (let c = 0; c < 3; c++) {
+    const random = seededRandom(7 + c * 101), dk = 2 * Math.PI / PATCH[c], h0 = new Float32Array(N * N * 2);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const r = Math.sqrt(-2 * Math.log(1 - random())), a = 2 * Math.PI * random();   // 平均0・ばらつき1の乱数の組
+      const kx = (i < N / 2 ? i : i - N) * dk, kz = (j < N / 2 ? j : j - N) * dk, k = Math.hypot(kx, kz);
+      if (k < CUT[c] || k >= CUT[c + 1] || k < 1e-4 || k > dk * N * 0.45) continue;
+      const w = Math.sqrt(9.81 * k + 7.4e-5 * k ** 3);                 // 波の速さを決める式（7.4e-5の項は、細かい波に効く表面張力）
+      const dwdk = (9.81 + 2.22e-4 * k * k) / (2 * w), angle = Math.atan2(kz, kx), sea = jonswap(w, wind, fetch);
+      const s = sea.power * spread(wrap(angle - dir), w / sea.peakW);
+      const size = r * Math.sqrt(s * dwdk / k / 2) * dk / Math.SQRT2;   // 強さを、この1マス分の振幅に直す
+      const far = c ? 0 : swell / 4 * Math.sqrt(share(kx, kz) / total / 2), both = Math.hypot(size, far);   // うねりは、高さがswell(m)になる振幅にする
+      h0[(j * N + i) * 2] = both * Math.cos(a); h0[(j * N + i) * 2 + 1] = both * Math.sin(a);
+    }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {          // 逆向きの波も隣に入れておく（結果を実数にするため）
+      const a = (j * N + i) * 2, b = (((N - j) % N) * N + ((N - i) % N)) * 2, q = (j * N * 3 + c * N + i) * 4;
+      out[q] = h0[a]; out[q + 1] = h0[a + 1]; out[q + 2] = h0[b]; out[q + 3] = -h0[b + 1];
+    }
+  }
+  spectrum.needsUpdate = true;
+  assemblePass.uniforms.uFoamAt.value = 0.72 + Math.min(wind, 20) * 0.006;   // 風が強いほど、砕けやすくする
+}
+
+const FFT_GLSL = `
+  #define TAU 6.28318531
+  const int N = ${N};
+  layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
+  vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }   // 複素数の掛け算
+  vec2 mulI(vec2 a) { return vec2(-a.y, a.x); }                                             // iを掛ける
+`;
+const workTarget = () => new THREE.WebGLMultipleRenderTargets(N * 3, N, 2, {
+  type: FULL_FLOAT ? THREE.FloatType : THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false,
+});
+let work = workTarget(), spare = workTarget();
+// 時刻tの波：波ごとに、決まった速さで位相を回す
+const evolvePass = makePass(FFT_GLSL + `
+  uniform sampler2D tH0; uniform float uTime; uniform vec3 uPatch;
+  void main() {
+    ivec2 id = ivec2(gl_FragCoord.xy); int c = id.x / N; ivec2 n = ivec2(id.x - c * N, id.y);
+    n -= N * ivec2(greaterThanEqual(n, ivec2(N / 2)));
+    vec2 k = TAU * vec2(n) / uPatch[c]; float len = length(k);
+    o0 = o1 = vec4(0.0);
+    if (len < 1e-4) return;
+    vec4 h0 = texelFetch(tH0, id, 0);
+    float w = sqrt(9.81 * len + 7.4e-5 * len * len * len) * uTime; vec2 e = vec2(cos(w), sin(w));
+    vec2 h = cmul(h0.xy, e) + cmul(h0.zw, vec2(e.x, -e.y)), ih = mulI(h), d = k / len;
+    // 実数になる結果を2つずつ、1つの複素数に詰める。8種類の量が、2枚の画像で一度に求まる
+    o0 = vec4(ih * d.x + mulI(ih * d.y), h - mulI(h) * (k.x * d.y));                    // 横のずれx・z、高さ・ずれの傾きxz
+    o1 = vec4(ih * k.x + mulI(ih * k.y), -h * (k.x * d.x) - mulI(h) * (k.y * d.y));      // 高さの傾きx・z、ずれの傾きxx・zz
+  }`, { tH0: { value: spectrum }, uTime: { value: 0 }, uPatch: { value: new THREE.Vector3(...PATCH) } });
+// 逆FFTの1段：離れた2点を組み合わせて足す。横にlog2(N)回、縦にlog2(N)回くり返す
+const butterflyPass = makePass(FFT_GLSL + `
+  uniform sampler2D tA, tB; uniform int uHalf; uniform bool uVertical;
+  void main() {
+    ivec2 id = ivec2(gl_FragCoord.xy);                                 // いま書いている画素
+    int base = uVertical ? 0 : id.x / N * N, i = uVertical ? id.y : id.x - base;
+    int j = i / (2 * uHalf) * uHalf + i % uHalf;
+    ivec2 p = uVertical ? ivec2(id.x, j) : ivec2(base + j, id.y);      // 組にする1点目
+    ivec2 q = p + (uVertical ? ivec2(0, N / 2) : ivec2(N / 2, 0));     // 2点目は、画像の半分だけ先
+    float a = TAU * float(i % (2 * uHalf)) / float(2 * uHalf);
+    vec2 w = vec2(cos(a), sin(a));                                     // 2点目を、この角度だけ回してから足す
+    vec4 b0 = texelFetch(tA, q, 0), b1 = texelFetch(tB, q, 0);
+    o0 = texelFetch(tA, p, 0) + vec4(cmul(w, b0.xy), cmul(w, b0.zw));
+    o1 = texelFetch(tB, p, 0) + vec4(cmul(w, b1.xy), cmul(w, b1.zw));
+  }`, { tA: { value: null }, tB: { value: null }, uHalf: { value: 1 }, uVertical: { value: false } });
+
+// まとめ：3枚に分け、位置のずれ・傾き・泡にする。泡は前のフレームを読むので、2組を交互に使う
+const waveTarget = () => {
+  const target = new THREE.WebGLMultipleRenderTargets(N, N, 2, {
+    type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
+    wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true,
+  });
+  target.texture.forEach((x) => { x.generateMipmaps = true; x.anisotropy = 8; });
+  return target;
+};
+const waves = PATCH.map(() => [waveTarget(), waveTarget()]);
+const assemblePass = makePass(FFT_GLSL + `
+  uniform sampler2D tA, tB, tPrev; uniform int uIndex; uniform float uChop, uDt, uFoamAt;
+  void main() {
+    ivec2 id = ivec2(gl_FragCoord.xy), p = id + ivec2(uIndex * N, 0);
+    vec4 a = texelFetch(tA, p, 0), b = texelFetch(tB, p, 0);
+    vec2 s = 1.0 + uChop * b.zw;
+    float area = s.x * s.y - uChop * uChop * a.w * a.w;                  // 面の縮み具合。0に近いほど、波が巻き込んで砕けている
+    float foam = texelFetch(tPrev, id, 0).a * exp(-uDt * 0.3);           // 前のフレームの泡を、少しずつ薄める
+    foam = clamp(foam + max(0.0, uFoamAt - area) * 20.0 * uDt, 0.0, 1.0);
+    vec2 slope = b.xy / max(s, 0.25);
+    o0 = vec4(a.x * uChop, a.z, a.y * uChop, uIndex == 2 ? 0.0 : foam);
+    o1 = vec4(slope, slope * slope);                                     // 傾きと、その2乗。縮小した画像から、ばらつきを求めるのに使う
+  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.78 } });
+
+// 海面のシェーダーが読む値。bindWaves()で、できたばかりの組に差し替える
+const waveUniforms = {
+  tDisp0: { value: null }, tDisp1: { value: null }, tDisp2: { value: null },
+  tSlope0: { value: null }, tSlope1: { value: null }, tSlope2: { value: null }, uPatch: { value: new THREE.Vector3(...PATCH) },
+  uUse: { value: new THREE.Vector3(1, 1, 1) },   // 3枚のそれぞれを使うか（1か0）
+};
+let waveSide = 0;
+function updateWaves(t, dt) {
+  evolvePass.uniforms.uTime.value = t;
+  drawPass(evolvePass, work);
+  const u = butterflyPass.uniforms;
+  for (const vertical of [false, true]) for (let half = 1; half < N; half *= 2) {
+    u.tA.value = work.texture[0]; u.tB.value = work.texture[1]; u.uHalf.value = half; u.uVertical.value = vertical;
+    drawPass(butterflyPass, spare);
+    [work, spare] = [spare, work];
+  }
+  const v = assemblePass.uniforms;
+  v.tA.value = work.texture[0]; v.tB.value = work.texture[1]; v.uDt.value = dt;
+  waves.forEach((pair, c) => {
+    v.uIndex.value = c; v.tPrev.value = pair[waveSide].texture[0];
+    drawPass(assemblePass, pair[1 - waveSide]);
+    waveUniforms['tDisp' + c].value = pair[1 - waveSide].texture[0];
+    waveUniforms['tSlope' + c].value = pair[1 - waveSide].texture[1];
+  });
+  waveSide = 1 - waveSide;
+}
