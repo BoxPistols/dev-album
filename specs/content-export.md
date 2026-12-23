@@ -21,7 +21,7 @@
 4. 描画結果の`<main>`を、`client/src/export/html-to-markdown.ts`でMarkdownに直す。TSXのソースは読まない
 5. 描画結果から本文を戻せない部品と、本文でない部品は、書き出しのときだけ`client/src/export/stubs/`の置き換えに差し替える。置き換えは元の部品と同じ相対パスに置き、元の部品のpropsの型をそのまま受け取る
    - 内容を素直なHTMLで出すもの: `CodeBlock`・`CodePreview`・`CodingChallenge`・`LiveEditor`・`Quiz`・`Faq`・`InfoBox`・`WhyNowBox`・`MermaidDiagram`・`ReferenceLinks`・`SliderChallenge`・Three.jsの`Demo`（`features/threejs/Demo.tsx`）
-   - 位置と説明だけを1行で残すもの: `ThreePreview`・`SketchFrame`・`previewOnly`の`CodePreview`
+   - 位置と説明だけを1行で残すもの: `SketchFrame`・`previewOnly`の`CodePreview`
    - 何も出さないもの: `Navigation`・`ChatWidget`・`PageNavigation`・`BookmarkButton`・`StepIndicator`・`SectionBadge`・`PageNotes`・`PageToc`・`OSToggle`など
 6. OSの選択で本文を出し分けるページ（`useOS`・`usePlatform`を読むページ）は、macOSとWindowsの両方で描画する。同じブロックは1回だけ出し、違う部分だけを「macOSの場合」「Windowsの場合」に分けて並べる
 7. 各ページを`dist/public/<path>.md`に書く。先頭にfrontmatter（`title`・`url`・`manual`・`manualId`・`section`・`sectionId`・`exportedOn`）を置く
