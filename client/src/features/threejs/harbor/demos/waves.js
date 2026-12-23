@@ -24,10 +24,10 @@ const water = new THREE.ShaderMaterial({
     varying float vSide;                               // 水面は0。側面は、底へ向かって1へ
     void main() {
       bool outside = max(abs(position.x), abs(position.z)) > 4.0;
-      vAt = clamp(position, -4.0, 4.0);
-      vAt.y = outside ? -4.0 : wave(vAt.xz, 9).x;      // 外側の1列は底まで下げて、側面にする
+      vAt = (modelMatrix * vec4(clamp(position, -4.0, 4.0), 1.0)).xyz;
+      vAt.y += outside ? -4.0 : wave(vAt.xz, 9).x;      // 外側の1列は底まで下げて、側面にする
       vSide = outside ? 1.0 : 0.0;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(vAt, 1.0);
+      gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.0);
     }`,
   fragmentShader: `${WAVE}
     varying vec3 vAt;
@@ -57,9 +57,13 @@ scene.add(new THREE.Mesh(board, water));
 
 // ---- 見る位置と、値の反映 ----
 scene.background = new THREE.Color(0x1b2b36);
-const far = 12 * Math.max(1, 1.35 / camera.aspect);    // 縦長の画面では、離れて見る
-Object.assign(view, { r: far, theta: 0.55, phi: 1.08 }).target.set(0, -1.9, 0);
-placeCamera();
+Object.assign(view, { theta: 0.55, phi: 1.08 }).target.set(0, -1.9, 0);
+const stepBack = () => {
+  view.r = 12 * Math.max(1, 1.35 / camera.aspect);     // 縦長の画面では、離れて見る
+  placeCamera();
+};
+stepBack();
+window.addEventListener('resize', stepBack);
 listen({ amp: 0.3, wire: false }, ({ amp, wire }) => {
   uniforms.uAmp.value = amp;
   water.wireframe = wire;

@@ -101,7 +101,11 @@ function buildSides(values = depth) {
 }
 
 // ---- 見る位置：模型（幅size・上端top・下端bottom）が枠の中央に収まる所まで、カメラを近づける ----
+let fittedAspect;                                  // カメラを合わせたときの、枠の縦横比
 function fitView(size, top, bottom, margin = 0.9) {
+  fittedAspect = camera.aspect;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
   const corners = [];
   for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) for (const y of [top, bottom]) {
     corners.push(new THREE.Vector3(x * size, y, z * size));
@@ -123,3 +127,8 @@ function fitView(size, top, bottom, margin = 0.9) {
 }
 Object.assign(view, { theta: 0.62, phi: 0.98 });
 fitView(SIZE, 0.35, BASE_Y);
+// 枠が縦長に変わったとき（スマートフォンの全画面など）は、映る範囲を広げて、模型の左右を切らない
+window.addEventListener('resize', () => {
+  camera.zoom = Math.min(1, camera.aspect / fittedAspect);
+  camera.updateProjectionMatrix();
+});

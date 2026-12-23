@@ -17,5 +17,7 @@ function paintByDepth(geo, step = 0) {
     colorOfDepth(depth[i], c, step);
     col.set([c.r, c.g, c.b], i * 3);
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const { color } = geo.attributes;                                // 前に塗った色
+  if (color) color.copyArray(col).needsUpdate = true;              // あれば、同じ場所へ書き写す
+  else geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }

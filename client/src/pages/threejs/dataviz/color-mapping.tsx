@@ -114,7 +114,7 @@ export default function DatavizColorMappingPage() {
       </p>
       <CodeBlock language="js" title="格子の目ごとに色を決めて、頂点色の配列を作る" code={excerpt(HARBOR.colors, "function paintByDepth(geo, step = 0)", "geo.setAttribute('color'") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        <code>geo</code>は地形の形、<code>depth</code>は水深の配列、<code>N</code>は格子の一辺の目の数です。色の区切りを変えたときは、この関数だけを呼び直します。頂点の位置は変わらないので、形は作り直しません。色は頂点の間で補間されるため、段の境目は、となりの頂点までの約4mの幅でぼけます。
+        <code>geo</code>は地形の形、<code>depth</code>は水深の配列、<code>N</code>は格子の一辺の目の数です。色の区切りを変えたときは、この関数だけを呼び直します。頂点の位置は変わらないので、形は作り直しません。2回目からは、前の配列へ色を書き写し、<code>needsUpdate</code>でGPUへ送り直します。毎回新しい<code>BufferAttribute</code>に替えると、ブラウザーが片付けるまで、前の色の分のメモリも残ります。色は頂点の間で補間されるため、段の境目は、となりの頂点までの約4mの幅でぼけます。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">色の補間とカラーマップ</h2>

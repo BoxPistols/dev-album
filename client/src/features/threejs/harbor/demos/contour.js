@@ -78,6 +78,8 @@ function evenly(line, gap) {
     for (; ahead <= long; ahead += gap) out.push(from.clone().lerp(to, ahead / long));
     ahead -= long;
   }
+  const end = line.at(-1);                           // 端数が出たら、最後の点も入れる。輪の継ぎ目が閉じる
+  if (out.at(-1).distanceTo(end) > gap / 10) out.push(end.clone());
   return out;
 }
 

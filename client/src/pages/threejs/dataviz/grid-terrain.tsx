@@ -145,7 +145,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       <p className="text-muted-foreground mb-4 leading-relaxed">
         模型にしたのは一辺1000mの範囲で、深さは最大で約28mです。実際の縮尺のままでは、ほぼ平らな板に見えます。そこで、深さの方向だけを6倍に伸ばしています（高さの強調）。起伏を読み取りやすくする代わりに、斜面は実際より急に見えます。5度の斜面は、6倍では約28度です。見る人が実際の急さと取り違えないように、画面に倍率を出しておきます。
       </p>
-      <CodeBlock language="js" title="水深の配列から、地形の形を作る" code={excerpt(HARBOR.terrain, "function buildTerrain(material", "geo.computeVertexNormals();")} />
+      <CodeBlock language="js" title="水深の配列から、地形の形を作る" code={excerpt(HARBOR.terrain, "function buildTerrain(material", "geo.computeVertexNormals();") + "\n  // …この形にmaterialを付けたMeshを返す（影と、くぼみの暗さの設定もここで行う）\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>buildTerrain</code>は、水深の配列から、頂点・三角形・法線をまとめて作ります。
         <code>across</code>は、目の番号を3Dの位置に直す関数です。模型の幅は10なので、-5〜5の値になります。

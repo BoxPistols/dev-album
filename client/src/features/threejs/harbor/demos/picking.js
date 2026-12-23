@@ -27,7 +27,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <style>
     .card, .tag { position: fixed; border-radius: 8px; background: rgba(255, 255, 255, .92);
       color: #16242c; font: 12px/20px system-ui, sans-serif; }
-    .card { padding: 6px 10px; }
+    .card { padding: 6px 10px; z-index: 1; }       /* 3Dの点に付いて動くラベルより、手前に置く */
     .tag { left: 0; top: 0; padding: 0 8px; font-weight: 600; white-space: nowrap;
       pointer-events: none; }
     .dark { background: #16242c; color: #fff; }
@@ -59,9 +59,10 @@ function addTag(look, text = '', at = new THREE.Vector3()) {
 }
 onFrame.push(() => {
   camera.updateMatrixWorld();
+  const box = canvas.getBoundingClientRect();
   for (const { el, at } of tags) {                 // 3Dの位置を、画面の位置へ直す
-    const p = at.clone().project(camera);          // 画面の端が-1と1になる座標
-    const x = (p.x + 1) / 2 * window.innerWidth, y = (1 - p.y) / 2 * window.innerHeight;
+    const p = at.clone().project(camera);          // canvasの端が-1と1になる座標
+    const x = box.left + (p.x + 1) / 2 * box.width, y = box.top + (1 - p.y) / 2 * box.height;
     el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
   }
 });
@@ -117,12 +118,14 @@ function readSpot(cell) {
 }
 
 // ---- 断面：2点の間を、格子の目と同じ細かさに分けて、水深を読む ----
-// 目と目の間は、周りの4つの目の値を割合で混ぜる（双線形補間）。1つでも陸なら、NaNになる
+// 目と目の間は、周りの4つの目の値を割合で混ぜる（双線形補間）。混ぜる目が1つでも陸なら、NaNになる
 function depthBetween(x, z) {
   const ix = Math.min(N - 2, Math.floor(x)), iz = Math.min(N - 2, Math.floor(z));
   const u = x - ix, v = z - iz;
-  const row = (k) => depth[k * N + ix] * (1 - u) + depth[k * N + ix + 1] * u;
-  return row(iz) * (1 - v) + row(iz + 1) * v;
+  // 割合が0の目は混ぜない。0 * NaNもNaNなので、混ぜると、海の目の値まで消える
+  const mix = (a, b, t) => (t === 0 ? a : t === 1 ? b : a * (1 - t) + b * t);
+  const row = (k) => mix(depth[k * N + ix], depth[k * N + ix + 1], u);
+  return mix(row(iz), row(iz + 1), v);
 }
 function readLine(a, b) {
   const cells = Math.hypot(b.ix - a.ix, b.iz - a.iz), count = Math.ceil(cells);
@@ -220,7 +223,7 @@ function drawChart() {
   renderer.shadowMap.needsUpdate = true;
 }
 slider.addEventListener('input', drawChart);
-window.addEventListener('resize', drawChart);
+window.addEventListener('resize', () => stretch(model.scale.y));   // 枠の大きさに、模型と図を合わせ直す
 
 // ---- 操作：クリックで水深を読む。断面を取るときは、2回のクリックで両端を決める ----
 const params = { section: false, exag: EXAG };
@@ -248,8 +251,16 @@ function chooseEnd(cell) {
   drawChart();
   readout.textContent = `断面を表示。最も浅い所は${depthText(line[slider.value].d)}`;
 }
+// 始点だけ選んでやめたとき：前の断面と、旗の水深の表示に戻す
+function cancelCut() {
+  start = null;
+  figure.hidden = ends[1].el.hidden = false;
+  cut.visible = dot.visible = true;
+  drawCut();
+  readSpot(spot);
+}
 canvas.addEventListener('pointerdown', (e) => {
-  downAt = e.button === 0 ? [e.clientX, e.clientY] : null;
+  downAt = e.button === 0 && e.isPrimary ? [e.clientX, e.clientY] : null;
 });
 canvas.addEventListener('pointerup', (e) => {
   // 押した所から動いて離したときは、クリックではなくドラッグ（視点の回転）
@@ -294,7 +305,10 @@ function stretch(rate) {
 }
 Object.assign(view, { theta: 1, phi: 0.86 });
 stretch(1);
+let choosing = false;                              // 「断面を取る」が、直前までオンだったか
 listen(params, ({ section, exag }) => {
+  if (choosing && !section && start) cancelCut();
+  choosing = section;
   guide.textContent = section ? '2回のクリックで、断面の両端を決める'
     : 'クリック：水深を読む　Shift+クリック2回：断面';
   if (model.scale.y !== exag / EXAG) stretch(exag / EXAG);

@@ -95,7 +95,7 @@ export default function DatavizPickingPage() {
       </p>
       <CodeBlock language="js" title="押した位置と離した位置を比べる" code={excerpt(HARBOR.pickingDemo, "canvas.addEventListener('pointerdown'", "if (cell) (params.section") + "\n});"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        境目の5pxは、押している間に手や指がわずかに動く分を見込んで選んだ値です。<code>e.button</code>が0でないボタン（右クリックなど）は数えません。
+        境目の5pxは、押している間に手や指がわずかに動く分を見込んで選んだ値です。<code>e.button</code>が0でないボタン（右クリックなど）は数えません。<code>e.isPrimary</code>は、最初に触れた指かどうかです。2本の指で近づいたり離れたりしたときに、2本目の指をクリックと数えないように確かめます。
         <code>readSpot</code>は旗を動かして水深を読む関数、<code>chooseEnd</code>は断面の端を決める関数です。<code>start</code>には、始点を選んでから終点を選ぶまでの間だけ、始点が入っています。
         <code>pointer</code>で始まるイベントはマウス・指・ペンに共通なので、スマートフォンでもこのまま動きます。スマートフォンにはShiftキーが無いため、「断面を取る」の切り替えを用意しました。
       </p>
@@ -123,7 +123,8 @@ export default function DatavizPickingPage() {
         <code>readLine</code>が返す点は、始点からの距離<code>m</code>・水深<code>d</code>・3Dの位置<code>at</code>の組です。<code>cells</code>は2点の距離を目の数で、<code>CELL</code>は目の間隔をmで表した値です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        陸の目には、水深の代わりに<code>NaN</code>が入っています。<code>NaN</code>を混ぜた結果は<code>NaN</code>になるので、4つの目のうち1つでも陸なら、その点は陸として扱われます。陸を0mとして混ぜると、岸のそばに、測っていない浅瀬がデータとして現れます。
+        陸の目には、水深の代わりに<code>NaN</code>が入っています。<code>NaN</code>を混ぜた結果は<code>NaN</code>になるので、混ぜる目のうち1つでも陸なら、その点は陸として扱われます。陸を0mとして混ぜると、岸のそばに、測っていない浅瀬がデータとして現れます。
+        <code>mix</code>が、割合が0の目を先に除いているのは、<code>0 * NaN</code>も<code>NaN</code>になるためです。点がちょうど海の目の上にあるときは、隣が陸でも、その目の値を返します。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">3Dの断面は、細い管と半透明の幕で描く</h2>

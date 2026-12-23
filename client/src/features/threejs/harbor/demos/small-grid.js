@@ -170,7 +170,11 @@ listen(params, ({ cell, flip }) => {
 // 望遠のレンズにして離れると、手前と奥の大きさの差が小さくなり、番号を追いやすい
 camera.fov = 26;
 camera.updateProjectionMatrix();
-Object.assign(view, { theta: 0.42, phi: 0.78, minR: 5, maxR: 26 });
-view.r = Math.max(12, 14.2 / camera.aspect);         // 縦に長い枠では、横幅が収まるまで離れる
+Object.assign(view, { theta: 0.42, phi: 0.78, minR: 5, maxR: 34 });
 view.target.set(0.1, 0.15, 0.1);
-placeCamera();
+const stepBack = () => {
+  view.r = Math.max(12, 14.2 / camera.aspect);       // 縦に長い枠では、横幅が収まるまで離れる
+  placeCamera();
+};
+stepBack();
+window.addEventListener('resize', stepBack);

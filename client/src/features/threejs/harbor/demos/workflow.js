@@ -199,7 +199,8 @@ function report(days) {
 onFrame.push(() => {
   camera.updateMatrixWorld();
   const p = spot.position.clone().project(camera), box = verdict.getBoundingClientRect();
-  const x = (p.x + 1) / 2 * window.innerWidth, y = (1 - p.y) / 2 * window.innerHeight;
+  const { left, top, width, height } = canvas.getBoundingClientRect();
+  const x = left + (p.x + 1) / 2 * width, y = top + (1 - p.y) / 2 * height;
   leader.setAttribute('d', `M${Math.min(x, box.right - 8)} ${box.bottom}L${x} ${y}`);
 });
 
