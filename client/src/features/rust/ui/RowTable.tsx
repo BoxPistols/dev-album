@@ -33,7 +33,7 @@ export default function RowTable({
             <tr key={i} className="align-top">
               <th
                 scope="row"
-                className="break-words px-3 py-2 font-medium text-foreground"
+                className="w-1/3 break-words px-3 py-2 font-medium text-foreground"
               >
                 {name}
               </th>

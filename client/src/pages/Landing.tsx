@@ -142,7 +142,7 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
     ],
   },
   rust: {
-    tagline: "カードの明細から毎月の支払いを見つけるアプリを作り、自分のURLで公開するところまで進める",
+    tagline: "カードの明細から毎月の支払いを見つけるアプリを、図で確かめながら作り、自分のURLで公開するところまで進める",
     topics: [
       "完成したアプリをブラウザで試す",
       "所有権 / 借用 / コンパイルエラーの直し方",
