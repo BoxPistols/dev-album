@@ -53,7 +53,7 @@ export default function YearWalk() {
                   {month}
                   <span className="flex items-center gap-1 text-xs">
                     <Icon size={14} aria-hidden="true" className="shrink-0" />
-                    {count ? `${count}か月目` : "支払いなし"}
+                    {count ? `${count}か月目` : "なし"}
                   </span>
                 </li>
               );

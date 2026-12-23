@@ -53,7 +53,7 @@ const STATE: Record<VarState, { icon: LucideIcon; label: string }> = {
 /** 変数と値の箱の高さと間隔。間の線の位置を計算するため固定する */
 const ROW = 64;
 const GAP = 12;
-const LINK_WIDTH = 56;
+const LINK_WIDTH = 36;
 const centerOf = (index: number) => index * (ROW + GAP) + ROW / 2;
 
 /** rowsは、進めても高さが変わらないように、いちばん多い段階の行数を渡す */
@@ -82,7 +82,7 @@ function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
               <li
                 key={variable.name}
                 style={{ height: ROW }}
-                className={`flex flex-col justify-center rounded-lg border px-3 ${inactive ? "border-dashed border-border bg-muted" : "border-border bg-card"}`}
+                className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${inactive ? "border-dashed border-border bg-muted" : "border-border bg-card"}`}
               >
                 <span
                   className={`font-mono text-sm font-bold ${inactive ? "text-muted-foreground line-through" : "text-foreground"}`}
@@ -132,7 +132,7 @@ function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
             <li
               key={i}
               style={{ height: ROW }}
-              className={`flex flex-col justify-center rounded-lg border px-3 ${value.freed ? "border-dashed border-border bg-muted" : "border-primary bg-card"}`}
+              className={`flex flex-col justify-center rounded-lg border px-2 md:px-3 ${value.freed ? "border-dashed border-border bg-muted" : "border-primary bg-card"}`}
             >
               <span
                 className={`font-mono text-sm font-bold ${value.freed ? "text-muted-foreground line-through" : "text-foreground"}`}

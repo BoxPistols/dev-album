@@ -103,11 +103,11 @@ export default function Entrances() {
           <Change kind="add" code="pub struct Meisai" />
         </ul>
         <ul className="mt-3 grid grid-cols-2 gap-3">
-          <li className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
+          <li className="min-w-0 break-words rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
             <code className="mb-1 block text-foreground">src/csv.rs</code>
             明細を読む。変えない
           </li>
-          <li className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
+          <li className="min-w-0 break-words rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
             <code className="mb-1 block text-foreground">src/summary.rs</code>
             集計する。計算は変えない
           </li>

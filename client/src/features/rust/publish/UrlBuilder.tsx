@@ -72,7 +72,7 @@ export default function UrlBuilder({
         <legend className="mb-2 text-xs text-muted-foreground">
           GitHubへのつなぎ方（下のコマンドの送り先が変わります）
         </legend>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           {VIA.map(({ value, label }) => (
             <label key={value} className={CHOICE_ROW}>
               <input

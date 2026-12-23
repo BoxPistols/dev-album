@@ -99,7 +99,7 @@ export default function RowMapper() {
           </span>
         </Cell>
         <Cell style={at(1, LINE.shop)} active={is("shop")}>
-          {JSON.stringify(cells[1])}
+          <span className="break-all">{JSON.stringify(cells[1])}</span>
         </Cell>
         <Cell style={at(1, LINE.yen)} active={is("yen")}>
           {JSON.stringify(cells[2])}
