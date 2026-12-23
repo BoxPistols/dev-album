@@ -43,13 +43,14 @@ async function recordDemo(page: Page) {
   });
 }
 
-/** ページを開き、最初のデモを画面の中に入れて（外にある間は描かない）、何枚か描けるまで待つ */
-export async function openDemo(page: Page, path: string): Promise<Frame> {
+/** ページを開き、デモを画面の中に入れて（外にある間は描かない）、何枚か描けるまで待つ。題名を渡さなければ、最初のデモを開く */
+export async function openDemo(page: Page, path: string, title?: string): Promise<Frame> {
   await recordDemo(page);
   await page.goto(path);
   // デモの枠は画面に近づくまで作られず、その間は課題のプレビューがページの最初の枠になる。
-  // 取り違えないように、「止める」ボタンと同じ箱の中から探す
-  const box = page.getByRole("button", { name: /^(止める|動かす)$/ }).first().locator("xpath=ancestor::div[2]");
+  // 取り違えないように、題名か「止める」ボタンのある行の、外側の箱の中から探す
+  const inBar = title ? page.getByText(title, { exact: true }) : page.getByRole("button", { name: /^(止める|動かす)$/ });
+  const box = inBar.first().locator("xpath=ancestor::div[2]");
   await box.scrollIntoViewIfNeeded();
   const iframe = box.locator("iframe");
   await expect(iframe).toBeVisible({ timeout: 30_000 });

@@ -74,6 +74,105 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/",
   },
   {
+    id: "2026-12-23-threejs-dataviz-overview",
+    date: "2026-12-23",
+    title: "データ可視化編の題材を、段階を追って組み立てる港の模型に改訂",
+    description:
+      "計測した水深から作った石こうの模型に、色・影・水・町を順に足して見比べられるようにした。どの段階をどのページで作るかも、一覧で示している。",
+    category: "update",
+    link: "/threejs/dataviz/overview",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-grid-terrain",
+    date: "2026-12-23",
+    title: "格子データの地形に、細かさと三角形の辺を見る操作を追加",
+    description:
+      "4×4の小さな格子で1マスを2つの三角形で埋める手順を確かめてから、港の地形で細かさと高さの強調を動かせる。細かさごとに見えるものの表と、切り口の作り方も足した。",
+    category: "update",
+    link: "/threejs/dataviz/grid-terrain",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-color-mapping",
+    date: "2026-12-23",
+    title: "水深の色分けを、凡例と同じ色で読める形に改訂",
+    description:
+      "光を当てても塗った色からずれにくいように、光の強さを決める手順を足した。等深線は、データをならし、1本の線につないで深さの数字を付けるところまで扱う。",
+    category: "update",
+    link: "/threejs/dataviz/color-mapping",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-shading",
+    date: "2026-12-23",
+    title: "陰影と影のページに、環境光とくぼみの暗さを追加",
+    description:
+      "光を1つずつ足しながら、砂の波・港の壁・底の隅が順に読めるようになる様子を見比べられる。影の縞とずれは、解像度とbiasを動かして確かめられる。",
+    category: "update",
+    link: "/threejs/dataviz/shading",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-glsl-basics",
+    date: "2026-12-23",
+    title: "GLSL入門に、板を波打たせて水に見せるデモを追加",
+    description:
+      "平らな板の頂点を動かし、空と太陽を映して、海から切り出した水に見せる。海底の色・光・等深線・光る帯を1つのシェーダーで描くデモも、役割ごとに分けて説明している。",
+    category: "update",
+    link: "/threejs/dataviz/glsl-basics",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-underwater",
+    date: "2026-12-23",
+    title: "水面と水中の表現に、海へ潜るデモを追加",
+    description:
+      "色の失われ方・光の揺らぎ・光の筋を1つずつ切り替えて、水中の見え方を決める光を確かめられる。模型の水は、屈折と、深さに応じて濃くなる色を計算する作りにした。",
+    category: "update",
+    link: "/threejs/dataviz/underwater",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-particles",
+    date: "2026-12-23",
+    title: "粒子と光の筋に、頂点シェーダーで泳がせる魚の群れを追加",
+    description:
+      "魚の数と速さを変えながら、群れの向きと体のくねりを時刻だけで決める書き方を確かめられる。漂う粒のデモでは、動きをCPUとGPUのどちらで計算するかを切り替えて、処理の時間を比べられる。",
+    category: "update",
+    link: "/threejs/dataviz/particles",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-picking",
+    date: "2026-12-23",
+    title: "クリックで読むページに、断面図とキーボードの操作を追加",
+    description:
+      "2点の間の断面を3Dと図の両方に出し、必要な水深に足りない区間を斜線と文字で示す。地点は、Shift+矢印キーとEnterでも選べる。",
+    category: "update",
+    link: "/threejs/dataviz/picking",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-react",
+    date: "2026-12-23",
+    title: "ReactとThree.jsの分担を、ページの中で動く港の模型で改訂",
+    description:
+      "作成・値の受け渡し・破棄のどれが起きたかを、操作のたびに記録で確かめられる。GPUに残る形の数も出るので、片付けの漏れが数字で分かる。",
+    category: "update",
+    link: "/threejs/dataviz/react",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-performance",
+    date: "2026-12-23",
+    title: "測って軽くするページに、描画の工夫ごとの負荷の表を追加",
+    description:
+      "格子の細かさ・影・水・画素の密度を1つずつ変えて、fpsやドローコールを記録できる。影・環境光・屈折・後処理が、どの仕事をどれだけ増やすかも並べている。",
+    category: "update",
+    link: "/threejs/dataviz/performance",
+  },
+  {
+    id: "2026-12-23-threejs-dataviz-workflow",
+    date: "2026-12-23",
+    title: "業務の画面に組み込むページを、3つのデータを重ねるデモで改訂",
+    description:
+      "漁船・測量船・推定の値を、色と斜線で描き分けた模型で見られる。計測した日数を変えると、使うデータと区画の判定が切り替わる。",
+    category: "update",
+    link: "/threejs/dataviz/workflow",
+  },
+  {
     id: "2026-12-23-threejs-practical-r3f-drei",
     date: "2026-12-23",
     title: "dreiの部品を、灯台守の家の模型で試せる形に改訂",

@@ -1,55 +1,62 @@
 # specs/threejs-dataviz.md — Three.jsマニュアル / データ可視化編
 
 ## 概要
-Three.jsマニュアルに「データ可視化編」を新設する。題材は架空の漁港の海底地形と、測量船・漁船の計測データ。
-格子データを3Dにする流れから、陰影・GLSL・水中の表現・操作・Reactとの分担・性能の測り方までを、素のThree.jsで順に組み立てる。
-既存の基礎編（シーン・カメラ・ジオメトリ・マテリアル・ライト）を前提にし、同じ内容は繰り返さずリンクで参照する。
+題材は、架空の漁港の海底地形と、測量船・漁船の計測データ。
+格子データを3Dにする流れから、色・陰影・GLSL・水中の表現・粒子・操作・Reactとの分担・性能の測り方までを、素のThree.jsで順に組み立てる。
+デモは、同じ港の模型を部品に分けて作り、必要な部品だけをつないで動かす。水中のデモは、海のシェーダー編の空・波・海面の部品の上に、水中の光と海底の景色を足す。
+基礎編（シーン・カメラ・ジオメトリ・マテリアル・ライト）を前提にし、同じ内容は繰り返さずリンクで参照する。
 完成形のReactアプリ（業務の画面と技術ガイド）はNetlifyで公開し、「業務の画面に組み込む」のページからデモと技術ガイドにリンクする。ソースは非公開のリポジトリに置くため、リポジトリへのリンクは載せない。
 
 ## 入力
-- マニュアル: `threejs`、sectionId: `dataviz`（title「データ可視化編」）、既存の開発編の後ろに置く
-- 追加ページ（stepは既存末尾の直後から連番、パスは `/threejs/dataviz/<slug>`）
-  1. `overview` 計測データを3Dで読む — 題材・全体像・各ページで作るもの
-  2. `grid-terrain` 格子データから地形を作る — BufferGeometry、頂点と面、法線、高さの強調、欠損値
-  3. `color-mapping` 値を色で表す — 頂点色、色の補間、色空間、凡例、等深線
-  4. `shading` 陰影と影で起伏を読ませる — 法線と光、シャドウマップ、bias、影の範囲
-  5. `glsl-basics` GLSL入門 — ShaderMaterial、attribute / uniform / varying、頂点とフラグメント
-  6. `underwater` 水面と水中の表現 — 波とフレネル、onBeforeCompile、深さによる減光、フォグ
-  7. `particles` 粒子と光の筋 — Points、加算合成、透明物の描画順、動きをGPUで計算する
-  8. `picking` クリックで読む — Raycaster、画面→3D→格子、断面図
-  9. `react` ReactとThree.jsの分担 — 作成と破棄、Strict Mode、UIの値を渡す、R3Fとの使い分け
-  10. `performance` 測って軽くする — renderer.info、fpsと処理時間、dispose、解像度の比較、CPUからGPUへ、コンテキストの消失、LODの考え方
-  11. `workflow` 業務の画面に組み込む — 新旧データの重ね合わせ、判定、モックAPI（422 / 409）、完成形への道筋
+- マニュアル: `threejs`、sectionId: `dataviz`（title「データ可視化編」）。パスは`/threejs/dataviz/<slug>`。並びと題名は変えない
 
-## 処理フロー
-1. `client/src/lib/navigation.ts` にSectionInfo 1件とPageInfo 11件を追加
-2. `client/src/lib/navigation.test.ts` の総ページ数とthreejsのページ数を更新
-3. `client/src/App.tsx` にlazy importとRouteを11件追加
-4. `client/src/pages/threejs/dataviz/*.tsx` を作る（既存ページの構造と部品に合わせる）
-5. `client/src/lib/searchIndex.ts` に検索語を追加
-6. `client/src/data/announcements.ts` の先頭にお知らせを追加（1ページ1件）
-7. Three.jsマニュアルのトップにセクションが出ることを確かめる
+| slug | デモ | 操作 | 説明する内容と部品 |
+|---|---|---|---|
+| `overview` | 港の模型を、作る順に見る | 作る段階 | 題材・全体像・カメラの置き方・まとめて置く方法。`stage`・`land.js` |
+| `grid-terrain` | 4×4の格子／港の地形 | マスの番号・頂点の順、高さの強調・細かさ・陰影・三角形の辺 | 頂点と面・法線・値のない目・切り口・標本化。`data.js`・`terrain.js` |
+| `color-mapping` | 水深で塗り分けた地形と等深線 | 色の区切り・等深線の間隔 | 頂点色・色の補間・色空間・凡例・等深線。`colors.js` |
+| `shading` | 光を1つずつ足す／影の設定 | 光を足す段階・太陽の高さ・環境光、解像度・bias・撮る範囲 | 法線と光・環境光・くぼみの暗さ・シャドウマップ。`studio.js` |
+| `glsl-basics` | 海底を1つのシェーダーで描く／板を水に見せる | 光らせる水深・縁のなめらかさ、波の高さ | attribute / uniform / varying、2つのシェーダー、`fwidth`、エラーの読み方 |
+| `underwater` | 模型の水／海に潜る | 透明さ・さざ波・厚み・描く順、水中の光を1つずつ・濁り・太陽の高さ | 透過と屈折・フレネル・`onBeforeCompile`・減光・散乱・全反射・光の揺らぎと筋。`water.js`・`deep.js` |
+| `particles` | 漂う粒と光の筋／魚の群れ | 粒の数・計算する場所・重ね方、魚の数・泳ぐ速さ | `Points`・GPUでの計算・加算合成・描く順・インスタンシング。`reef.js` |
+| `picking` | クリックで水深を読み、断面を見る | クリック・Shift+矢印キー・Enter、断面、高さの強調 | Raycaster・座標の変換・ラベル・断面図 |
+| `react` | ページの中で動く港の模型 | 高さの強調・水・影・表示・古い形を捨てる | 作成と破棄・Strict Mode・値の受け渡し・R3Fとの使い分け |
+| `performance` | 条件を変えて測る | 細かさ・影を撮る回数・画素の密度・水・記録 | `renderer.info`・描画の工夫ごとの負荷・画素の密度・LODの考え方・コンテキストの消失 |
+| `workflow` | 3つのデータの重ね合わせと、区画の判定 | 漁船が計測した日数 | 新旧のデータの優先順・推定の描き方・判定・モックAPI（422 / 409） |
+
+## 部品の分け方
+| 場所 | 役割 |
+|---|---|
+| `client/src/features/threejs/stage.ts` | 土台（レンダラー・カメラの操作・操作の値の受け取り） |
+| `client/src/features/threejs/harbor/` | 撮影台・水深のデータ・地形と切り口・水深の色・岸の町と船・模型の水。つなぐ順は`index.ts`が決める |
+| `client/src/features/threejs/harbor/demos/` | ページごとの組み立てと、操作の値の反映 |
+| `client/src/features/threejs/sea/deep.js`・`reef.js` | 水中の光、海底の景色（砂・岩・海草・魚・漂う粒） |
+| `client/src/pages/threejs/dataviz/harbor.ts`・`useSeabedScene.ts`・`SeabedViewer.tsx` | `react`と`performance`のページで、npmの`three`を使って直接描く模型 |
 
 ## 書き方の決まり
-- デモは素のThree.js（プレビューのthree@0.160.1 UMD）で書く。UMDにはOrbitControlsが無いので、カメラの回転はコード内に短く書き、仕組みも説明する
-- 1ページで新しく出す概念は3〜4個まで。各概念に「試す」操作（スライダーかコードの書き換え）を付ける
-- 「仕様ではX、実測ではYになることがある」箇所を先に示す（fps、Strict Modeの二重実行、色空間、影のにじみ）
+- デモは素のThree.js（プレビューのthree@0.160.1 UMD）で書く。`react`と`performance`だけは、npmの`three`でページの中に描く
+- 視点の操作は、この編では土台のコードに短く書いて仕組みを説明する。ふだんの開発では`OrbitControls`を使うことも書く
+- 本文に載せるコードは、部品から`excerpt`で抜き出す。書き写さない
+- 数値は、部品のコードを動かして測るか、式から計算する。見やすさで選んだ値は、そう書く
+- 「仕様ではX、実測ではYになることがある」箇所を先に示す（fps、Strict Modeの二重実行、色空間、影の縞とずれ、`renderer.info`の数え方）
 - 架空の題材であることを明記し、実在の企業名・製品名を出さない
-- 日本語と英数字の間に半角スペースを入れない（新しく書く文章とコード内のコメント）
+- 色だけで情報を伝えない。浅い区間・推定した所・判定は、斜線か文字を添える
 
 ## エッジケース
-- WebGLが使えない環境 → プレビューは既存の仕組みでエラーを表示する。本文は読める
-- 重い表現（影・粒子） → 画質を下げる切り替えを同じデモ内に置き、負荷の差を数値で見せる
-- R3Fで書くべきか迷う読者 → `react` ページで判断の基準を示し、既存のR3Fページへつなぐ
+- WebGLが使えない環境 → プレビューは既存の仕組みでエラーを表示する。`react`と`performance`は代わりの文を出す。本文は読める
+- 重い表現（影・粒子・水中の光） → 量か品質を変える操作を同じデモに置く。水中のデモは、計算機の速さに合わせて画像の大きさを自動で選ぶ
+- 動きを減らす設定 → 止めた状態から始める
+- キーボードだけで操作する → 視点は矢印キーと＋−キー、地点はShift+矢印キーとEnterで選べる。スライダーを動かすキーで、ページは移動しない
+- R3Fで書くべきか迷う読者 → `react`のページで判断の基準を示し、実践編のR3Fのページへつなぐ
 
 ## 出力
-- 正常系: 新セクションが目次に出て、11ページが3テーマで描画され、前後のページへ移動できる
-- 異常系: プレビューが失敗してもページ本文と静的なコードは読める
+- 正常系: 11ページが3テーマで描画され、前後のページへ移動できる
+- 異常系: プレビューが失敗しても、ページ本文と静的なコードは読める
 
 ## 完了条件
-- [ ] `pnpm check` が緑
-- [ ] `pnpm test`（navigationの件数、link-integrity、editor-validationを含む）が緑
-- [ ] `pnpm build` が成功
-- [ ] 新ページでaxeのcritical / seriousが0（3テーマ）
-- [ ] 各デモが実ブラウザでエラーなく描画される（Playwrightで全ページを開いて確認）
-- [ ] `pnpm check:prose` が新しい行で通る
+- [ ] `pnpm check`・`pnpm test`・`pnpm build`・`pnpm check:content-export`・`pnpm check:prose`が通る
+- [ ] 部品をつないだコードが構文として読め、各部品がどこかのページで説明されている（`harbor/index.test.ts`）
+- [ ] 部品をつないだコードに、どこにも宣言の無い名前が無い（`missing-names.test.ts`）
+- [ ] 主なデモが実ブラウザでエラーなく描け、キーだけで断面を取れ、日数を変えると判定が切り替わる（`e2e/webgl/dataviz.spec.ts`）
+- [ ] 11ページでaxeのcritical / seriousが0（Light / Dark / Dracula）
+- [ ] 携帯幅で、本文と操作が横にはみ出さない

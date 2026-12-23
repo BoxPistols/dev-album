@@ -26,6 +26,7 @@ function placeCamera() {
     view.target.z + view.r * Math.sin(view.phi) * Math.cos(view.theta)
   );
   camera.lookAt(view.target);
+  camera.updateMatrixWorld();                    // 描く前でも、カメラの位置を計算に使える
 }
 placeCamera();
 // ドラッグか矢印キーで角度を、2本の指・1回クリックした後のホイール・＋－キーで距離を変える
@@ -42,7 +43,7 @@ canvas.style.touchAction = 'pan-y';   // 指を縦に払ったときは、ペー
 canvas.setAttribute('aria-label', '3Dの表示。矢印キーで視点を回し、プラスとマイナスのキーで近づく・離れる');
 const held = new Map();                          // 押している指（マウスなら1つ）と、その位置
 let wheelOn = false;
-const between = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+const fingerGap = () => { const [a, b] = [...held.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
 canvas.addEventListener('pointerdown', (e) => {
   held.set(e.pointerId, [e.clientX, e.clientY]);
   wheelOn = true;
@@ -52,9 +53,9 @@ canvas.addEventListener('pointermove', (e) => {
   if (!e.buttons) held.delete(e.pointerId);      // 右クリックのメニューなどで、離した合図が届かなかったとき
   const from = held.get(e.pointerId);
   if (!from) return;
-  const before = held.size === 2 ? between() : 0;
+  const before = held.size === 2 ? fingerGap() : 0;
   held.set(e.pointerId, [e.clientX, e.clientY]);
-  if (before) zoom(before / between());          // 2本の指の間が広がった分だけ近づく
+  if (before) zoom(before / fingerGap());        // 2本の指の間が広がった分だけ近づく
   else turn((from[0] - e.clientX) * 0.006, (from[1] - e.clientY) * 0.006);
 });
 ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, (e) => { held.delete(e.pointerId); }));

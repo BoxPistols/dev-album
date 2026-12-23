@@ -97,7 +97,7 @@ client/src/
 │   └── ...
 ├── contexts/            ThemeContext, LayoutContext
 ├── data/                トレーニングチャレンジ、お知らせ
-├── features/threejs/    Three.js 専用（枠はDemoとR3fDemo、部品は編ごとにsea/・flight/・lighthouse/・house/）
+├── features/threejs/    Three.js 専用（枠はDemoとR3fDemo、部品は編ごとにsea/・harbor/・flight/・lighthouse/・house/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── features/security/   Webセキュリティの演習の模擬環境
 ├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）
