@@ -122,6 +122,8 @@ const UA_PLAIN = "dev-album-source-verifier";
 // web.archive.org のように 1 回の実行で何十件も引くホストの間隔が足りず、
 // 503 が返って「取得できない」に落ちる（実測: 703 URL の実行で Wayback 3 件 / Cursor 2 件）。
 // ホストごとに最後の要求時刻を覚えて、足りない分だけ待つ。
+// 待つ前に自分の順番の時刻を書いておく。github.comとraw.githubusercontent.comのように、
+// 別のホストの処理が同じ取得先に重なっても、間隔が保たれる。
 const HOST_INTERVAL_MS = 1200;
 const lastRequestAt = new Map();
 
@@ -132,13 +134,38 @@ async function waitForHostSlot(url) {
   } catch {
     return;
   }
-  const last = lastRequestAt.get(host);
   const now = Date.now();
-  if (last !== undefined) {
-    const wait = HOST_INTERVAL_MS - (now - last);
-    if (wait > 0) await sleep(wait);
+  const last = lastRequestAt.get(host);
+  const slot = last === undefined ? now : Math.max(now, last + HOST_INTERVAL_MS);
+  lastRequestAt.set(host, slot);
+  if (slot > now) await sleep(slot - now);
+}
+
+/** 同時に当たるホストの数。多すぎると実行環境の回線とchromiumが詰まる */
+const PARALLEL_HOSTS = 8;
+
+/**
+ * URLをホストごとに分け、別々のホストは並行に、同じホストは1件ずつ順に処理する。
+ *
+ * 全部を直列に回すと、待ち時間の大半が「別のホストの応答待ち」になる。
+ * 相手から見た間隔は変えずに、全体の時間だけを縮める。
+ */
+export async function forEachByHost(items, urlOf, handle, parallel = PARALLEL_HOSTS) {
+  const queues = new Map();
+  for (const item of items) {
+    const url = urlOf(item);
+    const host = URL.canParse(url) ? new URL(url).host : url;
+    if (!queues.has(host)) queues.set(host, []);
+    queues.get(host).push(item);
   }
-  lastRequestAt.set(host, Date.now());
+  // 件数の多いホストから始める。後に残すと、最後にその1つだけを待つことになる
+  const waiting = [...queues.values()].sort((a, b) => b.length - a.length);
+  const worker = async () => {
+    for (let queue = waiting.shift(); queue; queue = waiting.shift()) {
+      for (const item of queue) await handle(item);
+    }
+  };
+  await Promise.all(Array.from({ length: parallel }, worker));
 }
 
 async function get(url, ua = UA_BROWSER) {

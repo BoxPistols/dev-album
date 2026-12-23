@@ -15,8 +15,8 @@ import { loadSources } from "./lib/load-sources.mjs";
 import {
   closeBrowser,
   fetchText,
+  forEachByHost,
   normalize,
-  sleep,
   toPlainText,
 } from "./lib/source-fetch.mjs";
 
@@ -49,40 +49,44 @@ async function main() {
   let checkedQuotes = 0;
   const measured = [];
 
-  for (const s of targets) {
-    if (s.kind === "measured") {
-      measured.push(s);
-      continue;
-    }
-    process.stdout.write(`\n[${s.id}] ${s.url}\n`);
+  measured.push(...targets.filter((s) => s.kind === "measured"));
+  const fetchable = targets.filter((s) => s.kind !== "measured");
+
+  // 並行に進むので、1件分の行をためてから一度に出す（別の出典の行が混ざらないように）
+  await forEachByHost(fetchable, (s) => s.url, async (s) => {
+    const lines = [`\n[${s.id}] ${s.url}`];
+    await verifyOne(s, lines);
+    console.log(lines.join("\n"));
+  });
+
+  async function verifyOne(s, lines) {
 
     let fetched;
     try {
-      await sleep(250);
       fetched = await fetchText(s.url);
     } catch (err) {
-      console.log(`  ✗ 取得できない: ${err.message}`);
+      lines.push(`  ✗ 取得できない: ${err.message}`);
       failures++;
-      continue;
+      return;
     }
 
     if (fetched.status !== 200) {
-      console.log(`  ✗ HTTP ${fetched.status}`);
+      lines.push(`  ✗ HTTP ${fetched.status}`);
       failures++;
-      continue;
+      return;
     }
-    console.log(`  ✓ HTTP 200${fetched.usedMarkdown ? " (markdown)" : ""}`);
+    lines.push(`  ✓ HTTP 200${fetched.usedMarkdown ? " (markdown)" : ""}`);
     if (fetched.finalUrl && fetched.finalUrl !== s.url) {
-      console.log(`  ! リダイレクト先: ${fetched.finalUrl}`);
+      lines.push(`  ! リダイレクト先: ${fetched.finalUrl}`);
     }
 
     const haystack = normalize(toPlainText(fetched.body, fetched.contentType));
     for (const quote of s.quotes ?? []) {
       checkedQuotes++;
       if (haystack.includes(normalize(quote))) {
-        console.log(`  ✓ 引用一致: ${truncate(quote)}`);
+        lines.push(`  ✓ 引用一致: ${truncate(quote)}`);
       } else {
-        console.log(`  ✗ 引用が本文に見つからない: ${truncate(quote)}`);
+        lines.push(`  ✗ 引用が本文に見つからない: ${truncate(quote)}`);
         failures++;
       }
     }
