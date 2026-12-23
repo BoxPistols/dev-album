@@ -89,7 +89,8 @@ const CLOUD_GLSL = `
   float cloudHull(vec3 p, float h) {
     vec4 w = textureLod(tClouds, drifted(p).xz / 48.0, 0.0);
     float d = h < 0.4 ? mix(w.x, w.y, max(h, 0.0) / 0.4) : h < 0.8 ? mix(w.y, w.z, (h - 0.4) / 0.4) : w.z + (w.w - w.z) * (h - 0.8) / 0.5;
-    // 雲の量に合わせて、1つずつを太らせたり、やせさせたりする。係数は、真上から見て空を覆う割合が、量とおよそそろうように決めた。
+    // 雲の量に合わせて、1つずつを太らせたり、やせさせたりする。真上から見て空を覆う割合は、量が7割以上ならほぼ同じで、
+    // 少ないときは量より小さい（量が3割で約1割、5割で約4割）。ふくらみの間から見える空が、広く残る
     // 8乗の項は、量が8割を超えたときに、すき間を厚さ500mほどの層で埋める分
     return d + 1.2 * uCover - 0.36 + 0.56 * pow(uCover, 8.0) * (1.0 - h * 0.9) - 0.5 * pow(1.0 - uCover, 10.0);
   }
@@ -110,7 +111,7 @@ const CLOUD_GLSL = `
   // 場所p（m）に、雲を抜けて届く日差しの割合。太陽の向きへたどって、雲の底から300m上を横切る所で調べる
   float cloudShade(vec3 p, vec3 sun) {
     vec3 at = p * 1e-3 + sun * ((C_LOW + 0.3 - p.y * 1e-3) / max(sun.y, 0.08));
-    return mix(1.0, 0.12, smoothstep(-0.12, 0.2, cloudHull(at, 0.3)));
+    return mix(1.0, 0.12, smoothstep(-0.12, 0.2, cloudHull(at, 0.3)) * smoothstep(0.0, 0.05, uCover));   // 雲の量が0なら、影も付けない
   }
 `;
 const cloudUniforms = {

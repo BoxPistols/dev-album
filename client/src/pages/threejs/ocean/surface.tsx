@@ -126,7 +126,7 @@ export default function OceanSurfacePage() {
       <CodeBlock language="glsl" title="泡の量（0〜1）を求める" code={excerpt(SEA.water, "float old = texture(tDisp0", "float amount = clamp(")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>old</code>は大きな波の泡、<code>fresh</code>は中くらいの波の泡のうち、波の高い所にある分です。<code>extraFoam</code>は船などが足す泡で、このデモでは0です。
-        <code>tFoam</code>は、あらかじめ作った泡の模様の画像で、風下の向きへ引き伸ばして使います。
+        <code>tFoam</code>は、あらかじめ作った泡の模様の画像です。風下の向きへ引き伸ばした大きな模様（<code>big</code>）と、引き伸ばさない小さな模様（<code>small</code>）を重ねて使います。
         <code>streak</code>は、強い風で風下へ伸びる泡の筋です。風力階級の説明でも、風力7（約14m/s）から、砕けた波の泡が筋になって吹き流されるとされています。風速を18m/sまで上げると見えてきます。
       </p>
       <CodeBlock language="glsl" title="模様の濃い所から順に、量の分だけ塗る" code={excerpt(SEA.water, "// 模様の濃い所から順に", "float foam = mix(near")} />

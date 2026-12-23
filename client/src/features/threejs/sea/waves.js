@@ -112,18 +112,18 @@ const waveTarget = () => {
 };
 const waves = PATCH.map(() => [waveTarget(), waveTarget()]);
 const assemblePass = makePass(FFT_GLSL + `
-  uniform sampler2D tA, tB, tPrev; uniform int uIndex; uniform float uChop, uDt, uFoamAt;
+  uniform sampler2D tA, tB, tPrev; uniform int uIndex; uniform float uChop, uDt, uKeep, uFoamAt;
   void main() {
     ivec2 id = ivec2(gl_FragCoord.xy), p = id + ivec2(uIndex * N, 0);
     vec4 a = texelFetch(tA, p, 0), b = texelFetch(tB, p, 0);
     vec2 s = 1.0 + uChop * b.zw;
     float area = s.x * s.y - uChop * uChop * a.w * a.w;                  // 面の縮み具合。負なら折りたたまれている
-    float foam = texelFetch(tPrev, id, 0).a * exp(-uDt * 0.3);           // 前のフレームの泡を、少しずつ薄める
+    float foam = texelFetch(tPrev, id, 0).a * uKeep;                     // 前のフレームの泡を、少しずつ薄める
     foam = clamp(foam + max(0.0, uFoamAt - area) * 20.0 * uDt, 0.0, 1.0);
     vec2 slope = b.xy / max(s, 0.25);
     o0 = vec4(a.x * uChop, a.z, a.y * uChop, uIndex == 2 ? 0.0 : foam);
     o1 = vec4(slope, slope * slope);                                     // 傾きと、その2乗。縮小した画像から、ばらつきを求めるのに使う
-  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uFoamAt: { value: 0.766 } });   // 泡が海を覆う割合が、風速から求める観測の式に近づく値
+  }`, { tA: { value: null }, tB: { value: null }, tPrev: { value: null }, uIndex: { value: 0 }, uChop: { value: 1 }, uDt: { value: 0 }, uKeep: { value: 1 }, uFoamAt: { value: 0.766 } });   // 泡が海を覆う割合が、風速から求める観測の式に近づく値
 
 // 海面のシェーダーが読む値。bindWaves()で、できたばかりの組に差し替える
 const waveUniforms = {
@@ -132,7 +132,7 @@ const waveUniforms = {
   uUse: { value: new THREE.Vector3(1, 1, 1) },   // 3枚のそれぞれを使うか（1か0）
 };
 let waveSide = 0;
-function updateWaves(t, dt) {
+function updateWaves(t, dt, keep = Math.exp(-dt * 0.3)) {   // keepは、前の泡を残す割合。0なら、泡の無い海から始める
   evolvePass.uniforms.uTime.value = t;
   drawPass(evolvePass, work);
   const u = butterflyPass.uniforms;
@@ -142,7 +142,7 @@ function updateWaves(t, dt) {
     [work, spare] = [spare, work];
   }
   const v = assemblePass.uniforms;
-  v.tA.value = work.texture[0]; v.tB.value = work.texture[1]; v.uDt.value = dt;
+  v.tA.value = work.texture[0]; v.tB.value = work.texture[1]; v.uDt.value = dt; v.uKeep.value = keep;
   waves.forEach((pair, c) => {
     v.uIndex.value = c; v.tPrev.value = pair[waveSide].texture[0];
     drawPass(assemblePass, pair[1 - waveSide]);

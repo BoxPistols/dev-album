@@ -221,11 +221,13 @@ function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, f
   view.floor = 0.4 + seaUniforms.uCrest.value * 3;                      // カメラの高さの下限（m）。波の峰より下へ行くと、海面が消えて見える
   return true;
 }
-// 空と波を1フレーム進める。最初だけ、少し前の時刻から計算して泡をためておく
-let seaStarted = false;
+// 空と波を1フレーム進める。最初と、止めている間に風が変わったときは、少し前の時刻から計算して泡をためておく
+let foamKey = null;
 function updateSea(t, dt) {
   updateSky(t);
-  if (!seaStarted) for (let i = 6; i > 0; i--) updateWaves(t - i * 0.5, 0.5);
-  seaStarted = true;
+  if (foamKey === null || (dt === 0 && foamKey !== waveKey)) {
+    for (let i = 6; i > 0; i--) updateWaves(t - i * 0.5, 0.5, i === 6 ? 0 : undefined);
+  }
+  foamKey = waveKey;
   updateWaves(t, dt);
 }

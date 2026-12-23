@@ -273,7 +273,7 @@ export default function OverviewPage() {
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         山の影は、パソコンでは1024×1024の画像です。1画素ごとに、太陽の方へ最大56回、周りの8方向へ9回ずつ、その場所で1回の、合わせて最大129回、島の高さを調べます。1枚で約1億3500万回になり、太陽が動かなければ、答えは毎回同じです。
-        描く命令を数えて確かめると、太陽を1度動かしたフレームだけ、空の全区画・山の影・映り込みを描き直し、次のフレームからは空の1区画と波だけに戻りました。
+        描く命令を数えて確かめると、太陽を1度動かしたフレームだけ、空全体の粗い絵・山の影・映り込みを描き直し、次のフレームからは空の1区画と波だけに戻りました。空は、続く64フレームで1区画ずつ細かくなります。
         空の画像を区画に分けて描く方法は、<Link href="/threejs/ocean/sky" className="text-primary underline mx-1">空と雲を計算で描く</Link>で扱っています。
       </p>
       <CodeBlock language="js" title="天気の値が届いたとき" code={excerpt(FLIGHT.world, "function setFlightWeather(values) {", "landLit = false;") + "\n}"} />
