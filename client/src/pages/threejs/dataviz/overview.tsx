@@ -53,7 +53,7 @@ export default function DatavizOverviewPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         港の出入口や船を停める場所は、土砂がたまって浅くなります。浅くなりすぎると船が底をこするので、定期的に深さを測り、必要なら土砂を取り除く工事（しゅんせつ）をします。この編では、深さのデータに、性質の違う2つの出どころがあることにします。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="組み合わせるデータの頻度と正確さ">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted">
             <tr><th className="p-2 text-left">データ</th><th className="p-2 text-left">頻度</th><th className="p-2 text-left">正確さ</th><th className="p-2 text-left">範囲</th></tr>
@@ -88,7 +88,7 @@ export default function DatavizOverviewPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「石こうの形」でも、沖の岩礁と、砂の波（波の形に並んだ、砂の盛り上がり）は見分けられます。ただし、どこが何mの深さなのかは読み取れません。「水深の色」を塗ると、岸から沖へ深くなっていく様子と、岩礁の浅さが色で分かります。「影とくぼみの暗さ」では、港の壁の下と岩礁の脇が暗くなり、高さの差がはっきりします。「透ける水」を足すと、海底が少し持ち上がって見えます。水面で光が曲がるためで、プールの底が浅く見えるのと同じ現象です。最後の「岸の町と船」は、平らなままだった陸を覆い、場所と大きさの手がかりになります。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="組み立てる段階と、説明するページ">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted">
             <tr><th className="p-2 text-left">段階</th><th className="p-2 text-left">加わるもの</th><th className="p-2 text-left">作り方を説明するページ</th></tr>

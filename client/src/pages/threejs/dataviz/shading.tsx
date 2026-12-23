@@ -79,7 +79,7 @@ export default function DatavizShadingPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「色だけ」から順に選ぶと、砂の波、港の壁、港の底の隅が、この順に見えてきます。「水深の色を付ける」を切ると、光だけで形がどこまで伝わるかを確かめられます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="光を足す段階と、読めるようになるもの">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted">
             <tr><th className="p-2 text-left">段階</th><th className="p-2 text-left">読めるようになるもの</th><th className="p-2 text-left">明るさを決めるもの</th></tr>

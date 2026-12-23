@@ -48,7 +48,7 @@ export default function DatavizReactPage() {
       </WhyNowBox>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">持ち物を分ける</h2>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="持ち主ごとの、持つものと変わったときの動き">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">持ち主</th><th className="p-2 text-left">持つもの</th><th className="p-2 text-left">変わったときの動き</th></tr></thead>
           <tbody>
@@ -157,7 +157,7 @@ export default function DatavizReactPage() {
         GPUに送った頂点は、この回収では消えず、<code>dispose()</code>を呼ぶまで残ります。レンダラーが、次に描くときのために持ち続けるからです。画像は、回収と一緒に消えることもありますが、いつ消えるかは決められません。どちらも、使い終わった所で<code>dispose()</code>を呼びます。
       </p>
       <CodeBlock language="ts" title="SeabedSceneのdispose：作った物をすべて片付ける" code={excerpt(harborCode, "/** 使い終わったら呼ぶ。", "  }")} />
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="破棄で片付けるもの">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">片付けるもの</th><th className="p-2 text-left">このクラスでの呼び方</th><th className="p-2 text-left">忘れたとき</th></tr></thead>
           <tbody>
@@ -193,7 +193,7 @@ export default function DatavizReactPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         ほかのページのデモは、iframeの中でThree.js r160を読み込んで動かしています。自分のアプリでは、このページのようにnpmの<code>three</code>を使います。部品の考え方は同じで、次の所が変わります。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="プレビューとnpmのthreeの違い">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">項目</th><th className="p-2 text-left">プレビュー（r160）</th><th className="p-2 text-left">このページ（npmの0.187）</th></tr></thead>
           <tbody>
@@ -211,7 +211,7 @@ export default function DatavizReactPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <Link href="/threejs/practical/r3f-basics" className="text-primary underline">React Three Fiber（R3F）</Link>は、3Dの物をJSXで書きます。画面から外れた物の<code>dispose()</code>も自動で呼ぶので、このページの片付けの多くを書かずに済みます。ただし、自分で作った物を<code>&lt;primitive&gt;</code>で渡したときは、片付けも自分で行います。向いている場面は、次のように分かれます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="場面ごとの、向いている書き方">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">場面</th><th className="p-2 text-left">向いている書き方</th></tr></thead>
           <tbody>

@@ -181,7 +181,7 @@ export default function DatavizColorMappingPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         次の表は、塗った色と、画面に出た色を、場所ごとに比べたものです。右端の列は、表の後で説明するトーンマッピングをかけたときの色です。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="場所ごとの、塗った色と画面の色">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted">
             <tr><th className="p-2 text-left">場所</th><th className="p-2 text-left">塗った色</th><th className="p-2 text-left">画面の色</th><th className="p-2 text-left">トーンマッピングあり</th></tr>

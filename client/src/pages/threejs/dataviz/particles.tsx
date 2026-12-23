@@ -53,7 +53,7 @@ export default function DatavizParticlesPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         左上の数字は、1フレームでJavaScriptが使った時間です。「動きをGPUで計算」を切ってから粒を増やすと、粒の数につれて数字が大きくなります。オンのままなら、100,000個まで増やしても、ほとんど変わりません。「加算合成」は、下の色に明るさを足す重ね方です。切ると、光の筋は灰色がかった膜のようになり、粒の輝きも弱くなります。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="粒の数ごとの計算時間">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">粒の数</th><th className="p-2 text-left">2,000個</th><th className="p-2 text-left">20,000個</th><th className="p-2 text-left">50,000個</th><th className="p-2 text-left">100,000個</th></tr></thead>
           <tbody>
@@ -104,7 +104,7 @@ export default function DatavizParticlesPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         大きくぼけた粒では、同じ量の光が広い面積に散らばります。そこで、ぼけの無い大きさと、描く大きさの比<code>spread</code>を2乗して、明るさに掛けます。遠い粒は、点の大きさを1.5画素で止める代わりに、同じ計算で薄くします。直径2cmの粒の場合は、次のようになります（枠の高さが420画素のとき）。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="距離ごとの、粒の見える大きさ">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">粒までの距離</th><th className="p-2 text-left">0.5m</th><th className="p-2 text-left">1m</th><th className="p-2 text-left">2m</th><th className="p-2 text-left">5m</th><th className="p-2 text-left">8m</th></tr></thead>
           <tbody>
@@ -173,7 +173,7 @@ export default function DatavizParticlesPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         透明な物を重ねる計算には、いくつかの種類があります。光の筋と粒には、下の色に明るさを足す加算合成（<code>AdditiveBlending</code>）を使っています。重なった所ほど明るくなるので、光らしく見えます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="加算合成と通常の合成の違い">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left"></th><th className="p-2 text-left">加算合成（AdditiveBlending）</th><th className="p-2 text-left">通常の合成（NormalBlending）</th></tr></thead>
           <tbody>
@@ -278,7 +278,7 @@ export default function DatavizParticlesPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         海底の景色の残りも、画像や3Dのファイルを読み込まず、すべてコードで作っています。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="部品ごとの形と描き方">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">部品</th><th className="p-2 text-left">形</th><th className="p-2 text-left">描き方</th></tr></thead>
           <tbody>

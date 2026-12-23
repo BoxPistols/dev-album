@@ -79,7 +79,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         3Dの重さは、1つの数では表せません。CPUの仕事とGPUの仕事に分かれ、増える原因がそれぞれ違うためです。次のデモでは、これらの値を模型の下に出しています。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="測る項目">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">項目</th><th className="p-2 text-left">取り方</th><th className="p-2 text-left">増える原因</th></tr></thead>
           <tbody>
@@ -121,7 +121,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         最初の条件（256×256・影は1回だけ・水あり）では、ドローコールは23回、三角形は301,994枚です。ここから1つだけ変えると、次のようになります。この2つは描く物だけで決まるので、どの端末でも同じ値になります。模型の全体が枠に入っているときの数で、近づくと、枠の外に出た物の分だけ減ります。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="条件を変えて測った結果">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">変えた条件</th><th className="p-2 text-left">ドローコール</th><th className="p-2 text-left">三角形</th><th className="p-2 text-left">見た目</th></tr></thead>
           <tbody>
@@ -151,7 +151,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         描画の工夫は、それぞれ増やす仕事が違います。仕事は、ドローコールの数（CPUが命令を組み立てる）、頂点の数（GPUが位置を計算する）、画素ごとの計算（GPUが色を決める）の3つです。分けて見ると、どこを減らせばよいかが決まります。次の表の数は、256×256の格子の模型で数えたものです。頂点の数は、三角形の数で表しています。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="描画の工夫ごとの重さ">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left min-w-28">工夫</th><th className="p-2 text-left min-w-40">ドローコール</th><th className="p-2 text-left">三角形</th><th className="p-2 text-left min-w-40">画素ごとの計算</th></tr></thead>
           <tbody>
@@ -187,7 +187,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>setPixelRatio</code>は、CSSの1pxを、縦と横それぞれ何画素で描くかを決めます。幅と高さの両方に効くので、2倍にすると、塗る画素は4倍になります。幅800px・高さ340pxの枠なら、次のとおりです。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="画面の密度と、塗る画素の数">
         <table className="w-full text-sm border border-border tabular-nums">
           <thead className="bg-muted"><tr><th className="p-2 text-left">密度</th><th className="p-2 text-left">canvasの大きさ</th><th className="p-2 text-left">塗る画素</th><th className="p-2 text-left">1倍のときと比べて</th></tr></thead>
           <tbody>
@@ -220,7 +220,7 @@ export default function DatavizPerformancePage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         手を入れる前に、どの仕事が重いかを切り分けます。条件を1つだけ軽くして、fpsが上がるかを見ます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="軽くする条件と、分かること">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">軽くする条件</th><th className="p-2 text-left">fpsが上がったときに分かること</th></tr></thead>
           <tbody>
@@ -255,7 +255,7 @@ export default function DatavizPerformancePage() {
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-3">原因ごとの手立て</h3>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="原因ごとの手立て">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">原因</th><th className="p-2 text-left">手立て</th></tr></thead>
           <tbody>
@@ -387,7 +387,7 @@ function MeasureDemo({ onFail }: { onFail: () => void }) {
             <Trash2 size={14} aria-hidden="true" />消す
           </button>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="記録した計測値">
           <table className="w-full text-sm border border-border tabular-nums whitespace-nowrap">
             <thead className="bg-muted"><tr>{COLUMNS.map(({ title }) => <th key={title} className="p-2 text-left">{title}</th>)}</tr></thead>
             <tbody>

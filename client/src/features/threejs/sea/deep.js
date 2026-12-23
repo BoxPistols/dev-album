@@ -9,6 +9,7 @@ const THINGS = 12;                            // 影を落とす物の数の上�
 const deepUniforms = {
   ...cloudUniforms, ...waveUniforms,
   tPano: { value: pano.texture }, tCaustic: { value: caustics.texture }, uSunPower: { value: SUN_POWER },
+  uSunColor: seaUniforms.uSunColor,           // 空気の中の太陽の光
   uSunIn: { value: new THREE.Color() },       // 水面を通り抜けた太陽の光
   uSkyIn: { value: new THREE.Color() },       // 水面を通り抜けた空の光（全方向の平均）
   uSunWater: { value: new THREE.Vector3(0, 1, 0) },            // 水中から見た太陽の向き
@@ -142,7 +143,7 @@ const ceiling = new THREE.Mesh(radialGrid(ceilingGrow), deepMaterial(WAVE_GLSL +
     vW = vec3(vP.x, 0.0, vP.y) + waveAt(vP, length(position.xz) * ${ceilingGrow.toFixed(5)});
     gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
   }`, AIR_GLSL + WAVE_GLSL + `
-  uniform sampler2D tPano; uniform vec3 uSun; uniform float uSunPower; in vec3 vW; in vec2 vP;
+  uniform sampler2D tPano; uniform vec3 uSun, uSunColor; uniform float uSunPower; in vec3 vW; in vec2 vP;
   void main() {
     vec3 d = normalize(vW - cameraPosition);
     vec2 s = texture(tSlope0, vP / uPatch.x).xy + texture(tSlope1, vP / uPatch.y).xy + texture(tSlope2, vP / uPatch.z).xy;
@@ -153,7 +154,7 @@ const ceiling = new THREE.Mesh(radialGrid(ceilingGrow), deepMaterial(WAVE_GLSL +
       float k = 0.02 + 0.98 * pow(1.0 - max(dot(up, -n), 0.0), 5.0);
       vec2 at = skyUv(normalize(vec3(up.x, max(up.y, 0.004), up.z)));
       vec3 sky = textureLod(tPano, at, 1.0).rgb * uSunPower;
-      sky += uSunIn * 500.0 * smoothstep(0.9975, 0.9997, dot(up, uSun));   // 太陽。波で形が崩れる
+      sky += uSunColor * 500.0 * smoothstep(0.9975, 0.9997, dot(up, uSun));   // 太陽。波で形が崩れる。水へ入る割合は、下のmixで掛かる
       c = mix(sky, mirror, k);
     }
     o = vec4(throughWater(c, vW), distance(vW, cameraPosition));

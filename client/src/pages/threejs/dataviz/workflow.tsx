@@ -30,7 +30,7 @@ export default function DatavizWorkflowPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         地点ごとに、漁船の計測があればそれを使い、無ければ測量船の値を、どちらも無ければ推定した値を使います。どれを使ったかも、一緒に残します。どのデータを使ったかを画面に出すと、見る人が判定の確かさを自分で確かめられます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="データごとの新しさと正確さ">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">データ</th><th className="p-2 text-left">新しさと正確さ</th><th className="p-2 text-left">ある場所</th><th className="p-2 text-left">デモでの見せ方</th></tr></thead>
           <tbody>
@@ -128,7 +128,7 @@ export function pickSource(hasBoat: boolean, hasSurvey: boolean): Source {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         判定の結果から「しゅんせつ（海底の土砂を取り除く工事）の要望」や「再測深（測り直し）の依頼」を登録する画面を作ります。サーバーが未完成でも、同じ形で答えるモックAPIを用意すれば、画面を先に作れます。画面からはモックのメソッドだけを呼び、後から本物のAPIに差し替えます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="状態コードごとの画面の扱い">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">状態コード</th><th className="p-2 text-left">意味</th><th className="p-2 text-left">画面の扱い</th></tr></thead>
           <tbody>

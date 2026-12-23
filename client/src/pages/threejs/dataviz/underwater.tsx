@@ -70,7 +70,7 @@ export default function DatavizUnderwaterPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         Three.jsは、まず海底や岸壁などの不透明な物だけを、画面とは別の画像に描きます。水を描くときは、視線が水面で曲がる向きを<code>ior</code>（屈折率）から求め、その向きへ<code>thickness</code>の長さだけ進みます。着いた点が画面のどこに当たるかを計算し、別の画像からその場所の色を取ります。光を1本ずつ追うのではなく、描いてある画像をずらして見せる方法です。不透明な物は、この画像と画面とで、1フレームに2回描かれます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="透過の値の決め方">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">値</th><th className="p-2 text-left">決め方</th></tr></thead>
           <tbody>
@@ -123,7 +123,7 @@ export default function DatavizUnderwaterPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         水面に当たった光は、一部がはね返り、残りが水へ入ります。はね返る割合は、真上から見たときがいちばん小さく、水面すれすれから見るほど100％に近づきます。これをフレネル効果と呼びます。真上から見たときの割合は屈折率で決まり、水では約2％です。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="角度ごとの、水面がはね返す割合">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">真上から測った角度</th><th className="p-2 text-left">0度</th><th className="p-2 text-left">45度</th><th className="p-2 text-left">60度</th><th className="p-2 text-left">70度</th><th className="p-2 text-left">80度</th><th className="p-2 text-left">85度</th></tr></thead>
           <tbody>
@@ -206,7 +206,7 @@ export default function DatavizUnderwaterPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         水が光を吸う強さは、光の色（波長）によって違います。表の「測定値」と「デモの値」は、1m進むごとにどれだけ減るかを表す係数で、大きいほど早く暗くなります。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="光の色ごとの、水が吸う割合">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">光の色</th><th className="p-2 text-left">純水の測定値</th><th className="p-2 text-left">半分になる距離</th><th className="p-2 text-left">デモの値</th><th className="p-2 text-left">半分になる距離</th></tr></thead>
           <tbody>

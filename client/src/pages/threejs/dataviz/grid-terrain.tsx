@@ -174,7 +174,7 @@ const at = (g: DepthGrid, ix: number, iz: number) => g.values[iz * g.width + ix]
       <p className="text-muted-foreground mb-4 leading-relaxed">
         同じ海底でも、格子の細かさで見える物が変わります。デモの32×32と256×256を見比べてください。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="目の細かさごとの、三角形の数と見えるもの">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted">
             <tr><th className="p-2 text-left">目の数</th><th className="p-2 text-left">目の間隔</th><th className="p-2 text-left">三角形</th><th className="p-2 text-left">見えるもの</th></tr>

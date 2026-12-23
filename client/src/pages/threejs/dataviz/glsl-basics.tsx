@@ -38,7 +38,7 @@ export default function DatavizGlslBasicsPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         シェーダーは2つ1組で動きます。先に頂点シェーダーが、頂点を画面のどこに置くかを決めます。次に、三角形の内側に入る画素の色を、フラグメントシェーダーが決めます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="頂点シェーダーとフラグメントシェーダーの仕事">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">名前</th><th className="p-2 text-left">いつ動くか</th><th className="p-2 text-left">主な仕事</th></tr></thead>
           <tbody>
@@ -50,7 +50,7 @@ export default function DatavizGlslBasicsPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         シェーダーへ渡す値は、どの単位で変わるかによって、3つの種類に分かれます。
       </p>
-      <div className="overflow-x-auto mb-6">
+      <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="JavaScriptから渡す値の種類">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">種類</th><th className="p-2 text-left">値の単位</th><th className="p-2 text-left">例</th><th className="p-2 text-left">変えるには</th></tr></thead>
           <tbody>
