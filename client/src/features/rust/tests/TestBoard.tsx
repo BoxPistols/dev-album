@@ -69,7 +69,7 @@ export default function TestBoard() {
         <div className="min-w-0 space-y-2 rounded-lg border border-border bg-card p-3">
           <div role="status" className="space-y-2">
             {failed ? (
-              <Verdict ok={false}>{failed.name}</Verdict>
+              <Verdict ok={false}>失敗: {failed.name}</Verdict>
             ) : (
               <Verdict ok>すべて通った</Verdict>
             )}

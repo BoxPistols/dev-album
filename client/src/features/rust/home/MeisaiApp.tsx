@@ -280,7 +280,7 @@ export default function MeisaiApp() {
       </div>
 
       <div role="status" className="space-y-2">
-        <p className="text-sm text-foreground">{status()}</p>
+        <p className="break-words text-sm text-foreground">{status()}</p>
         {result && <Notes notes={[...result.notes, ...picked.unread]} />}
       </div>
 

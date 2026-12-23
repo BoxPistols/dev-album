@@ -36,7 +36,7 @@ export default function BorrowPairs() {
           key={id}
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-card p-4 lg:flex-col lg:items-start"
         >
-          <p className="flex items-center gap-2 text-sm text-foreground">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
             <KindLabel {...a} />
             <span className="text-muted-foreground">と</span>
             <KindLabel {...b} />

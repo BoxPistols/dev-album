@@ -38,7 +38,7 @@ export default function RowTable({
                 {name}
               </th>
               {cells.map((cell, j) => (
-                <td key={j} className="break-words px-3 py-2">
+                <td key={j} className="wrap-anywhere px-3 py-2">
                   {cell}
                 </td>
               ))}

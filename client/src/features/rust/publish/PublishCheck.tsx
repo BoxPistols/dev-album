@@ -18,6 +18,7 @@ export default function PublishCheck() {
   return (
     <LabFrame
       title="公開する前の確認リスト"
+      place="terminal"
       hint="自分のPCでコマンドを打ち、書いてあるとおりになったらチェックを付けます。"
     >
       <ol className="space-y-3">
@@ -56,7 +57,7 @@ export default function PublishCheck() {
         ) : (
           <p className="flex items-center gap-1.5 text-sm text-foreground">
             <ListChecks size={16} aria-hidden="true" className="text-primary" />
-            {CHECKS.length}つのうち、{done.size}つを確かめました
+            残り{CHECKS.length - done.size}つを確かめます
           </p>
         )}
       </div>

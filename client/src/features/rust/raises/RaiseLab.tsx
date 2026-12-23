@@ -212,7 +212,10 @@ export default function RaiseLab() {
       </ol>
       <div role="status" className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {!result ? (
-          <p className="min-h-24 text-sm text-muted-foreground">{LOADING}</p>
+          // 読めたあとの2つの欄と同じ高さにして、下の本文をずらさない
+          <p className="min-h-50 text-sm text-muted-foreground lg:min-h-24">
+            {LOADING}
+          </p>
         ) : result.ok ? (
           <Answer report={result.report} change={change} />
         ) : (
