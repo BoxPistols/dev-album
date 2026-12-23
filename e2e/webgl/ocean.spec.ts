@@ -1,41 +1,38 @@
 import { expect, test } from "@playwright/test";
-import { collectProblems, demoCanvas, demoFrame, isStill, readDemo, recordDemo, showDemo, startDemo, timeOf } from "./demo";
+import { collectProblems, isStill, openDemo, PATIENT, sentTo, timePasses, waitAbove } from "./demo";
 
-// voyageは部品をすべて使うので、このページを実際に描けば部品の全体を確かめられる
+// voyageは部品をすべて使うので、2ページを見れば後半のデモの部品は一通り動く
 for (const slug of ["sky", "voyage"]) {
   test(`海のデモ（${slug}）: エラーなく描け、止める・値の変更・全画面が効く`, async ({ page }) => {
-    test.setTimeout(120_000);   // GPUの無い環境では、1枚描くのに時間がかかる
+    test.setTimeout(240_000);   // GPUの無い環境では、1枚描くのに時間がかかる
     const problems = collectProblems(page);
-    await recordDemo(page);
-    await page.goto(`/threejs/ocean/${slug}`);
-    await startDemo(page);
+    const demo = await openDemo(page, `/threejs/ocean/${slug}`);
+    await timePasses(demo);
 
     await page.getByRole("button", { name: "止める", exact: true }).click();
-    await expect.poll(() => isStill(page), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => isStill(demo), PATIENT).toBe(true);
 
     // 止めている間も、値は届く
-    const [cover] = (await readDemo(page)).sent.uCover;
+    const [cover] = await sentTo(demo, "uCover");
     await page.getByRole("slider", { name: "雲の量" }).press("ArrowRight");
-    await expect.poll(async () => (await readDemo(page)).sent.uCover[0], { timeout: 30_000 }).toBeGreaterThan(cover);
-
-    const stopped = await timeOf(page);
-    await page.getByRole("button", { name: "動かす", exact: true }).click();
-    await expect.poll(() => timeOf(page), { timeout: 30_000 }).toBeGreaterThan(stopped);
+    await waitAbove(demo, "uCover", cover);
 
     await page.getByRole("button", { name: "全画面", exact: true }).click();
-    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe("IFRAME");
-    await expect(demoCanvas(page)).toBeFocused();   // そのまま矢印キーで見回せる
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName), PATIENT).toBe("IFRAME");
+    await expect(demo.locator("canvas").first()).toBeFocused(PATIENT);   // そのまま矢印キーで見回せる
     await page.evaluate(() => document.exitFullscreen());
 
-    await expect(demoFrame(page).locator("#error")).toBeEmpty();
+    await page.getByRole("button", { name: "動かす", exact: true }).click();
+    await timePasses(demo);
+
+    await expect(demo.locator("#error")).toBeEmpty();
     expect(problems).toEqual([]);
   });
 }
 
 test("前半のデモ: クリックするまでは、3Dの上でホイールを回してもページが動く", async ({ page }) => {
-  await page.goto("/threejs/ocean/gerstner");
-  const canvas = demoCanvas(page);
-  await showDemo(page);
+  const demo = await openDemo(page, "/threejs/ocean/gerstner");
+  const canvas = demo.locator("canvas").first();
   await canvas.hover();
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 300);
@@ -53,14 +50,10 @@ test.describe("指での操作", () => {
 
   test("前半のデモ: 2本の指を広げると近づき、狭めると離れる", async ({ page }) => {
     const problems = collectProblems(page);
-    await recordDemo(page);
-    await page.goto("/threejs/ocean/gerstner");
-    const canvas = demoCanvas(page);
-    await showDemo(page);
-    const distance = async () => Math.hypot(...((await readDemo(page)).sent.cameraPosition ?? [0]));
-    await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(0);
+    const demo = await openDemo(page, "/threejs/ocean/gerstner");
+    const distance = async () => Math.hypot(...(await sentTo(demo, "cameraPosition")));
 
-    const box = (await canvas.boundingBox())!;
+    const box = (await demo.locator("canvas").first().boundingBox())!;
     const devtools = await page.context().newCDPSession(page);
     const fingers = (gap: number) => [-1, 1].map((side, id) => ({
       id, x: box.x + box.width / 2 + side * gap, y: box.y + box.height / 2 + side * gap * 0.6,

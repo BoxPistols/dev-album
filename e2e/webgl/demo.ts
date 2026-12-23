@@ -1,12 +1,8 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Frame, type Page } from "@playwright/test";
 
 // 3Dのデモ（iframeの中で動く素のThree.js）を確かめるときの道具。
-// デモの枠は画面に近づくまで作られず、その間は課題のプレビューがページの最初の枠になる。
-// 取り違えないように、「止める」ボタンと同じ箱の中から枠を探す
-const demoBox = (page: Page) =>
-  page.getByRole("button", { name: /^(止める|動かす)$/ }).first().locator("xpath=ancestor::div[2]");
-export const demoFrame = (page: Page) => demoBox(page).frameLocator("iframe");
-export const demoCanvas = (page: Page) => demoFrame(page).locator("canvas").first();
+// GPUの無い環境では、デモが描いている間、ブラウザとの1往復に何秒もかかる。
+// 枠を探すのは最初の1度だけにして、条件が満ちるのは枠の中で待つ
 
 interface DemoRecord {
   /** 描いた枚数 */
@@ -14,13 +10,19 @@ interface DemoRecord {
   /** シェーダーへ最後に渡した値。名前はGLSLのuniformの名前 */
   sent: Record<string, number[]>;
 }
+declare global {
+  interface Window { demoRecord: DemoRecord }
+}
+
+/** 枠の中で待つ時間の上限。GPUの無い環境では、最初の1枚までに何十秒もかかる */
+export const PATIENT = { timeout: 90_000 };
 
 // ページの側のボタンやスライダーの表示は、3Dの側が何も受け取っていなくても変わる。
 // 枠の中でシェーダーへ渡された値を記録して、時刻が進んだか、値が届いたかを確かめる
-export async function recordDemo(page: Page) {
+async function recordDemo(page: Page) {
   await page.addInitScript(() => {
     const record: DemoRecord = { frames: 0, sent: {} };
-    Object.assign(window, { demoRecord: record });
+    window.demoRecord = record;
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => request((ms) => { callback(ms); record.frames += 1; });
 
@@ -40,30 +42,47 @@ export async function recordDemo(page: Page) {
     gl.uniform3f = function (at, x, y, z) { remember(at, [x, y, z]); uniform3f.call(this, at, x, y, z); };
   });
 }
-export const readDemo = (page: Page) => demoCanvas(page).evaluate(() => (window as unknown as { demoRecord: DemoRecord }).demoRecord);
-export const timeOf = async (page: Page) => (await readDemo(page)).sent.uTime?.[0] ?? 0;
 
-/** デモを画面の中に入れて、描く場所ができるまで待つ */
-export async function showDemo(page: Page) {
-  await demoBox(page).scrollIntoViewIfNeeded();
-  await expect(demoCanvas(page)).toBeVisible({ timeout: 30_000 });
-  await demoCanvas(page).scrollIntoViewIfNeeded();
+/** ページを開き、最初のデモを画面の中に入れて（外にある間は描かない）、何枚か描けるまで待つ */
+export async function openDemo(page: Page, path: string): Promise<Frame> {
+  await recordDemo(page);
+  await page.goto(path);
+  // デモの枠は画面に近づくまで作られず、その間は課題のプレビューがページの最初の枠になる。
+  // 取り違えないように、「止める」ボタンと同じ箱の中から探す
+  const box = page.getByRole("button", { name: /^(止める|動かす)$/ }).first().locator("xpath=ancestor::div[2]");
+  await box.scrollIntoViewIfNeeded();
+  const iframe = box.locator("iframe");
+  await expect(iframe).toBeVisible({ timeout: 30_000 });
+  await iframe.scrollIntoViewIfNeeded();
+  const frame = await (await iframe.elementHandle())?.contentFrame();
+  if (!frame) throw new Error("デモの枠が見つからない");
+  await frame.waitForFunction(() => window.demoRecord?.frames > 2, null, PATIENT);
+  return frame;
 }
 
-/** デモを画面の中に入れて（外にある間は描かない）、場面の時刻が進むまで待つ */
-export async function startDemo(page: Page) {
-  await showDemo(page);
-  await expect.poll(() => timeOf(page), { timeout: 60_000 }).toBeGreaterThan(0);
-  const started = await timeOf(page);
-  await expect.poll(() => timeOf(page), { timeout: 30_000 }).toBeGreaterThan(started);
+export const sentTo = (demo: Frame, name: string) => demo.evaluate((key) => window.demoRecord.sent[key] ?? [], name);
+
+/** シェーダーへ渡される値（先頭の成分）が、ある値を超えるまで待つ */
+export const waitAbove = (demo: Frame, name: string, value: number) =>
+  demo.waitForFunction(([key, least]) => window.demoRecord.sent[key]?.[0] > least, [name, value] as const, PATIENT);
+
+/** 場面の時刻が、今より進むまで待つ */
+export async function timePasses(demo: Frame) {
+  const [now = 0] = await sentTo(demo, "uTime");
+  await waitAbove(demo, "uTime", now);
 }
 
 /** 何枚か描いた後も、場面の時刻が変わっていないか */
-export async function isStill(page: Page) {
-  const before = await readDemo(page);
-  await expect.poll(async () => (await readDemo(page)).frames, { timeout: 30_000 }).toBeGreaterThan(before.frames + 3);
-  return (await timeOf(page)) === before.sent.uTime[0];
-}
+export const isStill = (demo: Frame) =>
+  demo.evaluate(() => new Promise<boolean>((resolve) => {
+    const record = window.demoRecord;
+    const { frames, sent: { uTime: [time] } } = record;
+    const look = () => {
+      if (record.frames > frames + 3) resolve(record.sent.uTime[0] === time);
+      else requestAnimationFrame(look);
+    };
+    look();
+  }));
 
 /** 枠の中の例外と、シェーダーの書き間違い。どちらも、型検査と単体テストでは分からない */
 export function collectProblems(page: Page) {
