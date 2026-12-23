@@ -28,7 +28,7 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../ui/buttons";
 
 const SAMPLE: Picked = {
   files: [{ name: "サンプルの明細", text: sampleCsv }],
-  tooLarge: [],
+  unread: [],
 };
 const MAX_BYTES = 5 * 1024 * 1024;
 const SHOP_LIMIT = 5;
@@ -36,8 +36,8 @@ const SKIPPED_LIMIT = 5;
 
 interface Picked {
   files: SourceFile[];
-  /** 大きすぎて読まなかったファイル */
-  tooLarge: FileNote[];
+  /** 読まなかったファイルと、その理由 */
+  unread: FileNote[];
 }
 
 function Panel({
@@ -190,23 +190,26 @@ function Notes({ notes }: { notes: FileNote[] }) {
   );
 }
 
-async function readFiles(files: File[]): Promise<Picked> {
-  const small = files.filter((file) => file.size <= MAX_BYTES);
-  return {
-    files: await Promise.all(
-      small.map(async (file) => ({
-        name: file.name,
-        text: decodeCsv(await file.arrayBuffer()),
-      })),
-    ),
-    tooLarge: files
-      .filter((file) => file.size > MAX_BYTES)
-      .map((file) => ({
-        name: file.name,
-        skipped: [],
-        message: "5MBまでのCSVを選んでください",
-      })),
-  };
+async function readFiles(chosen: File[]): Promise<Picked> {
+  const files: SourceFile[] = [];
+  const unread: FileNote[] = [];
+  for (const file of chosen) {
+    const { name } = file;
+    if (file.size > MAX_BYTES) {
+      const message = "5MBまでのCSVを選んでください";
+      unread.push({ name, skipped: [], message });
+      continue;
+    }
+    try {
+      files.push({ name, text: decodeCsv(await file.arrayBuffer()) });
+    } catch {
+      // クラウドに置いたままのファイルなど、選べても中身を読めないことがある
+      const message =
+        "開けませんでした。端末に保存してから、選び直してください";
+      unread.push({ name, skipped: [], message });
+    }
+  }
+  return { files, unread };
 }
 
 /** Rust（WebAssembly）で動く明細アプリ。明細はブラウザの外に出さない */
@@ -236,6 +239,7 @@ export default function MeisaiApp() {
     if (state === "loading") return LOADING;
     if (!result) return LOAD_FAILED;
     const { files } = picked;
+    if (files.length === 0) return "読めた明細はありません";
     const from = files.length === 1 ? files[0].name : `${files.length}つの明細`;
     return `${from}: ${result.report.count}件を集計しました`;
   };
@@ -277,7 +281,7 @@ export default function MeisaiApp() {
 
       <div role="status" className="space-y-2">
         <p className="text-sm text-foreground">{status()}</p>
-        {result && <Notes notes={[...result.notes, ...picked.tooLarge]} />}
+        {result && <Notes notes={[...result.notes, ...picked.unread]} />}
       </div>
 
       {result && result.report.count > 0 && (

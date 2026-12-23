@@ -62,7 +62,7 @@ function StartHere({ path }: { path: string }) {
     <p className="text-xs leading-relaxed text-muted-foreground">
       このページから始めるときは、
       <PageLink href={SETUP.path}>STEP {SETUP.step}</PageLink>
-      でRustを入れ、
+      のとおりに、Rustを入れてプロジェクトを作ります。できたフォルダに、
       <PageLink href={`${previous.path}#${ALL_CODE_ID}`}>
         STEP {previous.step}までの全コード
       </PageLink>

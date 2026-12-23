@@ -1,6 +1,7 @@
 import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
 import Compare from "@/features/rust/ui/Compare";
+import RowTable from "@/features/rust/ui/RowTable";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
@@ -132,6 +133,12 @@ export default function Wasm() {
             <Code>serde_json</Code>が受け持ちます。
           </li>
           <li>
+            <Code>features</Code>
+            は、クレートの機能のうち、使うものを選ぶ指定です。
+            <Code>derive</Code>を選ぶと、
+            <Code>#[derive(Serialize)]</Code>と書けます。
+          </li>
+          <li>
             <Code>wasm-bindgen</Code>
             は、JavaScriptとRustの間の受け渡しを作るクレートです。
           </li>
@@ -165,6 +172,12 @@ export default function Wasm() {
         <p>JavaScriptからは、次の形のクラスに見えます。</p>
         <Compare pairs={METHODS} />
         <Bullets>
+          <li>
+            <Code>use wasm_bindgen::prelude::*;</Code>
+            は、よく使うものをまとめて取り込みます。
+            <Code>#[wasm_bindgen]</Code>と<Code>JsError</Code>
+            が入っています。
+          </li>
           <li>
             <Code>pub mod</Code>は、ファイルの中身を、ライブラリの外（
             <Code>main.rs</Code>）からも使えるようにします。
@@ -229,30 +242,13 @@ export default function Wasm() {
           は、ほかの人に配るときの説明文が無いという案内で、このアプリには要りません。
           <Code>docs/pkg</Code>に、次のファイルができます。
         </p>
-        <div className="not-prose overflow-hidden rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-3 pt-2 font-medium">
-                  ファイル
-                </th>
-                <th scope="col" className="px-3 pt-2 font-medium">
-                  役割
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {PKG_FILES.map(({ name, text }) => (
-                <tr key={name} className="align-top">
-                  <td className="px-3 py-2 text-foreground">
-                    <code className="break-words text-xs">{name}</code>
-                  </td>
-                  <td className="px-3 py-2">{text}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RowTable
+          heads={["ファイル", "役割"]}
+          rows={PKG_FILES.map(({ name, text }) => [
+            <code className="text-xs">{name}</code>,
+            text,
+          ])}
+        />
         <Bullets>
           <li>
             <Code>--target web</Code>

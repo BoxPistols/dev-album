@@ -55,7 +55,7 @@ export function analyzeFiles(files: SourceFile[]): {
     });
     return { report: JSON.parse(meisai.report()) as Report, notes };
   } finally {
-    // Rustの側に残る明細を、すぐに片づける
+    // Rustの側に残る明細を、すぐに片付ける
     meisai.free();
   }
 }

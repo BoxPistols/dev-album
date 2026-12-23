@@ -1,4 +1,5 @@
 import { Copy, Folder, Package, PencilLine } from "lucide-react";
+import RowTable from "../ui/RowTable";
 
 const WRITE = { icon: PencilLine, label: "自分で書く" };
 
@@ -21,44 +22,28 @@ const FILES = [
 /** docsフォルダの中身と、それぞれをだれが作るか */
 export default function DocsFiles() {
   return (
-    <div className="not-prose overflow-hidden rounded-xl border border-border bg-card">
-      <p className="flex items-center gap-1.5 px-3 pt-3 text-sm font-bold text-foreground">
-        <Folder size={16} aria-hidden="true" className="text-primary" />
-        <span>
-          <code>docs</code>フォルダの中
-        </span>
-      </p>
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-muted-foreground">
-          <tr>
-            {["ファイル", "役割", "作り方"].map((name) => (
-              <th key={name} scope="col" className="px-3 pt-2 font-medium">
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {FILES.map(({ name, role, by: { icon: Icon, label } }) => (
-            <tr key={name} className="align-top">
-              <td className="px-3 py-2 text-foreground">
-                <code className="text-xs">{name}</code>
-              </td>
-              <td className="px-3 py-2">{role}</td>
-              <td className="px-3 py-2">
-                <span className="flex items-start gap-1.5">
-                  <Icon
-                    size={16}
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-primary"
-                  />
-                  {label}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <RowTable
+      title={
+        <>
+          <Folder size={16} aria-hidden="true" className="text-primary" />
+          <span>
+            <code>docs</code>フォルダの中
+          </span>
+        </>
+      }
+      heads={["ファイル", "役割", "作り方"]}
+      rows={FILES.map(({ name, role, by: { icon: Icon, label } }) => [
+        <code className="text-xs">{name}</code>,
+        role,
+        <span className="flex items-start gap-1.5">
+          <Icon
+            size={16}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-primary"
+          />
+          {label}
+        </span>,
+      ])}
+    />
   );
 }

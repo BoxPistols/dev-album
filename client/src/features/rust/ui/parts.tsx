@@ -5,6 +5,7 @@ import CodeBlock from "@/components/CodeBlock";
 import type { Snippet } from "../core/records";
 import { PLACES } from "./places";
 import SnippetOutput from "./SnippetOutput";
+import { useArrival } from "./useArrival";
 
 /** 本文中のインラインコード */
 export function Code({ children }: { children: ReactNode }) {
@@ -79,14 +80,18 @@ export function IconItem({
 }
 
 export function Section({
+  id,
   title,
   children,
 }: {
+  /** ほかのページからリンクする節に付ける */
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
+  const section = useArrival<HTMLElement>(id);
   return (
-    <section>
+    <section ref={section} id={id} className="scroll-mt-24">
       <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
         {title}
       </h2>
@@ -139,6 +144,10 @@ export function WriteCode({
   return (
     <div className="[&_[role=region]]:max-h-96 [&_[role=region]]:overflow-y-auto">
       {block}
+      {/* 高さを切るのは見た目だけ。読み上げと書き出しには、はじめから全体が出る */}
+      <p aria-hidden="true" className="mt-1.5 text-xs text-muted-foreground">
+        続きは、枠の中をスクロールすると出ます。コピーのボタンを押すと、全体が写ります。
+      </p>
     </div>
   );
 }

@@ -110,7 +110,7 @@ function Answer({ report, change }: { report: SingleReport; change: Change }) {
           </Found>
         ) : (
           <NotFound
-            note={`合わない決まり: ${broken.map(({ text }) => text).join("、")}`}
+            note={`合わない決まり: ${broken.map(({ text }) => `「${text}」`).join("")}`}
           />
         )}
       </Panel>

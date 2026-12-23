@@ -99,9 +99,6 @@ export default function Page() {
           code={htmlSource}
           scroll
         />
-        <p className="text-sm">
-          長いファイルは、枠の中を送って読めます。コピーのボタンを押すと、ファイル全体が写ります。
-        </p>
         <Bullets>
           <li>
             <Code>multiple</Code>

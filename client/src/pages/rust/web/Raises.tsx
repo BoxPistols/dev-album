@@ -11,12 +11,14 @@ import RaiseLab from "@/features/rust/raises/RaiseLab";
 import { FIXES, RUNS } from "@/features/rust/raises/data";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
 import FixLab from "@/features/rust/ui/FixLab";
+import RowTable from "@/features/rust/ui/RowTable";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
 import {
   Bullets,
   Code,
+  IconItem,
   PageLink,
   Section,
   WriteCode,
@@ -81,8 +83,14 @@ const LIMITS: { row: ReactNode; result: ReactNode }[] = [
   },
   {
     row: "1つのファイルに、表が2つある（分割払いの内訳など）",
-    result:
-      "2つ目の表も、1つ目の見出しの順番で読みます。形が合う行は、合計に入ってしまいます。2つ目の表を消した写しを作って選びます。",
+    result: (
+      <>
+        2つ目の表も、1つ目の見出しの順番で読みます。形が合う行は、合計に入ってしまいます。2つ目の表を消した写しを作って選びます。文字が化けて見えるときは、
+        <PageLink href="/rust/errors/file#own-file">STEP 9</PageLink>
+        の「明細をVS
+        Codeで開くと、文字が化けて見える」のとおりに開き直してから消します。
+      </>
+    ),
   },
   {
     row: "同じ月の明細を、2つ選んだ",
@@ -235,7 +243,8 @@ export default function Raises() {
           code={rustItem(libSource, "pub fn report")}
         />
         <p>
-          <Code>run</Code>に、値上げの表示を足します。
+          <Code>run</Code>
+          に、値上げの表示を足します。「毎月続いている支払い」と「月ごとの合計」の間に入ります。
         </p>
         <WriteCode
           file="src/main.rs"
@@ -253,6 +262,11 @@ export default function Raises() {
           action="sectionを足す"
           code={raisesSection()}
         />
+        <p>
+          <Code>show</Code>では、<Code>report</Code>から
+          <Code>raises</Code>も取り出し、<Code>"recurring"</Code>の
+          <Code>fill</Code>のすぐあとで、この欄に並べます。
+        </p>
         <WriteCode
           file="docs/main.js"
           action="showを置き換える"
@@ -268,7 +282,9 @@ export default function Raises() {
 
       <Section title="もう一度公開して、完成">
         <p>
-          GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。
+          GitHubへ送ります。公開した画面に反映するまで、10分ほどかかることがあります。まだ公開していなければ、先に
+          <PageLink href="/rust/web/publish">STEP 15</PageLink>
+          のとおりに公開します。
         </p>
         <Terminal run={{ cmd: PUBLISH }} />
         <p>
@@ -284,39 +300,16 @@ export default function Raises() {
         <p>
           見つけるのは、同じ店に、同じ金額を3か月以上払い続けているものと、その金額が上がったものです。次の明細では、出ないものや、合わない数があります。
         </p>
-        <table className="not-prose w-full table-fixed border-separate border-spacing-0 rounded-xl border border-border bg-card text-left text-sm">
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th scope="col" className="w-1/2 p-3 font-medium">
-                明細
-              </th>
-              <th scope="col" className="w-1/2 p-3 font-medium">
-                このアプリでは
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {LIMITS.map(({ row, result }, i) => (
-              <tr key={i} className="align-top">
-                <th
-                  scope="row"
-                  className="border-t border-border p-3 font-bold text-foreground"
-                >
-                  {row}
-                </th>
-                <td className="border-t border-border p-3 text-muted-foreground">
-                  {result}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <RowTable
+          heads={["明細", "このアプリでは"]}
+          rows={LIMITS.map(({ row, result }) => [row, result])}
+        />
         <p>
           見つかった支払いを解約するかどうかは、店の画面で契約を確かめてから決めます。
         </p>
       </Section>
 
-      <Section title="数字だけの日付も読む">
+      <Section id="digits-only" title="数字だけの日付も読む">
         <p>
           ここから先は、要るものだけを足します。日付が<Code>261005</Code>や
           <Code>20261005</Code>
@@ -365,20 +358,11 @@ export default function Raises() {
           <Code>cargo test</Code>
           を動かします。通らないテストがあり、思ったとおりの変わり方なら、テストのほうを書き直します。
         </p>
-        <ul className="not-prose grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {IDEAS.map(({ icon: Icon, title, text }) => (
-            <li
-              key={title}
-              className="rounded-xl border border-border bg-card p-4 text-sm leading-relaxed"
-            >
-              <Icon
-                size={20}
-                aria-hidden="true"
-                className="mb-2 text-primary"
-              />
-              <p className="mb-1 font-bold text-foreground">{title}</p>
-              <p className="text-muted-foreground">{text}</p>
-            </li>
+        <ul className="not-prose grid gap-2">
+          {IDEAS.map(({ icon, title, text }) => (
+            <IconItem key={title} icon={icon} title={title}>
+              <p>{text}</p>
+            </IconItem>
           ))}
         </ul>
         <p>
@@ -397,7 +381,7 @@ export default function Raises() {
           { label: "1つ目の集計のあと、明細が書き換わる" },
           { label: "集計のたびに、明細が自動で複製される" },
         ]}
-        explanation="借りずに受け取ると、明細の持ち主が1つ目の関数へ移り、その関数の終わりに片づけられます。借りて受け取れば、1つの明細を、複製せずにいくつもの集計で使い回せます。"
+        explanation="借りずに受け取ると、明細の持ち主が1つ目の関数へ移り、その関数の終わりに片付きます。借りて受け取れば、1つの明細を、複製せずにいくつもの集計で使い回せます。"
       />
 
       <StepFiles step="meisai" />

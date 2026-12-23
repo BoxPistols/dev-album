@@ -49,7 +49,8 @@ const TROUBLES = [
           明細をVS
           Codeで開き、上のほうの行を見ます。見出しの行が無ければ、明細の写しを作り、1行目に
           <Code>日付,店名,金額</Code>
-          のような見出しを足します。列の順番は、明細に合わせます。
+          のような見出しを足します。列の順番は、明細に合わせます。文字が化けて見えるときは、書き足す前に、下の「明細をVS
+          Codeで開くと、文字が化けて見える」のとおりに開き直します。
         </p>
         <p>
           日付の列に別の名前が付いていれば、<Code>src/csv.rs</Code>の
@@ -77,7 +78,9 @@ const TROUBLES = [
       <p>
         日付が、<Code>261005</Code>や<Code>20261005</Code>
         のように、数字だけになっていないかを見ます。STEP 16の
-        <PageLink href="/rust/web/raises">「数字だけの日付も読む」</PageLink>
+        <PageLink href="/rust/web/raises#digits-only">
+          「数字だけの日付も読む」
+        </PageLink>
         にある<Code>read_month</Code>
         に置き換えると、読めるようになります。先に置き換えても、次のページからのコードはそのまま使えます。
       </p>
@@ -89,7 +92,7 @@ const TROUBLES = [
       <p>
         画面の右下の「UTF-8」を押し、「エンコード付きで再度開く」（Reopen with
         Encoding）から「Japanese (Shift
-        JIS)」を選びます。見え方が変わるだけで、アプリの結果は同じです。
+        JIS)」を選びます。見るだけなら、アプリの結果は変わりません。化けたまま書き足して保存すると、店名が元に戻らなくなります。
       </p>
     ),
   },
@@ -261,7 +264,7 @@ export default function File() {
         </p>
       </Section>
 
-      <Section title="自分の明細で動かす">
+      <Section id="own-file" title="自分の明細で動かす">
         <p>
           手元に自分の明細があれば、読んでみましょう。無ければ、サンプルのまま次のページへ進めます。
         </p>

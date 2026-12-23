@@ -87,6 +87,11 @@ export default function Move() {
           と書いて複製します。
         </p>
         <OwnershipStepper scene={SCENES.clone} />
+        <p>
+          読むだけなら、複製しなくても、<Code>&</Code>
+          を付けて借りられます（借用）。持ち主は変わりません。
+          <Code>println!</Code>も、値を借りて表示します。
+        </p>
       </Section>
 
       <Section title="エラーのメッセージを読む">
@@ -101,7 +106,8 @@ export default function Move() {
       <Section title="関数に渡すときも同じ">
         <p>
           引数に渡すと、持ち主は関数の中へ移ります。読ませるだけなら、
-          <Code>&</Code>を付けて貸します（借用）。
+          <Code>&</Code>を付けて貸します。受け取る側の<Code>&str</Code>
+          は、文字列を借りて読む型です。
         </p>
         <OwnershipStepper scene={SCENES.callMove} />
         <OwnershipStepper scene={SCENES.callBorrow} />
@@ -122,7 +128,8 @@ export default function Move() {
 
       <Section title="アプリではこう使う">
         <p>
-          明細アプリの本体から抜き出したコードです。
+          明細アプリの本体から抜き出したコードです。<Code>self</Code>
+          は、TypeScriptの<Code>this</Code>にあたります。
           <Code>rows</Code>
           は明細を借りたもので、どの集計にも同じものを渡せます。明細の持ち主が移ってしまうと、2つ目の集計でコンパイルが止まります。
         </p>

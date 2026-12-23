@@ -42,7 +42,7 @@ export default function Option() {
     >
       <Section title="本物に近い明細で動かす">
         <p>
-          6か月分の明細に入れ替えます。金額にはカンマが入り、最後に合計の行があります。
+          6か月分の明細に入れ替えます。金額にはカンマが入り、いちばん下の32行目は合計の行です。
         </p>
         <WriteCode
           file="sample.csv"
@@ -78,6 +78,10 @@ export default function Option() {
           <Code>Some(1290)</Code>は、<Code>1290</Code>
           とは別の型なので、そのままでは足し算に使えません。
           <Code>None</Code>のときにどうするかを決めて、中身を取り出します。
+        </p>
+        <p>
+          <Code>parse()</Code>の結果は、<Code>ok()</Code>で<Code>Option</Code>
+          に変えられます。
         </p>
       </Section>
 
@@ -126,10 +130,6 @@ export default function Option() {
             <Code>split(|c: char| !c.is_ascii_digit())</Code>
             は、数字でない文字で分けます。<Code>|c: char|</Code>
             は、アロー関数の<Code>(c) =&gt;</Code>にあたります。
-          </li>
-          <li>
-            <Code>ok()</Code>は、<Code>parse()</Code>の結果を
-            <Code>Option</Code>に変えます。
           </li>
           <li>
             <Code>replace([…], "")</Code>は、並べた文字をすべて取り除きます。
