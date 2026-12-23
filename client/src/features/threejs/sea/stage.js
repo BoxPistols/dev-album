@@ -9,6 +9,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.3, 30000);
 const onFrame = [];    // 毎フレーム、描く前に呼ぶ処理
+const onScene = [];    // 場面を描いた直後、後処理の前に呼ぶ処理（描いた絵に光を足すときに使う）
 const onScreen = [];   // 画面に描いた後に呼ぶ処理
 
 // GPUが使えない環境（CPUで描く代わりの仕組み）やスマートフォンでは、計算の量を減らす
@@ -173,6 +174,7 @@ function drawToScreen(dt) {
   renderer.setRenderTarget(hdr);
   renderer.clear();
   renderer.render(scene, camera);
+  for (const f of onScene) f();
   let src = hdr;
   for (let i = 0; i < BLOOM_LEVELS; i++) {
     downPass.uniforms.tSrc.value = src.texture;
@@ -198,7 +200,7 @@ function drawToScreen(dt) {
 
 // ---- カメラ：ドラッグか矢印キーで回り込み、2本の指・クリックした後のホイール・＋－キーで近づく ----
 let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // OSで動きを減らす設定なら、止めた状態から始める
-const view = { target: new THREE.Vector3(0, 4, 0), r: 30, theta: 2.4, phi: 1.46, minR: 9, maxR: 90, maxPhi: 1.53, drift: 0.01 };
+const view = { target: new THREE.Vector3(0, 4, 0), r: 30, theta: 2.4, phi: 1.46, minR: 9, maxR: 90, minPhi: 0.3, maxPhi: 1.53, drift: 0.01 };
 const eased = { r: 30, theta: 2.4, phi: 1.46 };
 function placeCamera(dt) {
   if (!paused && !view.touched) view.theta += view.drift * dt;     // 触るまでは、ゆっくり回り込む
@@ -212,7 +214,7 @@ function placeCamera(dt) {
 }
 function setView(values) { Object.assign(view, values); ['r', 'theta', 'phi'].forEach((key) => { eased[key] = view[key]; }); }
 function turn(dTheta, dPhi) {
-  view.theta += dTheta; view.phi = Math.min(view.maxPhi, Math.max(0.3, view.phi + dPhi)); view.touched = true; idle = 0;
+  view.theta += dTheta; view.phi = Math.min(view.maxPhi, Math.max(view.minPhi, view.phi + dPhi)); view.touched = true; idle = 0;
 }
 function zoom(rate) { view.r = Math.min(view.maxR, Math.max(view.minR, view.r * rate)); view.touched = true; idle = 0; }
 const canvas = renderer.domElement;

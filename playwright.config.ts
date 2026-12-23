@@ -37,12 +37,14 @@ export default defineConfig({
   projects: [
     { name: 'chromium', testIgnore: '**/webgl/**', use: { browserName: 'chromium' } },
     // 3Dのデモ。GPUの無い環境ではCPUで描くので、1件に何十秒もかかる。CIで別のジョブにできるように分け、
-    // 描く画素が少なくて済む狭い画面で、上限の時間を延ばして1件ずつ走らせる
+    // 描く画素が少なくて済む狭い画面で、上限の時間を延ばして1件ずつ走らせる。
+    // fullyParallelは、--shardで分けるときの単位を、ファイルから1件ずつに変えるための指定
     {
       name: 'webgl',
       testDir: './e2e/webgl',
       timeout: 240_000,
       workers: 1,
+      fullyParallel: true,
       use: { browserName: 'chromium', viewport: { width: 480, height: 800 } },
     },
   ],
