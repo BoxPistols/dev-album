@@ -11,7 +11,7 @@ export const FIXES = {
   find: {
     title: "演習: 無い列の名前を伝える",
     broken: snippets.fixFind,
-    question: "positionの後ろの?を、どう直す？",
+    question: "foundの後ろの?を、どう直す？",
     choices: [
       {
         snippet: snippets.fixFindUnwrap,

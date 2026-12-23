@@ -27,6 +27,11 @@ export const CHECKS: readonly Check[] = [
         のような形で出ます。自分の明細があれば、下の「自分の明細の名前が出た」のとおりに、やり直します。
       </>,
       <>
+        途中でコミットしてあると、練習で作った<Code>card-b.csv</Code>と
+        <Code>card-sjis.csv</Code>
+        も出ます。架空の明細なので、そのまま進めます。
+      </>,
+      <>
         <Code>docs/pkg</Code>の名前が出なければ、
         <Code>docs/pkg/.gitignore</Code>を消して、<Code>git add .</Code>
         をもう一度打ちます。
@@ -35,8 +40,13 @@ export const CHECKS: readonly Check[] = [
   },
   {
     title: "前のコミットに、自分の明細が無い",
-    what: "前のコミットも、一緒に送られます。これまでに入れたファイルの名前を、もう消したものも含めて出します。",
-    run: { cmd: "git log --all --name-only --format=" },
+    what: (
+      <>
+        前のコミットも、一緒に送られます。これまでに入れたファイルの名前を、もう消したものも含めて出します。途中で止めずに全部出すために、
+        <Code>--no-pager</Code>を付けます。
+      </>
+    ),
+    run: { cmd: "git --no-pager log --all --name-only --format=" },
     expect: "何も出ない。または、出た名前に自分の明細が無い",
     otherwise: ["自分の明細があれば、1つ目と同じように、やり直します。"],
   },

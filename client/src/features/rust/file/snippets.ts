@@ -7,7 +7,9 @@ const readYen = (
 ) => `${use}
 
 /// 金額のバイトを、数にする
-fn read_yen(bytes: &[u8]) -> Result<i64, ${error}> {
+fn read_yen(
+    bytes: &[u8],
+) -> Result<i64, ${error}> {
     let text = str::from_utf8(bytes)?;
     let yen = ${parse};
     Ok(yen)

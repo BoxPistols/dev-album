@@ -64,6 +64,11 @@ export default function Option() {
           <li>
             <Code>thread 'main'</Code>の後ろの番号は、動かすたびに変わります。
           </li>
+          <li>
+            Windowsでは、このあとに
+            <Code>error: process didn't exit successfully</Code>
+            の行も出ます。プログラムが失敗で終わったことを、Cargoが伝える行です。
+          </li>
         </Bullets>
       </Section>
 

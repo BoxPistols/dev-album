@@ -2,23 +2,23 @@
   "rustc": "1.100.1",
   "snippets": {
     "fixFind": {
-      "input": "67234959c71174ec",
+      "input": "9a6039c43633ee03",
       "kind": "compile",
       "errorCode": "E0277",
-      "output": "error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result`\n --> main.rs:5:46\n  |\n2 | fn find(header: &[&str], name: &str) -> Result<usize, String> {\n  | ------------------------------------------------------------- this function returns a `Result`\n...\n5 |         .position(|cell| cell.contains(name))?;\n  |                                              ^ use `.ok_or(...)?` to provide an error compatible with `Result<usize, String>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+      "output": "error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result`\n --> main.rs:9:19\n  |\n2 | / fn find(\n3 | |     header: &[&str],\n4 | |     name: &str,\n5 | | ) -> Result<usize, String> {\n  | |__________________________- this function returns a `Result`\n...\n9 |       let at = found?;\n  |                     ^ use `.ok_or(...)?` to provide an error compatible with `Result<usize, String>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
     },
     "fixFindUnwrap": {
-      "input": "4edfa0e8a02048ae",
+      "input": "cd1e08300edbe6db",
       "kind": "panic",
-      "output": "\nthread 'main' (20059) panicked at main.rs:6:10:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output": "\nthread 'main' (26145) panicked at main.rs:9:20:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     "fixFindReason": {
-      "input": "697adf028c6adf9e",
+      "input": "42a9ba6d63b78367",
       "kind": "ok",
       "output": "列が見つかりません"
     },
     "fixFindName": {
-      "input": "20a4805358622a16",
+      "input": "f4f4e3002bfe5731",
       "kind": "ok",
       "output": "「金額」の列が見つかりません"
     }

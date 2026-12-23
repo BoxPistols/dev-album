@@ -247,7 +247,10 @@ export default function File() {
         </p>
         <Terminal run={RUNS.noArgs} />
         <Terminal run={RUNS.noFile} />
-        <p>最後の行は、OSが返す理由です。Windowsでは、違う文になります。</p>
+        <p>
+          <Code>No such file or directory</Code>
+          の行は、OSが返す理由です。Windowsでは、違う文になります。
+        </p>
       </Section>
 
       <Section title="Shift_JISの明細を読む">

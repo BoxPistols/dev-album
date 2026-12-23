@@ -25,7 +25,8 @@ export const COMMIT_TROUBLES: readonly Trouble[] = [
           run={{ cmd: `Remove-Item -Recurse -Force .git\n${RESTART}` }}
         />
         <p>
-          そのあと、1つ目の確認に戻ります。もうGitHubへ送ってあるときは、GitHubのリポジトリも消して、作り直します。
+          そのあと、1つ目の確認に戻ります。<Code>git config user.email</Code>
+          で登録したアドレスも消えるので、もう一度登録します。もうGitHubへ送ってあるときは、GitHubのリポジトリも消して、作り直します。
         </p>
       </>
     ),
@@ -41,20 +42,39 @@ export const COMMIT_TROUBLES: readonly Trouble[] = [
   {
     symptom: "コミットに付くメールアドレスを、公開したくない",
     fix: (
-      <p>
-        GitHubの設定の<Code>Emails</Code>
-        で、メールアドレスを公開しない設定を選ぶと、代わりに使えるアドレスが表示されます。
-        <Code>git config user.email</Code>
-        のあとにそのアドレスを書いて登録してから、コミットします。もうコミットしたときは、登録してから
-        <Code>git commit --amend --reset-author --no-edit</Code>
-        を打つと、そのコミットに付け直せます。
-      </p>
+      <>
+        <p>
+          GitHubの設定の<Code>Emails</Code>
+          で、メールアドレスを公開しない設定を選ぶと、代わりに使えるアドレスが表示されます。
+          <Code>git config user.email</Code>
+          のあとにそのアドレスを書いて登録してから、コミットします。
+        </p>
+        <p>
+          もうコミットしたときは、登録してから
+          <Code>git commit --amend --reset-author --no-edit</Code>
+          を打つと、最後のコミットに付け直せます。それより前にもコミットしていれば、「自分の明細の名前が出た」と同じように記録を消して作り直し、アドレスをもう一度登録してから、コミットします。
+        </p>
+      </>
     ),
   },
 ];
 
 /** GitHubへ送るときに出る文 */
 export const PUSH_TROUBLES: readonly Trouble[] = [
+  {
+    symptom: "「src refspec main does not match any」と出る",
+    fix: (
+      <p>
+        コミットがまだ無いか、ブランチの名前が<Code>main</Code>
+        になっていません。上の<Code>git commit</Code>
+        のコマンドを、もう一度打ちます。「Please tell me who you are」と出たら、
+        <PageLink href="/git/github/setup">Gitローカル設定</PageLink>
+        のページで名前とメールアドレスを登録してから、打ち直します。そのあと、
+        <Code>git branch -M main</Code>と<Code>git push -u origin main</Code>
+        を打ちます。
+      </p>
+    ),
+  },
   {
     symptom: "「Permission denied (publickey)」と出る",
     fix: (
@@ -77,7 +97,7 @@ export const PUSH_TROUBLES: readonly Trouble[] = [
     ),
   },
   {
-    symptom: "「failed to push some refs」と出る",
+    symptom: "「[rejected]」と「(fetch first)」が出る",
     fix: (
       <p>
         リポジトリを作るときにREADMEなどを足すと、GitHubの側に先に中身が入ります。何も足さないリポジトリを、別の名前で作り直します。

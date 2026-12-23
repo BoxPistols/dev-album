@@ -2,26 +2,26 @@
   "rustc": "1.100.1",
   "snippets": {
     "fixErrors": {
-      "input": "15aa3e2a1b391805",
+      "input": "cdd2c2d0a5ca432d",
       "kind": "compile",
       "errorCode": "E0277",
-      "output": "error[E0277]: `?` couldn't convert the error to `Utf8Error`\n --> main.rs:6:34\n  |\n4 | fn read_yen(bytes: &[u8]) -> Result<i64, Utf8Error> {\n  |                              ---------------------- expected `Utf8Error` because of this\n5 |     let text = str::from_utf8(bytes)?;\n6 |     let yen = text.parse::<i64>()?;\n  |                    --------------^ the trait `From<ParseIntError>` is not implemented for `Utf8Error`\n  |                    |\n  |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n  |\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+      "output": "error[E0277]: `?` couldn't convert the error to `Utf8Error`\n --> main.rs:8:34\n  |\n6 | ) -> Result<i64, Utf8Error> {\n  |      ---------------------- expected `Utf8Error` because of this\n7 |     let text = str::from_utf8(bytes)?;\n8 |     let yen = text.parse::<i64>()?;\n  |                    --------------^ the trait `From<ParseIntError>` is not implemented for `Utf8Error`\n  |                    |\n  |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n  |\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
     },
     "fixErrorsBox": {
-      "input": "e496eb28e29e026e",
+      "input": "784cbe469b9542ef",
       "kind": "ok",
       "output": "読めない: invalid digit found in string"
     },
     "fixErrorsParse": {
-      "input": "acb2149cf5f0e947",
+      "input": "ae2866575dc06e59",
       "kind": "compile",
       "errorCode": "E0277",
-      "output": "error[E0277]: `?` couldn't convert the error to `ParseIntError`\n --> main.rs:5:37\n  |\n4 | fn read_yen(bytes: &[u8]) -> Result<i64, ParseIntError> {\n  |                              -------------------------- expected `ParseIntError` because of this\n5 |     let text = str::from_utf8(bytes)?;\n  |                ---------------------^ the trait `From<Utf8Error>` is not implemented for `ParseIntError`\n  |                |\n  |                this can't be annotated with `?` because it has type `Result<_, Utf8Error>`\n  |\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
+      "output": "error[E0277]: `?` couldn't convert the error to `ParseIntError`\n --> main.rs:7:37\n  |\n6 | ) -> Result<i64, ParseIntError> {\n  |      -------------------------- expected `ParseIntError` because of this\n7 |     let text = str::from_utf8(bytes)?;\n  |                ---------------------^ the trait `From<Utf8Error>` is not implemented for `ParseIntError`\n  |                |\n  |                this can't be annotated with `?` because it has type `Result<_, Utf8Error>`\n  |\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`."
     },
     "fixErrorsUnwrap": {
-      "input": "c452ef013b78222b",
+      "input": "b25244cdb60b46cc",
       "kind": "panic",
-      "output": "\nthread 'main' (1848) panicked at main.rs:6:35:\ncalled `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output": "\nthread 'main' (7514) panicked at main.rs:8:35:\ncalled `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     }
   },
   "runs": {

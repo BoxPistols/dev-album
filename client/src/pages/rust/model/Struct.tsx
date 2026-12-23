@@ -121,7 +121,8 @@ export default function Struct() {
         <Bullets>
           <li>
             <Code>split('/')</Code>は<Code>/</Code>で分け、<Code>next()</Code>
-            は、前から1つずつ取り出します。
+            は、前から1つずつ取り出します。もう残っていないこともあるので、ここにも
+            <Code>unwrap()</Code>を付けます。
           </li>
           <li>
             <Code>parse()</Code>でどの型の数にするかは、入れる場所の型（
