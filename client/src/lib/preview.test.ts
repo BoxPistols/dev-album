@@ -372,6 +372,19 @@ describe("buildThreePreviewHtml", () => {
     expect(linked).toContain("const scene = new Scene();");
   });
 
+  it.each([
+    ["行末のコメントは残す", "import * as THREE from 'three'; // 場面用", " // 場面用"],
+    ["名前空間の別名", "import * as T from 'three'; /* 短い名前 */", "const T = THREE; /* 短い名前 */"],
+    ["Reactの既定のエクスポート", "import React from 'react';", ""],
+    ["Reactの別名", "import R from 'react'", "const R = React;"],
+    ["Reactの既定と名前付き", "import React, { useRef, useMemo as memo } from 'react';", "const { useRef, useMemo: memo } = React;"],
+    ["Reactの既定と名前空間", "import React, * as All from 'react';", "const All = React;"],
+    ["別名の付いた型だけの指定", "import { type Mesh as MeshType, Vector3 as V } from 'three';", "const { Vector3: V } = THREE;"],
+    ["threeに既定のエクスポートは無い", "import THREE from 'three';", "import THREE from 'three';"],
+  ])("import文の書き方の違い：%s", (_, code, expected) => {
+    expect(linkThreeImports(code).replace(/\s+/g, " ")).toBe(expected);
+  });
+
   it("three/addonsを使うコードだけ、追加の部品を本体の後に読む", () => {
     const plain = buildThreePreviewHtml("import * as THREE from 'three';");
     expect(plain).not.toContain("/vendor/three-addons");
@@ -412,6 +425,24 @@ describe("buildThreePreviewHtml", () => {
     expect(html).toContain("const { Canvas, useFrame } = ReactThreeFiber;");
     expect(html).toContain("render(React.createElement(App))");
     expect(html).not.toMatch(/<Mesh>|import type/);
+  });
+
+  it("React Three Fiberのコードは、export defaultのコンポーネントを描く", () => {
+    const code = 'import { Canvas } from "@react-three/fiber";\nfunction Box() { return <mesh />; }\n';
+    expect(buildThreePreviewHtml(`${code}export default function Scene() { return <Canvas><Box /></Canvas>; }`)).toContain("render(React.createElement(Scene))");
+    expect(buildThreePreviewHtml(`${code}const Scene = () => <Canvas><Box /></Canvas>;\nexport default Scene;`)).toContain("render(React.createElement(Scene))");
+    expect(buildThreePreviewHtml(`${code}export function App() { return <Canvas><Box /></Canvas>; }`)).toContain("render(React.createElement(App))");
+  });
+
+  it("Reactの部品だけを使う素のThree.jsのコードでも、Reactを読む", () => {
+    const html = buildThreePreviewHtml("import * as THREE from 'three';\nimport { useRef } from 'react';");
+    expect(html).toContain("/vendor/react-18.3.1");
+    expect(html).not.toContain("/vendor/react-dom-18.3.1");
+    expect(buildThreePreviewHtml("import * as THREE from 'three';")).not.toContain("/vendor/react-");
+  });
+
+  it("待つ処理の失敗（模型の読み込みなど）も、枠の中に理由を出す", () => {
+    expect(buildThreePreviewHtml("new THREE.Scene();")).toContain("addEventListener('unhandledrejection'");
   });
 
   it("書きかけで構文が閉じていないReact Three Fiberのコードは、枠の中に理由を出す", () => {
@@ -700,8 +731,10 @@ node server.js`;
     expect(canRunThree("const a = 1;", "js")).toBe(false);
   });
 
-  it("THREEを使わないReact Three Fiberのコードも'threejs'", () => {
+  it("THREEという名前を使わなくても、3Dのパッケージを読むコードは'threejs'", () => {
     expect(resolvePreviewType('import { Canvas } from "@react-three/fiber";\nexport default function App() { return <Canvas />; }')).toBe("threejs");
+    expect(resolvePreviewType("import { Scene } from 'three';\nconst scene = new Scene();")).toBe("threejs");
+    expect(resolvePreviewType("import * as T from 'three';\nconst scene = new T.Scene();")).toBe("threejs");
   });
 
   it("THREE.Scene() を含むコードは 'threejs'", () => {

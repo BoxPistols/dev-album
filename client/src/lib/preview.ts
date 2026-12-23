@@ -257,19 +257,24 @@ const MODULE_GLOBALS: Record<string, string> = {
   '@react-three/fiber': 'ReactThreeFiber',
   '@react-three/drei': 'ReactThreeFiber',
 };
-const THREE_IMPORT = /^[ \t]*import\s+(type\s+)?(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+(['"])(three|three\/addons\/[^'"]+|react|@react-three\/(?:fiber|drei))\4;?[ \t]*$/gm;
+// import、既定の名前、「* as 名前」か「{ 名前の並び }」、パッケージ。行末のコメントは、そのまま残す
+const THREE_IMPORT = /^[ \t]*import\s+(type\s+)?(?:(\w+)\s*,?\s*)?(?:\*\s+as\s+(\w+)|\{([^}]*)\})?\s*from\s*(['"])(three|three\/addons\/[^'"]+|react|@react-three\/(?:fiber|drei))\5;?(?=[ \t]*(?:\/\/.*|\/\*.*\*\/[ \t]*)?$)/gm;
 
 /**
  * 3Dのコードの`import`文を、読み込み済みのグローバル（THREEとTHREE_ADDONSなど）から取り出す形に置き換える。
  * 教材には自分のプロジェクトでそのまま使える書き方を載せ、同じコードをプレビューの枠でも動かすため。
  */
 export function linkThreeImports(code: string): string {
-  return code.replace(THREE_IMPORT, (_, typeOnly: string | undefined, all: string | undefined, names: string | undefined, _quote, from: string) => {
+  return code.replace(THREE_IMPORT, (
+    line: string, typeOnly: string | undefined, main: string | undefined, all: string | undefined, names: string | undefined, _quote: string, from: string,
+  ) => {
     if (typeOnly) return '';
+    if (main && from !== 'react') return line;   // 既定のエクスポートがあるのはreactだけ。ほかは、実際のプロジェクトと同じく誤りになる
     const source = MODULE_GLOBALS[from] ?? 'THREE_ADDONS';
-    if (all) return all === source ? '' : `const ${all} = ${source};`;
-    const values = (names ?? '').replace(/\btype\s+\w+\s*,?/g, '').replace(/(\w+)\s+as\s+(\w+)/g, '$1: $2');
-    return `const {${values}} = ${source};`;
+    const whole = [main, all].filter((name) => name && name !== source).map((name) => `const ${name} = ${source};`);
+    if (names === undefined) return whole.join(' ');
+    const values = names.replace(/\btype\s+\w+(?:\s+as\s+\w+)?\s*,?/g, '').replace(/(\w+)\s+as\s+(\w+)/g, '$1: $2');
+    return [...whole, `const {${values}} = ${source};`].join(' ');
   });
 }
 
@@ -280,7 +285,7 @@ export function isR3fCode(code: string): boolean {
 
 /** 3Dを描くコードかどうか（素のThree.jsか、React Three Fiber） */
 export function isThreeCode(code: string): boolean {
-  return /\bTHREE\b/.test(code) || isR3fCode(code);
+  return /\bTHREE\b/.test(code) || /from\s*['"]three(?:\/addons\/[^'"]+)?['"]/.test(code) || isR3fCode(code);
 }
 
 /** 3Dのプレビューで動かせる言語指定。型注釈の入る`ts`や、シェルなどの断片は動かさない */
@@ -293,9 +298,11 @@ export function canRunThree(code: string, language: string): boolean {
 
 /** `<Canvas>`を使うコンポーネントを、ブラウザがそのまま読めるスクリプトに変え、枠いっぱいに描く */
 function linkR3f(code: string): string {
+  // 描くのは`export default`のコンポーネント。無ければ、JSXのプレビューと同じ決め方で選ぶ
+  const root = code.match(/^export\s+default\s+(?:function\s+|class\s+)?([A-Z]\w*)/m)?.[1] ?? detectComponentName(code);
   const linked = linkThreeImports(code).replace(/^export\s+(?:default\s+)?/gm, '');
   const { code: script } = transform(linked, { transforms: ['jsx', 'typescript'], jsxRuntime: 'classic', production: true });
-  return `${script}\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(${detectComponentName(linked)}));`;
+  return `${script}\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(${root}));`;
 }
 
 // 模型のファイルを読むプレビューだけに、同じサイトのファイルと、ファイルから取り出した画像（blob:）を許す。
@@ -321,7 +328,8 @@ export function buildThreePreviewHtml(code: string, isDark = true): string {
   const scripts = [
     THREE_UMD_URL,
     ...(/\bTHREE_ADDONS\b/.test(linked) ? [THREE_ADDONS_URL] : []),
-    ...(isR3f ? [REACT_UMD_URL, REACT_DOM_UMD_URL, R3F_URL] : []),
+    ...(isR3f || /\bReact\b/.test(linked) ? [REACT_UMD_URL] : []),
+    ...(isR3f ? [REACT_DOM_UMD_URL, R3F_URL] : []),
   ];
   const csp = /\bGLTFLoader\b/.test(linked) ? THREE_MODEL_CSP : PREVIEW_CSP;
 
@@ -355,6 +363,10 @@ function __showError(text) { document.getElementById('error').textContent = text
 // ResizeObserverの通知は、大きさを変えた直後に起きる無害なもの
 window.addEventListener('error', function(event) {
   if (!/^ResizeObserver loop/.test(event.message)) __showError(event.message.replace(/^Uncaught /, ''));
+});
+// 模型の読み込みなど、待つ処理の失敗
+window.addEventListener('unhandledrejection', function(event) {
+  __showError(event.reason && event.reason.message ? event.reason.message : String(event.reason));
 });
 <\/script>
 <script>
