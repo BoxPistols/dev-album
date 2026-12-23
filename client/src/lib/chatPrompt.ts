@@ -1,4 +1,27 @@
 import type { EnrichedPageContext } from "./chatContext";
+import { manuals, type ManualId } from "./navigation";
+
+/** 各マニュアルで扱う範囲。マニュアルを足すと、型がここにも足すよう求める */
+const SCOPES: Record<ManualId, string> = {
+  learning: "調べ方・一次情報の見分け方・AIとの学び方",
+  git: "Git・GitHub・AIエージェント連携",
+  react: "React・TypeScript・Tailwind・MUI・Next.js・アクセシビリティ",
+  "claude-code":
+    "Claude Code・AIコーディングエージェント（Gemini CLI / Codex / Copilot / Amazon Q）・MCP・CI/CD",
+  threejs: "3Dグラフィックス・WebGL",
+  p5js: "図形・色・動き・乱数・シミュレーション・作品の公開",
+  "ai-ml": "機械学習・生成AIの基礎",
+  "ux-design":
+    "UX・UI・デザインシステム・デザイントークン（デザイナー向け含む）",
+  api: "REST・OpenAPI・データモデリング・API検証",
+  vue: "Vue・Composition API・Pinia・Nuxt",
+  go: "Goの文法・並行処理・テスト・標準ライブラリで作るJSON API",
+  rust: "所有権・型・エラー処理・テスト・WebAssembly・明細アプリの作成と公開",
+  "laravel-rust": "Laravel Rust（ベータ）で作る業務アプリ",
+  security: "Webアプリの攻撃の仕組みと防御",
+  infra: "クラウド・ホスティング・DB・CI/CD・AWS",
+  devflow: "アジャイル・スクラム・コードレビュー・DesignOps",
+};
 
 // Layer 1: ベースシステムプロンプト
 const BASE_SYSTEM_PROMPT = `あなたは Dev Album（Web 開発の実践リファレンスサイト）の学習サポートアシスタントです。
@@ -17,16 +40,7 @@ const BASE_SYSTEM_PROMPT = `あなたは Dev Album（Web 開発の実践リフ�
 - 範囲外の質問には「このサイトでは扱っていないトピックです」と丁寧に伝える
 
 マニュアル構成:
-- Git / GitHub 入門: Git・GitHub・AIエージェント連携
-- React / TypeScript / Next.js 入門: React・TypeScript・Tailwind・MUI・Next.js・アクセシビリティ
-- Claude Code & 開発環境: Claude Code・AI コーディングエージェント（Gemini CLI / Codex / Copilot / Amazon Q）・MCP・CI/CD
-- Three.js / React Three Fiber 入門: 3Dグラフィックス・WebGL
-- AI / ML 入門: 機械学習・生成AI の基礎
-- UX デザイン入門: UX・UI・デザインシステム・デザイントークン（デザイナー向け含む）
-- API 設計 / OpenAPI 入門: REST・OpenAPI・データモデリング・API 検証
-- Vue 3 / Nuxt 入門: Vue・Composition API・Pinia・Nuxt
-- バックエンド / インフラ / DevOps: クラウド・ホスティング・DB・CI/CD・AWS
-- 開発フロー / チーム / DesignOps: アジャイル・スクラム・コードレビュー・DesignOps`;
+${manuals.map(({ id, title }) => `- ${title}: ${SCOPES[id]}`).join("\n")}`;
 
 // Layer 2: マニュアル構造のコンテキスト
 function buildManualContext(ctx: EnrichedPageContext): string {

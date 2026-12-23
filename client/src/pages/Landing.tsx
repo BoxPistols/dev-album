@@ -142,12 +142,12 @@ const manualDetails: Record<ManualId, { tagline: string; topics: string[] }> = {
     ],
   },
   rust: {
-    tagline: "カードの明細から毎月の支払いを見つけるアプリを作りながら、Rustの考え方を図で確かめる",
+    tagline: "カードの明細から毎月の支払いを見つけるアプリを作り、自分のURLで公開するところまで進める",
     topics: [
       "完成したアプリをブラウザで試す",
-      "所有権 / 移動 / 借用",
-      "コンパイルエラーの読み方と直し方",
-      "型 / エラー処理 / テスト / WebAssembly",
+      "所有権 / 借用 / コンパイルエラーの直し方",
+      "型 / エラー処理 / 集計 / テスト",
+      "自分の明細を読む / WebAssembly / 公開",
     ],
   },
   "laravel-rust": {

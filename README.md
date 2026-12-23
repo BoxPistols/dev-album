@@ -1,6 +1,6 @@
 # Dev Album
 
-Web開発を「読んで、書いて、その場で動かして」学ぶ日本語の技術マニュアル。React・Claude Code・Three.jsなど13のマニュアルを、Web標準とアクセシビリティの観点で解説する。
+Web開発を「読んで、書いて、その場で動かして」学ぶ日本語の技術マニュアル。React・Claude Code・Three.jsなどのマニュアルを、Web標準とアクセシビリティの観点で解説する。
 
 **デモ: https://dev-album.vercel.app**
 

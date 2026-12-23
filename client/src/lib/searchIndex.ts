@@ -1295,7 +1295,7 @@ export const searchIndex: Record<string, string[]> = {
   '/go/practice/http-server': ['net/httpでJSON API', '作るAPIとファイル構成', 'JSONと構造体タグ', 'ストアをsync.Mutexで守る', 'ServeMuxのパターンでルーティングする', 'http.Serverにタイムアウトを設定して起動する', 'curlで叩いてみる', 'httptestでハンドラをテストする', 'PathValue', 'encoding/json', 'httptest', 'ReadHeaderTimeout', 'REST API', 'TODO'],
 
   // ===== rust-manual =====
-  '/rust': ['このマニュアルについて', 'Rust', '明細', '家計', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm'],
+  '/rust': ['このマニュアルについて', 'Rust', 'Rust入門', '明細', '明細アプリ', 'クレジットカード', '家計', '家計簿', 'サブスク', '固定費', 'CSV', 'WebAssembly', 'wasm'],
   '/rust/ownership/move': ['所有権', '所有者', 'ownership', '移動', 'ムーブ', 'move', '借用', 'borrow', '参照', 'clone', 'Copy', 'String', 'ヒープ', 'E0382', 'E0308', 'コンパイルエラー', 'Rust Playground'],
   '/rust/ownership/borrow': ['借用の決まり', '借用', '参照', 'borrow', '&', '&mut', '可変参照', '不変参照', 'スライス', '&str', '&[T]', '借用チェッカー', 'E0502', 'E0499', 'E0596', 'E0308'],
   '/rust/model/setup': ['自分のPCで動かす', 'インストール', 'rustup', 'cargo', 'cargo new', 'cargo run', 'Cargo.toml', 'Hello World', 'VS Code', 'rust-analyzer', 'リンカー', 'xcode-select', 'Visual Studio', 'println!', 'let', 'mut', 'E0384', 'E0070', '環境構築'],

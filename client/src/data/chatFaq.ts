@@ -253,4 +253,33 @@ export const faqEntries: FaqEntry[] = [
       "Model Context Protocol は AI モデルに外部ツールやデータソースを接続する標準プロトコルです。ファイルシステム、データベース、API などと Claude Code を連携できます。",
     relatedPages: ["/claude-code/mcp/mcp-setup"],
   },
+
+  // ── Rustマニュアル ──
+  {
+    id: "rust-what",
+    manualId: "rust",
+    question: "Rustとは何ですか",
+    keywords: ["Rust", "明細アプリ", "WebAssembly", "概要", "とは"],
+    answer:
+      "型だけでなく、値の持ち主と貸し借りまで、動かす前に調べるプログラミング言語です。このマニュアルでは、カードの明細から毎月続いている支払いと値上げを見つけるアプリを作り、自分のURLで公開するところまで進めます。",
+    relatedPages: ["/rust"],
+  },
+  {
+    id: "rust-setup",
+    manualId: "rust",
+    question: "Rustのインストール方法は",
+    keywords: ["インストール", "セットアップ", "環境構築", "rustup", "cargo"],
+    answer:
+      "`rustup`で、コンパイラーとビルドツールの`cargo`を一緒に入れます。先にリンカーが要るので、手順はOSごとに載せてあります。所有権の2ページは、入れる前でも、ページの中の図と演習で進められます。",
+    relatedPages: ["/rust/model/setup"],
+  },
+  {
+    id: "rust-ownership",
+    manualId: "rust",
+    question: "所有権とは何ですか",
+    keywords: ["所有権", "持ち主", "移動", "借用", "ownership", "borrow"],
+    answer:
+      "値ごとに、持ち主の変数を1つに決めるRustの仕組みです。`String`などを別の変数に入れると持ち主が移り、元の変数は使えなくなります。使うだけなら、`&`を付けて借ります。",
+    relatedPages: ["/rust/ownership/move", "/rust/ownership/borrow"],
+  },
 ];
