@@ -163,11 +163,13 @@ many(new THREE.IcosahedronGeometry(1, 1), above({ roughness: 1 }), trees);
 {
   const way = new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, k) => {
     const x = k / 40, inner = Math.exp(-(((x - 0.43) / 0.12) ** 6));
-    return place(x, (shoreAt(x) + 0.036) * (1 - inner) + 0.919 * inner, LAND_Y + 0.006);
+    return place(x, (shoreAt(x) + 0.036) * (1 - inner) + 0.919 * inner);
   })), pos = [], index = [];
   for (let i = 0; i <= 200; i++) {
     const p = way.getPoint(i / 200), t = way.getTangent(i / 200), side = new THREE.Vector3(-t.z, 0, t.x).setLength(0.035);
-    pos.push(p.x - side.x, p.y, p.z - side.z, p.x + side.x, p.y, p.z + side.z);
+    for (const at of [p.clone().sub(side), p.clone().add(side)]) {     // 道の両端を、地面の高さに合わせる
+      pos.push(at.x, groundAt(at.x / SIZE + 0.5, at.z / SIZE + 0.5) + 0.008, at.z);
+    }
     if (i) index.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1);
   }
   const paint = above({ color: 0x5c5f61, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
