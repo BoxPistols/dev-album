@@ -18,14 +18,17 @@ import { join } from "node:path";
 import {
   closeBrowser,
   fetchText,
+  forEachByHost,
   isPdf,
   needsBrowser,
   normalize,
   pdfToText,
   quoteFragments,
-  sleep,
   toPlainText,
 } from "./lib/source-fetch.mjs";
+import { decideOutcome, UNREACHABLE_LIMIT } from "./lib/check-outcome.mjs";
+
+export { decideOutcome, UNREACHABLE_LIMIT };
 
 function truncate(s, n = 72) {
   const one = s.replace(/\s+/g, " ").trim();
@@ -63,27 +66,6 @@ function schemaProblems(verdicts) {
     }
   }
   return problems;
-}
-
-/**
- * 検査を赤にするかを決める。
- *
- * 不一致（原文が変わった）は 1 件でも赤にする。検査が捉えたい変化そのもの。
- * 取得できなかったものは割合で分ける。相手側の都合で数件取れないことは毎回起きるので
- * （GitHub Actions のランナー IP は 403 で弾く出典があり、web.archive.org は時々応答しない）、
- * それで毎週赤くすると通知が読まれなくなって本当の変化を運べなくなる。
- * 逆に大半が取れていないなら、個別の出典ではなく検査そのものが動いていない。
- */
-export const UNREACHABLE_LIMIT = 0.05;
-
-export function decideOutcome({ mismatched, problems, unreachable, attempted }) {
-  const ratio = attempted === 0 ? 1 : unreachable / attempted;
-  const tooManyUnreachable = ratio > UNREACHABLE_LIMIT;
-  return {
-    ratio,
-    tooManyUnreachable,
-    failed: mismatched > 0 || problems > 0 || tooManyUnreachable,
-  };
 }
 
 /**
@@ -181,16 +163,15 @@ async function main() {
 
   let i = 0;
   let browserUsed = 0;
-  for (const [url, entries] of byUrl) {
-    i++;
+  // 1件分の行はまとめて1回で出す（並行に進むので、別のURLの行が混ざらないように）
+  await forEachByHost([...byUrl], ([url]) => url, async ([url, entries]) => {
     let fetched;
     try {
-      await sleep(250);
       fetched = await fetchText(url);
     } catch (err) {
       fetchFailed.push({ url, reason: err.message, count: entries.length });
-      console.log(`[${i}/${byUrl.size}] ✗ 取得できない (${entries.length}件) ${url}\n    ${err.message}`);
-      continue;
+      console.log(`[${++i}/${byUrl.size}] ✗ 取得できない (${entries.length}件) ${url}\n    ${err.message}`);
+      return;
     }
     if (fetched.browserUnavailable) {
       // 「本文が JS でしか出ないホストを、素の fetch で引いた」だけ。
@@ -200,13 +181,13 @@ async function main() {
         reason: `chromium を開けない（${fetched.browserUnavailable}）。pnpm exec playwright install chromium`,
         count: entries.length,
       });
-      console.log(`[${i}/${byUrl.size}] - 未照合 (${entries.length}件) ${url}`);
-      continue;
+      console.log(`[${++i}/${byUrl.size}] - 未照合 (${entries.length}件) ${url}`);
+      return;
     }
     if (fetched.status !== 200) {
       fetchFailed.push({ url, reason: `HTTP ${fetched.status}`, count: entries.length });
-      console.log(`[${i}/${byUrl.size}] ✗ HTTP ${fetched.status} (${entries.length}件) ${url}`);
-      continue;
+      console.log(`[${++i}/${byUrl.size}] ✗ HTTP ${fetched.status} (${entries.length}件) ${url}`);
+      return;
     }
     if (fetched.usedBrowser) browserUsed++;
 
@@ -216,8 +197,8 @@ async function main() {
       if (text === null) {
         // 平文化できないものを「不一致」に混ぜない。道具の不在と引用の誤りは別の問題
         notExtracted.push({ url, reason: "PDF を平文化できない（pdftotext 不在）", count: entries.length });
-        console.log(`[${i}/${byUrl.size}] - 未照合 (${entries.length}件) ${url}`);
-        continue;
+        console.log(`[${++i}/${byUrl.size}] - 未照合 (${entries.length}件) ${url}`);
+        return;
       }
       plain = text;
     } else {
@@ -239,12 +220,13 @@ async function main() {
     }
     const mark = bad.length === 0 ? "✓" : "✗";
     const via = fetched.usedBrowser ? " [browser]" : "";
-    console.log(`[${i}/${byUrl.size}] ${mark} ${ok}/${entries.length}${via} ${url}`);
+    const lines = [`[${++i}/${byUrl.size}] ${mark} ${ok}/${entries.length}${via} ${url}`];
     for (const v of bad) {
-      console.log(`      引用が本文にない: ${truncate(v.quote)}`);
-      console.log(`      └ ${v.file} (${v.verdict})`);
+      lines.push(`      引用が本文にない: ${truncate(v.quote)}`);
+      lines.push(`      └ ${v.file} (${v.verdict})`);
     }
-  }
+    console.log(lines.join("\n"));
+  });
 
   await closeBrowser();
 

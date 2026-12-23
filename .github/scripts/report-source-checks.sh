@@ -14,8 +14,22 @@ set -euo pipefail
 
 : "${RESULTS:?}" "${RUN_URL:?}" "${ISSUE_TITLE:?}" "${ISSUE_LABEL:?}"
 
-# issue 本文の上限（65536 文字）に余裕を持たせ、ログは検査ごとに頭の部分だけ載せる
-LOG_HEAD_CHARS=6000
+# issueのコメントの上限（65536文字）に余裕を持たせた、ログに使える合計。失敗した検査の数で割って使う
+LOG_TOTAL_CHARS=54000
+
+# 失敗した箇所だけを取り出す。先頭から切り取ると合格の行で埋まり、何が落ちたのか読めない。
+# 字下げの無い行から次の字下げの無い行までを1つのまとまりとし、✗を含むものだけを残す
+extract_failures() {
+  awk '
+    function flush() { if (failed) printf "%s", block; block = ""; failed = 0 }
+    /^[^[:space:]]/ { flush() }
+    /✓/ && !/✗/ { if ($0 ~ /^[^[:space:]]/) block = ""; next }
+    /^[[:space:]]*! リダイレクト先/ { next }
+    /^[[:space:]]*$/ { next }
+    { block = block $0 "\n"; if (/✗/) failed = 1 }
+    END { flush() }
+  ' "$1"
+}
 
 failed=()
 summary=""
@@ -37,6 +51,8 @@ if [ "${#failed[@]}" -eq 0 ]; then
   exit 0
 fi
 
+LOG_CHARS=$((LOG_TOTAL_CHARS / ${#failed[@]}))
+
 body_file="$(mktemp)"
 {
   echo "定期検査の実行: ${RUN_URL}"
@@ -50,17 +66,29 @@ body_file="$(mktemp)"
   echo
   for name in "${failed[@]}"; do
     log="reports/${name}.log"
-    echo "<details><summary>${name} の出力（先頭 ${LOG_HEAD_CHARS} 文字）</summary>"
-    echo
-    echo '```'
+    excerpt="$(mktemp)"
+    label="失敗した箇所"
     if [ -f "$log" ]; then
-      head -c "$LOG_HEAD_CHARS" "$log"
-      if [ "$(wc -c < "$log")" -gt "$LOG_HEAD_CHARS" ]; then
-        echo
-        echo "…（以下省略。全文は実行ページのログを見る）"
+      extract_failures "$log" >"$excerpt"
+      if [ -s "$excerpt" ]; then
+        # 件数のまとめは末尾に出る
+        { echo; echo "--- 出力の末尾 ---"; tail -n 5 "$log"; } >>"$excerpt"
+      else
+        # ✗の付かない失敗（途中で落ちたときなど）は、原因が末尾に出る
+        label="出力の末尾"
+        tail -n 60 "$log" >"$excerpt"
       fi
     else
-      echo "（ログが無い）"
+      echo "（ログが無い）" >"$excerpt"
+    fi
+    echo "<details><summary>${name}の${label}</summary>"
+    echo
+    echo '```'
+    # バイト数で切ると日本語の途中で切れるので、壊れた文字はiconvで落とす
+    head -c "$LOG_CHARS" "$excerpt" | iconv -c -f UTF-8 -t UTF-8
+    if [ "$(wc -c <"$excerpt")" -gt "$LOG_CHARS" ]; then
+      echo
+      echo "…（以下省略。全文は実行ページのログを見る）"
     fi
     echo '```'
     echo

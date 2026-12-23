@@ -15,10 +15,14 @@ import { loadSources } from "./lib/load-sources.mjs";
 import {
   closeBrowser,
   fetchText,
+  forEachByHost,
   normalize,
-  sleep,
   toPlainText,
 } from "./lib/source-fetch.mjs";
+import { decideOutcome } from "./lib/check-outcome.mjs";
+
+/** 相手の都合で一時的に取れないだけの応答。404や403は出典が動いた合図なので含めない */
+const TEMPORARY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 
 async function main() {
@@ -46,43 +50,49 @@ async function main() {
   }
 
   let failures = 0;
+  let unreachable = 0;
   let checkedQuotes = 0;
   const measured = [];
 
-  for (const s of targets) {
-    if (s.kind === "measured") {
-      measured.push(s);
-      continue;
-    }
-    process.stdout.write(`\n[${s.id}] ${s.url}\n`);
+  measured.push(...targets.filter((s) => s.kind === "measured"));
+  const fetchable = targets.filter((s) => s.kind !== "measured");
+
+  // 並行に進むので、1件分の行をためてから一度に出す（別の出典の行が混ざらないように）
+  await forEachByHost(fetchable, (s) => s.url, async (s) => {
+    const lines = [`\n[${s.id}] ${s.url}`];
+    await verifyOne(s, lines);
+    console.log(lines.join("\n"));
+  });
+
+  async function verifyOne(s, lines) {
 
     let fetched;
     try {
-      await sleep(250);
       fetched = await fetchText(s.url);
     } catch (err) {
-      console.log(`  ✗ 取得できない: ${err.message}`);
-      failures++;
-      continue;
+      lines.push(`  ✗ 取得できない: ${err.message}`);
+      unreachable++;
+      return;
     }
 
     if (fetched.status !== 200) {
-      console.log(`  ✗ HTTP ${fetched.status}`);
-      failures++;
-      continue;
+      lines.push(`  ✗ HTTP ${fetched.status}`);
+      if (TEMPORARY_STATUSES.has(fetched.status)) unreachable++;
+      else failures++;
+      return;
     }
-    console.log(`  ✓ HTTP 200${fetched.usedMarkdown ? " (markdown)" : ""}`);
+    lines.push(`  ✓ HTTP 200${fetched.usedMarkdown ? " (markdown)" : ""}`);
     if (fetched.finalUrl && fetched.finalUrl !== s.url) {
-      console.log(`  ! リダイレクト先: ${fetched.finalUrl}`);
+      lines.push(`  ! リダイレクト先: ${fetched.finalUrl}`);
     }
 
     const haystack = normalize(toPlainText(fetched.body, fetched.contentType));
     for (const quote of s.quotes ?? []) {
       checkedQuotes++;
       if (haystack.includes(normalize(quote))) {
-        console.log(`  ✓ 引用一致: ${truncate(quote)}`);
+        lines.push(`  ✓ 引用一致: ${truncate(quote)}`);
       } else {
-        console.log(`  ✗ 引用が本文に見つからない: ${truncate(quote)}`);
+        lines.push(`  ✗ 引用が本文に見つからない: ${truncate(quote)}`);
         failures++;
       }
     }
@@ -97,15 +107,33 @@ async function main() {
   }
 
   console.log(
-    `\n照合した引用 ${checkedQuotes} 件 / 失敗 ${failures} 件 / 実測 ${measured.length} 件`,
+    `\n照合した引用 ${checkedQuotes} 件 / 失敗 ${failures} 件 / 一時的に取得できない ${unreachable} 件 / 実測 ${measured.length} 件`,
   );
   if (failures > 0) {
     console.log(
       `\n引用が見つからない場合、原文が変わったか、引用が正確でないかのどちらか。` +
         `\n本文を読み直して、逐語に直すか記述そのものを改めること。`,
     );
-    process.exitCode = 1;
   }
+
+  // 一時的に取れなかった分の扱いは、監査の判定の照合（verify-verdicts.mjs）と揃える。
+  // 割合が小さければ報告だけにし、多ければ検査が働いていないとみなして落とす
+  // 実測の出典だけを指定したときは、取りに行くものが無いので判定しない
+  if (fetchable.length === 0 && measured.length > 0) return;
+  const { failed, tooManyUnreachable } = decideOutcome({
+    mismatched: failures,
+    problems: 0,
+    unreachable,
+    attempted: fetchable.length,
+  });
+  if (unreachable > 0) {
+    console.log(
+      tooManyUnreachable
+        ? `\n一時的に取得できない出典が多すぎる。検査そのものが機能していない可能性が高い。`
+        : `\n一時的に取得できない出典は少数なので、これだけでは落とさない。続けて落ちるなら差し替える。`,
+    );
+  }
+  if (failed) process.exitCode = 1;
 }
 
 function truncate(s, n = 72) {

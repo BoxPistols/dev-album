@@ -589,7 +589,7 @@ npx chromatic --project-token=chpt_xxxxxxxxxxxxxxxx`}
 
             <h3 className="text-lg font-semibold text-foreground mt-8 mb-3">GitHub Actions との CI/CD 連携</h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              PR を作成するたびに自動的に Chromatic を実行し、UI の変更を検出する設定です。
+              pushするたびにChromaticを自動で実行し、UIの変更を検出する設定です。結果はPRのチェックにも表示されます。
               デザイナーやレビュアーは Chromatic の UI で変更を確認できます。
             </p>
 
@@ -599,11 +599,8 @@ npx chromatic --project-token=chpt_xxxxxxxxxxxxxxxx`}
               showLineNumbers
               code={`name: Chromatic
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+# 全ブランチのpushで動かす。TurboSnapはpull_requestでの実行に対応していない
+on: push
 
 jobs:
   chromatic:
@@ -762,9 +759,9 @@ jobs:
             <InfoBox type="warning" title="Chromatic の無料枠">
               <p>
                 Chromatic の無料プランでは月 5,000 スナップショットまで利用できます。
-                ストーリー数が多いプロジェクトでは、<code>--only-changed</code> オプションで
-                変更のあったストーリーだけテストすることで、スナップショット数を節約できます。
-                <code>npx chromatic --only-changed</code> で実行します。
+                変更の影響を受けるストーリーだけを撮影するTurboSnapを使うと、スナップショット数を節約できます。
+                Chromatic CLI 19.0.0以降のStorybookのビルドでは、CIで10回ビルドを終えたあと自動で有効になります。
+                それより前のバージョンでは<code>npx chromatic --only-changed</code>で有効にします。
               </p>
             </InfoBox>
           </section>

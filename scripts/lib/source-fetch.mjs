@@ -122,7 +122,15 @@ const UA_PLAIN = "dev-album-source-verifier";
 // web.archive.org のように 1 回の実行で何十件も引くホストの間隔が足りず、
 // 503 が返って「取得できない」に落ちる（実測: 703 URL の実行で Wayback 3 件 / Cursor 2 件）。
 // ホストごとに最後の要求時刻を覚えて、足りない分だけ待つ。
+// 待ち終えたら空いているかを確かめ直す。github.comとraw.githubusercontent.comのように、
+// 別のホストの処理が同じ取得先に重なっても、待機が遅れても、間隔が保たれる。
 const HOST_INTERVAL_MS = 1200;
+
+// Wikipediaは、ブラウザを名乗る自動取得と短い間隔の連続取得を429で断る。
+// 実測（2026-12-23）では、GitHub Actionsからの約100件のうち26件が、やり直しても429だった。
+// 素直なUAで間隔を広げ、存在しない.md版も引かない（要求の数が半分になる）
+const isWikipedia = (url) => /^https:\/\/[a-z-]+\.wikipedia\.org\//.test(url);
+const WIKIPEDIA_INTERVAL_MS = 3000;
 const lastRequestAt = new Map();
 
 async function waitForHostSlot(url) {
@@ -132,16 +140,46 @@ async function waitForHostSlot(url) {
   } catch {
     return;
   }
-  const last = lastRequestAt.get(host);
-  const now = Date.now();
-  if (last !== undefined) {
-    const wait = HOST_INTERVAL_MS - (now - last);
-    if (wait > 0) await sleep(wait);
+  const interval = isWikipedia(url) ? WIKIPEDIA_INTERVAL_MS : HOST_INTERVAL_MS;
+  for (;;) {
+    const now = Date.now();
+    const next = (lastRequestAt.get(host) ?? -Infinity) + interval;
+    if (now >= next) {
+      lastRequestAt.set(host, now);
+      return;
+    }
+    await sleep(next - now);
   }
-  lastRequestAt.set(host, Date.now());
 }
 
-async function get(url, ua = UA_BROWSER) {
+/** 同時に当たるホストの数。多すぎると実行環境の回線とchromiumが詰まる */
+const PARALLEL_HOSTS = 8;
+
+/**
+ * URLをホストごとに分け、別々のホストは並行に、同じホストは1件ずつ順に処理する。
+ *
+ * 全部を直列に回すと、待ち時間の大半が「別のホストの応答待ち」になる。
+ * 相手から見た間隔は変えずに、全体の時間だけを縮める。
+ */
+export async function forEachByHost(items, urlOf, handle, parallel = PARALLEL_HOSTS) {
+  const queues = new Map();
+  for (const item of items) {
+    const url = urlOf(item);
+    const host = URL.canParse(url) ? new URL(url).host : url;
+    if (!queues.has(host)) queues.set(host, []);
+    queues.get(host).push(item);
+  }
+  // 件数の多いホストから始める。後に残すと、最後にその1つだけを待つことになる
+  const waiting = [...queues.values()].sort((a, b) => b.length - a.length);
+  const worker = async () => {
+    for (let queue = waiting.shift(); queue; queue = waiting.shift()) {
+      for (const item of queue) await handle(item);
+    }
+  };
+  await Promise.all(Array.from({ length: parallel }, worker));
+}
+
+async function get(url, ua = isWikipedia(url) ? UA_PLAIN : UA_BROWSER) {
   await waitForHostSlot(url);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -160,6 +198,7 @@ async function get(url, ua = UA_BROWSER) {
       status: res.status,
       finalUrl: res.url,
       contentType,
+      retryAfterMs: Number(res.headers.get("retry-after")) * 1000 || 0,
       body: bytes.toString("utf8"),
       bytes,
     };
@@ -210,7 +249,9 @@ export async function fetchText(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetchOnce(url);
     if (!RETRY_STATUSES.has(res.status)) return res;
-    await sleep(wait);
+    // 相手が待ち時間を指定していれば従う。同じホストのURLが
+    // 何十件も続くとジョブの制限時間を使い切るので、20秒までにする
+    await sleep(Math.max(wait, Math.min(res.retryAfterMs ?? 0, 20_000)));
     wait *= 2;
   }
   return fetchOnce(url);
@@ -227,7 +268,7 @@ async function fetchOnce(url) {
     }
   }
 
-  if (!/\.(md|txt|json)$/.test(url) && !url.includes("?")) {
+  if (!/\.(md|txt|json)$/.test(url) && !url.includes("?") && !isWikipedia(url)) {
     const mdUrl = url.replace(/\/$/, "") + ".md";
     try {
       const md = await get(mdUrl);
