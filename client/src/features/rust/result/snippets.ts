@@ -4,7 +4,7 @@ const find = (at: string) => `/// 見出しの中で、nameの列が何番目に
 fn find(header: &[&str], name: &str) -> Result<usize, String> {
     let at = header
         .iter()
-        .position(|cell| *cell == name)${at};
+        .position(|cell| cell.contains(name))${at};
     Ok(at)
 }
 

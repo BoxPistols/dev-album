@@ -9,5 +9,5 @@ export const RUNS = {
   },
   sample: { step: "meisai", cmd: "cargo run -- sample.csv" },
   // 数字だけの日付を読めるようにしたあと
-  dates: { step: "meisai", cmd: "cargo test --lib" },
+  dates: { step: "meisai", cmd: "cargo test --lib csv" },
 } satisfies Record<string, RunSpec>;

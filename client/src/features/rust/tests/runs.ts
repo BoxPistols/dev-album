@@ -67,7 +67,7 @@ export const RUNS = {
   }),
   comma: broken({
     file: CSV,
-    from: `cell.replace([',', '¥', '￥', '円', ' '], "")`,
-    to: `cell.replace(['¥', '￥', '円', ' '], "")`,
+    from: String.raw`cell.replace([',', '¥', '\\', '￥', '円', ' '], "")`,
+    to: String.raw`cell.replace(['¥', '\\', '￥', '円', ' '], "")`,
   }),
 } satisfies Record<string, RunSpec>;

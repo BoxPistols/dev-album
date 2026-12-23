@@ -21,7 +21,7 @@ export const SOURCES = {
     println!("1年で{}円", yen * 12);
 }`,
   fixRaiseConst: `fn main() {
-    const yen: i32 = 990;
+    const yen: i64 = 990;
     println!("1年で{}円", yen * 12);
     yen = 1290;
     println!("1年で{}円", yen * 12);

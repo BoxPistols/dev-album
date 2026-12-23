@@ -74,19 +74,27 @@ function decode(bytes) {
   }
 }
 
-async function showSample() {
-  const response = await fetch("sample.csv");
-  show([{ name: "サンプル", text: await response.text() }]);
-}
-
 async function readFile(file) {
   return { name: file.name, text: decode(await file.arrayBuffer()) };
 }
 
 await init();
-find("sample").addEventListener("click", showSample);
-find("files").addEventListener("change", async (event) => {
-  const files = [...event.target.files];
-  if (files.length > 0) show(await Promise.all(files.map(readFile)));
+const response = await fetch("sample.csv");
+const sample = { name: "サンプル", text: await response.text() };
+
+/** 選んである明細を集計する。無ければ、サンプルを集計する */
+async function update() {
+  const files = [...find("files").files];
+  show(files.length > 0 ? await Promise.all(files.map(readFile)) : [sample]);
+}
+
+find("files").addEventListener("change", update);
+// 前の選択を消しておくと、同じファイルを選び直してもchangeが起きる
+find("files").addEventListener("click", (event) => {
+  event.target.value = "";
 });
-await showSample();
+find("sample").addEventListener("click", () => {
+  find("files").value = "";
+  update();
+});
+await update();

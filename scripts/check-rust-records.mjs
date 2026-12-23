@@ -79,7 +79,10 @@ function changedLines(before = "", after = "") {
 }
 
 const CARGO_STATUS =
-  /^ *(Compiling|Finished|Running|Updating|Locking|Adding|Downloading|Downloaded|Checking|Blocking) .*\n?/gm;
+  /^ *(Compiling|Finished|Running|Updating|Locking|Adding|Downloading|Downloaded|Checking) .*\n?/gm;
+
+/** ほかのcargoを待ったときだけ出る行。ここでは2つずつ動かすので、出たり出なかったりする */
+const CARGO_WAIT = /^ *Blocking waiting for file lock .*\n?/gm;
 
 /** PATHにあるwasm-optを使ったときだけ出る行。置き場所が入るので残さない */
 const WASM_OPT_PATH = /^\[INFO\]: found wasm-opt at .*\n/gm;
@@ -89,12 +92,18 @@ async function runSnippet(id, source) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "main.rs"), `${source}\n`);
   const input = snippetInput(source);
-  const built = await exec("rustc", ["--edition", EDITION, "main.rs", "-o", "app"], { cwd: dir });
-  const message = built.output.trim();
-  if (built.code !== 0) {
+  const compile = async (...options) => {
+    const argv = ["--edition", EDITION, ...options, "main.rs", "-o", "app"];
+    const { code, output } = await exec("rustc", argv, { cwd: dir });
+    return { failed: code !== 0, message: output.trim() };
+  };
+  const built = await compile();
+  if (built.failed) {
+    // 関係の無い警告が先に出ると、エラーが埋もれる。エラーだけを出させる
+    const { message } = await compile("--cap-lints", "allow");
     return { input, kind: "compile", errorCode: /error\[(E\d+)\]/.exec(message)?.[1], output: message };
   }
-  if (message) throw new Error(`${id}: 警告が出ている\n${message}`);
+  if (built.message) throw new Error(`${id}: 警告が出ている\n${built.message}`);
   const ran = await exec(join(dir, "app"), [], { cwd: dir });
   return { input, kind: ran.code === 0 ? "ok" : "panic", output: tidy(ran.output, dir, dir) };
 }
@@ -134,7 +143,7 @@ async function runStep(id, spec) {
     }
   }
   const ran = await exec(command, rest, options);
-  const output = ran.output.replace(WASM_OPT_PATH, "");
+  const output = ran.output.replace(WASM_OPT_PATH, "").replace(CARGO_WAIT, "");
   const text = spec.cargoStatus ? output : output.replace(CARGO_STATUS, "");
   return { input: runInput(spec, TUTORIALS), code: ran.code, output: tidy(text, dir, target) };
 }

@@ -140,7 +140,7 @@ fn read_month(cell: &str) -> Option<Month> {
 
 /// "1,280"、"¥1,280"、"1280円"を数にする。返金のマイナスも読む
 fn read_yen(cell: &str) -> Option<i64> {
-    let digits = cell.replace([',', '¥', '￥', '円', ' '], "");
+    let digits = cell.replace([',', '¥', '\\', '￥', '円', ' '], "");
     digits.parse().ok()
 }
 

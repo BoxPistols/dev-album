@@ -18,7 +18,7 @@
       "output": "1年で11880円\n1年で15480円"
     },
     "fixRaiseConst": {
-      "input": "7b81255f3957516c",
+      "input": "0090fe977b48893c",
       "kind": "compile",
       "errorCode": "E0070",
       "output": "error[E0070]: invalid left-hand side of assignment\n --> main.rs:4:9\n  |\n4 |     yen = 1290;\n  |     --- ^\n  |     |\n  |     cannot assign to this expression\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0070`."
