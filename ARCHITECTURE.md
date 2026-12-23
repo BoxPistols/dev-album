@@ -71,6 +71,12 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 ### 採用: syntax ハイライトの一部トークン色を AA 準拠へ差し替え
 - 理由: `CodeBlock` が使う prism `vsDark` の 3 トークン色（prolog/constant/punctuation）がコード背景 `#1e1e2e` で AA 未達だった。該当色のみ派生テーマで差し替え（色相は維持、他は不変）。
 
+### 採用: Rustの実行結果とwasmは、動かした記録をコミットする
+- 理由: 配信のビルド（Vercel）にも読者のブラウザにもrustcが無い。コンパイルエラーや実行結果を手で書くと、実物とずれても気づけない。
+- 構成: コード例の元は`client/src/features/rust/<ページ>/snippets.ts`、ターミナルの実行は`runs.ts`に置き、`pnpm check:rust --write`が動かした結果を`recorded.json`に残す。明細アプリ（`tutorials/rust/meisai`）のwasmは`pnpm build:rust`で作り、`docs/pkg/`ごとコミットする。ページの図はこのwasmを呼び、`vite-rust-app-plugin.ts`が`docs/`をそのまま`/apps/meisai/`として配る。
+- 検査: 元のコードと記録（またはwasm）の組がそろっているかは`rust.test.ts`がハッシュで見る。実際に動かした結果との一致は`tutorials-rust.yml`が見る。エラーの文はRustのバージョンで変わるので、記録を取ったのと同じバージョンで動かす。
+- 読者の再現: 講座の各ページの終わりの状態を`tutorials/rust/step-*`に置き、前のページから増えた行がすべてページに載っていることを`rust-pages.test.tsx`で確かめる。
+
 ### ハーネスの範囲: Inform / Verify / Correct を主軸に置き、Constrain はプロジェクト最小限にとどめる
 - 本リポジトリの「ハーネス」（AI・人間が正しく作業するための足場）は 4 象限で整理する: **Inform**（何をどう作るかを伝える = 3 層ドキュメント・specs）/ **Verify**（正しさを機械で確かめる = CI の型・単体・a11y）/ **Correct**（逸脱を正す基準 = レビュー規約）/ **Constrain**（危険な操作を機械的に封じる）。
 - 品質の主軸は Inform / Verify / Correct に置く。Constrain は Claude Code のプロジェクトスコープ設定（`.claude/settings.json` の permission 許可・拒否リストと整形 hook）に**最小限だけ**載せる。

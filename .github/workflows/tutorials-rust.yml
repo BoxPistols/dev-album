@@ -1,0 +1,90 @@
+name: Rustのチュートリアル
+
+# 明細アプリと、講座の段階ごとのフォルダ（step-*）が壊れていないことを確かめる。
+# 関係するファイルを触ったPRだけで走らせる。mainへのpushでは走らせない
+# （PRで検証済みの内容をもう一度ビルドすることになる）
+on:
+  pull_request:
+    paths:
+      - "tutorials/rust/**"
+      - "client/src/features/rust/**"
+      - "scripts/check-rust-records.mjs"
+      - ".github/workflows/tutorials-rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorials-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  # 読者が各ページの終わりで手にするアプリを、1つずつ確かめる
+  steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tutorials/rust
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      # 途中で落ちても残りを続け、壊れているフォルダを全部出す
+      - name: 整形・lint・テスト
+        working-directory: tutorials/rust
+        run: |
+          failed=()
+          for dir in step-*/ meisai/; do
+            echo "::group::$dir"
+            (cd "$dir" && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test) ||
+              failed+=("$dir")
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::失敗したフォルダ: ${failed[*]}"
+            exit 1
+          fi
+
+  # ページに載せたコンパイルエラーと実行結果が、実際に動かした結果と同じことを確かめる。
+  # エラーの文はRustのバージョンで変わるので、記録を取ったのと同じバージョンで動かす
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 依存をインストール
+        run: pnpm install --frozen-lockfile
+
+      - id: rustc
+        run: echo "version=$(jq -r .rustc client/src/features/rust/move/recorded.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rustc.outputs.version }}
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: wasm-packを入れる
+        run: npm install -g wasm-pack@0.15.2
+
+      - name: 記録と実行結果を比べる
+        run: pnpm check:rust

@@ -20,21 +20,48 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: "2026-12-22-rust-ownership",
-    date: "2026-12-22",
-    title: "Rust入門に「所有権と移動」を追加した",
+    id: "2026-12-23-rust-publish",
+    date: "2026-12-23",
+    title: "Rust入門: 作ったアプリを自分のURLで公開する",
     description:
-      "コードを1行ずつ進めながら、値の持ち主が移る様子を図で確かめられる。コンパイルエラーの直し方を選び、実際のrustcの結果を見る演習も入れた。",
+      "Rustの集計をWebAssemblyにして画面から呼び、GitHub Pagesに置くまでを進める。公開したあとも、明細はブラウザの外へ出ない。最後に値上げを見つける機能を足す。",
+    category: "feature",
+    link: "/rust/web/wasm",
+  },
+  {
+    id: "2026-12-23-rust-recurring",
+    date: "2026-12-23",
+    title: "Rust入門: 毎月続いている支払いを見つける",
+    description:
+      "月と店ごとの合計を出し、同じ店・同じ金額が続く支払いを探す。月のマスを押すと、アプリと同じ集計が結果と理由を返す。見落としはテストを書いて直す。",
+    category: "feature",
+    link: "/rust/summary/recurring",
+  },
+  {
+    id: "2026-12-23-rust-file",
+    date: "2026-12-23",
+    title: "Rust入門: 自分のカードの明細を読む",
+    description:
+      "読めない行、カード会社ごとに違う列の名前と順番、Shift_JISの文字コードに対応し、手元の明細のファイルで動かす。困ったときの直し方も載せた。",
+    category: "feature",
+    link: "/rust/errors/file",
+  },
+  {
+    id: "2026-12-23-rust-ownership",
+    date: "2026-12-23",
+    title: "Rust入門: 所有権と借用を図で確かめる",
+    description:
+      "コードを1行ずつ進めながら、値の持ち主が移る様子と、貸し借りが重なる範囲を図で見る。コンパイルエラーの直し方を選ぶと、実際のrustcの結果が出る。",
     category: "feature",
     link: "/rust/ownership/move",
   },
   {
-    id: "2026-12-22-rust-manual",
-    date: "2026-12-22",
-    title: "Rust入門のマニュアルを始めた",
+    id: "2026-12-23-rust-manual",
+    date: "2026-12-23",
+    title: "Rust入門のマニュアルを公開した",
     description:
       "カードの明細から毎月続いている支払いを見つけるアプリを、作りながら学ぶ。最初のページで、完成したアプリを自分の明細でも試せる。",
-    category: "feature",
+    category: "release",
     link: "/rust",
   },
   {

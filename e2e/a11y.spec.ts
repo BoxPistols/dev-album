@@ -53,7 +53,22 @@ const PAGES = [
   // Rustマニュアル。ブランド色・図・演習・WebAssemblyのアプリを含む
   { path: "/rust", name: "Rust Home（明細アプリ）" },
   { path: "/rust/ownership/move", name: "Rust（所有権の図・演習）" },
+  { path: "/rust/ownership/borrow", name: "Rust（借用の範囲の図）" },
+  { path: "/rust/model/setup", name: "Rust（OSの切り替え・フォルダの図）" },
   { path: "/rust/model/split", name: "Rust（文字の図・ターミナル・全コード）" },
+  { path: "/rust/model/struct", name: "Rust（列を型に入れる図）" },
+  { path: "/rust/errors/option", name: "Rust（行の検査・入力欄）" },
+  { path: "/rust/errors/result", name: "Rust（見出しの検査・入力欄）" },
+  { path: "/rust/errors/file", name: "Rust（文字コードの図）" },
+  { path: "/rust/summary/totals", name: "Rust（合計の図）" },
+  { path: "/rust/summary/recurring", name: "Rust（月のマス）" },
+  { path: "/rust/summary/tests", name: "Rust（テストの一覧）" },
+  { path: "/rust/web/wasm", name: "Rust（受け渡しの図）" },
+  { path: "/rust/web/page", name: "Rust（アプリの画面の枠）" },
+  { path: "/rust/web/publish", name: "Rust（確認リスト・URLの図）" },
+  { path: "/rust/web/raises", name: "Rust（値上げの図）" },
+  // 講座で作るアプリの画面。サイトの部品とCSSを使わないので、別に当てる
+  { path: "/apps/meisai/index.html", name: "明細アプリの画面" },
   // Laravel Rustマニュアル。ブランド色・表・画像を含む
   { path: "/laravel-rust", name: "Laravel Rust Home" },
   { path: "/laravel-rust/build/customers", name: "Laravel Rust（ブランド色・表・画像）" },
