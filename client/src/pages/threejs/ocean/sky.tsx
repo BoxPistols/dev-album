@@ -16,7 +16,7 @@ const DEMO = seaDemo("sky");
 export default function OceanSkyPage() {
   const [sun, setSun] = useState(12);
   const [haze, setHaze] = useState(1);
-  const [cover, setCover] = useState(45);   // ％。デモには0〜1に直して渡す
+  const [cover, setCover] = useState(45);   // 0〜100。デモには0〜1に直して渡す
   const [again, setAgain] = useState(true);
 
   return (
@@ -45,7 +45,7 @@ export default function OceanSkyPage() {
           <>
             <ParameterSlider label="太陽の高さ" value={sun} min={1} max={60} step={1} unit="度" onChange={setSun} />
             <ParameterSlider label="もやの濃さ" value={haze} min={1} max={6} step={0.5} onChange={setHaze} />
-            <ParameterSlider label="雲の量" value={cover} min={0} max={100} step={5} unit="％" onChange={setCover} />
+            <ParameterSlider label="雲の量" value={cover} min={0} max={100} step={5} onChange={setCover} />
             <Toggle label="何度も散ってから届く光" value={again} onChange={setAgain} />
           </>
         }

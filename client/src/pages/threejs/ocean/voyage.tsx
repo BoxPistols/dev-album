@@ -17,7 +17,7 @@ interface Weather {
   /** 太陽の高さと方位（度） */
   sun: number;
   azimuth: number;
-  /** 雲の量（％）。デモには0〜1に直して渡す */
+  /** 雲の量（0〜100）。デモには0〜1に直して渡す */
   cover: number;
   haze: number;
   /** 風速（m/s）と、風が吹き渡る距離（km） */
@@ -65,7 +65,7 @@ export default function OceanVoyagePage() {
               ))}
             </div>
             <ParameterSlider label="太陽の高さ" value={weather.sun} min={1} max={60} step={1} unit="度" onChange={change("sun")} />
-            <ParameterSlider label="雲の量" value={weather.cover} min={0} max={100} step={5} unit="％" onChange={change("cover")} />
+            <ParameterSlider label="雲の量" value={weather.cover} min={0} max={100} step={5} onChange={change("cover")} />
             <ParameterSlider label="風速" value={weather.wind} min={2} max={18} step={1} unit="m/s" onChange={change("wind")} />
             <ParameterSlider label="船の速さ" value={speed} min={0} max={6} step={0.4} unit="m/s" onChange={setSpeed} />
           </>
