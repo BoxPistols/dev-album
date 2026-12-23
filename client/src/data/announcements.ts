@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-ocean-page-sources",
+    date: "2026-12-23",
+    title: "海のシェーダー編の最初の3ページに、参考にした資料の一覧を足した",
+    description:
+      "波の形・法線・水の色の3ページの下から、式や仕組みの元になった公開資料へ進める。波の広がり方、乱数、海底の光の揺らぎなど、ほかの3Dのページにも資料を足した。",
+    category: "update",
+    link: "/threejs/ocean/gerstner",
+  },
+  {
     id: "2026-12-23-codex-plans",
     date: "2026-12-23",
     title: "Codexのプラン別の使える範囲と利用枠を、12月時点の料金ページに合わせた",
