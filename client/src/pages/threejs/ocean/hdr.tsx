@@ -70,16 +70,16 @@ export default function OceanHdrPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">1を超える明るさを、捨てずに持つ</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         画面に出せる明るさは、0から1までです。計算した明るさをそのまま画面に描くと、1を超えた分は1に切り捨てられます。
-        このデモの最初の場面で、下描きの画像の明るさを測ると次のようになりました。
+        このデモの最初の場面を640×320の大きさで描き、下描きの画像の明るさを測ると次のようになりました。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">場所</th><th className="p-2 text-left">明るさ（実測）</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2">暗い波（暗い方から5％の画素）</td><td className="p-2">約0.04</td></tr>
+            <tr className="border-t border-border"><td className="p-2">暗い波（暗い方から5％の画素）</td><td className="p-2">約0.02</td></tr>
             <tr className="border-t border-border"><td className="p-2">全体の真ん中の明るさ</td><td className="p-2">約0.3</td></tr>
-            <tr className="border-t border-border"><td className="p-2">明るい方から1％の画素（太陽の反射）</td><td className="p-2">約28</td></tr>
-            <tr className="border-t border-border"><td className="p-2">いちばん明るい画素</td><td className="p-2">約5,800</td></tr>
+            <tr className="border-t border-border"><td className="p-2">明るい方から1％の画素（太陽の反射）</td><td className="p-2">約25</td></tr>
+            <tr className="border-t border-border"><td className="p-2">いちばん明るい画素</td><td className="p-2">約6,000</td></tr>
           </tbody>
         </table>
       </div>
@@ -97,23 +97,29 @@ export default function OceanHdrPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">自動露出で、見る場所の明るさに合わせる</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         暗い部屋から外に出ると一瞬まぶしく、やがて慣れます。カメラも、写す場所の明るさに合わせて取り込む光の量を変えます。
-        これを再現するには、下描きの平均の明るさを測り、それに合わせた倍率を全体に掛けます。
+        これを再現するには、下描きを64分の1まで縮めた画像で平均の明るさを測り、それに合わせた倍率を全体に掛けます。
       </p>
       <CodeBlock language="glsl" title="縮めた画像の64か所から、平均の明るさを求める" code={excerpt(SEA.stage, "for (int i = 0; i < 64; i++) {", "o = vec4(mix(1.0, pow(0.36")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        平均は、明るさの対数（<code>log2</code>）で取ります。そのまま平均すると、数千の明るさを持つ太陽の反射だけで値が決まってしまうためです。
+        平均は、明るさの対数（<code>log2</code>）で取ります。そのまま平均すると、数千の明るさを持つ太陽の反射に値が引っ張られるためです。写真のトーンマッピングでも使われてきた測り方です。
+        目標の明るさの0.36と0.8乗は、この場面に合わせて選んだ値です。0.8乗にすると、明るい場面は少し明るく、暗い場面は少し暗く残ります。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         求めた倍率は、前のフレームの値に少しずつ混ぜます。視点を動かしたときに、明るさがゆっくり追いつくのはこのためです。
-        最初の向きで測ると、太陽の高さが5度のときの倍率は約0.4、1度まで沈むと約1.5でした。
+        最初の向きで測ると、太陽の高さが5度のときの倍率は約0.6、1度まで沈むと約1.6でした。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">にじみは、強い光の回り込み</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         強い光は、目やレンズの中でわずかに散り、周りに広がって見えます。画面は太陽ほど明るくならないので、この広がりを描くことで、まぶしさを伝えます。
-        作り方は、下描きを半分の大きさに縮める処理を6回くり返し、今度は広げながら足し戻すだけです。小さく縮めた画像ほど、遠くまで広がる光を受け持ちます。
+        作り方は、下描きを半分の大きさに縮める処理を6回くり返し、今度は広げながら混ぜ戻すだけです。小さく縮めた画像ほど、遠くまで広がる光を受け持ちます。
       </p>
-      <CodeBlock language="glsl" title="縮める前に、飛び抜けて明るい点の重みを下げる" code={excerpt(SEA.stage, "// 1画素だけ飛び抜けて明るい点は", "float w(vec3 c)")} />
+      <CodeBlock language="glsl" title="4点を平均するときに、飛び抜けて明るい点の重みを下げる" code={excerpt(SEA.stage, "// 4点を平均するときに", "  }")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        この重みが無いと、波のきらめきが1画素だけ現れて消えるたびに、にじみ全体が点滅します。
+        この重みが無いと、波のきらめきが1画素だけ現れて消えるたびに、にじみ全体が点滅します。明るさ300の点を散らした画像を1画素ずらして比べると、にじみの最大の変化は7.72から0.25に減りました。
+        重みは、平均を取る前の1点ずつに掛けます。平均した後の値に掛けると、どの組にも同じ明るい点が混ざっていて重みがそろい、効き目が無くなります。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         できた画像は、元の絵に5％だけ混ぜます。「明るさが1を超えた所だけにじませる」という切り分けはしていません。切り分けると、しきい値の前後で急に光り始めるためです。HDRのまま混ぜれば、5％でも、明るい所だけが目立ってにじみます。
       </p>
 
@@ -129,8 +135,12 @@ export default function OceanHdrPage() {
         AgXは、明るい所ほど色が白へ抜けていく変換です。赤・緑・青を別々に切り捨てると、夕日の橙は赤だけが先に上限に着き、黄色に変わります。デモで見た濁りの正体がこれです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
+        <code>agx</code>は、Troy Sobotkaが公開した変換を、Benjamin Wrenschが短い式で近似したものです。Three.jsにも<code>THREE.AgXToneMapping</code>として入っています。
+        そちらは同じ曲線をより広い範囲の色で計算するので、灰色は同じ値になり、鮮やかな赤や青の出方が少し違います。このデモでは、さらに締まり（1.18）と鮮やかさ（1.2）を足しています。標準はどちらも1です。
+      </p>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
         最後の<code>dither</code>は、画素ごとに1段の半分までの小さなずれを足す処理です。画面の色は1つの成分が256段しかなく、夕空のようなゆるやかな変化では、段の境目が線になって見えます。
-        ずれを足すと境目が散らばり、線が見えにくくなります。
+        ずれを足すと、上の段と下の段の画素が混ざる割合で間の明るさが表され、線が見えにくくなります。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">自分のプロジェクトでは、部品を使う</h2>

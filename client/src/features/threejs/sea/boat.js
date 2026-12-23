@@ -177,7 +177,7 @@ Object.assign(sunLamp.shadow.camera, { left: -11, right: 11, top: 11, bottom: -1
 scene.add(sunLamp, sunLamp.target);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 // 空の画像を、塗装や金属に映り込む環境に変える（下半分は海の色）
-const envImage = hdrTarget(256, 128), pmrem = new THREE.PMREMGenerator(renderer);
+const envImage = LIGHT ? hdrTarget(256, 128) : hdrTarget(512, 256), pmrem = new THREE.PMREMGenerator(renderer);
 const envPass = makePass(AIR_GLSL + `
   uniform sampler2D tPano; uniform float uSunPower; in vec2 vUv; out vec4 o;
   void main() {
@@ -189,8 +189,7 @@ const envPass = makePass(AIR_GLSL + `
 let environment = null;
 function updateEnvironment() {
   drawPass(envPass, envImage);
-  if (environment) environment.dispose();
-  environment = pmrem.fromEquirectangular(envImage.texture);
+  environment = pmrem.fromEquirectangular(envImage.texture, environment);   // 2回目からは、同じ画像に描き直す
   scene.environment = environment.texture;
 }
 
@@ -209,9 +208,10 @@ let pending = null;
 function readHeights(first) {
   if (!FULL_FLOAT) return;                                       // 32ビットの小数で描けない端末では、船を平らに浮かべる
   if (pending) {
-    if (gl.clientWaitSync(pending.fence, 0, 0) === gl.TIMEOUT_EXPIRED) return;   // まだ計算の途中。次のフレームで見に来る
+    const state = gl.clientWaitSync(pending.fence, 0, 0);
+    if (state === gl.TIMEOUT_EXPIRED) return;                    // まだ計算の途中。次のフレームで見に来る
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pending.buffer);
-    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, heights);
+    if (state !== gl.WAIT_FAILED) gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, heights);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     gl.deleteSync(pending.fence); gl.deleteBuffer(pending.buffer);
     pending = null;

@@ -55,7 +55,7 @@ function buildSpectrum({ wind, fetch, dir = 0.5, swell = 0, swellDir = -0.5 }) {
     }
   }
   spectrum.needsUpdate = true;
-  assemblePass.uniforms.uFoamAt.value = 0.72 + Math.min(wind, 20) * 0.006;   // 風が強いほど、砕けやすくする
+  assemblePass.uniforms.uFoamAt.value = 0.72 + Math.min(wind, 20) * 0.006;   // 縮み具合がこの値を下回ると、泡を出す。風が強いほど出やすくする
 }
 
 const FFT_GLSL = `
@@ -79,7 +79,8 @@ const evolvePass = makePass(FFT_GLSL + `
     o0 = o1 = vec4(0.0);
     if (len < 1e-4) return;
     vec4 h0 = texelFetch(tH0, id, 0);
-    float w = sqrt(9.81 * len + 7.4e-5 * len * len * len) * uTime; vec2 e = vec2(cos(w), sin(w));
+    float w = sqrt(9.81 * len + 7.4e-5 * len * len * len) * uTime;
+    vec2 e = vec2(cos(w), -sin(w));                                      // 符号を逆にすると、波が風上へ進んでしまう
     vec2 h = cmul(h0.xy, e) + cmul(h0.zw, vec2(e.x, -e.y)), ih = mulI(h), d = k / len;
     // 実数になる結果を2つずつ、1つの複素数に詰める。8種類の量が、2枚の画像で一度に求まる
     o0 = vec4(ih * d.x + mulI(ih * d.y), h - mulI(h) * (k.x * d.y));                    // 横のずれx・z、高さ・ずれの傾きxz
@@ -117,7 +118,7 @@ const assemblePass = makePass(FFT_GLSL + `
     ivec2 id = ivec2(gl_FragCoord.xy), p = id + ivec2(uIndex * N, 0);
     vec4 a = texelFetch(tA, p, 0), b = texelFetch(tB, p, 0);
     vec2 s = 1.0 + uChop * b.zw;
-    float area = s.x * s.y - uChop * uChop * a.w * a.w;                  // 面の縮み具合。0に近いほど、波が巻き込んで砕けている
+    float area = s.x * s.y - uChop * uChop * a.w * a.w;                  // 面の縮み具合。負なら折りたたまれている
     float foam = texelFetch(tPrev, id, 0).a * exp(-uDt * 0.3);           // 前のフレームの泡を、少しずつ薄める
     foam = clamp(foam + max(0.0, uFoamAt - area) * 20.0 * uDt, 0.0, 1.0);
     vec2 slope = b.xy / max(s, 0.25);

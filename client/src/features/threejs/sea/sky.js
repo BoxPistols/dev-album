@@ -16,9 +16,9 @@ const AIR_GLSL = `
     rayleigh = vec3(5.802, 13.558, 33.1) * 1e-3 * exp(-h / 8.0);   // 空気の分子：青いほど強く散らす
     mie = 3.996e-3 * uHaze * exp(-h / 1.2);                        // ちり・水滴：色によらず、前へ散らす
     vec3 ozone = vec3(0.650, 1.881, 0.085) * 1e-3 * max(0.0, 1.0 - abs(h - 25.0) / 15.0);
-    extinction = rayleigh + mie * 2.1 + ozone;                     // オゾンは吸うだけ。日の入り後の青を作る
+    extinction = rayleigh + mie * 1.11 + ozone;                    // ちりは、散らした分の約1割を吸う。オゾンは吸うだけ
   }
-  // 散った光の、向きごとの割合（位相関数）。cは、光の進む向きと視線のなす角の余弦
+  // 散った光の、向きごとの割合（位相関数）。cは、視線と太陽の向きのなす角の余弦（太陽を見ているとき1）
   float phaseR(float c) { return 0.0596831 * (1.0 + c * c); }
   float phaseM(float c, float g) { float k = 1.0 + g * g - 2.0 * g * c; return 0.0795775 * (1.0 - g * g) / (k * sqrt(k)); }
   // 表の引き方：横が太陽の高さ、縦が高度
@@ -60,7 +60,7 @@ const transPass = makePass(AIR_GLSL + `
     o = vec4(exp(-depth), 1.0);   // 通り抜ける空気が厚いほど、指数関数で減る
   }`, airUniforms);
 
-// 表2：何度も散ってから届く光。1回目の散乱だけでは、夕方の空が暗くなりすぎる
+// 表2：何度も散ってから届く光。1回目の散乱だけでは空が暗く、日の入りのころは青みも足りなくなる
 const multiLut = hdrTarget(32, 32);
 const multiPass = makePass(AIR_GLSL + SUNLIGHT_GLSL + `
   in vec2 vUv; out vec4 o;
@@ -80,9 +80,9 @@ const multiPass = makePass(AIR_GLSL + SUNLIGHT_GLSL + `
         again += w * (r + m);
         T *= pass;
       }
-      if (g.x > 0.0) {                                                   // 海に当たった光も、少し跳ね返る
+      if (g.x > 0.0) {                                                   // 海に当たった光は、約6％が跳ね返る
         vec3 q = p0 + d * len;
-        second += T * 0.3 / PI * max(0.0, dot(normalize(q), sun)) * sunLight(q * 1.00001, sun);
+        second += T * 0.06 / PI * max(0.0, dot(normalize(q), sun)) * sunLight(q * 1.00001, sun);
       }
     }
     o = vec4(second / 64.0 / (1.0 - again / 64.0), 1.0);                  // 3回目以降の散乱は、等比数列の和でまとめる
@@ -124,13 +124,13 @@ function drawTables() {
   airUniforms.tMulti.value = multiLut.texture;
   tablesReady = true;
 }
-// 海面や船に届く太陽の色（表1と同じ計算を、JavaScriptで1方向だけ行う）
+// 海面や船に届く太陽の色（表1と同じ計算を、JavaScriptで1方向だけ行う。係数はmediumとそろえる）
 function sunColorAt(elevation) {
   const mu = Math.sin(Math.max(-0.02, elevation * Math.PI / 180)), R = 6360.02, sum = [0, 0, 0];
   const len = -R * mu + Math.sqrt(R * R * (mu * mu - 1) + 6460 * 6460), dt = len / 64;
   for (let i = 0; i < 64; i++) {
     const t = (i + 0.5) * dt, h = Math.max(0, Math.sqrt(R * R + t * t + 2 * R * t * mu) - 6360);
-    const air = Math.exp(-h / 8), haze = 3.996e-3 * 2.1 * airUniforms.uHaze.value * Math.exp(-h / 1.2), ozone = Math.max(0, 1 - Math.abs(h - 25) / 15);
+    const air = Math.exp(-h / 8), haze = 3.996e-3 * 1.11 * airUniforms.uHaze.value * Math.exp(-h / 1.2), ozone = Math.max(0, 1 - Math.abs(h - 25) / 15);
     [[5.802, 0.650], [13.558, 1.881], [33.1, 0.085]].forEach(([r, z], k) => { sum[k] += (r * 1e-3 * air + haze + z * 1e-3 * ozone) * dt; });
   }
   return sum.map((depth) => Math.exp(-depth));

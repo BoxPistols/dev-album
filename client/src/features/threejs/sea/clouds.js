@@ -52,11 +52,11 @@ for (let z = 0; z < NOISE_SIZE; z++) {
 
 const CLOUD_GLSL = `
   uniform sampler3D tNoise; uniform float uCover, uTime;
-  const float C_LOW = 1.2, C_HIGH = 3.4;                                 // 雲の底と、いちばん高い頂の高さ（km）
+  const float C_LOW = 1.2, C_HIGH = 3.4;                                 // 雲の底と、いちばん高い頂の高さ（km）。形が見やすいよう、海の上の雲としては高めに置く
   float remap(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.0); }
   // 位置p（km）と、層の中の高さy（0〜1）から、雲の濃さを返す。detailが0なら、縁を削らない粗い形
   float cloudDensity(vec3 p, float y, float detail) {
-    p.x += uTime * 0.012;                                                // 風で流れる
+    p.xz -= uTime * 0.012 * vec2(0.88, 0.48);                            // 波と同じ向きの風で流れる
     float big = textureLod(tNoise, vec3(p.xz * 0.017, 0.37), 0.0).a;      // 雲の多い所と、晴れ間
     float cover = clamp(uCover * 1.35 - 0.18 + (big - 0.5) * 1.5, 0.0, 1.0);
     float top = mix(0.22, 1.0, cover * cover);                           // 濃い所ほど、高く育つ

@@ -105,9 +105,12 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         var = var * uRough + 0.0009;
 
         // 見えているのは、こちらを向いた斜面だけ。その分、平均の傾きを手前へ寄せる
-        vec2 e = normalize(v.xz + 1e-5); float sv = sqrt(dot(var, e * e)), t = v.y / max(length(v.xz), 1e-4) - dot(s, e), a = t / sv;
+        vec2 e = normalize(v.xz + 1e-5);
+        float sv = sqrt(dot(var, e * e)), t = v.y / max(length(v.xz), 1e-4) - dot(s, e), a = t / sv;
         float shift = sv * sv * cdf(a) / max(t * cdf(a) + sv * pdf(a), 1e-4);
-        vec3 n = normalize(vec3(-s.x, 1.0, -s.y) + vec3(e.x, 0.0, e.y) * shift);
+        shift = max(shift, 0.4 * sv - t);                                    // 平均の面が大きく裏を向いた所でも、手前まで寄せる
+        vec2 seen = s - var * e / (sv * sv) * shift;                         // 見えている斜面の、傾きの平均
+        vec3 n = normalize(vec3(-seen.x, 1.0, -seen.y));
 
         // 空の映り込み。ばらつきが大きいほど、ぼけた空を引く
         vec3 r = reflect(-v, n); r.y = abs(r.y); r = normalize(r); float rough = sqrt(max(var.x, var.y));
@@ -124,9 +127,9 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         vec3 h = normalize(uSun + v);
         vec2 z = -h.xz / h.y - s, sh = normalize(uSun.xz + 1e-5);
         float D = exp(-0.5 * dot(z * z / var, vec2(1.0))) / (TAU * sqrt(var.x * var.y));
-        float ls = hidden(max(uSun.y / max(length(uSun.xz), 1e-4) / sqrt(dot(var, sh * sh)), 0.01));
-        float lv = hidden(max(v.y / max(length(v.xz), 1e-4), 0.001) / sv);
-        float area = (1.0 + ls + lv) * 4.0 * pow(max(h.y, 0.05), 4.0) * max(v.y, 0.03);
+        float ls = hidden(max((uSun.y / max(length(uSun.xz), 1e-4) - dot(s, sh)) / sqrt(dot(var, sh * sh)), 0.01));
+        float lv = hidden(max(a, 0.01));                                     // 太陽の側と、見る側のそれぞれで隠れる分
+        float area = (1.0 + ls + lv) * 4.0 * pow(max(h.y, 0.05), 4.0) * max(v.y - dot(s, v.xz), 0.03);
         float glint = D * schlick(dot(v, h)) / area * uGlint;
 
         // 水の中から返ってくる光：深い海の色と、波の薄い峰を透ける光
@@ -170,6 +173,7 @@ function setWeather({ sun = 38, azimuth = 60, cover = 0.5, haze = 1, wind = 9, f
   seaUniforms.uSunColor.value.setRGB(...sunColorAt(sun)).multiplyScalar(SUN_POWER);
   seaUniforms.uFog.value = haze / 20000;
   skyChanged = true;
+  fetch = Math.min(fetch, 2.32 * wind * wind);                          // 弱い風の波は、この距離（km）で育ちきり、それ以上は大きくならない
   const key = [wind, fetch, swell].join();
   if (key === waveKey) return;                                          // 波の強さの表は作るのに時間がかかるので、風が変わったときだけ作り直す
   waveKey = key;

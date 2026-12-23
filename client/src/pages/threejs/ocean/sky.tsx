@@ -63,7 +63,7 @@ export default function OceanSkyPage() {
         <table className="w-full text-sm border border-border">
           <thead className="bg-muted"><tr><th className="p-2 text-left">空気に含まれるもの</th><th className="p-2 text-left">光への働き</th><th className="p-2 text-left">見え方</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2">空気の分子（レイリー散乱）</td><td className="p-2">青い光ほど強く、いろいろな向きへ散らす</td><td className="p-2">昼の空の青。光が長い距離を通る夕方は、青が先に失われて橙や赤が残る</td></tr>
+            <tr className="border-t border-border"><td className="p-2">空気の分子（レイリー散乱）</td><td className="p-2">青い光ほど強く、いろいろな向きへ散らす</td><td className="p-2">昼の空の青。光が長い距離を通る夕方は、青、続いて緑が失われて、橙や赤が残る</td></tr>
             <tr className="border-t border-border"><td className="p-2">ちりや水滴（ミー散乱）</td><td className="p-2">色によらず、光の進む向きの近くへ散らす</td><td className="p-2">太陽の周りの白っぽい明るさ、遠くのかすみ</td></tr>
             <tr className="border-t border-border"><td className="p-2">オゾン</td><td className="p-2">散らさずに吸う。緑から赤の光を多く吸う</td><td className="p-2">日の入り前後の、頭の上の深い青</td></tr>
           </tbody>
@@ -89,7 +89,7 @@ export default function OceanSkyPage() {
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         「残っている光」は、その場所の高度と太陽の高さだけで決まります。2つの数で決まる値なら、横と縦に割り当てて1枚の画像にしておき、使うときは引くだけで済みます。
-        このデモは、次の3枚を順に作ります。Sébastien Hillaireが2020年に発表した方法に沿った組み立てです。
+        このデモは、次の3枚を順に作ります。Sébastien Hillaireが2020年に発表した方法をもとにした組み立てで、論文にある4枚目（視点から見える範囲のかすみを入れる3Dの表）は、距離だけで決まる式に置き換えています。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
@@ -117,11 +117,13 @@ export default function OceanSkyPage() {
       <p className="text-muted-foreground mb-4 leading-relaxed">
         濃さは、あらかじめ作っておいた3Dのノイズから求めます。使うノイズは役割で分けています。大きな濃淡で晴れ間と雲の多い所を決め、中くらいのノイズで1つ1つの形を作り、
         最後に細かいノイズで縁を削ります。細部を足すのではなく削ることで、中身の詰まった、縁だけがもこもこした形になります。
+        Andrew SchneiderとNathan Vosが2015年にゲームのために発表した方法の考え方を、64×64×64の3Dのノイズ1枚に簡略化したものです。
       </p>
       <CodeBlock language="glsl" title="1歩ごとの、明るさと残る光の計算" code={excerpt(SEA.clouds, "float depth = 0.0, ls = 0.05", "T *= pass;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         1つ目の<code>for</code>は、太陽の方へ6歩進み、間にある雲の量を測ります。これが雲の中の影になります。
         2つ目の<code>for</code>は、雲の中で何度も散る光の近似です。影を薄くした光を重ねるだけですが、これを省くと厚い所に光が届かず、晴れた日の雲が雨雲のような暗い灰色になります。
+        映画の制作のために発表された近似で、0.22や0.62といった値は、この場面に合わせて選んだものです。
       </p>
 
       <h2 className="text-2xl font-bold mt-10 mb-4">1フレームで描ききらない</h2>

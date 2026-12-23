@@ -45,7 +45,7 @@ const BLEND_IN = {
 // 下描き：1を超える明るさも残せる画像。1画素を4点で調べて、輪郭のギザギザを消す（MSAA）
 const hdr = hdrTarget(1, 1, { depthBuffer: true, samples: 4 });
 
-// ---- にじみ（ブルーム）：半分ずつ縮めながらぼかし、広げながら足し戻す ----
+// ---- にじみ（ブルーム）：半分ずつ縮めながらぼかし、広げながら混ぜ戻す ----
 const BLOOM_LEVELS = 6;
 const bloomDown = Array.from({ length: BLOOM_LEVELS }, () => hdrTarget(1, 1));
 const bloomUp = Array.from({ length: BLOOM_LEVELS - 1 }, () => hdrTarget(1, 1));
@@ -53,16 +53,18 @@ const downPass = makePass(`
   uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uFirst;
   in vec2 vUv; out vec4 o;
   vec3 s(float x, float y) { return min(texture(tSrc, vUv + vec2(x, y) * uTexel).rgb, 4000.0); }
-  // 1画素だけ飛び抜けて明るい点は、縮める前に重みを下げる（ちらつきを防ぐ）
-  float w(vec3 c) { return mix(1.0, 1.0 / (1.0 + max(c.r, max(c.g, c.b))), uFirst); }
+  // 4点を平均するときに、飛び抜けて明るい点の重みを下げる。1画素だけのきらめきで、にじみが点滅するのを防ぐ
+  float weight(vec3 c) { return mix(1.0, 1.0 / (1.0 + max(c.r, max(c.g, c.b))), uFirst); }
+  vec3 four(vec3 p, vec3 q, vec3 r, vec3 t) {
+    vec4 w = vec4(weight(p), weight(q), weight(r), weight(t));
+    return (p * w.x + q * w.y + r * w.z + t * w.w) / dot(w, vec4(1.0));
+  }
   void main() {
     vec3 a = s(-2.0, 2.0), b = s(0.0, 2.0), c = s(2.0, 2.0), d = s(-2.0, 0.0), e = s(0.0, 0.0), f = s(2.0, 0.0);
     vec3 g = s(-2.0, -2.0), h = s(0.0, -2.0), i = s(2.0, -2.0);
     vec3 j = s(-1.0, 1.0), k = s(1.0, 1.0), l = s(-1.0, -1.0), m = s(1.0, -1.0);
-    vec3 g0 = (j + k + l + m) * 0.25, g1 = (a + b + d + e) * 0.25, g2 = (b + c + e + f) * 0.25;
-    vec3 g3 = (d + e + g + h) * 0.25, g4 = (e + f + h + i) * 0.25;
-    float w0 = w(g0) * 0.5, w1 = w(g1) * 0.125, w2 = w(g2) * 0.125, w3 = w(g3) * 0.125, w4 = w(g4) * 0.125;
-    o = vec4((g0 * w0 + g1 * w1 + g2 * w2 + g3 * w3 + g4 * w4) / (w0 + w1 + w2 + w3 + w4), 1.0);
+    vec3 around = four(a, b, d, e) + four(b, c, e, f) + four(d, e, g, h) + four(e, f, h, i);
+    o = vec4(four(j, k, l, m) * 0.5 + around * 0.125, 1.0);   // 中央の4点を半分、周りの4組を残りの半分
   }`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
 const upPass = makePass(`
   uniform sampler2D tSrc, tBase; uniform vec2 uTexel;
@@ -116,7 +118,8 @@ const finalPass = makePass(`
     o = vec4(c + dither / 255.0, 1.0);
   }`, {
   tHdr: { value: hdr.texture }, tBloom: { value: null }, tAdapted: { value: adapted.texture },
-  uBloom: { value: 0.05 }, uExposure: { value: 1 }, uVignette: { value: 0.5 }, uContrast: { value: 1.18 }, uSaturation: { value: 1.2 }, uTone: { value: 1 },
+  uBloom: { value: 0.05 }, uExposure: { value: 1 }, uVignette: { value: 0.5 }, uTone: { value: 1 },
+  uContrast: { value: 1.18 }, uSaturation: { value: 1.2 },   // この場面に合わせた調整。AgXの標準は、どちらも1
 });
 
 // ---- 画面の大きさと、重いときの解像度の自動調整 ----

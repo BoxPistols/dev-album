@@ -67,11 +67,12 @@ export default function OceanSurfacePage() {
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         そこで、傾きと一緒に「傾きの2乗」も画像に入れておきます。どちらも平均してから「2乗の平均から、平均の2乗を引く」と、画素の中で傾きがどれだけばらついていたか（分散）が求まります。
+        2乗の平均も画像に持たせる考え方は、2010年にLEAN mappingという名前で発表されたものです。ここでは、xとzそれぞれの分散だけを使う形に簡略化しています。
       </p>
       <CodeBlock language="glsl" title="3枚の画像から、傾きの平均とばらつきを求める" code={excerpt(SEA.water, "vec4 s0 = texture(tSlope0", "var = var * uRough + 0.0009;")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         ばらつきが大きい画素では、映り込む空をぼかし、太陽の反射を広げます。近くで見える細かい波は形として、遠くで見えなくなった波はばらつきとして、同じ量の光を返し続けるわけです。
-        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.8倍になりました。これがちらつきの正体です。
+        デモで「細かい波のばらつき」をオフにすると、反射の帯が細くなり、遠くに横じまが現れます。続けて描いた2枚で遠くの海の明るさの差を測ると、オフのときは約1.4倍になりました。これがちらつきの正体です。
       </p>
       <InfoBox type="info" title="式では水平線で全反射、実際の海は水平線でも空より暗い">
         <p>
@@ -89,7 +90,8 @@ export default function OceanSurfacePage() {
       <CodeBlock language="glsl" title="太陽を映す傾きを求め、その割合から明るさを出す" code={excerpt(SEA.water, "vec3 h = normalize(uSun + v);", "float glint =")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>h</code>は、太陽の方向と視線のちょうど真ん中の向きです。面がこの向きを向いていれば、太陽が目に届きます。<code>z</code>は、それに必要な傾きと、画素の平均の傾きとの差です。
-        実際の海面の傾きは、平均の近くに多く、離れるほど少ない山の形（正規分布）でよく近似できます。<code>D</code>は、その山の高さを読んでいます。
+        海面の傾きは、平均の近くに多く、離れるほど少ない山の形（正規分布）でよく近似できます。<code>D</code>は、その山の高さを読んでいます。
+        1954年には、太陽のきらめきを撮った写真から海面の粗さを測る研究（CoxとMunk）が発表されていて、いまも海の描画の土台になっています。
         <code>ls</code>と<code>lv</code>は、手前の波に隠れて光が届かない分を差し引く値です。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">

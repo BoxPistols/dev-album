@@ -60,23 +60,27 @@ export default function OceanFftPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">風から、波ごとの強さを決める</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         風が作る波には、決まった偏りがあります。いちばん強い長さの波があり、それより長い波は急に弱く、短い波はなだらかに弱くなります。
-        この「波の細かさごとの強さ」の分布を、波のスペクトルと呼びます。デモで使うのは、1973年に北海での観測から作られたJONSWAPスペクトルです。
+        この「波の細かさごとの強さ」の分布を、波のスペクトルと呼びます。デモで使うのは、1968〜69年の北海での観測から作られ、1973年に発表されたJONSWAPスペクトルです。
       </p>
       <CodeBlock language="js" title="風速・距離・波の速さから、強さを返す" code={excerpt(SEA.waves, "function jonswap(", "return { power, peakW }") + "\n}"} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>w</code>は波の揺れの速さ（角周波数）で、長い波ほど小さくなります。<code>peakW</code>が、いちばん強い波の揺れの速さです。
-        風が強いほど、また吹き渡る距離が長いほど小さくなるので、波は長く育ちます。式から求めた目安は次のとおりです。
+        風が強いほど、また吹き渡る距離が長いほど小さくなるので、波は長く育ちます。このデモの海では、次のようになります。
       </p>
       <div className="overflow-x-auto mb-6">
         <table className="w-full text-sm border border-border">
-          <thead className="bg-muted"><tr><th className="p-2 text-left">風速（90km吹き渡ったとき）</th><th className="p-2 text-left">いちばん強い波の長さ</th><th className="p-2 text-left">波の高さ（高い方から3分の1の平均）</th></tr></thead>
+          <thead className="bg-muted"><tr><th className="p-2 text-left">風速（90km吹き渡ったとき）</th><th className="p-2 text-left">いちばん強い波の長さ</th><th className="p-2 text-left">デモの海の波の高さ（高い方から3分の1の平均）</th></tr></thead>
           <tbody>
-            <tr className="border-t border-border"><td className="p-2">5m/s</td><td className="p-2">約36m</td><td className="p-2">約1.1m</td></tr>
+            <tr className="border-t border-border"><td className="p-2">5m/s</td><td className="p-2">約27m</td><td className="p-2">約0.9m</td></tr>
             <tr className="border-t border-border"><td className="p-2">9m/s</td><td className="p-2">約53m</td><td className="p-2">約1.8m</td></tr>
             <tr className="border-t border-border"><td className="p-2">15m/s</td><td className="p-2">約74m</td><td className="p-2">約2.9m</td></tr>
           </tbody>
         </table>
       </div>
+      <p className="text-muted-foreground mb-4 leading-relaxed">
+        弱い風の波は途中で育ちきり、それ以上長く吹き渡っても大きくなりません。5m/sでは約58kmがその境目で、デモでも距離をそこで打ち切っています。
+        波の高さは、式の強さをすべて足し合わせた値です。実際の海の予測には観測から作られた別の式が使われ、9m/sなら約1.4mと、デモより低めになります。
+      </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         この強さに乱数を掛けて、波ごとの振幅とずれを決めます。乱数の種を固定しているので、ページを開き直しても同じ海になります。
         「うねり」は、遠くの嵐から届く、向きのそろった長い波です。いま吹いている風とは別に決まるので、風の波とは別の波として足しています。
@@ -90,7 +94,7 @@ export default function OceanFftPage() {
       <CodeBlock language="glsl" title="1段分の処理。画像を2枚読み、1枚に書く" code={excerpt(SEA.waves, "// いま書いている画素", "o1 = texelFetch(tB, p, 0)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         1段あたり65,536点、16段で約105万回になり、1本ずつ足す場合の約4,000分の1です。1段が1回の描画に当たり、結果の画像を次の段の入力にします。
-        このデモの部品は、数か所の点で波を1本ずつ足した値と比べ、差が0.001m未満に収まることを確かめています。
+        このデモの部品は、数か所の点で波を1本ずつ足した値と比べ、差が約0.001mに収まることを確かめています。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         答えを使うのは、高さだけではありません。横のずれ、傾き、傾きの変化まで8種類の値が要ります。逆FFTの答えは実数なので、複素数の実部と虚部に1つずつ載せれば、2種類を1回で求められます。
@@ -126,11 +130,12 @@ export default function OceanFftPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">波が折りたたまれる所に、泡を出す</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         頂点を横にも動かすと、峰に点が集まって尖ります。寄りすぎると面が裏返ることは、Gerstner波のページの「尖り具合」で確かめました。
-        実際の海では、そこで波が砕けて泡になります。つまり、面がどれだけ縮んだかを測れば、泡を出す場所が分かります。
+        CGでは、面が折りたたまれる所を、波が砕けて泡やしぶきが出る所の目印に使います。面がどれだけ縮んだかを測れば、泡を出す場所を決められます。
       </p>
       <CodeBlock language="glsl" title="面の縮み具合から、泡をためる" code={excerpt(SEA.waves, "vec2 s = 1.0 + uChop * b.zw;", "foam = clamp(foam + max(0.0, uFoamAt - area)")} />
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <code>area</code>は、動かす前に面積1だった小さな四角が、動かした後にいくつになったかを表す値です（ヤコビアンと呼びます）。1なら元のまま、0に近いほど縮んでいて、負なら裏返っています。
+        しきい値の<code>uFoamAt</code>は、折りたたまれる少し手前の0.72〜0.84に置いています。見た目に合わせて選んだ値です。
         しきい値を下回った分だけ泡を足し、前のフレームの泡は少しずつ薄めます。泡が波の通った後に残って消えていくのは、この「前のフレームを読む」処理によるものです。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
