@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Frame, type Page } from "@playwright/test";
 
-const demoCanvas = (page: Page) => page.frameLocator('iframe[title^="プレビュー"]').first().locator("canvas");
+const DEMO = 'iframe[title^="プレビュー"]';
+const demoCanvas = (page: Page) => page.frameLocator(DEMO).first().locator("canvas");
 
 interface DemoRecord {
   /** 描いた枚数 */
@@ -34,14 +35,22 @@ async function recordDemo(page: Page) {
     gl.uniform3f = function (at, x, y, z) { remember(at, [x, y, z]); uniform3f.call(this, at, x, y, z); };
   });
 }
-const readDemo = (page: Page) => demoCanvas(page).evaluate(() => (window as unknown as { demoRecord: DemoRecord }).demoRecord);
-const timeOf = async (page: Page) => (await readDemo(page)).sent.uTime?.[0] ?? 0;
+
+// GPUの無い環境では、枠の中へ尋ねるたびに、1枚描き終わるまで待たされる。
+// locatorで尋ねると、枠を探すやり取りが毎回加わって、待つ回数が何倍にもなる。枠は1回だけ探して使い回す
+async function findDemo(page: Page): Promise<Frame> {
+  const frame = await (await page.locator(DEMO).first().elementHandle())?.contentFrame();
+  if (!frame) throw new Error("3Dの枠が見つかりません");
+  return frame;
+}
+const readDemo = (demo: Frame) => demo.evaluate(() => (window as unknown as { demoRecord: DemoRecord }).demoRecord);
+const timeOf = async (demo: Frame) => (await readDemo(demo)).sent.uTime?.[0] ?? 0;
 
 /** 何枚か描いた後も、波の時刻が変わっていないか */
-async function isStill(page: Page) {
-  const before = await readDemo(page);
-  await expect.poll(async () => (await readDemo(page)).frames, { timeout: 30_000 }).toBeGreaterThan(before.frames + 3);
-  return (await timeOf(page)) === before.sent.uTime[0];
+async function isStill(demo: Frame) {
+  const before = await readDemo(demo);
+  await expect.poll(async () => (await readDemo(demo)).frames, { timeout: 30_000 }).toBeGreaterThan(before.frames + 3);
+  return (await timeOf(demo)) === before.sent.uTime[0];
 }
 
 /** 枠の中の例外と、シェーダーの書き間違い。どちらも、型検査と単体テストでは分からない */
@@ -63,28 +72,29 @@ for (const slug of ["sky", "voyage"]) {
     await page.goto(`/threejs/ocean/${slug}`);
     await expect(demoCanvas(page)).toBeVisible({ timeout: 30_000 });
     await demoCanvas(page).scrollIntoViewIfNeeded();   // 画面の外にある間は描かない
-    await expect.poll(() => timeOf(page), { timeout: 60_000 }).toBeGreaterThan(0);
-    const started = await timeOf(page);
-    await expect.poll(() => timeOf(page), { timeout: 30_000 }).toBeGreaterThan(started);
+    const demo = await findDemo(page);
+    await expect.poll(() => timeOf(demo), { timeout: 60_000 }).toBeGreaterThan(0);
+    const started = await timeOf(demo);
+    await expect.poll(() => timeOf(demo), { timeout: 30_000 }).toBeGreaterThan(started);
 
     await page.getByRole("button", { name: "止める", exact: true }).click();
-    await expect.poll(() => isStill(page), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => isStill(demo), { timeout: 30_000 }).toBe(true);
 
     // 止めている間も、値は届く
-    const [cover] = (await readDemo(page)).sent.uCover;
+    const [cover] = (await readDemo(demo)).sent.uCover;
     await page.getByRole("slider", { name: "雲の量" }).press("ArrowRight");
-    await expect.poll(async () => (await readDemo(page)).sent.uCover[0], { timeout: 30_000 }).toBeGreaterThan(cover);
+    await expect.poll(async () => (await readDemo(demo)).sent.uCover[0], { timeout: 30_000 }).toBeGreaterThan(cover);
 
-    const stopped = await timeOf(page);
+    const stopped = await timeOf(demo);
     await page.getByRole("button", { name: "動かす", exact: true }).click();
-    await expect.poll(() => timeOf(page), { timeout: 30_000 }).toBeGreaterThan(stopped);
+    await expect.poll(() => timeOf(demo), { timeout: 30_000 }).toBeGreaterThan(stopped);
 
     await page.getByRole("button", { name: "全画面", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe("IFRAME");
     await expect(demoCanvas(page)).toBeFocused();   // そのまま矢印キーで見回せる
     await page.evaluate(() => document.exitFullscreen());
 
-    await expect(page.frameLocator('iframe[title^="プレビュー"]').first().locator("#error")).toBeEmpty();
+    await expect(page.frameLocator(DEMO).first().locator("#error")).toBeEmpty();
     expect(problems).toEqual([]);
   });
 }
@@ -115,7 +125,8 @@ test.describe("指での操作", () => {
     const canvas = demoCanvas(page);
     await expect(canvas).toBeVisible({ timeout: 15_000 });
     await canvas.scrollIntoViewIfNeeded();
-    const distance = async () => Math.hypot(...((await readDemo(page)).sent.cameraPosition ?? [0]));
+    const demo = await findDemo(page);
+    const distance = async () => Math.hypot(...((await readDemo(demo)).sent.cameraPosition ?? [0]));
     await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(0);
 
     const box = (await canvas.boundingBox())!;

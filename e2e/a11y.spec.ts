@@ -96,6 +96,10 @@ const THEMES = [
   { name: "Dracula", classes: ["dark", "dark-soft"] },
 ] as const;
 
+// 1件ずつ自分のページを開くので、順番には頼らない。1つのファイルの中も並べて走らせ、
+// ページを足しても、CIの制限の10分に収まるようにする
+test.describe.configure({ mode: "parallel" });
+
 for (const theme of THEMES) {
   for (const { path, name } of PAGES) {
     test(`[${theme.name}] ${name} (${path}): critical/serious な a11y 違反がない`, async ({
