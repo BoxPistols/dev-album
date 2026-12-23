@@ -4,12 +4,12 @@ import { formatYen } from "../core/meisai";
 export const MONTHS = [6, 7, 8, 9, 10, 11];
 
 const SHOP = "動画見放題";
-/** 図のマスに入る、いちばん大きい金額 */
-export const MAX_YEN = 99_999;
+/** 前の金額 */
+export const BEFORE = 990;
 
 /** 6月から払い始めた支払いの、金額の変わり方 */
 export interface Change {
-  before: number;
+  /** あとの金額 */
   after: number;
   /** 前の金額を払った月の数 */
   run: number;
@@ -25,9 +25,9 @@ export interface Span {
 }
 
 /** 6か月を、同じ金額が続く区間に分ける */
-export const spansOf = ({ before, after, run, gap }: Change): Span[] =>
+export const spansOf = ({ after, run, gap }: Change): Span[] =>
   [
-    { yen: before, months: MONTHS.slice(0, run) },
+    { yen: BEFORE, months: MONTHS.slice(0, run) },
     { yen: null, months: MONTHS.slice(run, run + gap) },
     { yen: after, months: MONTHS.slice(run + gap) },
   ].filter(({ months }) => months.length > 0);
@@ -71,19 +71,12 @@ export const RULES: Rule[] = [
   },
   {
     text: "あとの金額のほうが高い",
-    check: ({ before, after }) => ({
-      ok: after > before,
+    check: ({ after }) => ({
+      ok: after > BEFORE,
       seen:
-        after === before
+        after === BEFORE
           ? "同じ金額"
-          : `${formatYen(Math.abs(after - before))}${after > before ? "高い" : "安い"}`,
+          : `${formatYen(Math.abs(after - BEFORE))}${after > BEFORE ? "高い" : "安い"}`,
     }),
   },
 ];
-
-/** 入力した文字を金額にする。全角の数字と、カンマ・円も受け取る */
-export function parseYen(text: string): number | null {
-  const digits = text.normalize("NFKC").replace(/[,¥円\s]/g, "");
-  const value = /^\d+$/.test(digits) ? Number(digits) : 0;
-  return value >= 1 && value <= MAX_YEN ? value : null;
-}

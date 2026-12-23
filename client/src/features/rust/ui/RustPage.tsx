@@ -95,7 +95,8 @@ export default function RustPage({
 }) {
   const step = getPageByPath(path)?.step;
   return (
-    <div className="min-h-screen bg-background page-enter">
+    // scheme-darkで、選択肢の丸やつまみなど、ブラウザが描く部品の色もテーマに合わせる
+    <div className="min-h-screen bg-background page-enter dark:scheme-dark">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
           <span className="step-badge">STEP {step}</span>

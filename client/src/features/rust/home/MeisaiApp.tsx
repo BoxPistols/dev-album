@@ -147,7 +147,12 @@ function RaisePanel({ items }: { items: Report["raises"] }) {
               </span>
               <span className="flex shrink-0 items-start gap-1 tabular-nums">
                 {formatYen(item.before)}
-                <ArrowRight size={14} aria-label="から" className="mt-0.5" />
+                <ArrowRight
+                  size={14}
+                  role="img"
+                  aria-label="から"
+                  className="mt-0.5"
+                />
                 {formatYen(item.after)}
               </span>
             </li>
@@ -276,7 +281,7 @@ export default function MeisaiApp() {
       </div>
 
       {result && result.report.count > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <RecurringPanel items={result.report.recurring} />
           <RaisePanel items={result.report.raises} />
           <Panel icon={CalendarDays} title="月ごとの合計">

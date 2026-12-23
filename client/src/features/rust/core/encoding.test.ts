@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import cardB from "../result/card-b.csv?raw";
-import { bytesOf, encode, readAsShiftJis, readAsUtf8 } from "./encoding";
+import {
+  bytesOf,
+  encode,
+  readAsShiftJis,
+  readAsUtf8,
+  toShiftJisChars,
+} from "./encoding";
 import recorded from "../file/recorded.json";
 import { NAMES } from "../file/runs";
 
@@ -33,6 +39,17 @@ describe("文字コードの図", () => {
     for (const text of TEXTS) {
       expect(readAsUtf8(encode(text, "UTF-8"))).toBe(text);
     }
+  });
+
+  it("番号が2つある文字も、Shift_JISで保存して読める", () => {
+    const typed = "駅\u301C空港 \u2212\u2014\u2016\u00A2\u00A3\u00AC";
+    const saved = toShiftJisChars(typed);
+    expect(saved).not.toBe(typed);
+    expect(readAsShiftJis(encode(saved, "Shift_JIS"))).toBe(saved);
+  });
+
+  it("半角の¥は、Shift_JISで保存すると\\になる", () => {
+    expect(readAsShiftJis(encode("¥", "Shift_JIS"))).toBe("\\");
   });
 
   it("Shift_JISに無い文字は、保存できない", () => {

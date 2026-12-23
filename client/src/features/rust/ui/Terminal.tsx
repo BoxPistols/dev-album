@@ -25,8 +25,8 @@ export default function Terminal({
         <button
           type="button"
           onClick={copy}
-          aria-label="コマンドをコピー"
-          className="-mr-2 inline-flex size-11 items-center justify-center rounded transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label={copied ? "コピーしました" : "コマンドをコピー"}
+          className="-mr-2 inline-flex size-11 items-center justify-center rounded transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#cdd6f4]"
         >
           {copied ? (
             <Check size={16} className="text-[#a6e3a1]" />
@@ -37,8 +37,9 @@ export default function Terminal({
       </figcaption>
       <pre
         tabIndex={0}
-        aria-label={`${cmd}の結果`}
-        className="max-h-[80svh] overflow-auto p-4 font-mono text-sm leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        role="group"
+        aria-label={`${output ? "コマンドと結果" : "コマンド"}: ${cmd}`}
+        className="overflow-x-auto p-4 font-mono text-sm leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#cdd6f4]"
       >
         <code>
           {cmd.split("\n").map((line) => (

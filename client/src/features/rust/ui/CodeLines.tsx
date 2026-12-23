@@ -12,6 +12,7 @@ export default function CodeLines({
   return (
     <pre
       tabIndex={0}
+      role="group"
       aria-label="コード"
       className="overflow-x-auto rounded-lg border border-border bg-card py-3 text-xs leading-6 text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >

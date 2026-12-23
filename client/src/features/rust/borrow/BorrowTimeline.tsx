@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Eye, Pencil, type LucideIcon } from "lucide-react";
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
-import SnippetOutput from "../ui/SnippetOutput";
+import { SnippetText, SnippetVerdict } from "../ui/SnippetOutput";
 import Verdict from "../ui/Verdict";
 import { PLACEMENTS } from "./data";
 import { overlapOf, spanOf, type Span } from "./timeline";
@@ -122,11 +122,14 @@ export default function BorrowTimeline() {
             ))}
           </ul>
         </div>
-        <div role="status" className="min-w-0 space-y-3">
-          <SnippetOutput result={picked.snippet.result} />
-          <p className="text-sm leading-relaxed text-foreground">
-            {picked.note}
-          </p>
+        <div className="min-w-0 space-y-3">
+          <div role="status" className="space-y-2">
+            <SnippetVerdict result={picked.snippet.result} />
+            <p className="text-sm leading-relaxed text-foreground">
+              {picked.note}
+            </p>
+          </div>
+          <SnippetText result={picked.snippet.result} />
         </div>
       </div>
     </LabFrame>

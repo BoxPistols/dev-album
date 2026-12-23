@@ -5,6 +5,7 @@ import {
   hex,
   readAsShiftJis,
   readAsUtf8,
+  toShiftJisChars,
   type Encoding,
 } from "../core/encoding";
 import Choices from "../ui/Choices";
@@ -55,7 +56,8 @@ export default function EncodingLab() {
   const [name, setName] = useState(EXAMPLES[0].value);
   const [encoding, setEncoding] = useState<Encoding>("Shift_JIS");
 
-  const chars = [...name].map((char) => ({
+  const saved = encoding === "Shift_JIS" ? toShiftJisChars(name) : name;
+  const chars = [...saved].map((char) => ({
     char,
     bytes: bytesOf(char, encoding),
   }));
@@ -65,7 +67,7 @@ export default function EncodingLab() {
   const shiftJis = readAsShiftJis(file);
 
   const verdict = (text: string) =>
-    text === name ? (
+    text === saved ? (
       <Verdict ok>正しく読めた</Verdict>
     ) : (
       <Verdict ok={false}>別の文字になった</Verdict>

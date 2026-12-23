@@ -16,10 +16,11 @@ export default function StepControls({
   const last = index >= count - 1;
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {/* disabledにすると、押して最初に戻ったときにフォーカスが消える */}
       <button
         type="button"
-        onClick={() => onChange(index - 1)}
-        disabled={index === 0}
+        aria-disabled={index === 0}
+        onClick={() => index > 0 && onChange(index - 1)}
         className={SECONDARY_BUTTON}
       >
         <ChevronLeft size={16} aria-hidden="true" />

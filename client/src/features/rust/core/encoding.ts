@@ -26,9 +26,26 @@ function buildShiftJisTable(): Map<string, number[]> {
   return table;
 }
 
+/** 見た目は同じで、番号が2つある文字。左の番号で入力されることがあり、Shift_JISから読むと右になる */
+const SHIFT_JIS_TWINS: Record<string, string> = {
+  "\u301C": "\uFF5E", // 〜
+  "\u2212": "\uFF0D", // −
+  "\u2014": "\u2015", // —
+  "\u2016": "\u2225", // ‖
+  "\u00A2": "\uFFE0", // ¢
+  "\u00A3": "\uFFE1", // £
+  "\u00AC": "\uFFE2", // ¬
+};
+
+/** 番号が2つある文字を、Shift_JISから読んだときの番号にそろえる */
+export const toShiftJisChars = (text: string) =>
+  [...text].map((char) => SHIFT_JIS_TWINS[char] ?? char).join("");
+
 function shiftJisBytes(char: string): number[] | null {
   const code = char.codePointAt(0)!;
   if (code < 0x80) return [code];
+  // 半角の¥は、\と同じバイトになる
+  if (char === "¥") return [0x5c];
   // 半角のカタカナ
   if (code >= 0xff61 && code <= 0xff9f) return [code - 0xff61 + 0xa1];
   shiftJisTable ??= buildShiftJisTable();

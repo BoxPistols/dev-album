@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadMeisai } from "../core/load-meisai";
 import { analyze } from "../core/meisai";
-import { RULES, parseYen, spansOf, toCsv, type Change } from "./change";
+import { BEFORE, RULES, spansOf, toCsv, type Change } from "./change";
 
-const CHANGE: Change = { before: 990, after: 1290, run: 3, gap: 0 };
+const CHANGE: Change = { after: 1290, run: 3, gap: 0 };
 
-/** 図で選べる組み合わせ。金額は、上がる・同じ・下がるの3通り */
+/** 図で選べる組み合わせ */
 const CHANGES: Change[] = [1, 2, 3, 4].flatMap((run) =>
   [0, 1].flatMap((gap) =>
-    [1290, 990, 790].map((after) => ({ before: 990, after, run, gap })),
+    [1290, 991, BEFORE, 790].map((after) => ({ after, run, gap })),
   ),
 );
 
@@ -27,7 +27,7 @@ describe("値上げの決まりを試す図", () => {
 
   it("値上げした月と金額を、Rustが見つける", () => {
     expect(analyze(toCsv(CHANGE)).raises).toEqual([
-      { shop: "動画見放題", before: 990, after: 1290, since: "2026-09" },
+      { shop: "動画見放題", before: BEFORE, after: 1290, since: "2026-09" },
     ]);
   });
 
@@ -39,22 +39,9 @@ describe("値上げの決まりを試す図", () => {
 
   it("払わなかった月を、区間として残す", () => {
     expect(spansOf({ ...CHANGE, gap: 1 })).toEqual([
-      { yen: 990, months: [6, 7, 8] },
+      { yen: BEFORE, months: [6, 7, 8] },
       { yen: null, months: [9] },
       { yen: 1290, months: [10, 11] },
-    ]);
-  });
-
-  it("金額は、全角の数字やカンマ付きでも読む", () => {
-    expect(["1290", "１２９０", "1,290円"].map(parseYen)).toEqual([
-      1290, 1290, 1290,
-    ]);
-    expect(["", "0", "-5", "100000", "abc"].map(parseYen)).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
     ]);
   });
 });

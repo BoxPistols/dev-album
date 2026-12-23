@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, CircleMinus, X } from "lucide-react";
 import {
   LOADING,
@@ -9,60 +9,17 @@ import {
 import Choices from "../ui/Choices";
 import LabFrame from "../ui/LabFrame";
 import Verdict from "../ui/Verdict";
-import {
-  MAX_YEN,
-  MONTHS,
-  RULES,
-  parseYen,
-  spansOf,
-  toCsv,
-  type Change,
-} from "./change";
+import { BEFORE, MONTHS, RULES, spansOf, toCsv, type Change } from "./change";
 
 const RUNS = [1, 2, 3, 4].map((run) => ({ label: `${run}か月`, value: run }));
 const GAPS = [
   { label: "続けて払う", value: 0 },
   { label: "1か月空く", value: 1 },
 ];
-
-/** 金額の入力欄。読める金額になったときだけ、図に伝える */
-function YenField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  const [text, setText] = useState(String(value));
-  const invalid = parseYen(text) === null;
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-xs text-muted-foreground">
-        {label}
-      </label>
-      <input
-        id={id}
-        value={text}
-        inputMode="numeric"
-        autoComplete="off"
-        aria-invalid={invalid}
-        aria-describedby={`${id}-error`}
-        onChange={(event) => {
-          setText(event.target.value);
-          const yen = parseYen(event.target.value);
-          if (yen !== null) onChange(yen);
-        }}
-        className="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-sm tabular-nums text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      />
-      <p id={`${id}-error`} className="text-xs text-foreground">
-        {invalid && `1から${MAX_YEN.toLocaleString("ja-JP")}までの数を入れます`}
-      </p>
-    </div>
-  );
-}
+const AFTERS = [1290, 991, BEFORE, 790].map((yen) => ({
+  label: formatYen(yen),
+  value: yen,
+}));
 
 /** 6か月を横に並べ、同じ金額が続く月を1本の帯にする */
 function Timeline({ change }: { change: Change }) {
@@ -175,7 +132,6 @@ function Answer({ report, change }: { report: SingleReport; change: Change }) {
 /** 金額の変わり方を変え、値上げとして見つかるかを、実物のRustで確かめる */
 export default function RaiseLab() {
   const [change, setChange] = useState<Change>({
-    before: 990,
     after: 1290,
     run: 3,
     gap: 0,
@@ -196,18 +152,12 @@ export default function RaiseLab() {
       value={change.gap}
       onPick={(gap) => set({ gap })}
     />,
-    <div className="grid grid-cols-2 gap-2">
-      <YenField
-        label="前の金額（円）"
-        value={change.before}
-        onChange={(before) => set({ before })}
-      />
-      <YenField
-        label="あとの金額（円）"
-        value={change.after}
-        onChange={(after) => set({ after })}
-      />
-    </div>,
+    <Choices
+      label="あとの金額"
+      items={AFTERS}
+      value={change.after}
+      onPick={(after) => set({ after })}
+    />,
   ];
 
   return (

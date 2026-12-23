@@ -56,8 +56,8 @@ const GAP = 12;
 const LINK_WIDTH = 56;
 const centerOf = (index: number) => index * (ROW + GAP) + ROW / 2;
 
-function Diagram({ step }: { step: SceneStep }) {
-  const rows = Math.max(1, step.vars.length, step.heap.length);
+/** rowsは、進めても高さが変わらないように、いちばん多い段階の行数を渡す */
+function Diagram({ step, rows }: { step: SceneStep; rows: number }) {
   const height = rows * ROW + (rows - 1) * GAP;
   return (
     <div>
@@ -173,11 +173,15 @@ export default function OwnershipStepper({
 }) {
   const [index, setIndex] = useState(0);
   const step = scene.steps[index];
+  const rows = Math.max(
+    1,
+    ...scene.steps.flatMap(({ vars, heap }) => [vars.length, heap.length]),
+  );
   return (
     <LabFrame title={scene.title} hint={hint}>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CodeLines source={scene.source} active={step.line} />
-        <Diagram step={step} />
+        <Diagram step={step} rows={rows} />
       </div>
       <p
         role="status"

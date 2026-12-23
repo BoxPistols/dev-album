@@ -31,7 +31,12 @@ export default function SplitTracer() {
   const [index, setIndex] = useState(0);
   const states = traceSplit(line);
   const state = states[index];
-  const chars = [...line];
+  const chars = [...line].map((c) => (c === " " ? "␣" : c));
+  const { text } = ARMS.find(({ arm }) => arm === state.arm)!;
+  const ended = index === chars.length;
+  const position = ended
+    ? "行の終わり"
+    : `${index + 1}文字目の「${chars[index]}」`;
 
   const change = (value: string) => {
     setLine(value);
@@ -59,7 +64,7 @@ export default function SplitTracer() {
                   : "border-dashed border-border text-muted-foreground"
             }`}
           >
-            {c === " " ? "␣" : c}
+            {c}
           </li>
         ))}
       </ol>
@@ -70,7 +75,15 @@ export default function SplitTracer() {
         value={index}
         onChange={(event) => setIndex(Number(event.target.value))}
         aria-label="何文字目を読んでいるか"
-        className="w-full accent-primary"
+        aria-valuetext={position}
+        className="h-11 w-full accent-primary"
+      />
+      {/* 狭い画面で、読んだ文字とボタンが同時に見えるように、変数より上に置く */}
+      <StepControls
+        index={index}
+        count={states.length}
+        onChange={setIndex}
+        nextLabel="次の文字へ"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -101,6 +114,9 @@ export default function SplitTracer() {
           })}
         </ul>
         <div className="space-y-2" role="status">
+          <p className="text-sm text-foreground">
+            {ended ? text : `${position}: ${text}`}
+          </p>
           <p className="flex items-center gap-1.5 text-sm text-foreground">
             <Quote size={16} aria-hidden="true" className="text-primary" />
             いまは囲みの{state.quoted ? "中" : "外"}
@@ -112,12 +128,6 @@ export default function SplitTracer() {
           </dl>
         </div>
       </div>
-      <StepControls
-        index={index}
-        count={states.length}
-        onChange={setIndex}
-        nextLabel="次の文字へ"
-      />
     </LabFrame>
   );
 }

@@ -7,13 +7,7 @@ import FixLab from "@/features/rust/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
 import Terminal from "@/features/rust/ui/Terminal";
-import {
-  Bullets,
-  Code,
-  ReadCode,
-  Section,
-  WriteCode,
-} from "@/features/rust/ui/parts";
+import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
 import sample from "@tutorials/rust/step-07-option/sample.csv?raw";
 import csvSource from "@tutorials/rust/step-07-option/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-07-option/src/main.rs?raw";
@@ -220,13 +214,8 @@ export default function Option() {
           code={rustItems(mainSource, "fn main", "fn show")}
         />
         <Terminal run={RUNS.skipped} />
-        <ReadCode
-          title="結果の最後の2行"
-          code={RUNS.skipped.output.split("\n").slice(-2).join("\n")}
-          language="text"
-        />
         <p>
-          止まらずに30件を集計し、32行目を飛ばしたことも伝わりました。32行目は、合計の行です。そこに書かれた
+          最後の2行から、止まらずに30件を集計し、32行目を飛ばしたことが分かります。32行目は、合計の行です。そこに書かれた
           <Code>107,250</Code>と、計算した合計が同じになっています。
         </p>
       </Section>
