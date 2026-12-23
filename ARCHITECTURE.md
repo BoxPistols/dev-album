@@ -37,6 +37,7 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 
 ### 採用: wouter（React Router ではない）
 - 理由: 教材 SPA にはフルルーターは過剰。軽量で `App.tsx` の宣言的ルートと相性が良い。
+- 画面の位置: 別のページへ移ったら、一番上から見せる。wouterは位置を動かさないので、`main.tsx`の`Router`の`aroundNav`で送る。リンクやボタンの側に`scrollTo`を書かない。
 
 ### 採用: Sucrase によるブラウザ内トランスパイル + セルフホスト UMD でプレビュー描画
 - 理由: ビルドを挟まず「書いて即結果」を実現するのが教材の核。

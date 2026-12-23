@@ -65,6 +65,15 @@ export const ANNOUNCEMENTS: Announcement[] = [
     link: "/rust",
   },
   {
+    id: "2026-12-23-open-from-top",
+    date: "2026-12-23",
+    title: "読んだことのあるページへ移っても、一番上から表示するようにした",
+    description:
+      "前後のページやサイドバーのリンクで移ると、直前に見ていた高さのまま、途中から表示されることがあった。いまは一番上から始まる。ブラウザーの「戻る」では、読んでいた位置に戻る。",
+    category: "fix",
+    link: "/",
+  },
+  {
     id: "2026-12-23-threejs-game-hud-gameloop",
     date: "2026-12-23",
     title: "島を一周する飛行ゲームを遊べる形に改訂",

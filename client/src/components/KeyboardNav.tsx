@@ -26,7 +26,6 @@ export default function KeyboardNav() {
     (path: string, label: string) => {
       setLocation(path);
       setShowToast(label);
-      window.scrollTo({ top: 0, behavior: 'instant' });
       setTimeout(() => setShowToast(null), 1200);
     },
     [setLocation],
