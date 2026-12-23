@@ -186,7 +186,7 @@ const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderM
       glint *= smoothstep(0.35, 1.0, textureLod(tPano, skyUv(uSun), 1.0).a);    // 太陽が雲に隠れたら、反射も消す
       vec3 deep = vec3(0.004, 0.022, 0.036) * textureLod(tPano, vec2(0.5, 0.55), 8.0).rgb;
       vec3 sea = mix(deep, sky, 0.02 + 0.98 * pow(1.0 - max(dot(n, -d), 0.0), 5.0)) + textureLod(tTrans, lutUv(uSun.y, 0.02), 0.0).rgb * glint;
-      vec3 far = textureLod(tPano, vec2(skyUv(d).x, 0.012), 3.0).rgb;           // 遠くは、間の空気でかすむ
+      vec3 far = textureLod(tPano, vec2(skyUv(d).x, 0.012), 5.5).rgb;           // 遠くは、間の空気でかすむ
       return mix(far, sea, exp(-length(way) * cameraPosition.y * uHaze / 20000.0));
     }
     void main() {

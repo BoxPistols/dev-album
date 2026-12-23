@@ -95,7 +95,7 @@ client/src/
 │   └── ...
 ├── contexts/            ThemeContext, LayoutContext
 ├── data/                トレーニングチャレンジ、お知らせ
-├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/）
+├── features/threejs/    Three.js 専用（CodeWithPreview, ThreePreview, Demo、海の部品はsea/、飛行ゲームの部品はflight/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── hooks/               useBookmarks, useProgress
 ├── lib/

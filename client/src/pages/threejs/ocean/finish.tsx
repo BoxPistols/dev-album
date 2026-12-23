@@ -73,7 +73,7 @@ export default function OceanFinishPage() {
       <h2 className="text-2xl font-bold mt-10 mb-4">ノイズをGLSLで書く</h2>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         <Link href="/threejs/game-dev/terrain" className="text-primary underline mx-1">地形と空の環境</Link>
-        では、ノイズをJavaScriptで計算して頂点の高さに使いました。同じ考え方をGLSLで書くと、画素ごとに計算できます。
+        では、島の高さをGLSLのノイズで計算し、1枚の画像に残しました。ここでは、海面の細かい模様を、描くたびに画素ごとに計算します。
         格子の角に乱数を置き、その間をなめらかにつなぎ、細かさを倍にしながら重ねる（fbm）という手順は同じです。
       </p>
       <CodeBlock language="glsl" title="乱数・ノイズ・fbm" code={excerpt(NOISE, "float hash", "return s;") + "\n}"} />

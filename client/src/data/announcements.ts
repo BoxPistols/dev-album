@@ -20,6 +20,60 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-threejs-game-hud-gameloop",
+    date: "2026-12-23",
+    title: "島を一周する飛行ゲームを遊べる形に改訂",
+    description:
+      "輪をくぐって島の周りを飛ぶゲームを、キー・マウス・指のどれでも始めて操縦できるようにした。状態の持ち方、輪を抜けたかの判定、計器の描き方、読み上げへの伝え方を、動いているコードから抜き出して説明している。",
+    category: "update",
+    link: "/threejs/game-dev/hud-gameloop",
+  },
+  {
+    id: "2026-12-23-threejs-game-terrain",
+    date: "2026-12-23",
+    title: "島の地形を、溝・植生・影まで作るように改訂",
+    description:
+      "ノイズで作った山に、斜面に沿った溝を刻み、岩・草・森・砂に塗り分け、山の影とかすみを重ねるまでを4段階で見られる。山の高さと溝の深さはスライダーで変えられる。",
+    category: "update",
+    link: "/threejs/game-dev/terrain",
+  },
+  {
+    id: "2026-12-23-threejs-game-aircraft",
+    date: "2026-12-23",
+    title: "飛行機の模型を、断面と翼型から作るように改訂",
+    description:
+      "胴体は断面を並べ、翼は実在する翼型の式から作る。箱と円柱の機体・形だけの機体・塗装まで済ませた機体を切り替えて、作り込みの効果を比べられる。",
+    category: "update",
+    link: "/threejs/game-dev/aircraft",
+  },
+  {
+    id: "2026-12-23-threejs-game-physics",
+    date: "2026-12-23",
+    title: "飛行の物理を、4つの力の矢印で確かめる形に改訂",
+    description:
+      "推力・抗力・揚力・重力の矢印を機体に重ね、出力・揚力係数・重力を変えたときの動きを真横から見られる。旋回・失速・計算の刻みによる違いも、計算した値で説明している。",
+    category: "update",
+    link: "/threejs/game-dev/physics",
+  },
+  {
+    id: "2026-12-23-threejs-game-camera",
+    date: "2026-12-23",
+    title: "追うカメラ・操縦席・見送るカメラの改訂",
+    description:
+      "同じ飛行を3つの視点で見比べられる。向きを遅らせる作り方、1秒に描く回数が違っても同じ速さで近づける式、動きを減らす設定への対応を扱う。",
+    category: "update",
+    link: "/threejs/game-dev/camera",
+  },
+  {
+    id: "2026-12-23-threejs-game-overview",
+    date: "2026-12-23",
+    title: "飛行ゲームの設計を、部品と順番から見る形に改訂",
+    description:
+      "自動操縦で島を一周するデモを見ながら、ゲームを部品に分ける考え方と、1フレームの中の処理の順番を学べる。太陽の高さ・雲・もやも変えられる。",
+    category: "update",
+    link: "/threejs/game-dev/overview",
+  },
+  {
     id: "2026-12-23-threejs-ocean-sky",
     date: "2026-12-23",
     title: "空と雲を計算で描く",

@@ -23,11 +23,11 @@ drawPass(makePass(HASH_GLSL + `
   }`), foamTexture);
 
 // 放射状の網。中心ほど細かく、カメラと一緒に動かして、手前から水平線までを1枚で覆う
-const RINGS = LIGHT ? 210 : 420, SECTORS = LIGHT ? 192 : 384, R_NEAR = 0.6, GROW = Math.log(22000 / R_NEAR) / (RINGS - 1);
-function radialGrid() {
+const RINGS = LIGHT ? 210 : 420, SECTORS = LIGHT ? 192 : 384, R_NEAR = 0.6;
+function radialGrid(grow) {   // growは、1つ外側の輪で半径が増える割合（の対数）
   const pos = new Float32Array((RINGS * SECTORS + 1) * 3), index = [];
   for (let r = 0; r < RINGS; r++) for (let s = 0; s < SECTORS; s++) {
-    const a = (s + (r % 2) * 0.5) / SECTORS * Math.PI * 2, d = R_NEAR * Math.exp(GROW * r), i = (r * SECTORS + s) * 3;
+    const a = (s + (r % 2) * 0.5) / SECTORS * Math.PI * 2, d = R_NEAR * Math.exp(grow * r), i = (r * SECTORS + s) * 3;
     pos[i] = Math.cos(a) * d; pos[i + 2] = Math.sin(a) * d;
     if (r === RINGS - 1) { index.push(RINGS * SECTORS, (s + 1) % SECTORS, s); continue; }   // 中心の穴をふさぐ
     const n = (s + 1) % SECTORS, p = r * SECTORS + s, q = r * SECTORS + n, u = p + SECTORS, v = q + SECTORS;
@@ -56,22 +56,23 @@ const seaUniforms = {
   uFog: { value: 1 / 20000 }, uCrest: { value: 1 },             // かすみの濃さ、波の峰の高さの目安（m）
   uMirror: { value: 1 }, uRough: { value: 1 }, uGlint: { value: 1 }, uThrough: { value: 1 }, uFoam: { value: 1 },   // 光の種類ごとの強さ
 };
-// 船などが海面に足すもの（泡・映り込み・影・傾き・穴）の差し込み口。何も無いときの既定
+// 船や島が海面に足すもの（泡・映り込み・影・傾き・穴・水の中の色）の差し込み口。何も無いときの既定
 const SEA_ALONE = `
   float extraFoam(vec2 p) { return 0.0; }
   vec4 extraReflection(vec3 p, vec3 r, float rough) { return vec4(0.0); }
   float extraShadow(vec3 p) { return 1.0; }
   vec2 extraSlope(vec2 p) { return vec2(0.0); }
   bool extraHole(vec3 p) { return false; }
+  vec3 extraBody(vec3 p, vec3 body, vec3 light) { return body; }
 `;
-function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
-  const water = new THREE.Mesh(radialGrid(), new THREE.ShaderMaterial({
+function makeWater(extra = SEA_ALONE, extraUniforms = {}, reach = 22000) {   // reachは、海の網を広げる距離（m）
+  const grow = Math.log(reach / R_NEAR) / (RINGS - 1), water = new THREE.Mesh(radialGrid(grow), new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, uniforms: { ...seaUniforms, ...extraUniforms },
     vertexShader: 'precision highp sampler2D;' + WAVE_GLSL + `
       out vec3 vW; out vec2 vP; out float vLift;   // 動いた後の位置、動く前の位置、高さ
       void main() {
         vP = position.xz + cameraPosition.xz;
-        vec3 w = waveAt(vP, length(position.xz) * ${GROW.toFixed(5)});   // その距離での、頂点の間隔に合わせてならす
+        vec3 w = waveAt(vP, length(position.xz) * ${grow.toFixed(5)});   // その距離での、頂点の間隔に合わせてならす
         vLift = w.y; vW = vec3(vP.x, 0.0, vP.y) + w;
         gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
       }`,
@@ -139,6 +140,7 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         float through = lift * lift * facing * behind * 0.9;
         vec3 body = uDeep * (skyMean * 0.9 + sunIn * max(uSun.y, 0.0) * 0.5);
         body += uScatter * (sunIn * (through + 0.032 * max(dot(n, uSun), 0.0) * lift) + skyMean * 0.05 * lift) * uThrough;
+        body = extraBody(vW, body, sunIn * max(uSun.y, 0.0) / PI + skyMean);
 
         // 泡：濃さが上がるほど、網目が太って、やがて面になる
         float old = texture(tDisp0, vP / uPatch.x).a;                        // 大きな波の泡
@@ -161,7 +163,7 @@ function makeWater(extra = SEA_ALONE, extraUniforms = {}) {
         vec3 foamL = 0.8 * (sunL * (0.6 * max(dot(fn, uSun), 0.0) + 0.4 * uSun.y) / PI + around) * (0.45 + 0.35 * small.g + 0.45 * big.r);
 
         vec3 c = mix(mix(body, sky, schlick(max(dot(n, v), 0.02)) * uMirror) + sunL * glint, foamL, clamp(foam, 0.0, 1.0));
-        c = mix(skyAt(normalize(vec3(-v.x, 0.012, -v.z)), 3.0), c, exp(-dist * uFog));   // 遠くは、間の空気でかすむ
+        c = mix(skyAt(normalize(vec3(-v.x, 0.012, -v.z)), 5.5), c, exp(-dist * uFog));   // 遠くは、間の空気でかすむ
         o = vec4(min(c, 2000.0), 1.0);                                   // 半精度で表せる上限を超えないようにする
       }`,
   }));
