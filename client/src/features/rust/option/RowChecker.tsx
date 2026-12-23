@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, CircleSlash } from "lucide-react";
 import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import TextField from "../ui/TextField";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import TextField from "@/features/course/ui/TextField";
+import Verdict from "@/features/course/ui/Verdict";
 import { EXAMPLES, FIELDS, checkRow } from "./check";
 
 /** 1行の値を書き換え、read_rowがどの欄でNoneになるかを見る */

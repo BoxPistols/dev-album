@@ -9,10 +9,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LOADING, LOAD_FAILED, useMeisai } from "../core/meisai";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import TextField from "../ui/TextField";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import TextField from "@/features/course/ui/TextField";
+import Verdict from "@/features/course/ui/Verdict";
 import { ROLES, checkHeader, splitHeader, type RoleKey } from "./header";
 
 const EXAMPLES = [

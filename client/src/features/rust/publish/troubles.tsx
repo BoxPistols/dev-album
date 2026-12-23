@@ -1,6 +1,6 @@
-import Terminal from "../ui/Terminal";
-import type { Trouble } from "../ui/Troubles";
-import { Code, PageLink } from "../ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
+import type { Trouble } from "@/features/course/ui/Troubles";
+import { Code, PageLink } from "@/features/course/ui/parts";
 
 /** Gitの記録を消したあとに打つ */
 const RESTART = `git init

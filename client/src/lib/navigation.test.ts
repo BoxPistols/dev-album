@@ -41,7 +41,7 @@ describe("navigation データ整合性", () => {
   });
 
   it("総ページ数", () => {
-    expect(pages.length).toBe(460);
+    expect(pages.length).toBe(463);
   });
 
   it("マニュアル別ページ数", () => {
@@ -55,7 +55,7 @@ describe("navigation データ整合性", () => {
     expect(getManualPages("ux-design").length).toBe(15);
     expect(getManualPages("api").length).toBe(41);
     expect(getManualPages("vue").length).toBe(22);
-    expect(getManualPages("go").length).toBe(14);
+    expect(getManualPages("go").length).toBe(17);
     expect(getManualPages("rust").length).toBe(16);
     expect(getManualPages("laravel-rust").length).toBe(3);
     expect(getManualPages("security").length).toBe(19);

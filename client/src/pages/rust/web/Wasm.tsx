@@ -1,12 +1,12 @@
 import Quiz from "@/components/Quiz";
 import { excerpt, rustItem } from "@/features/rust/core/rust-source";
 import Compare from "@/features/rust/ui/Compare";
-import RowTable from "@/features/rust/ui/RowTable";
+import RowTable from "@/features/course/ui/RowTable";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import Troubles from "@/features/rust/ui/Troubles";
-import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
+import Troubles from "@/features/course/ui/Troubles";
+import { Bullets, Code, Section, WriteCode } from "@/features/course/ui/parts";
 import Entrances from "@/features/rust/wasm/Entrances";
 import WasmBridge from "@/features/rust/wasm/WasmBridge";
 import { METHODS } from "@/features/rust/wasm/bridge";

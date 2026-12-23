@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Code } from "../ui/parts";
+import { Code } from "@/features/course/ui/parts";
 import { BUILD } from "../wasm/runs";
 import { RUNS } from "./data";
 

@@ -13,6 +13,11 @@
       "source": "/apps/meisai",
       "destination": "/apps/meisai/index.html",
       "permanent": false
+    },
+    {
+      "source": "/apps/koshin",
+      "destination": "/apps/koshin/index.html",
+      "permanent": false
     }
   ],
   "rewrites": [

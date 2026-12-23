@@ -1,0 +1,21 @@
+{
+  "go": "1.27.5",
+  "snippets": {},
+  "runs": {
+    "version": {
+      "input": "13f380610d7f0025",
+      "code": 0,
+      "output": "go version go1.27.5 linux/amd64"
+    },
+    "init": {
+      "input": "95aff23b8526d806",
+      "code": 0,
+      "output": "go: creating new go.mod: module koshin"
+    },
+    "hello": {
+      "input": "a1427b0da60d7a93",
+      "code": 0,
+      "output": "更新チェッカーを作ります"
+    }
+  }
+}

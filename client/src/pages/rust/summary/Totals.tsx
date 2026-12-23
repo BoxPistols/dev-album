@@ -3,11 +3,11 @@ import { rustItem } from "@/features/rust/core/rust-source";
 import TotalsTracer from "@/features/rust/totals/TotalsTracer";
 import { FIXES, PAIRS, RUNS } from "@/features/rust/totals/data";
 import Compare from "@/features/rust/ui/Compare";
-import FixLab from "@/features/rust/ui/FixLab";
+import FixLab from "@/features/course/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
+import { Bullets, Code, Section, WriteCode } from "@/features/course/ui/parts";
 import mainSource from "@tutorials/rust/step-10-totals/src/main.rs?raw";
 import summarySource from "@tutorials/rust/step-10-totals/src/summary.rs?raw";
 

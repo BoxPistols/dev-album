@@ -1,0 +1,81 @@
+name: Goのチュートリアル
+
+# 更新チェッカーと、講座の段階ごとのフォルダ（step-*）が壊れていないことを確かめる。
+# 関係するファイルを触ったPRだけで走らせる。mainへのpushでは走らせない
+# （PRで検証済みの内容をもう一度ビルドすることになる）
+on:
+  pull_request:
+    paths:
+      - "tutorials/go/**"
+      - "client/src/features/course/**"
+      - "client/src/features/go/**"
+      - "scripts/build-go.mjs"
+      - "scripts/check-go-records.mjs"
+      - ".github/workflows/tutorials-go.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorials-go-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 記録とwasmを作ったときと同じGoを使う。実行環境に入っているgoが、このバージョンを落としてくる
+  GOTOOLCHAIN: go1.27.5
+
+jobs:
+  # 読者が各ページの終わりで手にするアプリを、1つずつ確かめる
+  steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tutorials/go
+
+      # 途中で落ちても残りを続け、壊れているフォルダを全部出す
+      - name: 整形・lint・テスト
+        working-directory: tutorials/go
+        run: |
+          test -z "$(gofmt -l . | tee /dev/stderr)"
+          failed=()
+          for dir in step-*/ koshin/ practice/; do
+            echo "::group::$dir"
+            # GOOSを付けたビルドで、読者のWindowsとMacでもコンパイルできることを確かめる
+            (cd "$dir" && go vet ./... && go test -race ./... &&
+              GOOS=windows go build -o /dev/null . && GOOS=darwin go build -o /dev/null .) ||
+              failed+=("$dir")
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::失敗したフォルダ: ${failed[*]}"
+            exit 1
+          fi
+
+  # 画面に載せる記録と見本のwasmが、いまのコードで作ったものと同じかを確かめる
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 依存をインストール
+        run: pnpm install --frozen-lockfile
+
+      - name: 記録と実行結果を比べる
+        run: pnpm check:go
+
+      - name: 見本のwasmを作り直して比べる
+        run: pnpm build:go && git diff --exit-code --stat

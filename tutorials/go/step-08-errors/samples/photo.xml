@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns="http://purl.org/rss/1.0/">
+  <channel>
+    <title>散歩の写真帖</title>
+  </channel>
+  <item>
+    <title>川沿いのいちょう</title>
+    <link>https://photo.example/7</link>
+    <dc:date>2026-10-15T07:20:00+09:00</dc:date>
+  </item>
+</rdf:RDF>

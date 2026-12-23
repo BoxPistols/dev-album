@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import Verdict from "../ui/Verdict";
-import { Code } from "../ui/parts";
+import Verdict from "@/features/course/ui/Verdict";
+import { Code } from "@/features/course/ui/parts";
 
 const SHOP = "<b>半額</b>セール";
 

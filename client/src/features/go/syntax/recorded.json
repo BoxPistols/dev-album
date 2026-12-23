@@ -1,0 +1,32 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixType": {
+      "input": "99e165dda51e0f98",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:10:14: invalid operation: hours + \"時間前\" (mismatched types float64 and untyped string)"
+    },
+    "fixTypeInt": {
+      "input": "4447668bbad9dc25",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:10:14: invalid operation: int(hours) + \"時間前\" (mismatched types int and untyped string)"
+    },
+    "fixTypeString": {
+      "input": "efd544697f90ecf2",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:10:21: cannot convert hours (variable of type float64) to type string"
+    },
+    "fixTypeSprintf": {
+      "input": "475d8139db1dd365",
+      "kind": "ok",
+      "output": "3時間前"
+    }
+  },
+  "runs": {
+    "ago": {
+      "input": "8af394ed1bc09a12",
+      "code": 0,
+      "output": "冬のブレンドを始めました 3時間前\n年末年始の営業時間 1日前"
+    }
+  }
+}

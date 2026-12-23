@@ -4,13 +4,13 @@ import InstallSteps from "@/features/rust/setup/InstallSteps";
 import RunStatus from "@/features/rust/setup/RunStatus";
 import { FIXES, RUNS } from "@/features/rust/setup/data";
 import Compare from "@/features/rust/ui/Compare";
-import PairTable from "@/features/rust/ui/PairTable";
-import FixLab from "@/features/rust/ui/FixLab";
+import PairTable from "@/features/course/ui/PairTable";
+import FixLab from "@/features/course/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import Troubles from "@/features/rust/ui/Troubles";
-import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
+import Troubles from "@/features/course/ui/Troubles";
+import { Bullets, Code, Section, WriteCode } from "@/features/course/ui/parts";
 import mainSource from "@tutorials/rust/step-04-setup/src/main.rs?raw";
 
 const INSTALL_TROUBLES = [

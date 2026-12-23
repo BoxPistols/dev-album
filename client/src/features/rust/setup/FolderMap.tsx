@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CircleDashed, FolderOpen, Plus } from "lucide-react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
 import { PROJECT_FILES } from "./folder";
 
 /** cargo runを、もう動かしたか */

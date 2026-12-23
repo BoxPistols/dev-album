@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
-import { CHOICE_ROW } from "../ui/buttons";
-import LabFrame from "../ui/LabFrame";
-import TextField from "../ui/TextField";
-import Verdict from "../ui/Verdict";
+import { CHOICE_ROW } from "@/features/course/ui/buttons";
+import LabFrame from "@/features/course/ui/LabFrame";
+import TextField from "@/features/course/ui/TextField";
+import Verdict from "@/features/course/ui/Verdict";
 import { isInvalid, siteOf, type Names } from "./site";
 
 const VIA = [

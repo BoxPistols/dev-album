@@ -1,5 +1,5 @@
 import { CHECKS } from "@/features/rust/publish/checks";
-import Terminal from "../ui/Terminal";
+import Terminal from "@/features/course/ui/Terminal";
 
 // チェックを付ける部品なので、書き出しでは、確かめることを順に並べる
 export default function PublishCheck() {

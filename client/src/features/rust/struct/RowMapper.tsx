@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
 import { DAY_NOTE, FIELDS, LINES, readRow, type Place } from "./row";
 
 const EXAMPLES = LINES.map((cells) => ({ label: cells[1], value: cells }));

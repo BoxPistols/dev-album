@@ -9,9 +9,9 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import CodeLines from "./CodeLines";
-import LabFrame from "./LabFrame";
-import StepControls from "./StepControls";
+import CodeLines from "@/features/course/ui/CodeLines";
+import LabFrame from "@/features/course/ui/LabFrame";
+import StepControls from "@/features/course/ui/StepControls";
 
 /** 変数がいまどうなっているか */
 export type VarState =

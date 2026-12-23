@@ -1,8 +1,8 @@
 import { useState } from "react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import TextField from "../ui/TextField";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import TextField from "@/features/course/ui/TextField";
+import Verdict from "@/features/course/ui/Verdict";
 import { EXAMPLES, INTEGERS, explain } from "./integer";
 
 /** 文字列を書き換え、整数の型ごとに、数になるかを見る */

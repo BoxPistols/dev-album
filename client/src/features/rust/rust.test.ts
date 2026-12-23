@@ -14,7 +14,7 @@ import {
 } from "./core/record-input";
 import type { RecordedFile, RunSpec } from "./core/records";
 import { SAMPLE_FILE } from "./home/sample";
-import type { Fix } from "./ui/FixLab";
+import type { Fix } from "@/features/course/ui/FixLab";
 import type { Scene } from "./ui/OwnershipStepper";
 
 const TUTORIALS = resolve(import.meta.dirname, "../../../../tutorials/rust");

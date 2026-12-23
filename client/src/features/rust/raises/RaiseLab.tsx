@@ -6,9 +6,9 @@ import {
   useReport,
   type SingleReport,
 } from "../core/meisai";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import Verdict from "../ui/Verdict";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import Verdict from "@/features/course/ui/Verdict";
 import {
   BEFORE,
   MONTHS,

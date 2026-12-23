@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import LabFrame from "../ui/LabFrame";
-import Verdict from "../ui/Verdict";
-import { PRIMARY_BUTTON } from "../ui/buttons";
+import LabFrame from "@/features/course/ui/LabFrame";
+import Verdict from "@/features/course/ui/Verdict";
+import { PRIMARY_BUTTON } from "@/features/course/ui/buttons";
 
 const SOURCES = ["Deploy from a branch", "GitHub Actions"];
 const BRANCHES = ["None", "main"];

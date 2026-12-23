@@ -1,5 +1,5 @@
 import { withResults } from "../core/records";
-import type { Fix } from "../ui/FixLab";
+import type { Fix } from "@/features/course/ui/FixLab";
 import recorded from "./recorded.json";
 import { SOURCES } from "./snippets";
 

@@ -12,15 +12,15 @@ import {
   PUSH_TROUBLES,
 } from "@/features/rust/publish/troubles";
 import RustPage from "@/features/rust/ui/RustPage";
-import Terminal from "@/features/rust/ui/Terminal";
-import Troubles from "@/features/rust/ui/Troubles";
+import Terminal from "@/features/course/ui/Terminal";
+import Troubles from "@/features/course/ui/Troubles";
 import {
   Code,
   NewTabLink,
   PageLink,
   Section,
   WriteCode,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import { BUILD } from "@/features/rust/wasm/runs";
 
 const IGNORE = `*.[cC][sS][vV]

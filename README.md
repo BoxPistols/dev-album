@@ -76,7 +76,7 @@ pnpm dev
 | UX デザイン入門 | ユーザーリサーチからプロトタイピング・評価まで |
 | API 設計 / OpenAPI 入門 | REST API 設計、OpenAPI/Swagger、API 検証 |
 | Vue 3 / Nuxt 入門 | Composition API、Pinia、Nuxt |
-| Go入門 | 文法、構造体とインターフェース、goroutine、go test、net/http |
+| Go入門 | お気に入りのサイトの更新を知らせるアプリを作りながら、文法、エラー処理、goroutine、go test、net/httpを扱う |
 | Rust入門 | 所有権と借用、struct、Option / Result、集計、テスト、WebAssembly（カードの明細から毎月続いている支払いを見つけるアプリを作り、公開する） |
 | Laravel Rust入門 | Laravel CLI、SQLite、モデルとマイグレーション、入力チェック、業務アプリのCRUD |
 | Webセキュリティ入門 | インジェクション、認証とアクセス制御、設定、依存の管理（ページの中の模擬環境で試す） |
@@ -100,7 +100,9 @@ client/src/
 ├── features/threejs/    Three.js 専用（枠はDemoとR3fDemo、部品は編ごとにsea/・harbor/・flight/・lighthouse/・house/・island/・buoys/）
 ├── features/p5/         p5.js専用（SketchFrame）
 ├── features/security/   Webセキュリティの演習の模擬環境
+├── features/course/     アプリを作る講座（RustとGo）の共通の部品
 ├── features/rust/       Rustの図・演習と、rustcやcargoを動かした記録（アプリ本体はtutorials/rust/）
+├── features/go/         Goの図・演習と、goを動かした記録（アプリ本体はtutorials/go/）
 ├── hooks/               useBookmarks, useProgress
 ├── lib/
 │   ├── navigation.ts      マニュアル・セクション・ページ定義（SSOT）
@@ -143,6 +145,7 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 - p5.jsのスケッチ（`setup()`と`createCanvas()`を含むコード）は`buildP5PreviewHtml`が組み立てる。iframeは`allow-downloads`（PNG保存）を足し、カメラ・マイクは使うスケッチの枠にだけ許す。CSPは`P5_PREVIEW_CSP`を使い、枠の中からの外部ホストへの通信は遮断したまま、データURLと利用者が選んだファイル（`blob:`）だけを通す（親ページを経由した通信はJSXプレビューと同じく止められない）。枠は画面に近づいてからマウントする（`P5Frame`。srcdocのiframeには`loading="lazy"`が効かない）。動き続ける表示は一時停止でき、画面外では自動で止まる
 - p5.jsのスケッチは`pnpm check:p5`で実ブラウザに通す（`scripts/check-p5-sketches.mjs`）。教材ページから全スケッチを取り出して数フレーム回し、描画時のエラーを検出する
 - Rustのコード例とターミナルの結果は、`pnpm check:rust`で手元のrustcとcargoに通して記録と比べる（`scripts/check-rust-records.mjs`）。ページの図が使う明細アプリのwasmは`pnpm build:rust`で作り直す
+- Goのコード例とターミナルの結果は、`pnpm check:go`で手元のgoに通して記録と比べる（`scripts/check-go-records.mjs`）。最初のページで動く更新チェッカーのwasmは`pnpm build:go`で作り直す
 - `detectComponentName()`: `App` が定義されていれば優先的にレンダリング
 - `detectLanguage()`: tsx / css / bash / markup を自動判定（ハイライト用）
 - Tab / Shift+Tab でインデント操作対応

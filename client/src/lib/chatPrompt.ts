@@ -15,7 +15,7 @@ const SCOPES: Record<ManualId, string> = {
     "UX・UI・デザインシステム・デザイントークン（デザイナー向け含む）",
   api: "REST・OpenAPI・データモデリング・API検証",
   vue: "Vue・Composition API・Pinia・Nuxt",
-  go: "Goの文法・並行処理・テスト・標準ライブラリで作るJSON API",
+  go: "Goの文法・型・エラー処理・並行処理・テスト・サイトの更新を知らせるアプリの作成と配布",
   rust: "所有権・型・エラー処理・テスト・WebAssembly・明細アプリの作成と公開",
   "laravel-rust": "Laravel Rust（ベータ）で作る業務アプリ",
   security: "Webアプリの攻撃の仕組みと防御",

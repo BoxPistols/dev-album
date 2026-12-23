@@ -11,11 +11,11 @@ import RaiseLab from "@/features/rust/raises/RaiseLab";
 import { FIXES, RUNS } from "@/features/rust/raises/data";
 import { LIMITS } from "@/features/rust/raises/limits";
 import FinishedApp from "@/features/rust/ui/FinishedApp";
-import FixLab from "@/features/rust/ui/FixLab";
-import RowTable from "@/features/rust/ui/RowTable";
+import FixLab from "@/features/course/ui/FixLab";
+import RowTable from "@/features/course/ui/RowTable";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
+import Terminal from "@/features/course/ui/Terminal";
 import {
   Bullets,
   Code,
@@ -23,7 +23,7 @@ import {
   PageLink,
   Section,
   WriteCode,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import { BUILD } from "@/features/rust/wasm/runs";
 import htmlSource from "@tutorials/rust/meisai/docs/index.html?raw";
 import jsSource from "@tutorials/rust/meisai/docs/main.js?raw";

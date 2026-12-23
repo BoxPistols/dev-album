@@ -23,7 +23,7 @@ import {
   type SourceFile,
   type Total,
 } from "../core/meisai";
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../ui/buttons";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import { SAMPLE_FILE } from "./sample";
 import sampleResult from "./sample-result.json";
 

@@ -4,11 +4,11 @@ import TestBoard from "@/features/rust/tests/TestBoard";
 import YearWalk from "@/features/rust/tests/YearWalk";
 import { FIXES, PAIRS, RUNS } from "@/features/rust/tests/data";
 import Compare from "@/features/rust/ui/Compare";
-import FixLab from "@/features/rust/ui/FixLab";
+import FixLab from "@/features/course/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
-import { Bullets, Code, Section, WriteCode } from "@/features/rust/ui/parts";
+import Terminal from "@/features/course/ui/Terminal";
+import { Bullets, Code, Section, WriteCode } from "@/features/course/ui/parts";
 import csvSource from "@tutorials/rust/step-12-tests/src/csv.rs?raw";
 import summarySource from "@tutorials/rust/step-12-tests/src/summary.rs?raw";
 

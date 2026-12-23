@@ -3,17 +3,17 @@ import ByteRuler from "@/features/rust/split/ByteRuler";
 import SplitTracer from "@/features/rust/split/SplitTracer";
 import { FIXES, RUNS, SNIPPETS } from "@/features/rust/split/data";
 import Compare from "@/features/rust/ui/Compare";
-import FixLab from "@/features/rust/ui/FixLab";
+import FixLab from "@/features/course/ui/FixLab";
 import RustPage from "@/features/rust/ui/RustPage";
 import StepFiles from "@/features/rust/ui/StepFiles";
-import Terminal from "@/features/rust/ui/Terminal";
+import Terminal from "@/features/course/ui/Terminal";
 import {
   Bullets,
   Code,
   RanCode,
   Section,
   WriteCode,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import csvSource from "@tutorials/rust/step-05-split/src/csv.rs?raw";
 import mainSource from "@tutorials/rust/step-05-split/src/main.rs?raw";
 import sample from "@tutorials/rust/step-05-split/sample.csv?raw";

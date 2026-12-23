@@ -1,0 +1,32 @@
+{
+  "go": "1.27.5",
+  "snippets": {
+    "fixPointer": {
+      "input": "f4595b1c4d87c893",
+      "kind": "panic",
+      "output": "panic: non-pointer passed to Unmarshal\n\ngoroutine 1 [running]:\nmain.main()\n\t/Users/you/koshin/main.go:16 +0xd8"
+    },
+    "fixPointerAnd": {
+      "input": "a3d812ea231389c1",
+      "kind": "ok",
+      "output": "駅前カフェ"
+    },
+    "fixPointerStar": {
+      "input": "73bc13e0c0099afe",
+      "kind": "compile",
+      "output": "# command-line-arguments\n./main.go:15:33: invalid operation: cannot indirect file (variable of struct type rss2)"
+    },
+    "fixPointerNil": {
+      "input": "e83703292c2e45c3",
+      "kind": "panic",
+      "output": "panic: nil pointer passed to Unmarshal\n\ngoroutine 1 [running]:\nmain.main()\n\t/Users/you/koshin/main.go:16 +0xc5"
+    }
+  },
+  "runs": {
+    "rss": {
+      "input": "40039373b6cd1832",
+      "code": 0,
+      "output": "駅前カフェ\n  冬のブレンド & 焼き菓子（2026年10月20日）\n  年末年始の営業時間（2026年10月12日）"
+    }
+  }
+}

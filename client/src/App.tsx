@@ -375,11 +375,14 @@ const GoStructsMethods = lazy(() => import("./pages/go/types/StructsMethods"));
 const GoInterfaces = lazy(() => import("./pages/go/types/Interfaces"));
 const GoGenerics = lazy(() => import("./pages/go/types/Generics"));
 const GoErrors = lazy(() => import("./pages/go/types/Errors"));
+const GoFetch = lazy(() => import("./pages/go/concurrency/Fetch"));
 const GoGoroutinesChannels = lazy(() => import("./pages/go/concurrency/GoroutinesChannels"));
 const GoContextSync = lazy(() => import("./pages/go/concurrency/ContextSync"));
 const GoModulesTooling = lazy(() => import("./pages/go/practice/ModulesTooling"));
 const GoTesting = lazy(() => import("./pages/go/practice/Testing"));
 const GoHttpServer = lazy(() => import("./pages/go/practice/HttpServer"));
+const GoNotify = lazy(() => import("./pages/go/practice/Notify"));
+const GoDiscover = lazy(() => import("./pages/go/practice/Discover"));
 const RustHome = lazy(() => import("./pages/rust/Home"));
 const RustMove = lazy(() => import("./pages/rust/ownership/Move"));
 const RustBorrow = lazy(() => import("./pages/rust/ownership/Borrow"));
@@ -987,11 +990,14 @@ function App() {
                 <Route path="/go/types/interfaces" component={GoInterfaces} />
                 <Route path="/go/types/generics" component={GoGenerics} />
                 <Route path="/go/types/errors" component={GoErrors} />
+                <Route path="/go/concurrency/fetch" component={GoFetch} />
                 <Route path="/go/concurrency/goroutines-channels" component={GoGoroutinesChannels} />
                 <Route path="/go/concurrency/context-sync" component={GoContextSync} />
                 <Route path="/go/practice/modules-tooling" component={GoModulesTooling} />
                 <Route path="/go/practice/testing" component={GoTesting} />
                 <Route path="/go/practice/http-server" component={GoHttpServer} />
+                <Route path="/go/practice/notify" component={GoNotify} />
+                <Route path="/go/practice/discover" component={GoDiscover} />
                 <Route path="/rust" component={RustHome} />
                 <Route path="/rust/ownership/move" component={RustMove} />
                 <Route path="/rust/ownership/borrow" component={RustBorrow} />

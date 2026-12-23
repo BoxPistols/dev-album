@@ -1,5 +1,5 @@
 import { Copy, Folder, Package, PencilLine } from "lucide-react";
-import RowTable from "../ui/RowTable";
+import RowTable from "@/features/course/ui/RowTable";
 
 const WRITE = { icon: PencilLine, label: "自分で書く" };
 

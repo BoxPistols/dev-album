@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ChevronRight, Quote } from "lucide-react";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import StepControls from "../ui/StepControls";
-import TextField from "../ui/TextField";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import StepControls from "@/features/course/ui/StepControls";
+import TextField from "@/features/course/ui/TextField";
 import { ARMS, traceSplit } from "./trace";
 
 const EXAMPLES = [

@@ -20,6 +20,51 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-23-go-koshin",
+    date: "2026-12-23",
+    title: "Go入門を、更新チェッカーを作る講座に作り直した",
+    description:
+      "お気に入りのサイトを見に行き、新しい記事だけを知らせるアプリを、最初のページから組み立てる。完成形はページの中で触れて、できあがったものは自分のPCで毎日使える。ページのURLと、読み終えた印は変わらない。",
+    category: "release",
+    link: "/go",
+  },
+  {
+    id: "2026-12-23-go-feed",
+    date: "2026-12-23",
+    title: "Go: 3つの形のフィードを読む",
+    description:
+      "RSS 2.0・RSS 1.0・Atomを見分けて、同じ記事の一覧にする。フィードを貼ると、講座で書くGoのコードがその場で読む。読めないサイトは、理由を出して先へ進む。",
+    category: "update",
+    link: "/go/types/interfaces",
+  },
+  {
+    id: "2026-12-23-go-fetch",
+    date: "2026-12-23",
+    title: "Go: サイトから取ってくる",
+    description:
+      "練習用のサイトを自分のPCで動かし、記事を取ってくる。そのあと、同時に取りに行く書き方と、待つ時間の決め方へ進む。棒の図で、かかる時間を比べられる。",
+    category: "feature",
+    link: "/go/concurrency/fetch",
+  },
+  {
+    id: "2026-12-23-go-notify",
+    date: "2026-12-23",
+    title: "Go: 新しい記事を通知で知らせる",
+    description:
+      "決めた間隔で確かめて、増えたらブラウザの通知を出す。Ctrl+Cできれいに止める書き方も扱う。",
+    category: "feature",
+    link: "/go/practice/notify",
+  },
+  {
+    id: "2026-12-23-go-discover",
+    date: "2026-12-23",
+    title: "Go: サイトのURLから、フィードを見つける",
+    description:
+      "ページの中のリンクと、よく使われる場所を順に探し、サイトのURLを入れるだけで足せるようにする。1つのファイルにして自動で動かす手順は、1つ前のページにある。",
+    category: "feature",
+    link: "/go/practice/discover",
+  },
+  {
     id: "2026-12-23-threejs-basics-scene",
     date: "2026-12-23",
     title: "はじめの1ページを、立方体から灯台までつながる内容に改訂",
@@ -1520,42 +1565,6 @@ export const ANNOUNCEMENTS: Announcement[] = [
       "TypeScript経験者向けのGo入門を新設した。TSとの対比で文法を押さえ、型・エラー・並行処理を経て、標準ライブラリだけでJSON APIを書くところまで進める。コード例はすべてGo 1.24で実行し、出力を実行結果から写している。",
     category: "release",
     link: "/go",
-  },
-  {
-    id: "2026-10-12-go-basics",
-    date: "2026-10-12",
-    title: "Go: 環境構築から文法・関数・スライスまで",
-    description:
-      "go mod initとgo run・go build、変数とゼロ値、for・switch、複数戻り値とdefer、スライス式で切り出した側への書き込みが元の配列に反映されること、mapの反復順が毎回変わることを、実行結果つきで確認できる。",
-    category: "feature",
-    link: "/go/basics/setup",
-  },
-  {
-    id: "2026-10-12-go-types",
-    date: "2026-10-12",
-    title: "Go: 構造体・インターフェース・ジェネリクス・エラー",
-    description:
-      "値レシーバとポインタレシーバ、暗黙に満たすインターフェース、nilポインタを入れたインターフェースが!= nilになること、制約と~の意味、%wでのラップとerrors.Is・errors.Asを、TypeScriptと比べながら試せる。",
-    category: "feature",
-    link: "/go/types/structs-methods",
-  },
-  {
-    id: "2026-10-12-go-concurrency",
-    date: "2026-10-12",
-    title: "Go: goroutine・channel・context",
-    description:
-      "async/awaitとの違いから、channelとselect、デッドロック、go run -raceで見つけるデータ競合とMutex、contextによる期限とキャンセルまでを扱う。",
-    category: "feature",
-    link: "/go/concurrency/goroutines-channels",
-  },
-  {
-    id: "2026-10-12-go-practice",
-    date: "2026-10-12",
-    title: "Go: モジュール・テスト・net/httpでJSON API",
-    description:
-      "go getとgo.sum、gofmtとgo vet、テーブル駆動テストとt.Run、Go 1.22のServeMuxパターンで書くTODO APIとhttptestでのテストまでを一通り試せる。",
-    category: "feature",
-    link: "/go/practice/modules-tooling",
   },
   {
     id: "2026-09-23-jev-flight-interval-lab",

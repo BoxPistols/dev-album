@@ -1,4 +1,4 @@
-import PairTable from "./PairTable";
+import PairTable from "@/features/course/ui/PairTable";
 
 /** TypeScriptでの書き方と、Rustでの書き方を並べる */
 export default function Compare({

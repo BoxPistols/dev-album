@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { bytesOf, hex } from "../core/encoding";
-import Choices from "../ui/Choices";
-import LabFrame from "../ui/LabFrame";
-import TextField from "../ui/TextField";
+import Choices from "@/features/course/ui/Choices";
+import LabFrame from "@/features/course/ui/LabFrame";
+import TextField from "@/features/course/ui/TextField";
 
 const EXAMPLES = [
   { label: "動画見放題", value: "動画見放題" },

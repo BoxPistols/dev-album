@@ -1,0 +1,5 @@
+# お気に入りのサイト。1行に1つ、フィードのURLと名前を書く
+http://localhost:9000/cafe.xml 駅前カフェ
+http://localhost:9000/library.xml みなみ図書館
+http://localhost:9000/photo.xml 散歩の写真帖
+http://localhost:9000/bread.xml 角のパン屋

@@ -3,6 +3,11 @@ import { join, resolve } from "node:path";
 import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import {
+  missingLines,
+  straySpaces,
+  type Written,
+} from "@/features/course/pages-check";
 import { getManualPages } from "@/lib/navigation";
 import { readProject } from "./core/record-input";
 import { STEP_FOLDERS } from "./core/step-files";
@@ -15,12 +20,12 @@ const MADE_BY_CARGO = new Set(["Cargo.lock", ".gitignore"]);
 const seen = vi.hoisted(() => ({
   path: "",
   folder: "",
-  written: [] as { file: string; code: string }[],
+  written: [] as Written[],
 }));
 
-vi.mock("./ui/parts", async (original) => ({
-  ...(await original<typeof import("./ui/parts")>()),
-  WriteCode: (props: { file: string; code: string }) => {
+vi.mock("@/features/course/ui/parts", async (original) => ({
+  ...(await original<typeof import("@/features/course/ui/parts")>()),
+  WriteCode: (props: Written) => {
     seen.written.push(props);
     return null;
   },
@@ -79,14 +84,7 @@ describe("Rustのページ", () => {
   it.each(rendered.map((page) => [page.path, page.html]))(
     "%s: 日本語の文の途中に、半角の空白が入っていない",
     (_, html) => {
-      // JSXの中で文を改行すると、半角の空白として表示される
-      const text = html
-        .replace(/<(pre|textarea)[\s\S]*?<\/\1>/g, "\n")
-        .replace(/<code[\s\S]*?<\/code>/g, "■")
-        .replace(/<[^>]+>/g, "\n");
-      expect(
-        text.match(/.{0,8}[■ぁ-んァ-ヶー一-龠、。] +[■ぁ-んァ-ヶ一-龠].{0,8}/g),
-      ).toBeNull();
+      expect(straySpaces(html)).toBeNull();
     },
   );
 });
@@ -113,28 +111,15 @@ describe("ページに載せたコード", () => {
       const before = new Map(
         previous ? readProject(join(TUTORIALS, previous)) : [],
       );
-      const missing: string[] = [];
-      for (const [file, code] of readProject(join(TUTORIALS, folder))) {
-        // 最初のCargo.tomlは、cargo newが作る
-        if (MADE_BY_CARGO.has(file) || (file === "Cargo.toml" && !previous)) {
-          continue;
-        }
-        // 前からあるファイルの写しは、コピーするコマンドだけを載せる
-        if (!before.has(file) && [...before.values()].includes(code)) continue;
-        const known = new Set(before.get(file)?.split("\n"));
-        const shown = new Set(
-          written
-            .filter((block) => block.file === file)
-            .flatMap((block) => block.code.split("\n"))
-            .map((line) => line.trim()),
-        );
-        for (const line of code.split("\n")) {
-          if (line.trim() && !known.has(line) && !shown.has(line.trim())) {
-            missing.push(`${file}: ${line}`);
-          }
-        }
-      }
-      expect(missing).toEqual([]);
+      const after = readProject(join(TUTORIALS, folder)).filter(
+        ([file, code]) =>
+          !MADE_BY_CARGO.has(file) &&
+          // 最初のCargo.tomlは、cargo newが作る
+          !(file === "Cargo.toml" && !previous) &&
+          // 前からあるファイルの写しは、コピーするコマンドだけを載せる
+          (before.has(file) || ![...before.values()].includes(code)),
+      );
+      expect(missingLines(before, after, written)).toEqual([]);
     },
   );
 });

@@ -5,8 +5,8 @@ import { FIXES, SNIPPETS } from "@/features/rust/borrow/data";
 import { SCENES } from "@/features/rust/borrow/scenes";
 import { excerpt } from "@/features/rust/core/rust-source";
 import Compare from "@/features/rust/ui/Compare";
-import PairTable from "@/features/rust/ui/PairTable";
-import FixLab from "@/features/rust/ui/FixLab";
+import PairTable from "@/features/course/ui/PairTable";
+import FixLab from "@/features/course/ui/FixLab";
 import OwnershipStepper from "@/features/rust/ui/OwnershipStepper";
 import RustPage from "@/features/rust/ui/RustPage";
 import {
@@ -15,7 +15,7 @@ import {
   RanCode,
   ReadCode,
   Section,
-} from "@/features/rust/ui/parts";
+} from "@/features/course/ui/parts";
 import libSource from "@tutorials/rust/meisai/src/lib.rs?raw";
 
 const ADD = [
