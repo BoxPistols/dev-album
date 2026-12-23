@@ -108,7 +108,11 @@ export default function Entrances() {
             明細を読む。変えない
           </li>
           <li className="min-w-0 break-words rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
-            <code className="mb-1 block text-foreground">src/summary.rs</code>
+            <code className="mb-1 block text-foreground">
+              src/
+              <wbr />
+              summary.rs
+            </code>
             集計する。計算は変えない
           </li>
         </ul>

@@ -24,11 +24,21 @@ describe("「見つけるもの・見つけないもの」の表", () => {
     expect(report.shops.map(({ name }) => name)).toEqual(["電気", "年会費"]);
   });
 
-  it("毎月払いから年払いに変えると、値上げに出る", () => {
-    const { raises } = analyze(csv(...monthly("動画", [990, 990, 990, 9900])));
-    expect(raises).toEqual([
+  it("毎月払いから年払いに変えると、次の月に払ったときだけ、値上げに出る", () => {
+    // 9月の別の店の行が無いと、明細が8月で終わり、8月20日の確かめに意味が無くなる
+    const raisesOn = (day: string) =>
+      analyze(
+        csv(
+          ...monthly("動画", [990, 990, 990]),
+          `2026/${day},動画,9900`,
+          "2026/09/12,スーパー,3000",
+        ),
+      ).raises;
+    expect(raisesOn("08/20")).toEqual([]);
+    expect(raisesOn("09/03")).toEqual([
       { shop: "動画", before: 990, after: 9900, since: "2026-09" },
     ]);
+    expect(raisesOn("10/03")).toEqual([]);
   });
 
   it("何度も買う店は、同じ金額が3か月続くと、毎月の支払いに出る", () => {
