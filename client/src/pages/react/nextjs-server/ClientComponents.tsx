@@ -2,6 +2,8 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function ClientComponents() {
@@ -9,7 +11,7 @@ export default function ClientComponents() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 41</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">Client Components</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
@@ -425,7 +427,7 @@ export default function Page() {
               <p>
                 Server Component からイベントハンドラ（関数）を渡すことはできませんが、
                 Server Actions を使えば Server Component からフォーム送信や更新処理を実行できます。
-                Server Actions については Step 40 で詳しく学びます。
+                Server Actionsは<StepLink to="/react/nextjs-practice/server-actions" />で詳しく学びます。
               </p>
             </InfoBox>
           </section>

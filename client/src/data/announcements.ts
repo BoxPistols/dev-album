@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-react-step-numbers",
+    date: "2026-12-24",
+    title: "ページのSTEP番号と、ほかのページへの案内を直した",
+    description:
+      "ページの上と下で違っていた番号をそろえ、Reactの古い番号の案内を、行き先の題名が付いたリンクに替えた。Reactのトップの一覧には、デザイントークン・コンポーネント駆動開発・テスト戦略の章を足した。",
+    category: "fix",
+    link: "/react",
+  },
+  {
     id: "2026-12-24-preview-form-submit",
     date: "2026-12-24",
     title: "結果の枠の中で、フォームの送信とalert()が動くようにした",

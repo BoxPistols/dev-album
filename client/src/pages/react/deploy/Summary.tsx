@@ -2,6 +2,7 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function Summary() {
@@ -9,17 +10,17 @@ export default function Summary() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 53</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">総まとめと次のステップ</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
           ここまでの学習内容を振り返り、これから先の学習ロードマップを確認します。
-          React と Next.js の基礎をを確認した段階で、次に進む方向を整理します。
+          ReactとNext.jsの基礎を確認した段階で、次に進む方向を整理します。
         </p>
 
         <WhyNowBox tags={['振り返り', 'ロードマップ', 'ポートフォリオ', 'コミュニティ', '次のステップ']}>
           <p>
-            46 ステップにわたる学習、お疲れさまでした！
+            STEP 1からSTEP 53までの学習、お疲れさまでした。
             React の基礎から Next.js のデプロイまで、デザイナーとして必要なフロントエンド開発の知識を体系的に学んできました。
             ここで一度立ち止まって全体を俯瞰し、学んだことを整理しましょう。
             そして、これからの成長に向けた次のステップを計画します。
@@ -54,7 +55,7 @@ export default function Summary() {
 
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-green-100 text-green-800 flex items-center justify-center font-bold text-sm">11-18</span>
+                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-green-100 text-green-800 flex items-center justify-center font-bold text-sm">11-19</span>
                   <h3 className="font-bold text-foreground">State とイベント / Hooks</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-2">
@@ -71,7 +72,7 @@ export default function Summary() {
 
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">19-30</span>
+                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">20-35</span>
                   <h3 className="font-bold text-foreground">CSS / Tailwind / MUI / 実践アプリ</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-2">
@@ -88,11 +89,11 @@ export default function Summary() {
 
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">31-46</span>
+                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">36-53</span>
                   <h3 className="font-bold text-foreground">Next.js とデプロイ</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-2">
-                  プロダクション品質のアプリを構築・公開するためのの流れを確認しました。
+                  プロダクション品質のアプリを構築・公開するための流れを確認しました。
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full">App Router</span>
@@ -500,7 +501,7 @@ npm run dev
 
             <div className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-violet-500/5 p-8 text-center">
               <p className="text-lg text-foreground leading-relaxed mb-4">
-                46 ステップの学習、おめでとうございます！
+                STEP 1からSTEP 53までの学習、おめでとうございます。
               </p>
               <p className="text-foreground/80 leading-relaxed mb-4">
                 React と Next.js の基礎を一通り学び、アプリケーションを作ってデプロイする力が身につきました。

@@ -173,6 +173,27 @@ const curriculumPart5 = [
     description: 'ダークパターン回避・公共性・倫理',
     color: 'bg-orange-600',
   },
+  {
+    icon: <Palette size={20} />,
+    title: 'デザイントークンとダークモード',
+    steps: 'STEP 72-74',
+    description: 'ダークモードの理由・トークンの設計・実装',
+    color: 'bg-amber-700',
+  },
+  {
+    icon: <RotateCcw size={20} />,
+    title: 'コンポーネント駆動開発',
+    steps: 'STEP 75-77',
+    description: 'CDD・デザインとコードの同期・デザインQA',
+    color: 'bg-orange-700',
+  },
+  {
+    icon: <CheckCircle2 size={20} />,
+    title: 'テスト戦略',
+    steps: 'STEP 78-82',
+    description: 'Vitest・RTL・Playwright・見た目の回帰',
+    color: 'bg-amber-800',
+  },
 ];
 
 const techTopics = [
@@ -578,7 +599,7 @@ export default function Home() {
           {/* 第5部 */}
           <CurriculumPart
             partLabel="第5部"
-            partTitle="実務品質とアクセシビリティ（STEP 63-71）"
+            partTitle="実務品質とアクセシビリティ（STEP 63-82）"
             partColor="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400"
             items={curriculumPart5}
           />

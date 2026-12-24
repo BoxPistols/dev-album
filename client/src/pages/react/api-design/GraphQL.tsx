@@ -3,6 +3,7 @@ import CodePreview from '@/components/CodePreview';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import { Link } from 'wouter';
@@ -12,7 +13,7 @@ export default function GraphQL() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 34</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">GraphQL 入門</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">

@@ -7,6 +7,7 @@ import WhyNowBox from '@/components/WhyNowBox';
 import OSToggle from '@/components/OSToggle';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
+import StepBadge from '@/components/StepBadge';
 
 
 /**
@@ -26,8 +27,8 @@ export default function GitSetup() {
       {/* Header */}
       <div className="bg-primary/5 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
-          <div className="inline-block mb-4 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            STEP 7 / 40
+          <div className="mb-4">
+            <StepBadge />
           </div>
           <h1 className="text-4xl font-sans font-bold text-foreground mb-4">
             Git ローカル設定をしよう

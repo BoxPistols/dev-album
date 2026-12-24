@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import { useLocation } from 'wouter';
+import StepBadge from '@/components/StepBadge';
 
 /**
  * GitHub 基礎 - GitHub アカウント作成
@@ -18,8 +19,8 @@ export default function GitHubAccount() {
       {/* Header */}
       <div className="bg-primary/5 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
-          <div className="inline-block mb-4 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            STEP 6 / 40
+          <div className="mb-4">
+            <StepBadge />
           </div>
           <h1 className="text-4xl font-sans font-bold text-foreground mb-4">
             GitHub アカウントを作成しよう

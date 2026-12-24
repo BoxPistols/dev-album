@@ -5,6 +5,7 @@ import InfoBox from '@/components/InfoBox';
 import OSToggle from '@/components/OSToggle';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
+import StepBadge from '@/components/StepBadge';
 
 /**
  * 環境準備 - Cursor インストール
@@ -23,8 +24,8 @@ export default function CursorInstall() {
       {/* Header */}
       <div className="bg-primary/5 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
-          <div className="inline-block mb-4 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            STEP 3 / 40
+          <div className="mb-4">
+            <StepBadge />
           </div>
           <h1 className="text-4xl font-sans font-bold text-foreground mb-4">
             Cursor をインストールしよう
