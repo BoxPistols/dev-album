@@ -4,6 +4,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import TransitionLab from '@/features/ux-design/transition/TransitionLab';
 
 export default function FigmaPrototype() {
   return (
@@ -29,6 +30,15 @@ export default function FigmaPrototype() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 遷移の動き */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">画面のつながりを、動きで伝える</h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              止まった画面だけでは決められないことの1つが、画面が切り替わるときの動きです。種類と時間を変えて、違いを確かめます。
+            </p>
+            <TransitionLab />
+          </section>
+
           {/* セクション 1: プロトタイプの種類 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">プロトタイプの種類と使い分け</h2>

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   Users,
   MessageSquare,
@@ -15,6 +16,8 @@ import CodeBlock from '@/components/CodeBlock';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
+import InterviewLab from '@/features/ux-design/interview/InterviewLab';
+import NotesLab from '@/features/ux-design/notes/NotesLab';
 
 const researchMethods = [
   {
@@ -148,6 +151,18 @@ export default function UserResearch() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 事実と解釈 */}
+          <section>
+            <h2 className="text-3xl font-bold text-foreground mb-6">
+              見たことと、考えたことを分ける
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              リサーチの記録には、起きたことと、記録した人の考えが混ざりやすい。
+              先に分けておくと、チームで同じ材料を見ながら話せる。
+            </p>
+            <NotesLab />
+          </section>
+
           {/* 定性 vs 定量 */}
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">
@@ -271,6 +286,10 @@ export default function UserResearch() {
               ユーザーの実際の行動と具体的なエピソードを引き出す質問を設計する。
             </p>
 
+            <div className="mb-6">
+              <InterviewLab />
+            </div>
+
             <div className="overflow-x-auto mb-6">
               <table className="w-full text-sm border-collapse">
                 <thead>
@@ -283,9 +302,9 @@ export default function UserResearch() {
                   </tr>
                 </thead>
                 <tbody>
-                  {interviewGoodBad.map((item, i) => (
-                    <>
-                      <tr key={`bad-${i}`} className="border-b border-border bg-red-50/30 dark:bg-red-950/10">
+                  {interviewGoodBad.map((item) => (
+                    <Fragment key={item.bad}>
+                      <tr className="border-b border-border bg-red-50/30 dark:bg-red-950/10">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <XCircle size={14} className="text-red-500" />
@@ -297,7 +316,7 @@ export default function UserResearch() {
                           {item.reason}
                         </td>
                       </tr>
-                      <tr key={`good-${i}`} className="border-b border-border bg-emerald-50/30 dark:bg-emerald-950/10">
+                      <tr className="border-b border-border bg-emerald-50/30 dark:bg-emerald-950/10">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <CheckCircle2 size={14} className="text-emerald-500" />
@@ -306,7 +325,7 @@ export default function UserResearch() {
                         </td>
                         <td className="py-3 px-4 text-foreground font-medium">{item.good}</td>
                       </tr>
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>

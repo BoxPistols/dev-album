@@ -7,6 +7,7 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import DiamondLab from '@/features/ux-design/diamond/DiamondLab';
 
 export default function DesignProcess() {
   return (
@@ -41,7 +42,7 @@ export default function DesignProcess() {
         <div className="space-y-12 mt-8">
           {/* ダブルダイヤモンドモデル */}
           <section>
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3">
               <Diamond className="text-primary" />
               ダブルダイヤモンドモデル
             </h2>
@@ -50,6 +51,10 @@ export default function DesignProcess() {
               「正しい問題を見つける」前半と「正しい解決策を作る」後半の 2 つのダイヤモンドで構成される。
               各フェーズで発散（選択肢を広げる）と収束（絞り込む）を繰り返す。
             </p>
+
+            <div className="mb-6">
+              <DiamondLab />
+            </div>
 
             {/* ダイヤモンド図 */}
             <div className="rounded-xl border border-border bg-card p-6 mb-6">

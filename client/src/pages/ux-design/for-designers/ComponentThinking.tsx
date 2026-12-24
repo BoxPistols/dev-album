@@ -5,6 +5,7 @@ import PageNavigation from "@/components/PageNavigation";
 import StepBadge from "@/components/StepBadge";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
+import VariantLab from "@/features/ux-design/variants/VariantLab";
 
 export default function ComponentThinking() {
   return (
@@ -53,6 +54,13 @@ export default function ComponentThinking() {
               回直して全画面に反映させるのが「部品運用」です。 画面が 5
               枚のうちは差がわずかですが、50 枚になると決定的な差になります。
             </p>
+
+            <p className="text-foreground/80 mb-6 leading-relaxed">
+              大元のボタンは、種類・大きさ・状態のような軸の組み合わせで表します。軸を切り替えて、どれだけの見た目を1つの部品で言い表せるかを確かめます。
+            </p>
+            <div className="mb-6">
+              <VariantLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">

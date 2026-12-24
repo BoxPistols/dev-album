@@ -19,6 +19,11 @@ const PAGES = [
   { path: "/react/mui/intro", name: "MUI 入門（ライブプレビュー含む）" },
   { path: "/react/accessibility/semantic-aria", name: "アクセシビリティ教材" },
   { path: "/ux-design", name: "UX デザイン Home" },
+  // UXデザインの操作できる見本（図・並べ替え・色の変更・遷移）
+  { path: "/ux-design/ux-foundations/design-process", name: "UX（ひし形のつまみ）" },
+  { path: "/ux-design/ia-wireframe/wireframe", name: "UX（部品の並べ替え）" },
+  { path: "/ux-design/ui-design/design-system", name: "UX（直書きとトークンの比較）" },
+  { path: "/ux-design/prototyping/figma-prototype", name: "UX（遷移の種類と時間）" },
   { path: "/training", name: "トレーニング" },
   // コードブロック（テンプレートリテラル ${} 補間を含む）のシンタックス色コントラスト回帰を捕捉する
   { path: "/react/testing/playwright-e2e", name: "テスト戦略（コードブロック多数）" },

@@ -15,6 +15,8 @@ import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
+import AssumptionLab from '@/features/ux-design/assumption/AssumptionLab';
+import HmwLab from '@/features/ux-design/hmw/HmwLab';
 
 const steps = [
   {
@@ -145,6 +147,10 @@ export default function DesignThinking() {
               反復的なプロセスである点が重要になる。
             </p>
 
+            <div className="mb-6">
+              <AssumptionLab />
+            </div>
+
             {/* フロー図 */}
             <div className="mb-8 p-6 rounded-xl border border-border bg-card">
               <div className="flex flex-col md:flex-row items-center justify-between gap-3">
@@ -236,6 +242,10 @@ export default function DesignThinking() {
               良い HMW 質問は「広すぎず、狭すぎない」ことがポイントになる。
               広すぎると焦点がぼやけ、狭すぎると解決策の幅が制限される。
             </p>
+
+            <div className="mb-6">
+              <HmwLab />
+            </div>
 
             <div className="space-y-4 mb-6">
               {hmwExamples.map((ex) => (

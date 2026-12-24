@@ -7,6 +7,7 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import TwoFormsLab from '@/features/ux-design/two-forms/TwoFormsLab';
 
 export default function WhatIsUx() {
   return (
@@ -46,6 +47,10 @@ export default function WhatIsUx() {
               UX と UI は混同されやすいが、対象とする範囲が異なる。
               UI は「見た目と操作」に限定される一方、UX はサービスとの接点全体を含む。
             </p>
+
+            <div className="mb-6">
+              <TwoFormsLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* UX カード */}

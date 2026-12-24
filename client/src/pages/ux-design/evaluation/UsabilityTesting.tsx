@@ -4,6 +4,8 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import BookingLab from '@/features/ux-design/booking/BookingLab';
+import DiscoveryLab from '@/features/ux-design/discovery/DiscoveryLab';
 
 export default function UsabilityTesting() {
   return (
@@ -42,6 +44,7 @@ export default function UsabilityTesting() {
               アンケートやアクセス解析では「何が起きたか」しかわかりません。
               ユーザビリティテストでは「なぜそれが起きたのか」まで掘り下げることができます。
             </p>
+            <BookingLab />
           </section>
 
           {/* セクション 2: テストの種類 */}
@@ -157,6 +160,8 @@ export default function UsabilityTesting() {
                 参加者数と問題発見率の関係（Nielsen/Landauer モデル 1-(1-L)^n に L=31% を入れた値）
               </p>
             </div>
+
+            <DiscoveryLab />
           </section>
 
           {/* セクション 4: ヒューリスティック評価 */}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -17,6 +18,9 @@ import {
   Menu,
   PanelLeft,
 } from "lucide-react";
+import CardSortLab from "@/features/ux-design/card-sort/CardSortLab";
+import { START as UNSORTED } from "@/features/ux-design/card-sort/cards";
+import TreeTestLab from "@/features/ux-design/tree-test/TreeTestLab";
 
 const iaComponents = [
   {
@@ -179,6 +183,9 @@ function TreeNode({
 }
 
 export default function InformationArchitecture() {
+  // 分けた結果を、下の木構造テストでも使う
+  const [sorting, setSorting] = useState(UNSORTED);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
@@ -208,6 +215,17 @@ export default function InformationArchitecture() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* カードを分ける */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず、ページを分けてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              情報の整理は、画面を描く前に、カードを分けるだけで始められます。手法としての使い分けは、下の「カードソーティング」で扱います。
+            </p>
+            <CardSortLab sorting={sorting} onChange={setSorting} />
+          </section>
+
           {/* IA の 4 要素 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
@@ -414,6 +432,13 @@ export default function InformationArchitecture() {
               ラベリングはナビゲーションやリンクのテキストを決める工程です。
               ユーザーが迷わずクリックできるかどうかは、ラベルの質に大きく依存します。
             </p>
+
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              分けた構造と名前は、見た目を作る前に確かめられます。名前だけの木を渡して、目的の項目を探してもらう、木構造テストという方法です。
+            </p>
+            <div className="mb-6">
+              <TreeTestLab sorting={sorting} />
+            </div>
 
             <div className="space-y-4">
               {labelingPrinciples.map((principle) => (

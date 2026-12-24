@@ -5,6 +5,7 @@ import PageNavigation from "@/components/PageNavigation";
 import StepBadge from "@/components/StepBadge";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
+import PromptLab from "@/features/ux-design/prompt/PromptLab";
 
 export default function AiCollaborationWithTokens() {
   return (
@@ -55,6 +56,10 @@ export default function AiCollaborationWithTokens() {
               問題は、選ばれる青が毎回変わることです。トークン名で指示すれば、AI
               は選ばずに参照するだけになります。
             </p>
+
+            <div className="mb-6">
+              <PromptLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">

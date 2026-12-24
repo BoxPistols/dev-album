@@ -11,6 +11,7 @@ import {
 import { Link } from 'wouter';
 import { getManualPages } from '@/lib/navigation';
 import PageNavigation from '@/components/PageNavigation';
+import ThreeSwitchesLab from '@/features/ux-design/three-switches/ThreeSwitchesLab';
 
 const sections = [
   {
@@ -111,6 +112,16 @@ export default function Home() {
 
       {/* このマニュアルの対象 */}
       <div className="max-w-4xl mx-auto px-4 md:px-8 pt-16 pb-8">
+        <section className="mb-16">
+          <h2 className="text-3xl font-bold text-foreground mb-4">
+            まず、触って確かめる
+          </h2>
+          <p className="text-muted-foreground leading-relaxed mb-6">
+            どのステップにも、つまみや切り替えで結果がすぐ変わる見本があります。コードは書きません。
+          </p>
+          <ThreeSwitchesLab />
+        </section>
+
         <section className="mb-16">
           <h2 className="text-3xl font-bold text-foreground mb-6">
             このマニュアルの対象
