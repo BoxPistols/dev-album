@@ -75,6 +75,17 @@ describe("proxyのmatcher", () => {
     ["/((?!api|_next/static).*)", "/api/posts", false],
     [{ source: "/a" }, "/a", true],
     ["/a.b", "/aXb", false],
+    ["/post/:id(\\d+)", "/post/12", true],
+    ["/post/:id(\\d+)", "/post/a1", false],
+    ["/:lang(ja|en)/:path*", "/en/a/b", true],
+    ["/:lang(ja|en)/:path*", "/fr", false],
+    ["/:id(\\d+)*", "/1/2", true],
+    ["/:id(\\d+)*", "/1/a", false],
+    ["/a/:x+", "/a", false],
+    ["/a/:x?", "/a", true],
+    ["/files/:name.pdf", "/files/x.pdf", true],
+    ["/files/:name.pdf", "/files/x", false],
+    ["/a/(.*)", "/a", false],
   ])("%jは%sに%s", (matcher, path, expected) => {
     expect(matchesPath(matcher, path)).toBe(expected);
   });
@@ -104,6 +115,25 @@ describe("画像", () => {
     expect(() =>
       imageAttributes({ src: "https://img.example.com/a.png", alt: "", width: 1, height: 1 }, config),
     ).not.toThrow();
+  });
+  it.each([
+    ["/images/logo.png", "/images/logo.png", true],
+    ["/images/logo.png", "/images/logo.png.bak", false],
+    ["/images/*.png", "/images/a.png", true],
+    ["/images/*.png", "/images/x/a.png", false],
+    ["/images/*", "/images/", false],
+    ["/images/**", "/images/x/a.png", true],
+    ["/images/**", "/imagesx/a.png", false],
+    ["/a/**/b.png", "/a/b.png", true],
+    ["/", "/a.png", false],
+  ])("pathnameが%sなら、%sは%s", (pathname, path, allowed) => {
+    const show = () =>
+      imageAttributes(
+        { src: `https://img.example.com${path}`, alt: "", width: 1, height: 1 },
+        { remotePatterns: [{ hostname: "*.example.com", pathname }] },
+      );
+    if (allowed) expect(show).not.toThrow();
+    else expect(show).toThrow("is not configured");
   });
   it("届いた幅を絵に書く", () => {
     const asset = { width: 4000, height: 2000, kb: 2400, label: "景色" };

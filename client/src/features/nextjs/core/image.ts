@@ -63,24 +63,26 @@ export function widthsFor(
   return { widths: [...new Set([pick(width), pick(width * 2)])], kind: "x" };
 }
 
-function matchesPattern(url: URL, pattern: RemotePattern): boolean {
-  const protocol = pattern.protocol?.replace(/:$/, "");
-  if (protocol && protocol !== url.protocol.replace(/:$/, "")) return false;
-  const host = new RegExp(
-    `^${pattern.hostname
-      .split("**")
-      .map((part) =>
-        part
-          .split("*")
-          .map((s) => s.replace(/[.]/g, "\\."))
-          .join("[^.]+"),
-      )
-      .join(".+")}$`,
-  );
-  if (!host.test(url.hostname)) return false;
-  const path = pattern.pathname;
-  if (!path || path === "/**" || path === "/") return true;
-  return url.pathname.startsWith(path.replace(/\*+$/, ""));
+/**
+ * Next.jsが使うpicomatchと同じ読み方で、全体が合うかを調べる。
+ * `*`は1つの区切りの中、`/**`はいくつの区切りでも。`{a,b}`の書き方は扱わない。
+ */
+function matchesGlob(glob: string, text: string): boolean {
+  if (glob === "**") return true;
+  const source = glob.replace(/\/\*\*(\/|$)|\*+|\?|[.+^${}()|[\]\\]/g, (found, after: string | undefined, at: number) => {
+    if (after !== undefined) return after ? "/(?:.*/)?" : "(?:/.*)?";
+    if (found === "?") return "[^/]";
+    if (!found.startsWith("*")) return `\\${found}`;
+    // 区切りがまるごと*のときは、空の名前には合わない
+    const isWhole = glob[at - 1] === "/" && /^(\/|$)/.test(glob.slice(at + found.length));
+    return isWhole ? "[^/]+" : "[^/]*";
+  });
+  return new RegExp(`^${source}${glob.endsWith("*") ? "/?" : ""}$`).test(text);
+}
+
+function matchesPattern(url: URL, { protocol, hostname, pathname = "**" }: RemotePattern): boolean {
+  if (protocol && protocol.replace(/:$/, "") !== url.protocol.replace(/:$/, "")) return false;
+  return matchesGlob(hostname, url.hostname) && matchesGlob(pathname, url.pathname);
 }
 
 /** <Image>のpropsから、<img>の属性を作る。書き方の誤りは、Next.jsと同じ内容で知らせる */
