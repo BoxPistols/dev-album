@@ -154,11 +154,21 @@ export function serverOnlyFiles({ log, delivered }: Pick<LabState, "log" | "deli
 }
 
 /** いま何が表示されているかの1文。読み上げにも使う */
-export function summaryOf(state: LabState): string {
-  const { loading, status, visits, build } = state;
+export function summaryOf({
+  loading,
+  url,
+  status,
+  visits,
+  build,
+}: Pick<LabState, "loading" | "url" | "status" | "visits" | "build">): string {
   const last = visits.at(-1);
   if (loading) return "サーバーの返事を待っています";
   if (!last) return build === null ? "動かす準備をしています" : "ビルドが終わりました";
+  // 戻る・進むは、サーバーに聞かずに前の画面を出すので、開いた記録には残らない
+  if (last.url !== url) {
+    const opened = visits.findLast((visit) => visit.url === url);
+    return opened ? `${url} へ、戻る・進むで移動しました（${opened.status}）` : `${url} を開けませんでした`;
+  }
   const how = last.via === "document" ? "を開きました" : "へ、画面の中で移動しました";
-  return `${last.url} ${how}（${status}）`;
+  return `${url} ${how}（${status}）`;
 }

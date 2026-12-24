@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMs, groupLog, headingOf, rowOf, serverOnlyFiles } from "./log-text";
+import { formatMs, groupLog, headingOf, rowOf, serverOnlyFiles, summaryOf } from "./log-text";
 import type { LogEntry } from "./types";
 
 const entry = (patch: Partial<LogEntry> & Pick<LogEntry, "kind">): LogEntry => ({ id: 1, at: 0, ...patch });
@@ -32,6 +32,30 @@ describe("サーバーの記録の文", () => {
       title: "ビルド",
       result: "終わった",
     });
+  });
+});
+
+describe("いま表示している物の1文", () => {
+  const visits = [
+    { url: "/none", via: "document", status: 404 },
+    { url: "/a", via: "navigation", status: 200 },
+  ] as const;
+  const at = (url: string) => ({ loading: false, build: null, url, status: 200, visits });
+  const [first, second] = visits.map(({ url }) => url);
+
+  it("開いたときは、開き方と結果を出す", () => {
+    expect(summaryOf({ ...at(second), visits: [] })).toBe("動かす準備をしています");
+    expect(summaryOf({ ...at(second), loading: true })).toBe("サーバーの返事を待っています");
+    expect(summaryOf(at(second))).toBe(`${second} へ、画面の中で移動しました（200）`);
+  });
+
+  it("戻る・進むのあとは、いまのURLと、そのページを開いたときの結果を出す", () => {
+    expect(summaryOf(at(first))).toBe(`${first} へ、戻る・進むで移動しました（404）`);
+  });
+
+  it("返事の無かったURLは、開けなかったと伝える", () => {
+    expect(summaryOf(at("/loop"))).toContain("/loop");
+    expect(summaryOf(at("/loop"))).toContain("を開けませんでした");
   });
 });
 
