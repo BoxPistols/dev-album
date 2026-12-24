@@ -57,19 +57,19 @@ export default function CursorInstall() {
               <h3 className="font-semibold text-foreground mb-3">Cursor の特徴</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>AI による自動補完とコード生成</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>エラーの自動修正</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>コードの説明と質問への回答</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>VS Code と同じ操作感</span>
                 </li>
               </ul>

@@ -795,15 +795,15 @@ onCLS(console.log);   // CLS の計測結果`}
 
             <div className="space-y-2 text-sm text-foreground/80 mb-6">
               <div className="flex gap-3 items-start rounded-lg border border-border p-3">
-                <span className="flex-shrink-0 text-green-600 font-bold">Easy</span>
+                <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">Easy</span>
                 <p>ドキュメントの誤字修正、翻訳、README の改善</p>
               </div>
               <div className="flex gap-3 items-start rounded-lg border border-border p-3">
-                <span className="flex-shrink-0 text-yellow-600 font-bold">Medium</span>
+                <span className="flex-shrink-0 text-yellow-700 font-bold dark:text-yellow-400">Medium</span>
                 <p>バグ報告（再現手順を明確に書く）、テストの追加</p>
               </div>
               <div className="flex gap-3 items-start rounded-lg border border-border p-3">
-                <span className="flex-shrink-0 text-red-600 font-bold">Hard</span>
+                <span className="flex-shrink-0 text-red-700 font-bold dark:text-red-400">Hard</span>
                 <p>新機能の提案・実装、パフォーマンス改善</p>
               </div>
             </div>

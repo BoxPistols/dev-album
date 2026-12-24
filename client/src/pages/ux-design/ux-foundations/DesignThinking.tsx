@@ -24,7 +24,7 @@ const steps = [
     label: 'Empathize',
     title: '共感',
     icon: <Search className="w-5 h-5" />,
-    color: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800',
+    color: 'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-400 border-rose-200 dark:border-rose-800',
     what: 'ユーザーの行動・感情・ニーズを深く理解する段階。',
     why: '作り手の思い込みではなく、実際のユーザー視点で課題を捉えるため。',
     how: 'インタビュー、行動観察、共感マップの作成などを通じてユーザーの体験を追体験する。',
@@ -34,7 +34,7 @@ const steps = [
     label: 'Define',
     title: '問題定義',
     icon: <Target className="w-5 h-5" />,
-    color: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800',
+    color: 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400 border-amber-200 dark:border-amber-800',
     what: '共感で得たインサイトを整理し、解決すべき本質的な問題を明文化する段階。',
     why: '解くべき問題を間違えると、どんな優れた解決策も意味をなさないため。',
     how: 'ペルソナ作成、ユーザーストーリー、POV（Point of View）ステートメントの策定。',
@@ -44,7 +44,7 @@ const steps = [
     label: 'Ideate',
     title: '創造',
     icon: <Sparkles className="w-5 h-5" />,
-    color: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
+    color: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
     what: '定義した問題に対して、できるだけ多くの解決アイデアを発散的に生み出す段階。',
     why: '最初に思いつく解決策は最善とは限らない。選択肢を広げることで質の高い解が見つかる。',
     how: 'ブレインストーミング、スケッチ、How Might We 質問、マインドマップなどを活用する。',
@@ -54,7 +54,7 @@ const steps = [
     label: 'Prototype',
     title: 'プロトタイプ',
     icon: <Box className="w-5 h-5" />,
-    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800',
+    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400 border-blue-200 dark:border-blue-800',
     what: 'アイデアを低コストで素早く形にする段階。',
     why: '頭の中のアイデアを具体化することで、チーム内の認識を揃え、テスト可能にするため。',
     how: 'ペーパープロトタイプ、ワイヤーフレーム、Figma プロトタイプなど、忠実度を段階的に上げる。',
@@ -64,7 +64,7 @@ const steps = [
     label: 'Test',
     title: 'テスト',
     icon: <FlaskConical className="w-5 h-5" />,
-    color: 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 border-violet-200 dark:border-violet-800',
+    color: 'bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-400 border-violet-200 dark:border-violet-800',
     what: 'プロトタイプをユーザーに使ってもらい、フィードバックを得る段階。',
     why: '仮説が正しいかを実際のユーザー行動で検証し、改善点を特定するため。',
     how: 'ユーザビリティテスト、A/B テスト、ヒューリスティック評価などを実施する。',
@@ -162,7 +162,7 @@ export default function DesignThinking() {
                       </div>
                       <div>
                         <p className="text-xs font-bold leading-none">{step.label}</p>
-                        <p className="text-[12px] opacity-70">{step.title}</p>
+                        <p className="text-[12px]">{step.title}</p>
                       </div>
                     </div>
                     {i < steps.length - 1 && (
@@ -205,7 +205,7 @@ export default function DesignThinking() {
                       <span className="text-sm font-bold">
                         Step {step.num}: {step.title}
                       </span>
-                      <span className="text-xs opacity-60 ml-2">({step.label})</span>
+                      <span className="text-xs ml-2">({step.label})</span>
                     </div>
                   </div>
                   <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">

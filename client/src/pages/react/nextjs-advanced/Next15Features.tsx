@@ -131,7 +131,7 @@ next dev --turbopack
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
-                <h4 className="font-semibold text-red-600 dark:text-red-400 text-sm mb-2">Before（Next.js 14）</h4>
+                <h4 className="font-semibold text-red-700 dark:text-red-400 text-sm mb-2">Before（Next.js 14）</h4>
                 <CodeBlock
                   code={`// app/blog/[slug]/page.tsx
 type Props = {
@@ -148,7 +148,7 @@ export default function Page({
                 />
               </div>
               <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4">
-                <h4 className="font-semibold text-green-600 dark:text-green-400 text-sm mb-2">After（Next.js 15）</h4>
+                <h4 className="font-semibold text-green-700 dark:text-green-400 text-sm mb-2">After（Next.js 15）</h4>
                 <CodeBlock
                   code={`// app/blog/[slug]/page.tsx
 type Props = {
@@ -253,7 +253,7 @@ export async function setTheme(formData: FormData) {
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
-                <h4 className="font-semibold text-red-600 dark:text-red-400 text-sm mb-2">Next.js 14 のデフォルト</h4>
+                <h4 className="font-semibold text-red-700 dark:text-red-400 text-sm mb-2">Next.js 14 のデフォルト</h4>
                 <CodeBlock
                   code={`// デフォルトで force-cache
 // 一度取得したデータがキャッシュされる
@@ -269,7 +269,7 @@ const data = await fetch(
                 />
               </div>
               <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4">
-                <h4 className="font-semibold text-green-600 dark:text-green-400 text-sm mb-2">Next.js 15 のデフォルト</h4>
+                <h4 className="font-semibold text-green-700 dark:text-green-400 text-sm mb-2">Next.js 15 のデフォルト</h4>
                 <CodeBlock
                   code={`// デフォルトではキャッシュされない
 const data = await fetch(
@@ -735,37 +735,37 @@ export default nextConfig;`}
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">Turbopack</td>
                     <td className="py-3 px-4">開発サーバーで安定版に</td>
-                    <td className="py-3 px-4 text-green-600 dark:text-green-400">性能向上</td>
+                    <td className="py-3 px-4 text-green-700 dark:text-green-400">性能向上</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">リクエスト API</td>
                     <td className="py-3 px-4">params 等が非同期に</td>
-                    <td className="py-3 px-4 text-red-600 dark:text-red-400">破壊的変更</td>
+                    <td className="py-3 px-4 text-red-700 dark:text-red-400">破壊的変更</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">キャッシュ</td>
                     <td className="py-3 px-4">デフォルトでキャッシュしない</td>
-                    <td className="py-3 px-4 text-red-600 dark:text-red-400">破壊的変更</td>
+                    <td className="py-3 px-4 text-red-700 dark:text-red-400">破壊的変更</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">after()</td>
                     <td className="py-3 px-4">レスポンス後の処理</td>
-                    <td className="py-3 px-4 text-green-600 dark:text-green-400">新機能</td>
+                    <td className="py-3 px-4 text-green-700 dark:text-green-400">新機能</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">next/form</td>
                     <td className="py-3 px-4">プリフェッチ付きフォーム</td>
-                    <td className="py-3 px-4 text-green-600 dark:text-green-400">新機能</td>
+                    <td className="py-3 px-4 text-green-700 dark:text-green-400">新機能</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">next.config.ts</td>
                     <td className="py-3 px-4">TypeScript 設定ファイル</td>
-                    <td className="py-3 px-4 text-green-600 dark:text-green-400">新機能</td>
+                    <td className="py-3 px-4 text-green-700 dark:text-green-400">新機能</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-4 font-medium">forbidden/unauthorized</td>
                     <td className="py-3 px-4">403/401 ヘルパー</td>
-                    <td className="py-3 px-4 text-green-600 dark:text-green-400">新機能</td>
+                    <td className="py-3 px-4 text-green-700 dark:text-green-400">新機能</td>
                   </tr>
                 </tbody>
               </table>

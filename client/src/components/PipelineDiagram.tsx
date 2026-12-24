@@ -51,7 +51,7 @@ export default function PipelineDiagram({
                     {stage.label}
                   </span>
                   {stage.detail && (
-                    <span className="text-xs text-muted-foreground mt-0.5 font-mono">
+                    <span className={`text-xs mt-0.5 font-mono ${stage.highlight ? "text-foreground" : "text-muted-foreground"}`}>
                       {stage.detail}
                     </span>
                   )}

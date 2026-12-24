@@ -483,7 +483,7 @@ export default function DesignTokensForDesigners() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-3">
+                <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-3">
                   見た目の名前だけで運用した場合
                 </p>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">
@@ -502,7 +502,7 @@ export default function DesignTokensForDesigners() {
                 </div>
               </div>
               <div className="rounded-xl border border-green-200 dark:border-green-800 bg-card p-5">
-                <p className="text-xs font-bold text-green-600 dark:text-green-400 mb-3">
+                <p className="text-xs font-bold text-green-700 dark:text-green-400 mb-3">
                   役割の名前で運用した場合
                 </p>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">

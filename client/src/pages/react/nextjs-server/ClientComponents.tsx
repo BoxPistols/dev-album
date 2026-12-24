@@ -391,32 +391,32 @@ export default function Page() {
                 <tbody className="text-foreground/80">
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">string, number, boolean</td>
-                    <td className="py-3 px-4 text-green-600 font-semibold">OK</td>
+                    <td className="py-3 px-4 text-green-700 font-semibold dark:text-green-400">OK</td>
                     <td className="py-3 px-4 font-mono text-xs">{`name="太郎" count={42}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">null, undefined</td>
-                    <td className="py-3 px-4 text-green-600 font-semibold">OK</td>
+                    <td className="py-3 px-4 text-green-700 font-semibold dark:text-green-400">OK</td>
                     <td className="py-3 px-4 font-mono text-xs">{`data={null}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">Array, Object（プレーン）</td>
-                    <td className="py-3 px-4 text-green-600 font-semibold">OK</td>
+                    <td className="py-3 px-4 text-green-700 font-semibold dark:text-green-400">OK</td>
                     <td className="py-3 px-4 font-mono text-xs">{`items={[1, 2, 3]}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">Date</td>
-                    <td className="py-3 px-4 text-green-600 font-semibold">OK</td>
+                    <td className="py-3 px-4 text-green-700 font-semibold dark:text-green-400">OK</td>
                     <td className="py-3 px-4 font-mono text-xs">{`date={new Date()}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">Function</td>
-                    <td className="py-3 px-4 text-red-600 font-semibold">NG</td>
+                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-400">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`onClick={() => {}}`}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-4 font-mono">Class インスタンス</td>
-                    <td className="py-3 px-4 text-red-600 font-semibold">NG</td>
+                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-400">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`user={new User()}`}</td>
                   </tr>
                 </tbody>

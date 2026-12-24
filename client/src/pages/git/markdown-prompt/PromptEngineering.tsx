@@ -71,19 +71,19 @@ export default function PromptEngineering() {
               <h3 className="font-semibold text-foreground mb-3">Markdown が役立つ場面</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">箇条書き（-）</strong> ─ 条件や要件を漏れなく列挙できる</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">見出し（#）</strong> ─ 長い指示を「背景」「タスク」「出力形式」に分けて整理できる</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">コードブロック（```）</strong> ─ コードやエラーメッセージを正確に渡せる</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">引用（&gt;）</strong> ─ 参照元のテキストを明示して「これについて〜して」と指示できる</span>
                 </li>
               </ul>
@@ -242,7 +242,7 @@ export default function PromptEngineering() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-secondary mb-3">✓ 構造化された指示</p>
+                  <p className="text-xs font-semibold text-primary mb-3">✓ 構造化された指示</p>
                   <CodeBlock
                     code={`## 状況\ngit push を実行したところ、以下のエラーが\n出ました。\n\n## エラーメッセージ\n\`\`\`\nfatal: Authentication failed for\n'https://github.com/...'\n\`\`\`\n\n## 質問\n原因と対処方法を教えてください。`}
                     language="markdown"
@@ -269,7 +269,7 @@ export default function PromptEngineering() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-secondary mb-3">✓ 構造化された指示</p>
+                  <p className="text-xs font-semibold text-primary mb-3">✓ 構造化された指示</p>
                   <CodeBlock
                     code={`以下のプロジェクトの README.md を\nMarkdown で書いてください。\n\n## プロジェクト概要\n- 社内の業務フロー可視化ツール\n- 対象：非エンジニアのメンバー\n- 技術：React + TypeScript\n\n## 含めてほしい項目\n- プロジェクトの説明（2〜3 文）\n- セットアップ手順\n- 主な機能リスト`}
                     language="markdown"
@@ -296,7 +296,7 @@ export default function PromptEngineering() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-secondary mb-3">✓ 構造化された指示</p>
+                  <p className="text-xs font-semibold text-primary mb-3">✓ 構造化された指示</p>
                   <CodeBlock
                     code={`以下の変更内容に対して、英語の\nコミットメッセージを 1 行で書いてください。\n\n## 変更内容\n- ナビゲーションに「Markdown 入門」\n  ページへのリンクを追加\n- Navigation.tsx を編集\n\n## 形式\nAdd/Fix/Update で始める形式で`}
                     language="markdown"

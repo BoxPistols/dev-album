@@ -59,19 +59,19 @@ export default function ReactSetup() {
               <h3 className="font-semibold text-foreground mb-3">React の特徴</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>コンポーネント指向 - UI を再利用可能なパーツに分割</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>効率的な更新 - 必要な部分だけを更新</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>大規模プロジェクトに対応 - 企業でも使用</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>豊富なエコシステム - 多くのライブラリが利用可能</span>
                 </li>
               </ul>

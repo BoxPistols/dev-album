@@ -40,7 +40,7 @@ export default function PageNotes({ path }: PageNotesProps) {
             <div className="flex justify-end mt-2">
               <button
                 onClick={() => setNote('')}
-                className="flex items-center gap-1 px-2 py-1 rounded text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 rounded text-xs text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors dark:text-red-400"
               >
                 <Trash2 size={12} />
                 メモを削除

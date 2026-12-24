@@ -202,12 +202,12 @@ const nextConfig: NextConfig = {
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">Turbopack</td>
                     <td className="py-3 px-4">devとbuildの既定に</td>
-                    <td className="py-3 px-4 text-red-600 dark:text-red-400">破壊的変更</td>
+                    <td className="py-3 px-4 text-red-700 dark:text-red-400">破壊的変更</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">proxy</td>
                     <td className="py-3 px-4">middlewareから改称</td>
-                    <td className="py-3 px-4 text-red-600 dark:text-red-400">非推奨化</td>
+                    <td className="py-3 px-4 text-red-700 dark:text-red-400">非推奨化</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-medium">cacheComponents</td>
@@ -222,7 +222,7 @@ const nextConfig: NextConfig = {
                   <tr>
                     <td className="py-3 px-4 font-medium">Node.js</td>
                     <td className="py-3 px-4">20.9.0以上が必須</td>
-                    <td className="py-3 px-4 text-red-600 dark:text-red-400">破壊的変更</td>
+                    <td className="py-3 px-4 text-red-700 dark:text-red-400">破壊的変更</td>
                   </tr>
                 </tbody>
               </table>

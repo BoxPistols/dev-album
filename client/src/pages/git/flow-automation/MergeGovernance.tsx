@@ -90,19 +90,19 @@ export default function MergeGovernance() {
             </p>
             <ul className="space-y-2 text-muted-foreground mb-6">
               <li className="flex gap-3">
-                <span className="text-red-500 font-bold">✗</span>
+                <span className="text-red-700 font-bold dark:text-red-400">✗</span>
                 <span>レビューを受けずに main へ直接 push する</span>
               </li>
               <li className="flex gap-3">
-                <span className="text-red-500 font-bold">✗</span>
+                <span className="text-red-700 font-bold dark:text-red-400">✗</span>
                 <span>CI が落ちている PR を、赤いまま自分でマージする</span>
               </li>
               <li className="flex gap-3">
-                <span className="text-red-500 font-bold">✗</span>
+                <span className="text-red-700 font-bold dark:text-red-400">✗</span>
                 <span>自分の PR を自分で承認して、そのままマージする</span>
               </li>
               <li className="flex gap-3">
-                <span className="text-red-500 font-bold">✗</span>
+                <span className="text-red-700 font-bold dark:text-red-400">✗</span>
                 <span>
                   承認後に中身を差し替えて、レビュー済みの見た目で通す
                 </span>

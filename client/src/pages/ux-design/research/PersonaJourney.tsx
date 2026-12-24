@@ -159,8 +159,8 @@ const empathyQuadrants = [
 
 function EmotionIndicator({ type }: { type: "positive" | "negative" | "neutral" }) {
   const config = {
-    positive: { label: "Good", color: "text-green-600 dark:text-green-400", bg: "bg-green-100 dark:bg-green-900/30" },
-    negative: { label: "Bad", color: "text-red-600 dark:text-red-400", bg: "bg-red-100 dark:bg-red-900/30" },
+    positive: { label: "Good", color: "text-green-700 dark:text-green-400", bg: "bg-green-100 dark:bg-green-900/30" },
+    negative: { label: "Bad", color: "text-red-700 dark:text-red-400", bg: "bg-red-100 dark:bg-red-900/30" },
     neutral: { label: "Neutral", color: "text-muted-foreground", bg: "bg-muted" },
   };
   const c = config[type];
@@ -272,7 +272,7 @@ export default function PersonaJourney() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-red-500 dark:text-red-400 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-bold text-red-700 dark:text-red-400 uppercase tracking-wider mb-1">
                       Frustration
                     </p>
                     <p className="text-sm text-foreground leading-relaxed">
@@ -400,7 +400,7 @@ export default function PersonaJourney() {
                     {journeyPhases.map((p) => (
                       <td
                         key={p.phase}
-                        className="py-3 px-3 text-red-600 dark:text-red-400 text-center text-xs"
+                        className="py-3 px-3 text-red-700 dark:text-red-400 text-center text-xs"
                       >
                         {p.issue}
                       </td>

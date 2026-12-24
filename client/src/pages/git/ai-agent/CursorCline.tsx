@@ -338,7 +338,7 @@ index.html の内容を確認して`}
                 'Cursor と Cline の使い分けを理解した',
               ].map((item, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-secondary flex-shrink-0" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                   <span className="text-foreground">{item}</span>
                 </div>
               ))}

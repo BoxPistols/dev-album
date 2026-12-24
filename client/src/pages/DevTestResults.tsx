@@ -192,7 +192,7 @@ export default function DevTestResults() {
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
               Passed
             </p>
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-3xl font-bold text-green-700 dark:text-green-400">
               {passed}
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function DevTestResults() {
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
               Failed
             </p>
-            <p className="text-3xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-3xl font-bold text-red-700 dark:text-red-400">
               {failed}
             </p>
           </div>
@@ -211,10 +211,10 @@ export default function DevTestResults() {
             <p
               className={`text-3xl font-bold ${
                 parseFloat(passRate) === 100
-                  ? "text-green-600 dark:text-green-400"
+                  ? "text-green-700 dark:text-green-400"
                   : parseFloat(passRate) >= 90
                     ? "text-amber-700 dark:text-amber-400"
-                    : "text-red-600 dark:text-red-400"
+                    : "text-red-700 dark:text-red-400"
               }`}
             >
               {passRate}%
@@ -430,7 +430,7 @@ export default function DevTestResults() {
                       const ansLines = selectedResult.entry.answer.split('\n').map(l => l.trim());
                       const diffs = ansLines.filter(l => l && !initLines.includes(l));
                       return diffs.length > 0
-                        ? diffs.map((d, i) => <p key={i} className="text-green-600 dark:text-green-400 font-mono">+ {d}</p>)
+                        ? diffs.map((d, i) => <p key={i} className="text-green-700 dark:text-green-400 font-mono">+ {d}</p>)
                         : <p className="text-muted-foreground">差分なし（完全一致で判定）</p>;
                     })()}
                   </div>

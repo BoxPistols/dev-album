@@ -227,7 +227,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
-                  <div className="flex items-center justify-center h-8 w-8 rounded-md border border-amber-400 text-amber-500 shrink-0">
+                  <div className="flex items-center justify-center h-8 w-8 rounded-md border border-amber-400 text-amber-700 shrink-0 dark:text-amber-400">
                     <Lightbulb className="w-4 h-4" />
                   </div>
                   <div>
@@ -315,15 +315,15 @@ export default function Home() {
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <span className="text-emerald-500 shrink-0">•</span>
+                  <span className="text-emerald-700 shrink-0 dark:text-emerald-400">•</span>
                   <span>サイドバーの検索欄にキーワードを入力</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-emerald-500 shrink-0">•</span>
+                  <span className="text-emerald-700 shrink-0 dark:text-emerald-400">•</span>
                   <span>ページタイトルだけでなく、H2 見出しのキーワードでも検索可能</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-emerald-500 shrink-0">•</span>
+                  <span className="text-emerald-700 shrink-0 dark:text-emerald-400">•</span>
                   <span>検索結果の「#」付きサブアイテムをクリックで該当箇所にスクロール＆ハイライト</span>
                 </li>
               </ul>
@@ -339,11 +339,11 @@ export default function Home() {
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-500 shrink-0">•</span>
+                  <span className="text-amber-700 shrink-0 dark:text-amber-400">•</span>
                   <span>ダークモード / ライトモード切替</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-500 shrink-0">•</span>
+                  <span className="text-amber-700 shrink-0 dark:text-amber-400">•</span>
                   <span>OS 切替（Mac / Windows）でショートカットキーや手順が自動で変わります</span>
                 </li>
               </ul>

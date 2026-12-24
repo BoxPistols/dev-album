@@ -228,24 +228,24 @@ export default function WhatIsUx() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Before */}
               <div className="rounded-xl border-2 border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-950/10 p-5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-bold text-red-700 dark:text-red-400 uppercase tracking-wider mb-3">
                   Before
                 </p>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0" style={{ fontSize: '13px' }}>--</span>
+                    <span className="text-red-700 flex-shrink-0 dark:text-red-400" style={{ fontSize: '13px' }}>--</span>
                     予約フォームが 1 ページに全項目表示
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0" style={{ fontSize: '13px' }}>--</span>
+                    <span className="text-red-700 flex-shrink-0 dark:text-red-400" style={{ fontSize: '13px' }}>--</span>
                     入力エラーが送信後にまとめて表示
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0" style={{ fontSize: '13px' }}>--</span>
+                    <span className="text-red-700 flex-shrink-0 dark:text-red-400" style={{ fontSize: '13px' }}>--</span>
                     現在のステップが分からず離脱率が高い
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0" style={{ fontSize: '13px' }}>--</span>
+                    <span className="text-red-700 flex-shrink-0 dark:text-red-400" style={{ fontSize: '13px' }}>--</span>
                     予約完了後の確認手段が不明確
                   </li>
                 </ul>
@@ -253,7 +253,7 @@ export default function WhatIsUx() {
 
               {/* After */}
               <div className="rounded-xl border-2 border-green-200 dark:border-green-800 bg-green-50/30 dark:bg-green-950/10 p-5">
-                <p className="text-xs font-bold text-green-600 dark:text-green-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-bold text-green-700 dark:text-green-400 uppercase tracking-wider mb-3">
                   After
                 </p>
                 <ul className="space-y-2 text-sm text-muted-foreground">

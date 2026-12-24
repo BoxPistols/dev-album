@@ -212,7 +212,7 @@ $ MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
               MCPサーバが公開するリソース（ファイル、ドキュメント、データなど）には、プロンプト内で <code>@サーバ名:プロトコル://リソース/パス</code> の形式でアクセスできます。<code>@</code> の入力中にオートコンプリートでリソース一覧が表示されます。
             </p>
             <div className="p-5 bg-slate-900 rounded-xl border border-slate-700 mb-4">
-              <p className="text-[12px] text-slate-500 mb-2 font-mono">リソースの参照（形式: @サーバ名:プロトコル://パス）</p>
+              <p className="text-[12px] text-slate-400 mb-2 font-mono">リソースの参照（形式: @サーバ名:プロトコル://パス）</p>
               <div className="text-emerald-400 font-mono text-sm leading-relaxed">
                 &gt; @docs:file://api/authentication を読んで、認証エンドポイントの仕様を教えて<br />
                 &gt; @github:issue://123 の内容を確認して修正方針を提案して

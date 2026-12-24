@@ -190,20 +190,20 @@ $ claude mcp add --scope user serena -- \\
             <h2 className="text-3xl font-bold mb-6">実践的なプロンプト例</h2>
             <div className="space-y-4">
               <div className="p-5 bg-slate-900 rounded-xl border border-slate-700">
-                <p className="text-[12px] text-slate-500 mb-2 font-mono">Figma MCP + Context7</p>
+                <p className="text-[12px] text-slate-400 mb-2 font-mono">Figma MCP + Context7</p>
                 <div className="text-emerald-400 font-mono text-sm leading-relaxed">
                   &gt; この Figma URL のデザインを React コンポーネントとして実装して (use context7)<br/>
                   &gt; https://figma.com/design/xxxxx?node-id=1-2
                 </div>
               </div>
               <div className="p-5 bg-slate-900 rounded-xl border border-slate-700">
-                <p className="text-[12px] text-slate-500 mb-2 font-mono">Sentry MCP</p>
+                <p className="text-[12px] text-slate-400 mb-2 font-mono">Sentry MCP</p>
                 <div className="text-emerald-400 font-mono text-sm leading-relaxed">
                   &gt; Sentry の未解決エラーを確認して、最も発生頻度の高い問題を修正して
                 </div>
               </div>
               <div className="p-5 bg-slate-900 rounded-xl border border-slate-700">
-                <p className="text-[12px] text-slate-500 mb-2 font-mono">Playwright MCP</p>
+                <p className="text-[12px] text-slate-400 mb-2 font-mono">Playwright MCP</p>
                 <div className="text-emerald-400 font-mono text-sm leading-relaxed">
                   &gt; localhost:3000 のログインフォームをテストして、バリデーションが正しく動くか確認して
                 </div>
@@ -264,7 +264,7 @@ $ claude mcp add --scope user serena -- \\
             </p>
             <div className="space-y-4">
               <div className="p-5 bg-slate-900 rounded-xl border border-slate-700">
-                <p className="text-[12px] text-slate-500 mb-2 font-mono">リソース参照の例（@サーバ名:プロトコル://パス）</p>
+                <p className="text-[12px] text-slate-400 mb-2 font-mono">リソース参照の例（@サーバ名:プロトコル://パス）</p>
                 <div className="text-emerald-400 font-mono text-sm leading-relaxed">
                   &gt; @ と入力 → オートコンプリートでリソース一覧が表示<br />
                   &gt; @supabase:schema://users を参照して、usersテーブルにCRUDのAPIを作成して<br />

@@ -189,7 +189,7 @@ export default function GraphQL() {
                   <div className="text-sm font-bold text-foreground mb-3">GraphQL（1回のリクエスト）</div>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <span className="shrink-0 w-6 h-6 rounded-full bg-green-500/20 text-green-600 dark:text-green-400 text-xs flex items-center justify-center font-bold">1</span>
+                      <span className="shrink-0 w-6 h-6 rounded-full bg-green-500/20 text-green-700 dark:text-green-400 text-xs flex items-center justify-center font-bold">1</span>
                       <code className="text-xs bg-muted px-2 py-1 rounded">POST /graphql</code>
                     </div>
                     <div className="ml-3 border-l-2 border-green-300 dark:border-green-800 pl-3 text-xs py-1">

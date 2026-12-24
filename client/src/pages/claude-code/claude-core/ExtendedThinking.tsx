@@ -128,9 +128,9 @@ $ claude`} language="bash" />
               拡張思考が有効な場合、Claudeは応答前に内部で「思考プロセス」を実行します。<code>Option+T</code>（macOS）/<code>Alt+T</code>でセッション中に切替できます（Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5 / Fableは思考をオフにできず、切替の代わりにThinking can't be turned offと表示されます）。思考の深さは主にEffort Levelが制御します（現行モデルはタスクに応じて思考量を自動調整するadaptive reasoningに対応）。
             </p>
             <div className="p-5 bg-slate-900 rounded-xl border border-slate-700 mb-6">
-              <p className="text-[12px] text-slate-500 mb-2 font-mono">拡張思考の動作イメージ</p>
+              <p className="text-[12px] text-slate-400 mb-2 font-mono">拡張思考の動作イメージ</p>
               <div className="font-mono text-sm space-y-2">
-                <div className="text-slate-500">{'>'} このバグの原因を特定して修正して</div>
+                <div className="text-slate-400">{'>'} このバグの原因を特定して修正して</div>
                 <div className="text-amber-400/70 text-xs pl-4">
                   [thinking] テストの失敗パターンを分析...<br/>
                   [thinking] auth/service.ts の認証フローを追跡...<br/>

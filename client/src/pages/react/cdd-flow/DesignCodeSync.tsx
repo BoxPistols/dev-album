@@ -79,15 +79,15 @@ export default function DesignCodeSync() {
                 </p>
                 <div className="space-y-1.5 text-sm text-foreground/80">
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-500">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
                     <span>デザインシステムが先にある場合</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-500">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
                     <span>ブランドカラーやタイポグラフィの一括管理</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-500">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
                     <span>複数プロジェクトへのトークン配布</span>
                   </div>
                 </div>
@@ -1068,7 +1068,7 @@ jobs:
                   <tbody className="text-foreground/80">
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">色コードの手動コピー</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         タイプミスで微妙な色ズレが発生
                       </td>
                       <td className="py-3 px-4">
@@ -1077,14 +1077,14 @@ jobs:
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">フォントサイズの目視確認</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         14px と 16px の差に気付かない
                       </td>
                       <td className="py-3 px-4">Design Tokens + CSS 変数</td>
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">スペーシングの計算</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         余白の不一致が蓄積する
                       </td>
                       <td className="py-3 px-4">
@@ -1093,14 +1093,14 @@ jobs:
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">スクリーンショットの共有</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         古い画像が参照される
                       </td>
                       <td className="py-3 px-4">generate_figma_design</td>
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">UI 差分の目視レビュー</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         見落としが発生する
                       </td>
                       <td className="py-3 px-4">
@@ -1109,7 +1109,7 @@ jobs:
                     </tr>
                     <tr>
                       <td className="py-3 px-4">ダークモード対応の手動確認</td>
-                      <td className="py-3 px-4 text-red-600 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
                         Light だけ確認して Dark が壊れる
                       </td>
                       <td className="py-3 px-4">

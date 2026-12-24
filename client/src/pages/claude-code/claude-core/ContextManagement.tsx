@@ -38,11 +38,11 @@ export default function ContextManagement() {
             </p>
             <div className="space-y-3">
               {[
-                { scope: 'プロジェクト共有', path: './CLAUDE.md', desc: 'チームメンバーと共有するプロジェクト指示。Git管理対象。', color: 'text-blue-600 dark:text-blue-400' },
-                { scope: 'プロジェクトルール', path: '.claude/rules/*.md', desc: 'トピック別のモジュラーな指示ファイル。パス条件付きfrontmatter対応。', color: 'text-blue-600 dark:text-blue-400' },
-                { scope: 'ユーザー共通', path: '~/.claude/CLAUDE.md', desc: '全プロジェクトに適用される個人設定。', color: 'text-purple-600 dark:text-purple-400' },
-                { scope: 'ユーザールール', path: '~/.claude/rules/*.md', desc: '全プロジェクト用の個人ルール。', color: 'text-purple-600 dark:text-purple-400' },
-                { scope: 'プロジェクトローカル', path: './CLAUDE.local.md', desc: '個人のプロジェクト固有設定。.gitignore対象。', color: 'text-emerald-600 dark:text-emerald-400' },
+                { scope: 'プロジェクト共有', path: './CLAUDE.md', desc: 'チームメンバーと共有するプロジェクト指示。Git管理対象。', color: 'text-blue-700 dark:text-blue-400' },
+                { scope: 'プロジェクトルール', path: '.claude/rules/*.md', desc: 'トピック別のモジュラーな指示ファイル。パス条件付きfrontmatter対応。', color: 'text-blue-700 dark:text-blue-400' },
+                { scope: 'ユーザー共通', path: '~/.claude/CLAUDE.md', desc: '全プロジェクトに適用される個人設定。', color: 'text-purple-700 dark:text-purple-400' },
+                { scope: 'ユーザールール', path: '~/.claude/rules/*.md', desc: '全プロジェクト用の個人ルール。', color: 'text-purple-700 dark:text-purple-400' },
+                { scope: 'プロジェクトローカル', path: './CLAUDE.local.md', desc: '個人のプロジェクト固有設定。.gitignore対象。', color: 'text-emerald-700 dark:text-emerald-400' },
               ].map(item => (
                 <div key={item.path} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="min-w-[120px]">

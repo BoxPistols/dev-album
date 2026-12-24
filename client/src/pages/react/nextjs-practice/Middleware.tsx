@@ -498,23 +498,23 @@ export const config = {
                 <h3 className="font-bold text-foreground mb-3">注意点</h3>
                 <ul className="space-y-2 text-sm text-foreground/80">
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>Edge Runtime を選んだ場合は API の制約がある</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>プロジェクトに1ファイルのみ</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>matcher で対象パスを絞る</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>重い処理は避ける（レイテンシに影響）</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>Edge Runtime での DB アクセスは HTTP ベースのドライバに限られる（公式は middleware での直接の DB 操作を推奨していない）</span>
                   </li>
                 </ul>

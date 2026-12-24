@@ -83,28 +83,28 @@ export default function EffectiveWorkflows() {
             <div className="space-y-4">
               <div className="p-5 rounded-r-xl border-l-4 border-blue-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-blue-500 rounded px-2 py-0.5">Phase 1</span>
+                  <span className="text-xs font-bold text-white bg-blue-700 rounded px-2 py-0.5">Phase 1</span>
                   <h4 className="font-bold">Explore（探索）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">コードベースの理解を深める。関連ファイルの特定、既存パターンの把握、依存関係の確認を行う。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-purple-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-purple-500 rounded px-2 py-0.5">Phase 2</span>
+                  <span className="text-xs font-bold text-white bg-purple-700 rounded px-2 py-0.5">Phase 2</span>
                   <h4 className="font-bold">Plan（計画）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">実装方針を策定する。Plan Mode（Shift+Tab）に切り替え、変更対象のファイルと手順を明確にする。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-emerald-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-emerald-500 rounded px-2 py-0.5">Phase 3</span>
+                  <span className="text-xs font-bold text-white bg-emerald-700 rounded px-2 py-0.5">Phase 3</span>
                   <h4 className="font-bold">Implement（実装）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">計画に基づいてコードを変更する。テスト実行やリンターでの検証を含めて指示する。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-amber-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-amber-500 rounded px-2 py-0.5">Phase 4</span>
+                  <span className="text-xs font-bold text-white bg-amber-700 rounded px-2 py-0.5">Phase 4</span>
                   <h4 className="font-bold">Commit（記録）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">変更内容を適切な粒度でコミットする。Claude Code にコミットメッセージの生成も任せられる。</p>

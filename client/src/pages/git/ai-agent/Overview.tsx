@@ -258,7 +258,7 @@ export default function AIAgentOverview() {
                 '各ツールの無料枠と料金プランを把握して、自分に合う組み合わせを選べる',
               ].map((item, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-secondary flex-shrink-0" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                   <span className="text-foreground">{item}</span>
                 </div>
               ))}

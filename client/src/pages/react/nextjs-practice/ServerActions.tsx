@@ -637,19 +637,19 @@ export async function createPost(formData: FormData) {
                 <h3 className="font-bold text-foreground mb-3">注意点</h3>
                 <ul className="space-y-2 text-sm text-foreground/80">
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>必ずサーバー側でバリデーション</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>認証チェックを忘れない</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>revalidatePath / Tag でキャッシュ更新</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-amber-500 mt-1">&#9679;</span>
+                    <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
                     <span>シリアライズ可能な引数のみ渡せる</span>
                   </li>
                 </ul>

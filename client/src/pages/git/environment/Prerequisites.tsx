@@ -69,19 +69,19 @@ export default function Prerequisites() {
               <h3 className="font-semibold text-foreground mb-3">Git の主な機能</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span>ファイルの変更履歴を記録・管理</span>
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span>複数人での同時作業をサポート</span>
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span>過去のバージョンに戻すことが可能</span>
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span>変更内容の詳細な比較が可能</span>
                 </li>
               </ul>

@@ -88,15 +88,15 @@ export default function FirstRepo() {
               <h3 className="font-semibold text-foreground mb-3">リポジトリの構成</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">📁</span>
+                  <span className="text-primary font-bold">📁</span>
                   <span>ファイル - プロジェクトのコードやドキュメント</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">📜</span>
+                  <span className="text-primary font-bold">📜</span>
                   <span>変更履歴 - 誰が、いつ、何を変更したか</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">🔗</span>
+                  <span className="text-primary font-bold">🔗</span>
                   <span>ブランチ - 異なるバージョンの開発を並行実行</span>
                 </li>
               </ul>

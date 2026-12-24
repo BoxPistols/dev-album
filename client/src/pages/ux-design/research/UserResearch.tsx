@@ -308,7 +308,7 @@ export default function UserResearch() {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <XCircle size={14} className="text-red-500" />
-                            <span className="text-xs font-bold text-red-600 dark:text-red-400">NG</span>
+                            <span className="text-xs font-bold text-red-700 dark:text-red-400">NG</span>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-muted-foreground">{item.bad}</td>
@@ -320,7 +320,7 @@ export default function UserResearch() {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <CheckCircle2 size={14} className="text-emerald-500" />
-                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">OK</span>
+                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">OK</span>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-foreground font-medium">{item.good}</td>

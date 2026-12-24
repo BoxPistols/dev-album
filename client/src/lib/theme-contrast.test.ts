@@ -524,6 +524,52 @@ describe("Tailwind パレット色どうしのコントラスト", () => {
   });
 });
 
+describe("文字だけに付けた色", () => {
+  // 上の検査は、同じ要素に文字色と背景色が付いた組だけを見る。背景を持たない文字は、
+  // どの地に載るかが静的には決まらないので、いちばん明るい地（白）でも読めない色を止める。
+  const TEXT_ELEMENT = /<[a-z][a-z0-9]*\s(?:[^>"'{]|"[^"]*")*?className="([^"]*)"/g;
+  const pages = getAllTsxFiles(SRC_DIR).filter(
+    (file) =>
+      /\/(pages|components|features)\//.test(file) &&
+      !/\/(threejs|p5js|p5)\//.test(file) &&
+      !/\.(test|stories)\./.test(file),
+  );
+  const classLists = pages.flatMap((file) =>
+    [
+      // 見本のコード（バッククォートの文字列）は、ページのクラスではないので除く
+      ...readFileSync(file, "utf8")
+        .replace(/`(?:\\.|[^`\\])*`/gs, "")
+        .matchAll(TEXT_ELEMENT),
+    ].map(([, classes]) => ({ file, classes: classes.split(/\s+/) })),
+  );
+
+  it("要素のクラスを拾えている（0件は走査の事故）", () => {
+    expect(classLists.length).toBeGreaterThan(5000);
+  });
+
+  it("地の色（secondary）を、文字の色に使わない", () => {
+    const found = classLists.filter(({ classes }) =>
+      classes.includes("text-secondary"),
+    );
+    expect(found.map(({ file }) => file)).toEqual([]);
+  });
+
+  it("明るいテーマで、白地でも4.5:1に届かない500・600番を文字に使わない", () => {
+    const found = classLists.flatMap(({ file, classes }) => {
+      if (classes.some((name) => /^bg-(\w+-(700|800|900|950)|black)/.test(name)))
+        return [];
+      return classes.flatMap((name) => {
+        const [, shade] = /^text-([a-z]+-[56]00)$/.exec(name) ?? [];
+        const rgb = shade && TAILWIND_PALETTE_RGB[shade];
+        return rgb && contrast(rgb, [255, 255, 255]) < AA_MIN
+          ? [`${name}  ${file.replace(/.*client\//, "client/")}`]
+          : [];
+      });
+    });
+    expect([...new Set(found)]).toEqual([]);
+  });
+});
+
 // ManualGlyph のバッジ地色
 //
 // このバッジだけはトークンではなく navigation.ts のブランド色をインラインで敷く
