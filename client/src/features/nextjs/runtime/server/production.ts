@@ -379,6 +379,7 @@ export function createProduction(deps: Deps) {
     for (const { url, open } of targets) {
       const match = matchRoute(deps.routes().routes, url);
       if (!match) continue;
+      const path = decodeURIComponent(url);
       const outcome = await make(match, url, { open });
       if (generation !== data.generation()) return false;
       if (outcome.kind === "failed") {
@@ -388,7 +389,7 @@ export function createProduction(deps: Deps) {
       if (outcome.kind === "blocked") {
         // 値の決まったURLを別に作るなら、型枠は空でもよい
         if (targets.some((other) => other.open.length < open.length)) {
-          own.push({ path: url, kind: "partial" });
+          own.push({ path, kind: "partial" });
           continue;
         }
         tellBlocked(outcome, route);
@@ -402,7 +403,7 @@ export function createProduction(deps: Deps) {
       if (open.length === 0) save(url, pattern, outcome, generation);
       const { revalidate, expire } = outcome.life;
       own.push({
-        path: url,
+        path,
         kind,
         ...(Number.isFinite(revalidate) && { revalidate: formatSeconds(revalidate), expire: formatSeconds(expire) }),
       });

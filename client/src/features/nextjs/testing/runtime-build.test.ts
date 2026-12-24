@@ -85,6 +85,16 @@ describe("generateStaticParams", () => {
     expect(l.state().text).toBe("toys+toys-1");
   });
 
+  it("日本語や空白の値は、URLではエンコードし、表ではそのまま出す", async () => {
+    const l = await open({
+      "app/blog/[slug]/page.tsx": `export function generateStaticParams() { return [{ slug: "あ い" }]; } ${PRODUCT}`,
+    });
+    expect(l.state().build?.map(({ path }) => path)).toEqual(["/", "/blog/あ い"]);
+    await l.run({ go: "/blog/あ い" });
+    expect(l.state().text).toBe(encodeURIComponent("あ い"));
+    expect(l.state().log.some(({ kind, cache }) => kind === "cache" && cache === "hit")).toBe(true);
+  });
+
   it("そろわない値があると、ビルドでは作らない。いちばん深い区切りに関数があれば、開かれたときに作って残す", async () => {
     const l = await open({
       "app/a/[x]/layout.tsx": `export function generateStaticParams() { return [{ x: "1" }]; } ${PASS}`,
