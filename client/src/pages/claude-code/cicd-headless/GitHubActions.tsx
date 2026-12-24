@@ -111,7 +111,7 @@ jobs:
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-2">issue_comment — @claude メンション</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  PR のコメントで <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">@claude</code> にメンションすると、Claude がコメント内容に応じた処理（コードレビュー、修正、説明など）を実行します。
+                  PRのコメントで <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">@claude</code> にメンションすると、Claudeがコメント内容に応じた処理（コードレビュー、修正、説明など）を実行します。
                 </p>
                 <CodeBlock language="yaml" code={`on:
   issue_comment:
@@ -126,7 +126,7 @@ if: |
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-2">pull_request — 自動レビュー</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  PR のオープンや更新時に自動でコードレビューを実行します。<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">prompt</code> パラメータでレビュー指示を渡せます。
+                  PRのオープンや更新時に自動でコードレビューを実行します。<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">prompt</code> パラメータでレビュー指示を渡せます。
                 </p>
                 <CodeBlock language="yaml" code={`on:
   pull_request:

@@ -1467,7 +1467,7 @@ function ToastWithAction({ message, actionLabel, onAction, onClose }: {
 
             <div className="space-y-4 mb-6">
               <div className="p-4 rounded-lg border-2 border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20">
-                <h3 className="font-bold text-red-700 dark:text-red-300 mb-2">1. Toast の大量連発</h3>
+                <h3 className="font-bold text-red-700 dark:text-red-300 mb-2">1. Toastの大量連発</h3>
                 <p className="text-sm text-muted-foreground mb-2">
                   ループ処理の中で Toast を発火し、一度に数十件の通知が表示されるケース。
                   画面を埋め尽くすだけでなく、スクリーンリーダーも混乱する。
@@ -1494,7 +1494,7 @@ async function uploadFiles(files: File[]) {
               </div>
 
               <div className="p-4 rounded-lg border-2 border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20">
-                <h3 className="font-bold text-red-700 dark:text-red-300 mb-2">2. 重要情報を Toast だけで伝える</h3>
+                <h3 className="font-bold text-red-700 dark:text-red-300 mb-2">2. 重要情報をToastだけで伝える</h3>
                 <p className="text-sm text-muted-foreground">
                   バリデーションエラーや決済結果など、ユーザーが確実に確認すべき情報を自動消去の Toast だけで表示するのは危険。
                   数秒で消えてしまい、ユーザーが見逃す可能性が高い。

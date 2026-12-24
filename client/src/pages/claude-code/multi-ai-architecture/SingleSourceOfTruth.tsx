@@ -46,7 +46,7 @@ export default function SingleSourceOfTruth() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
-                { label: '更新漏れ', desc: '1 箇所を更新しても他のツールの設定が古いまま残る', color: 'text-red-700 dark:text-red-300' },
+                { label: '更新漏れ', desc: '1箇所を更新しても他のツールの設定が古いまま残る', color: 'text-red-700 dark:text-red-300' },
                 { label: '内容の乖離', desc: '各ツールで異なるルールが混在し基準がぶれる', color: 'text-amber-700 dark:text-amber-400' },
                 { label: 'メンテナンスコスト', desc: 'ツール追加のたびにコピー作業が増大する', color: 'text-orange-700 dark:text-orange-400' },
               ].map(item => (

@@ -518,7 +518,7 @@ export function EmotionExample() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">styled-components</td>
-                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0 以降）</td>
+                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0以降）</td>
                     <td className="p-3 text-foreground/80">v6.3〜v6.7は不要、v7は必要</td>
                     <td className="p-3 text-foreground/80">やや大きい</td>
                   </tr>
@@ -530,7 +530,7 @@ export function EmotionExample() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">MUI</td>
-                    <td className="p-3 text-red-700 font-medium dark:text-red-300">非対応（SSR は可）</td>
+                    <td className="p-3 text-red-700 font-medium dark:text-red-300">非対応（SSRは可）</td>
                     <td className="p-3 text-foreground/80">AppRouterCacheProvider 推奨（必須ではない）</td>
                     <td className="p-3 text-foreground/80">大きい</td>
                   </tr>
