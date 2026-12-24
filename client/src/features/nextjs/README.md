@@ -67,7 +67,7 @@ export default function Home() {
       id: "loading",
       text: "`app/news/loading.tsx`を足して、もう一度`/news`を開く",
       note: "先に`loading.tsx`が届き、記事がそろったところで入れ替わりました。",
-      done: (state) => ran(state, "app/news/page.tsx") && said(state, "読み込み中"),
+      done: (state) => state.loading && ran(state, "app/news/loading.tsx") && said(state, "読み込み中"),
       steps: [{ go: "/news" }],
     },
   ],
