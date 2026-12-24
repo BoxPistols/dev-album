@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-resume-from-top",
+    date: "2026-12-24",
+    title: "トップから、前に開いていたページの続きへ戻れるようにした",
+    description:
+      "最後に開いたページと、完了したステップ・解いた問題・連続日数をトップに出す。はじめて開いた人には、最初の行き先を3つ示す。すぐ書ける問題も、お知らせより上へ移した。",
+    category: "feature",
+    link: "/",
+  },
+  {
+    id: "2026-12-24-react-first-line",
+    date: "2026-12-24",
+    title: "Reactの最初のページに、1か所だけ書き換える問題を足した",
+    description:
+      "説明を読む前に、名前を書いて画面に出す問題と、部品をもう1つ置く問題を解ける。環境構築のページには、インストールを後回しにして進む道順を書いた。",
+    category: "update",
+    link: "/react/react-basics/hello-react",
+  },
+  {
     id: "2026-12-24-solved-challenges",
     date: "2026-12-24",
     title: "解いたコード問題が記録に残るようにした",

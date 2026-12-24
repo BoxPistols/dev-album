@@ -157,6 +157,16 @@ export default function Navigation() {
     return () => document.removeEventListener('focus-search', handleFocusSearch);
   }, []);
 
+  // 狭い画面で開いたサイドバーを、Escでも閉じられるようにする
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
   // 語ごとのAND検索（searchPages）。入力全体の部分一致だと2語目や末尾の空白で0件になる
   const searchResults = searchPages(pages, searchIndex, searchQuery).map(
     ({ page, matchedKeywords }) => ({ ...page, matchedKeywords }),
@@ -222,7 +232,7 @@ export default function Navigation() {
       {/* 共有 TooltipProvider: 初回は 2 秒のウォームアップ、直近 1.5 秒以内の連続ホバーは遅延なしで表示 */}
       <TooltipProvider delayDuration={2000} skipDelayDuration={1500}>
       <nav
-        className={`fixed left-0 top-0 h-screen w-64 bg-sidebar glass-sidebar border-r border-sidebar-border overflow-y-auto transition-transform duration-300 z-40 ${
+        className={`fixed left-0 top-0 h-screen w-64 bg-background md:bg-sidebar glass-sidebar border-r border-sidebar-border overflow-y-auto transition-transform duration-300 z-40 ${
           layoutMode === 'normal' ? 'md:translate-x-0 ' : ''
         }${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
@@ -262,13 +272,24 @@ export default function Navigation() {
             <button onClick={() => document.dispatchEvent(new CustomEvent('open-settings'))} className="flex-1 flex items-center justify-center px-2 py-2 text-sm rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors" title="設定">
               <Settings size={15} />
             </button>
-            <Link href="/training" onClick={() => setIsOpen(false)} className="flex-1 flex items-center justify-center px-2 py-2 text-sm rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors" title="UI トレーニング">
-              <Dumbbell size={15} />
-            </Link>
             <button onClick={() => document.dispatchEvent(new CustomEvent('open-help'))} className="flex-1 flex items-center justify-center px-2 py-2 text-sm rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors" title="ヘルプ">
               <HelpCircle size={15} />
             </button>
           </div>
+
+          {/* アイコンだけでは気づきにくいので、文字で出す */}
+          <Link
+            href="/training"
+            onClick={() => setIsOpen(false)}
+            className={`mb-4 flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors ${
+              location === '/training'
+                ? 'border-primary/30 text-primary font-medium bg-primary/10'
+                : 'border-border text-foreground hover:bg-sidebar-accent'
+            }`}
+          >
+            <Dumbbell size={15} />
+            UIトレーニング
+          </Link>
 
           {/* 振り返り: ストリーク & 実績 (ユーザーが開いたときだけ表示) */}
           {!hasSearch && (currentStreak > 0 || achievements.some(a => isUnlocked(a.id))) && (
@@ -452,20 +473,7 @@ export default function Navigation() {
             </div>
           )}
 
-          {/* UI トレーニング */}
           <div className="mt-4 pt-4 border-t border-sidebar-border">
-            <Link
-              href="/training"
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                location === '/training'
-                  ? 'text-primary font-medium bg-primary/10'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50'
-              }`}
-            >
-              <Dumbbell size={14} />
-              UI トレーニング
-            </Link>
             <Link
               href="/policy/privacy"
               onClick={() => setIsOpen(false)}
