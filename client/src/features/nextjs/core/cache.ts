@@ -1,0 +1,125 @@
+/** キャッシュの期限の計算。時刻はすべて秒で受け取る */
+
+export interface Lifetime {
+  /** ブラウザが、サーバーに聞かずに使ってよい長さ */
+  stale: number;
+  /** この長さを過ぎたら、古い物を出しながら裏で作り直す */
+  revalidate: number;
+  /** この長さを過ぎたら、古い物は出さない */
+  expire: number;
+}
+
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const FOREVER = Number.POSITIVE_INFINITY;
+
+/** cacheLifeに渡せる名前。Next.js 16.5.3の既定の値 */
+export const PROFILES: Readonly<Record<string, Lifetime>> = {
+  default: { stale: 5 * MINUTE, revalidate: 15 * MINUTE, expire: FOREVER },
+  seconds: { stale: 30, revalidate: 1, expire: MINUTE },
+  minutes: { stale: 5 * MINUTE, revalidate: MINUTE, expire: HOUR },
+  hours: { stale: 5 * MINUTE, revalidate: HOUR, expire: DAY },
+  days: { stale: 5 * MINUTE, revalidate: DAY, expire: 7 * DAY },
+  weeks: { stale: 5 * MINUTE, revalidate: 7 * DAY, expire: 30 * DAY },
+  max: { stale: 5 * MINUTE, revalidate: 30 * DAY, expire: 365 * DAY },
+};
+
+export function lifetimeOf(profile: string | Partial<Lifetime>): Lifetime {
+  if (typeof profile !== "string")
+    return { ...PROFILES.default, ...profile };
+  const found = PROFILES[profile];
+  if (!found) throw new Error(`Unknown \`cacheLife()\` profile "${profile}"`);
+  return found;
+}
+
+/** 入れ子の中でいちばん短い期限に合わせる */
+export function shortest(a: Lifetime, b: Lifetime): Lifetime {
+  return {
+    stale: Math.min(a.stale, b.stale),
+    revalidate: Math.min(a.revalidate, b.revalidate),
+    expire: Math.min(a.expire, b.expire),
+  };
+}
+
+/** 作り置きの画面に入れない、短い期限か */
+export function isShortLived({ revalidate, expire }: Lifetime): boolean {
+  return revalidate === 0 || expire < 5 * MINUTE;
+}
+
+export interface CacheEntry<T> {
+  value: T;
+  storedAt: number;
+  life: Lifetime;
+  tags: readonly string[];
+}
+
+export type Freshness = "fresh" | "stale" | "expired";
+
+interface TagMark {
+  at: number;
+  kind: "stale" | "expired";
+}
+
+/** 残しておく場所。タグで、まとめて古くする・捨てる */
+export class CacheStore<T> {
+  private entries = new Map<string, CacheEntry<T>>();
+  private marks = new Map<string, TagMark>();
+
+  /** softTagsは、いま表示しているページの道。revalidatePathで捨てるために見る */
+  get(
+    key: string,
+    now: number,
+    softTags: readonly string[] = [],
+  ): { value: T; freshness: "fresh" | "stale"; life: Lifetime } | null {
+    const entry = this.entries.get(key);
+    if (!entry) return null;
+    const freshness = this.freshnessOf(entry, now, softTags);
+    return freshness === "expired"
+      ? null
+      : { value: entry.value, freshness, life: entry.life };
+  }
+
+  private freshnessOf(
+    { storedAt, life, tags }: CacheEntry<T>,
+    now: number,
+    softTags: readonly string[],
+  ): Freshness {
+    const age = now - storedAt;
+    let result: Freshness =
+      age >= life.expire ? "expired" : age >= life.revalidate ? "stale" : "fresh";
+    for (const tag of [...tags, ...softTags]) {
+      const mark = this.marks.get(tag);
+      if (!mark || mark.at < storedAt) continue;
+      if (mark.kind === "expired") return "expired";
+      if (result === "fresh") result = "stale";
+    }
+    return result;
+  }
+
+  set(key: string, entry: CacheEntry<T>): void {
+    this.entries.set(key, entry);
+  }
+
+  /** そのタグの付いた物を、古くする（stale）か、捨てる（expired） */
+  mark(tag: string, now: number, kind: TagMark["kind"]): void {
+    this.marks.set(tag, { at: now, kind });
+  }
+
+  clear(): void {
+    this.entries.clear();
+    this.marks.clear();
+  }
+}
+
+/** 期限を、next buildの一覧と同じ短い形にする（例: 1h） */
+export function formatSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds)) return "";
+  if (seconds >= 365 * DAY) return `${Math.round(seconds / (365 * DAY))}y`;
+  if (seconds >= 7 * DAY && seconds % (7 * DAY) === 0)
+    return `${seconds / (7 * DAY)}w`;
+  if (seconds >= DAY) return `${Math.round(seconds / DAY)}d`;
+  if (seconds >= HOUR) return `${Math.round(seconds / HOUR)}h`;
+  if (seconds >= MINUTE) return `${Math.round(seconds / MINUTE)}m`;
+  return `${seconds}s`;
+}

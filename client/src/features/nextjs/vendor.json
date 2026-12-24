@@ -1,0 +1,12 @@
+{
+  "server": {
+    "version": "19.3.1",
+    "file": "react19-server-19.3.1.b2cd4672.min.js",
+    "gzipKb": 60
+  },
+  "browser": {
+    "version": "19.3.1",
+    "file": "react19-browser-19.3.1.95dff900.min.js",
+    "gzipKb": 75
+  }
+}
