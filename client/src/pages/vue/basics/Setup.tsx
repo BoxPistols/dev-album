@@ -174,7 +174,7 @@ const message = ref('Hello Vue 3')
 
 <style scoped>
 h1 {
-  color: #42b883;
+  color: #27966a;
 }
 </style>`}
             />

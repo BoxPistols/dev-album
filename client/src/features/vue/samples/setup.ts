@@ -19,7 +19,7 @@ const message = ref('Hello Vue 3')
 
 <style scoped>
 h1 {
-  color: #42b883;
+  color: #27966a;
 }
 </style>`,
     },
@@ -44,12 +44,12 @@ createApp(App).mount('#app')`,
     },
     {
       id: "color",
-      text: "`#42b883`を`tomato`などに書き換える。見出しの色が変わる",
+      text: "`#27966a`を`crimson`などに書き換える。見出しの色が変わる",
       done: ({ healthy, code }) =>
         healthy &&
         /h1\s*\{[^}]*color:\s*[^;\s}]+/.test(code["App.vue"]) &&
-        !code["App.vue"].includes("#42b883"),
-      solve: [{ edit: "App.vue", find: "#42b883", to: "tomato" }],
+        !code["App.vue"].includes("#27966a"),
+      solve: [{ edit: "App.vue", find: "#27966a", to: "crimson" }],
     },
     {
       id: "length",

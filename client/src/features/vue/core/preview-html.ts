@@ -71,7 +71,7 @@ body {
   overflow-wrap: anywhere;
 }
 h1 { font-size: 1.4em; margin: 0 0 0.5em; }
-h2 { font-size: 1.2em; margin: 0 0 0.5em; }
+h2 { font-size: 1.3em; margin: 0 0 0.5em; }
 h3 { font-size: 1.05em; margin: 0 0 0.4em; }
 p { margin: 0 0 0.75em; }
 ul, ol { margin: 0 0 0.75em; padding-left: 1.4em; }
