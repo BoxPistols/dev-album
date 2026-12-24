@@ -85,7 +85,7 @@ export function createProduction(deps: Deps) {
     cookies: {},
   });
 
-  /** ページに書いた、export const revalidate などの設定 */
+  /** ページに書いた、`export const revalidate`などの設定 */
   function settingsOf(route: Route): { dynamic?: string; revalidate?: number | false } {
     const files = [...route.segments.flatMap((s) => s.files.layout ?? []), route.file];
     const settings: { dynamic?: string; revalidate?: number | false } = {};

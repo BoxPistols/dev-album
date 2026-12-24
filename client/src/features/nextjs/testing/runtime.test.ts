@@ -41,7 +41,7 @@ export default function Counter({ start }: { start: number }) {
 }`,
     });
     expect(l.state().problems).toEqual([]);
-    expect(l.state().text).toBe("home a b こんにちは 3回");
+    expect(l.state().text.split(" ")).toEqual(["home", "a", "b", "こんにちは", "3回"]);
     expect(l.state().title).toBe("はじめ");
     expect(ran(l)).toEqual(["render:RootLayout", "render:Page", "ssr:Counter"]);
     expect(l.state().delivered.clientFiles).toEqual(["components/Counter.tsx"]);
@@ -185,7 +185,7 @@ export default function Page() { return <main><N /><N /></main>; }` }, { apis: [
     expect(html[0].text).toContain("読み込み中");
     expect(html[0].text).not.toContain("1回目".slice(1));
     expect(html.at(-1)?.at).toBeGreaterThan(html[0].at);
-    expect(l.state().text).toBe("home a b 1回目");
+    expect(l.state().text.split(" ")).toEqual(["home", "a", "b", "1回目"]);
     expect(l.state().problems).toEqual([]);
   });
 
@@ -212,7 +212,7 @@ export default function ErrorView({ error, reset, retry }: { error: Error; reset
     const l = await open({ ...broken, "app/error.tsx": view });
     await l.run({ go: "/a" });
     expect(l.state().status).toBe(500);
-    expect(l.state().text).toBe("home a b 在庫を読めませんでした reset retry");
+    expect(l.state().text.split(" ")).toEqual(["home", "a", "b", "在庫を読めませんでした", "reset", "retry"]);
     expect(l.state().problems.map((p) => [p.message, p.file, p.line])).toEqual([["在庫を読めませんでした", "app/a/page.tsx", 2]]);
     const before = ran(l).length;
     await l.run({ click: "reset" });

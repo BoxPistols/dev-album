@@ -71,7 +71,7 @@ export function createFrames(host: HTMLElement, title: string): Pick<SessionDeps
   const openPage: SessionDeps["openPage"] = (config, receive) => {
     const id = config.document;
     const frame = makeFrame(
-      `画面: ${title}`,
+      `準備中の画面: ${title}`,
       pageHtml({ id, config, react: vendorUrl(vendor.browser.file), runtime: browserCode }),
     );
     frame.className = "absolute inset-0 block h-full w-full border-0";
@@ -80,6 +80,7 @@ export function createFrames(host: HTMLElement, title: string): Pick<SessionDeps
       if (shown === frame) return;
       shown?.remove();
       shown = frame;
+      frame.title = `画面: ${title}`;
       frame.style.visibility = "";
     };
     const stop = listenTo<Parameters<typeof receive>[0]>(frame, id, (data) => {

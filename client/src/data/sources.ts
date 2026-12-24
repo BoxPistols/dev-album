@@ -54,6 +54,7 @@ import { GENERATED_SOURCES } from "./sources.generated";
 import { API_SOURCES } from "./sources-api";
 import { GIT_SOURCES } from "./sources-git";
 import { GO_SOURCES } from "./sources-go";
+import { NEXTJS_SOURCES } from "./sources-nextjs";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
@@ -959,6 +960,7 @@ export const SOURCES: Source[] = [
   ...P5JS_SOURCES,
   ...SECURITY_SOURCES,
   ...STACK_SOURCES,
+  ...NEXTJS_SOURCES,
   ...RUST_SOURCES,
   ...GO_SOURCES,
   ...API_SOURCES,
@@ -975,6 +977,7 @@ export function getSourcesForPage(path: string): Source[] {
     ...P5JS_SOURCES,
     ...SECURITY_SOURCES,
     ...STACK_SOURCES,
+    ...NEXTJS_SOURCES,
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...API_SOURCES,

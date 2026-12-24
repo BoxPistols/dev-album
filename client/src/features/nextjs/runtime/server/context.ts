@@ -122,6 +122,39 @@ export const awaiting = {
   },
 };
 
+interface CallNode {
+  next: Map<unknown, CallNode>;
+  result?: { value: unknown } | { error: unknown };
+}
+
+/**
+ * Reactのcache()。同じリクエストの中の、同じ引数の呼び出しを1回にまとめる。
+ * ブラウザ向けのReactは、awaitのあとでどのリクエストの中かが分からなくなるので、上の様子を使って作り直した。
+ * 'use cache'の中は、外とは別にまとめる。画面を作っていないとき（Route Handlerなど）は、まとめない。
+ */
+export function requestCache<A extends unknown[], R>(run: (...args: A) => R): (...args: A) => R {
+  const calls = new WeakMap<object, CallNode>();
+  return (...args) => {
+    if (current?.phase !== "render" && current?.phase !== "static") return run(...args);
+    const owner = current.cache ?? current.request;
+    let node = calls.get(owner);
+    if (!node) calls.set(owner, (node = { next: new Map() }));
+    for (const arg of args) {
+      let next = node.next.get(arg);
+      if (!next) node.next.set(arg, (next = { next: new Map() }));
+      node = next;
+    }
+    if (!node.result)
+      try {
+        node.result = { value: run(...args) };
+      } catch (error) {
+        node.result = { error };
+      }
+    if ("error" in node.result) throw node.result.error;
+    return node.result.value as R;
+  };
+}
+
 /** 学習者のコードに渡すsetTimeout。続きの処理でも様子を保つ */
 export function trackedTimeout(
   run: (...args: unknown[]) => void,

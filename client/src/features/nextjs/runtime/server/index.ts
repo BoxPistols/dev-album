@@ -35,6 +35,7 @@ import {
   awaiting,
   currentScope,
   Recorder,
+  requestCache,
   runIn,
   track,
   trackedTimeout,
@@ -86,6 +87,7 @@ export function startServer(
   let env: Record<string, string> = { NODE_ENV: "development" };
   let imageConfig: ImageConfig = { remotePatterns: [] };
   let cacheComponents = false;
+  let hasAuthInterrupts = false;
   let routing = buildRoutes([]);
   let clockOffset = 0;
   const fontCss = new Set<string>();
@@ -184,7 +186,13 @@ export function startServer(
     dynamic,
   });
 
-  const nextModules = createNextModules({ data, recorder, onProblem: tell, dynamic });
+  const nextModules = createNextModules({
+    data,
+    recorder,
+    onProblem: tell,
+    dynamic,
+    hasAuthInterrupts: () => hasAuthInterrupts,
+  });
   const fonts = createFonts((css) => fontCss.add(css));
   /** サーバーの部品でのnext/dynamic。表示するときに読み込む */
   const serverDynamic = (load: () => Promise<{ default: Component } | Component>, options: { ssr?: boolean } = {}) => {
@@ -289,11 +297,14 @@ export function startServer(
     },
   };
 
+  const withCache = { ...rsc.React, cache: requestCache };
+  const serverReact = asModule({ ...withCache, default: withCache });
+
   const serverLayer: Layer = new Layer({
     React: rsc.React,
     JsxRuntime: serverJsx,
     external: (spec) => {
-      if (spec === "react") return asModule({ ...rsc.React, default: rsc.React });
+      if (spec === "react") return serverReact;
       if (spec === "react-dom") return asModule({ ...rsc.ReactDOM, default: rsc.ReactDOM });
       const own = nextModules[spec] ?? shared[spec];
       if (own) return own;
@@ -898,15 +909,18 @@ export function startServer(
 
   function readConfig(): void {
     cacheComponents = false;
+    hasAuthInterrupts = false;
     imageConfig = { remotePatterns: [] };
     const path = config.modules.find((m) => /^next\.config\./.test(m.path))?.path;
     if (!path) return;
     try {
       const settings = serverLayer.load(path).default as {
         cacheComponents?: boolean;
+        experimental?: { authInterrupts?: boolean };
         images?: { remotePatterns?: ImageConfig["remotePatterns"]; domains?: string[] };
       };
       cacheComponents = settings?.cacheComponents === true;
+      hasAuthInterrupts = settings?.experimental?.authInterrupts === true;
       imageConfig = {
         remotePatterns: [
           // new URL(…)で書いた物も、文字だけの形にそろえる

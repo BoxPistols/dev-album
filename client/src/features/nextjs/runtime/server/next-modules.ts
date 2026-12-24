@@ -19,6 +19,8 @@ interface Deps {
   recorder: Recorder;
   onProblem: (problem: Problem) => void;
   dynamic: (scope: Scope, name: string) => Promise<never> | null;
+  /** next.config.tsのexperimental.authInterrupts */
+  hasAuthInterrupts: () => boolean;
 }
 
 /** awaitを忘れて中身を読んだときに知らせる約束 */
@@ -60,7 +62,7 @@ function normalizePath(path: string, type?: "page" | "layout"): string {
   return path === "/" && type === "layout" ? "*" : path;
 }
 
-export function createNextModules({ data, recorder, onProblem, dynamic }: Deps): Record<string, ModuleExports> {
+export function createNextModules({ data, recorder, onProblem, dynamic, hasAuthInterrupts }: Deps): Record<string, ModuleExports> {
   const ensureWritable = (name: string, code: ProblemCode = "revalidate-in-render"): Scope => {
     const scope = currentScope();
     if (!scope || isRendering(scope)) throw new LabError(code, name);
@@ -179,9 +181,11 @@ export function createNextModules({ data, recorder, onProblem, dynamic }: Deps):
       throw httpError(404);
     },
     forbidden: () => {
+      if (!hasAuthInterrupts()) throw new LabError("auth-interrupts", "forbidden");
       throw httpError(403);
     },
     unauthorized: () => {
+      if (!hasAuthInterrupts()) throw new LabError("auth-interrupts", "unauthorized");
       throw httpError(401);
     },
     RedirectType: { push: "push", replace: "replace" },

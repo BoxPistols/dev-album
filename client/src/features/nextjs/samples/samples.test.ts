@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
+import { stepProblem } from "../core/controls";
 import { applyFiles, checkPath } from "../core/files";
 import type { NextSample } from "../core/types";
 import { openLab, type Lab } from "../testing/harness";
@@ -38,6 +39,8 @@ describe("見本の書き方", () => {
     expect(missions.length).toBeGreaterThanOrEqual(2);
     expect(missions.length).toBeLessThanOrEqual(4);
     expect(new Set(missions.map(({ id }) => id)).size).toBe(missions.length);
+    // 達成までの操作は、どれも学習者が画面から行える
+    expect(missions.flatMap(({ steps }) => steps.map((step) => stepProblem(step, sample))).filter(Boolean)).toEqual([]);
     if (open) expect(files).toHaveProperty([open]);
     // 候補は、足せる名前だけを並べる。足す・消す操作が無い見本では使わない
     for (const { path } of templates) expect(checkPath(path, files)).toBeNull();

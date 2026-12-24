@@ -331,7 +331,7 @@ export default async function Page() { return <main><h1>商品{await getCount()}
     expect(html[0].text).toContain("商品");
     expect(html[0].text).toContain("読み込み中");
     expect(html[0].text).not.toContain("ゲスト");
-    expect(l.state().text).toBe("home a 商品1 ゲスト");
+    expect(l.state().text.split(" ")).toEqual(["home", "a", "商品1", "ゲスト"]);
     expect(l.state().delivered.hydratedAt).toBeGreaterThan(0);
   });
 

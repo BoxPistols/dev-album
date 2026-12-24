@@ -97,7 +97,7 @@ export function findImports(source: Source): ImportInfo[] {
       const info = readImport(source, i);
       if (info) found.push(info);
     } else if (text === "export") {
-      // export { a } from "./b" と export * from "./b"
+      // `export { a } from "./b"`と`export * from "./b"`
       const from = findReexport(source, i);
       if (from) found.push(from);
     }
@@ -226,7 +226,7 @@ export function findDirectives(source: Source): DirectiveUse[] {
 
 function breaksLine(source: Source, i: number): boolean {
   const [a, b] = [source.tokens[i - 1], source.tokens[i]];
-  return !!a && !!b && source.code.slice(a.end, b.start).includes("\n");
+  return a !== undefined && b !== undefined && source.code.slice(a.end, b.start).includes("\n");
 }
 
 /** 開きと閉じがそろっていないタグを探す。sucraseは、名前の違いまでは調べない */

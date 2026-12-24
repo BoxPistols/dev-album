@@ -1,5 +1,5 @@
 import type { NextSample } from "../core/types";
-import { lastRequest, opened, ran, said } from "./judge";
+import { clicked, failed, lastRequest, opened, ran, said } from "./judge";
 
 const ROOT_LAYOUT = `export default function RootLayout({
   children,
@@ -85,6 +85,7 @@ export default function Home() {
       steps: [{ go: "/" }, { click: "お店について" }],
     },
   ],
+  note: "この枠は`npm run dev`のまねです。公開したサイトでは、`Link`の先が前もって読み込まれるので、移動がさらに速くなります。",
   answer: {
     "app/page.tsx": `import Link from "next/link";
 
@@ -359,6 +360,166 @@ export default function MyPageLayout({
       <Memo />
       {children}
     </section>
+  );
+}
+`,
+  },
+};
+
+/** usePathnameとuseRouter。空欄を埋めてから動かす */
+export const ROUTING_HOOKS: NextSample = {
+  id: "routing-hooks",
+  title: "いまのページを示し、ボタンで移動する",
+  lead: "2つの空欄（`___`）を埋めると動きます。いまのURLと同じリンクが太字になり、ボタンで`/contact`へ移るナビゲーションを作ります。",
+  files: {
+    "app/layout.tsx": `import { Nav } from "@/components/nav";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ja">
+      <body>
+        <Nav />
+        {children}
+      </body>
+    </html>
+  );
+}
+`,
+    "app/page.tsx": `export default function Home() {
+  return <h1>まちの本屋</h1>;
+}
+`,
+    "app/news/page.tsx": `export default function NewsPage() {
+  return <h1>お知らせ</h1>;
+}
+`,
+    "app/contact/page.tsx": `export default function ContactPage() {
+  return <h1>お問い合わせ</h1>;
+}
+`,
+    "components/nav.tsx": `"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+const links = [
+  { href: "/", label: "トップ" },
+  { href: "/news", label: "お知らせ" },
+];
+
+export function Nav() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <nav>
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === ___ ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+      <button onClick={() => router.push(___)}>
+        お問い合わせ
+      </button>
+    </nav>
+  );
+}
+`,
+  },
+  open: "components/nav.tsx",
+  missions: [
+    {
+      id: "current",
+      text: "1つ目の空欄を埋めて、「お知らせ」を開いたとき、そのリンクだけを太字にする",
+      note: "`usePathname()`は、いまのURLの道（`/news`）を返します。それぞれのリンクの`href`と比べました。",
+      done: (state) =>
+        state.url === "/news" &&
+        /<a[^>]*aria-current="page"[^>]*>お知らせ/.test(state.html) &&
+        !/<a[^>]*aria-current="page"[^>]*>トップ/.test(state.html),
+      steps: [{ click: "お知らせ" }],
+    },
+    {
+      id: "push",
+      text: "2つ目の空欄を埋めて、「お問い合わせ」のボタンで`/contact`へ移る",
+      note: "`router.push()`は、送信が終わったあとの移動など、リンクを押す以外のきっかけで移るときに使います。",
+      done: (state) => opened(state, "/contact", "navigation") && clicked(state, "お問い合わせ"),
+      steps: [{ click: "お問い合わせ" }],
+    },
+    {
+      id: "directive",
+      text: "`components/nav.tsx`の1行目の`\"use client\"`を消して、出てくる文を読む。読んだら戻す",
+      note: "`usePathname`と`useRouter`は、ブラウザで動く部品だけが使えます。",
+      done: (state) => failed(state, "client-hook"),
+      steps: [{ edit: { "components/nav.tsx": `import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+const links = [
+  { href: "/", label: "トップ" },
+  { href: "/news", label: "お知らせ" },
+];
+
+export function Nav() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <nav>
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === href ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+      <button onClick={() => router.push("/contact")}>
+        お問い合わせ
+      </button>
+    </nav>
+  );
+}
+` } }],
+    },
+  ],
+  answer: {
+    "components/nav.tsx": `"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+const links = [
+  { href: "/", label: "トップ" },
+  { href: "/news", label: "お知らせ" },
+];
+
+export function Nav() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <nav>
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === href ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+      <button onClick={() => router.push("/contact")}>
+        お問い合わせ
+      </button>
+    </nav>
   );
 }
 `,

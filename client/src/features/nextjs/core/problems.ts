@@ -231,6 +231,13 @@ export const PROBLEMS = {
     (name) =>
       `残しておく関数の中では、人によって変わる${name}は使えません。関数の外で読み、引数で渡します。`,
   ),
+  "auth-interrupts": entry(
+    "server",
+    (name) =>
+      `\`${name}()\` is experimental and only allowed to be enabled when \`experimental.authInterrupts\` is enabled.`,
+    (name) =>
+      `${name}()は試験的な機能です。使うには、next.config.tsにexperimental: { authInterrupts: true }を書きます。`,
+  ),
   "sync-dynamic": entry(
     "server",
     (name) =>

@@ -34,6 +34,7 @@ section, article, aside { margin: 0 0 12px; }
 pre { white-space: pre-wrap; margin: 0; }
 img { max-width: 100%; height: auto; }
 a { color: var(--accent); }
+a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
 button, input, select, textarea {
   font: inherit;
   color: var(--text);

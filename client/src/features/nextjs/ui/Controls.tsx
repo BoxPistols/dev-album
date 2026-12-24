@@ -1,10 +1,9 @@
 import { FastForward, Hammer } from "lucide-react";
 import { useId, useState } from "react";
 import { SECONDARY_BUTTON } from "@/features/course/ui/buttons";
+import { clockLabel, delayLabel, delaysOf } from "../core/controls";
 import type { ApiControl, MockApi, NextSample } from "../core/types";
 import type { Lab } from "./useLab";
-
-const DELAYS = [0, 300, 1000, 3000];
 
 function ApiRow({ api, onChange }: { api: MockApi; onChange: (control: ApiControl) => void }) {
   const id = useId();
@@ -14,7 +13,6 @@ function ApiRow({ api, onChange }: { api: MockApi; onChange: (control: ApiContro
     setControl(next);
     onChange(next);
   };
-  const delays = [...new Set([...DELAYS, api.delay])].sort((a, b) => a - b);
   return (
     <div role="group" aria-label={api.label} className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <p className="min-w-0 text-xs text-foreground">
@@ -29,9 +27,9 @@ function ApiRow({ api, onChange }: { api: MockApi; onChange: (control: ApiContro
           onChange={(event) => change({ delay: Number(event.target.value) })}
           className="min-h-9 rounded-md border border-border bg-background px-2 text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-xs"
         >
-          {delays.map((delay) => (
+          {delaysOf(api).map((delay) => (
             <option key={delay} value={delay}>
-              {delay === 0 ? "すぐ" : `${delay / 1000}秒`}
+              {delayLabel(delay)}
             </option>
           ))}
         </select>
@@ -48,8 +46,6 @@ function ApiRow({ api, onChange }: { api: MockApi; onChange: (control: ApiContro
     </div>
   );
 }
-
-const clockLabel = (seconds: number) => (seconds >= 3600 ? `${seconds / 3600}時間` : seconds >= 60 ? `${seconds / 60}分` : `${seconds}秒`);
 
 export const hasControls = ({ apis = [], clock = [], mode }: NextSample): boolean =>
   apis.length > 0 || clock.length > 0 || mode === "production";

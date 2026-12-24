@@ -423,7 +423,7 @@ export class LabSession {
     else this.held.push(message);
   }
 
-  /** ページを丸ごと読み込む。index を渡すと、履歴のその場所へ戻る */
+  /** ページを丸ごと読み込む。indexを渡すと、履歴のその場所へ戻る */
   private load(url: string, options: { replace?: boolean; index?: number; redirected?: boolean } = {}): void {
     if (!this.config) {
       // 設定を読み終えた知らせ（configured）が届いてから開く
