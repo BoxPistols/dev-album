@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-cloud-hash-credit",
+    date: "2026-12-24",
+    title: "雲の部品の乱数に、元のコードの作者とライセンスを載せた",
+    description:
+      "「空と雲を計算で描く」の雲の部品で、整数だけで作る乱数の元になった公開コードpcg3dの作者と、MIT Licenseの表示を足した。",
+    category: "fix",
+    link: "/threejs/ocean/sky",
+  },
+  {
     id: "2026-12-24-react-router-lab",
     date: "2026-12-24",
     title: "React Routerを、ページの中で動かせるようにした",
