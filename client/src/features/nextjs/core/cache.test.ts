@@ -28,6 +28,19 @@ describe("キャッシュの期限", () => {
     s.set("a", { value: "2", storedAt: 121, life, tags: ["posts"] });
     expect(s.get("a", 122)).toMatchObject({ value: "2", freshness: "fresh" });
   });
+  it("同じ時刻に作った物とタグの印は、起きた順で比べる", () => {
+    const s = store();
+    s.mark("posts", 100, "expired");
+    expect(s.get("a", 100)).toBeNull();
+    s.set("a", { value: "2", storedAt: 100, life, tags: ["posts"] });
+    expect(s.get("a", 100)).toMatchObject({ value: "2", freshness: "fresh" });
+  });
+  it("捨てたあとに古くする印が付いても、捨てたままにする", () => {
+    const s = store();
+    s.mark("posts", 110, "expired");
+    s.mark("posts", 110, "stale");
+    expect(s.get("a", 120)).toBeNull();
+  });
   it("ページの道でも捨てられる", () => {
     const s = store();
     s.mark("path:/blog", 110, "expired");

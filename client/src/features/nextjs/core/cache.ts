@@ -56,15 +56,20 @@ export interface CacheEntry<T> {
 
 export type Freshness = "fresh" | "stale" | "expired";
 
-interface TagMark {
+type TagMark = "stale" | "expired";
+
+/** いつ起きたか。同じ時刻の中の前後は、起きた順の番号で決める */
+interface Moment {
   at: number;
-  kind: "stale" | "expired";
+  order: number;
 }
 
 /** 残しておく場所。タグで、まとめて古くする・捨てる */
 export class CacheStore<T> {
-  private entries = new Map<string, CacheEntry<T>>();
-  private marks = new Map<string, TagMark>();
+  private entries = new Map<string, CacheEntry<T> & { order: number }>();
+  /** 捨てる印のあとに古くする印が付いても、捨てたことを忘れないように、分けて持つ */
+  private marks = new Map<string, Partial<Record<TagMark, Moment>>>();
+  private count = 0;
 
   /** softTagsは、いま表示しているページの道。revalidatePathで捨てるために見る */
   get(
@@ -81,29 +86,30 @@ export class CacheStore<T> {
   }
 
   private freshnessOf(
-    { storedAt, life, tags }: CacheEntry<T>,
+    { storedAt, order, life, tags }: CacheEntry<T> & { order: number },
     now: number,
     softTags: readonly string[],
   ): Freshness {
     const age = now - storedAt;
     let result: Freshness =
       age >= life.expire ? "expired" : age >= life.revalidate ? "stale" : "fresh";
+    const isAfter = (mark?: Moment) =>
+      mark !== undefined && (mark.at > storedAt || (mark.at === storedAt && mark.order > order));
     for (const tag of [...tags, ...softTags]) {
-      const mark = this.marks.get(tag);
-      if (!mark || mark.at < storedAt) continue;
-      if (mark.kind === "expired") return "expired";
-      if (result === "fresh") result = "stale";
+      const marks = this.marks.get(tag);
+      if (isAfter(marks?.expired)) return "expired";
+      if (isAfter(marks?.stale) && result === "fresh") result = "stale";
     }
     return result;
   }
 
   set(key: string, entry: CacheEntry<T>): void {
-    this.entries.set(key, entry);
+    this.entries.set(key, { ...entry, order: ++this.count });
   }
 
   /** そのタグの付いた物を、古くする（stale）か、捨てる（expired） */
-  mark(tag: string, now: number, kind: TagMark["kind"]): void {
-    this.marks.set(tag, { at: now, kind });
+  mark(tag: string, now: number, kind: TagMark): void {
+    this.marks.set(tag, { ...this.marks.get(tag), [kind]: { at: now, order: ++this.count } });
   }
 
   clear(): void {
