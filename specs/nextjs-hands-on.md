@@ -51,7 +51,7 @@ Next.jsのページ（基礎・サーバー・実践・応用・CSS・デプロ�
 - 異常系: 間違いの種類（`core/problems.ts`）、英語の要旨、直し方、ファイルと行番号
 
 ## 本物のNext.jsとの違い
-Next.js 16.5.3を実際に動かして見比べた。次の点は、そろえてある: 入れ子のlayoutと`loading`・`not-found`・`error`の出方と状態コード、サーバーで動く順、リンクの移動で動く範囲、Server Actionsのあとに作り直す範囲、`fetch`の既定、`cache()`のまとめ方、ビルドの表の分かれ方、`revalidateTag`と`updateTag`の違い、間違いの文。
+Next.js 16.5.3を実際に動かして見比べた。次の点は、そろえてある: 入れ子のlayoutと`loading`・`not-found`・`error`の出方と状態コード、サーバーで動く順、リンクの移動で動く範囲、Server Actionsのあとに作り直す範囲、`fetch`の既定、`cache()`のまとめ方、ビルドの表の分かれ方、`revalidateTag`と`updateTag`の違い、`"use cache"`と`unstable_cache`の結果の見分けと、書き換えたときに捨てる範囲、`generateStaticParams`のつなぎ方、間違いの文。
 
 違うところは次のとおり。
 - 待ち時間とファイルの大きさは、説明のための値。本物の速さではない
