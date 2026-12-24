@@ -39,4 +39,6 @@ const stage = fs.readFileSync(path.join(parts, 'stage.ts'), 'utf8').replace(/^ex
 fs.writeFileSync(path.join(to, 'assets/parts/stage.js'), new Function(`${stage}\nreturn STAGE;`)()); count++;
 const vendor = path.join(from, 'client/public/vendor'), three = fs.readdirSync(vendor).find((f) => /^three-[\d.]+\.min\.js$/.test(f));
 fs.copyFileSync(path.join(vendor, three), path.join(to, 'assets', three));   // 撮影に使う、r160のグローバル版（MIT License）
+// 部品の中に公開コードの写しがある（乱数のpcg3）。ライセンスの文は、部品といっしょに持ち出す
+fs.copyFileSync(path.join(parts, 'LICENSE-pcg3d.txt'), path.join(to, 'assets/LICENSE-pcg3d.txt'));
 console.log(`${to}  部品${count}個と${three}を同梱`);
