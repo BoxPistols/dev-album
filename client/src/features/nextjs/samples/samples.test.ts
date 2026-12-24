@@ -385,13 +385,22 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     expect(await doneAfter({ ...NOT_FOUND_SCOPE, files: wrong }, steps)).toEqual(["", "", "near"]);
   });
 
+  it.each(["// あとでnotFound()を呼ぶ\n  if (!title) return <h1>{title}</h1>;", "if (title) notFound();"])("記事のファイルに%sと書いて、空の画面が出ても、近い方の画面が出たことにしない", async (line) => {
+    const path = "app/blog/[slug]/page.tsx";
+    const page = NOT_FOUND_SCOPE.files[path].replace("if (!title) return <h1>{title}</h1>;", line);
+    const files = { ...applyFiles(NOT_FOUND_SCOPE.files, NOT_FOUND_SCOPE.answer), [path]: page };
+    expect(page).toContain(line);
+    expect(await doneAfter({ ...NOT_FOUND_SCOPE, files }, [{ click: "消した記事" }, { reload: true }])).toEqual(["", ""]);
+  });
+
   it("店の名前を囲んだり、比べ方の;を消したりしただけでは、変えたことにしない", async () => {
     const layout = LAYOUT_SHARED.files["app/layout.tsx"].replace("<p>まちの本屋</p>", "<p><span>まちの</span>本屋</p>");
     expect(await doneAfter(LAYOUT_SHARED, [write("app/layout.tsx", layout), { go: "/about" }])).toEqual(["", ""]);
     expect(lab?.state().html).toContain("<span>まちの</span>本屋");
     lab?.close();
-    const nav = LAYOUT_ACTIVE.files["components/nav.tsx"].replace("pathname === href;", "(pathname === href)");
-    expect(await doneAfter(LAYOUT_ACTIVE, [write("components/nav.tsx", nav), { go: "/about" }])).toEqual(["", ""]);
+    const nav = (written: string) => write("components/nav.tsx", LAYOUT_ACTIVE.files["components/nav.tsx"].replace("pathname === href;", written));
+    const same = ["(pathname === href)", "href === pathname;", "pathname === href; // startsWithを使う？ pathname"].map(nav);
+    expect(await doneAfter(LAYOUT_ACTIVE, [{ go: "/about" }, ...same])).toEqual(["", "", "", ""]);
   });
 
   it("空の感想を送っただけでは、書いた感想が一覧に入ったことにしない", async () => {
@@ -555,15 +564,45 @@ describe("自分で決めた文や書き方でも、達成になる", () => {
     expect(await doneWith(NOT_FOUND_SCOPE, [added, { click: "消した記事" }, { reload: true }])).toBe("");
   });
 
+  it("記事が無いときの画面に、もう一方の画面と似た文を書く", async () => {
+    const path = "app/blog/not-found.tsx";
+    const files = applyFiles(NOT_FOUND_SCOPE.files, { ...NOT_FOUND_SCOPE.answer, [path]: "export default function None() { return <h1>この記事のページが見つかりませんでした</h1>; }" });
+    expect(await doneWith({ ...NOT_FOUND_SCOPE, files }, [{ click: "消した記事" }])).toContain("near");
+  });
+
+  it("失敗したときの画面を、別のファイルから出し直す", async () => {
+    const [[path, code = ""]] = Object.entries(ERROR_RETRY.answer);
+    const [, ...rest] = ERROR_RETRY.missions.flatMap(({ steps }) => steps);
+    const edit = { "components/oops.tsx": code, [path]: '"use client";\nexport { default } from "@/components/oops";' };
+    expect(await doneWith(ERROR_RETRY, [{ edit }, ...rest.filter((step) => !("edit" in step))])).toBe("catch reset retry");
+  });
+
+  it.each([
+    ["`isActive`の行を残し、親の印を別に決める", `aria-current={isActive ? "page" : href !== "/" && pathname.startsWith(href) ? "true" : undefined}`],
+    ["`isActive`を使わずに書く", `aria-current={pathname === href || (href !== "/" && pathname.startsWith(href)) ? "page" : undefined}`],
+  ])("記事を開いたときの印で、%s", async (_, written) => {
+    const path = "components/nav.tsx";
+    const nav = LAYOUT_ACTIVE.files[path].replace('aria-current={isActive ? "page" : undefined}', written);
+    expect(nav).toContain(written);
+    expect(await doneWith(LAYOUT_ACTIVE, [write(path, nav), { go: "/about" }])).toBe("child home");
+  });
+
   it("footerに、元の店の名前を書く", async () => {
     const path = "app/layout.tsx";
     const layout = (LAYOUT_SHARED.answer[path] ?? "").replace("水曜日はお休みです", "© まちの本屋");
     expect(await doneWith(LAYOUT_SHARED, [write(path, layout), { go: "/about" }])).toBe("footer header");
   });
 
-  it.each(["#9d174d", "#9d174d /* ブランド色 */;", "/* 赤 */ #9d174d;", "rgb(\n  157\n  23\n  77\n);", "oklch(0.45 0.18 0);"])("テーマの色を%sと書く", async (color) => {
+  it.each(["#9d174d", "#9d174d /* ブランド色 */;", "/* 赤 */ #9d174d;", "rgb(\n  157\n  23\n  77\n);", "oklch(0.45 0.18 0);", "color-mix(\n  in oklab,\n  #9d174d 80%,\n  white\n);"])("テーマの色を%sと書く", async (color) => {
     const path = "app/globals.css";
     expect(await doneWith(TAILWIND_THEME, [write(path, TAILWIND_THEME.files[path].replace("#0f766e;", color))])).toBe("theme");
+  });
+
+  it("元のテーマの色をコメントで残し、下に新しい色を書く", async () => {
+    const path = "app/globals.css";
+    const css = TAILWIND_THEME.files[path].replace("--color-brand: #0f766e;", "/* --color-brand: #0f766e; */\n  --color-brand : #9d174d;");
+    expect(css).toContain("--color-brand :");
+    expect(await doneWith(TAILWIND_THEME, [write(path, css)])).toBe("theme");
   });
 
   it("待つ画面の部品にkeyを付け忘れても、注意が出るだけなので、待つ画面を足したことになる", async () => {
@@ -614,6 +653,23 @@ export default function BookPage() { return ${wrap("<Book />")}; }`,
       expect(written).not.toBe(code);
       expect(await run(FETCH_STREAM, written)).toBe(expected);
     });
+  });
+
+  it.each([
+    ["表の行", "<table><tbody>", "</tbody></table>", ["<tr><td>", "</td></tr>"], 0],
+    ["SVGの文字", "<svg>", "</svg>", ["<text>", "</text>"], 0],
+    ["10個を超える境界の後", "<>", "</>", ["<p>", "</p>"], 12],
+  ])("%sで、1つで囲んだ物を、分けたことにしない", async (_, open, close, [start, end], count) => {
+    const files = Object.fromEntries(
+      Object.entries(FETCH_STREAM.files).map(([path, text]) => [path, path.startsWith("components/") ? text.replace("<p>", start).replace("</p>", end) : text]),
+    );
+    const others = wrap("<Other />", `${start}…${end}`).repeat(count);
+    const group = (children: string) => others + open + children + close;
+    const code = `import { Suspense } from "react";\n${FETCH_STREAM.files[PAGE]}${LATER("Other", `${start}別の本${end}`, 20)}`;
+    const page = (children: string) => code.replace(/<Reviews \/>\s*<Related \/>/, group(children));
+    const fallback = `${start}…${end}`;
+    expect(await run({ ...FETCH_STREAM, files }, page(wrap("<Reviews /><Related />", fallback)))).toBe("wrap");
+    expect(await run({ ...FETCH_STREAM, files }, page(wrap("<Reviews />", fallback) + wrap("<Related />", fallback)))).toBe("apart wrap");
   });
 
   it("届いた題の一部を強調しても、囲みを分けたことになる", async () => {
@@ -668,6 +724,11 @@ export default function BookPage() { return ${wrap("<Book />")}; }`,
     it.each([
       ["fallbackに同じ文字を書く", answer.replace("在庫を調べています…", "在庫: あと…個"), "narrow"],
       ["境界を動かさず、fallbackに見出しの文字を書く", PPR_BOUNDARY.files[PAGE].replace("読み込み中…", "土鍋を調べています…"), ""],
+      [
+        "境界を動かさず、fallbackに見出しと説明を写す",
+        PPR_BOUNDARY.files[PAGE].replace(/fallback=\{.*?\}>/, "fallback={<main><h1>土鍋</h1><p>ごはんが3合炊けます。</p><p>在庫を調べています…</p></main>}>"),
+        "",
+      ],
       [
         "数だけを後から出す",
         answer.replace(/<Suspense[\s\S]*<\/Suspense>/, `<p>在庫: あと${wrap("<Stock />", '"…"')}個</p>`).replace(stock, "count"),

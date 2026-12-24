@@ -256,9 +256,13 @@ export function Nav() {
 }
 `;
 
-/** はじめのコードと同じく、URLが同じかどうかだけで印を決めているか。空白や`;`の違いは見ない */
-const comparesOnly = (code = ""): boolean =>
-  /isActive=(pathname===?href|href===?pathname)(?![|&?=.[])/.test(code.replace(/[\s();]/g, ""));
+/** はじめのコードと同じく、URLが同じかどうかだけで印を決めているか。空白や`;`、左右の違いは見ない。pathnameをほかでも使えば、比べ方を足している */
+function comparesOnly(code = ""): boolean {
+  const written = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+  const uses = written.match(/\bpathname\b/g)?.length ?? 0;
+  const equal = /(?:pathname===?href|href===?pathname)(?!\|\||&&)/.test(written.replace(/[\s();]/g, ""));
+  return equal && uses <= 2 && !written.includes("useSelectedLayoutSegment");
+}
 
 /** 記事を開いたときも、親のリンクに印を付ける */
 export const LAYOUT_ACTIVE: NextSample = {

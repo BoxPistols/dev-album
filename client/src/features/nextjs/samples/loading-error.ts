@@ -105,9 +105,9 @@ export default function BooksError({ error, retry, reset }) {
   );
 }
 `;
-/** 自分で書いたerror.tsxの画面が、layout.tsxの中に出ているか。文は自分で決めてよいので、そのファイルがブラウザで動いたことを見る */
+/** 自分で書いたerror.tsxの画面が、layout.tsxの中に出ているか。文は自分で決めてよく、中身は別のファイルに置いてもよいので、間違いが出ていて、上のリンクが残っていることを見る */
 const caught = (state: LabState): boolean =>
-  state.url === "/books" && (state.delivered.browserRuns[ERROR] ?? 0) > 0 && said(state, "トップ") && !said(state, BOOKS[0]);
+  state.url === "/books" && ERROR in state.files && state.problems.some(({ warning }) => !warning) && said(state, "トップ") && !said(state, BOOKS[0]);
 
 /** わざと失敗させ、error.tsxで受け止めて、元に戻す */
 export const ERROR_RETRY: NextSample = {
@@ -221,14 +221,14 @@ export const NOT_FOUND_SCOPE: NextSample = {
       id: "near",
       text: `\`${BLOG_404}\`を足して、もう一度「消した記事」を開く`,
       note: "`app/not-found.tsx`より近い、`app/blog/`の中の画面が選ばれました。",
-      // 画面の文は、自分で決めてよい。notFound()を呼んでいて、もう一方の画面でなければ、足した方が出ている
+      // 画面の文は、自分で決めてよい。notFound()を呼んでいて、空の記事でも、もう一方の画面でもなければ、足した方が出ている
       done: (state) =>
         state.url === "/blog/old" &&
         state.text !== "" &&
         !broken(state) &&
         BLOG_404 in state.files &&
         state.files["app/blog/[slug]/page.tsx"]?.includes("notFound()") &&
-        !said(state, "ページが見つかりません"),
+        !/<h1><\/h1>|<h1>ページが見つかりません<\/h1>/.test(state.html),
       steps: [{ edit: { [BLOG_404]: BLOG_404_CODE } }, { go: "/blog/old" }],
     },
     {

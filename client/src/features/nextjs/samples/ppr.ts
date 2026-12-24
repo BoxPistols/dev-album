@@ -1,6 +1,6 @@
 import type { BandSample } from "../timeline/types";
 import type { LabState, NextSample } from "../core/types";
-import { comesFirst, failed, firstShown, opened, said, wordsIn } from "./judge";
+import { comesFirst, failed, firstOutside, firstShown, opened, said, wordsIn } from "./judge";
 
 /** 静的な殻と、後から届く部分を見る見本 */
 
@@ -150,7 +150,7 @@ export const PPR_BOUNDARY: NextSample = {
       note: "見出しと説明が、ビルドのときに作った殻に入りました。待つのは在庫の1行だけです。",
       done: (state) =>
         kindOfTop(state) === "partial" &&
-        ["土鍋", "3合炊けます"].every((text) => wordsIn(firstShown(state)).includes(text)) &&
+        ["土鍋", "3合炊けます"].every((text) => wordsIn(firstOutside(state)).includes(text)) &&
         !hasStock(state) &&
         said(state, "在庫: あと"),
       steps: [{ build: true }, { go: "/" }],

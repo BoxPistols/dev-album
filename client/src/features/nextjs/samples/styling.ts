@@ -53,7 +53,7 @@ const BRAND_CSS = `@import "tailwindcss";
 /** テーマの色。コメントと改行は、色の値に含めない */
 const brandOf = (css = ""): string => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-  return /--color-brand: ?([^;} ][^;}]*)/.exec(plain)?.[1].trim().toLowerCase() ?? "";
+  return /--color-brand ?: ?([^;} ][^;}]*)/.exec(plain)?.[1].trim().toLowerCase() ?? "";
 };
 
 /** 色として読めるか。`#`を忘れた形や、桁の足りない形は色にならない。名前の綴りは、ブラウザに尋ねたときだけ分かる */

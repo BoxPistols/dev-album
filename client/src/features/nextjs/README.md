@@ -113,6 +113,7 @@ export default function Home() {
 | `wordsIn(html)` | HTMLに書いてある文字。途中を`<strong>`などで囲んでも読めるように、空白を外してある |
 | `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
 | `firstShown(state)` | 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身も隠れた形で届くので、届いたHTMLをそのまま調べない |
+| `firstOutside(state)` | そのうち、待っている`Suspense`の外にある分。`fallback`に書いた物は含まない |
 | `comesFirst(state, /早い文字/, /遅い文字/)` | あとから届く中身のうち、1つ目が先に画面へ入った。見出しは境界の外に書くこともあるので、APIの返事の値で見る。文字は、空白を外して比べる。同じ`Suspense`の中で待ったときは、`false`になる |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
@@ -127,7 +128,7 @@ export default function Home() {
 - 404とエラーの画面にも、見出しと題がある。書き換えた見出しを見るときは、`state.url`と`state.status`も見る
 - 押した知らせは、サーバーの返事より先に届く。「〜が出ていない」だけを条件にすると、返事を待つ間に達成する。返事が来てから出る文字を条件にする
 
-正しく書いたのに達成しないことが無いように、ミッションの文で決めていない文言は条件にしない。`loading.tsx`や`not-found.tsx`の文は、書く人が決める。元からある文字が消えたことや、そのファイルが動いたこと（ブラウザで動く`error.tsx`は`state.delivered.browserRuns`）で見る。`not-found.tsx`は、どのページを開いても先に作られるので、`ran`だけでは、画面に出たかを見分けられない。
+正しく書いたのに達成しないことが無いように、ミッションの文で決めていない文言は条件にしない。`loading.tsx`や`not-found.tsx`の文は、書く人が決める。元からある文字が消えたことや、そのファイルがあって、上のリンクが残っていることで見る。`state.delivered.browserRuns`は、中身を別のファイルに置くと数えない。`not-found.tsx`は、どのページを開いても先に作られるので、`ran`だけでは、画面に出たかを見分けられない。
 
 `steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
 

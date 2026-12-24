@@ -21,22 +21,28 @@ export const broken = (state: LabState): boolean =>
 export const runsOn = ({ places, problems }: LabState, file: string, side: FilePlace): boolean =>
   places[file] === side && !problems.some(({ phase, warning }) => phase === "build" && !warning);
 
+/** あとから届いた、隠れている中身の始まり。表の行やSVGは、`<div>`の代わりに`<table>`などで包んで届く。番号は16進数 */
+const HIDDEN = '<(?:div hidden|table hidden(?:><(?:tbody|tr|colgroup))?|(?:svg|math) aria-hidden="true" style="display:none") id="S:[\\da-f]+"';
+
 /** 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身は、途中まででも後ろに付いて届くが、隠れている */
 export const firstShown = ({ delivered }: LabState): string =>
-  (delivered.html[0]?.text ?? "").replace(/<div hidden id="S:[\s\S]*/, "").replace(/<!-- -->/g, "");
+  (delivered.html[0]?.text ?? "").replace(new RegExp(`${HIDDEN}[\\s\\S]*`), "").replace(/<!-- -->/g, "");
+
+/** そのうち、待っている`Suspense`の外にある分。`fallback`に書いた物は含まない */
+export const firstOutside = (state: LabState): string => firstShown(state).replace(/<!--\$\?-->[\s\S]*?<!--\/\$-->/g, "");
 
 /**
  * 文字が、届いたHTMLの何番目の区切りで画面に入ったか。入っていなければInfinity。
- * あとから届く中身は`<div hidden id="S:番号">`に隠れていて、同じ区切りか後の区切りのスクリプトが、`<template>`の場所へ移す
+ * あとから届く中身は`<div hidden id="S:番号">`などに隠れていて、同じ区切りか後の区切りのスクリプトが、`<template>`の場所へ移す
  */
 function shownAt({ delivered }: LabState, text: RegExp): number {
-  const parts = delivered.html.flatMap((chunk, at) => chunk.text.split(/(?=<div hidden id="S:)/).map((html) => ({ at, html })));
+  const parts = delivered.html.flatMap((chunk, at) => chunk.text.split(new RegExp(`(?=${HIDDEN})`)).map((html) => ({ at, html })));
   const enter = (part?: (typeof parts)[number]): number => {
     if (!part) return Number.POSITIVE_INFINITY;
-    const id = /^<div hidden id="(S:\d+)"/.exec(part.html)?.[1];
+    const [id] = /S:[\da-f]+/.exec(new RegExp(`^${HIDDEN}`).exec(part.html)?.[0] ?? "") ?? [];
     if (!id) return part.at;
     // $RCは、待っていたSuspenseを開く。$RSは、隠れたままの中身どうしをつなぐ
-    const moves = new RegExp(`\\$RC\\("(B:\\d+)","${id}"|\\$RS\\("${id}","(P:\\d+)"`);
+    const moves = new RegExp(`\\$RC\\("(B:[\\da-f]+)","${id}"|\\$RS\\("${id}","(P:[\\da-f]+)"`);
     const mover = parts.find(({ html }) => moves.test(html));
     const [, boundary, placeholder] = moves.exec(mover?.html ?? "") ?? [];
     const place = parts.find(({ html }) => html.includes(`<template id="${boundary ?? placeholder}"`));
