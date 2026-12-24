@@ -38,7 +38,7 @@ export function BookList() {
 export const RSC_PLACE: NextSample = {
   id: "rsc-place",
   title: "部品が動く場所を変えて、届くコードを見比べる",
-  lead: "1行目に`\"use client\"`を書いた部品だけが、ブラウザにコードごと届きます。いまは2つの部品に書いてあります。「ブラウザに届いた物」の欄を見ながら、付け外しします。",
+  lead: "1行目に`\"use client\"`を書いた部品は、それが読み込むファイルもいっしょに、ブラウザへコードごと届きます。いまは2つの部品に書いてあります。「ブラウザに届いた物」の欄を見ながら、付け外しします。",
   files: {
     "app/layout.tsx": ROOT_LAYOUT,
     "app/page.tsx": `import { BookList } from "@/components/book-list";
@@ -150,7 +150,7 @@ export default function BrowserPage() {
   missions: [
     {
       id: "fill",
-      text: "2つの空欄を埋めて`/server`を開き、「最初に届いたHTML」に名前が入っていることを見る",
+      text: "2つの空欄を埋め、URLの欄から`/server`を開く。「最初に届いたHTML」に名前が入っていることを見る",
       note: "`async`を付けた部品は、`await`でデータを待ってから画面を作れます。待つ間の表示や`useState`は書いていません。",
       done: (state) => opened(state, "/server", "document") && state.url === "/server" && firstHtml(state).includes("青木"),
       steps: [{ go: "/server" }],
@@ -165,7 +165,7 @@ export default function BrowserPage() {
     {
       id: "log",
       text: "`app/server/page.tsx`の`return`の前に`console.log(member)`を書いて開き、「サーバーの記録」に出ることを見る",
-      note: "サーバーの部品の`console.log`は、ブラウザの開発者ツールではなく、`npm run dev`を動かしている端末に出ます。`rank`は、画面に書いていないのでブラウザには届きません。",
+      note: "サーバーの部品の`console.log`は、`npm run dev`を動かしている端末に出ます。`rank`は画面に書いていないので、公開したサイトではブラウザに届きません。",
       done: (state) => logged(state, ({ kind, text = "" }) => kind === "console" && text.includes("ゴールド")),
       steps: [{ edit: { "app/server/page.tsx": swap(SERVER_PAGE_DONE, ["  return", "  console.log(member);\n  return"]) } }, { go: "/server" }],
     },

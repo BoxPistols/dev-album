@@ -180,7 +180,7 @@ export const reviews: string[] = ["絵がきれいでした"];
     },
   ],
   answer: { [REVIEWS_ROUTE]: REVIEWS_CHECKED },
-  note: "この見本は、感想をサーバーのメモリーに置きます。コードを書き換えると元に戻ります。",
+  note: "この見本は、感想をサーバーのメモリーに置きます。サーバーを動かし直すと消えるので、本物のアプリではデータベースに残します。",
 };
 
 const CONTACT_PAGE = `"use client";

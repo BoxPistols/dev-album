@@ -192,6 +192,41 @@ test("Tailwindの}の閉じ忘れを、ファイルと行番号で知らせ、�
   await expect(box.getByText("/ を開きました（200）")).toBeVisible();
 });
 
+test("'use client'の部品が読み込むファイルも届いた物に並び、直すと消える", async ({ page }) => {
+  const { box } = await openLab(page, "/react/nextjs-server/rsc", RSC_SECRET);
+  await expect(box.getByRole("tab", { name: "ブラウザに届いた物（2）" })).toHaveAttribute("aria-selected", "true");
+  const files = box.getByRole("tabpanel").locator("section").first().getByRole("listitem");
+  await expect(files).toHaveText([/^components\/sales-panel\.tsx/, /^lib\/sales\.ts/]);
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(files).toHaveText([/^components\/sales-panel\.tsx/]);
+});
+
+test("はじめのコードから、force-cache、revalidateの順に書き換えて、期限の前後を見られる", async ({ page }) => {
+  const lab = await openLab(page, "/react/nextjs-server/data-fetching", FETCH_CACHE);
+  const { box, frame } = lab;
+  const plain = FETCH_CACHE.files["app/page.tsx"];
+  const reload = { reload: true } as const;
+  const write = (options: string): Step => ({ edit: { "app/page.tsx": plain.replace('stock")', `stock", ${options})`) } });
+  const stock = (left: number) => expect(frame.getByText(`在庫は${left}冊です`)).toBeVisible();
+  await stock(30);
+  // 返事を待ってから次へ進む。途中で開き直すと、残す前の返事を聞き直して数がずれる
+  const steps: [Step, number][] = [
+    [reload, 29],
+    [reload, 28],
+    [write('{ cache: "force-cache" }'), 27],
+    [reload, 27],
+    [write("{ next: { revalidate: 10 } }"), 26],
+    [{ clock: 10 }, 26],
+    [reload, 26],
+    [reload, 25],
+  ];
+  for (const [step, left] of steps) {
+    await perform(lab, step, FETCH_CACHE);
+    await stock(left);
+  }
+  await expect(box.getByRole("img", { name: "達成", exact: true })).toHaveCount(3);
+});
+
 for (const theme of ["light", "dark", "dark-soft"])
   test(`幅360pxで横にはみ出さず、axeの重大な違反が無い（${theme}）`, async ({ page }) => {
     test.slow();

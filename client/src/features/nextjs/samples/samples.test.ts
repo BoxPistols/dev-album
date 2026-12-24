@@ -2,12 +2,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { stepProblem } from "../core/controls";
 import { applyFiles, checkPath } from "../core/files";
-import type { NextSample } from "../core/types";
+import type { NextSample, Step } from "../core/types";
 import { openLab, type Lab } from "../testing/harness";
 import { checkBand } from "../timeline/core";
 import type { BandSample } from "../timeline/types";
 import { SETUP_FIRST_PAGE } from "./first";
 import { LAYOUT_ACTIVE } from "./layout";
+import { FETCH_CACHE, FETCH_STREAM } from "./data-fetching";
+import { RSC_SECRET } from "./rsc";
 
 /**
  * すべての見本を、画面と同じ仕組みで動かして確かめる。
@@ -55,6 +57,48 @@ describe("見本の書き方", () => {
 describe("時間の帯の見本", () => {
   it.each(bands.map((band) => [band.id, band] as const))("%s: 時刻と説明がそろっている", (_, band) => {
     expect(checkBand(band)).toEqual([]);
+  });
+});
+
+/** 1つのファイルを書き換える操作 */
+const write = (path: string, code: string): Step => ({ edit: { [path]: code } });
+const PAGE = "app/page.tsx";
+
+describe("はじめのコードから、文のとおりの順に操作する", () => {
+  it("force-cacheのあとでrevalidateに変えても、期限の前後を見られる", async () => {
+    const { files } = FETCH_CACHE;
+    const call = (options: string) => files[PAGE].replace(/fetch\("([^"]+)"\)/, `fetch("$1", ${options})`);
+    const steps: Step[] = [
+      { reload: true },
+      { reload: true },
+      write(PAGE, call('{ cache: "force-cache" }')),
+      { reload: true },
+      write(PAGE, call("{ next: { revalidate: 10 } }")),
+      { clock: 10 },
+      { reload: true },
+      { reload: true },
+    ];
+    lab = await openLab(FETCH_CACHE);
+    const seen: string[] = [];
+    for (const step of steps) {
+      await lab.run(step);
+      seen.push(/在庫は(\d+)冊/.exec(lab.state().text)?.[1] ?? "");
+    }
+    expect(seen).toEqual(["29", "28", "27", "27", "26", "26", "26", "25"]);
+    expect([...lab.achieved()].sort()).toEqual(["every-time", "expire", "keep"]);
+  });
+
+  it("1つのSuspenseで囲んだだけでは、別々に囲んだことにならない", async () => {
+    lab = await openLab(FETCH_STREAM);
+    for (const step of FETCH_STREAM.missions[0].steps) await lab.run(step);
+    expect([...lab.achieved()]).toEqual(["wrap"]);
+  });
+
+  it("鍵の入ったファイルが、直すまではブラウザに届いた物に並ぶ", async () => {
+    lab = await openLab(RSC_SECRET);
+    expect(lab.state().delivered.clientFiles).toEqual(["components/sales-panel.tsx", "lib/sales.ts"]);
+    await lab.run({ edit: RSC_SECRET.answer });
+    expect(lab.state().delivered.clientFiles).toEqual(["components/sales-panel.tsx"]);
   });
 });
 

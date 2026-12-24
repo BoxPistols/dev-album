@@ -238,7 +238,9 @@ export const FETCH_STREAM: NextSample = {
       note: "コードの順番ではなく、データがそろった順に画面へ入りました。",
       done: (state) => {
         const related = chunkOf(state, "近い本: ");
-        return related >= 0 && chunkOf(state, "眠る前に") > related;
+        // 1つのSuspenseでも、HTMLの続きは分かれて届く。画面に別々に出るのは、囲みを分けたときだけ
+        const wraps = Object.values(state.files).join("\n").match(/<Suspense\b/g) ?? [];
+        return wraps.length >= 2 && related >= 0 && chunkOf(state, "眠る前に") > related;
       },
       steps: [{ edit: { "app/page.tsx": BOTH_APART } }],
     },

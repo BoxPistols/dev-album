@@ -72,7 +72,7 @@ export async function getProduct() {
     {
       id: "whole",
       text: "切り出す代わりに、`app/page.tsx`の1行目に`\"use client\"`を書くと何が起きるかを見る",
-      note: "`async`の部品は、ブラウザでは使えません。データを読む部品をサーバーに残すために、境目は、できるだけ小さい部品に引きます。",
+      note: "`async`を付けてよいのは、サーバーの部品だけです。画面が出ても、本物でも同じ注意が出ます。データを読む部品をサーバーに残せるように、`\"use client\"`は小さい部品に書きます。",
       done: (state) => failed(state, "async-client"),
       steps: [{ edit: { "app/page.tsx": `"use client";\n\n${PRODUCT_PAGE}` } }],
     },
