@@ -10,6 +10,23 @@ import AxeBuilder from "@axe-core/playwright";
 const PAGE = "/threejs/ocean/voyage";
 const TITLE = "箱を波に浮かべる";
 
+// 見るのはエディタだけなので、3Dは描かない（3Dはe2e/webglが見る）。GPUの無い環境ではCPUで描くので、
+// 問題の位置まで送るだけで10秒ほどかかり、30秒の上限を超えることがある
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      options?: unknown,
+    ) {
+      return type.startsWith("webgl")
+        ? null
+        : original.call(this, type, options);
+    } as typeof original;
+  }),
+);
+
 for (const width of [1280, 360])
   test(`幅${width}px: 書き換える行が最初から見え、済んでいない行だけが示される`, async ({
     page,
