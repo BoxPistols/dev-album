@@ -69,6 +69,21 @@ export async function eachText(
   }
 }
 
+/** 応答の一部なら、どのリクエストの分か */
+const answeredId = (message: FromServer): string | null => {
+  switch (message.type) {
+    case "head":
+      return message.head.id;
+    case "html":
+    case "flight":
+    case "end":
+    case "delivered":
+      return message.id;
+    default:
+      return null;
+  }
+};
+
 type Failure = { error: unknown; file?: string };
 
 export interface RenderResult {
@@ -80,9 +95,16 @@ export interface RenderResult {
 
 export function startServer(
   libs: ServerLibs,
-  post: (message: FromServer) => void,
+  send: (message: FromServer) => void,
 ): (message: ToServer) => void {
   const { rsc, ssr } = libs;
+  /** いま答えているリクエスト。やめた物と、答え終えた物は外す */
+  const running = new Map<string, { controller: AbortController; request: RequestState }>();
+  /** やめたリクエストの応答は、頭・本文・Cookieのどれも送らない。どの道筋で答えていても、ここで止まる */
+  const post = (message: FromServer) => {
+    const id = answeredId(message);
+    if (id === null || running.has(id)) send(message);
+  };
   const recorder = new Recorder(post);
   let config: ProjectConfig = { modules: [], mode: "dev", assets: {} };
   let env: Record<string, string> = { NODE_ENV: "development" };
@@ -566,20 +588,24 @@ export function startServer(
 
   function finish(request: RequestState, status: number): void {
     post({ type: "end", id: request.source.id });
+    // やめたリクエストの見出しは、「途中でやめた」のまま残す
+    if (request.aborted.aborted) return;
     recorder.patch(request.log, {
       ms: Math.round(performance.now() - request.startedAt),
       status,
     });
-    for (const task of request.after) {
+  }
+
+  /** afterに渡された処理。応答とは切り離して動かすので、失敗しても、送り終えた応答は変わらない */
+  function runAfter(request: RequestState): void {
+    while (request.after.length > 0) {
+      const [task] = request.after.splice(0, 1);
       const scope: Scope = { ...scopeOf(request, "handler"), name: "after" };
       const end = recorder.here(scope, { kind: "after" });
-      Promise.resolve(runIn(scope, task)).then(
-        () => end(),
-        (error) => {
-          end();
-          reportFailure(error, scope);
-        },
-      );
+      // asyncの中で始めると、待たずに投げたときも、同じcatchで受け取れる
+      runIn(scope, async () => void (await task()))
+        .catch((error: unknown) => reportFailure(error, scope))
+        .finally(() => end());
     }
   }
 
@@ -828,8 +854,6 @@ export function startServer(
   }
 
   // ---- 受け付け ----
-  const running = new Map<string, { controller: AbortController; request: RequestState }>();
-
   /** 返事を待たずに別のページへ移ったリクエストを止める */
   function abort(id: string): void {
     const found = running.get(id);
@@ -847,6 +871,8 @@ export function startServer(
     request.log = recorder.request({ method: source.method, url: source.url, via: source.via });
     try {
       const redirected = await runProxy(request, scopeOf(request, "proxy"), handlerDeps, serverLayer.files);
+      // proxyを待つあいだにやめたら、ページやroute.tsは動かさない
+      if (controller.signal.aborted) return;
       if (redirected?.type === "redirect") {
         sendRedirect(request, redirected.url, redirected.status);
         return;
@@ -875,6 +901,7 @@ export function startServer(
       await sendBroken(request, error);
     } finally {
       running.delete(source.id);
+      runAfter(request);
     }
   }
 
