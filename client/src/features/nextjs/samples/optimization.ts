@@ -54,6 +54,7 @@ export const IMAGE_SIZES: NextSample = {
 }
 
 .cover img {
+  display: block;
   width: 100%;
 }
 `,
@@ -229,7 +230,7 @@ const BOOK_FILE = "app/books/[slug]/page.tsx";
 export const META_CARD: NextSample = {
   id: "meta-card",
   title: "メタデータを書いて、検索結果とカードを変える",
-  lead: "下の「検索とSNSの見え方」は、ページの`metadata`から作った見本です。いまのトップページには、題も説明もありません。",
+  lead: "下の「検索とSNS」は、ページの`metadata`から作った見本です。いまのトップページには、題も説明もありません。",
   files: { "app/layout.tsx": META_LAYOUT, "app/page.tsx": META_HOME, [BOOK_FILE]: META_BOOK },
   panel: "share",
   assets: { "/ogp/shop.png": { width: 1200, height: 630, kb: 96, label: "まちの本屋", color: "#3f3d56" } },

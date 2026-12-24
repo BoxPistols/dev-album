@@ -25,6 +25,7 @@ import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from "../client/src/features/
 // ============================================================
 
 const ROUTING = "/react/nextjs-basics/routing";
+const OPTIMIZATION = "/react/nextjs-practice/optimization";
 
 const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: ROUTING, samples: [ROUTING_FOLDERS, ROUTING_SLUG, ROUTING_LAYOUT, ROUTING_HOOKS] },
@@ -42,7 +43,7 @@ const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: "/react/nextjs-practice/route-handlers", samples: [ROUTE_GET, ROUTE_POST, ROUTE_CONTACT] },
   { path: "/react/nextjs-practice/server-actions", samples: [ACTION_TODO, ACTION_STATE, ACTION_TRUST] },
   { path: "/react/nextjs-practice/middleware", samples: [PROXY_GUARD, PROXY_REWRITE, PROXY_HEADER] },
-  { path: "/react/nextjs-practice/optimization", samples: [IMAGE_SIZES, IMAGE_HOST, META_CARD] },
+  { path: OPTIMIZATION, samples: [IMAGE_SIZES, IMAGE_HOST, META_CARD] },
 ];
 
 interface Lab {
@@ -209,3 +210,29 @@ for (const theme of ["light", "dark", "dark-soft"])
       expect(violations.filter(({ impact }) => impact === "critical" || impact === "serious").map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
     }
   });
+
+test("画像は、sizesに書いた幅に合う候補が選ばれる", async ({ page }) => {
+  const { box, frame } = await openLab(page, OPTIMIZATION, IMAGE_SIZES);
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(frame.locator("img[sizes='50vw']")).toHaveCount(2);
+  await expect
+    .poll(() => frame.locator("img").evaluateAll((images) => (images as HTMLImageElement[]).map(({ srcset, currentSrc }) => currentSrc && srcset.split(", ").find((part) => part.startsWith(currentSrc))?.split(" ")[1])))
+    .toEqual(["384w", "384w"]);
+});
+
+test("幅360pxで、検索とSNSの見本を矢印キーで開ける", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const { box } = await openLab(page, OPTIMIZATION, META_CARD);
+  const share = box.getByRole("tab", { name: "検索とSNS" });
+  await expect(share).toHaveAttribute("aria-selected", "true");
+  await share.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(box.getByRole("tab", { name: "サーバーの記録" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(share).toBeFocused();
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(box.getByRole("tabpanel").getByRole("img", { name: /の画像$/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const { violations } = await new AxeBuilder({ page }).include("section:has(> div > h3)").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations.filter(({ impact }) => impact === "critical" || impact === "serious").map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
+});

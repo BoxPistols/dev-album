@@ -17,7 +17,7 @@ import { useLab, type Files } from "./useLab";
 const PANELS: { id: PanelId; title: string; Icon: LucideIcon }[] = [
   { id: "server", title: "サーバーの記録", Icon: Server },
   { id: "browser", title: "ブラウザに届いた物", Icon: Monitor },
-  { id: "share", title: "検索とSNSの見え方", Icon: Share2 },
+  { id: "share", title: "検索とSNS", Icon: Share2 },
 ];
 
 const firstFile = ({ open, files }: NextSample) => open ?? ("app/page.tsx" in files ? "app/page.tsx" : Object.keys(files)[0]);

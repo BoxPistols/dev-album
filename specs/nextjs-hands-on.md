@@ -33,7 +33,7 @@ Next.jsのページ（基礎・サーバー・実践・応用・CSS・デプロ�
 `scripts/build-react19.mjs`が、npmのReactとreact-server-dom-webpackから、サーバー用とブラウザ用の2つのファイルを`client/public/vendor/`に書き出す。ファイル名には中身から作った印を付け、`vendor.json`に残す。
 
 ### 枠の守り
-- 小さなブラウザと、サーバーの役を置くiframeには、`connect-src 'none'`と`default-src 'none'`を含むCSPを付ける。画像は、模擬環境が作る絵（`data:`）だけを出す
+- 小さなブラウザと、サーバーの役を置くiframeには、`connect-src 'none'`と`default-src 'none'`を含むCSPを付ける。画像は、模擬環境が作る絵（`data:`と`blob:`）だけを出す
 - サーバーの役が4秒返事をしないときは、作業場ごと止めて「終わらない処理」として知らせる。書き直すと、新しい作業場で動く
 - 学習者のコードから親のページへ届く名前（`window.parent`・`top`・`document.defaultView`など）は、枠の中の物に見せる。2つの枠は親と別のオリジンで動かすので（`allow-same-origin`を付けない）、ほかの書き方で探しても、ブラウザが親の物を使わせない
 - `localStorage`と`sessionStorage`は、枠の中だけの代わりの物を使う。画面を開き直すと消える。`document.cookie`は使えない

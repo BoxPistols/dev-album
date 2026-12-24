@@ -11,7 +11,7 @@ export function LikeButton() {
   const [likes, setLikes] = useState(0);
   return (
     <button onClick={() => setLikes(likes + 1)}>
-      いいね {likes}
+      いいね（{likes}）
     </button>
   );
 }
@@ -73,7 +73,7 @@ export const books = [
       text: "「いいね」を押す。「ブラウザに届いた物」に、どのファイルが並んでいるかを見る",
       note: "押したときの処理は、ブラウザで動きます。`like-button.tsx`のコードが届いているので、反応しました。",
       done: (state) => clicked(state, "いいね"),
-      steps: [{ click: "いいね 0" }],
+      steps: [{ click: "いいね（0）" }],
     },
     {
       id: "to-server",

@@ -135,7 +135,7 @@ const res4 = await fetch('https://api.example.com/products', {
               title="キャッシュオプション"
             />
 
-            <div className="overflow-x-auto mt-6">
+            <div className="overflow-x-auto mt-6" tabIndex={0} role="region" aria-label="キャッシュ戦略の使い分け">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

@@ -202,7 +202,7 @@ import { useEffect } from 'react';
 
 export default function DashboardError({
   error,
-  retry, // 16.3 より前は reset と router.refresh() を組み合わせる
+  retry, // 16.3より前はresetとrouter.refresh()を組み合わせる
 }: {
   error: Error & { digest?: string };
   retry: () => void;

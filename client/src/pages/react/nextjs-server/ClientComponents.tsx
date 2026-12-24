@@ -399,7 +399,7 @@ export default function Page() {
               <NextPlayground sample={CLIENT_PROPS} />
             </div>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="Propsに渡せる型">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">
@@ -430,7 +430,7 @@ export default function Page() {
                     <td className="py-3 px-4 font-mono text-xs">{`date={new Date()}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="py-3 px-4 font-mono">Function</td>
+                    <td className="py-3 px-4 font-mono">Function（Server Actionは渡せる）</td>
                     <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-300">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`onClick={() => {}}`}</td>
                   </tr>

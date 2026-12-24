@@ -476,11 +476,13 @@ export function startBrowser(
   let isPage = false;
   let documentStatus = 0;
 
+  const paper = document.implementation.createHTMLDocument("");
   /** 差し込んだスタイルを、見せるHTMLからは外す */
   const snapshot = () => {
     const root = document.documentElement;
     if (!root) return;
-    const copy = root.cloneNode(true) as Element;
+    // 画面を持たない文書に写す。同じ文書の中だと、元のURLに戻したときに、画像を取りに行ってしまう
+    const copy = paper.importNode(root, true);
     images.restore(copy);
     copy.querySelectorAll("[data-nextlab], script, template").forEach((node) => node.remove());
     const { body } = document;

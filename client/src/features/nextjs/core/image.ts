@@ -170,8 +170,12 @@ export function imageAttributes(
 const escapeXml = (text: string) =>
   text.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** 画像の代わりに置く絵のURL */
+export const drawAsset = (asset: LabAsset, delivered?: number): string =>
+  `data:image/svg+xml,${encodeURIComponent(assetSvg(asset, delivered))}`;
+
 /** 画像の代わりに置く絵。どの幅で届いたか、何KBくらいかを中に書く */
-export function drawAsset(asset: LabAsset, delivered?: number): string {
+export function assetSvg(asset: LabAsset, delivered?: number): string {
   const width = Math.min(delivered ?? asset.width, asset.width);
   const height = Math.round((asset.height * width) / asset.width);
   const kb = estimateKb(asset, delivered);
@@ -188,9 +192,7 @@ export function drawAsset(asset: LabAsset, delivered?: number): string {
         `<text x="50%" y="${50 + (i - 1) * 18}%" text-anchor="middle" dominant-baseline="middle">${escapeXml(line)}</text>`,
     )
     .join("");
-  return `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${asset.color ?? "#334155"}"/><g font-family="sans-serif" font-size="${size}" fill="#fff">${texts}</g></svg>`,
-  )}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${asset.color ?? "#334155"}"/><g font-family="sans-serif" font-size="${size}" fill="#fff">${texts}</g></svg>`;
 }
 
 /** 届く大きさの目安。面積に比例させ、WebPへの変換で7割になるものとする */

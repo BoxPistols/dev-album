@@ -291,7 +291,7 @@ export default function Home() {
     expect(html).toContain('src="/b.png"');
     expect(html).toContain('srcset="/_next/image?url=%2Fb.png&amp;w=128&amp;q=75 1x, /_next/image?url=%2Fb.png&amp;w=256&amp;q=75 2x"');
     expect(html).not.toContain("data:");
-    expect([...l.document().querySelectorAll("img")].every((image) => image.src.startsWith("data:image/svg+xml,"))).toBe(true);
+    expect([...l.document().querySelectorAll("img")].every((image) => image.src.startsWith("blob:"))).toBe(true);
   });
 
   it("枠の目印に似た文字が付いた画像でも、HTMLを見せられる", async () => {

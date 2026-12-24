@@ -72,6 +72,9 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
       url: "https://preview.test/",
       virtualConsole: new VirtualConsole(),
       beforeParse(window) {
+        // jsdomには無いので、番号だけを返す
+        let blobs = 0;
+        window.URL.createObjectURL = () => `blob:null/${++blobs}`;
         window.eval(BROWSER_STACK);
         for (const name of ["ReadableStream", "TextEncoder", "TextDecoder", "Request", "Response", "Headers", "MessageChannel"] as const)
           Object.defineProperty(window, name, { value: globalThis[name], configurable: true });

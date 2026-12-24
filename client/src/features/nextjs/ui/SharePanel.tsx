@@ -14,7 +14,7 @@ function CardImage({ url, assets }: { url: string | null; assets: NextSample["as
   return (
     <p className="flex aspect-[1.91/1] w-full flex-col items-center justify-center gap-1 bg-muted px-3 text-center text-xs text-muted-foreground">
       <ImageOff size={18} aria-hidden="true" />
-      {url ? `${assetPathOf(url)}は、public/にありません` : "画像の指定がありません"}
+      {url ? `${assetPathOf(url)}は、public/にありません` : "画像の指定なし"}
     </p>
   );
 }
@@ -24,33 +24,35 @@ export default function SharePanel({ state: { html, title, url }, assets }: { st
   const { description, card, tags, title: found } = useMemo(() => readShare(html, title), [html, title]);
   const path = url.split(/[?#]/)[0];
   return (
-    <div className="space-y-4 p-3">
-      <section className="space-y-1.5">
-        <h4 className={HEADING}>検索結果</h4>
-        <div className="rounded-lg border border-border bg-background p-3">
-          <p className="break-all text-xs text-muted-foreground">
-            {HOST}
-            {path === "/" ? "" : path}
-          </p>
-          <p className={`mt-0.5 break-words text-base ${found ? "text-primary" : "text-muted-foreground"}`}>
-            {found ?? "（titleがありません）"}
-          </p>
-          <p className="mt-0.5 line-clamp-3 break-words text-xs leading-relaxed text-foreground">
-            {description ?? "（descriptionがありません。検索エンジンが、本文から文を選びます）"}
-          </p>
-        </div>
-      </section>
-      <section className="space-y-1.5">
-        <h4 className={HEADING}>SNSのカード</h4>
-        <div className="max-w-80 overflow-hidden rounded-lg border border-border bg-background">
-          <CardImage url={card.image} assets={assets} />
-          <div className="border-t border-border p-3">
-            <p className="text-xs text-muted-foreground">{card.siteName ?? HOST}</p>
-            <p className="mt-0.5 line-clamp-2 break-words text-sm font-bold text-foreground">{card.title ?? "（題がありません）"}</p>
-            <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">{card.description ?? "（説明がありません）"}</p>
+    <div className="@container space-y-4 p-3">
+      <div className="grid gap-x-3 gap-y-4 @xs:grid-cols-2">
+        <section className="min-w-0 space-y-1.5">
+          <h4 className={HEADING}>検索結果</h4>
+          <div className="rounded-lg border border-border bg-background p-3">
+            <p className="break-all text-xs text-muted-foreground">
+              {HOST}
+              {path === "/" ? "" : path}
+            </p>
+            <p className={`mt-0.5 break-words text-base ${found ? "text-primary" : "text-muted-foreground"}`}>
+              {found ?? "（titleなし）"}
+            </p>
+            <p className="mt-0.5 line-clamp-3 break-words text-xs leading-relaxed text-foreground">
+              {description ?? "（descriptionなし。検索エンジンが、本文から選びます）"}
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
+        <section className="min-w-0 space-y-1.5">
+          <h4 className={HEADING}>SNSのカード</h4>
+          <div className="max-w-56 overflow-hidden rounded-lg border border-border bg-background">
+            <CardImage url={card.image} assets={assets} />
+            <div className="border-t border-border px-3 py-2">
+              <p className="text-xs text-muted-foreground">{card.siteName ?? HOST}</p>
+              <p className="mt-0.5 line-clamp-2 break-words text-sm font-bold text-foreground">{card.title ?? "（題なし）"}</p>
+              <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">{card.description ?? "（説明なし）"}</p>
+            </div>
+          </div>
+        </section>
+      </div>
       <section className="space-y-1.5">
         <h4 className={HEADING}>もとになった&lt;head&gt;の中身</h4>
         {tags.length === 0 ? (

@@ -89,7 +89,7 @@ export default function Hero() {
       alt="ヒーローイメージ"
       // width と height は自動で設定される
       placeholder="blur"  // ぼかしプレースホルダー（自動生成）
-      preload             // LCP の画像は先に読み込む（15 までは priority）
+      preload             // LCPの画像は先に読み込む（15まではpriority）
     />
   );
 }
@@ -142,7 +142,7 @@ export function HeroBanner() {
         fill                          // 親要素を埋める
         style={{ objectFit: 'cover' }} // 比率を保ってトリミング
         sizes="100vw"                 // ビューポート幅いっぱい
-        preload                        // ファーストビューの画像（15 までは priority）
+        preload                        // ファーストビューの画像（15まではpriority）
       />
       {/* 画像の上にテキストを重ねる */}
       <div className="relative z-10 flex items-center justify-center h-full">

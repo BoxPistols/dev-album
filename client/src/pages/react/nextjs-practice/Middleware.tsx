@@ -367,12 +367,12 @@ export default withAuth(
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  // リクエストヘッダーを追加（Server Component で読める）
+  // リクエストヘッダーを追加（Server Componentで読める）
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-pathname', request.nextUrl.pathname);
   requestHeaders.set('x-request-id', crypto.randomUUID());
 
-  // Cookie を読む
+  // Cookieを読む
   const theme = request.cookies.get('theme')?.value;
   if (theme) {
     requestHeaders.set('x-theme', theme);
