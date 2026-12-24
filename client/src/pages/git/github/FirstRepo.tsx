@@ -8,6 +8,7 @@ import OSToggle from '@/components/OSToggle';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
 import StepBadge from '@/components/StepBadge';
+import GitTerminal from '@/features/git/ui/GitTerminal';
 
 
 /**
@@ -60,6 +61,13 @@ export default function FirstRepo() {
         <div className="mb-12 flex justify-center">
           <OSToggle />
         </div>
+
+        <section className="mb-12">
+          <h2 className="text-3xl font-sans font-bold text-foreground mb-6">
+            このページで試す
+          </h2>
+          <GitTerminal id="first-repo" />
+        </section>
 
         {/* What is Repository */}
         <section className="mb-12">

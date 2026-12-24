@@ -7,6 +7,9 @@ import WhyNowBox from '@/components/WhyNowBox';
 import { useLocation } from 'wouter';
 import StepBadge from '@/components/StepBadge';
 
+/** 解いた記録のキーになるので、間のスペースも含めて字を変えない */
+const CHALLENGE_TITLE = `Markdown${' '}で自己紹介を書いてみよう`;
+
 /**
  * GitHub 基礎 - Markdown 入門
  * デザイン方針: ジャーニーマップ
@@ -50,6 +53,27 @@ export default function MarkdownGuide() {
             ChatGPT や Claude の回答も Markdown で書かれているため、基本的な記法を知っておくと読みやすくなります。
           </p>
         </WhyNowBox>
+
+        {/* コーディングチャレンジ */}
+        <section className="mb-12">
+          <h2 className="text-3xl font-sans font-bold text-foreground mb-6">
+            まず書いてみる
+          </h2>
+          <CodingChallenge
+            title={CHALLENGE_TITLE}
+            description="空欄（___）に記号を入れてください。1行目は見出しの#、名前の前後は太字の**、その下は箇条書きの-です。書いたそばから、プレビューが変わります。埋めたら、中身も自由に書き換えてみてください。"
+            initialCode={`___ 自己紹介\n\n___名前___: テスト太郎\n\n___ Gitを学習中\n- Markdownが書けるようになった`}
+            answer={`# 自己紹介\n\n**名前**: テスト太郎\n\n- Gitを学習中\n- Markdownが書けるようになった`}
+            hints={[
+              '見出しは # の後にスペースを入れて書きます',
+              '箇条書きは - の後にスペースを入れて書きます',
+              '太字は **テキスト** のように、アスタリスク2つで囲みます',
+            ]}
+            keywords={['#', '**', '-']}
+            preview
+            previewType="markdown"
+          />
+        </section>
 
         {/* Why Markdown */}
         <section className="mb-12">
@@ -519,7 +543,7 @@ export default function MarkdownGuide() {
               Markdown には「標準の記法」と「拡張記法」があります。太字・斜体・リンク・コードブロックはほぼどこでも使えますが、見出しやリストのように対応状況がプラットフォームによって変わる記法もあります（Slack の mrkdwn には見出しとリストに対応する記法がありません）。
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="サービスごとの対応する記法">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-border bg-muted/50">
@@ -533,52 +557,52 @@ export default function MarkdownGuide() {
                 <tbody className="text-muted-foreground">
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">見出し（#）</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-red-600 dark:text-red-400">非対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-red-700 dark:text-red-300">非対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">太字・斜体</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">コードブロック</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">テーブル</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                     <td className="px-4 py-3 text-center text-amber-700 dark:text-amber-400">独自形式</td>
-                    <td className="px-4 py-3 text-center text-red-600 dark:text-red-400">非対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-red-700 dark:text-red-300">非対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">チェックボックス</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                     <td className="px-4 py-3 text-center text-amber-700 dark:text-amber-400">独自形式</td>
-                    <td className="px-4 py-3 text-center text-red-600 dark:text-red-400">非対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-red-700 dark:text-red-300">非対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="px-4 py-3 font-medium text-foreground">取り消し線</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3 font-medium text-foreground">数式（LaTeX）</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
-                    <td className="px-4 py-3 text-center text-red-600 dark:text-red-400">非対応</td>
-                    <td className="px-4 py-3 text-center text-green-600 dark:text-green-400">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
+                    <td className="px-4 py-3 text-center text-red-700 dark:text-red-300">非対応</td>
+                    <td className="px-4 py-3 text-center text-green-700 dark:text-green-300">対応</td>
                   </tr>
                 </tbody>
               </table>
@@ -640,7 +664,7 @@ export default function MarkdownGuide() {
               よく使う記法をまとめました。最初はこの表を見ながら書いてみてください。
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="よく使う記法">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-border bg-muted/50">
@@ -707,24 +731,6 @@ export default function MarkdownGuide() {
           </div>
         </section>
 
-        {/* コーディングチャレンジ */}
-        <section className="mb-12">
-          <CodingChallenge
-            title="Markdown で自己紹介を書いてみよう"
-            description="以下の要素を含む Markdown を書いてください：見出し（# または ##）、箇条書きリスト（- で始まる項目を2つ以上）、太字（**テキスト**）。内容は自由です。"
-            initialCode={`___ 自己紹介  # ← ここを埋める（見出し記号）\n\n___名前___: テスト太郎  # ← ここを埋める（太字記号）\n\n___ Git を学習中  # ← ここを埋める（箇条書き記号）\n- Markdown が書けるようになった`}
-            answer={`# 自己紹介\n\n**名前**: テスト太郎\n\n- Git を学習中\n- Markdown が書けるようになった`}
-            hints={[
-              '見出しは # の後にスペースを入れて書きます',
-              '箇条書きは - の後にスペースを入れて書きます',
-              '太字は **テキスト** のように、アスタリスク2つで囲みます',
-            ]}
-            keywords={['#', '**', '-']}
-            preview
-            previewType="markdown"
-          />
-        </section>
-
         {/* Completion */}
         <section className="mb-12">
           <InfoBox type="success" title="Markdown 入門完了！">
@@ -733,9 +739,9 @@ export default function MarkdownGuide() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/github/first-repo')}>戻る</Button>
-          <Button className="gap-2" onClick={() => navigate('/git/markdown-prompt/prompt-engineering')}>
+          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/markdown-prompt/prompt-engineering')}>
             次へ：プロンプトエンジニアリング入門
             <ArrowRight size={20} />
           </Button>

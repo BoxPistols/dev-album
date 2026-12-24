@@ -517,14 +517,14 @@ alias gic='gh issue create'`}
         <div className="flex gap-4 mt-16 pt-8 border-t border-border">
           <Button
             variant="outline"
-            onClick={() => navigate('/git/advanced/wsl2-ssh')}
+            onClick={() => navigate(selectedOS === 'mac' ? '/git/react/modify' : '/git/advanced/wsl2-ssh')}
             className="flex items-center gap-2"
           >
             <ChevronLeft className="w-4 h-4" />
             前へ
           </Button>
           <Button
-            onClick={() => navigate('/git/advanced/integration')}
+            onClick={() => navigate('/git/advanced/linux-basics')}
             className="ml-auto flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             次へ

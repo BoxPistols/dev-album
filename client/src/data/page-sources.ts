@@ -11,6 +11,7 @@ import {
   type Source,
 } from "./sources";
 import { API_SOURCES } from "./sources-api";
+import { GIT_SOURCES } from "./sources-git";
 import { GO_SOURCES } from "./sources-go";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
@@ -53,6 +54,7 @@ function buildPageSources(): PageSourceData {
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...API_SOURCES,
+    ...GIT_SOURCES,
     ...THREEJS_SOURCES,
     ...UX_DESIGN_SOURCES,
     ...VUE_SOURCES,

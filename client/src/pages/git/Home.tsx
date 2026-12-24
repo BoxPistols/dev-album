@@ -1,8 +1,14 @@
 import { ArrowRight, CheckCircle2, Zap, Users, BookOpen, Keyboard, BrainCircuit, Rocket, Globe, Search, Settings, Code2, Terminal, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useOS } from '@/contexts/OSContext';
-import { modKey, navModKey } from '@/lib/keyLabels';
+import { modKey } from '@/lib/keyLabels';
+import { getManualPages, sections } from '@/lib/navigation';
 import { useLocation } from 'wouter';
+import GitTerminal from '@/features/git/ui/GitTerminal';
+
+const PAGES = getManualPages('git');
+const pagesOf = (sectionId: string) =>
+  PAGES.filter((page) => page.sectionId === sectionId);
 
 /**
  * ホームページ - ランディング
@@ -18,40 +24,39 @@ export default function Home() {
       number: 1,
       title: '環境準備',
       description: 'Cursor、Git、Node.js をインストール',
-      duration: '30分',
+      sectionId: 'environment',
       icon: '⚙️',
     },
     {
       number: 2,
       title: 'GitHub 基礎',
       description: 'アカウント作成と初期設定',
-      duration: '20分',
+      sectionId: 'github-basics',
       icon: '🔐',
     },
     {
       number: 3,
       title: 'Git ワークフロー',
       description: 'Commit、Push、Pull を実践',
-      duration: '40分',
+      sectionId: 'git-workflow',
       icon: '🔄',
     },
     {
       number: 4,
       title: 'React 実践',
       description: 'コンポーネント作成と Git 管理',
-      duration: '45分',
+      sectionId: 'react-practice',
       icon: '⚛️',
     },
   ];
 
-  // 総学習時間は learningPath の duration から出す。手で書くと、
-  // 各ステップの時間を変えたときに合計だけが古いまま残る（実際に 30 分ずれていた）。
-  const totalMinutes = learningPath.reduce(
-    (sum, step) => sum + Number.parseInt(step.duration, 10),
-    0,
+  // 学習フローの4つのほかに続くセクション。並びとページ数はnavigation.tsから出す
+  const furtherSections = sections.filter(
+    ({ id, manualId }) =>
+      manualId === 'git' &&
+      id !== 'git-intro' &&
+      !learningPath.some((step) => step.sectionId === id),
   );
-  const totalHours = Math.floor(totalMinutes / 60);
-  const totalRemainder = totalMinutes % 60;
 
   const benefits = [
     {
@@ -72,7 +77,7 @@ export default function Home() {
     {
       icon: <BookOpen className="w-6 h-6" />,
       title: 'わかりやすい',
-      description: 'スクリーンショット付きの詳細ガイド',
+      description: '手順・コマンド・出力の例を、順番に沿って並べています',
     },
   ];
 
@@ -96,10 +101,10 @@ export default function Home() {
 
   const shortcuts = [
     { keys: `${modKey(isMac)}+K`, description: 'ページ検索' },
-    { keys: `${navModKey(isMac)}+↓`, description: '次のページへ移動' },
-    { keys: `${navModKey(isMac)}+↑`, description: '前のページへ移動' },
-    { keys: `Shift+${navModKey(isMac)}+↓`, description: '次のセクションへ移動' },
-    { keys: `Shift+${navModKey(isMac)}+↑`, description: '前のセクションへ移動' },
+    { keys: `${modKey(isMac)}+→`, description: '次のページへ移動' },
+    { keys: `${modKey(isMac)}+←`, description: '前のページへ移動' },
+    { keys: `${modKey(isMac)}+Shift+D`, description: '配色（ライト・ダーク）の切り替え' },
+    { keys: isMac ? '⌘+↑' : 'Home', description: 'ページの先頭へ移動' },
   ];
 
   return (
@@ -108,8 +113,8 @@ export default function Home() {
       <section className="pt-20 pb-16 px-4 md:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex items-center justify-center gap-3 mb-6 flex-wrap">
-            <div className="inline-block px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20">
-              <span className="text-secondary font-medium text-sm">はじめての開発入門</span>
+            <div className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+              <span className="text-primary font-medium text-sm">はじめての開発入門</span>
             </div>
             <div className="inline-block px-3 py-1.5 rounded-full bg-muted border border-border">
               <span className="text-muted-foreground font-mono text-xs">v1.1.0</span>
@@ -125,7 +130,7 @@ export default function Home() {
             コーディング未経験でも、ステップバイステップで GitHub と React を習得できます。実践的な開発体験を通じて、自信を持って開発に参加できるようになります。
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <Button
               size="lg"
               className="gap-2"
@@ -136,13 +141,19 @@ export default function Home() {
             </Button>
           </div>
 
-          {/* Learning Duration */}
-          <div className="inline-block bg-card border border-border rounded-lg px-6 py-3">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">総学習時間：</span> 約 {totalHours} 時間
-              {totalRemainder > 0 && ` ${totalRemainder} 分`}
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground">
+            このマニュアルは全{PAGES.length}ページです。どのページからでも始められます。
+          </p>
+        </div>
+      </section>
+
+      {/* 触れる端末 */}
+      <section className="pb-16 px-4 md:px-8">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-sans font-bold text-foreground mb-4">
+            いますぐ、Gitを触ってみる
+          </h2>
+          <GitTerminal id="home" isSmall />
         </div>
       </section>
 
@@ -183,14 +194,6 @@ export default function Home() {
             <div className="mb-6">
               <h4 className="font-semibold text-foreground text-sm mb-3">プレビューの種類</h4>
               <ul className="space-y-3 text-sm text-muted-foreground">
-                <li className="flex items-start gap-3">
-                  <Terminal className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-medium text-foreground">Git コマンドシミュレーター</span>
-                    <span className="mx-1">—</span>
-                    <span>Git コマンドを入力すると、仮想ファイルシステム上でリアルな実行結果がターミナル風に表示されます。実際の環境を使わずにコマンドの動きを確認できます。</span>
-                  </div>
-                </li>
                 <li className="flex items-start gap-3">
                   <Code2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <div>
@@ -262,6 +265,19 @@ export default function Home() {
             </div>
           </div>
 
+          {/* 練習用の端末の使い方 — 全幅カード */}
+          <div className="bg-card border border-border rounded-xl p-6 md:p-8 hover:shadow-md transition-shadow mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+                <Terminal className="w-5 h-5" />
+              </div>
+              <h3 className="font-semibold text-foreground text-lg">練習用の端末の使い方</h3>
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              このページの上のほうにある端末と同じものが、Gitワークフローなどのページにもあります。Gitのコマンドを打ってEnterを押すと、本物のGitと同じ形の結果が返り、作業ツリー・ステージ・コミットの履歴・GitHubの図がすぐ変わります。ブラウザの中だけで動くので、手元のファイルやGitHubには影響しません。
+            </p>
+          </div>
+
           {/* 3列グリッド: ショートカット・検索・画面設定 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
@@ -274,14 +290,9 @@ export default function Home() {
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">←</kbd>
-                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">→</kbd>
+                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">{modKey(isMac)}+←</kbd>
+                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">{modKey(isMac)}+→</kbd>
                   <span>前後のページに移動</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">Shift+←</kbd>
-                  <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">Shift+→</kbd>
-                  <span>前後のセクションに移動</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono shrink-0">{modKey(isMac)}+K</kbd>
@@ -429,7 +440,7 @@ export default function Home() {
                 )}
 
                 {/* Card */}
-                <div className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-shadow">
+                <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
                   {/* Step Number */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
@@ -447,14 +458,41 @@ export default function Home() {
                     {step.description}
                   </p>
 
-                  {/* Duration Badge */}
-                  <div className="inline-block px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium">
-                    {step.duration}
-                  </div>
+                  <Button
+                    variant="outline"
+                    className="gap-2"
+                    onClick={() => navigate(pagesOf(step.sectionId)[0].path)}
+                  >
+                    {pagesOf(step.sectionId)[0].title}から始める
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    全{pagesOf(step.sectionId).length}ページ
+                  </p>
                 </div>
               </div>
             ))}
           </div>
+
+          <h3 className="mt-10 text-lg font-semibold text-foreground">
+            ほかのセクション
+          </h3>
+          <ul className="mt-3 flex flex-wrap gap-3">
+            {furtherSections.map(({ id, title }) => (
+              <li key={id}>
+                <Button
+                  variant="outline"
+                  className="h-auto min-h-11 gap-2 whitespace-normal text-left"
+                  onClick={() => navigate(pagesOf(id)[0].path)}
+                >
+                  {title}
+                  <span className="text-xs text-muted-foreground">
+                    {pagesOf(id).length}ページ
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

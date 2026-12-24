@@ -5,10 +5,12 @@ import MermaidDiagram from '@/components/MermaidDiagram';
 import InfoBox from '@/components/InfoBox';
 import CodingChallenge from '@/components/CodingChallenge';
 import WhyNowBox from '@/components/WhyNowBox';
+import PageSourcesSection from '@/components/PageSourcesSection';
 import OSToggle from '@/components/OSToggle';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
 import StepBadge from '@/components/StepBadge';
+import GitTerminal from '@/features/git/ui/GitTerminal';
 
 
 /**
@@ -58,6 +60,13 @@ export default function BranchWorkflow() {
         <div className="mb-12 flex justify-center">
           <OSToggle />
         </div>
+
+        <section className="mb-12">
+          <h2 className="text-3xl font-sans font-bold text-foreground mb-6">
+            このページで試す
+          </h2>
+          <GitTerminal id="branch" />
+        </section>
 
         {/* What is Branch */}
         <section className="mb-12">
@@ -465,6 +474,47 @@ export default function BranchWorkflow() {
           </div>
         </section>
 
+        {/* Conflict */}
+        <section className="mb-12">
+          <h2 className="text-3xl font-sans font-bold text-foreground mb-6">
+            コンフリクト（競合）を直す
+          </h2>
+          <div className="space-y-6">
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              2つのブランチで同じ行を別々に書き換えていると、Gitはどちらを残すかを決められず、マージの途中で止まります。止まったファイルには両方の行が印付きで書き込まれているので、残す形に直してからコミットします。
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table className="w-full text-sm">
+                <caption className="sr-only">競合したファイルに書き込まれる印</caption>
+                <thead>
+                  <tr className="border-b border-border bg-muted text-left text-foreground">
+                    <th scope="col" className="px-4 py-3 font-semibold">印</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">間に入っているもの</th>
+                  </tr>
+                </thead>
+                <tbody className="text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <td className="px-4 py-3"><code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></td>
+                    <td className="px-4 py-3">ここから「=======」までが、いまいるブランチの行</td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <td className="px-4 py-3"><code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">=======</code></td>
+                    <td className="px-4 py-3">2つの境目</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3"><code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/title</code></td>
+                    <td className="px-4 py-3">「=======」からここまでが、取り込むブランチの行</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <GitTerminal id="conflict" />
+            <InfoBox type="info" title="いったんやめて、マージの前に戻す">
+              直し方に迷ったら、マージをコミットする前なら、「git merge --abort」で始める前の状態に戻せます。マージを始めたときにコミットしていなかった変更は、戻らないことがあるので、先にコミットしておきます。
+            </InfoBox>
+          </div>
+        </section>
+
         {/* コーディングチャレンジ */}
         <section className="mb-12">
           <CodingChallenge
@@ -482,6 +532,8 @@ export default function BranchWorkflow() {
           />
         </section>
 
+        <PageSourcesSection path="/git/workflow/branch" />
+
         {/* Completion */}
         <section className="mb-12">
           <InfoBox type="success" title="ブランチの基本習得！">
@@ -490,9 +542,9 @@ export default function BranchWorkflow() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/workflow/history')}>戻る</Button>
-          <Button className="gap-2" onClick={() => navigate('/git/github-actions/intro')}>
+          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/github-actions/intro')}>
               次へ：GitHub Actions と CI/CD 入門
 
               <ArrowRight size={20} />
