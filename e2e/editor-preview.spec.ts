@@ -50,6 +50,49 @@ test.describe('CodingChallenge プレビュー', () => {
     await inputs.nth(3).fill('different123');
     await frame.getByRole('button', { name: 'アカウントを作成' }).click();
     await expect.poll(() => messages).toEqual(['パスワードが一致しません']);
+
+    // 一致させて送ると結果が出る。結果にはパスワードを出さない
+    await inputs.nth(3).fill('password123');
+    await frame.getByRole('button', { name: 'アカウントを作成' }).click();
+    await expect.poll(() => messages.length).toBe(2);
+    expect(messages[1]).toContain('user@example.com');
+    expect(messages[1]).not.toContain('password123');
+  });
+
+  test('枠の中のリンク: 移動の代わりに行き先を出し、外のページは枠の中に開かない', async ({ page }) => {
+    let outside = 0;
+    await page.route('https://example.com/**', (route) => {
+      outside += 1;
+      return route.fulfill({ contentType: 'text/html', body: '<h1>外のページ</h1>' });
+    });
+    await page.goto('/training');
+    const card = page.locator('textarea').first();
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await card.fill("function App() { return <a href='https://example.com/form'>外へのリンク</a>; }");
+    const frame = page.frameLocator('iframe[title="プレビュー"]').first();
+    await frame.getByRole('link', { name: '外へのリンク' }).click();
+    await expect(frame.getByRole('status')).toContainText('リンク先: https://example.com/form');
+    await expect(frame.getByRole('link', { name: '外へのリンク' })).toBeVisible();
+
+    // ページの中の場所へのリンクは、結果を残したまま、その欄へ移る
+    await card.fill("function App() { return <div><a href='#mail'>メール欄へ</a><div style={{ height: 2000 }} /><input id='mail' aria-label='メール' /></div>; }");
+    await frame.getByRole('link', { name: 'メール欄へ' }).click();
+    await expect(frame.getByRole('textbox', { name: 'メール' })).toBeFocused();
+    await expect(frame.getByRole('textbox', { name: 'メール' })).toBeInViewport();
+
+    // コードから移動しようとしても、ページ側の決まりで止まる
+    const blocked = page.evaluate(
+      () =>
+        new Promise<string>((resolve) => {
+          document.addEventListener('securitypolicyviolation', (event) => resolve(event.effectiveDirective), {
+            once: true,
+          });
+        }),
+    );
+    await card.fill("function App() { return <button onClick={() => { location.href = 'https://example.com/form'; }}>移動</button>; }");
+    await frame.getByRole('button', { name: '移動' }).click();
+    expect(await blocked).toBe('frame-src');
+    expect(outside).toBe(0);
   });
 
   test('Three.js Scene: 書き換えられるコードの枠に、3Dのキャンバスが表示される', async ({ page }) => {

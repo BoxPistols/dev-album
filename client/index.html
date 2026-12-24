@@ -5,6 +5,9 @@
     <meta charset="UTF-8" />
     <!-- maximum-scale は付けない。ピンチズームを止めると WCAG 1.4.4 を満たせない -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ページの中の枠（iframe）に開けるのを、自分のサイトだけにする。結果の枠はフォームの送信を許すので、
+         枠の中のリンクから外のページへ移ると、そこで入力した内容を送れてしまう -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'self'" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- index.cssの@importで読むと、CSSの取得が終わるまでフォントのCSSを取りに行けない。

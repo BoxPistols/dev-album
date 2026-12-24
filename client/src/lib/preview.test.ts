@@ -38,6 +38,10 @@ describe("プレビューの枠の許可", () => {
     const csp = buildPreviewHtml("function App() { return null; }", "").match(/Content-Security-Policy" content="([^"]+)"/)?.[1];
     expect(csp).toContain("form-action 'none'");
   });
+
+  it("外のページを、枠の中に開かせない", () => {
+    expect(readFileSync(join(import.meta.dirname, "../../index.html"), "utf8")).toContain("frame-src 'self'");
+  });
 });
 
 describe("buildPreviewHtml (JSX/TSX)", () => {
