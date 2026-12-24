@@ -441,7 +441,7 @@ export function StyledPage() {
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-of-type()</code> を使います。
                 v6.0〜v6.2では、Server Componentに書けず、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>とレジストリの両方が要りました。
                 v6.7でも、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>のファイルに書いてレジストリを置かないと、最初のHTMLにスタイルが入りません（6.7.0で確かめました）。
-                v7（2026年12月時点でアルファ）は<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>が不要なまま、インラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<html>'}</code>を包むレジストリ経由でスタイルを出す方式になります。
+                v7（2026年12月時点でプレリリース）は<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>が不要なまま、インラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<html>'}</code>を包むレジストリ経由でスタイルを出す方式になります。
               </p>
             </InfoBox>
           </section>
@@ -510,7 +510,7 @@ export function EmotionExample() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">スタイリング手法の比較まとめ</h2>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="スタイリング手法の比較">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">
@@ -535,7 +535,7 @@ export function EmotionExample() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">styled-components</td>
-                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0 以降）</td>
+                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0以降）</td>
                     <td className="p-3 text-foreground/80">Server Componentなら不要（v6.3〜v6.7）、'use client'ならRegistryが要る。v7は必要</td>
                     <td className="p-3 text-foreground/80">やや大きい</td>
                   </tr>

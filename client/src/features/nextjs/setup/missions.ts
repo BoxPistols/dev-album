@@ -24,7 +24,7 @@ export const SETUP_MISSIONS: readonly SetupMission[] = [
     id: "src",
     text: "「src/の中に入れる」をYesにして、`page.tsx`がどこへ移るかを見る",
     note: "`app/`だけが`src/`の中へ移りました。`public/`と設定のファイルは、外側に残ります。",
-    done: ({ answers, open }) => answers.src === "yes" && open.startsWith("src/app/page."),
+    done: ({ answers }) => answers.src === "yes",
   },
   {
     id: "css",

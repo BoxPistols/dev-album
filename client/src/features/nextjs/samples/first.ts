@@ -80,7 +80,7 @@ export default function Home() {
 export const FIRST_EDIT: NextSample = {
   id: "first-edit",
   title: "1行書き換えて、画面を変える",
-  lead: "`app/page.tsx`が、`/`の画面です。書き換えると、サーバーが画面を作り直して、右の小さなブラウザに届けます。",
+  lead: "`app/page.tsx`が、`/`の画面です。書き換えると、サーバーが画面を作り直して、小さなブラウザに届けます。",
   files: {
     "app/layout.tsx": ROOT_LAYOUT,
     "app/page.tsx": FIRST_PAGE,
@@ -116,6 +116,7 @@ export const FIRST_EDIT: NextSample = {
       "作りました。</p>\n      <LikeButton />\n",
     ),
   },
+  note: "開発サーバー（`next dev`）をまねた枠です。`next build`で作ると、この画面は前もって作られ、時刻はビルドしたときのまま変わりません。`create-next-app`の既定（Cache Componentsが有効）では、`new Date()`の行にエラーが出ます（どちらも16.5.3で確かめました）。",
 };
 
 const STATS_PAGE = `export default async function StatsPage() {
@@ -222,12 +223,12 @@ export default function RootLayout({
     },
     {
       id: "isr",
-      text: "`/blog`を開き、60秒進めてから、続けて2回開く。1回目と2回目の件数を比べる",
-      note: "1回目は古い画面を先に返し、その裏で作り直しました。新しい件数が見えるのは、次に開いたときです。",
+      text: "`/blog`を開き、「1分進める」を押してから、再読み込みを2回する。1回目と2回目の件数を比べる",
+      note: "1回目は古い画面を先に返し、その裏で作り直しました。リンクで移ったときは、ブラウザが覚えている画面が出ます。",
       done: (state) =>
         logged(state, ({ kind, cache, text, url }) => kind === "cache" && cache === "stale" && text === "page" && url === "/blog") &&
         lastRequest(state).some(({ cache, text, url }) => cache === "hit" && text === "page" && url === "/blog"),
-      steps: [{ go: "/blog" }, { clock: 60 }, { go: "/blog" }, { wait: 500 }, { go: "/blog" }],
+      steps: [{ go: "/blog" }, { clock: 60 }, { reload: true }, { wait: 500 }, { reload: true }],
     },
     {
       id: "ssg",
@@ -331,7 +332,7 @@ export const SETUP_FIRST_PAGE: NextSample = {
       text: "`<html lang=\"en\">`を、日本語のページを表す`ja`に直す",
       note: "読み上げソフトは、`lang`を見て、どの言語の声で読むかを決めます。",
       done: ({ files, visits, problems }) =>
-        visits.length > 0 && problems.length === 0 && /<html\s+lang="ja"/.test(files["app/layout.tsx"] ?? ""),
+        visits.length > 0 && problems.length === 0 && /<html\b[^>]*\slang=\{?\s*["'`]ja/.test(files["app/layout.tsx"] ?? ""),
       steps: [{ go: "/" }],
     },
     {

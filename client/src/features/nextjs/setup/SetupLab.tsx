@@ -5,7 +5,7 @@ import LabFrame from "@/features/course/ui/LabFrame";
 import FileTree from "../ui/FileTree";
 import InlineCode from "../ui/InlineCode";
 import Missions from "../ui/Missions";
-import { NEWS, PANE } from "../ui/styles";
+import { NEWS, NEWS_ROOM, PANE } from "../ui/styles";
 import { SETUP_MISSIONS } from "./missions";
 import { isPicture, roleOf } from "./roles";
 import recorded from "./scaffold.json";
@@ -84,7 +84,7 @@ export default function SetupLab() {
     >
       <Missions missions={SETUP_MISSIONS} achieved={achieved} />
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="space-y-4 rounded-xl border border-border bg-card p-3">
+        <div className={`space-y-4 rounded-xl border border-border bg-card p-3 ${NEWS_ROOM}`}>
           {QUESTIONS.map((question) => (
             <Ask
               key={question.id}
@@ -113,7 +113,7 @@ export default function SetupLab() {
               problems={[]}
               active={open}
               onOpen={(path) => show(answers, path)}
-              height={380}
+              height={420}
             />
             <p className="border-t border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               「変更」の印は、おすすめの既定と中身が違うファイルに付きます。

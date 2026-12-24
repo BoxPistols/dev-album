@@ -33,6 +33,18 @@ export const PROBLEMS = {
     (tag) =>
       `<${tag}>を閉じるタグがそろっていません。</${tag}>を、同じ深さのところに書きます。`,
   ),
+  "css-brace": entry(
+    "build",
+    (m) => m,
+    () =>
+      "CSSの{と}の数が合っていません。このまとまりの終わりに}を足すか、余った}を消します。",
+  ),
+  "tailwind-css": entry(
+    "browser",
+    (m) => m,
+    () =>
+      "TailwindがCSSを読む途中で止まりました。:と;の書き忘れや、@applyに書いたクラスの名前を確かめます。",
+  ),
   "module-not-found": entry(
     "build",
     (spec) => `Module not found: Can't resolve '${spec}'`,
@@ -475,6 +487,9 @@ function reactArgs(raw: string): string {
 const DEFINED_ONLY_IN_BROWSER =
   /^(window|document|localStorage|sessionStorage|alert) is not defined$/;
 
+/** 画面の中のTailwindが、CSSを読むときに投げる文の書き出し */
+const TAILWIND_MESSAGE = /^(Cannot apply |Invalid (custom property|declaration)|Unterminated string|`@\w)/;
+
 /** ReactやJavaScriptが出した文から、一覧のどれに当たるかを探す */
 export function explainMessage(
   raw: string,
@@ -495,5 +510,6 @@ export function explainMessage(
   const uncallable = /^([\w$.]+) is not a function$/.exec(raw);
   if (uncallable) return { code: "not-a-function", name: uncallable[1] };
   if (/^Cannot read properties of (undefined|null) \(reading '[^']+'\)$/.test(raw)) return { code: "read-empty", name: raw };
+  if (TAILWIND_MESSAGE.test(raw)) return { code: "tailwind-css", name: raw };
   return { code: "unknown", name: raw };
 }

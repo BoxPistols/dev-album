@@ -312,7 +312,8 @@ export default function BlogPage() {
       done: (state) =>
         opened(state, "/about") &&
         state.url === "/about" &&
-        /startsWith|segment/i.test(state.files["components/nav.tsx"] ?? "") &&
+        // はじめのコードでも/aboutの印は合うので、比べ方を変えたことも見る
+        /startsWith|segment|includes|indexOf|split|slice|match|test\(/i.test(state.files["components/nav.tsx"] ?? "") &&
         marked(state).join() === "このサイトについて",
       steps: [{ go: "/about" }],
     },

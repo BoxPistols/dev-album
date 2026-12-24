@@ -76,6 +76,10 @@ describe("ミッション", () => {
     expect(doneAt({}, "app/page.tsx")).toEqual([]);
   });
 
+  it("src/の中に入れるミッションは、別のファイルを開いたままでも達成する", () => {
+    expect(doneAt({ src: "yes" }, "next.config.ts")).toEqual(["src"]);
+  });
+
   it("書いてあるとおりに操作すると達成し、開くファイルは本当にできる", () => {
     const steps: [string, Partial<Answers>, string][] = [
       ["layout", {}, "app/layout.tsx"],

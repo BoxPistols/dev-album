@@ -6,6 +6,8 @@ import type { NextSample } from "../core/types";
 import { openLab, type Lab } from "../testing/harness";
 import { checkBand } from "../timeline/core";
 import type { BandSample } from "../timeline/types";
+import { SETUP_FIRST_PAGE } from "./first";
+import { LAYOUT_ACTIVE } from "./layout";
 
 /**
  * すべての見本を、画面と同じ仕組みで動かして確かめる。
@@ -70,5 +72,34 @@ describe("見本を動かす", () => {
       for (const step of steps) await lab.run(step);
       expect([...lab.achieved()], `${id}: ${lab.state().url} ${lab.state().text}`).toContain(id);
     }
+  });
+});
+
+describe("答えと違う、正しい書き方", () => {
+  const NAV = "components/nav.tsx";
+  const FIRST = "const isActive = pathname === href;";
+
+  it.each([
+    'const isActive = href === "/" ? pathname === "/" : pathname.includes(href);',
+    'const isActive = href === `/${pathname.split("/")[1]}`;',
+    'const isActive = pathname === href || pathname.indexOf(`${href}/`) === 0;',
+  ])("記事でも「ブログ」に印を付ける: %s", async (code) => {
+    lab = await openLab(LAYOUT_ACTIVE);
+    expect(LAYOUT_ACTIVE.files[NAV]).toContain(FIRST);
+    // はじめのコードのまま/aboutを開いても、達成にしない
+    await lab.run({ go: "/about" });
+    expect([...lab.achieved()]).toEqual([]);
+    await lab.run({ edit: { [NAV]: LAYOUT_ACTIVE.files[NAV].replace(FIRST, code) } });
+    await lab.run({ go: "/blog/spring" });
+    await lab.run({ go: "/about" });
+    expect(lab.achieved()).toEqual(new Set(["child", "home"]));
+  });
+
+  it.each(["<html lang='ja'>", '<html lang={"ja"}>', '<html className="page" lang="ja-JP">'])("言語を日本語にする: %s", async (tag) => {
+    const path = "app/layout.tsx";
+    lab = await openLab(SETUP_FIRST_PAGE);
+    await lab.run({ edit: { [path]: SETUP_FIRST_PAGE.files[path].replace('<html lang="en">', tag) } });
+    await lab.run({ go: "/" });
+    expect([...lab.achieved()]).toContain("lang");
   });
 });

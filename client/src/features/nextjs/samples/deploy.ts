@@ -91,7 +91,7 @@ export const ENV_PUBLIC: NextSample = {
     {
       id: "leak",
       text: "`components/read-button.tsx`の`<div>`の中に`<p>{process.env.SECRET_KEY}</p>`を書き、「ブラウザに届いた物」のHTMLで値を探す。見つけたら消す",
-      note: "ブラウザの部品も、最初のHTMLはサーバーで作られます。接頭辞が無くても、画面に書いた値はHTMLに入り、だれでも読めます。",
+      note: "ブラウザの部品も、最初のHTMLはサーバーで作られます。接頭辞が無くても、画面に書いた値はHTMLに入り、だれでも読めます。ブラウザの側では空になるので、食い違いの注意も出ます。",
       done: ({ delivered }) => delivered.html.some(({ text }) => text.includes("himitsu-0123")),
       steps: [
         {

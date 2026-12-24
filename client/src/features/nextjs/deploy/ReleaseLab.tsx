@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import LabFrame from "@/features/course/ui/LabFrame";
 import Missions from "../ui/Missions";
-import { NEWS, PANE } from "../ui/styles";
+import { NEWS, NEWS_ROOM, PANE } from "../ui/styles";
 import {
   API_VALUES,
   BRANCH,
@@ -20,6 +20,9 @@ import {
   type ReleaseAction,
   type Target,
 } from "./releases";
+
+/** はじめに選んである、次にpushする見出し */
+const FIRST_HEADING = HEADINGS[1];
 
 const NAMES: Record<Target, string> = { preview: "プレビュー", production: "本番" };
 
@@ -56,7 +59,7 @@ function Screen({ url, target, deployment }: { url: string; target: Target; depl
 /** ブランチへのpushとマージ、環境変数の変更で、プレビューと本番がどう分かれるかを試す枠 */
 export default function ReleaseLab() {
   const [state, setState] = useState(START);
-  const [heading, setHeading] = useState<string>(HEADINGS[1]);
+  const [heading, setHeading] = useState<string>(FIRST_HEADING);
   const [news, setNews] = useState("いまは、mainのコードが本番に出ています。");
   const [achieved, setAchieved] = useState<ReadonlySet<string>>(new Set());
   const id = useId();
@@ -70,6 +73,7 @@ export default function ReleaseLab() {
   };
   const reset = () => {
     setState(START);
+    setHeading(FIRST_HEADING);
     setNews("はじめに戻しました。");
   };
 
@@ -82,7 +86,7 @@ export default function ReleaseLab() {
     >
       <Missions missions={RELEASE_MISSIONS} achieved={achieved} />
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="space-y-3">
+        <div className={`space-y-3 ${NEWS_ROOM}`}>
           <fieldset className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3">
             <legend className="float-left mb-2 flex w-full items-center gap-1.5 text-sm font-bold text-foreground">
               <GitBranch size={16} aria-hidden="true" />

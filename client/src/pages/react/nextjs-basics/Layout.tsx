@@ -227,7 +227,7 @@ export default function BlogTemplate({
               title="template.tsx でページ遷移アニメーション"
             />
 
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="layoutとtemplateの違い">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

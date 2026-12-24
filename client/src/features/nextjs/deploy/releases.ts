@@ -154,7 +154,7 @@ export const RELEASE_MISSIONS: readonly ReleaseMission[] = [
   {
     id: "env",
     text: "本番の`NEXT_PUBLIC_API_URL`を変え、本番の画面にも新しい宛先を出す",
-    note: "設定を変えただけでは、画面は変わりません。再デプロイで、新しい値が書き込まれました。",
+    note: "設定を変えただけでは、画面は変わりません。そのあとに作ったデプロイから、新しい値が書き込まれます。",
     done: (state) => liveOf(state).api !== START.env.production,
   },
   {

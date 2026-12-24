@@ -8,6 +8,7 @@ const VERIFIED = "2026-12-24";
 const VERCEL_DOCS = "https://vercel.com/docs";
 
 const ROUTING = "/react/nextjs-basics/routing";
+const WHAT_IS = "/react/nextjs-basics/what-is-nextjs";
 const SETUP = "/react/nextjs-basics/project-setup";
 const LAYOUT = "/react/nextjs-basics/layout";
 const TAILWIND_MUI = "/react/nextjs-css/tailwind-mui";
@@ -134,6 +135,25 @@ export const NEXTJS_SOURCES: Source[] = [
       "After a rollback, Vercel turns off auto-assignment of production domains.",
     ],
     usedBy: [VERCEL],
+  },
+  {
+    id: "nextjs-docs-prerender-current-time",
+    title: "Next.js encountered the unstable value Date.now() while prerendering - Next.js Docs",
+    url: "https://nextjs.org/docs/messages/blocking-prerender-current-time",
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ["so a timestamp captured at build time can be stale when someone visits the page."],
+    usedBy: [WHAT_IS],
+  },
+  {
+    id: "nextjs-new-date-and-link-cache",
+    title: "new Date()を書いたページの時刻と、リンクで開き直したページの新しさ（実測）",
+    kind: "measured",
+    verifiedAt: VERIFIED,
+    reproduce:
+      "Next.js 16.5.3で、サーバーの部品にnew Date()の時刻を出すページを作り、next devと、next build && next startで2回ずつ開く。cacheComponentsをtrueにしたプロジェクトでも同じページを動かす。別に、export const revalidate = 5のページと、そこへのLinkを置いたページを作り、7秒ほどおきにLinkで行き来したあと、再読み込みを2回する",
+    note: "next devでは開くたびに時刻が変わり、ビルドの表では○になって、next startでは時刻が変わらなかった。cacheComponentsを有効にすると、next devの記録にエラーが出て、next buildは止まった。Linkで開き直した4回は同じ時刻のままで、再読み込みの1回目も同じ、2回目で新しい時刻になった",
+    usedBy: [WHAT_IS],
   },
   {
     id: "nextjs-create-next-app-16-5-3-files",

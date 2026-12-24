@@ -162,6 +162,19 @@ test("間違いは、ファイルと行番号・直し方・英語の原文で�
   await expect(box.getByText("/ を開きました（200）")).toBeVisible();
 });
 
+test("Tailwindの}の閉じ忘れを、ファイルと行番号で知らせ、直すと消える", async ({ page }) => {
+  const lab = await openLab(page, "/react/nextjs-css/tailwind-mui", TAILWIND_THEME);
+  const { box, frame } = lab;
+  await expect(frame.getByRole("heading", { name: "会員の種類" })).toBeVisible();
+  await openFile(lab, "app/globals.css");
+  const before = await editor(lab).inputValue();
+  await editor(lab).fill(before.replace(/}\s*$/, ""));
+  await expect(box.getByText("組み立てるときのエラー — app/globals.cssの3行目")).toBeVisible();
+  await expect(box.locator("p[lang=en]")).toHaveText("Missing closing } at @theme");
+  await editor(lab).fill(before);
+  await expect(box.getByText("/ を開きました（200）")).toBeVisible();
+});
+
 for (const theme of ["light", "dark", "dark-soft"])
   test(`幅360pxで横にはみ出さず、axeの重大な違反が無い（${theme}）`, async ({ page }) => {
     test.slow();

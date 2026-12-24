@@ -53,7 +53,7 @@ export default function WhatIsNextjs() {
               ブラウザが JavaScript をダウンロードして実行するまで、画面には何も表示されません。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="課題ごとの、React + ViteとNext.jsの違い">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">
@@ -335,7 +335,7 @@ export default function LikeButton() {
               Next.js は React を置き換えるものではなく、React の上に構築されたフレームワークです。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="機能ごとの、React + ViteとNext.jsの違い">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

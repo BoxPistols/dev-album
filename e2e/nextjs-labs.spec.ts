@@ -39,7 +39,7 @@ const LABS: Lab[] = [
     title: "質問に答えて、できるファイルを見る",
     missions: [
       [openFile(/^layout\.tsx/)],
-      [openFile(/^page\.tsx/), radio(/^src/, "Yes")],
+      [radio(/^src/, "Yes")],
       [radio(/^Tailwind/, "No"), openFile(/^page\.module\.css/)],
       [radio(/^TypeScript/, "No"), openFile(/^jsconfig\.json/)],
     ],
@@ -91,6 +91,25 @@ for (const lab of LABS)
     }
     await expect(box.getByText(`${lab.missions.length}つとも達成`)).toBeVisible();
   });
+
+test("幅390pxでキーボードで進んでも、いまの操作が下に留めた知らせに隠れない", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const lab of LABS.filter(({ path }) => /project-setup|vercel/.test(path))) {
+    const box = await openLab(page, lab);
+    const controls = box.locator("fieldset").locator("input:checked, select, button");
+    await controls.first().focus();
+    for (let i = 1; i < (await controls.count()); i++) {
+      await page.keyboard.press("Tab");
+      await expect(controls.nth(i)).toBeFocused();
+      const isSeen = await controls.nth(i).evaluate((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        const front = document.elementFromPoint(left + width / 2, top + height / 2);
+        return front !== null && element.contains(front);
+      });
+      expect(isSeen, `${lab.title} ${i}`).toBe(true);
+    }
+  }
+});
 
 for (const theme of ["light", "dark", "dark-soft"])
   test(`幅360pxで横にはみ出さず、操作のあともaxeの重大な違反が無い（${theme}）`, async ({ page }) => {
