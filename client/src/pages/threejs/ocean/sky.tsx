@@ -160,6 +160,7 @@ export default function OceanSkyPage() {
           title="夕日が赤くなる計算を入れる"
           description="左端は真上の太陽、右端は地平線の太陽です。depthは、空気を通り抜ける間に赤・緑・青の光が失われる量です。残る光の割合をexpで求めて、右へ行くほど赤くなる帯にしてください。"
           preview
+          edits={["light = vec3(1.0);"]}
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const renderer = new THREE.WebGLRenderer({ antialias: true });

@@ -11,7 +11,7 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { HighlightedEditor } from "@/components/CodingChallenge";
+import HighlightedEditor from "@/components/HighlightedEditor";
 import CodeBlock from "@/components/CodeBlock";
 import type { Mission, Scenario } from "../engine/types";
 import type { SecurityLabApi } from "@/hooks/useSecurityLab";

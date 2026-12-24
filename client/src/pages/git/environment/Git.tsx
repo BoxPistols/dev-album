@@ -260,10 +260,13 @@ export default function GitInstall() {
             description="Git をインストールした後に実行する、ユーザー名とメールアドレスの設定コマンドを書いてください。名前は「Taro」、メールは「taro@example.com」とします。"
             initialCode={`# ユーザー名を設定\ngit ___ --global user.name "Taro"  # ← ここを埋める\n\n# メールアドレスを設定\ngit ___ --global user.email "taro@example.com"  # ← ここを埋める`}
             answer={`# ユーザー名を設定\ngit config --global user.name "Taro"\n\n# メールアドレスを設定\ngit config --global user.email "taro@example.com"`}
-            keywords={['config']}
+            keywords={[
+              ['git config --global user.name', 'git config set --global user.name'],
+              ['git config --global user.email', 'git config set --global user.email'],
+            ]}
             hints={[
-              'git config --global でグローバル設定ができます',
-              'user.name と user.email をそれぞれ設定します',
+              'ユーザー名の行には、設定を読み書きするサブコマンドを入れます。--globalは、このパソコンの全部のリポジトリに効かせる指定です',
+              'メールアドレスの行にも、ユーザー名の行と同じサブコマンドを入れます',
             ]}
             preview
           />

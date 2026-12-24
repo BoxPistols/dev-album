@@ -17,10 +17,8 @@ import {
   detectPreviewLibs,
   PREVIEW_MOCK_API_ORIGIN,
 } from "./preview";
-import {
-  resolvePreviewType,
-  detectLanguage,
-} from "@/components/CodingChallenge";
+import { resolvePreviewType } from "@/components/CodingChallenge";
+import { detectLanguage } from "@/components/HighlightedEditor";
 
 const VENDOR = join(import.meta.dirname, "../../public/vendor");
 /** 自分でまとめたスクリプト（中身のハッシュが名前に入っている） */

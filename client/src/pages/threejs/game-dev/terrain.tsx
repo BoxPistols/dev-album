@@ -510,6 +510,7 @@ export default function TerrainPage() {
           title="なめらかな丘を、岩山に変える"
           description="島の高さは、heightAtの中でノイズを段ごとに重ねて決めています。いまは2段目からの高さが0なので、なめらかな丘です。印の付いた行を、sizeとhighをそれぞれ「/=」で2で割る形に書き換えて、細かい段が重なった岩山にしてください。急な所は岩の色に塗られるので、形が変わると色も変わります。"
           preview
+          edits={["high = 0;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcddde3);
 scene.fog = new THREE.Fog(0xcddde3, 14, 70);

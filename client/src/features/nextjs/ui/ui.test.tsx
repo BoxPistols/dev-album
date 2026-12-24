@@ -38,8 +38,8 @@ const sample: NextSample = {
   answer: {},
 };
 
-// jsdomには、要素を動かすscrollToが無い
-beforeEach(() => void Object.assign(Element.prototype, { scrollTo: () => {} }));
+// jsdomには、要素を動かすscrollToとscrollIntoViewが無い
+beforeEach(() => void Object.assign(Element.prototype, { scrollTo: () => {}, scrollIntoView: () => {} }));
 
 const editor = (file: string) => screen.getByRole("textbox", { name: `${file}のコード` });
 
@@ -80,12 +80,30 @@ describe("編集欄", () => {
   it("間違いの行番号が同じ別のファイルを開いても、その行まで動かす", () => {
     const code = "\n".repeat(80);
     const at = (file: string) => <CodeEditor file={file} code={code} onChange={() => {}} wrongLine={50} height={400} />;
-    const scrolled: number[] = [];
-    Object.assign(Element.prototype, { scrollTo: (_: number, top: number) => scrolled.push(top) });
+    // jsdomは配置を計算しないので、1行を20pxとして答えさせる
+    const offsetTop = vi
+      .spyOn(HTMLElement.prototype, "offsetTop", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return (Number(this.dataset.line) - 1) * 20;
+      });
+    const top = () => document.querySelector(".overflow-y-auto")?.scrollTop;
     const { rerender } = render(at("a.tsx"));
-    expect(scrolled.at(-1)).toBeGreaterThan(900);
+    expect(top()).toBe(980);
     rerender(at("b.tsx"));
-    expect(scrolled).toEqual([0, scrolled[1], 0, scrolled[1]]);
+    expect(top()).toBe(980);
+    offsetTop.mockRestore();
+  });
+
+  it("空欄のある行に印を付け、押すと空欄が選ばれる。埋めると印が変わる", () => {
+    const initialCode = 'export function Nav() {\n  return <a href={___}>a</a>;\n}';
+    const answer = initialCode.replace("___", '"/"');
+    const at = (code: string) => <CodeEditor file="nav.tsx" code={code} initialCode={initialCode} answer={answer} onChange={() => {}} height={400} />;
+    const { rerender } = render(at(initialCode));
+    fireEvent.click(screen.getByRole("button", { name: "2行目へ移動（まだ書き換えていません）" }));
+    const field = editor("nav.tsx") as HTMLTextAreaElement;
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe("___");
+    rerender(at(answer));
+    expect(screen.getByRole("button", { name: "2行目へ移動（書き換えました）" })).toBeInTheDocument();
   });
 });
 

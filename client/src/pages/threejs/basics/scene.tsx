@@ -176,6 +176,7 @@ export default function ScenePage() {
         title="積み木の灯台に、灯室を載せる"
         description="灯室が、塔の中に埋まっています。灯室の入れ物（lantern）の高さを、塔の上の面と同じ2.2に直して、塔の上に載せてください。"
         preview
+        edits={["lantern.position.y = 1.5;"]}
         initialCode={`// 準備：場面・カメラ・光・床
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xccd6d6);

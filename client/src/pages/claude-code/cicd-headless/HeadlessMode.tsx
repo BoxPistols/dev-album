@@ -309,11 +309,15 @@ claude mcp serve
             initialCode={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude ___ "package.json の依存関係を分析して"  # ← ここを埋める\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" ___ json  # ← ここを埋める\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CI/CD で全権限を自動承認:\nclaude -p "コードを分析して" ___  # ← ここを埋める`}
             answer={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude -p "package.json の依存関係を分析して"\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" --output-format json\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CI/CD で全権限を自動承認:\nclaude -p "コードを分析して" --dangerously-skip-permissions`}
             hints={[
-              'claude -p でパイプモード（非対話）を起動します',
-              '--output-format json で構造化出力が得られます',
-              '--dangerously-skip-permissions は CI/CD 専用フラグです',
+              '対話を始めずに、結果だけを出力して終わるオプションです。2.や4.のコマンドにも付いています',
+              '出力の形式（output format）を選ぶオプションです。すぐ後ろに、値のjsonが続きます',
+              '権限の確認をすべて飛ばすオプションです。「CI/CD専用」と説明したフラグの名前を使います',
             ]}
-            keywords={['-p', '--output-format', '--dangerously-skip-permissions']}
+            keywords={[
+              ['claude -p "package.json', 'claude --print "package.json'],
+              '"Hello" --output-format json',
+              ['--dangerously-skip-permissions', '--permission-mode bypassPermissions', '--permission-mode=bypassPermissions'],
+            ]}
           />
 
         <PageNavigation />

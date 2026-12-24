@@ -175,6 +175,7 @@ export default function OceanVoyagePage() {
           title="箱を波に浮かべる"
           description="箱の左右の端の高さが、leftとrightに入っています。箱の高さを2つの平均に、傾きを2つの差に合わせて、波に乗って揺れるようにしてください。"
           preview
+          edits={["box.position.y = 0;", "box.rotation.z = Math.atan2(0, 2);"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xd6eaf2);
 const tall = 4 * window.innerHeight / window.innerWidth;   // 枠の縦横比に合わせる（箱がゆがまない）

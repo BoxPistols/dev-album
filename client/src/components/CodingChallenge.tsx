@@ -1,8 +1,6 @@
-import { useState, useEffect, useRef, useId } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Code2, CheckCircle2, CircleAlert, History, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
-import { Highlight } from 'prism-react-renderer';
-import { CODE_THEME } from '@/lib/codeTheme';
 import {
   buildPreviewHtml,
   buildThreePreviewHtml,
@@ -15,7 +13,9 @@ import {
   type PreviewLib,
   PREVIEW_SANDBOX,
 } from '@/lib/preview';
-import { checkChallenge, type ChallengeKeyword, type ChallengeResult } from '@/lib/challenge-check';
+import { includesKeyword, type ChallengeKeyword, type ChallengeResult } from '@/lib/challenge-check';
+import { gradeChallenge, type Grade } from '@/lib/challenge-grade';
+import { findSpots, placeSpots, spotProgress, type SpotState } from '@/lib/challenge-spots';
 import { readPreviewError } from '@/lib/preview-error';
 import P5Frame from '@/features/p5/P5Frame';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
@@ -23,6 +23,9 @@ import { incrementChallengePassCount, checkAchievements } from '@/hooks/useAchie
 import { recordActivity } from '@/hooks/useStreak';
 import { challengeId, readSolvedCode, recordSolved, useSolvedChallenges } from '@/hooks/useSolvedChallenges';
 import { showAchievementToast } from './AchievementToast';
+import HighlightedEditor, { type HighlightedEditorHandle } from './HighlightedEditor';
+import { MarkButtons, MarkLink, markOf, type LineMark } from './editor-marks';
+import { easyToMiss, reviewMarks } from './review-marks';
 
 /** 書いたコードに、動かして見るための画面を足す組み立て方 */
 export interface ChallengeStage {
@@ -42,6 +45,8 @@ interface CodingChallengeProps {
   /** 重要なキーワード: これらが含まれていれば正解とみなす。配列を入れると、その中のどれか1つでよい */
   keywords?: readonly ChallengeKeyword[];
   validator?: (input: string) => boolean;
+  /** 空欄（___）を置けない問題で、書き換える行を示す。元のコードの行の書き出しを、上から順に並べる */
+  edits?: readonly string[];
   /** プレビューを表示するか */
   preview?: boolean;
   /** プレビュー種別: threejs / p5 / markdown / terminal / config / jsx（デフォルト自動判定） */
@@ -51,6 +56,12 @@ interface CodingChallengeProps {
   libs?: PreviewLib[];
   /** 関数だけ・CSSだけの問題に結果を出すための画面（data/reactStages.ts）。渡すとプレビューが付く */
   stage?: ChallengeStage;
+}
+
+/** 判定したときの、行の文と状態 */
+interface Verdict {
+  text: string;
+  state: SpotState;
 }
 
 /** プレビュータイプを自動判定 */
@@ -150,141 +161,25 @@ function buildPreviewForType(
   }
 }
 
-/** コードの言語を推定 */
-export function detectLanguage(code: string): 'tsx' | 'css' | 'bash' | 'markup' {
-  const trimmed = code.trim();
-  if (/^\s*(git |npm |npx |curl |ssh |cd |mkdir |brew |sudo |#)/.test(trimmed)) return 'bash';
-  if (/^\s*(\.|#|@media|@keyframes|:root|body|html)\s*\{/.test(trimmed)) return 'css';
-  if (/^\s*<(!DOCTYPE|html|div|section|form|table|ul|ol|nav|header|main|footer)/i.test(trimmed)) return 'markup';
-  return 'tsx';
-}
-
-/** シンタックスハイライト付きエディタ */
-export function HighlightedEditor({
-  code,
-  onChange,
-  minHeight = 160,
-  ariaLabel = 'チャレンジのコードエディタ',
-}: {
-  code: string;
-  onChange: (v: string) => void;
-  minHeight?: number;
-  ariaLabel?: string;
-}) {
-  const highlightRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  // Escの直後のTab1回はフォーカス移動に使う（Tabをインデントに使うと、キーボードだけでは抜けられないため）
-  const escapedRef = useRef(false);
-  const hintId = useId();
-  const language = detectLanguage(code);
-  const editorHeight = Math.max(minHeight, (code.split('\n').length + 1) * 22.75 + 32);
-
-  const handleScroll = () => {
-    if (highlightRef.current && textareaRef.current) {
-      highlightRef.current.scrollTop = textareaRef.current.scrollTop;
-      highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
-    }
-  };
-
-  return (
-    <div>
-    <div className="relative" style={{ height: editorHeight }}>
-      {/* ハイライト層 */}
-      <div
-        ref={highlightRef}
-        className="absolute inset-0 overflow-auto pointer-events-none"
-        aria-hidden="true"
-      >
-        <Highlight theme={CODE_THEME} code={code} language={language}>
-          {({ tokens, getLineProps, getTokenProps }) => (
-            <pre
-              className="py-4 px-5 font-mono text-sm leading-relaxed m-0 bg-[#1e1e2e] w-fit min-w-full min-h-full"
-              style={{ tabSize: 2 }}
-            >
-              {tokens.map((line, i) => {
-                const { key: _lk, ...lineProps } = getLineProps({ line });
-                return (
-                  <div key={i} {...lineProps} className="whitespace-pre">
-                    {line.map((token, j) => {
-                      const { key: _tk, ...tokenProps } = getTokenProps({ token });
-                      return <span key={j} {...tokenProps} />;
-                    })}
-                  </div>
-                );
-              })}
-            </pre>
-          )}
-        </Highlight>
-      </div>
-      {/* 透明 textarea 層 */}
-      <textarea
-        ref={textareaRef}
-        value={code}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={ariaLabel}
-        aria-describedby={hintId}
-        onScroll={handleScroll}
-        onBlur={() => { escapedRef.current = false; }}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            escapedRef.current = true;
-            return;
-          }
-          const escaped = escapedRef.current;
-          escapedRef.current = false;
-          if (e.key === 'Tab') {
-            // Escの直後はブラウザ既定のフォーカス移動に任せる
-            if (escaped) return;
-            e.preventDefault();
-            const ta = e.currentTarget;
-            const start = ta.selectionStart;
-            const end = ta.selectionEnd;
-            if (e.shiftKey) {
-              // Shift+Tab: 行頭のスペース2つを削除（逆インデント）
-              const before = code.substring(0, start);
-              const lineStart = before.lastIndexOf('\n') + 1;
-              const line = code.substring(lineStart, end);
-              if (line.startsWith('  ')) {
-                const next = code.substring(0, lineStart) + code.substring(lineStart).replace(/^ {2}/, '');
-                onChange(next);
-                requestAnimationFrame(() => { ta.selectionStart = Math.max(lineStart, start - 2); ta.selectionEnd = Math.max(lineStart, end - 2); });
-              }
-            } else {
-              // Tab: カーソル位置にスペース2つを挿入
-              const next = code.substring(0, start) + '  ' + code.substring(end);
-              onChange(next);
-              requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = start + 2; });
-            }
-          }
-        }}
-        spellCheck={false}
-        wrap="off"
-        className="absolute inset-0 w-full h-full py-4 px-5 font-mono text-sm leading-relaxed bg-transparent text-transparent caret-white resize-none focus:outline-none selection:bg-blue-500/30 overflow-auto z-10 whitespace-pre"
-        style={{ tabSize: 2 }}
-      />
-    </div>
-    <p id={hintId} className="border-t border-border bg-muted px-3 py-1.5 text-xs text-muted-foreground">
-      Tabでインデント。EscのあとTabで次の操作へ移動
-    </p>
-    </div>
-  );
-}
-
 /** 判定の結果を、次に何をすればよいかが分かる文にする */
-function resultMessage(result: ChallengeResult, runtimeError: string | null): string {
+function resultMessage(result: ChallengeResult, code: string, runtimeError: string | null, states: readonly SpotState[]): string {
+  const done = states.filter((state) => state === 'ok').length;
   switch (result.status) {
     case 'correct':
       return runtimeError === null ? '正解' : `あと少し！必要な語はそろっています。いまは動いていないので、次のエラーの行を直してください: ${runtimeError}`;
+    case 'untouched':
+      return 'まだ書き換えていません。印の付いた行を書き換えてから、もう一度押してください。';
     case 'blank':
       return `空欄（___）があと${result.remaining}か所残っています。`;
     case 'short':
-      return '元のコードを残したまま、空欄（___）のところだけを書き換えてください。「リセット」で元に戻せます。';
+      return '元のコードがほとんど残っていません。「リセット」で元に戻して、印の付いた行だけを書き換えてください。';
     case 'syntax':
-      return `書き方に誤りがあり、まだ動きません。括弧・引用符・タグの閉じ忘れが無いか見てください: ${result.message}`;
+      return `書き方に誤りがあり、まだ動きません。${easyToMiss(code)}の書き忘れが無いか見てください: ${result.message}`;
     case 'mismatch':
-      return result.total > 0
-        ? `もう少し！${result.total}つのポイントのうち${result.matched}つが合っています。`
-        : 'もう少し！「ヒントを見る」を押すと、直す場所の手がかりが出ます。';
+      if (states.length === 0) return 'まだ合っていません。「ヒントを見る」を押すと、直す場所の手がかりが出ます。';
+      return done > 0
+        ? `もう少し！${states.length}行のうち${done}行が合っています。次の行を見直してください。`
+        : 'まだ合っている行がありません。次の行を見直してください。';
   }
 }
 
@@ -293,6 +188,9 @@ function resultMessage(result: ChallengeResult, runtimeError: string | null): st
  * 結果の枠は動き始めてからエラーを知らせるので、動かないコードを「解いた」と残さないように少し待つ
  */
 const RECORD_DELAY_WITH_PREVIEW = 800;
+
+/** エディタの最大の高さと、キャンバスに描く結果枠の高さ。並べたときに、書き換える行と結果が一緒に見える */
+const PANE_HEIGHT = 'min(440px, calc(100dvh - 96px))';
 
 /** JSX・CSSなどの結果枠の、最低の高さ（px） */
 const PREVIEW_MIN_HEIGHT = 160;
@@ -305,6 +203,7 @@ export default function CodingChallenge({
   hints = [],
   keywords,
   validator,
+  edits,
   preview: showPreview = false,
   previewType,
   css = '',
@@ -321,12 +220,16 @@ export default function CodingChallenge({
   const [showAnswer, setShowAnswer] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
-  const [checked, setChecked] = useState<ChallengeResult | null>(null);
+  const [grade, setGrade] = useState<Grade | null>(null);
+  const checked = grade?.result ?? null;
   // 結果枠の中で起きた実行時のエラー（枠から届く）。構文の誤りはchallenge-checkが見つける
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [previewHtml, setPreviewHtml] = useState('');
   // p5は枠（P5Frame）が組み立てるので、打鍵が止まったあとのコードだけを持つ
   const [p5Code, setP5Code] = useState(initialCode);
+  // 行ごとの判定。判定したときの文を控えておき、直した行だけ結果を消す
+  const [verdicts, setVerdicts] = useState<Verdict[]>([]);
+  const editorRef = useRef<HighlightedEditorHandle>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const frameRef = useRef<HTMLIFrameElement>(null);
 
@@ -337,6 +240,29 @@ export default function CodingChallenge({
   // 配列 identity での再ビルドを避けるため中身で比較する
   const libsKey = (stage?.libs ?? libs)?.join(',') ?? '';
   const resolvedLibs = libsKey ? (libsKey.split(',') as PreviewLib[]) : undefined;
+
+  const spots = useMemo(() => findSpots(initialCode, answer, keywords, edits), [initialCode, answer, keywords, edits]);
+  const placed = useMemo(() => placeSpots(spots, initialCode, code), [spots, initialCode, code]);
+  // 採点では合っていても、結果枠で動いていないあいだは「合っています」と出さない
+  const broken = checked?.status === 'correct' && runtimeError !== null;
+  const states = placed.map((spot, i): SpotState => {
+    const verdict = verdicts[i];
+    if (verdict?.text !== spot.text || (broken && verdict.state === 'ok')) return spotProgress(spot, initialCode);
+    return verdict.state;
+  });
+  const { spots: spotMarks, editor: marks, unfinished } = reviewMarks(
+    placed.map((spot, i) => markOf(spot, states[i], initialCode)),
+    grade,
+  );
+
+  // 採点したら、見直す最初の行が、エディタの枠の外に隠れたままにならないようにする
+  const firstLine = unfinished[0]?.mark.start;
+  useLayoutEffect(() => {
+    if (checked && firstLine !== undefined) editorRef.current?.reveal(firstLine + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checked]);
+
+  const goTo = (mark: LineMark) => editorRef.current?.goTo(mark);
 
   const buildHtml = () => {
     const source = stage ? stage.build(code) : { code, css };
@@ -380,20 +306,34 @@ export default function CodingChallenge({
   };
 
   const handleCheck = () => {
-    const next = checkChallenge({ code, answer, previewType: codeType, keywords, initialCode, validator });
-    setChecked(next);
+    const next = gradeChallenge({ code, answer, previewType: codeType, keywords, initialCode, validator }, placed);
+    setGrade(next);
+    setVerdicts(placed.map(({ text }, i): Verdict => ({ text, state: next.states[i] })));
     // 入力してすぐに押しても、いまのコードの結果で判定できるようにする
     if (preview) refreshPreview();
   };
 
   const handleEdit = (value: string) => {
+    // 動かなかったコードの「合っています」を、直している途中で出さない
+    if (broken) setVerdicts((all) => all.map((verdict) => (verdict.state === 'ok' ? { ...verdict, state: 'edited' } : verdict)));
     setCode(value);
-    setChecked(null);
+    setGrade(null);
   };
 
-  // 最初に押したときは1つ目を出し、続けて押すと次へ進む。最後まで見たら1つ目に戻る
+  /** 済んでいない最初の行に要る語のうち、まだ書いていない物が何番目か */
+  const missingKeyword = (): number => {
+    for (const [i, { spot, text }] of placed.entries()) {
+      const index = states[i] === 'ok' ? undefined : spot.keywords.find((k) => !includesKeyword(text, keywords![k]));
+      if (index !== undefined) return index;
+    }
+    return 0;
+  };
+
+  // 最初に押したときは1つ目（済んでいない行が分かれば、その行の分）を出し、続けて押すと次へ進む。最後まで見たら1つ目に戻る
   const handleNextHint = () => {
     if (showHint) setHintIndex((prev) => (prev + 1) % hints.length);
+    // ヒントと要る語が1つずつ対応していれば、済んでいない最初の行のヒントから出す
+    else if (hints.length === keywords?.length) setHintIndex(missingKeyword());
     setShowHint(true);
   };
 
@@ -402,7 +342,8 @@ export default function CodingChallenge({
     setShowAnswer(false);
     setShowHint(false);
     setHintIndex(0);
-    setChecked(null);
+    setGrade(null);
+    setVerdicts([]);
   };
 
   // 語がそろっていても、結果枠で動いていないコードは正解にしない
@@ -426,7 +367,19 @@ export default function CodingChallenge({
   // キャンバスに描く結果枠（p5・Three.js）は、エディタの高さに合わせず固定し、スクロールに追従させる。
   // エディタに合わせると2000px近くまで伸び、キャンバスと操作バーが画面の外に出ていた
   const canvasFrameClass = 'rounded-lg overflow-hidden border border-border md:self-start md:sticky md:top-3';
-  const canvasFrameStyle = { height: 'min(440px, calc(100dvh - 96px))' };
+  const canvasFrameStyle = { height: PANE_HEIGHT };
+
+  const editor = (
+    <div className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2 bg-[#181825] border-b border-[#313244]">
+        <span className="text-xs font-mono text-[#cdd6f4]/60 uppercase">エディタ</span>
+        {placed.length > 0 && (
+          <MarkButtons marks={spotMarks} onSelect={goTo} />
+        )}
+      </div>
+      <HighlightedEditor ref={editorRef} code={code} onChange={handleEdit} marks={marks} maxHeight={PANE_HEIGHT} />
+    </div>
+  );
 
   return (
     <div className="rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 my-6">
@@ -452,15 +405,7 @@ export default function CodingChallenge({
       {/* エディタ + プレビュー */}
       {preview ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e]">
-            <div className="flex items-center justify-between px-4 py-2 bg-[#181825] border-b border-[#313244]">
-              <span className="text-xs font-mono text-[#cdd6f4]/60 uppercase">エディタ</span>
-            </div>
-            <HighlightedEditor
-              code={code}
-              onChange={handleEdit}
-            />
-          </div>
+          {editor}
           {isP5 ? (
             <P5Frame
               code={p5Code}
@@ -492,15 +437,7 @@ export default function CodingChallenge({
           )}
         </div>
       ) : (
-        <div className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e] mb-4">
-          <div className="flex items-center justify-between px-4 py-2 bg-[#181825] border-b border-[#313244]">
-            <span className="text-xs font-mono text-[#cdd6f4]/60 uppercase">エディタ</span>
-          </div>
-          <HighlightedEditor
-            code={code}
-            onChange={handleEdit}
-          />
-        </div>
+        <div className="mb-4">{editor}</div>
       )}
 
       {stage?.note && (
@@ -522,7 +459,18 @@ export default function CodingChallenge({
             ) : (
               <CircleAlert size={18} className="mt-px flex-shrink-0" />
             )}
-            <span className="text-sm font-semibold break-words min-w-0">{resultMessage(checked, runtimeError)}</span>
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="font-semibold break-words">{resultMessage(checked, code, runtimeError, states)}</p>
+              {unfinished.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {unfinished.map(({ mark, label }, i) => (
+                    <li key={i}>
+                      <MarkLink mark={mark} label={label} onSelect={() => goTo(mark)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
       </div>

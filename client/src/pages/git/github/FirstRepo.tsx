@@ -437,10 +437,11 @@ export default function FirstRepo() {
             description="GitHub からリポジトリをクローンし、フォルダに移動して初回コミットするまでの流れを書いてください。"
             initialCode={`# 1. リポジトリをクローン\ngit ___ git@github.com:username/my-first-project.git  # ← ここを埋める\n\n# 2. クローンしたフォルダに移動\ncd my-first-project\n\n# 3. ファイルをステージング\ngit ___ .  # ← ここを埋める\n\n# 4. 初回コミット\ngit ___ -m "Initial commit"  # ← ここを埋める`}
             answer={`# 1. リポジトリをクローン\ngit clone git@github.com:username/my-first-project.git\n\n# 2. クローンしたフォルダに移動\ncd my-first-project\n\n# 3. ファイルをステージング\ngit add .\n\n# 4. 初回コミット\ngit commit -m "Initial commit"`}
-            keywords={['clone', 'add', 'commit']}
+            keywords={[['git clone git@', 'git clone https://', 'git clone --'], ['git add .', 'git stage .'], 'git commit -m']}
             hints={[
-              'git clone でリモートリポジトリをコピーします',
-              'cd でフォルダに移動、git add でステージング、git commit でコミット',
+              'リモートのリポジトリを手元に複製するサブコマンドを入れます',
+              '変更したファイルを、コミットの対象に加える（ステージングする）サブコマンドを入れます',
+              '-mに続けてメッセージを渡し、ステージングした内容を記録するサブコマンドを入れます',
             ]}
             preview
           />

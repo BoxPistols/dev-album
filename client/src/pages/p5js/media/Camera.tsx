@@ -783,7 +783,7 @@ export default function Camera() {
             </h2>
             <CodingChallenge
               title={"映像を鏡像にする"}
-              description={"___ を埋めて、絵が左右反転して表示されるようにしてください。文字の「R」が裏返れば正解です。"}
+              description={"___ を埋めて、絵が左右反転して表示されるようにしてください。右端の位置は、数ではなく、キャンバスの幅が入った変数で書きます。文字の「R」が裏返れば正解です。"}
               preview
               initialCode={`let cam;
 let ready = false;
@@ -887,7 +887,7 @@ function startCamera() {
     asking = false;
   }
 }`}
-              keywords={["width", "-1"]}
+              keywords={["translate(width, 0)", "scale(-1, 1)"]}
               hints={[
                 "原点を右端へ移します。キャンバスの幅が入った変数widthを書きます",
                 "横方向を逆向きにします。scaleの1つ目に-1を渡すと左右が反転します",
@@ -1109,7 +1109,7 @@ function drawNote() {
   textAlign(CENTER, CENTER);
   text(note, width / 2, height - 20);
 }`}
-              keywords={["abs", "now"]}
+              keywords={["abs(now - before[n])", "before[n] = now"]}
               hints={[
                 "差が正でも負でも大きさだけを知りたいので、絶対値を返すabsを使います",
                 "次のフレームで比べる相手は、いまの明るさです。変数nowを覚えておきます",

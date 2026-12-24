@@ -20,7 +20,7 @@ export default function Missions({
         >
           {count === missions.length
             ? `${missions.length}つとも達成`
-            : `${missions.length}つのうち${count}つ達成（順番は自由）`}
+            : `${missions.length}つ${count > 0 ? `のうち${count}つを達成` : ""}（順番は自由）`}
         </span>
       </p>
       <ul className="space-y-1.5">

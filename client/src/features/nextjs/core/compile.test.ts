@@ -316,6 +316,9 @@ it("空欄の残ったファイルを見つける", () => {
   expect(
     filesWithBlank({ a: "const x = ___;", b: "const __dirname = 1; a___b" }),
   ).toEqual(["a"]);
+  expect(
+    filesWithBlank({ a: "// const x = ___;\n{/* <p>{___}</p> */}\nf(1);" }),
+  ).toEqual([]);
 });
 
 it("ファイルがどこで動くかを決める", () => {

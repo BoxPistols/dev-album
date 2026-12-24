@@ -112,6 +112,8 @@ export default function FilePane({ sample, files, onFiles, active, onActivate, s
         file={active}
         code={files[active] ?? ""}
         onChange={(code) => onFiles({ ...files, [active]: code })}
+        initialCode={sample.files[active]}
+        answer={sample.answer[active]}
         wrongLine={wrong?.line}
         height={EDITOR_HEIGHT}
       />

@@ -1,3 +1,5 @@
+import type { ChallengeKeyword } from '@/lib/challenge-check';
+
 export interface TrainingChallenge {
   id: string;
   title: string;
@@ -5,8 +7,9 @@ export interface TrainingChallenge {
   difficulty: 'easy' | 'medium' | 'hard';
   initialCode: string;
   answer: string;
+  /** keywordsと同じ数を、同じ順に並べる */
   hints: string[];
-  keywords: string[];
+  keywords: ChallengeKeyword[];
 }
 
 export const level4Challenges: TrainingChallenge[] = [
@@ -130,13 +133,9 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState を2つ使い、メニュー開閉(open)と画面幅判定(mobile)を管理します',
-      'useEffect 内で window の resize イベントを監視し、600px 未満なら mobile を true にします',
-      'mobile が true のときだけハンバーガーボタンを表示し、open が true のときメニューを展開します',
+      '下の行のflexDirectionとgapが効く表示の方法にします',
     ],
-    keywords: [
-      'flex',
-    ],
+    keywords: ["display: 'flex'"],
   },
 
   // ─── 2. ダークモード切替 ───
@@ -144,7 +143,7 @@ export const level4Challenges: TrainingChallenge[] = [
     id: 'l4-02',
     title: 'ダークモード切替',
     description:
-      'トグルボタンでライト／ダークテーマを切り替えるUIを作成してください。useStateでテーマを管理し、ラッパーdivの背景色・文字色をインラインスタイルで切り替えます。',
+      'トグルボタンでライト／ダークテーマを切り替えるUIを作成してください。useStateでテーマを管理し、ラッパーdivの背景色・文字色をインラインスタイルで切り替えます。ダークのときの背景色は#1a1a2e、文字色は#e0e0e0にします。',
     difficulty: 'medium',
     initialCode: `function App() {
   const [dark, setDark] = React.useState(false);
@@ -253,14 +252,10 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState(false) でダークモードの ON/OFF を管理します',
-      'dark の値に応じて背景色・文字色・カード色を切り替えるテーマオブジェクトを作ります',
-      'transition プロパティを使うとスムーズにテーマが切り替わります',
+      'bgは背景色です。ダークのときの値は、問題文に書いてあります',
+      'textは文字色です。暗い背景でも読める明るい色で、値は問題文に書いてあります',
     ],
-    keywords: [
-      '#1a1a2e',
-      '#e0e0e0',
-    ],
+    keywords: [["bg: '#1a1a2e'", "bg: '#1A1A2E'"], ["text: '#e0e0e0'", "text: '#E0E0E0'"]],
   },
 
   // ─── 3. フォーム + バリデーション ───
@@ -268,7 +263,7 @@ export const level4Challenges: TrainingChallenge[] = [
     id: 'l4-03',
     title: 'フォーム + バリデーション',
     description:
-      '名前・メール・パスワードの入力フォームを作成してください。各フィールドにインラインバリデーションを付け、エラーメッセージを表示します。全項目が有効になるまで送信ボタンを無効化してください。',
+      '名前・メール・パスワードの入力フォームを作成してください。各フィールドにインラインバリデーションを付け、エラーメッセージを表示します。名前のエラーメッセージには「2文字以上」と条件を入れ、全項目が有効になるまで送信ボタンを無効化してください。',
     difficulty: 'hard',
     initialCode: `function App() {
   const [values, setValues] = React.useState({ name: '', email: '', password: '' });
@@ -435,13 +430,12 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState を3つ使い、入力値(values)・エラー(errors)・タッチ済み(touched)を管理します',
-      'onBlur 時にバリデーションを実行し、touched フラグを立てます。touched なフィールドのみエラーを表示します',
-      '全フィールドのバリデーションが通る場合のみ isValid を true にし、ボタンの disabled を制御します',
+      '下の行にあるパスワードのメッセージと同じように、必要な文字数を伝えます',
+      '全項目が有効かどうかはisValidに入っています。ボタンを無効にするのは、その反対のときです',
     ],
     keywords: [
-      '名前は2文字以上',
-      '!isValid',
+      ['2文字以上', '２文字以上', '二文字以上'],
+      ['disabled={!isValid}', 'disabled={isValid === false}', 'disabled={isValid ? false : true}'],
     ],
   },
 
@@ -645,14 +639,10 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useRef でスクロールコンテナを参照し、onScroll でスクロール位置を監視します',
-      'scrollLeft が 0 より大きければ左シャドウ、scrollWidth - clientWidth より小さければ右シャドウを表示します',
-      'シャドウは position: absolute + linear-gradient + pointerEvents: none で実装します',
+      '1つ目は、隠れている部分も含めた、中身全体の幅です',
+      '2つ目は、いま見えている部分の幅です。枠線の太さは含みません',
     ],
-    keywords: [
-      'scrollWidth',
-      'clientWidth',
-    ],
+    keywords: ['< el.scrollWidth - ', '- el.clientWidth - 1'],
   },
 
   // ─── 5. モーダル + backdrop ───
@@ -839,13 +829,9 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState(false) でモーダルの表示・非表示を管理します',
-      'backdrop の onClick で setOpen(false) を呼び、モーダル本体には e.stopPropagation() で伝播を止めます',
-      'position: fixed + top/left/right/bottom: 0 で全画面の backdrop を作ります',
+      'クリックのイベントが親の要素へ伝わるのを止める、イベントオブジェクトのメソッドを呼びます',
     ],
-    keywords: [
-      'stopPropagation',
-    ],
+    keywords: ['e.stopPropagation()'],
   },
 
   // ─── 6. ステッパー（マルチステップ） ───
@@ -929,8 +915,7 @@ export const level4Challenges: TrainingChallenge[] = [
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <button
-          onClick={() => setStep(step - 1)}
-          disabled={___} // ← ここを埋める（Backボタンを無効にする条件）
+          onClick={() => setStep(step - 1)} disabled={___} // ← ここを埋める（Backボタンを無効にする条件）
           style={{
             padding: '10px 24px',
             borderRadius: 6,
@@ -944,8 +929,7 @@ export const level4Challenges: TrainingChallenge[] = [
           Back
         </button>
         <button
-          onClick={() => setStep(step + 1)}
-          disabled={___} // ← ここを埋める（Nextボタンを無効にする条件）
+          onClick={() => setStep(step + 1)} disabled={___} // ← ここを埋める（Nextボタンを無効にする条件。ステップの数はstepsから求める）
           style={{
             padding: '10px 24px',
             borderRadius: 6,
@@ -1036,8 +1020,7 @@ export const level4Challenges: TrainingChallenge[] = [
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <button
-          onClick={() => setStep(step - 1)}
-          disabled={step === 0}
+          onClick={() => setStep(step - 1)} disabled={step === 0}
           style={{
             padding: '10px 24px',
             borderRadius: 6,
@@ -1051,8 +1034,7 @@ export const level4Challenges: TrainingChallenge[] = [
           Back
         </button>
         <button
-          onClick={() => setStep(step + 1)}
-          disabled={step === steps.length - 1}
+          onClick={() => setStep(step + 1)} disabled={step === steps.length - 1}
           style={{
             padding: '10px 24px',
             borderRadius: 6,
@@ -1070,13 +1052,23 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState(0) で現在のステップ番号を管理し、Next/Back で +1/-1 します',
-      'ステップ円の間に flex: 1 の div を挟んで接続線を作ります。完了済みなら色を変えます',
-      'i < step なら完了（チェックマーク）、i === step なら現在（アクティブ色）、i > step なら未完了（グレー）に分岐します',
+      '最初のステップでは、これ以上戻れません。stepは0から始まります',
+      '最後のステップでは、これ以上進めません。stepを、stepsの最後の要素の番号と比べます',
     ],
+    // 2つの条件を入れ替えた物と見分けるため、同じ行のonClickからつなげて見る
     keywords: [
-      'step === 0',
-      'step === steps.length - 1',
+      ['step === 0', 'step == 0', '0 === step', 'step <= 0', 'step < 1', '!step'].map(
+        (condition) => `setStep(step - 1)} disabled={${condition}}`,
+      ),
+      [
+        'step === steps.length - 1',
+        'step == steps.length - 1',
+        'steps.length - 1 === step',
+        'step >= steps.length - 1',
+        'step > steps.length - 2',
+        'step + 1 === steps.length',
+        'step + 1 >= steps.length',
+      ].map((condition) => `setStep(step + 1)} disabled={${condition}}`),
     ],
   },
 
@@ -1234,14 +1226,10 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState で検索クエリを管理し、onChange でリアルタイム更新します',
-      'filter + toLowerCase().includes() でアイテムを絞り込みます',
-      'indexOf でマッチ位置を見つけ、slice で前・マッチ・後に分割してハイライト用 span を挿入します',
+      '条件に合う要素だけを残して、新しい配列を返すメソッドを使います',
+      '次の行でtoLowerCase()を呼んでいる変数が、コールバックの引数です',
     ],
-    keywords: [
-      'filter',
-      'item',
-    ],
+    keywords: ['items.filter(', ['(item) =>', '(item =>', '(item, ']],
   },
 
   // ─── 8. 無限スクロール風リスト ───
@@ -1386,14 +1374,9 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'useState で items 配列と loading 状態を管理します。初期値は generateItems で10件生成します',
-      'loadMore 関数では setLoading(true) → setTimeout で遅延 → スプレッド構文で既存配列に追記 → setLoading(false) とします',
-      'items.length が total に達したら「もっと見る」ボタンの代わりに完了メッセージを表示します',
+      'loadMoreの最初の行と同じ関数で、読み込み中ではない状態に戻します',
     ],
-    keywords: [
-      'setLoading',
-      'false',
-    ],
+    keywords: ['setLoading(false)'],
   },
 
   // ─── 9. ドラッグ＆ドロップファイルアップロード ───
@@ -1576,14 +1559,10 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'onDragOver で e.preventDefault() を呼ばないとドロップが無効化されるので必須です',
-      'onDrop で e.dataTransfer.files からファイル情報を取得し、useState の配列に追加します',
-      'dragging 状態に応じてボーダーを dashed から solid に変え、背景色も変更してフィードバックを示します',
+      'ドロップされた中身は、イベントオブジェクトの、データの受け渡しを表すプロパティに入っています',
+      'そのプロパティから、ファイルの一覧を取り出します',
     ],
-    keywords: [
-      'dataTransfer',
-      'files',
-    ],
+    keywords: ['e.dataTransfer', ['dataTransfer.files)', 'dataTransfer.files]']],
   },
 
   // ─── 10. レスポンシブカードグリッド ───
@@ -1591,7 +1570,7 @@ export const level4Challenges: TrainingChallenge[] = [
     id: 'l4-10',
     title: 'レスポンシブカードグリッド',
     description:
-      'CSS Grid の auto-fill + minmax を使い、モバイルで1列、タブレットで2列、デスクトップで3列に自動で切り替わるカードグリッドを作成してください。',
+      'CSS Gridのauto-fillとminmaxを使い、モバイルで1列、タブレットで2列、デスクトップで3列に自動で切り替わるカードグリッドを作成してください。カードの最小幅は260px、最大幅は1frにします。',
     difficulty: 'easy',
     initialCode: `function App() {
   const cards = [
@@ -1678,14 +1657,10 @@ export const level4Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      'gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" で自動的にカラム数が調整されます',
-      'auto-fill は利用可能なスペースに応じてカラムを繰り返し、minmax で最小260px・最大1frを指定します',
-      'gap プロパティでカード間のスペースを均等に設定します',
+      '幅に入るだけ列を並べて、列の数を自動で決める値です。問題文に書いてあります',
+      'カードの最小幅は、問題文に書いてあります',
+      '最大幅には、余った幅を均等に分ける割合の単位を使います',
     ],
-    keywords: [
-      'auto-fill',
-      '260',
-      '1fr',
-    ],
+    keywords: ['repeat(auto-fill,', 'minmax(260px,', ', 1fr))'],
   },
 ];

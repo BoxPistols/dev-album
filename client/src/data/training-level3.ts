@@ -1,3 +1,5 @@
+import type { ChallengeKeyword } from "@/lib/challenge-check";
+
 export interface TrainingChallenge {
   id: string;
   title: string;
@@ -6,7 +8,7 @@ export interface TrainingChallenge {
   initialCode: string;
   answer: string;
   hints: string[];
-  keywords: string[];
+  keywords: ChallengeKeyword[];
 }
 
 export const level3Challenges: TrainingChallenge[] = [
@@ -184,12 +186,9 @@ export const level3Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "useState(null) で現在開いているインデックスを管理します",
-      "クリック時に同じインデックスなら null、違えばそのインデックスをセット",
-      "maxHeight を 0 と固定値で切り替えるとアニメーションできます",
-      "▼ 記号を rotate で回転させると開閉が分かりやすくなります",
+      "開いている項目をもう一度押したら、nullを入れて閉じます。別の項目を押したら、その番号のiを入れます",
     ],
-    keywords: ["null", "i"],
+    keywords: ["openIndex === i ? null : i"],
   },
 
   // ── 3. トースト通知 ──
@@ -313,7 +312,7 @@ export const level3Challenges: TrainingChallenge[] = [
       "position: fixed; bottom; right で右下に配置します",
       "@keyframes でフェードインアニメーションを追加しましょう",
     ],
-    keywords: ["fixed", "24"],
+    keywords: ["fixed", ["bottom: 24,", "bottom: '24px'"]],
   },
 
   // ── 4. ローディングスピナー ──
@@ -556,12 +555,13 @@ export const level3Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "useState(0) で数値を管理します",
-      "Math.max(0, c - 1) で最小値 0 を保証します",
-      "Math.min(99, c + 1) で最大値 99 を保証します",
-      "disabled プロパティで上限/下限時にボタンを無効化しましょう",
+      "Math.maxは、大きいほうを返します。最小値の0と、1つ減らすc - 1を並べると、0より下がりません",
+      "Math.minは、小さいほうを返します。最大値の99と、1つ増やすc + 1を並べると、99より上がりません",
     ],
-    keywords: ["0", "-", "99", "+"],
+    keywords: [
+      ["Math.max(0, c - 1)", "Math.max(c - 1, 0)"],
+      ["Math.min(99, c + 1)", "Math.min(c + 1, 99)"],
+    ],
   },
 
   // ── 7. 画像カルーセル ──
@@ -702,12 +702,13 @@ export const level3Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "useState(0) で現在のスライドインデックスを管理します",
-      "prev/next で循環するよう三項演算子を使います",
-      "ドットは slides.map で生成し、クリックで setCurrent(i) します",
-      "position: absolute で矢印ボタンをスライド上に重ねます",
+      "先頭で戻ると、最後のスライド（slides.length - 1）へ回ります。先頭でなければ、1つ前のi - 1へ動きます",
+      "最後で進むと、先頭の0へ回ります。最後でなければ、1つ次のi + 1へ動きます",
     ],
-    keywords: ["slides.length - 1", "i - 1", "0", "i + 1"],
+    keywords: [
+      "i === 0 ? slides.length - 1 : i - 1",
+      "i === slides.length - 1 ? 0 : i + 1",
+    ],
   },
 
   // ── 8. ドラッグ可能なリスト並び替え ──
@@ -848,12 +849,19 @@ export const level3Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "useState で配列を管理し、スプレッドでコピーしてから入れ替えます",
-      "分割代入 [a, b] = [b, a] で要素をスワップできます",
-      "先頭要素の ▲ と末尾要素の ▼ は disabled にしましょう",
-      "key にはインデックスではなくアイテム名を使うと再レンダリングが安定します",
+      "▲は、1つ上の項目と入れ替えます。[a, b] = [b, a]の形で、aの番号がindex - 1、bの番号がindexです",
+      "▼は、1つ下の項目と入れ替えます。aの番号がindex、bの番号がindex + 1です",
     ],
-    keywords: ["index - 1", "index", "index + 1"],
+    keywords: [
+      [
+        "[next[index - 1], next[index]] = [next[index], next[index - 1]]",
+        "[next[index], next[index - 1]] = [next[index - 1], next[index]]",
+      ],
+      [
+        "[next[index], next[index + 1]] = [next[index + 1], next[index]]",
+        "[next[index + 1], next[index]] = [next[index], next[index + 1]]",
+      ],
+    ],
   },
 
   // ── 9. 文字数カウンター付きテキストエリア ──
@@ -1064,11 +1072,9 @@ export const level3Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "navigator.clipboard.writeText() でクリップボードに書き込みます",
-      "useState(false) でコピー済み状態を管理します",
-      "setTimeout で 2 秒後に false に戻します",
-      "ボタンのテキストと背景色を copied で切り替えましょう",
+      "文字をクリップボードに書き込むメソッドは、writeTextです",
+      "copiedがtrueのあいだは「コピー済み」、そうでなければ「コピー」と出します",
     ],
-    keywords: ["writeText", "コピー済み", "コピー"],
+    keywords: ["writeText", "copied ? 'コピー済み' : 'コピー'"],
   },
 ];

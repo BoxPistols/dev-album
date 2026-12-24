@@ -332,13 +332,13 @@ gemini`}
         <section className="mb-12">
           <CodingChallenge
             title="Gemini CLI のインストールと起動コマンドを書いてみよう"
-            description="Gemini CLI をインストールして起動するまでのコマンドを書いてください。"
-            initialCode={`# 1. Gemini CLI をグローバルインストール\nnpm ___ -g @google/gemini-cli  # ← ここを埋める\n\n# 2. Gemini CLI を起動\n___  # ← ここを埋める`}
-            answer={`# 1. Gemini CLI をグローバルインストール\nnpm install -g @google/gemini-cli\n\n# 2. Gemini CLI を起動\ngemini`}
-            keywords={['install', 'gemini']}
+            description="Gemini CLIのインストールと、最初の質問を添えた起動のコマンドを完成させてください。-iは、質問に答えたあとも対話を続ける指定です。"
+            initialCode={`# 1. Gemini CLIをグローバルインストール\nnpm ___ -g @google/gemini-cli  # ← ここを埋める\n\n# 2. 最初の質問を添えてGemini CLIを起動\n___ -i "このリポジトリの状態を教えて"  # ← ここを埋める`}
+            answer={`# 1. Gemini CLIをグローバルインストール\nnpm install -g @google/gemini-cli\n\n# 2. 最初の質問を添えてGemini CLIを起動\ngemini -i "このリポジトリの状態を教えて"`}
+            keywords={[['npm install -g', 'npm i -g', 'npm add -g'], 'gemini -i']}
             hints={[
-              'npm install -g @google/gemini-cli でグローバルインストールします',
-              'gemini コマンドで起動します（初回はブラウザで Google 認証）',
+              'npmでパッケージを入れるサブコマンドを書きます。-gは、どのフォルダからでも使えるように入れる指定です',
+              '起動するコマンドの名前はパッケージ名と違い、-cliが付きません',
             ]}
             preview
           />

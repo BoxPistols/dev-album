@@ -179,6 +179,7 @@ export default function ResponsivePage() {
         title="つぶれたボールを、丸く直す"
         description="カメラの縦横比が、横長の画面の値（16 / 9）で固定されています。この枠はそれより幅が狭いので、ボールも塔も細くつぶれています。枠の幅widthと高さheightを使って、縦横比を枠に合わせてください。"
         preview
+        edits={["camera.aspect = 16 / 9;"]}
         initialCode={`// 準備：場面・カメラ・光・床
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xccd6d6);

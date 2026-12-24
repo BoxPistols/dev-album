@@ -339,7 +339,7 @@ export default function Culture() {
               hints={[
                 "知識・成功も失敗も共有するのは Sharing（共有）",
               ]}
-              keywords={["→ S"]}
+              keywords={[["→ S", "→ Sharing"]]}
             />
           </section>
 

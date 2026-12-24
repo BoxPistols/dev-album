@@ -301,6 +301,7 @@ ERROR: 0:59: '=' : cannot convert from 'const int' to 'highp float'
           title="uvで色を塗る"
           description="板の全体が、青1色で塗られています。左の端から右の端へ、青から白へ変わる色にしてください。板の上の位置（uv）は、頂点シェーダーからvUvで届いています。横の成分は、左の端で0、右の端で1です。"
           preview
+          edits={["t = 0.0;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2b3e4a);
 const aspect = window.innerWidth / window.innerHeight;

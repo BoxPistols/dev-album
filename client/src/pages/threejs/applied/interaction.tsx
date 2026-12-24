@@ -154,6 +154,7 @@ export default function InteractionPage() {
         title="当たる場所のずれを直す"
         description="見出しと目次のあるページに、canvasを埋め込みました。白い輪は真ん中の浮きを指しているのに、当たった場所に立つ旗は、輪の外に出ています。枠の位置と大きさをcanvasから求めるように直して、輪の中に旗を立ててください。"
         preview
+        edits={["const frame = page;"]}
         initialCode={`// 準備：見出しと目次のあるページに、canvasを埋め込む
 document.body.style.cssText = 'margin: 0; background: #f4f6f6; color: #2b3236';
 document.body.insertAdjacentHTML('beforeend',

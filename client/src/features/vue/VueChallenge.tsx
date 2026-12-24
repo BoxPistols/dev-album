@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
   CheckCircle2,
@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { showAchievementToast } from "@/components/AchievementToast";
 import CodeBlock from "@/components/CodeBlock";
+import { MarkLink, isOpen, type LineMark } from "@/components/editor-marks";
+import { progressMarks } from "@/components/review-marks";
 import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import LabFrame from "@/features/course/ui/LabFrame";
@@ -31,7 +33,7 @@ import { hasBlank, usesRouter } from "./core/compile";
 import { VUE_PREVIEW_SANDBOX } from "./core/preview-html";
 import { packFiles, unpackFiles } from "./core/solved-files";
 import type { CheckResult, VueExercise, VueFile } from "./core/types";
-import FilePane from "./ui/FilePane";
+import FilePane, { type FilePaneHandle } from "./ui/FilePane";
 import InlineCode from "./ui/InlineCode";
 import ResultPane from "./ui/ResultPane";
 import StatusStrip from "./ui/StatusStrip";
@@ -107,6 +109,25 @@ function Reasons({ results }: { results: readonly CheckResult[] }) {
   );
 }
 
+/** ファイルごとの、書き換える行の印 */
+function marksOf(
+  exercise: VueExercise,
+  files: readonly VueFile[],
+  passed: boolean,
+): Record<string, LineMark[]> {
+  return Object.fromEntries(
+    files.map(({ name, code }, i) => [
+      name,
+      progressMarks(
+        exercise.files[i].code,
+        exercise.answer[name] ?? "",
+        code,
+        passed,
+      ),
+    ]),
+  );
+}
+
 /** 空欄（___）を埋める問題。書いた部品を実際に動かし、押したり入力したりした結果で確かめる */
 export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -145,6 +166,15 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
   const { clear, results, running } = checks;
   const blank = hasBlank(files);
   const passed = results?.every(({ ok }) => ok) ?? false;
+  const matched = results?.filter(({ ok }) => ok).length ?? 0;
+  const pane = useRef<FilePaneHandle>(null);
+  const marks = useMemo(
+    () => marksOf(exercise, files, passed),
+    [exercise, files, passed],
+  );
+  const todo = files.flatMap(({ name }) =>
+    marks[name].filter(isOpen).map((mark) => ({ name, mark })),
+  );
 
   const change = (name: string, code: string) => {
     setFiles((current) =>
@@ -167,6 +197,8 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
       >
         <div className="grid gap-3 lg:grid-cols-2">
           <FilePane
+            ref={pane}
+            marks={marks}
             files={files}
             initial={exercise.files}
             active={active}
@@ -266,11 +298,26 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
                 : results
                   ? passed
                     ? "正解。どの項目も、動かした結果が合っている"
-                    : `${results.length}項目のうち${results.filter(({ ok }) => ok).length}項目が合っている`
+                    : matched > 0
+                      ? `${results.length}項目のうち${matched}項目が合っている`
+                      : "まだ合っている項目が無い"
                   : blank
-                    ? "空欄をすべて書き換えると、答え合わせができます"
+                    ? "空欄（___）をすべて書き換えると、答え合わせができます。残りは、次の行です"
                     : "書けたら「答え合わせ」を押します"}
             </p>
+            {blank && !running && (
+              <ul>
+                {todo.map(({ name, mark }) => (
+                  <li key={`${name}:${mark.start}`}>
+                    <MarkLink
+                      mark={mark}
+                      file={files.length > 1 ? name : undefined}
+                      onSelect={() => pane.current?.goTo(name, mark)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
             {results && <Reasons results={results} />}
           </div>
           {opened > 0 && (

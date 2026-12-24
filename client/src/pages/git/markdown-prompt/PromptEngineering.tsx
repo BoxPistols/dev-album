@@ -374,15 +374,33 @@ export default function PromptEngineering() {
         <section className="mb-12">
           <CodingChallenge
             title="構造化されたプロンプトを書いてみよう"
-            description="以下の要素を含む AI への指示を Markdown で書いてください：見出し（## で状況・質問などのセクション分け）、箇条書き（条件や要件の列挙）、コードブロック（エラーメッセージやコードの引用）。テーマは自由です。"
-            initialCode={`## 状況\n___ React プロジェクトを開発中  # ← ここを埋める（箇条書き記号）\n- git push を実行したらエラーが発生した\n\n## エラーメッセージ\n___\nfatal: Authentication failed\n___  # ← ここを埋める（コードブロック記号）\n\n## 質問\nこのエラーの原因と対処方法を教えてください。`}
-            answer={`## 状況\n- React プロジェクトを開発中\n- git push を実行したらエラーが発生した\n\n## エラーメッセージ\n\`\`\`\nfatal: Authentication failed\n\`\`\`\n\n## 質問\nこのエラーの原因と対処方法を教えてください。`}
+            description="見出しで「状況」「エラーメッセージ」「質問」に分けた、AIへの指示を完成させてください。「状況」の空欄には、箇条書きの記号を入れます。「エラーメッセージ」の空欄は、「$ git push」と「fatal: Authentication failed」の2行を入れたコードブロックに書き換えます。"
+            initialCode={`## 状況\n___ Reactプロジェクトを開発中\n- git pushを実行したらエラーが発生した\n\n## エラーメッセージ\n___\n\n## 質問\nこのエラーの原因と対処方法を教えてください。`}
+            answer={`## 状況\n- Reactプロジェクトを開発中\n- git pushを実行したらエラーが発生した\n\n## エラーメッセージ\n\`\`\`\n$ git push\nfatal: Authentication failed\n\`\`\`\n\n## 質問\nこのエラーの原因と対処方法を教えてください。`}
             hints={[
-              '## で見出しを作ってセクションを分けましょう',
-              '箇条書き（-）で状況や条件を整理しましょう',
-              'コードブロック（```）でエラーメッセージを囲みましょう',
+              '箇条書きの記号は、すぐ下の「git pushを実行したら」の行と同じです',
+              'コードブロックは、バッククォート3つだけの行で始めます。その次の行から、実行したコマンドとエラーメッセージを書きます。コマンドの行は、先頭の$から書きます',
+              'エラーメッセージの次の行を、始まりと同じ記号で閉じます',
             ]}
-            keywords={['-', '```']}
+            keywords={[
+              ['- React', '* React', '+ React'],
+              // 採点は```と'''を同じ引用符とみなすが、$を含む語は書いたとおりに比べる。区別するために、$の行まで語に入れる
+              [
+                '``` $ git push',
+                '```text $ git push',
+                '```txt $ git push',
+                '```plaintext $ git push',
+                '```bash $ git push',
+                '```sh $ git push',
+                '```shell $ git push',
+                '```zsh $ git push',
+                '```console $ git push',
+                '```terminal $ git push',
+                '```log $ git push',
+                '~~~ $ git push',
+              ],
+              ['$ git push fatal: Authentication failed ```', '$ git push fatal: Authentication failed ~~~'],
+            ]}
             preview
             previewType="markdown"
           />

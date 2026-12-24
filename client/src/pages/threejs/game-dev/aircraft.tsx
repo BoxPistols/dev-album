@@ -387,6 +387,7 @@ export function Aircraft() {
           title="胴体を、機首の向きに寝かせる"
           description="胴体は、機首を上（+y）に向けて立てたまま組み立ててあります。いまはZ軸の周りに90度回しているので、翼と同じ左右の向きに寝ています。機首が滑走路の延びる向き（+z）へ倒れるように、1行を書き換えてください。"
           preview
+          edits={["body.rotation.z = Math.PI / 2;"]}
           initialCode={`const { innerWidth: w, innerHeight: h } = window;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xc3d3cf);

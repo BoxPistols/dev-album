@@ -9,7 +9,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { fuzzyCheck } from "@/lib/challenge-check";
+import { fuzzyCheck, includesKeyword, type ChallengeKeyword } from "@/lib/challenge-check";
 import {
   P5_PAGES_DIR,
   extractChallenges,
@@ -30,7 +30,7 @@ interface Challenge {
   title: string;
   initialCode: string;
   answer: string;
-  keywords: string[];
+  keywords: ChallengeKeyword[];
   hints: string[];
 }
 
@@ -146,7 +146,7 @@ describe("p5.jsマニュアルのチャレンジ", () => {
 
         // 各キーワードは、空欄を埋めた行に実際に現れる
         const filled = answerLines.filter((line, i) => line !== initialLines[i]).join("\n");
-        const missing = keywords.filter((keyword) => !filled.includes(keyword));
+        const missing = keywords.filter((keyword) => !includesKeyword(filled, keyword));
         expect(missing, "空欄を埋めた行に現れないキーワード").toEqual([]);
       });
     }
@@ -164,7 +164,7 @@ describe("JSXからpropsを取り出す部品", () => {
       '  initialCode={`const a = "<img />";\nlet b = ___;`}',
       '  answer={`const a = "<img />";\nlet b = 1;`}',
       '  title="空欄の問題"',
-      '  keywords={["1"]}',
+      '  keywords={["1", ["a[0]", "a.at(0)"]]}',
       '  hints={["1を入れる"]}',
       "/>",
     ].join("\n");
@@ -173,7 +173,7 @@ describe("JSXからpropsを取り出す部品", () => {
     ]);
     const [challenge] = extractChallenges(src) as Challenge[];
     expect(challenge.title).toBe("空欄の問題");
-    expect(challenge.keywords).toEqual(["1"]);
+    expect(challenge.keywords).toEqual(["1", ["a[0]", "a.at(0)"]]);
     expect(challenge.hints).toEqual(["1を入れる"]);
   });
 });

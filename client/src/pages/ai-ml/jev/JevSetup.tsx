@@ -649,11 +649,17 @@ const { answers } = await client.systemOne({
 
 console.log(answers.technical.noul);`}
               hints={[
-                "クライアントのクラス名はTypeSafeClientです。引数なしで環境変数を読みます",
-                "質問を投げるメソッドはsystemOneです（Pythonではsystem_one）",
-                "noulの答えは、質問名の下のnoulプロパティに0〜1の数値で入ります",
+                "importするのは、質問を作るnoulと、APIを呼ぶクライアントのクラスの2つです",
+                "クライアントは、importしたクラスをnewで作ります。引数を渡さなければ、環境変数のキーを読みます",
+                "質問を投げるメソッドは、hello-jev.mtsの例でclientに続けて書いている名前です",
+                "answersには、質問に付けた名前（technical）で答えが入ります。その下の値は、質問の形と同じ名前のプロパティにあります",
               ]}
-              keywords={["TypeSafeClient", "systemOne", ".noul"]}
+              keywords={[
+                ["noul, TypeSafeClient }", "TypeSafeClient, noul }", "noul, TypeSafeClient, }", "TypeSafeClient, noul, }"],
+                "new TypeSafeClient(",
+                "client.systemOne(",
+                ["answers.technical.noul)", "answers.technical.noul}", "answers.technical.noul.toFixed("],
+              ]}
             />
           </section>
 

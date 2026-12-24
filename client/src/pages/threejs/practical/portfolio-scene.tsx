@@ -323,6 +323,7 @@ export default function PortfolioScenePage() {
         title="日が沈んだら、灯台の明かりをともす"
         description="夕方の場面なのに、灯台の明かりが消えています。空の色や日差しと同じように、eveningの値から明かりの強さを決めてください。"
         preview
+        edits={["const power = 0;"]}
         initialCode={`import { useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";

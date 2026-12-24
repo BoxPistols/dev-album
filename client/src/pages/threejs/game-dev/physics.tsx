@@ -460,6 +460,7 @@ export default function PhysicsPage() {
           title="揚力を、速さの2乗に比例させる"
           description="79km/hで放した機体の道筋を計算して、3Dで描いています。推力と抗力は、打ち消し合うものとして省きました。初期コードの揚力は速さに比例する式なので小さすぎて、約10秒で海に落ちます。速さの2乗（**で書きます）に比例する式に直し、下って速くなり、上って遅くなる道筋にしてください。丸い印は1秒ごとの位置です。"
           preview
+          edits={["const lift = WING * speed;"]}
           initialCode={`const WING = 0.5 * 1.225 * 13.2 * 0.5;   // ½ × 空気の密度 × 翼の面積 × 揚力係数
 let speed = 22, climb = 0, x = 0, y = 460;   // 速さ（m/秒）、進む向きの角度、位置（m）
 const dt = 0.02, path = [];

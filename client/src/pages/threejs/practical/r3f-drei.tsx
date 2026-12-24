@@ -274,6 +274,7 @@ export default function R3FDreiPage() {
         title="真ちゅうの玉に、光る板を映す"
         description="部屋が暗いので、真ちゅうの玉がほぼ真っ黒です。<Environment>の中に<Lightformer>を1つ置いて、玉に光を映してください。明るさ（intensity）は5以上、大きさ（scale）は[8, 5]くらいが目安です。"
         preview
+        edits={["{/* ここに、光る板を置く */}"]}
         initialCode={`import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 

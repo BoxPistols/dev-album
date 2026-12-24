@@ -290,6 +290,7 @@ loader.setMeshoptDecoder(MeshoptDecoder);    // Meshoptで圧縮した模型を�
         title="浮いて見える家に、影を付ける"
         description="家は床に置いてあるのに、影が無いので浮いて見えます。影を落とす設定を直して、床に置いてあるように見せてください。"
         preview
+        edits={["part.castShadow = false;"]}
         initialCode={`import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 

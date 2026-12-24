@@ -72,7 +72,9 @@ export default function InterviewLab() {
         </div>
         <div>
           <p className="mb-1 text-xs text-muted-foreground">
-            質問（あと{left}つ聞けます）
+            {left > 0
+              ? `質問（あと${left}つ聞けます）`
+              : "質問（聞ける数を使い切りました）"}
           </p>
           <ul className="grid gap-2">
             {QUESTIONS.map((question) => {

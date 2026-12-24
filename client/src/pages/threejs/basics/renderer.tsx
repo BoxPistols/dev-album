@@ -258,6 +258,7 @@ renderer.toneMappingExposure = ${exposure.toFixed(1)};`}
         title="夕日で白く飛んだ、しま模様を取り戻す"
         description="夕方の強い光で、日の当たる側の壁が真っ白に飛び、水色のしま模様が影の側にしか見えません。トーンマッピングをACESに変えて、しま模様を取り戻してください。"
         preview
+        edits={["renderer.toneMapping = THREE.NoToneMapping;"]}
         initialCode={`// 準備：場面・カメラ・レンダラー
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe4bf97);

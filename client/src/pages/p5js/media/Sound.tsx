@@ -698,7 +698,7 @@ function mousePressed() {
   gain.connect(audio.destination);
   osc.start();
 }`}
-              keywords={["connect", "destination"]}
+              keywords={["osc.connect(gain)", "gain.connect(audio.destination)"]}
               hints={[
                 "部品の出力を次の部品へつなぐメソッドはconnectです。osc.connect(gain)と書きます",
                 "最終的な出力先はaudio.destinationです。ここへつなぐと音が聞こえます",
@@ -808,7 +808,7 @@ function mousePressed() {
   osc.start();
   osc.stop(audio.currentTime + 3);
 }`}
-              keywords={["getByteTimeDomainData", "128"]}
+              keywords={["analyser.getByteTimeDomainData(wave)", "wave[i] - 128"]}
               hints={[
                 "波形を配列に受け取るメソッドはgetByteTimeDomainDataです",
                 "波形の値は0〜255で、無音のときは真ん中の128です。128を引くと、真ん中からのずれになります",

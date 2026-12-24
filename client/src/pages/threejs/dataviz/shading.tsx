@@ -333,11 +333,17 @@ renderer.render(scene, camera);`}
 floor.receiveShadow = true;
 box.castShadow = true;
 sun.castShadow = true;`}
-          keywords={["shadowMap.enabled = true", "receiveShadow = true", "castShadow = true"]}
+          keywords={[
+            "renderer.shadowMap.enabled = true",
+            "floor.receiveShadow = true",
+            "box.castShadow = true",
+            "sun.castShadow = true",
+          ]}
           hints={[
             "レンダラー全体で影の計算を有効にします",
-            "影を受ける側（床）に設定します",
-            "影を作る側は、光と箱の2か所です",
+            "床は、影を受ける側です",
+            "箱は、影を作る側です",
+            "光も、影を作る側です。光の設定が無いと、箱の設定だけでは影が出ません",
           ]}
         />
       </div>

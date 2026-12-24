@@ -352,13 +352,13 @@ git commit -m "Initial commit: Add README"`}
           <CodingChallenge
             title="プロジェクト作成から Git 管理までの流れを書いてみよう"
             description="フォルダ作成、Git 初期化、ファイル作成、コミットまでの一連のコマンドを書いてください。"
-            initialCode={`# 1. プロジェクトフォルダを作成して移動\nmkdir my-first-project\ncd my-first-project\n\n# 2. Git リポジトリを初期化\ngit ___  # ← ここを埋める\n\n# 3. README.md を作成して内容を書き込む\ntouch README.md\necho "# My First Project" > README.md\n\n# 4. ファイルをステージングしてコミット\ngit ___ README.md  # ← ここを埋める\ngit ___ -m "Initial commit: Add README"  # ← ここを埋める`}
-            answer={`# 1. プロジェクトフォルダを作成して移動\nmkdir my-first-project\ncd my-first-project\n\n# 2. Git リポジトリを初期化\ngit init\n\n# 3. README.md を作成して内容を書き込む\ntouch README.md\necho "# My First Project" > README.md\n\n# 4. ファイルをステージングしてコミット\ngit add README.md\ngit commit -m "Initial commit: Add README"`}
-            keywords={['init', 'add', 'commit']}
+            initialCode={`# 1. プロジェクトフォルダを作成して移動\nmkdir my-first-project\ncd my-first-project\n\n# 2. いまいるフォルダをGitリポジトリとして初期化\ngit ___ .  # ← ここを埋める\n\n# 3. README.md を作成して内容を書き込む\ntouch README.md\necho "# My First Project" > README.md\n\n# 4. ファイルをステージングしてコミット\ngit ___ README.md  # ← ここを埋める\ngit ___ -m "Initial commit: Add README"  # ← ここを埋める`}
+            answer={`# 1. プロジェクトフォルダを作成して移動\nmkdir my-first-project\ncd my-first-project\n\n# 2. いまいるフォルダをGitリポジトリとして初期化\ngit init .\n\n# 3. README.md を作成して内容を書き込む\ntouch README.md\necho "# My First Project" > README.md\n\n# 4. ファイルをステージングしてコミット\ngit add README.md\ngit commit -m "Initial commit: Add README"`}
+            keywords={['git init .', ['git add README.md', 'git stage README.md'], 'git commit -m']}
             hints={[
-              'mkdir でフォルダ作成、cd で移動します',
-              'git init でリポジトリを初期化します',
-              'git add と git commit -m でファイルを記録します',
+              'リポジトリの初期化は、initializeを短くしたサブコマンドで行います。後ろの.は、いまいるフォルダを指します',
+              'README.mdをコミットの対象に加える（ステージングする）サブコマンドを入れます',
+              '-mに続けてメッセージを渡し、ステージングした内容を記録するサブコマンドを入れます',
             ]}
             preview
           />

@@ -4,7 +4,7 @@
  * 全 CodingChallenge の fuzzyCheck 正当性を一覧で検証する
  */
 import { useState, useEffect, useCallback } from "react";
-import { fuzzyCheck } from "@/lib/challenge-check";
+import { fuzzyCheck, type ChallengeKeyword } from "@/lib/challenge-check";
 import { level1Challenges, type Challenge } from "@/pages/Training";
 import { level2Challenges } from "@/data/training-level2";
 import { level3Challenges } from "@/data/training-level3";
@@ -16,7 +16,7 @@ interface ChallengeEntry {
   level: number;
   index: number;
   title: string;
-  keywords: string[];
+  keywords: readonly ChallengeKeyword[];
   initialCode: string;
   answer: string;
 }
@@ -46,7 +46,7 @@ function buildRegistry(): ChallengeEntry[] {
           initialCode: string;
           answer: string;
           hints: string[];
-          keywords: string[];
+          keywords: readonly ChallengeKeyword[];
         }
     )[],
     level: number,

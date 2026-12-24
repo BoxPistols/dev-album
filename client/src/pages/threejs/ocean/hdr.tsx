@@ -171,6 +171,7 @@ export default function OceanHdrPage() {
           title="明るい所の色を残す"
           description="左から右へ、明るさが0から8まで上がる帯です。いまは1を超えた所が切り捨てられ、どの色も途中から変化しなくなっています。いちばん単純なトーンマッピング（色を「1＋色」で割る）に書き換えて、右端まで変化が続くようにしてください。"
           preview
+          edits={["mapped = min(c, 1.0);"]}
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const renderer = new THREE.WebGLRenderer({ antialias: true });

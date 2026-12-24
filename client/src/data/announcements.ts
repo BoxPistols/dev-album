@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-challenge-lines",
+    date: "2026-12-24",
+    title: "コード問題で、書き換える行と、まだ済んでいない行を示すようにした",
+    description:
+      "すべてのコード問題とVueの空欄の問題で、エディタの書き換える行に印と番号を付けた。「チェックする」を押すと、見直す行が一覧で出て、押すとその行へ動ける。",
+    category: "update",
+    link: "/threejs/ocean/voyage",
+  },
+  {
     id: "2026-12-24-nextjs-routing-playground",
     date: "2026-12-24",
     title: "Next.jsのファイルを書き換えて動かす枠を足した",

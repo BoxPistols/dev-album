@@ -143,6 +143,7 @@ export default function OceanSurfacePage() {
           title="平均とばらつきを取り出す"
           description="左半分は細かく波打つ傾き、右半分はどこも同じ傾き（0.5）です。mには「傾きの平均（m.x）」と「傾きの2乗の平均（m.y）」が入っています。2つの値から分散を求めて、波打っている側だけが明るくなるようにしてください。"
           preview
+          edits={["variance = 0.0;"]}
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const renderer = new THREE.WebGLRenderer({ antialias: true });

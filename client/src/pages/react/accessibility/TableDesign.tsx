@@ -1913,10 +1913,11 @@ function UserTable({ users }: { users: User[] }) {
     </table>
   );
 }`}
-              keywords={['caption', 'scope="col"', 'scope="row"']}
+              keywords={['<caption>月別売上レポート</caption>', 'scope="col"', 'scope="row"']}
               hints={[
-                'テーブルの説明を提供する要素は caption です',
-                '列ヘッダーには scope="col"、行ヘッダーには scope="row" を指定します',
+                'テーブルの説明を提供する要素は、captionです。開くタグと閉じるタグの両方に書きます',
+                '縦の列の見出しは、列（column）を短くしたcolです',
+                '横の行の見出しは、行を表すrowです',
               ]}
             />
           </section>

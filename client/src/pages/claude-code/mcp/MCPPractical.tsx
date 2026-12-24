@@ -323,11 +323,13 @@ $ MCP_TIMEOUT=15000 MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
             initialCode={`# MCP サーバの登録コマンド\n\n# 1. Context7（ドキュメント参照）をユーザースコープで登録\nclaude ___ ___ --scope user context7 -- npx -y @upstash/context7-mcp  # ← ここを埋める\n\n# 2. Playwright（ブラウザ自動化）をプロジェクトスコープで登録\nclaude ___ ___ -s project playwright -- npx @playwright/mcp@latest  # ← ここを埋める`}
             answer={`# MCP サーバの登録コマンド\n\n# 1. Context7（ドキュメント参照）をユーザースコープで登録\nclaude mcp add --scope user context7 -- npx -y @upstash/context7-mcp\n\n# 2. Playwright（ブラウザ自動化）をプロジェクトスコープで登録\nclaude mcp add -s project playwright -- npx @playwright/mcp@latest`}
             hints={[
-              'claude mcp add コマンドでサーバを登録します',
-              '--scope user はユーザースコープ（全プロジェクト共通）です',
-              '-s project はプロジェクトスコープ（.mcp.json に保存）です',
+              '空欄は2つで1組です。MCPを扱うサブコマンドのあとに、「追加する」を表す語を続けます',
+              'スコープが違っても、登録のコマンドは1つ目と同じです。-sは、--scopeの短い書き方です',
             ]}
-            keywords={['mcp', 'add']}
+            keywords={[
+              ['claude mcp add --scope user context7', 'claude mcp add -s user context7'],
+              ['claude mcp add -s project playwright', 'claude mcp add --scope project playwright'],
+            ]}
           />
         </div>
         <PageNavigation />

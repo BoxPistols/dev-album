@@ -234,6 +234,7 @@ export default function CameraPage() {
         title="灯台の全体を、枠に収める"
         description="カメラが灯台の足もとを見ているので、てっぺんが枠の外に出ています。見る点の高さを、灯台の真ん中の1.6に直して、全体を枠に収めてください。"
         preview
+        edits={["camera.lookAt(0, 0, 0);"]}
         initialCode={`// 準備：場面・レンダラー・光・床
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xccd6d6);

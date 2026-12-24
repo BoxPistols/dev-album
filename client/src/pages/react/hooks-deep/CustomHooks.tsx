@@ -969,9 +969,13 @@ const { data, loading } = useFetch('/api/users');
       setMatches(event.matches);
     };
 
+    // 変化を監視
     mediaQuery.addEventListener('___', handler); // ← ここを埋める（イベント名）
+
+    // 初回のクエリ変更にも対応
     setMatches(mediaQuery.matches);
 
+    // クリーンアップ
     return () => {
       mediaQuery.___('change', handler); // ← ここを埋める（リスナー解除メソッド）
     };
@@ -1004,12 +1008,12 @@ const { data, loading } = useFetch('/api/users');
   }, [query]);
 
   return matches;
-}
-
-// 使い方
-// const isMobile = useMediaQuery('(max-width: 768px)');
-// const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');`}
-              keywords={['matchMedia(', "'change'", 'removeEventListener']}
+}`}
+              keywords={[
+                'mediaQuery = window.matchMedia(query)',
+                "addEventListener('change', handler)",
+                "removeEventListener('change', handler)",
+              ]}
               hints={[
                 'メディアクエリを取得する API は window.matchMedia() です',
                 'メディアクエリの変化を監視するイベント名は change です',

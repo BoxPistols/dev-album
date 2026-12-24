@@ -208,11 +208,11 @@ $ claude
             initialCode={`# Claude Code の起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude ___ "このプロジェクトの構造を説明して"  # ← ここを埋める\n\n# 3. 直前のセッションを継続\nclaude ___  # ← ここを埋める\n\n# 4. モデルを指定して起動\nclaude ___ claude-sonnet-5  # ← ここを埋める`}
             answer={`# Claude Code の起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude -p "このプロジェクトの構造を説明して"\n\n# 3. 直前のセッションを継続\nclaude -c\n\n# 4. モデルを指定して起動\nclaude --model claude-sonnet-5`}
             hints={[
-              '対話モードは引数なしで claude を実行します',
-              '非対話モードは -p フラグを使います',
-              'セッション継続は -c（--continue）フラグです',
+              '非対話モードは、-p（長く書くと--print）を付けます',
+              '直前のセッションの続きは、-c（長く書くと--continue）で始めます',
+              'モデルは、--modelの後ろに名前を書いて選びます',
             ]}
-            keywords={['-p', '-c', '--model']}
+            keywords={[['-p', '--print'], ['-c', '--continue'], '--model']}
           />
         </div>
 

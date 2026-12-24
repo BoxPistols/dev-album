@@ -352,9 +352,9 @@ exit 2`}
             initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（実行後フック）\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "___": [  // ← ここを埋める（実行前フック）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -q '.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "PreToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -q '.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[
-              'PostToolUse の matcher に "Write" を指定して、ファイル書き込み後に発火させます',
-              "対象ファイルのパスは stdin の JSON から jq -r '.tool_input.file_path' で取り出します",
-              'PreToolUse で exit 2 を返すと操作をブロックできます',
+              'ツールが動いた後に呼ばれるのは、PostToolUseです',
+              'ツールが動く前に呼ばれるのは、PreToolUseです。ここでexit 2を返すと、書き込みを止められます',
+              'matcherには、対象のツールの名前を書きます。ファイルを書き込むツールは、Writeです',
             ]}
             keywords={['PostToolUse', 'PreToolUse', 'Write']}
           />

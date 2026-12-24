@@ -259,7 +259,10 @@ export default function TokenLab() {
           className="min-h-12 min-w-0 flex-1 basis-64 text-sm leading-relaxed text-foreground"
         >
           <strong className="font-mono">{selected}</strong>
-          の変更が届く部品は<strong>{affected.length}つ</strong>
+          の変更が届く部品は
+          <strong>
+            {affected.length > 0 ? `${affected.length}つ` : "ありません"}
+          </strong>
           {affected.length > 0 &&
             `（${affected.map(({ label }) => label).join("・")}）`}
           。ボタンの文字と背景は{formatRatio(ratio)}で、通常の文字のAAを

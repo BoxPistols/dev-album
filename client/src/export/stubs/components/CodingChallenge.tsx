@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 // 言語の推定は元の部品と同じ関数を使う。ここで別に書くと、画面とMarkdownで言語がずれる
 import type Original from "@/components/CodingChallenge";
-import { detectLanguage, resolvePreviewType } from "@/components/CodingChallenge";
+import { resolvePreviewType } from "@/components/CodingChallenge";
+import { detectLanguage } from "@/components/HighlightedEditor";
 
 // detectLanguageはThree.jsとp5.jsをtsxと返すが、どちらも素のJavaScriptで書かれている
 function languageOf(code: string, previewType?: string): string {

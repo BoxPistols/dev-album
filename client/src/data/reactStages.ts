@@ -357,7 +357,7 @@ function App() {
 };
 
 export const contextStage: ChallengeStage = {
-  note: 'useTheme()で値を受け取る部品を足している。',
+  note: 'useTheme()とuseLanguage()で値を受け取る部品を足している。',
   build: (code) => ({
     css: BASE_CSS,
     code: `${code}

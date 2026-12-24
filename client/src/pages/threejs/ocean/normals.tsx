@@ -165,6 +165,7 @@ vec3 n = normalize(cross(c - a, b - a));`} />
           title="sin波の法線を式で求める"
           description="高さが「0.5 * sin(2.0 * x)」の波です。法線が真上のままなので、明るさが一様になっています。高さをxで微分した傾きを入れて、光が波の形に沿うようにしてください。"
           preview
+          edits={["slope = 0.0;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdde6e8);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);

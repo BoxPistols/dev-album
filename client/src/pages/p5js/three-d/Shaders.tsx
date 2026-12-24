@@ -763,15 +763,16 @@ function draw() {
   }
   endShape();
 }`}
-              keywords={["TRIANGLE_STRIP", "vertex"]}
+              keywords={["beginShape(TRIANGLE_STRIP)", "vertex(x, -50, z)", "vertex(x, 50, z)"]}
               hints={[
-                "beginShape()に定数TRIANGLE_STRIPを渡すと、頂点が帯状の三角形としてつながります",
-                "頂点を1つ置く関数はvertex()です。WEBGLモードでは3つ目の引数にzを渡せます",
+                "つなぎ方は、beginShape()に渡す定数で決めます。三角形と、帯（STRIP）を組み合わせた名前です",
+                "奥の頂点を置く行です。beginShape()とendShape()のあいだで、頂点を1つ置く関数を呼びます",
+                "手前の頂点を置く行も、同じ関数です。WEBGLモードでは、3つ目の引数にzを渡せます",
               ]}
             />
             <CodingChallenge
               title="シェーダーを作って使う"
-              description="___ を埋めて、関数ripple()からシェーダーを作り、球に使ってください。"
+              description="___ を埋めて、関数ripple()からシェーダーを作り、球に使ってください。作り方は、冒頭の作品と同じです。"
               preview
               initialCode={`let rippleShader;
 
@@ -823,7 +824,7 @@ function draw() {
   fill(255, 150, 190);
   sphere(90, 48, 48);
 }`}
-              keywords={["buildMaterialShader", "shader(rippleShader)"]}
+              keywords={["buildMaterialShader(ripple)", "shader(rippleShader)"]}
               hints={[
                 "関数からライト対応のシェーダーを作るのはbuildMaterialShader()です",
                 "作ったシェーダーは、立体を描く前にshader()へ渡して有効にします",

@@ -175,6 +175,7 @@ p.z += dir.y * a * cos(theta);   // 横`} />
           title="頂点を横にも動かす"
           description="下の波は上下にしか動いていません。x方向のずれを足して、峰が尖るGerstner波にしてください。"
           preview
+          edits={["p.x += a * 0.0;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdde6e8);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);

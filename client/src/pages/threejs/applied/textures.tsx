@@ -260,6 +260,7 @@ const material = new THREE.MeshStandardMaterial({
         title="石畳を、引き伸ばさずに並べる"
         description="灯台へ続く石畳が、奥へ引き伸ばされています。正方形の絵を1枚だけ、幅2.4・長さ12の面いっぱいに貼っているためです。横は1枚のまま、縦に並べる枚数を直して、石を絵のとおりの縦横の比で並べてください。"
         preview
+        edits={["paving.repeat.set(1, 1);"]}
         initialCode={`// 準備：場面・カメラ・光
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xc9d9df);

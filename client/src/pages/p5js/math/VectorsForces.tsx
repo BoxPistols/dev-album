@@ -594,7 +594,7 @@ function draw() {
   fill(320, 70, 100);
   circle(pos.x, pos.y, 40);
 }`}
-              keywords={["acc", "vel"]}
+              keywords={["vel.add(acc)", "pos.add(vel)"]}
               hints={[
                 "速度に足すのは、速度の変化を表す加速度accです",
                 "位置に足すのは、1フレームの移動を表す速度velです",
@@ -650,7 +650,7 @@ function draw() {
   fill(190, 70, 100);
   circle(pos.x, pos.y, 16);
 }`}
-              keywords={["sub", "setMag"]}
+              keywords={["Vector.sub(mouse, pos)", "force.setMag(0.3)"]}
               hints={[
                 "球からマウスへ向かうベクトルは、マウスの位置から球の位置を引くsubで求めます",
                 "向きを保ったまま長さを0.3にするには、setMagを使います",

@@ -756,11 +756,11 @@ function branch(len) {
   strokeWeight(len * 0.06);
   line(0, 0, 0, -len);
   translate(0, -len);
-  // 終了条件: 枝が短くなったら終わる
+  // 終了条件: 長さが6より大きい枝だけ、先へ続ける
   if (len > ___) {
     push();
     rotate(0.5);
-    ___(len * 0.68);
+    ___(len * 0.73);
     pop();
     push();
     rotate(-0.5);
@@ -784,11 +784,11 @@ function branch(len) {
   strokeWeight(len * 0.06);
   line(0, 0, 0, -len);
   translate(0, -len);
-  // 終了条件: 枝が短くなったら終わる
+  // 終了条件: 長さが6より大きい枝だけ、先へ続ける
   if (len > 6) {
     push();
     rotate(0.5);
-    branch(len * 0.68);
+    branch(len * 0.73);
     pop();
     push();
     rotate(-0.5);
@@ -796,10 +796,11 @@ function branch(len) {
     pop();
   }
 }`}
-              keywords={["> 6", "branch"]}
+              keywords={["len > 6)", "branch(len * 0.73)", "branch(len * 0.68)"]}
               hints={[
-                "終了条件は「枝の長さが6より大きいあいだだけ続ける」です。比べる相手の数6を入れます",
-                "次の枝を描くのも、いま書いている関数です。関数名branchを書いて自分自身を呼びます",
+                "続けるかどうかは、枝の長さで決めます。比べる数は、すぐ上のコメントにあります",
+                "右の枝を描くのは、いま書いている関数です。短くした長さを渡して、自分自身を呼びます",
+                "左の枝も、右の枝と同じ関数で描きます。違うのは、角度と長さだけです",
               ]}
             />
             <CodingChallenge
@@ -826,7 +827,7 @@ function draw() {
   for (let i = 0; i < 100; i++) {
     // 3つの頂点から1つを無作為に選ぶ
     let target = ___(corners);
-    // その頂点までの半分だけ進む
+    // その頂点までの半分だけ進む（割合を小数で渡す）
     p.lerp(target, ___);
     point(p.x, p.y);
   }
@@ -851,12 +852,15 @@ function draw() {
   for (let i = 0; i < 100; i++) {
     // 3つの頂点から1つを無作為に選ぶ
     let target = random(corners);
-    // その頂点までの半分だけ進む
+    // その頂点までの半分だけ進む（割合を小数で渡す）
     p.lerp(target, 0.5);
     point(p.x, p.y);
   }
 }`}
-              keywords={["random", "0.5"]}
+              keywords={[
+                "target = random(corners)",
+                ["lerp(target, 0.5)", "lerp(target, .5)", "lerp(target, 1 / 2)"],
+              ]}
               hints={[
                 "random()に配列を渡すと、要素を1つ無作為に返します",
                 "lerp()の2つ目の引数は進む割合です。半分なので0.5を入れます",

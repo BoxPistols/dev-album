@@ -223,9 +223,10 @@ function FloatingReactIcon({ className }: { className?: string }) {
   );
 }
 
-/** 引用符の中に何か書いてあれば、名前は何でもよい */
+/** 引用符の中に何か書いてあり、___が消えていれば、名前は何でもよい。"O'Brien"のように、外側と違う引用符を含む名前も通す */
 function isNameWritten(code: string): boolean {
-  return /const name = (["'])(?!___)[^"'\n]*\S[^"'\n]*\1/.test(code) && code.includes('{name}');
+  const name = /^\s*const name\s*=\s*(["'`])((?:(?!\1).)+)\1/m.exec(code)?.[2] ?? '';
+  return name.trim() !== '' && !name.includes('___') && code.includes('{name}');
 }
 
 export default function Home() {

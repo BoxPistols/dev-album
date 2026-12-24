@@ -183,22 +183,22 @@ jobs:
               preview
               previewType="terminal"
               title="CODEOWNERS を完成させよう"
-              description="既定のオーナーを全パスに設定し、Markdown だけドキュメント班に割り当てます。"
+              description="全パスの既定のオーナーをmaintainersチームにし、Markdownのファイルだけドキュメント班に割り当てます。"
               initialCode={`# 既定のオーナー（全パス）
-___                @org/maintainers
+*                  ___
 
 # Markdown はドキュメント班
-*.md               ___`}
+___                @org/docs-team`}
               answer={`# 既定のオーナー（全パス）
 *                  @org/maintainers
 
 # Markdown はドキュメント班
 *.md               @org/docs-team`}
               hints={[
-                "どのパスにもマッチする既定パターンは * （アスタリスク）",
-                "オーナーは @組織/チーム 形式で書く（例: @org/docs-team）",
+                "オーナーは@組織/チームの形で書く。組織は、ドキュメント班と同じ",
+                "拡張子が.mdのファイルに当てはまるパターンを書く。名前の部分は何でもよいので、すぐ上の行と同じ記号にする",
               ]}
-              keywords={["*", "@org/docs-team"]}
+              keywords={["* @org/maintainers", "*.md @org/docs-team"]}
             />
           </section>
 

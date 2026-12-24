@@ -155,6 +155,7 @@ export default function AnimationPage() {
         title="風車を、経過した時間で回す"
         description="風車が止まっています。deltaを、前の1枚から経過した秒数に書き換えて、1秒に2ラジアンの速さで回してください。"
         preview
+        edits={["const delta = 0;"]}
         initialCode={`// 準備：場面・カメラ・光・床
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xccd6d6);

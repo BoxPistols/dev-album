@@ -949,13 +949,13 @@ Dark                          .dark { ... }`}
             <CodingChallenge
               stage={tokenThemeStage}
               title="CSS 変数でデザイントークンを定義する"
-              description="以下の CSS に、デザイントークンの定義を穴埋めしてください。カラー、スペーシング、ボーダー半径、アニメーションの 4 カテゴリを定義します。コメントを参考に適切な値を入力してください。"
+              description="以下のCSSに、デザイントークンの値を穴埋めしてください。カラー、スペーシング、ボーダー半径、アニメーションの4カテゴリです。値は、このページの「tokens.css — トークン定義の全体像」と同じにします。色の一部は、見本として入れてあります。"
               initialCode={`:root {
   /* カラー: Primary（青系） */
   --color-primary: ___;
 
   /* カラー: Error（赤系） */
-  --color-error: ___;
+  --color-error: #DC2626;
 
   /* スペーシング: 基本単位 16px */
   --spacing-4: ___;
@@ -969,7 +969,7 @@ Dark                          .dark { ... }`}
 
 .dark {
   /* ダークモード: Primary は明るめの青 */
-  --color-primary: ___;
+  --color-primary: #60A5FA;
 
   /* ダークモード: Error は明るめの赤 */
   --color-error: ___;
@@ -999,19 +999,19 @@ Dark                          .dark { ... }`}
   --color-error: #F87171;
 }`}
               keywords={[
-                "--color-primary:",
-                "--color-error:",
-                "--spacing-4:",
-                "--radius-md:",
-                "--duration-fast:",
-                "16px",
-                "8px",
-                "150ms",
+                // あとに宣言が続く3行は、セミコロンが抜けると次の行まで1つの値になる。ブロックの最後の2行は、無くてもよい
+                ["--color-primary: #2563EB;", "--color-primary: #2563eb;"],
+                ["--spacing-4: 16px;", "--spacing-4: 1rem;"],
+                ["--radius-md: 8px;", "--radius-md: 0.5rem;", "--radius-md: .5rem;"],
+                ["--duration-fast: 150ms", "--duration-fast: 0.15s", "--duration-fast: .15s"],
+                ["--color-error: #F87171", "--color-error: #f87171"],
               ]}
               hints={[
-                "Primary カラーはライトモードでは濃い青（#2563EB）、ダークモードでは明るい青（#60A5FA）を使います",
-                "スペーシングは 4px グリッドシステムで、spacing-4 は 4 × 4 = 16px です",
-                "アニメーションの duration-fast は、ホバーなどの即時反応に使う 150ms が標準です",
+                "ライトモードのPrimaryは、明るい背景でも読める濃い青です。tokens.cssの:rootにある値を見ます",
+                "スペーシングは4px刻みで、名前の数字は4pxのいくつ分かを表します",
+                "標準の角丸は、ボタンや入力フィールドに使います。基本単位のスペーシングの半分です",
+                "ホバーなど、すぐ返す反応に使う時間です。tokens.cssの、アニメーションの値を見ます",
+                "ダークモードのErrorは、暗い背景でも読める明るい赤です。tokens.cssの.darkにある値を見ます",
               ]}
               previewType="terminal"
             />

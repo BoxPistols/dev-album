@@ -390,6 +390,7 @@ function Plane({ ring, speedText, onPass }: PlaneProps) {
           title="1フレームで輪を通り過ぎる球を、見落とさずに数える"
           description="落ちていく球の位置を、1フレームごとに並べて描いています。今の位置と輪の中心の距離だけで調べているので、球が速くなった後の輪は、くぐっても光りません。関数passedの最後の行を、1つ前の位置と今の位置を結ぶ線が、輪の内側で面を横切ったかを調べる式に直してください。球が外を通る輪は、直した後も灰色のままです。"
           preview
+          edits={["return to.distanceTo(ring) < R;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1c2c3a);
 scene.fog = new THREE.Fog(0x1c2c3a, 26, 60);
