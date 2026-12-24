@@ -57,7 +57,9 @@ export async function openLab(sample: ReactSample, speed = 0.05): Promise<TestLa
     return {
       send: (message) =>
         void setTimeout(() => {
-          if (!closed) opened.window.dispatchEvent(new opened.window.MessageEvent("message", { data: { nextlab: id, message } }));
+          if (closed) return;
+          const event = new opened.window.MessageEvent("message", { data: { nextlab: id, message }, source: opened.window as never });
+          opened.window.dispatchEvent(event);
         }, 0),
       close: () => {
         closed = true;

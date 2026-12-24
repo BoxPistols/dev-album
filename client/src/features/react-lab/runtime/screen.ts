@@ -14,9 +14,10 @@ export function visibleText(root: Element): string {
   return out.join("").replace(/\s+/g, " ").trim();
 }
 
-/** http://localhost:5173の中の道にそろえる。外のサイトならnull */
+export const ORIGIN = "http://localhost:5173";
+
+/** ORIGINの中の道にそろえる。外のサイトならnull */
 export function insideUrl(href: string, current: string): string | null {
-  const origin = "http://localhost:5173";
-  const url = new URL(href, new URL(current, origin));
-  return url.origin === origin ? `${url.pathname}${url.search}${url.hash}` : null;
+  const url = new URL(href, new URL(current, ORIGIN));
+  return url.origin === ORIGIN ? `${url.pathname}${url.search}${url.hash}` : null;
 }

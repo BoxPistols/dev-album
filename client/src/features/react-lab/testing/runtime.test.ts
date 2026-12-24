@@ -169,3 +169,37 @@ describe("間違いの説明", () => {
     expect(lab.state().text).toBe("1 2");
   });
 });
+
+describe("枠の外", () => {
+  it("windowのほかの呼び名をたどっても、枠の中の物だけが見える", async () => {
+    await open(`import { useEffect, useState } from 'react';
+export default function App() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    const names = { parent, top, self, frames, globalThis, 'window.parent': window.parent, defaultView: document.defaultView };
+    setText(Object.entries(names).filter(([, value]) => value !== window || value?.fetch !== fetch).map(([name]) => name).join() + '|' + location.pathname);
+  }, []);
+  return <p>{text}</p>;
+}
+`);
+    expect(lab.state().problems).toEqual([]);
+    expect(lab.state().text).toBe("|/");
+  });
+
+  it("location.hrefを書き換えると、枠の中で読み込み直す", async () => {
+    await open(ROUTED.replace("setCount(count + 1)", "{ window.location.href = '/items/7'; }"));
+    await lab.run({ click: "数0" });
+    expect(lab.state()).toMatchObject({ url: "/items/7", canGoBack: true });
+    expect(lab.state().visits.at(-1)?.via).toBe("document");
+  });
+
+  it("親のページからではない知らせには、従わない", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "リンク" });
+    const page = lab.document().defaultView as unknown as Window & { __REACT_LAB__: { id: string }; MessageEvent: typeof MessageEvent };
+    const data = { nextlab: page.__REACT_LAB__.id, message: { type: "go", delta: -1 } };
+    page.dispatchEvent(new page.MessageEvent("message", { data }));
+    await lab.settle();
+    expect(lab.state().url).toBe("/items/3");
+  });
+});

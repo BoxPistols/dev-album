@@ -2,6 +2,7 @@ import type { MouseEvent as ReactMouseEvent } from "react";
 import type { RootOptions } from "react-dom/client";
 import { makeProblem } from "@/features/nextjs/core/problems";
 import type { Problem } from "@/features/nextjs/core/types";
+import { createOuter } from "@/features/nextjs/runtime/browser/outer";
 import { problemOf } from "@/features/nextjs/runtime/errors";
 import type { BrowserLibs } from "@/features/nextjs/runtime/libs";
 import { asModule, Layer, PLAIN_AWAIT } from "@/features/nextjs/runtime/modules";
@@ -10,7 +11,7 @@ import type { PageConfig } from "../types";
 import { createFetch } from "./api";
 import type { FromPage, ToPage } from "./protocol";
 import { createRouter, type RouterLib } from "./router";
-import { insideUrl, visibleText } from "./screen";
+import { insideUrl, ORIGIN, visibleText } from "./screen";
 
 const PRESSABLE = "button, a, [role=button], summary, label, input, select";
 
@@ -35,6 +36,16 @@ export function startPage(
   const router = routerLib && createRouter({ React, lib: routerLib, entries: config.entries, index: config.index, post });
   const here = () => router?.url() ?? config.entries[config.index];
 
+  /** 画面ごと読み込み直して開く。外のサイトなら、開かずに知らせる */
+  const leave = (href: string) => {
+    const url = insideUrl(href, here());
+    post(url === null ? { type: "outside", url: href } : { type: "leave", url });
+  };
+  const outer = createOuter(
+    { origin: ORIGIN, url: here, open: leave, reload: () => post({ type: "leave", url: here() }) },
+    { fetch: api.fetch },
+  );
+
   const rootOptions: RootOptions = { onUncaughtError: fail, onCaughtError: fail, onRecoverableError: fail };
   const external: Record<string, object> = {
     react: { ...React, default: React },
@@ -55,7 +66,7 @@ export function startPage(
       const found = isRouter(spec) ? router?.modules : external[spec];
       return found && asModule({ ...found });
     },
-    globals: () => ({ fetch: api.fetch, ...PLAIN_AWAIT }),
+    globals: () => ({ ...outer, ...PLAIN_AWAIT }),
     wrap: (component) => component,
     onMissingKey: ({ fileName, lineNumber }) => tell(makeProblem("missing-key", "", { file: fileName, line: lineNumber })),
   }).init();
@@ -82,8 +93,7 @@ export function startPage(
       document.getElementById(href.slice(1))?.scrollIntoView?.();
       return;
     }
-    const url = insideUrl(href, here());
-    post(url === null ? { type: "outside", url: href } : { type: "leave", url });
+    leave(href);
   };
   const onSubmit = (event: SubmitEvent) => {
     if (event.defaultPrevented) return;

@@ -1,3 +1,4 @@
+import { followParent, tellParent } from "@/features/nextjs/runtime/browser/listen";
 import type { BrowserLibs } from "@/features/nextjs/runtime/libs";
 import type { PageConfig } from "../types";
 import { startPage } from "./index";
@@ -13,9 +14,5 @@ const scope = window as unknown as {
 };
 
 const { config, id } = scope.__REACT_LAB__;
-const receive = startPage(scope.NextLabBrowserReact, scope.ReactLabRouter, config, (message) =>
-  parent.postMessage({ nextlab: id, message }, "*"),
-);
-addEventListener("message", (event: MessageEvent<{ nextlab?: string; message: ToPage } | null>) => {
-  if (event.data?.nextlab === id) receive(event.data.message);
-});
+const receive = startPage(scope.NextLabBrowserReact, scope.ReactLabRouter, config, (message) => tellParent(id, message));
+followParent<ToPage>(id, receive);
