@@ -74,6 +74,17 @@ test.describe('CodingChallenge プレビュー', () => {
     await expect(frame.getByRole('status')).toContainText('リンク先: https://example.com/form');
     await expect(frame.getByRole('link', { name: '外へのリンク' })).toBeVisible();
 
+    // 教材のコードがdocumentで受けて止めたリンクには、手を出さない
+    await card.fill("function App() { React.useEffect(() => { document.addEventListener('click', (e) => { e.preventDefault(); document.title = '教材の処理'; }); }, []); return <a href='/about'>概要</a>; }");
+    await frame.getByRole('link', { name: '概要' }).click();
+    await expect.poll(() => frame.locator('html').evaluate((html) => html.ownerDocument.title)).toBe('教材の処理');
+    await expect(frame.getByRole('status')).toHaveCount(0);
+
+    // %の書き方が正しくないリンクでも、止まらずに書かれたとおりの場所へ移る
+    await card.fill("function App() { return <div><a href='#100%'>100%の欄へ</a><input id='100%' aria-label='割合' /></div>; }");
+    await frame.getByRole('link', { name: '100%の欄へ' }).click();
+    await expect(frame.getByRole('textbox', { name: '割合' })).toBeFocused();
+
     // ページの中の場所へのリンクは、結果を残したまま、その欄へ移る
     await card.fill("function App() { return <div><a href='#mail'>メール欄へ</a><div style={{ height: 2000 }} /><input id='mail' aria-label='メール' /></div>; }");
     await frame.getByRole('link', { name: 'メール欄へ' }).click();

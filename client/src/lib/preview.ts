@@ -114,13 +114,19 @@ const REPORT_ERROR_SCRIPT =
  * ブラウザに任せると枠が親のページに変わる。コードがpreventDefault()を呼んだリンクには手を出さない
  */
 const LINK_NOTE_SCRIPT = `<script>
-document.addEventListener('click', function(event) {
+// documentで受ける教材のコードが先に動くように、windowで受ける
+window.addEventListener('click', function(event) {
   var link = event.target.closest('a[href]');
   if (!link || event.defaultPrevented) return;
   var href = link.getAttribute('href');
   event.preventDefault();
   if (href.charAt(0) === '#') {
-    var target = document.getElementById(decodeURIComponent(href.slice(1)));
+    var name = href.slice(1);
+    var target = document.getElementById(name);
+    if (!target) {
+      // 日本語のidは%E3…の形で書かれることがある。%の書き方が正しくなければ、書かれたとおりの名前だけで探す
+      try { target = document.getElementById(decodeURIComponent(name)); } catch (e) {}
+    }
     if (target) { target.scrollIntoView(); target.focus({ preventScroll: true }); }
     else if (href === '#') window.scrollTo(0, 0);
     return;
