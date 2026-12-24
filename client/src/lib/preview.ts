@@ -46,7 +46,9 @@ const PREVIEW_CSP = `default-src 'none'; script-src 'self' 'unsafe-inline'; styl
 /**
  * プレビューのiframeに付けるsandbox。
  * - allow-forms: 無いと、ブラウザは送信を止めるだけでなくsubmitイベントも起こさない。onSubmitを書いた
- *   教材のフォームが、押しても何も起きなかった。ページの外への送信は、CSPのform-action 'none'で止める
+ *   教材のフォームが、押しても何も起きなかった。ページの外への送信は、CSPのform-action 'none'で止める。
+ *   枠の中のCSPは別のページへ移ると効かなくなるので、外のページを枠の中に開くことを、
+ *   index.htmlのframe-src 'self'で止める
  * - allow-modals: 無いと、alert()とconfirm()が何も出さずに終わる。結果をalert()で見せる教材がある
  */
 export const PREVIEW_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals';
@@ -106,6 +108,42 @@ const REPORT_ERROR_SCRIPT =
   "function __reportError(message){try{parent.postMessage({type:'preview-error',message:String(message)},'*');}catch(e){}}";
 
 /**
+ * 枠の中のリンクを押したときに、移動する代わりに行き先を出す処理。
+ * 移動させると結果の表示が消え、外のページは枠の中に開けない（index.htmlのframe-src）。
+ * #のリンクは、書かれたとおりの場所へ移す。srcdocの枠では基準のURLが親のページになるので、
+ * ブラウザに任せると枠が親のページに変わる。コードがpreventDefault()を呼んだリンクには手を出さない
+ */
+const LINK_NOTE_SCRIPT = `<script>
+// documentで受ける教材のコードが先に動くように、windowで受ける
+window.addEventListener('click', function(event) {
+  var link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented) return;
+  var href = link.getAttribute('href');
+  event.preventDefault();
+  if (href.charAt(0) === '#') {
+    var name = href.slice(1);
+    var target = document.getElementById(name);
+    if (!target) {
+      // 日本語のidは%E3…の形で書かれることがある。%の書き方が正しくなければ、書かれたとおりの名前だけで探す
+      try { target = document.getElementById(decodeURIComponent(name)); } catch (e) {}
+    }
+    if (target) { target.scrollIntoView(); target.focus({ preventScroll: true }); }
+    else if (href === '#') window.scrollTo(0, 0);
+    return;
+  }
+  var note = document.getElementById('__link-note');
+  if (!note) {
+    note = document.createElement('div');
+    note.id = '__link-note';
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:calc(100% - 16px);padding:6px 10px;border-radius:6px;background:#18181b;color:#fafafa;font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;';
+    document.body.appendChild(note);
+  }
+  note.textContent = 'リンク先: ' + href + '（この枠の中では移動しない）';
+});
+<\/script>`;
+
+/**
  * JSX/TSX コードを iframe 用 HTML に変換する
  * libs: 明示的に読み込む外部ライブラリ（import 文からの自動検出とマージされる）
  */
@@ -160,6 +198,7 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.5;}</style></head>
 <html${needsTailwind && isDark ? ' class="dark"' : ''}><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
 ${STORAGE_FALLBACK_SCRIPT}
+${LINK_NOTE_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="${REACT_UMD_URL}"><\/script>
 <script src="${REACT_DOM_UMD_URL}"><\/script>
@@ -825,6 +864,7 @@ export function buildMarkdownPreviewHtml(markdown: string, isDark = false): stri
   em { font-style: italic; }
   #error { color: ${errorColor}; font-family: monospace; font-size: 13px; padding: 12px; }
 </style>
+${LINK_NOTE_SCRIPT}
 </head>
 <body>
 <div id="content"></div>

@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-preview-links",
+    date: "2026-12-24",
+    title: "結果の枠の中のリンクを押すと、行き先が出るようにした",
+    description:
+      "コードを書き換える枠でリンクを押しても、結果が消えずに行き先が出る（#で始まるリンクは、枠の中のその場所へ移る）。フォームの教材の登録フォームは、送信の結果にパスワードを出さない。",
+    category: "fix",
+    link: "/react/state-events/forms",
+  },
+  {
     id: "2026-12-24-narrow-width",
     date: "2026-12-24",
     title: "スマートフォンの幅で、ページが横に動かないようにした",

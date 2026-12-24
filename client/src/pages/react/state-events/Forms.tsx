@@ -426,7 +426,9 @@ function App() { return <CheckboxRadio /> }`}
     }
     setIsSubmitting(true);
     setTimeout(() => {
-      alert('送信データ: ' + JSON.stringify(formData, null, 2));
+      // パスワードは、画面にもログにも出さない
+      const { username, email } = formData;
+      alert('送信データ: ' + JSON.stringify({ username, email }, null, 2));
       setIsSubmitting(false);
     }, 1500);
   };
