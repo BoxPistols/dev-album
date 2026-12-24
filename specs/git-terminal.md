@@ -57,5 +57,6 @@ Gitマニュアルのページに、コマンドを打つと本物のGitと同�
 - [ ] `core.test.ts`: どの練習も、見本の進め方で全部のミッションを達成できる
 - [ ] `git-pages.test.ts`: STEPを手で書いたページが無い。どのページからも`navigation.ts`の次のページへ進める
 - [ ] `GitTerminal.test.tsx`: ボタン・履歴・補完・貼り付け・やり直しが動く
-- [ ] 360px幅で横にはみ出さず、ライト・ダーク・Draculaで読める
+- [ ] `e2e/git-terminal.spec.ts`: 実ブラウザで、キーボードだけで進めても入力欄の位置が動かない。360px幅で横にはみ出さない
+- [ ] ライト・ダーク・Draculaで読める（axeの違反が無い）
 - [ ] 型チェック / 単体テスト / `pnpm check:content-export` / `pnpm check:prose` が緑
