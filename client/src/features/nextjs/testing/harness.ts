@@ -78,9 +78,9 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
         // Node.jsのRequestは、Node.jsのFormDataだけをフォームとして扱う。フォームの要素を読むのは、jsdomの物に任せる
         const { FormData: FromForm } = window;
         window.FormData = class extends FormData {
-          constructor(form?: HTMLFormElement) {
+          constructor(form?: HTMLFormElement, submitter?: HTMLElement | null) {
             super();
-            if (form) for (const [name, value] of new FromForm(form)) this.append(name, value);
+            if (form) for (const [name, value] of new FromForm(form, submitter)) this.append(name, value);
           }
         };
         // jsdomには親の画面が無いので、親への知らせをここで受け取る
