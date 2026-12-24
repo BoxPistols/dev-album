@@ -46,11 +46,22 @@ export function readableHtml(html: string): string {
   return lines.join("\n");
 }
 
+const NAMED = new Map([["amp", "&"], ["lt", "<"], ["gt", ">"], ["quot", '"'], ["apos", "'"], ["nbsp", "\u00a0"]]);
+
+/** `&amp;`や`&#x27;`を、ブラウザに見える文字へ戻す */
+const decode = (text: string) =>
+  text.replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|([a-z]+));/gi, (found, decimal?: string, hex?: string, name?: string) =>
+    name ? (NAMED.get(name) ?? found) : String.fromCodePoint(decimal ? Number(decimal) : parseInt(hex ?? "", 16)),
+  );
+
 /** 届いたHTMLに書いてある文字。JavaScriptを動かさない相手（検索エンジンの一部など）に見える物 */
 export const textInHtml = (html: string): string =>
-  html
-    .replace(NOISE, "")
-    .replace(/<style\b[\s\S]*?<\/style>|<title>[\s\S]*?<\/title>/g, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  // 先に戻すと、本文に書いた&lt;b&gt;まで、タグとして消える
+  decode(
+    html
+      .replace(NOISE, "")
+      .replace(/<style\b[\s\S]*?<\/style>|<title>[\s\S]*?<\/title>/g, "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );

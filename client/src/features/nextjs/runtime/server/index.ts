@@ -56,17 +56,30 @@ import { LabResponse } from "./web";
 
 const decoder = () => new TextDecoder();
 
+/** Reactは、タグやスクリプトの途中でも2048バイトごとに切る。本物のNext.jsと同じく、続けて届いた分は1つにまとめる */
 export async function eachText(
   stream: ReadableStream<Uint8Array>,
   onText: (text: string) => void,
 ): Promise<void> {
   const reader = stream.getReader();
   const read = decoder();
-  for (;;) {
-    const { done, value } = await reader.read();
-    const text = read.decode(value, { stream: !done });
-    if (text) onText(text);
-    if (done) return;
+  let joined = "";
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    timer = undefined;
+    if (joined) onText(joined);
+    joined = "";
+  };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      joined += read.decode(value, { stream: !done });
+      if (done) return;
+      timer ??= setTimeout(flush, 0);
+    }
+  } finally {
+    clearTimeout(timer);
+    flush();
   }
 }
 

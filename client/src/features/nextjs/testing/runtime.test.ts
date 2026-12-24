@@ -199,6 +199,21 @@ export default function Page() { return <main><N /><N /></main>; }` }, { apis: [
     expect(l.state().problems).toEqual([]);
   });
 
+  it("HTMLが大きくても、タグや文字の途中では分けずに届ける", async () => {
+    const l = await open(
+      {
+        "app/page.tsx": `import { Suspense } from "react";
+async function Late() { await fetch("${API.url}"); return <ul>{Array.from({ length: 300 }, (_, i) => <li key={i}>後{i}&amp;</li>)}</ul>; }
+export default function Page() { return <main>{Array.from({ length: 300 }, (_, i) => <p key={i}>先{i}&amp;</p>)}<Suspense><Late /></Suspense></main>; }`,
+      },
+      { apis: [API] },
+    );
+    const { html } = l.state().delivered;
+    expect(html).toHaveLength(2);
+    expect(html[0].text).toMatch(/^<!DOCTYPE html>[\s\S]*先<!-- -->299[\s\S]*>$/);
+    expect(html[1].text).toMatch(/^<div hidden[\s\S]*後<!-- -->299[\s\S]*<\/html>$/);
+  });
+
   it("無いAPIと、省略したURLを知らせる", async () => {
     const l = await open({ "app/page.tsx": `export default async function Page() { await fetch("/api/x"); return null; }` });
     expect(l.state().problems.map((p) => [p.code, p.file, p.line])).toEqual([["relative-fetch", "app/page.tsx", 1]]);
@@ -266,6 +281,14 @@ export default function Button(props: { onSelect?: () => void; at?: unknown }) {
     expect(await problems(`export function Page() { return null; }`)).toEqual([["no-default-export", "app/page.tsx", undefined]]);
     lab?.close();
     expect(await problems(PLAIN("Page"), { "app/layout.tsx": `export default function L({ children }: { children: React.ReactNode }) { return <div>{children}</div>; }` })).toEqual([["missing-html", "app/layout.tsx", undefined]]);
+  });
+  it("CSSが大きくても、layoutの<body>を見落とさない", async () => {
+    expect(
+      await problems(PLAIN("Page"), {
+        "app/globals.css": ".a { color: red; }\n".repeat(400),
+        "app/layout.tsx": `import "./globals.css"; export default function L({ children }: { children: React.ReactNode }) { return <html><body>{children}</body></html>; }`,
+      }),
+    ).toEqual([]);
   });
   it("asyncを付けたブラウザの部品", async () => {
     expect(await problems(`"use client";\nexport default async function Page() { return <p>a</p>; }`)).toEqual([["async-client", "app/page.tsx", undefined]]);
