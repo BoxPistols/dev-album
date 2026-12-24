@@ -1038,9 +1038,16 @@ export function startServer(
       case "project":
         setProject(message.config);
         break;
-      case "request":
+      case "request": {
+        const { via } = message.request;
+        // 画面の側は、開き直すときと画面の中の移動で注意を消す（session.tsのforgetProblems）。同じときに、もう一度知らせる
+        if (via === "document" || via === "navigation") {
+          problemsTold.clear();
+          serverLayer.forgetReported();
+        }
         void handle(message.request);
         break;
+      }
       case "abort":
         abort(message.id);
         break;

@@ -253,7 +253,8 @@ function compileCode(
       filePath: path,
       disableESTransforms: true,
     }).code;
-    const { code: marked, notAsync } = rewriteDirectives(plain, path);
+    const { code: marked, notAsync, awaitOutside } = rewriteDirectives(plain, path);
+    for (const line of awaitOutside) problems.push(makeProblem("await-not-async", directive ?? "", { file: path, line }));
     for (const { line, value } of notAsync)
       problems.push(
         value === "use server"

@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-next15-lab",
+    date: "2026-12-24",
+    title: "Next.js 15の変更点を、書き換えて確かめられるようにした",
+    description:
+      "paramsをawaitする形への直し方、fetchのキャッシュの既定、after()が動く順番を試せる。",
+    category: "update",
+    link: "/react/nextjs-advanced/next15-features",
+  },
+  {
+    id: "2026-12-24-next16-lab",
+    date: "2026-12-24",
+    title: "同じコードが14・15・16でどう動くかを、切り替えて比べる図を足した",
+    description:
+      "Next.js 16のページで、proxy.tsへの改称とCache Componentsを書き換えて動かせる。",
+    category: "update",
+    link: "/react/nextjs-advanced/next16-features",
+  },
+  {
+    id: "2026-12-24-ppr-lab",
+    date: "2026-12-24",
+    title: "PPRのページに、Suspenseの境界を動かす枠を足した",
+    description:
+      "先に届く部分と後から届く部分を時間の帯で見られ、境界の位置を変えると先に届く範囲が変わる。",
+    category: "update",
+    link: "/react/nextjs-advanced/next15-ppr",
+  },
+  {
     id: "2026-12-24-rsc-lab",
     date: "2026-12-24",
     title: "\"use client\"を付け外しして、届くコードを見比べられるようにした",

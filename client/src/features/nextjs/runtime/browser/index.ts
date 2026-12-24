@@ -209,6 +209,8 @@ export function startBrowser(
       if (move === "push") entry = nextId();
       post({ type: "moved", url: payload.u, replace: move === "replace", entry, status });
     } else post({ type: "status", status });
+    // 移動を始めたときに注意が消えているので、次の画面でもう一度知らせる
+    layer.forgetReported();
     show(stateOf(payload, state ?? undefined), status, also);
   }
 

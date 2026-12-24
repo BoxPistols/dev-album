@@ -11,7 +11,10 @@ import { SETUP_FIRST_PAGE } from "./first";
 import { LAYOUT_ACTIVE } from "./layout";
 import { FETCH_CACHE, FETCH_STREAM } from "./data-fetching";
 import { ERROR_RETRY, LOADING_SKELETON } from "./loading-error";
+import { NEXT15_AFTER } from "./next15";
+import { NEXT16_CACHE_COMPONENTS } from "./next16";
 import { META_CARD } from "./optimization";
+import { PPR_TIMING } from "./ppr";
 import { PROXY_HEADER } from "./proxy";
 import { ROUTE_CONTACT } from "./route-handlers";
 import { RSC_SECRET } from "./rsc";
@@ -64,6 +67,15 @@ describe("時間の帯の見本", () => {
   it.each(bands.map((band) => [band.id, band] as const))("%s: 時刻と説明がそろっている", (_, band) => {
     expect(checkBand(band)).toEqual([]);
   });
+
+  it("毎回変わる在庫は、どの返し方でも、前もって作ってあると示さない", () => {
+    const stock = PPR_TIMING.plans.map(({ parts }) => parts.find(({ label }) => label.includes("毎回変わる"))?.stages.map(([, stage]) => stage));
+    expect(stock).toHaveLength(3);
+    for (const stages of stock) {
+      expect(stages?.[0]).toBe("server");
+      expect(stages).not.toContain("build");
+    }
+  });
 });
 
 /** 1つのファイルを書き換える操作 */
@@ -105,6 +117,28 @@ describe("はじめのコードから、文のとおりの順に操作する", (
     expect(lab.state().delivered.clientFiles).toEqual(["components/sales-panel.tsx", "lib/sales.ts"]);
     await lab.run({ edit: RSC_SECRET.answer });
     expect(lab.state().delivered.clientFiles).toEqual(["components/sales-panel.tsx"]);
+  });
+
+  it("集計が失敗したときは、終わったと記録しない", async () => {
+    lab = await openLab({ ...NEXT15_AFTER, files: applyFiles(NEXT15_AFTER.files, NEXT15_AFTER.answer) });
+    const told = () => lab?.state().log.filter(({ kind }) => kind === "console").map(({ text }) => text);
+    await lab.run({ go: "/report" });
+    expect(told()).toEqual(["集計を送り始めました", "集計が終わりました"]);
+    for (const step of NEXT15_AFTER.missions[2].steps) await lab.run(step);
+    expect(told()?.slice(2)).toEqual(["集計を送り始めました", "集計に失敗しました"]);
+  });
+
+  it("期限の切れた画面を1回見ただけでは、回数が増えるのを見たことにならない", async () => {
+    lab = await openLab({ ...NEXT16_CACHE_COMPONENTS, files: applyFiles(NEXT16_CACHE_COMPONENTS.files, NEXT16_CACHE_COMPONENTS.answer) });
+    const count = () => Number(/取りに行った回数: (\d+)/.exec(lab?.state().text ?? "")?.[1]);
+    const before = count();
+    await lab.run({ clock: 3600 });
+    await lab.run({ reload: true });
+    expect(count()).toBe(before);
+    expect([...lab.achieved()]).not.toContain("hour");
+    await lab.run({ reload: true });
+    expect(count()).toBe(before + 1);
+    expect([...lab.achieved()]).toContain("hour");
   });
 });
 

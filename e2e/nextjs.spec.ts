@@ -6,6 +6,9 @@ import { ENV_PUBLIC } from "../client/src/features/nextjs/samples/deploy";
 import { FIRST_BUILD, FIRST_EDIT, SETUP_FIRST_PAGE } from "../client/src/features/nextjs/samples/first";
 import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from "../client/src/features/nextjs/samples/layout";
 import { FINAL_REPAIR } from "../client/src/features/nextjs/samples/repair";
+import { NEXT15_AFTER, NEXT15_ASYNC_PARAMS, NEXT15_AUTH, NEXT15_FETCH_CACHE } from "../client/src/features/nextjs/samples/next15";
+import { NEXT16_CACHE_COMPONENTS, NEXT16_PROXY } from "../client/src/features/nextjs/samples/next16";
+import { PPR_APART, PPR_BOUNDARY } from "../client/src/features/nextjs/samples/ppr";
 import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
 import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/src/features/nextjs/samples/styling";
 import { CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS } from "../client/src/features/nextjs/samples/client-components";
@@ -44,6 +47,9 @@ const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: "/react/nextjs-practice/server-actions", samples: [ACTION_TODO, ACTION_STATE, ACTION_TRUST] },
   { path: "/react/nextjs-practice/middleware", samples: [PROXY_GUARD, PROXY_REWRITE, PROXY_HEADER] },
   { path: OPTIMIZATION, samples: [IMAGE_SIZES, IMAGE_HOST, META_CARD] },
+  { path: "/react/nextjs-advanced/next15-features", samples: [NEXT15_ASYNC_PARAMS, NEXT15_FETCH_CACHE, NEXT15_AFTER, NEXT15_AUTH] },
+  { path: "/react/nextjs-advanced/next16-features", samples: [NEXT16_PROXY, NEXT16_CACHE_COMPONENTS] },
+  { path: "/react/nextjs-advanced/next15-ppr", samples: [PPR_BOUNDARY, PPR_APART] },
 ];
 
 interface Lab {

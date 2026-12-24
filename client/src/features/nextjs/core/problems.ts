@@ -33,6 +33,14 @@ export const PROBLEMS = {
     (tag) =>
       `<${tag}>を閉じるタグがそろっていません。</${tag}>を、同じ深さのところに書きます。`,
   ),
+  "await-not-async": entry(
+    "build",
+    () => "await isn't allowed in non-async function",
+    (side) =>
+      `awaitを使う関数には、asyncを付けます。この行を囲むいちばん内側の関数を、async function …か、async (…) => …の形にします。${
+        side === "client" ? "ブラウザの部品そのものと、useEffectに渡す関数には付けられないので、中にasyncの付いた関数を作ります。" : ""
+      }`,
+  ),
   "css-brace": entry(
     "build",
     (m) => m,
@@ -406,7 +414,7 @@ export const PROBLEMS = {
     (name) => `${name} is not a function`,
     (name) =>
       /\.(map|filter|find|forEach|slice|join)$/.test(name)
-        ? `${name.replace(/\.\w+$/, "")}に、配列ではない物が入っています。APIが失敗を返すと、データの代わりにエラーの内容が届きます。fetchのすぐ後でres.okを確かめます。`
+        ? `${name.replace(/\.\w+$/, "")}に、配列ではない物が入っています。.json()の前のawaitが抜けているか、APIが失敗を返して、エラーの内容が届いています。awaitと、fetchのすぐ後のres.okを確かめます。`
         : `${name}は、呼び出せる関数ではありません。つづりと、importのしかた（{ }が要るか）を確かめます。`,
   ),
   "read-empty": entry(
@@ -414,6 +422,9 @@ export const PROBLEMS = {
     (m) => m,
     (m) => {
       const [, value, name] = /of (undefined|null) \(reading '([^']+)'\)/.exec(m) ?? [];
+      // importした関数を呼ぶ所は、変換すると.call(…)の形になる
+      if (name === "call")
+        return "importして使おうとした物が、読み込んだファイルにありません。そのファイルでexportを付けているか、名前のつづりとimportのしかた（{ }が要るか）が合っているかを見ます。";
       return `${name}を読もうとした相手が、${value}（中身が無い状態）でした。ここまでに値が入っているかを確かめるか、?.${name}のように書きます。`;
     },
   ),

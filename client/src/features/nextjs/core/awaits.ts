@@ -1,4 +1,4 @@
-import { breaksLine, closeOf, OPEN, type Source } from "./parse";
+import { breaksLine, CLOSE, closeOf, OPEN, type Source } from "./parse";
 
 /**
  * awaitの続きが、どのリクエストの、どの部品の中かを見失わないようにする。
@@ -29,12 +29,66 @@ function operandEnd(source: Source, from: number): number {
   }
 }
 
-export function findAwaits(source: Source): { start: number; operand: number; end: number }[] {
+interface AwaitPlace {
+  /** 語の番号 */
+  index: number;
+  start: number;
+  operand: number;
+  end: number;
+}
+
+export function findAwaits(source: Source): AwaitPlace[] {
   const { tokens } = source;
   return tokens.flatMap((token, i) => {
     if (source.text(i) !== "await") return [];
     // user.awaitや、{ await: 1 }、for await (…)は、待つ式ではない
     if (/^(\.|\?\.|for)$/.test(source.text(i - 1)) || /^[:,)}=]?$/.test(source.text(i + 1))) return [];
-    return [{ start: token.start, operand: token.end, end: tokens[operandEnd(source, i + 1)].end }];
+    return [{ index: i, start: token.start, operand: token.end, end: tokens[operandEnd(source, i + 1)].end }];
   });
+}
+
+/** 閉じるかっこに対応する、開く語の番号 */
+function openOf(source: Source, from: number): number {
+  let depth = 0;
+  for (let i = from; i > 0; i--) {
+    if (CLOSE.test(source.text(i))) depth++;
+    else if (OPEN.test(source.text(i)) && --depth === 0) return i;
+  }
+  return 0;
+}
+
+/** 引数の書き始めの語から前へ見て、その関数にasyncが付いているかを調べる */
+function hasAsync(source: Source, head: number): boolean {
+  const { text } = source;
+  // `async a => …`の範囲は、asyncから始まる
+  if (text(head) === "async") return true;
+  const last = text(head) === "(" ? closeOf(source, head) : head;
+  if (text(last + 1) === "=>") return text(head - 1) === "async";
+  // 関数とメソッドの書き始めは、async・function・*・名前の順に並ぶ
+  let i = head - 1;
+  if (text(i) === "]") i = openOf(source, i) - 1;
+  else if (!/^(function|\*)$/.test(text(i))) i -= text(i - 1) === "#" ? 2 : 1;
+  if (text(i) === "*") i--;
+  if (text(i) === "function") i--;
+  return text(i) === "async";
+}
+
+/** asyncの無い関数の中に書いたawaitの行。直す所は関数ごとに1つなので、はじめの1つだけを返す */
+export function awaitsOutsideAsync(source: Source): number[] {
+  const { tokens, text } = source;
+  const lines = new Map<number, number>();
+  // for await (…)も、asyncの付いた関数の中だけで使える
+  const loops = tokens.flatMap((_, i) => (text(i - 1) === "for" && text(i) === "await" ? [i] : []));
+  const places = [...findAwaits(source).map(({ index }) => index), ...loops].sort((a, b) => a - b);
+  for (const index of places) {
+    const heads = source.scopes
+      // 0から始まるのは、ファイル全体の範囲
+      .filter((s) => s.isFunctionScope && s.startTokenIndex > 0 && s.startTokenIndex <= index && index < s.endTokenIndex)
+      .map((s) => s.startTokenIndex)
+      .sort((a, b) => b - a);
+    // {から始まるのは本文だけの範囲。引数から始まる範囲を、内側から探す
+    const head = heads.find((i) => text(i) !== "{");
+    if (head !== undefined && !lines.has(head) && !hasAsync(source, head)) lines.set(head, source.lineAt(tokens[index].start));
+  }
+  return [...lines.values()];
 }
