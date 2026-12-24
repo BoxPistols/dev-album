@@ -7,6 +7,12 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  scriptSetupExercise,
+  scriptSetupSample,
+} from "@/features/vue/samples/script-setup";
 
 const macros = [
   {
@@ -79,6 +85,13 @@ export default function ScriptSetup() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={scriptSetupSample} />
+          </section>
+
           {/* Options API との対比 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -199,6 +212,13 @@ function increment() {
               するだけで template に <code>{"<ChildView />"}</code>{" "}
               と書けます。登録の書き漏れがなくなります。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={scriptSetupExercise} />
           </section>
 
           {/* コンパイラマクロ */}

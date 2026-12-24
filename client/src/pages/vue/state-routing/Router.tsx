@@ -8,6 +8,13 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  routerExercise,
+  routerLinkExercise,
+  routerSample,
+} from "@/features/vue/samples/router";
 
 const reactMapping = [
   {
@@ -88,6 +95,13 @@ export default function Router() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={routerSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               URL からコンポーネント表示までの流れ
@@ -238,6 +252,13 @@ createApp(App).use(router).mount('#app')`}
               で遷移するため、 ページ全体のリロードは起きません。 React Router
               の<code>{"<Link>"}</code> と同じ役割です。
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる: リンクとルート
+            </h2>
+            <VueChallenge exercise={routerLinkExercise} />
           </section>
 
           {/* useRoute と useRouter */}
@@ -436,6 +457,13 @@ router.beforeEach((to) => {
               「未保存の変更があるページから離脱しようとしたら確認する」
               といった用途はコンポーネント内ガードが向いています。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる: ガード
+            </h2>
+            <VueChallenge exercise={routerExercise} />
           </section>
 
           {/* Quiz 2 */}

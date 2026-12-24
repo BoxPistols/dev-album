@@ -38,6 +38,7 @@
     "check:prose": "node scripts/check-prose.mjs",
     "build:rust": "tsx scripts/build-rust.mjs",
     "build:go": "tsx scripts/build-go.mjs",
+    "build:vue": "node scripts/build-vue-vendor.mjs",
     "build:trends": "node scripts/build-stack-trends.mjs",
     "check:rust": "tsx scripts/check-rust-records.mjs",
     "check:go": "tsx scripts/check-go-records.mjs",

@@ -20,6 +20,60 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-vue-playground",
+    date: "2026-12-24",
+    title: "Vueマニュアルで、.vueを書き換えて結果をすぐ見られるようにした",
+    description:
+      "Vue / Nuxtマニュアルの各ページに、単一ファイルコンポーネントを書き換えると結果が変わる枠を置いた。間違えた行には、行番号と日本語の説明が出る。",
+    category: "feature",
+    link: "/vue/basics/reactivity",
+  },
+  {
+    id: "2026-12-24-vue-challenges",
+    date: "2026-12-24",
+    title: "Vueマニュアルに、動かして答え合わせをする空欄の問題を足した",
+    description:
+      "空欄を埋めて「答え合わせ」を押すと、書いた部品を実際に動かし、ボタンを押した結果で確かめる。解いた問題は、ほかのコード問題と同じように学習の記録に残る。",
+    category: "update",
+    link: "/vue/basics/components",
+  },
+  {
+    id: "2026-12-24-vue-router-pinia",
+    date: "2026-12-24",
+    title: "PiniaとVue Routerを、ページの中で動かせるようにした",
+    description:
+      "ストアの計算やルートの定義を書き換えて、カートの表示やURLの変わり方を確かめられる。Piniaの導入コマンドも、Pinia 4に合わせて直した。",
+    category: "update",
+    link: "/vue/state-routing/pinia",
+  },
+  {
+    id: "2026-12-24-nuxt-rendering",
+    date: "2026-12-24",
+    title: "Nuxtの描画方式を、操作して比べる図を足した",
+    description:
+      "SSR・SSG・ISR・SPAで、HTMLがいつ作られるかを1手ずつ動かして比べる。ファイル名からURLが決まる変換、ミドルウェアの通り道、useFetchの状態も、模擬で試せる。",
+    category: "update",
+    link: "/vue/nuxt-server/rendering-modes",
+  },
+  {
+    id: "2026-12-24-nuxt-docs",
+    date: "2026-12-24",
+    title: "Nuxtの設定とデプロイの説明を、公式文書に合わせた",
+    description:
+      "compatibilityVersionの書き場所、runtimeConfig.publicの値が届く経路、本番での.envの扱い、Cloudflareのプリセット名を、Nuxt 4.7.1の内容に直した。",
+    category: "fix",
+    link: "/vue/nuxt-server/deploy",
+  },
+  {
+    id: "2026-12-24-vue-ref-const",
+    date: "2026-12-24",
+    title: "リアクティビティのページで、count++の説明を直した",
+    description:
+      "constで宣言したrefに.valueを付けずにcount++と書くと、代入のエラーになる。本文とクイズの解説を、実際の動きに合わせた。",
+    category: "fix",
+    link: "/vue/basics/reactivity",
+  },
+  {
     id: "2026-12-24-ux-labs",
     date: "2026-12-24",
     title: "UXデザインの全ページに、触って確かめる見本を足した",

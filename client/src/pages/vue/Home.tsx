@@ -1,5 +1,7 @@
 import PageSources from "@/components/PageSources";
 import StackGuide from "@/features/stack-guide/StackGuide";
+import VuePlayground from "@/features/vue/VuePlayground";
+import { homeSample } from "@/features/vue/samples/home";
 import {
   Sprout,
   Layers,
@@ -92,8 +94,17 @@ export default function Home() {
         startHref="/vue/basics/setup"
       >
         Vue 3のリアクティビティとComposition APIから、Pinia・Vue
-        Router、そしてNuxtによるサーバーサイドレンダリング・データ取得・デプロイまで。Reactマニュアルと同じ「読んで、書いて、結果を見る」進め方で、現代的なVue/Nuxt開発を一通り体験します。
+        Router、そしてNuxtによるサーバーサイドレンダリング・データ取得・デプロイまで。各ページの枠で.vueを書き換えると、結果がすぐ変わります。Nuxtのページは、サーバーの動きをまねた模擬で試します。「読んで、書いて、結果を見る」を、ブラウザだけで続けられます。
       </ManualHero>
+
+      <section className="pb-12 px-4 md:px-8">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-8">
+            まず触ってみる
+          </h2>
+          <VuePlayground sample={homeSample} />
+        </div>
+      </section>
 
       <section className="py-12 px-4 md:px-8">
         <div className="max-w-5xl mx-auto">

@@ -8,6 +8,7 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import RenderingLab from "@/features/vue/nuxt/RenderingLab";
 
 const modeTable = [
   {
@@ -73,6 +74,13 @@ export default function RenderingModes() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <RenderingLab />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               レンダリングモードの分岐
@@ -186,7 +194,7 @@ npx nuxi preview
     // 管理画面: SPA（このルートだけクライアント描画）
     '/admin/**': { ssr: false },
 
-    // API レスポンスにキャッシュヘッダを付与
+    // APIの応答を、サーバー側で60秒キャッシュする
     '/api/**': { cache: { maxAge: 60 } },
   },
 })`}

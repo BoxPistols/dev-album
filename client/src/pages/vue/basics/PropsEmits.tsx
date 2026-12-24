@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  propsEmitsExercise,
+  propsEmitsSample,
+} from "@/features/vue/samples/props-emits";
 
 const dataFlow = [
   {
@@ -77,6 +83,13 @@ export default function PropsEmits() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={propsEmitsSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Props と Emits のデータの向き
@@ -420,6 +433,13 @@ const text = ref('')
               コンポーネントに持たせられます。
               フォーム部品で「値」と「妥当性」を別々に双方向化したいときなどに使います。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={propsEmitsExercise} />
           </section>
 
           {/* Quiz 2 */}

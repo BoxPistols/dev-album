@@ -8,6 +8,7 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import MiddlewareLab from "@/features/vue/nuxt/MiddlewareLab";
 
 const extensionPoints = [
   {
@@ -70,6 +71,13 @@ export default function MiddlewarePlugins() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <MiddlewareLab />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ルートミドルウェアの流れ

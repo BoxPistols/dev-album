@@ -112,7 +112,7 @@ export default defineConfig({
             options: {
               cacheName: "preview-vendor",
               expiration: {
-                maxEntries: 12,
+                maxEntries: 20,
                 maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
               },
             },

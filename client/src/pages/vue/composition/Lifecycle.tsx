@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  lifecycleExercise,
+  lifecycleSample,
+} from "@/features/vue/samples/lifecycle";
 
 const hooks = [
   {
@@ -108,6 +114,13 @@ export default function Lifecycle() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={lifecycleSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               コンポーネントのライフサイクル
@@ -256,6 +269,23 @@ onMounted(async () => {
             </InfoBox>
           </section>
 
+          {/* Quiz 1 */}
+          <section>
+            <Quiz
+              question="マウント後に1回だけAPIからデータを取得したい。最も適切なフックはどれ？"
+              options={[
+                { label: "onBeforeMount（DOM生成前なので参照できない）" },
+                {
+                  label: "onMounted（DOMマウント後に1回だけ走る）",
+                  correct: true,
+                },
+                { label: "onUpdated（再レンダーのたびに走る）" },
+                { label: "onUnmounted（破棄時に走る）" },
+              ]}
+              explanation="初回のデータ取得はonMountedが定石です。DOMがマウントされた直後に1回だけ呼ばれ、ReactのuseEffect(() => {...}, []) に対応します。onBeforeMountはまだDOMが無く、onUpdatedは更新のたびに走るため初回取得には不向きです。onUnmountedは破棄時のクリーンアップ用です。"
+            />
+          </section>
+
           {/* onUnmounted */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -324,6 +354,13 @@ onUnmounted(() => {
               <code>ref</code> を更新しようとして例外になることもあります。
               「登録したら同じ場所で解除を書く」を癖にすると安全です。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={lifecycleExercise} />
           </section>
 
           {/* その他のフック */}
@@ -412,23 +449,6 @@ onUnmounted(() => {
               watch
               系は「値の変化」に対応する、と整理すると迷いません（リアクティビティの章で扱います）。
             </InfoBox>
-          </section>
-
-          {/* Quiz 1 */}
-          <section>
-            <Quiz
-              question="マウント後に 1 回だけ API からデータを取得したい。最も適切なフックはどれ？"
-              options={[
-                { label: "onBeforeMount（DOM 生成前なので参照できない）" },
-                {
-                  label: "onMounted（DOM マウント後に 1 回だけ走る）",
-                  correct: true,
-                },
-                { label: "onUpdated（再レンダーのたびに走る）" },
-                { label: "onUnmounted（破棄時に走る）" },
-              ]}
-              explanation="初回のデータ取得は onMounted が定石です。DOM がマウントされた直後に 1 回だけ呼ばれ、React の useEffect(() => {...}, []) に対応します。onBeforeMount はまだ DOM が無く、onUpdated は更新のたびに走るため初回取得には不向きです。onUnmounted は破棄時のクリーンアップ用です。"
-            />
           </section>
 
           {/* Quiz 2 */}

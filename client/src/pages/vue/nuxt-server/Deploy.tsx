@@ -8,6 +8,7 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import RuntimeConfigLab from "@/features/vue/nuxt/RuntimeConfigLab";
 
 const buildModes = [
   {
@@ -34,7 +35,10 @@ const nitroPresets = [
     name: "node-server",
     role: "汎用 Node サーバー（.output/server/index.mjs）",
   },
-  { name: "cloudflare", role: "Cloudflare Workers / Pages 向け" },
+  {
+    name: "cloudflare_module",
+    role: "Cloudflare Workers向け（Pagesならcloudflare_pages）",
+  },
   { name: "static", role: "静的ホスティング向け（nuxt generate 相当）" },
 ];
 
@@ -77,6 +81,13 @@ export default function Deploy() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <RuntimeConfigLab />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ビルドからデプロイまでの流れ
@@ -271,8 +282,10 @@ npx nuxt generate
             />
 
             <p className="text-muted-foreground mt-6 mb-4 leading-relaxed">
-              本番では <code>.env</code> や プラットフォームの環境変数で値を
-              注入します。キーは <code>NUXT_</code> プレフィックス + 大文字
+              本番の値は、公開先のプラットフォームの環境変数で渡します。
+              <code>.env</code>が読まれるのは、開発中・ビルド・
+              <code>nuxt preview</code>
+              のときで、公開したサーバーは読みません。キーは <code>NUXT_</code> プレフィックス + 大文字
               スネークケースで、<code>public</code> の下は{" "}
               <code>NUXT_PUBLIC_</code> プレフィックスになります。
             </p>
@@ -280,7 +293,7 @@ npx nuxt generate
             <CodeBlock
               language="bash"
               title="環境変数で runtimeConfig を上書きする"
-              code={`# .env もしくはホスティングの環境変数設定で定義する
+              code={`# 手元では.env、本番ではホスティングの環境変数の設定に書く
 # runtimeConfig.apiSecret を上書き（サーバー専用）
 NUXT_API_SECRET=server-only-secret-value
 
@@ -314,8 +327,8 @@ NUXT_PUBLIC_API_BASE=https://api.example.com`}
               type="warning"
               title="runtimeConfig.public はブラウザに露出する"
             >
-              <code>public</code> に置いた値は、ビルド後のクライアント JS
-              に埋め込まれて 誰でも閲覧できます。API キー・トークン・DB
+              <code>public</code>
+              に置いた値は、ページといっしょにブラウザへ届き、誰でも閲覧できます。APIキー・トークン・DB
               接続情報などの シークレットは{" "}
               <strong>
                 絶対に <code>public</code> に置かないでください
@@ -335,7 +348,7 @@ NUXT_PUBLIC_API_BASE=https://api.example.com`}
                   label: "サーバー専用で、ブラウザには一切渡らない",
                 },
                 {
-                  label: "クライアントにも露出し、ビルド後の JS から閲覧できる",
+                  label: "クライアントにも露出し、届いたページから閲覧できる",
                   correct: true,
                 },
                 {
@@ -345,7 +358,7 @@ NUXT_PUBLIC_API_BASE=https://api.example.com`}
                   label: "本番ビルドでは自動的に削除される",
                 },
               ]}
-              explanation="runtimeConfig.public に置いた値はクライアント側にも露出し、ビルド後の JS に埋め込まれて誰でも閲覧できます。そのため API キーなどのシークレットは public に置いてはいけません。秘密情報は runtimeConfig 直下（サーバー専用）に置き、NUXT_ プレフィックスの環境変数で上書きします。"
+              explanation="runtimeConfig.publicに置いた値は、ページに付くデータ（payload）に入ってブラウザへ届くので、誰でも閲覧できます。そのためAPIキーなどのシークレットはpublicに置いてはいけません。秘密情報はruntimeConfig直下（サーバー専用）に置き、NUXT_ プレフィックスの環境変数で上書きします。"
             />
           </section>
 
@@ -434,8 +447,7 @@ vercel --prod`}
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 API キーやトークンを <code>runtimeConfig.public</code> や{" "}
-                <code>NUXT_PUBLIC_</code> 環境変数に置くと、ビルド後の JS
-                に埋め込まれて露出します。秘密情報は <code>runtimeConfig</code>{" "}
+                <code>NUXT_PUBLIC_</code> 環境変数に置くと、ページといっしょにブラウザへ届いて露出します。秘密情報は <code>runtimeConfig</code>{" "}
                 直下に置き、
                 <code>server/api</code>（Nitro）経由でのみアクセスします。 外部
                 API を <code>server/api</code> でプロキシすれば、キーを

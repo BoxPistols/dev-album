@@ -183,6 +183,7 @@ client/src/
 - p5.js: p5@2.4.0（`/vendor/`にセルフホスト）でスケッチをグローバルモードのまま実行。`setup()`と`createCanvas()`を含むコードを自動判定する（`isP5Sketch`）
   - `CodePreview`のp5スケッチは、書き換えた内容を`localStorage`に下書きとして残す（`useSketchDraft`。キーは`sketch-draft:<パス>#<題名>`）。そのため`title`を必ず付け、同じページの中で重ならないようにする（`p5-sketches.test.ts`が検査する）
   - iframeの属性は`p5IframeAttributes(code)`で決める（`allow-downloads`と、カメラ・マイクを使うスケッチにだけ`allow`）。`sandbox`や`allow`を各所に直書きしない
+- Vue: `.vue`を書き換える枠は`features/vue/`の`VuePlayground`、空欄の問題は`VueChallenge`で、上の部品とは別に動く。見本は`features/vue/samples/`に置き、`solve`（ミッションを達成する書き換え）と`answer`（問題の答え）を必ず書く。テストが全件を動かす
 - Terminal/Config/Markdown: 専用レンダラー
 - `resolvePreviewType()` で自動判定: JSX / terminal / config / markdown / threejs / p5
 - `detectComponentName()`: `App` が定義されていれば優先的にレンダリング
@@ -226,6 +227,7 @@ client/src/
 - p5.jsのスケッチ: 構文と書き方は`p5-sketches.test.ts`、実ブラウザでの実行は`pnpm check:p5`（描画時のエラーは後者でしか分からない。既定のブラウザが無い環境では`CHROMIUM_PATH`で実行ファイルを指す）
 - Rustのコード例とターミナルの結果: `pnpm check:rust`（手元のrustcとcargoで動かし、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリのRustを変えたら`pnpm build:rust`でwasmを作り直す（wasm-packが要る）
 - Goのコード例とターミナルの結果: `pnpm check:go`（手元のgoで動かして記録と比べる。コードを変えたら`--write`で取り直す）。更新チェッカーか練習用のサイトのGoを変えたら`pnpm build:go`でwasmを作り直す
+- Vueの見本と問題: `pnpm test client/src/features/vue`（全部の見本と問題を動かす）。VueやPiniaのバージョンを上げるときは、`scripts/build-vue-vendor.mjs`を直して`pnpm build:vue`で`/vendor/`のファイルを作り直す
 
 ## Git ワークフロー
 

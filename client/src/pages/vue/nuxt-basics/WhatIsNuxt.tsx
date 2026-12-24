@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VuePlayground from "@/features/vue/VuePlayground";
+import { whatIsNuxtSample } from "@/features/vue/samples/nuxt";
 
 const features = [
   {
@@ -73,6 +75,13 @@ export default function WhatIsNuxt() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={whatIsNuxtSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Nuxt 4 のディレクトリ構成
@@ -257,8 +266,10 @@ npm run dev
               language="ts"
               title="nuxt.config.ts — 設定の起点"
               code={`export default defineNuxtConfig({
-  // Nuxt 4 の挙動を明示的に有効化（Nuxt 4 では既定）
-  compatibilityVersion: 4,
+  // どのバージョンの既定値で動かすか。Nuxt 4では4が既定なので、書かなくてもよい
+  future: {
+    compatibilityVersion: 4,
+  },
 
   // 追加するモジュール（自動で機能が組み込まれる）
   modules: ['@pinia/nuxt', '@nuxt/image'],
@@ -274,10 +285,12 @@ npm run dev
             />
 
             <InfoBox type="info" title="compatibilityVersion は 4">
-              <code>compatibilityVersion: 4</code> を指定すると Nuxt 4
-              の挙動になります。Nuxt 3.12 以降では先行して有効化でき、Nuxt 4
-              では既定値です。段階的に移行したいときは、ここを切り替えて
-              挙動差を確認できます。
+              <code>future.compatibilityVersion</code>
+              は、既定値をどのバージョンに合わせるかの設定です。Nuxt 3.12以降で
+              <code>4</code>
+              にすると、Nuxt 4の挙動を先に試せます。Nuxt 4では<code>4</code>
+              が既定です。<code>future</code>
+              の中に書きます。最上位に書いた値は、設定として読まれません。
             </InfoBox>
           </section>
 

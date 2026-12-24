@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  computedWatchExercise,
+  computedWatchSample,
+} from "@/features/vue/samples/computed-watch";
 
 const apiMap = [
   {
@@ -65,6 +71,13 @@ export default function ComputedWatch() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={computedWatchSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               computed と watch の使い分け
@@ -269,6 +282,13 @@ function fetchResults(q: string) {
               <code>() ={">"} obj.field</code> のように getter
               で渡すのが安全です。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={computedWatchExercise} />
           </section>
 
           {/* watchEffect */}

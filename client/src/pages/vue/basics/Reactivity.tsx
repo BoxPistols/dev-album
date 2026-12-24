@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  reactivityExercise,
+  reactivitySample,
+} from "@/features/vue/samples/reactivity";
 
 const compareRows = [
   {
@@ -80,6 +86,13 @@ export default function Reactivity() {
         <div className="space-y-12 mt-8">
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={reactivitySample} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               リアクティビティの伝播
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -133,14 +146,22 @@ function increment() {
             />
 
             <InfoBox type="warning" title=".value の付け忘れに注意">
-              JS のロジック内で <code>count++</code> と書いても、それは{" "}
-              <code>ref</code> オブジェクト自体を壊すだけで値は増えません。
+              JSのロジックの中で<code>count++</code>と書くと、
+              <code>const</code>の<code>count</code>
+              そのものを書き換えようとしてエラーになり、値は増えません。
               <code>count.value++</code> が正解です。 一方
               <code>{"<template>"}</code> の中で <code>count.value</code>{" "}
               と書くと 逆に動きません（template では自動アンラップされるため
               <code>count</code> のまま）。「JS では <code>.value</code>
               、template では不要」と覚えてください。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={reactivityExercise} />
           </section>
 
           {/* reactive */}
@@ -304,7 +325,7 @@ items.value.push('new') // push で直接書き換えてOK`}
                 { label: "setCount(count + 1)" },
                 { label: "count = count + 1" },
               ]}
-              explanation="ref が包んだ値には JS の中では .value でアクセスします。count.value++ が正解です。count++ は ref オブジェクト自体を壊すだけで値は増えません。setCount は React の書き方で Vue には存在しません。なお <template> の中では自動アンラップされるため、そこでは count（.value なし）と書きます。"
+              explanation="refが包んだ値には、JSの中では.valueでアクセスします。count.value++が正解です。count++は、constのcountそのものを書き換えようとしてエラーになります。setCountはReactの書き方で、Vueには存在しません。なお<template>の中では自動アンラップされるため、そこではcount（.valueなし）と書きます。"
             />
           </section>
 

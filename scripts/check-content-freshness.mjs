@@ -77,6 +77,17 @@ const CLAIMS = [
     note: "0.161 以降 UMD ビルド廃止のため 0.160 に固定（CLAUDE.md 禁止パターン参照）",
     allowDrift: true,
   },
+  // Vueの枠で動かすバージョン。上げるときはscripts/build-vue-vendor.mjs
+  ...[
+    ["vue", "vue"],
+    ["vue-router", "router"],
+    ["pinia", "pinia"],
+  ].map(([pkg, key]) => ({
+    pkg,
+    label: `${pkg}（Vueの枠に同梱）`,
+    claimed: vueVendorMajor(key),
+    note: "pnpm build:vueで取り直し、見本とページの書き方の差を確かめる",
+  })),
 ];
 
 function extractMajor(v) {
@@ -108,6 +119,12 @@ function vendorMajor(pattern) {
     "utf-8",
   );
   return extractMajor(src.match(pattern)?.[1]);
+}
+
+function vueVendorMajor(key) {
+  const file = resolve(root, "client/src/features/vue/core/vendor.json");
+  const { version } = JSON.parse(readFileSync(file, "utf-8"))[key];
+  return extractMajor(version.split(".")[0]);
 }
 
 async function latestOf(pkg) {
