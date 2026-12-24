@@ -1,0 +1,1304 @@
+{
+  "git": "2.43.0",
+  "flows": {
+    "home": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 87fc44d] Initial commit\n 1 file changed, 3 insertions(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/README.mdを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --git a/README.md b/README.md\nindex 93071d2..0d138d3 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,3 +1,4 @@\n # my-first-project\n \n Gitの練習用のリポジトリです。\n+変更を記録する練習をしています。"
+      },
+      {
+        "step": "git commit -am \"Update README\"",
+        "ok": true,
+        "output": "[main bdc3338] Update README\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "bdc3338 (HEAD -> main) Update README\n87fc44d Initial commit"
+      }
+    ],
+    "config": [
+      {
+        "step": "git init practice",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/practice/.git/"
+      },
+      {
+        "step": "cd practice"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": false,
+        "output": "Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email \"you@example.com\"\n  git config --global user.name \"Your Name\"\n\nto set your account's default identity.\nOmit --global to set the identity only in this repository.\n\nfatal: unable to auto-detect email address (got '…')"
+      },
+      {
+        "step": "git config user.name",
+        "ok": false,
+        "output": ""
+      },
+      {
+        "step": "git config --global user.name \"Taro\"",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git config --global user.email \"taro@example.com\"",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git config user.name",
+        "ok": true,
+        "output": "Taro"
+      },
+      {
+        "step": "git config --global --list",
+        "ok": true,
+        "output": "user.name=Taro\nuser.email=taro@example.com"
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 0394547] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "git log",
+        "ok": true,
+        "output": "commit 039454776252929dee1a8aa41f9f6ec7c87d4542 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:50:00 2026 +0900\n\n    Initial commit"
+      }
+    ],
+    "first-repo": [
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git clone git@github.com:your-username/my-first-project.git",
+        "ok": false,
+        "output": "Cloning into 'my-first-project'...\nERROR: Repository not found.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
+      },
+      {
+        "step": "git clone git@github.com:taro/my-first-project.git",
+        "ok": true,
+        "output": "Cloning into 'my-first-project'..."
+      },
+      {
+        "step": "git status",
+        "ok": false,
+        "output": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "ls -a"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git remote -v",
+        "ok": true,
+        "output": "origin\tgit@github.com:taro/my-first-project.git (fetch)\norigin\tgit@github.com:taro/my-first-project.git (push)"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\thello.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main 95663f8] Add hello.txt file\n 1 file changed, 3 insertions(+)\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git push",
+        "ok": true,
+        "output": "To github.com:taro/my-first-project.git\n   73021d3..95663f8  main -> main"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "95663f8 (HEAD -> main, origin/main, origin/HEAD) Add hello.txt file\n73021d3 Initial commit"
+      }
+    ],
+    "commit": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 87fc44d] Initial commit\n 1 file changed, 3 insertions(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\thello.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": false,
+        "output": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\thello.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   hello.txt\n"
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main 53d51d9] Add hello.txt file\n 1 file changed, 3 insertions(+)\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/README.mdを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\tmodified:   hello.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --git a/README.md b/README.md\nindex 93071d2..0d138d3 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,3 +1,4 @@\n # my-first-project\n \n Gitの練習用のリポジトリです。\n+変更を記録する練習をしています。\ndiff --git a/hello.txt b/hello.txt\nindex f4d77ed..a420bf6 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -1,3 +1,4 @@\n Hello, Git!\n This is my first Git project.\n I'm learning Git and GitHub.\n+I'm excited to learn more!"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   hello.txt\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n"
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --git a/README.md b/README.md\nindex 93071d2..0d138d3 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,3 +1,4 @@\n # my-first-project\n \n Gitの練習用のリポジトリです。\n+変更を記録する練習をしています。"
+      },
+      {
+        "step": "git diff --staged",
+        "ok": true,
+        "output": "diff --git a/hello.txt b/hello.txt\nindex f4d77ed..a420bf6 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -1,3 +1,4 @@\n Hello, Git!\n This is my first Git project.\n I'm learning Git and GitHub.\n+I'm excited to learn more!"
+      },
+      {
+        "step": "git log",
+        "ok": true,
+        "output": "commit 53d51d9ff8ecc10c17a251b7d923fae89a8091c3 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:55:00 2026 +0900\n\n    Add hello.txt file\n\ncommit 87fc44daca55c63501349ed80bb2ba0959bc3772\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Initial commit"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "53d51d9 (HEAD -> main) Add hello.txt file\n87fc44d Initial commit"
+      }
+    ],
+    "push-pull": [
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git clone git@github.com:taro/my-first-project.git",
+        "ok": true,
+        "output": "Cloning into 'my-first-project'..."
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main 72464e0] Add hello.txt file\n 1 file changed, 3 insertions(+)\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git push -u origin main",
+        "ok": true,
+        "output": "To github.com:taro/my-first-project.git\n   73021d3..72464e0  main -> main\nbranch 'main' set up to track 'origin/main'."
+      },
+      {
+        "step": "git push",
+        "ok": true,
+        "output": "Everything up-to-date"
+      },
+      {
+        "step": "（GitHubでhello.txtを直す）"
+      },
+      {
+        "step": "git pull origin main",
+        "ok": true,
+        "output": "From github.com:taro/my-first-project\n * branch            main       -> FETCH_HEAD\n   72464e0..991ae65  main       -> origin/main\nUpdating 72464e0..991ae65\nFast-forward\n hello.txt | 1 +\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "991ae65 (HEAD -> main, origin/main, origin/HEAD) Update hello.txt\n72464e0 Add hello.txt file\n73021d3 Initial commit"
+      },
+      {
+        "step": "（GitHubでhello.txtを直す）"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/README.mdを書く）"
+      },
+      {
+        "step": "git commit -am \"Update README\"",
+        "ok": true,
+        "output": "[main 73f515e] Update README\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git push",
+        "ok": false,
+        "output": "To github.com:taro/my-first-project.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'github.com:taro/my-first-project.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details."
+      },
+      {
+        "step": "git pull",
+        "ok": false,
+        "output": "From github.com:taro/my-first-project\n   991ae65..b9b737f  main       -> origin/main\nhint: You have divergent branches and need to specify how to reconcile them.\nhint: You can do so by running one of the following commands sometime before\nhint: your next pull:\nhint: \nhint:   git config pull.rebase false  # merge\nhint:   git config pull.rebase true   # rebase\nhint:   git config pull.ff only       # fast-forward only\nhint: \nhint: You can replace \"git config\" with \"git config --global\" to set a default\nhint: preference for all repositories. You can also pass --rebase, --no-rebase,\nhint: or --ff-only on the command line to override the configured default per\nhint: invocation.\nfatal: Need to specify how to reconcile divergent branches."
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch and 'origin/main' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git pull --no-rebase",
+        "ok": true,
+        "output": "Merge made by the 'ort' strategy.\n hello.txt | 1 +\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git push",
+        "ok": true,
+        "output": "To github.com:taro/my-first-project.git\n   b9b737f..b8473ca  main -> main"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "b8473ca (HEAD -> main, origin/main, origin/HEAD) Merge branch 'main' of github.com:taro/my-first-project\n73f515e Update README\nb9b737f Update hello.txt\n991ae65 Update hello.txt\n72464e0 Add hello.txt file\n73021d3 Initial commit"
+      },
+      {
+        "step": "git log -n 2",
+        "ok": true,
+        "output": "commit b8473ca68d22b8c7a42f3d5025e8b4df72e0e6ea (HEAD -> main, origin/main, origin/HEAD)\nMerge: 73f515e b9b737f\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:30:00 2026 +0900\n\n    Merge branch 'main' of github.com:taro/my-first-project\n\ncommit 73f515e0be3e0c0473ce74d5dbb5b552adcd33a5\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:10:00 2026 +0900\n\n    Update README"
+      },
+      {
+        "step": "git branch -a",
+        "ok": true,
+        "output": "* main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/main"
+      }
+    ],
+    "history": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 87fc44d] Initial commit\n 1 file changed, 3 insertions(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main 7bb9a56] Add hello.txt file\n 1 file changed, 3 insertions(+)\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Update hello.txt\"",
+        "ok": true,
+        "output": "[main 8638a39] Update hello.txt\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git log",
+        "ok": true,
+        "output": "commit 8638a39747e16c79473b8e4854904911a8d2708c (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:45:00 2026 +0900\n\n    Update hello.txt\n\ncommit 7bb9a56ae4a0079dae281682c736437fb63d564b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:35:00 2026 +0900\n\n    Add hello.txt file\n\ncommit 87fc44daca55c63501349ed80bb2ba0959bc3772\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Initial commit"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "8638a39 (HEAD -> main) Update hello.txt\n7bb9a56 Add hello.txt file\n87fc44d Initial commit"
+      },
+      {
+        "step": "git show HEAD~1",
+        "ok": true,
+        "output": "commit 7bb9a56ae4a0079dae281682c736437fb63d564b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:35:00 2026 +0900\n\n    Add hello.txt file\n\ndiff --git a/hello.txt b/hello.txt\nnew file mode 100644\nindex 0000000..f4d77ed\n--- /dev/null\n+++ b/hello.txt\n@@ -0,0 +1,3 @@\n+Hello, Git!\n+This is my first Git project.\n+I'm learning Git and GitHub."
+      },
+      {
+        "step": "git log -p",
+        "ok": true,
+        "output": "commit 8638a39747e16c79473b8e4854904911a8d2708c (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:45:00 2026 +0900\n\n    Update hello.txt\n\ndiff --git a/hello.txt b/hello.txt\nindex f4d77ed..a420bf6 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -1,3 +1,4 @@\n Hello, Git!\n This is my first Git project.\n I'm learning Git and GitHub.\n+I'm excited to learn more!\n\ncommit 7bb9a56ae4a0079dae281682c736437fb63d564b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:35:00 2026 +0900\n\n    Add hello.txt file\n\ndiff --git a/hello.txt b/hello.txt\nnew file mode 100644\nindex 0000000..f4d77ed\n--- /dev/null\n+++ b/hello.txt\n@@ -0,0 +1,3 @@\n+Hello, Git!\n+This is my first Git project.\n+I'm learning Git and GitHub.\n\ncommit 87fc44daca55c63501349ed80bb2ba0959bc3772\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Initial commit\n\ndiff --git a/README.md b/README.md\nnew file mode 100644\nindex 0000000..93071d2\n--- /dev/null\n+++ b/README.md\n@@ -0,0 +1,3 @@\n+# my-first-project\n+\n+Gitの練習用のリポジトリです。"
+      },
+      {
+        "step": "git log --stat",
+        "ok": true,
+        "output": "commit 8638a39747e16c79473b8e4854904911a8d2708c (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:45:00 2026 +0900\n\n    Update hello.txt\n\n hello.txt | 1 +\n 1 file changed, 1 insertion(+)\n\ncommit 7bb9a56ae4a0079dae281682c736437fb63d564b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:35:00 2026 +0900\n\n    Add hello.txt file\n\n hello.txt | 3 +++\n 1 file changed, 3 insertions(+)\n\ncommit 87fc44daca55c63501349ed80bb2ba0959bc3772\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Initial commit\n\n README.md | 3 +++\n 1 file changed, 3 insertions(+)"
+      },
+      {
+        "step": "git diff HEAD~2 HEAD",
+        "ok": true,
+        "output": "diff --git a/hello.txt b/hello.txt\nnew file mode 100644\nindex 0000000..a420bf6\n--- /dev/null\n+++ b/hello.txt\n@@ -0,0 +1,4 @@\n+Hello, Git!\n+This is my first Git project.\n+I'm learning Git and GitHub.\n+I'm excited to learn more!"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --git a/hello.txt b/hello.txt\nindex a420bf6..c05de9e 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -2,3 +2,4 @@ Hello, Git!\n This is my first Git project.\n I'm learning Git and GitHub.\n I'm excited to learn more!\n+Branch development is fun!"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   hello.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      }
+    ],
+    "undo": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 87fc44d] Initial commit\n 1 file changed, 3 insertions(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main 7bb9a56] Add hello.txt file\n 1 file changed, 3 insertions(+)\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Update hello.txt\"",
+        "ok": true,
+        "output": "[main 8638a39] Update hello.txt\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/README.mdを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git restore README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git restore --staged README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git restore .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git revert HEAD",
+        "ok": true,
+        "output": "[main a37c182] Revert \"Update hello.txt\"\n 1 file changed, 1 deletion(-)"
+      },
+      {
+        "step": "git show HEAD",
+        "ok": true,
+        "output": "commit a37c1825c093d152b47954595e77207a70d9ba6e (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:35:00 2026 +0900\n\n    Revert \"Update hello.txt\"\n    \n    This reverts commit 8638a39747e16c79473b8e4854904911a8d2708c.\n\ndiff --git a/hello.txt b/hello.txt\nindex a420bf6..f4d77ed 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -1,4 +1,3 @@\n Hello, Git!\n This is my first Git project.\n I'm learning Git and GitHub.\n-I'm excited to learn more!"
+      },
+      {
+        "step": "git reset --soft HEAD~1",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   hello.txt\n"
+      },
+      {
+        "step": "git reset",
+        "ok": true,
+        "output": "Unstaged changes after reset:\nM\thello.txt"
+      },
+      {
+        "step": "git reset --hard HEAD~1",
+        "ok": true,
+        "output": "HEAD is now at 7bb9a56 Add hello.txt file"
+      },
+      {
+        "step": "git reflog",
+        "ok": true,
+        "output": "7bb9a56 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1\n8638a39 HEAD@{1}: reset: moving to HEAD\n8638a39 HEAD@{2}: reset: moving to HEAD~1\na37c182 HEAD@{3}: revert: Revert \"Update hello.txt\"\n8638a39 HEAD@{4}: commit: Update hello.txt\n7bb9a56 (HEAD -> main) HEAD@{5}: commit: Add hello.txt file\n87fc44d HEAD@{6}: commit (initial): Initial commit"
+      }
+    ],
+    "branch": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main (root-commit) e3b2254] Add hello.txt file\n 2 files changed, 4 insertions(+)\n create mode 100644 README.md\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "git branch",
+        "ok": true,
+        "output": "* main"
+      },
+      {
+        "step": "git switch -c feature/update-content",
+        "ok": true,
+        "output": "Switched to a new branch 'feature/update-content'"
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Update content\"",
+        "ok": true,
+        "output": "[feature/update-content 3ef669b] Update content\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git branch",
+        "ok": true,
+        "output": "* feature/update-content\n  main"
+      },
+      {
+        "step": "git switch main",
+        "ok": true,
+        "output": "Switched to branch 'main'"
+      },
+      {
+        "step": "git merge feature/update-content",
+        "ok": true,
+        "output": "Updating e3b2254..3ef669b\nFast-forward\n hello.txt | 1 +\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "3ef669b (HEAD -> main, feature/update-content) Update content\ne3b2254 Add hello.txt file"
+      },
+      {
+        "step": "git branch -d feature/update-content",
+        "ok": true,
+        "output": "Deleted branch feature/update-content (was 3ef669b)."
+      }
+    ],
+    "conflict": [
+      {
+        "step": "git init my-first-project",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-first-project/.git/"
+      },
+      {
+        "step": "cd my-first-project"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add hello.txt file\"",
+        "ok": true,
+        "output": "[main (root-commit) e3b2254] Add hello.txt file\n 2 files changed, 4 insertions(+)\n create mode 100644 README.md\n create mode 100644 hello.txt"
+      },
+      {
+        "step": "git switch -c feature/title",
+        "ok": true,
+        "output": "Switched to a new branch 'feature/title'"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Change the greeting for everyone\"",
+        "ok": true,
+        "output": "[feature/title 646e82e] Change the greeting for everyone\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git switch main",
+        "ok": true,
+        "output": "Switched to branch 'main'"
+      },
+      {
+        "step": "（hello.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Mention GitHub in the greeting\"",
+        "ok": true,
+        "output": "[main 5a5e578] Mention GitHub in the greeting\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git merge feature/title",
+        "ok": false,
+        "output": "Auto-merging hello.txt\nCONFLICT (content): Merge conflict in hello.txt\nAutomatic merge failed; fix conflicts and then commit the result."
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   hello.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --cc hello.txt\nindex 6b9ae90,6055a04..0000000\n--- a/hello.txt\n+++ b/hello.txt\n@@@ -1,3 -1,3 +1,7 @@@\n++<<<<<<< HEAD\n +Hello, Git and GitHub!\n++=======\n+ Hello, everyone!\n++>>>>>>> feature/title\n  This is my first Git project.\n  I'm learning Git and GitHub."
+      },
+      {
+        "step": "git commit -m \"too early\"",
+        "ok": false,
+        "output": "U\thello.txt\nerror: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict."
+      },
+      {
+        "step": "git merge --abort",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git merge feature/title",
+        "ok": false,
+        "output": "Auto-merging hello.txt\nCONFLICT (content): Merge conflict in hello.txt\nAutomatic merge failed; fix conflicts and then commit the result."
+      },
+      {
+        "step": "（/Users/taro/my-first-project/hello.txtを書く）"
+      },
+      {
+        "step": "git add hello.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nAll conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\nChanges to be committed:\n\tmodified:   hello.txt\n"
+      },
+      {
+        "step": "git commit",
+        "ok": true,
+        "output": "[main b34a848] Merge branch 'feature/title'"
+      },
+      {
+        "step": "git log",
+        "ok": true,
+        "output": "commit b34a8481eb7a848e07ab1ddb81a11a3e9622c1a7 (HEAD -> main)\nMerge: 5a5e578 646e82e\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:45:00 2026 +0900\n\n    Merge branch 'feature/title'\n\ncommit 5a5e578d0a87cb58b4c9398805683ab02747de77\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:55:00 2026 +0900\n\n    Mention GitHub in the greeting\n\ncommit 646e82ef486faa2c61200f0a74865c4a0e051f7c (feature/title)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:40:00 2026 +0900\n\n    Change the greeting for everyone\n\ncommit e3b2254b0b196a43e1288adcca3571bfd3fa1490\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:25:00 2026 +0900\n\n    Add hello.txt file"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "b34a848 (HEAD -> main) Merge branch 'feature/title'\n5a5e578 Mention GitHub in the greeting\n646e82e (feature/title) Change the greeting for everyone\ne3b2254 Add hello.txt file"
+      }
+    ],
+    "react-modify": [
+      {
+        "step": "git init my-react-app",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/my-react-app/.git/"
+      },
+      {
+        "step": "cd my-react-app"
+      },
+      {
+        "step": "（.gitignoreを書く）"
+      },
+      {
+        "step": "（package.jsonを書く）"
+      },
+      {
+        "step": "（src/App.jsxを書く）"
+      },
+      {
+        "step": "（node_modules/react/index.jsを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 53a3bd6] Initial commit\n 3 files changed, 21 insertions(+)\n create mode 100644 .gitignore\n create mode 100644 package.json\n create mode 100644 src/App.jsx"
+      },
+      {
+        "step": "git remote add origin git@github.com:taro/my-react-app.git",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git push -u origin main",
+        "ok": true,
+        "output": "To github.com:taro/my-react-app.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'."
+      },
+      {
+        "step": "（/Users/taro/my-react-app/src/App.jsxを書く）"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   src/App.jsx\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "git checkout -b feature/update-welcome-message",
+        "ok": true,
+        "output": "Switched to a new branch 'feature/update-welcome-message'"
+      },
+      {
+        "step": "git add src/App.jsx",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Update welcome message and styling\"",
+        "ok": true,
+        "output": "[feature/update-welcome-message fb08883] Update welcome message and styling\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git log --oneline -n 3",
+        "ok": true,
+        "output": "fb08883 (HEAD -> feature/update-welcome-message) Update welcome message and styling\n53a3bd6 (origin/main, main) Initial commit"
+      },
+      {
+        "step": "git show",
+        "ok": true,
+        "output": "commit fb0888387a4c23f0671adeaaa9b400a4884918c3 (HEAD -> feature/update-welcome-message)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:10:00 2026 +0900\n\n    Update welcome message and styling\n\ndiff --git a/src/App.jsx b/src/App.jsx\nindex 256d236..cb09f2f 100644\n--- a/src/App.jsx\n+++ b/src/App.jsx\n@@ -6,7 +6,7 @@ function App() {\n \n   return (\n     <section id=\"center\">\n-      <h1>Get started</h1>\n+      <h1>Welcome to My React App!</h1>\n       <button onClick={() => setCount(count + 1)}>Count is {count}</button>\n     </section>\n   )"
+      },
+      {
+        "step": "git push",
+        "ok": false,
+        "output": "fatal: The current branch feature/update-welcome-message has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature/update-welcome-message\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n"
+      },
+      {
+        "step": "git push -u origin feature/update-welcome-message",
+        "ok": true,
+        "output": "To github.com:taro/my-react-app.git\n * [new branch]      feature/update-welcome-message -> feature/update-welcome-message\nbranch 'feature/update-welcome-message' set up to track 'origin/feature/update-welcome-message'."
+      }
+    ],
+    "打ち間違い": [
+      {
+        "step": "git status",
+        "ok": false,
+        "output": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "git stauts",
+        "ok": false,
+        "output": "git: 'stauts' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus"
+      },
+      {
+        "step": "git comit",
+        "ok": false,
+        "output": "git: 'comit' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit"
+      },
+      {
+        "step": "git psuh",
+        "ok": false,
+        "output": "git: 'psuh' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush"
+      },
+      {
+        "step": "git brnch",
+        "ok": false,
+        "output": "git: 'brnch' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch"
+      },
+      {
+        "step": "git add",
+        "ok": true,
+        "output": "Nothing specified, nothing added.\nhint: Maybe you wanted to say 'git add .'?\nhint: Turn this message off by running\nhint: \"git config advice.addEmptyPathspec false\""
+      },
+      {
+        "step": "git add READNE.md",
+        "ok": false,
+        "output": "fatal: pathspec 'READNE.md' did not match any files"
+      },
+      {
+        "step": "git commit",
+        "ok": false,
+        "output": "On branch main\n\nInitial commit\n\nnothing to commit (create/copy files and use \"git add\" to track)"
+      },
+      {
+        "step": "git log",
+        "ok": false,
+        "output": "fatal: your current branch 'main' does not have any commits yet"
+      },
+      {
+        "step": "git push",
+        "ok": false,
+        "output": "fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n"
+      },
+      {
+        "step": "git pull",
+        "ok": false,
+        "output": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=<remote>/<branch> main\n"
+      },
+      {
+        "step": "git push origin main",
+        "ok": false,
+        "output": "error: src refspec main does not match any\nerror: failed to push some refs to 'origin'"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit",
+        "ok": false,
+        "output": "Aborting commit due to empty commit message."
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 4a8ecf9] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "git switch dev",
+        "ok": false,
+        "output": "fatal: invalid reference: dev"
+      },
+      {
+        "step": "git checkout dev",
+        "ok": false,
+        "output": "error: pathspec 'dev' did not match any file(s) known to git"
+      },
+      {
+        "step": "git merge dev",
+        "ok": false,
+        "output": "merge: dev - not something we can merge"
+      },
+      {
+        "step": "git branch -d main",
+        "ok": false,
+        "output": "error: cannot delete branch 'main' used by worktree at '/Users/taro/site'"
+      },
+      {
+        "step": "git show abc1234",
+        "ok": false,
+        "output": "fatal: ambiguous argument 'abc1234': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'"
+      },
+      {
+        "step": "git restore",
+        "ok": false,
+        "output": "fatal: you must specify path(s) to restore"
+      },
+      {
+        "step": "git restore none.txt",
+        "ok": false,
+        "output": "error: pathspec 'none.txt' did not match any file(s) known to git"
+      },
+      {
+        "step": "git revert none",
+        "ok": false,
+        "output": "fatal: bad revision 'none'"
+      },
+      {
+        "step": "git config name Taro",
+        "ok": false,
+        "output": "error: key does not contain a section: name"
+      }
+    ],
+    "過去のコミットを見る": [
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add index.html\"",
+        "ok": true,
+        "output": "[main (root-commit) 05938e8] Add index.html\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git commit -am \"あいさつを足す\"",
+        "ok": true,
+        "output": "[main 5ef1827] あいさつを足す\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git checkout HEAD~1",
+        "ok": true,
+        "output": "Note: switching to 'HEAD~1'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nHEAD is now at 05938e8 Add index.html"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "HEAD detached at 05938e8\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git branch",
+        "ok": true,
+        "output": "* (HEAD detached at 05938e8)\n  main"
+      },
+      {
+        "step": "git switch -",
+        "ok": true,
+        "output": "Previous HEAD position was 05938e8 Add index.html\nSwitched to branch 'main'"
+      },
+      {
+        "step": "git switch HEAD~1",
+        "ok": false,
+        "output": "fatal: a branch is expected, got commit 'HEAD~1'\nhint: If you want to detach HEAD at the commit, try again with the --detach option."
+      },
+      {
+        "step": "git branch topic",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git branch -v",
+        "ok": true,
+        "output": "* main  5ef1827 あいさつを足す\n  topic 5ef1827 あいさつを足す"
+      },
+      {
+        "step": "git commit --amend -m 'あいさつの段落を足す'",
+        "ok": true,
+        "output": "[main 805aa4b] あいさつの段落を足す\n Date: Mon Apr 6 10:30:00 2026 +0900\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git rm index.html",
+        "ok": true,
+        "output": "rm 'index.html'"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tdeleted:    index.html\n"
+      },
+      {
+        "step": "git reset --hard",
+        "ok": true,
+        "output": "HEAD is now at 805aa4b あいさつの段落を足す"
+      },
+      {
+        "step": "git stash",
+        "ok": true,
+        "output": "No local changes to save"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git stash",
+        "ok": true,
+        "output": "Saved working directory and index state WIP on main: 805aa4b あいさつの段落を足す"
+      },
+      {
+        "step": "git stash list",
+        "ok": true,
+        "output": "stash@{0}: WIP on main: 805aa4b あいさつの段落を足す"
+      },
+      {
+        "step": "git stash pop",
+        "ok": true,
+        "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   index.html\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\nDropped refs/stash@{0} (d6bc3bb64b8ca235a7300e14116c4a70fba3e9dd)"
+      }
+    ],
+    "自分で作ってから、GitHubにつなぐ": [
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) 707e306] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "git remote add origin git@github.com:taro/site.git",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git remote add origin git@github.com:taro/site.git",
+        "ok": false,
+        "output": "error: remote origin already exists."
+      },
+      {
+        "step": "git remote -v",
+        "ok": true,
+        "output": "origin\tgit@github.com:taro/site.git (fetch)\norigin\tgit@github.com:taro/site.git (push)"
+      },
+      {
+        "step": "git push",
+        "ok": false,
+        "output": "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n"
+      },
+      {
+        "step": "git push -u origin main",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'."
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git switch -c topic",
+        "ok": true,
+        "output": "Switched to a new branch 'topic'"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add a.txt\"",
+        "ok": true,
+        "output": "[topic ce57057] Add a.txt\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt"
+      },
+      {
+        "step": "git push -u origin topic",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n * [new branch]      topic -> topic\nbranch 'topic' set up to track 'origin/topic'."
+      },
+      {
+        "step": "git branch -vv",
+        "ok": true,
+        "output": "  main  707e306 [origin/main] Initial commit\n* topic ce57057 [origin/topic] Add a.txt"
+      },
+      {
+        "step": "git switch main",
+        "ok": true,
+        "output": "Switched to branch 'main'\nYour branch is up to date with 'origin/main'."
+      },
+      {
+        "step": "git merge topic",
+        "ok": true,
+        "output": "Updating 707e306..ce57057\nFast-forward\n a.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt"
+      },
+      {
+        "step": "git push",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n   707e306..ce57057  main -> main"
+      },
+      {
+        "step": "git push origin --delete topic",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n - [deleted]         topic"
+      },
+      {
+        "step": "git branch -d topic",
+        "ok": true,
+        "output": "Deleted branch topic (was ce57057)."
+      },
+      {
+        "step": "git fetch",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git fetch",
+        "ok": true,
+        "output": "From github.com:taro/site\n   ce57057..bce86db  main       -> origin/main"
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git pull",
+        "ok": true,
+        "output": "Updating ce57057..bce86db\nFast-forward\n README.md | 2 ++\n 1 file changed, 2 insertions(+)"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "bce86db (HEAD -> main, origin/main) Update README.md\nce57057 Add a.txt\n707e306 Initial commit"
+      }
+    ],
+    "両方で同じ行を変えて、pullで競合する": [
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git clone git@github.com:taro/site.git",
+        "ok": true,
+        "output": "Cloning into 'site'..."
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git pull",
+        "ok": false,
+        "output": "From github.com:taro/site\n   91f3b0c..e23e6a9  main       -> origin/main\nUpdating 91f3b0c..e23e6a9\nerror: Your local changes to the following files would be overwritten by merge:\n\tREADME.md\nPlease commit your changes or stash them before you merge.\nAborting"
+      },
+      {
+        "step": "git commit -am \"Rename the site\"",
+        "ok": true,
+        "output": "[main 3e4638a] Rename the site\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git push",
+        "ok": false,
+        "output": "To github.com:taro/site.git\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to 'github.com:taro/site.git'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details."
+      },
+      {
+        "step": "git pull --no-rebase",
+        "ok": false,
+        "output": "Auto-merging README.md\nCONFLICT (content): Merge conflict in README.md\nAutomatic merge failed; fix conflicts and then commit the result."
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYour branch and 'origin/main' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git add README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit",
+        "ok": true,
+        "output": "[main 3ed3ea1] Merge branch 'main' of github.com:taro/site"
+      },
+      {
+        "step": "git push",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n   e23e6a9..3ed3ea1  main -> main"
+      },
+      {
+        "step": "git log --oneline",
+        "ok": true,
+        "output": "3ed3ea1 (HEAD -> main, origin/main, origin/HEAD) Merge branch 'main' of github.com:taro/site\n3e4638a Rename the site\ne23e6a9 Change the title\n91f3b0c Initial commit"
+      }
+    ]
+  }
+}

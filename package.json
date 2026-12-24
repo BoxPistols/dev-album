@@ -42,6 +42,7 @@
     "build:trends": "node scripts/build-stack-trends.mjs",
     "check:rust": "tsx scripts/check-rust-records.mjs",
     "check:go": "tsx scripts/check-go-records.mjs",
+    "check:git": "tsx scripts/check-git-records.mjs",
     "check:p5": "tsx scripts/check-p5-sketches.mjs",
     "check:sw-update": "node scripts/check-sw-update.mjs"
   },
