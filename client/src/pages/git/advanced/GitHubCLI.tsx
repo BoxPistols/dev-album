@@ -6,6 +6,7 @@ import CodingChallenge from '@/components/CodingChallenge';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
+import StepBadge from '@/components/StepBadge';
 
 export default function GitHubCLI() {
   const { selectedOS } = useOS();
@@ -14,7 +15,7 @@ export default function GitHubCLI() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
-        <div className="text-sm font-medium text-muted-foreground mb-4">STEP 32 / 40</div>
+        <div className="mb-4"><StepBadge /></div>
 
         <div className="mt-8 mb-12">
           <div className="inline-block px-4 py-2 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 rounded-full text-sm font-medium mb-6">

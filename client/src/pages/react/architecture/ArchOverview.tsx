@@ -2,6 +2,8 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function ArchOverview() {
@@ -9,7 +11,7 @@ export default function ArchOverview() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 60</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">
           React / Next.js アーキテクチャ総論
@@ -949,7 +951,7 @@ Q4. チームで統一的なスタイリングをしたい？
                 </div>
                 <p className="text-sm text-foreground/80">
                   独自のデザインシステムを構築。Tailwind のテーマでデザイントークンを管理。
-                  Storybook でコンポーネントカタログを維持。次の Step 54 で詳しく解説します。
+                  Storybookでコンポーネントカタログを維持。次の<StepLink to="/react/architecture/design-system" />で詳しく扱います。
                 </p>
               </div>
             </div>
@@ -998,7 +1000,7 @@ Q4. チームで統一的なスタイリングをしたい？
 
             <p className="text-foreground/80 mt-6 leading-relaxed">
               このステップでは、フロントエンドアーキテクチャの「全体地図」を手に入れました。
-              次の Step 54 では、この知識を基にして「デザインシステム」の設計と構築に踏み込みます。
+              次の<StepLink to="/react/architecture/design-system" />では、この知識を基に、デザインシステムを設計して組み立てます。
               デザイナーとエンジニアが共通の言語で UI を語るための仕組みを、一緒に作っていきましょう。
             </p>
           </section>

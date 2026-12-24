@@ -7,6 +7,7 @@ import CodingChallenge from "@/components/CodingChallenge";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
+import StepBadge from "@/components/StepBadge";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
@@ -25,7 +26,7 @@ export default function JevFlightApp() {
     <div className="min-h-screen bg-background page-enter">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="step-badge">STEP 22</span>
+          <StepBadge />
         </div>
 
         <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-6">

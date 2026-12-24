@@ -2,6 +2,8 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function DesignSystem() {
@@ -9,7 +11,7 @@ export default function DesignSystem() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 61</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">
           デザインシステムの設計と構築
@@ -22,7 +24,7 @@ export default function DesignSystem() {
 
         <WhyNowBox tags={['デザインシステム', 'デザイントークン', 'コンポーネントAPI', 'Storybook', 'Figma連携']}>
           <p>
-            Step 53 でアーキテクチャの全体像を学びました。
+            <StepLink to="/react/architecture/overview" />で、アーキテクチャの全体像を学びました。
             このステップでは、デザインとコードの接点である「デザインシステム」に焦点を当てます。
             Figma でデザインを作り、React でコンポーネントを実装し、Storybook でドキュメント化する。
             この一連の流れを設計する力が、デザイナーとエンジニアの両方に求められています。
@@ -809,7 +811,7 @@ cn('px-4 py-2', condition && 'bg-blue-500', 'px-8')
             <h3 className="text-lg font-semibold text-foreground mt-6 mb-3">Storybook での文書化</h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               デザインシステムのコンポーネントは、Storybook で文書化するのが標準的な手法です。
-              Step 47-52 で学んだ Storybook の知識をここで活かします。
+              <StepLink to="/react/storybook/intro" />からの章で学んだStorybookの知識をここで使います。
             </p>
 
             <CodeBlock
@@ -1032,7 +1034,7 @@ describe('Button', () => {
                 デザインシステムそのものを一つの「プロダクト」として扱いましょう。
                 ユーザー（=社内の開発者・デザイナー）がいて、要望があり、バグ報告があります。
                 「リリースしたら終わり」ではなく、継続的にメンテナンスし、改善していく必要があります。
-                次の Step 55 では、この長期運用の具体的な方法を学びます。
+                次の<StepLink to="/react/architecture/maintenance" />で、この長期運用の具体的な方法を学びます。
               </p>
             </InfoBox>
           </section>
@@ -1154,7 +1156,7 @@ describe('Button', () => {
 
             <p className="text-foreground/80 mt-6 leading-relaxed">
               このステップでは、デザインシステムの設計思想から実装の詳細まで、一通り学びました。
-              次の Step 55（最終章）では、このデザインシステムを長期的に運用し、
+              次の<StepLink to="/react/architecture/maintenance" />では、このデザインシステムを長期的に運用し、
               チームで育てていくための実践的な方法を学びます。
               そして、全体の学習を振り返り、次のステップへの道筋を描きます。
             </p>

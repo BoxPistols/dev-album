@@ -4,6 +4,7 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import CodingChallenge from '@/components/CodingChallenge';
 import { useLocation } from 'wouter';
+import StepBadge from '@/components/StepBadge';
 
 /**
  * 実践的な環境構築 - Linux/Ubuntu 基礎
@@ -22,8 +23,8 @@ export default function LinuxBasics() {
       {/* Header */}
       <div className="bg-primary/5 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
-          <div className="inline-block mb-4 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            STEP 33 / 40
+          <div className="mb-4">
+            <StepBadge />
           </div>
           <h1 className="text-4xl font-sans font-bold text-foreground mb-4">
             Linux/Ubuntu 基礎を学ぼう

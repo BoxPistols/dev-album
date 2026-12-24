@@ -4,6 +4,8 @@ import CodingChallenge from '@/components/CodingChallenge';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function SbSetup() {
@@ -11,7 +13,7 @@ export default function SbSetup() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 55</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">Storybook 導入と初期画面</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
@@ -117,7 +119,7 @@ npx storybook@latest init
                 <code>src/stories/</code> ディレクトリに生成されるファイルはサンプルです。
                 Storybook の使い方を学んだ後は、削除しても問題ありません。
                 実際のプロジェクトでは、コンポーネントと同じディレクトリに Story ファイルを置くのが一般的です
-                （Step 49 で詳しく解説します）。
+                （<StepLink to="/react/storybook/structure" />で詳しく扱います）。
               </p>
             </InfoBox>
           </section>

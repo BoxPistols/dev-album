@@ -2,6 +2,8 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
 
 export default function Portfolio() {
@@ -9,7 +11,7 @@ export default function Portfolio() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
         <div className="mb-4">
-          <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">STEP 33</span>
+          <StepBadge />
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">ポートフォリオサイト制作</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
@@ -768,7 +770,7 @@ export default function ProjectList() {
             <h2 className="text-2xl font-bold text-foreground mb-4">プロジェクト詳細ページ</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
               <code>useParams</code> で URL からプロジェクト ID を取得し、データを表示する詳細ページです。
-              Step 29 で学んだ動的ルーティングを活用します。
+              <StepLink to="/react/practice-app/routing" />で学んだ動的ルーティングを使います。
             </p>
 
             <CodeBlock
@@ -913,7 +915,7 @@ export default function ProjectDetail() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">お問い合わせフォーム</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              Step 11 で学んだフォームの知識を活かして、バリデーション付きのお問い合わせフォームを作ります。
+              <StepLink to="/react/state-events/forms" />で学んだ知識を使い、バリデーション付きのお問い合わせフォームを作ります。
               状態管理とイベント処理の総復習です。
             </p>
 
@@ -1145,7 +1147,7 @@ export default function Contact() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">レスポンシブ対応のポイント</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              Step 23 で学んだレスポンシブデザインの知識を活かして、
+              <StepLink to="/react/tailwind/responsive-dark" />で学んだ知識を使い、
               ポートフォリオサイト全体をモバイル対応にしましょう。
             </p>
 
