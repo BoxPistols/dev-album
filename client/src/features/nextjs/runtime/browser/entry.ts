@@ -10,8 +10,11 @@ const scope = window as unknown as {
 };
 
 const { config, id } = scope.__NEXTLAB_PAGE__;
+// 学習者のコードがwindow.parentを書き換えても困らないように、はじめに取っておく
+const { parent } = window;
+// 同じ番号を付けた知らせでも、親のページから届いた物だけに従う
 const onMessage = (event: MessageEvent<{ nextlab?: string; message: ToPage }>) => {
-  if (event.data?.nextlab === id) receive(event.data.message);
+  if (event.source === parent && event.data?.nextlab === id) receive(event.data.message);
 };
 const listen = () => addEventListener("message", onMessage);
 const receive = startBrowser(

@@ -86,7 +86,8 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
       send: (message) =>
         setTimeout(() => {
           if (closed) return;
-          const event = new opened.window.MessageEvent("message", { data: { nextlab: id, message } });
+          // jsdomの1枚だけの画面では、親のページは自分のwindowになる
+          const event = new opened.window.MessageEvent("message", { data: { nextlab: id, message }, source: opened.window as never });
           opened.window.dispatchEvent(event);
         }, 0),
       close: () => {

@@ -41,7 +41,7 @@ interface ServerHtmlOptions {
 
 /**
  * サーバーのまねを動かすWorkerの置き場所。見えないiframeの中で作り、枠のCSPをWorkerにも効かせる。
- * 枠は、親とWorkerのあいだの受け渡しだけを行う。
+ * 枠は、親とWorkerのあいだの受け渡しだけを行う。親ではない所から届いた物は渡さない。
  */
 export function serverHtml({ id, reactUrl, runtime }: ServerHtmlOptions): string {
   const worker = `importScripts(${JSON.stringify(reactUrl)});\n${runtime}`;
@@ -50,7 +50,7 @@ export function serverHtml({ id, reactUrl, runtime }: ServerHtmlOptions): string
 const worker=new Worker(URL.createObjectURL(new Blob([${inlineJson(worker)}],{type:"text/javascript"})));
 worker.onerror=()=>parent.postMessage({nextlab:id,failed:true},"*");
 worker.onmessage=(event)=>parent.postMessage({nextlab:id,message:event.data},"*");
-addEventListener("message",(event)=>{if(event.data?.nextlab===id)worker.postMessage(event.data.message)});
+addEventListener("message",(event)=>{if(event.source===parent&&event.data?.nextlab===id)worker.postMessage(event.data.message)});
 parent.postMessage({nextlab:id,opened:true},"*");`,
   )}</body></html>`;
 }
