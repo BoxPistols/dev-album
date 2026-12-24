@@ -92,6 +92,28 @@ export async function slow() { await fetch("https://api.example.com/slow"); reva
   });
 });
 
+describe("続けて呼んだとき", () => {
+  const files = (run: string) => ({
+    "lib/go.tsx": `"use client"; import { useRouter } from "next/navigation"; export function Go() { const router = useRouter(); return <button onClick={() => { ${run} }}>go</button>; }`,
+    "app/page.tsx": `import { Go } from "@/lib/go"; export default function Home() { return <Go />; }`,
+    "app/api/time/route.ts": `export function GET() { return Response.json({ time: 1 }); }`,
+  });
+
+  it("router.push()のすぐあとにrefresh()を呼んでも、移った先を開く", async () => {
+    const l = await open(files(`router.push("/b"); router.refresh();`));
+    await l.run({ click: "go" });
+    expect(l.state()).toMatchObject({ url: "/b", canGoBack: true });
+    expect(shown(l)).toBe("PageB");
+    expect(requests(l).slice(1)).toEqual(["GET /b", "GET /b"]);
+  });
+
+  it("router.replace()でroute.tsを開いても、履歴を増やさない", async () => {
+    const l = await open(files(`router.replace("/api/time");`));
+    await l.run({ click: "go" });
+    expect(l.state()).toMatchObject({ url: "/api/time", canGoBack: false });
+  });
+});
+
 describe("履歴", () => {
   it("戻る・進むで、状態コードも画面に合わせる", async () => {
     const l = await open({});

@@ -173,11 +173,14 @@ export function startBrowser(
   let latest = 0;
   /** 画面の移動のために、最後に出したリクエスト */
   let asked: string | null = null;
+  /** 読み込んでいる途中の画面。待つ間にrefresh()を呼ばれても、行き先を忘れないために覚える */
+  let heading: { url: string; move: Move } | null = null;
 
   /** 新しい移動を始める。前の移動の返事は、本物と同じく最後まで届くが、もう使わない */
   function begin(): number {
     if (asked) post({ type: "dropped", id: asked });
     asked = null;
+    heading = null;
     return ++latest;
   }
 
@@ -228,43 +231,38 @@ export function startBrowser(
 
   const isOutside = (url: string) => /^[a-z]+:/i.test(url);
 
-  async function navigate(href: string, move: "push" | "replace"): Promise<void> {
-    const url = resolveUrl(href);
-    if (isOutside(url)) {
-      post({ type: "load", url });
-      return;
-    }
+  /** 画面を読み込んで替える。moveがnullなら、履歴のいまの場所の取り直し。keepなら、変わらないlayoutは頼まない */
+  async function visit(url: string, move: Move, keep: boolean, also?: () => void): Promise<void> {
     const ticket = begin();
-    const ready = await prefetched.get(url.split("#")[0]);
+    heading = { url, move };
+    const early = move && prefetched.get(url.split("#")[0]);
+    const ready = early && (await early);
     if (ticket !== latest) return;
-    if (ready) {
-      commit({ ...ready, u: url }, move);
-      return;
-    }
-    const found = await load(url, "navigation", true);
+    const found = ready ? { payload: { ...ready, u: url }, url } : await load(url, "navigation", keep);
     if (ticket !== latest) return;
-    if (found.payload) commit(found.payload, move);
+    heading = null;
+    // 取り直した先で別のURLへ移されたら、同じ場所をその画面に替える
+    if (found.payload) commit(found.payload, move ?? (found.url === url ? null : "replace"), also);
     // ページではないURL（route.tsなど）は、読み込み直して開く
-    else post({ type: "load", url: found.url });
+    else post({ type: "load", url: found.url, replace: move !== "push" });
   }
 
-  /** 履歴のいまの場所の画面を、取り直す。別のURLへ移されたら、同じ場所をその画面に替える */
-  async function renew(url: string, keep: boolean, also?: () => void): Promise<void> {
-    const ticket = begin();
-    const found = await load(url, "navigation", keep);
-    if (ticket !== latest) return;
-    if (found.payload) commit(found.payload, found.url === url ? null : "replace", also);
-    else post({ type: "load", url: found.url, replace: true });
+  function navigate(href: string, move: "push" | "replace"): void {
+    const url = resolveUrl(href);
+    if (isOutside(url)) post({ type: "load", url });
+    else void visit(url, move, true);
   }
 
+  /** 移動の途中なら、移る先のほうを取り直す */
   function refresh(also?: () => void): void {
+    const { url, move } = heading ?? { url: currentUrl(), move: null };
     prefetched.clear();
-    void renew(currentUrl(), false, also);
+    void visit(url, move, false, also);
   }
 
   const router = {
-    push: (href: string) => void navigate(href, "push"),
-    replace: (href: string) => void navigate(href, "replace"),
+    push: (href: string) => navigate(href, "push"),
+    replace: (href: string) => navigate(href, "replace"),
     refresh: () => refresh(),
     back: () => post({ type: "history", delta: -1 }),
     forward: () => post({ type: "history", delta: 1 }),
@@ -293,8 +291,8 @@ export function startBrowser(
         const { route } = result;
         // 作り直した木があれば、戻るときに古い画面を出さない
         for (const key of history.keys()) if (key !== entry) history.delete(key);
-        // 待つ間に別の画面へ移っていたら、前の画面へは戻さず、いまの画面を取り直す
-        if (currentUrl() !== url) refresh();
+        // 待つ間に別の画面へ移り始めていたら、前の画面へは戻さず、その画面を取り直す
+        if (heading || currentUrl() !== url) refresh();
         else commit(route, route.u === url ? null : "push");
       }
       return result.value;
@@ -665,7 +663,7 @@ export function startBrowser(
           begin();
           post({ type: "status", status: saved.status });
           show(saved.state, saved.status);
-        } else void renew(message.url, true);
+        } else void visit(message.url, null, true);
         break;
       }
     }
