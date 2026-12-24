@@ -107,8 +107,8 @@ export default function SpecDrivenDev() {
                 { phase: '5. テスト検証', desc: '生成されたコードをテストで検証する。', file: 'tests/auth/*.test.ts' },
                 { phase: '6. 仕様フィードバック', desc: '実装中に発見した仕様の不備や新しい要件を仕様書に反映する。', file: 'specs/auth-flow.md（更新）' },
               ].map(item => (
-                <div key={item.phase} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <span className="text-[var(--claude-primary)] font-bold text-sm min-w-[120px] shrink-0">{item.phase}</span>
+                <div key={item.phase} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <span className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[120px] sm:shrink-0">{item.phase}</span>
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">{item.desc}</p>
                     <code className="text-xs text-muted-foreground mt-1 block">{item.file}</code>

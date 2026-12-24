@@ -136,16 +136,16 @@ export default function LlmBasics() {
                 入力プロンプトと出力を合わせた合計がこの上限に収まる必要があります。
               </p>
               <div className="rounded-lg border border-border bg-muted p-5">
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-end gap-3 mb-3">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-x-2 mb-1">
                       <span className="text-xs font-semibold text-foreground">入力トークン</span>
                       <span className="text-xs text-muted-foreground">（プロンプト + コンテキスト）</span>
                     </div>
                     <div className="h-4 bg-primary/20 rounded-l-full rounded-r-sm" style={{ width: '60%' }} />
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-x-2 mb-1">
                       <span className="text-xs font-semibold text-foreground">出力トークン</span>
                       <span className="text-xs text-muted-foreground">（生成テキスト）</span>
                     </div>

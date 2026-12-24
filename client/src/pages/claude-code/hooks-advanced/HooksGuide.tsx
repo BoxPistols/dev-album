@@ -224,8 +224,8 @@ export default function HooksGuide() {
                 { matcher: '"compact"', desc: 'SessionStart で、コンパクション後のセッション復帰時にマッチ' },
                 { matcher: '"resume"', desc: 'SessionStart で、--resume / --continue によるセッション復帰時にマッチ' },
               ].map(item => (
-                <div key={item.matcher} className="flex items-start gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <code className="text-[var(--claude-primary)] font-bold text-xs min-w-[120px] shrink-0">{item.matcher}</code>
+                <div key={item.matcher} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[120px] sm:shrink-0">{item.matcher}</code>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
@@ -317,7 +317,7 @@ exit 2`}
                 <div key={item.scope} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="flex items-baseline gap-3 mb-1">
                     <span className="font-bold text-sm">{item.scope}</span>
-                    <code className="text-xs text-[var(--claude-primary)]">{item.path}</code>
+                    <code className="text-xs text-[var(--claude-primary)] [overflow-wrap:anywhere]">{item.path}</code>
                   </div>
                   <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>

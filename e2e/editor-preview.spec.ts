@@ -191,10 +191,9 @@ test.describe('プレビューエラー検出', () => {
 
   test('Training: レベル1 の全プレビューに実行エラーがない', async ({ page }) => {
     await page.goto('/training');
-    await page.waitForTimeout(2_000);
     const iframes = page.locator('iframe[title="プレビュー"]');
+    await expect(iframes.first()).toBeAttached({ timeout: 15_000 });
     const count = await iframes.count();
-    expect(count).toBeGreaterThanOrEqual(1);
     // 最初の3つの iframe に JSON エラーがないことを確認
     for (let i = 0; i < Math.min(count, 3); i++) {
       const srcDoc = await iframes.nth(i).getAttribute('srcdoc') || '';
@@ -204,9 +203,9 @@ test.describe('プレビューエラー検出', () => {
 
   test('Training #3 CenterAbsolute: プレビューに JSON エラーが表示されない', async ({ page }) => {
     await page.goto('/training');
-    await page.waitForTimeout(2_000);
     // 全プレビュー iframe の srcDoc に "is not valid JSON" が含まれないこと
     const iframes = page.locator('iframe[title="プレビュー"]');
+    await expect(iframes.first()).toBeAttached({ timeout: 15_000 });
     const count = await iframes.count();
     for (let i = 0; i < Math.min(count, 5); i++) {
       const srcDoc = await iframes.nth(i).getAttribute('srcdoc') || '';

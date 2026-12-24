@@ -108,9 +108,9 @@ export default function VerificationAndTrust() {
               ].map((item) => (
                 <div
                   key={item.level}
-                  className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50"
+                  className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50"
                 >
-                  <code className="text-[var(--claude-primary)] font-bold text-xs min-w-[120px] shrink-0">
+                  <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[120px] sm:shrink-0">
                     {item.level}
                   </code>
                   <span className="text-sm text-muted-foreground">

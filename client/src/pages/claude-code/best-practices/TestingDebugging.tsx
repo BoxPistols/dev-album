@@ -144,8 +144,8 @@ $ npm run dev 2>&1 | claude "このエラーの根本原因を調査して修正
                 { pattern: '発生頻度を伝える', desc: '「毎回」「特定条件下のみ」「間欠的」など、頻度情報がデバッグの方向性を決める。' },
                 { pattern: '最近の変更を参照する', desc: '「git log の直近5コミット以降に発生し始めた」のように変更との相関を伝える。' },
               ].map(item => (
-                <div key={item.pattern} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <span className="text-[var(--claude-primary)] font-bold text-xs min-w-[180px] shrink-0">{item.pattern}</span>
+                <div key={item.pattern} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <span className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[180px] sm:shrink-0">{item.pattern}</span>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
@@ -288,8 +288,8 @@ $ cd ../migration-settings && claude
                 { step: '3. 実行フェーズ', desc: '各 worktree で Claude Code を起動し、担当モジュールの移行を実行する。' },
                 { step: '4. 統合フェーズ', desc: '各ブランチの変更をメインブランチにマージし、統合テストを実行する。' },
               ].map(item => (
-                <div key={item.step} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <span className="text-[var(--claude-primary)] font-bold text-xs min-w-[120px] shrink-0">{item.step}</span>
+                <div key={item.step} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <span className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[120px] sm:shrink-0">{item.step}</span>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
@@ -311,8 +311,8 @@ $ cd ../migration-settings && claude
                 { situation: '原因不明のエラー', strategy: '根本原因分析プロンプティング（データフロー追跡）' },
                 { situation: '実装の品質検証', strategy: 'Writer/Reviewer パターン（セッション分離）' },
               ].map(item => (
-                <div key={item.situation} className="flex items-start gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-                  <span className="text-sm font-bold min-w-[180px] shrink-0">{item.situation}</span>
+                <div key={item.situation} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <span className="text-sm font-bold sm:min-w-[180px] sm:shrink-0">{item.situation}</span>
                   <span className="text-sm text-muted-foreground">{item.strategy}</span>
                 </div>
               ))}

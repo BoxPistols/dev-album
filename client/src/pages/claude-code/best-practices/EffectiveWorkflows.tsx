@@ -203,8 +203,8 @@ $ git diff HEAD~3 | claude "この変更をレビューして"
                   desc: 'claude --resume で直前のセッションを再開。--continue で最後のセッションを継続。',
                 },
               ].map(item => (
-                <div key={item.cmd} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <code className="text-[var(--claude-primary)] font-bold text-sm min-w-[140px] shrink-0">{item.cmd}</code>
+                <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <code className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[140px] sm:shrink-0">{item.cmd}</code>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}

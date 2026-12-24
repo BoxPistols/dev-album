@@ -71,8 +71,8 @@ export default function SecurityPermissions() {
                 { mode: 'dontAsk', desc: '事前に許可されたツール以外は自動拒否。CI/CD環境向け。', color: 'text-amber-600' },
                 { mode: 'bypassPermissions', desc: '全パーミッション確認をスキップ。隔離されたコンテナ / VM でのみ使用。', color: 'text-red-600' },
               ].map(item => (
-                <div key={item.mode} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <code className={`font-bold text-sm min-w-[160px] ${item.color}`}>{item.mode}</code>
+                <div key={item.mode} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <code className={`font-bold text-sm sm:min-w-[160px] sm:shrink-0 ${item.color}`}>{item.mode}</code>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
@@ -165,7 +165,7 @@ export default function SecurityPermissions() {
                   <span className="text-sm font-bold text-[var(--claude-primary)] w-6 text-center">{item.priority}</span>
                   <div className="flex-1">
                     <span className="font-bold text-sm">{item.name}</span>
-                    <code className="text-xs text-muted-foreground ml-2">{item.path}</code>
+                    <code className="text-xs text-muted-foreground ml-2 [overflow-wrap:anywhere]">{item.path}</code>
                     <p className="text-xs text-muted-foreground mt-1">{item.desc}</p>
                   </div>
                 </li>

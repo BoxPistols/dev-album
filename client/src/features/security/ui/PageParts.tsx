@@ -278,7 +278,7 @@ export function DefenseList({ items }: { items: ReactNode[] }) {
             className="mt-1 shrink-0 text-primary"
             aria-hidden="true"
           />
-          <span>{item}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
         </li>
       ))}
     </ul>
