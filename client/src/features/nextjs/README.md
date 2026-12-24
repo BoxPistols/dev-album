@@ -140,6 +140,7 @@ CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`�
 - 並行ルート（`@slot`）と割り込みルート（`(.)photo`）、`default.tsx`、`global-error.tsx`、`dynamicParams`
 - `sitemap.ts` `robots.ts` `opengraph-image.tsx`、`next/og`、`useLinkStatus`、`useServerInsertedHTML`（styled-componentsのサーバーでの描画）
 - `"use cache"`を付けた部品に、`children`を渡すこと
+- `"use cache"`を付けた関数が読む外側の変数を、関数を作った時点の値に固定すること（ここでは呼んだ時点の値になる）。外側の関数を中で呼んだときの間違いも出さない
 - `images.remotePatterns`の`{a,b}`のような、候補を並べる書き方（`*`と`**`は使える）
 - 上の表に無いnpmのパッケージ（`zod` `clsx` `next-auth` `@mui/material`など）。importすると、間違いとして知らせる。`cn`のような短い関数は、見本の`lib/`に書く
 - Node.jsの機能（`fs`など）とEdge Runtime
