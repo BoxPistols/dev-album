@@ -36,7 +36,7 @@ export default function Home() {
 }
 `,
     "app/news/page.tsx": `export default async function NewsPage() {
-  const res = await fetch("https://api.example.com/news");
+  const res = await fetch("https://api.example.com/news", { cache: "no-store" });
   const news: { id: number; title: string }[] = await res.json();
   return <ul>{news.map((n) => <li key={n.id}>{n.title}</li>)}</ul>;
 }
@@ -65,10 +65,10 @@ export default function Home() {
     },
     {
       id: "loading",
-      text: "`app/news/loading.tsx`を足して、もう一度`/news`を開く",
+      text: "`app/news/loading.tsx`を足し、`/`に戻ってから、もう一度「お知らせへ」を押す",
       note: "先に`loading.tsx`が届き、記事がそろったところで入れ替わりました。",
-      done: (state) => state.loading && ran(state, "app/news/loading.tsx") && said(state, "読み込み中"),
-      steps: [{ go: "/news" }],
+      done: (state) => state.visits.at(-1)?.via === "navigation" && ran(state, "app/news/loading.tsx") && said(state, "読み込み中"),
+      steps: [{ go: "/" }, { click: "お知らせへ" }],
     },
   ],
   answer: {
@@ -86,7 +86,7 @@ export default function Home() {
 | 項目 | 使いどころ |
 |---|---|
 | `files` / `answer` | 仮想のプロジェクトと、答えで変わる分。`answer`の`null`は、そのファイルを消す |
-| `open` / `url` / `panel` | はじめに開くファイル / はじめのURL / はじめに開く下の欄（`"server"`か`"browser"`） |
+| `open` / `url` / `panel` | はじめに開くファイル / はじめのURL / はじめに開く下の欄（`"server"` `"browser"` `"share"`）。`"share"`は検索結果とSNSのカードの見本で、指定した見本だけにタブが出る |
 | `manageFiles` / `templates` | ファイルを足す・名前を変える・消すボタン / 足すときの候補 |
 | `apis` | 外のAPIのまね。`url`の`*`は任意の1区切り。待ち時間と失敗は、学習者が画面で変えられる。`reply`は`(request, 何回目か)`を受け取る |
 | `assets` | `public/`の画像。大きさと色だけを決める。絵の中に、届いた幅と形式が出る |
@@ -111,7 +111,15 @@ export default function Home() {
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
-`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
+
+`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+
+文のとおりに操作する前に達成しないように、次の3つを確かめる。
+
+- ファイルを書き換えると、いまのURLが読み込み直される。「書き換えてから、リンクを押す」ミッションでは、`state.visits.at(-1)?.via`も見る
+- `clicked` `opened` `logged`は、それまでの記録をすべて見る。前のミッションで押したボタンや、直す前のコードで押したボタンでも満たす。押した結果の文字か、`state.clicks.at(-1)`と`lastRequest`で見分ける
+- 押した知らせは、サーバーの返事より先に届く。「〜が出ていない」だけを条件にすると、返事を待つ間に達成する。返事が来てから出る文字を条件にする
 
 `steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
 
@@ -133,7 +141,7 @@ export default function Home() {
 動的な区切りの`params`は、本物と同じく、ページではURLの書き方のまま（`/blog/日本`なら`%E6%97%A5%E6%9C%AC`）、`route.ts`では元の文字で届く。
 CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`を書いたファイル）が動く。`@/`は、プロジェクトのはじめのフォルダを指す。
 
-データベースの代わりには、`lib/`に配列を書いて使う。サーバーのメモリに残り、「はじめから」とファイルの書き換えで元に戻る。
+データベースの代わりには、`lib/`に配列を書いて使う。サーバーのメモリに残り、「はじめから」を押すか、そのファイル（か、それが読み込むファイル）を書き換えると元に戻る。ほかのファイルの書き換えでは残る。
 
 ## 再現していない物
 

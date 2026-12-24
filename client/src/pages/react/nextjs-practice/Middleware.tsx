@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { PROXY_GUARD, PROXY_HEADER, PROXY_REWRITE } from '@/features/nextjs/samples/proxy';
 
 export default function Middleware() {
   return (
@@ -25,6 +28,15 @@ export default function Middleware() {
             リクエストヘッダーを書き換えたりできます。本番アプリでは必ず使うことになる重要な機能です。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">ページより先に、通り道を決める</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            ログインしているかどうかをCookieで見分け、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">/dashboard</code>に来た人の行き先を変えます。
+            この機能は、Next.js 16で<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code>から<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>に名前が変わりました。枠の中は新しい名前の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy.ts</code>、本文のコードは15までの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code>です。
+          </p>
+          <NextPlayground sample={PROXY_GUARD} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: ミドルウェアの基本 */}
@@ -157,6 +169,10 @@ export function middleware(request: NextRequest) {
               ミドルウェアの代表的な用途として、条件に応じたリダイレクトとリライトがあります。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={PROXY_REWRITE} />
+            </div>
+
             <CodeBlock
               code={`import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
@@ -207,7 +223,7 @@ export function middleware(request: NextRequest) {
                 <p className="text-sm text-foreground/80 leading-relaxed">
                   ブラウザのアドレスバーの URL が変わります。
                   ユーザーが古い URL にアクセスしたとき、新しい URL に案内する場合に使います。
-                  SEO 的にも 301/302 リダイレクトとして正しく処理されます。
+                  状態コードは、何も指定しなければ307（一時的な移動）です。URLをずっと変えるときは、2つめの引数に308を渡します。
                 </p>
               </div>
               <div className="rounded-lg border border-border p-5">
@@ -342,15 +358,34 @@ export default withAuth(
               セキュリティヘッダーの追加やトラッキングに活用できます。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={PROXY_HEADER} />
+            </div>
+
             <CodeBlock
               code={`import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  // レスポンスヘッダーを追加
-  const response = NextResponse.next();
+  // リクエストヘッダーを追加（Server Componentで読める）
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-pathname', request.nextUrl.pathname);
+  requestHeaders.set('x-request-id', crypto.randomUUID());
 
-  // セキュリティヘッダー
+  // Cookieを読む
+  const theme = request.cookies.get('theme')?.value;
+  if (theme) {
+    requestHeaders.set('x-theme', theme);
+  }
+
+  // ここで渡した時点の内容が、ページに届く
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // レスポンスヘッダーを追加（セキュリティヘッダー）
   response.headers.set(
     'X-Frame-Options',
     'DENY'
@@ -364,33 +399,15 @@ export function middleware(request: NextRequest) {
     'strict-origin-when-cross-origin'
   );
 
-  // リクエストヘッダーを追加（Server Component で読める）
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-pathname', request.nextUrl.pathname);
-  requestHeaders.set('x-request-id', crypto.randomUUID());
-
-  const responseWithHeaders = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
-
-  // Cookie の操作
   // Cookie を設定
-  responseWithHeaders.cookies.set('visited', 'true', {
+  response.cookies.set('visited', 'true', {
     httpOnly: true,
     secure: true,
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 30, // 30日
   });
 
-  // Cookie を読む
-  const theme = request.cookies.get('theme')?.value;
-  if (theme) {
-    requestHeaders.set('x-theme', theme);
-  }
-
-  return responseWithHeaders;
+  return response;
 }`}
               language="tsx"
               title="ヘッダーと Cookie の操作"
@@ -519,6 +536,33 @@ export const config = {
                   </li>
                 </ul>
               </div>
+            </div>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={"matcherが'/shop/:path'のとき、proxyが動くURLはどれですか？"}
+                options={[
+                  { label: '/shop/book', correct: true },
+                  { label: '/shop' },
+                  { label: '/shop/book/42' },
+                  { label: '/shopping' },
+                ]}
+                explanation={":pathは、ちょうど1区切りに合います。/shopとその下のすべてを対象にするには、'/shop/:path*'と書きます。"}
+              />
+              <Quiz
+                question={'Next.js 15のmiddleware.tsを、16の新しい名前に直します。何を変えますか？'}
+                options={[
+                  { label: 'ファイルの名前と、関数の名前をproxyにする', correct: true },
+                  { label: 'ファイルをapp/の中に移す' },
+                  { label: 'configのmatcherをproxyConfigに変える' },
+                  { label: "'use proxy'を1行目に書く" },
+                ]}
+                explanation={'変わるのは、ファイルの名前と、exportする関数の名前です。NextResponseやmatcherの書き方は、そのまま使えます。npx @next/codemod@canary middleware-to-proxy .で、まとめて直せます。'}
+              />
             </div>
           </section>
         </div>

@@ -8,6 +8,14 @@ import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from "../client/src/fea
 import { FINAL_REPAIR } from "../client/src/features/nextjs/samples/repair";
 import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
 import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/src/features/nextjs/samples/styling";
+import { CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS } from "../client/src/features/nextjs/samples/client-components";
+import { FETCH_CACHE, FETCH_PARALLEL, FETCH_STREAM } from "../client/src/features/nextjs/samples/data-fetching";
+import { ERROR_RETRY, LOADING_SKELETON, NOT_FOUND_SCOPE } from "../client/src/features/nextjs/samples/loading-error";
+import { IMAGE_HOST, IMAGE_SIZES, META_CARD } from "../client/src/features/nextjs/samples/optimization";
+import { PROXY_GUARD, PROXY_HEADER, PROXY_REWRITE } from "../client/src/features/nextjs/samples/proxy";
+import { ROUTE_CONTACT, ROUTE_GET, ROUTE_POST } from "../client/src/features/nextjs/samples/route-handlers";
+import { RSC_FETCH, RSC_PLACE, RSC_SECRET } from "../client/src/features/nextjs/samples/rsc";
+import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from "../client/src/features/nextjs/samples/server-actions";
 
 // ============================================================
 // Next.jsの模擬環境（features/nextjs）
@@ -17,6 +25,7 @@ import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/s
 // ============================================================
 
 const ROUTING = "/react/nextjs-basics/routing";
+const OPTIMIZATION = "/react/nextjs-practice/optimization";
 
 const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: ROUTING, samples: [ROUTING_FOLDERS, ROUTING_SLUG, ROUTING_LAYOUT, ROUTING_HOOKS] },
@@ -27,6 +36,14 @@ const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: "/react/nextjs-css/css-modules-sc", samples: [CSS_MODULES_SCOPE] },
   { path: "/react/deploy/vercel", samples: [ENV_PUBLIC] },
   { path: "/react/deploy/summary", samples: [FINAL_REPAIR] },
+  { path: "/react/nextjs-server/rsc", samples: [RSC_PLACE, RSC_SECRET, RSC_FETCH] },
+  { path: "/react/nextjs-server/client", samples: [CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS] },
+  { path: "/react/nextjs-server/data-fetching", samples: [FETCH_PARALLEL, FETCH_CACHE, FETCH_STREAM] },
+  { path: "/react/nextjs-server/loading-error", samples: [LOADING_SKELETON, ERROR_RETRY, NOT_FOUND_SCOPE] },
+  { path: "/react/nextjs-practice/route-handlers", samples: [ROUTE_GET, ROUTE_POST, ROUTE_CONTACT] },
+  { path: "/react/nextjs-practice/server-actions", samples: [ACTION_TODO, ACTION_STATE, ACTION_TRUST] },
+  { path: "/react/nextjs-practice/middleware", samples: [PROXY_GUARD, PROXY_REWRITE, PROXY_HEADER] },
+  { path: OPTIMIZATION, samples: [IMAGE_SIZES, IMAGE_HOST, META_CARD] },
 ];
 
 interface Lab {
@@ -175,6 +192,41 @@ test("Tailwindの}の閉じ忘れを、ファイルと行番号で知らせ、�
   await expect(box.getByText("/ を開きました（200）")).toBeVisible();
 });
 
+test("'use client'の部品が読み込むファイルも届いた物に並び、直すと消える", async ({ page }) => {
+  const { box } = await openLab(page, "/react/nextjs-server/rsc", RSC_SECRET);
+  await expect(box.getByRole("tab", { name: "ブラウザに届いた物（2）" })).toHaveAttribute("aria-selected", "true");
+  const files = box.getByRole("tabpanel").locator("section").first().getByRole("listitem");
+  await expect(files).toHaveText([/^components\/sales-panel\.tsx/, /^lib\/sales\.ts/]);
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(files).toHaveText([/^components\/sales-panel\.tsx/]);
+});
+
+test("はじめのコードから、force-cache、revalidateの順に書き換えて、期限の前後を見られる", async ({ page }) => {
+  const lab = await openLab(page, "/react/nextjs-server/data-fetching", FETCH_CACHE);
+  const { box, frame } = lab;
+  const plain = FETCH_CACHE.files["app/page.tsx"];
+  const reload = { reload: true } as const;
+  const write = (options: string): Step => ({ edit: { "app/page.tsx": plain.replace('stock")', `stock", ${options})`) } });
+  const stock = (left: number) => expect(frame.getByText(`在庫は${left}冊です`)).toBeVisible();
+  await stock(30);
+  // 返事を待ってから次へ進む。途中で開き直すと、残す前の返事を聞き直して数がずれる
+  const steps: [Step, number][] = [
+    [reload, 29],
+    [reload, 28],
+    [write('{ cache: "force-cache" }'), 27],
+    [reload, 27],
+    [write("{ next: { revalidate: 10 } }"), 26],
+    [{ clock: 10 }, 26],
+    [reload, 26],
+    [reload, 25],
+  ];
+  for (const [step, left] of steps) {
+    await perform(lab, step, FETCH_CACHE);
+    await stock(left);
+  }
+  await expect(box.getByRole("img", { name: "達成", exact: true })).toHaveCount(3);
+});
+
 for (const theme of ["light", "dark", "dark-soft"])
   test(`幅360pxで横にはみ出さず、axeの重大な違反が無い（${theme}）`, async ({ page }) => {
     test.slow();
@@ -193,3 +245,29 @@ for (const theme of ["light", "dark", "dark-soft"])
       expect(violations.filter(({ impact }) => impact === "critical" || impact === "serious").map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
     }
   });
+
+test("画像は、sizesに書いた幅に合う候補が選ばれる", async ({ page }) => {
+  const { box, frame } = await openLab(page, OPTIMIZATION, IMAGE_SIZES);
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(frame.locator("img[sizes='50vw']")).toHaveCount(2);
+  await expect
+    .poll(() => frame.locator("img").evaluateAll((images) => (images as HTMLImageElement[]).map(({ srcset, currentSrc }) => currentSrc && srcset.split(", ").find((part) => part.startsWith(currentSrc))?.split(" ")[1])))
+    .toEqual(["384w", "384w"]);
+});
+
+test("幅360pxで、検索とSNSの見本を矢印キーで開ける", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const { box } = await openLab(page, OPTIMIZATION, META_CARD);
+  const share = box.getByRole("tab", { name: "検索とSNS" });
+  await expect(share).toHaveAttribute("aria-selected", "true");
+  await share.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(box.getByRole("tab", { name: "サーバーの記録" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(share).toBeFocused();
+  await box.getByRole("button", { name: "答えを見る" }).click();
+  await expect(box.getByRole("tabpanel").getByRole("img", { name: /の画像$/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const { violations } = await new AxeBuilder({ page }).include("section:has(> div > h3)").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations.filter(({ impact }) => impact === "critical" || impact === "serious").map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
+});

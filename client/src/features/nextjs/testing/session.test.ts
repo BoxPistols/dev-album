@@ -114,7 +114,8 @@ describe("サーバーを作り直したとき", () => {
 
 describe("やめたリクエスト", () => {
   it("読み込み直したあとに届いた、前のページのCookieと部品の知らせを使わない", () => {
-    const { session, servers, state } = start();
+    const part = '"use client"; export default function Part() { return null; }';
+    const { session, servers, state } = start({ files: { ...files, "components/Old.tsx": part, "components/New.tsx": part } });
     const [server] = servers;
     server.receive(CONFIGURED);
     const [{ id }] = requests(server);

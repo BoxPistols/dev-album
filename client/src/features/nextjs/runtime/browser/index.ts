@@ -259,11 +259,16 @@ export function startBrowser(
     else void visit(url, move, true);
   }
 
+  let refreshing: Promise<void> | null = null;
+
   /** 移動の途中なら、移る先のほうを取り直す */
   function refresh(also?: () => void): void {
     const { url, move } = heading ?? { url: currentUrl(), move: null };
     prefetched.clear();
-    void visit(url, move, false, also);
+    const task: Promise<void> = visit(url, move, false, also).finally(() => {
+      if (refreshing === task) refreshing = null;
+    });
+    refreshing = task;
   }
 
   const router = {
@@ -320,6 +325,7 @@ export function startBrowser(
     imageConfig: () => config.images,
     fallback: () => fallback,
     onRouter: (set) => (setRouter = set),
+    refreshing: () => refreshing,
     onProblem: tell,
     prefetchLinks: () => config.prefetch,
     componentOf: (component) => layer.componentOf(component),
@@ -470,11 +476,13 @@ export function startBrowser(
   let isPage = false;
   let documentStatus = 0;
 
+  const paper = document.implementation.createHTMLDocument("");
   /** 差し込んだスタイルを、見せるHTMLからは外す */
   const snapshot = () => {
     const root = document.documentElement;
     if (!root) return;
-    const copy = root.cloneNode(true) as Element;
+    // 画面を持たない文書に写す。同じ文書の中だと、元のURLに戻したときに、画像を取りに行ってしまう
+    const copy = paper.importNode(root, true);
     images.restore(copy);
     copy.querySelectorAll("[data-nextlab], script, template").forEach((node) => node.remove());
     const { body } = document;

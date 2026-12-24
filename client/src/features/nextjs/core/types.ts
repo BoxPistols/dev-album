@@ -100,7 +100,7 @@ export interface NextSample {
   assets?: Record<string, LabAsset>;
   /** 時間を進めるボタン（キャッシュの期限を試す見本で使う）。単位は秒 */
   clock?: number[];
-  /** はじめから開いておく下の欄 */
+  /** はじめから開いておく下の欄。shareの欄は、これを指定した見本だけに出る */
   panel?: PanelId;
   missions: Mission[];
   /** 答えのファイル。見本のファイルに重ねる。nullはそのファイルを消す */
@@ -109,7 +109,7 @@ export interface NextSample {
   note?: string;
 }
 
-export type PanelId = "server" | "browser";
+export type PanelId = "server" | "browser" | "share";
 
 export type ProblemPhase = "build" | "server" | "browser";
 
@@ -185,7 +185,7 @@ export interface ClickRecord {
 export interface Delivered {
   /** はじめに届いたHTMLの、区切りごとの中身と時刻（リクエストからのミリ秒） */
   html: readonly { at: number; text: string }[];
-  /** このページのために届いた'use client'のファイル */
+  /** このページのために届いた'use client'のファイルと、そこから読み込まれるファイル */
   clientFiles: readonly string[];
   /** ブラウザで動いた回数。キーはファイル */
   browserRuns: Readonly<Record<string, number>>;

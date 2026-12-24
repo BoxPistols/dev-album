@@ -426,7 +426,7 @@ export default function Page() { return <main className={styles.card + " " + int
     expect(l.state().problems).toEqual([]);
     expect(l.state().text).toContain("himitsu|公開");
     const image = l.document().querySelector("img");
-    expect(image?.getAttribute("srcset")).toContain("data:image/svg+xml");
+    expect(image?.getAttribute("srcset")).toMatch(/^blob:\S+ 1x, blob:\S+ 2x$/);
     expect(l.state().html).toContain("/_next/image?url=%2Fhero.png&amp;w=384&amp;q=75 1x");
     expect(l.state().html).toMatch(/class="page_card__\w+ __className_inter"/);
     expect(l.state().html).toContain("body { margin: 0; }");

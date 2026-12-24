@@ -7,6 +7,7 @@ import {
   resolveImport,
   scopeCss,
   unevenBrace,
+  sentFiles,
 } from "./compile";
 
 const LAYOUT = `export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -363,4 +364,25 @@ it("ファイルがどこで動くかを決める", () => {
     "lib/format.ts": "both",
     "app/globals.css": "style",
   });
+});
+
+it("'use client'の部品が読み込むファイルも、ブラウザに届く", () => {
+  const app = compileProject({
+    "app/layout.tsx": LAYOUT,
+    "app/page.tsx": `import { Panel } from "@/components/panel";\nimport { stock } from "@/lib/stock";\nexport default function Page() { return <Panel>{stock}</Panel>; }`,
+    "app/actions.ts": `"use server";\nimport { stock } from "@/lib/stock";\nexport async function add() { return stock; }`,
+    "components/panel.tsx": `"use client";\nimport { sales } from "@/lib/sales";\nimport { Row } from "./row";\nimport { add } from "@/app/actions";\nimport "./panel.css";\nexport function Panel() { return <button onClick={() => add()}><Row n={sales()} /></button>; }`,
+    "components/panel.css": "",
+    "components/row.tsx": `export function Row({ n }: { n: number }) { return <b>{n}</b>; }`,
+    "lib/sales.ts": `import { key } from "./key";\nexport const sales = () => key.length;`,
+    "lib/key.ts": `export const key = "secret";`,
+    "lib/stock.ts": `export const stock = 3;`,
+  });
+  expect(sentFiles(app, ["components/panel.tsx"])).toEqual([
+    "components/panel.tsx",
+    "lib/sales.ts",
+    "lib/key.ts",
+    "components/row.tsx",
+  ]);
+  expect(sentFiles(app, [])).toEqual([]);
 });

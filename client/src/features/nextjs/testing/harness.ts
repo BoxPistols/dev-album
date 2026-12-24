@@ -72,6 +72,9 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
       url: "https://preview.test/",
       virtualConsole: new VirtualConsole(),
       beforeParse(window) {
+        // jsdomには無いので、番号だけを返す
+        let blobs = 0;
+        window.URL.createObjectURL = () => `blob:null/${++blobs}`;
         window.eval(BROWSER_STACK);
         for (const name of ["ReadableStream", "TextEncoder", "TextDecoder", "Request", "Response", "Headers", "MessageChannel"] as const)
           Object.defineProperty(window, name, { value: globalThis[name], configurable: true });
@@ -110,8 +113,8 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
   /** 通信と画面の書き換えが止まるまで待つ */
   const settle = async () => {
     let before = "";
-    // Reactは、読み込み中の表示を300ミリ秒は出しておく。その分は長めに待つ
-    const waits = Object.entries(state().files).some(([path, code]) => /loading\.\w+$/.test(path) || code.includes("Suspense"));
+    // Reactは、読み込み中の表示を300ミリ秒は出しておく。その分は長めに待つ。generateMetadataの題も、あとから届く
+    const waits = Object.entries(state().files).some(([path, code]) => /loading\.\w+$/.test(path) || /Suspense|generateMetadata/.test(code));
     for (let calm = 0, tries = 0; calm < (waits ? 18 : 4) && tries < 400; tries++) {
       await pause(20);
       const { loading, html, log, url } = state();

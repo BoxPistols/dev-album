@@ -1,37 +1,43 @@
-import { drawAsset, readImageUrl } from "../../core/image";
+import { assetSvg, readImageUrl } from "../../core/image";
 import type { LabAsset } from "../../core/types";
 
 /** srcsetは、URLと幅の組の並び。URLだけを替える */
 const mapUrls = (name: string, value: string, change: (url: string) => string): string =>
-  name === "src"
-    ? change(value)
-    : value
+  name.endsWith("srcset")
+    ? value
         .split(", ")
         .map((part) => {
           const [url, ...size] = part.split(" ");
           return [change(url), ...size].join(" ");
         })
-        .join(", ");
+        .join(", ")
+    : change(value);
 
 /**
  * 模擬環境には画像のサーバーが無いので、画像のURLを、その場で作った絵に差し替える。
- * 絵のURLと元のURLの組を覚えておき、HTMLを見せるときに戻す。
+ * 元のURLは覚えておき、HTMLを見せるときに戻す。
  */
 export function createImages(assets: Record<string, LabAsset>) {
+  /** 元のURLと、作った絵のURLの組。元のURLごとに作るので、絵の中身が同じでも、どの画像だったかが分かる */
+  const made = new Map<string, string>();
   const originals = new Map<string, string>();
-  const undrawn = (url: string): string => originals.get(url) ?? url;
+
+  /** data:のURLだと、Chromeは届いているとみなして、いつも最大の候補を選ぶ。blob:なら、sizesに合う候補を選ぶ */
   const drawn = (url: string): string => {
+    const known = made.get(url);
+    if (known) return known;
     const found = readImageUrl(url);
     const asset = found && assets[found.src];
     if (!asset) return url;
-    // 絵の中身が同じでも、どの画像だったかが分かるように、元のURLも付ける
-    const made = `${drawAsset(asset, found.width)}#${encodeURIComponent(url)}`;
-    originals.set(made, url);
-    return made;
+    const drawing = URL.createObjectURL(new Blob([assetSvg(asset, found.width)], { type: "image/svg+xml" }));
+    made.set(url, drawing);
+    originals.set(drawing, url);
+    return drawing;
   };
+  const undrawn = (url: string): string => originals.get(url) ?? url;
 
-  /** srcかsrcsetの値を、絵に替える。用意の無い画像と、もう替えた物は、そのまま返す */
-  const toDrawn = (name: string, value: string): string => (value.startsWith("data:") ? value : mapUrls(name, value, drawn));
+  /** 画像のURLが入る属性の値を、絵に替える。用意の無い画像と、もう替えた物は、そのまま返す */
+  const toDrawn = (name: string, value: string): string => mapUrls(name.toLowerCase(), value, drawn);
 
   const NAMES = ["srcset", "src"] as const;
 
@@ -39,7 +45,7 @@ export function createImages(assets: Record<string, LabAsset>) {
   const { prototype } = HTMLImageElement;
   const { setAttribute } = Element.prototype;
   prototype.setAttribute = function (name, value) {
-    setAttribute.call(this, name, /^src(set)?$/i.test(name) ? toDrawn(name.toLowerCase(), value) : value);
+    setAttribute.call(this, name, /^src(set)?$/i.test(name) ? toDrawn(name, value) : value);
   };
   for (const name of NAMES)
     Object.defineProperty(prototype, name, {
@@ -52,23 +58,35 @@ export function createImages(assets: Record<string, LabAsset>) {
       },
     });
 
+  // Reactが足す、先読みの<link>も同じ
+  HTMLLinkElement.prototype.setAttribute = function (name, value) {
+    setAttribute.call(this, name, /^(href|imagesrcset)$/i.test(name) ? toDrawn(name, value) : value);
+  };
+
+  /** 前の区切りの終わりで、途中まで届いているタグ */
+  let rest = "";
+
   return {
-    /** サーバーから届いたHTMLを、書き出す前に替える */
-    swapHtml: (html: string): string =>
-      html
+    /** サーバーから届いたHTMLを、書き出す前に替える。区切りはタグの途中にも来るので、閉じていないタグは次に回す */
+    swapHtml(received: string): string {
+      const text = rest + received;
+      rest = /<(?:i|im|img\b[^>]*|l|li|lin|link\b[^>]*)?$/.exec(text)?.[0] ?? "";
+      return text
+        .slice(0, text.length - rest.length)
         .replace(/<link rel="preload" as="image"[^>]*>/g, "")
         .replace(/<img\b[^>]*>/g, (tag) =>
           tag.replace(/\s(src|srcset)="([^"]*)"/gi, (_, name: string, value: string) => {
-            const made = toDrawn(name.toLowerCase(), value.replace(/&amp;/g, "&"));
-            return ` ${name}="${made.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`;
+            const url = toDrawn(name, value.replace(/&amp;/g, "&"));
+            return ` ${name}="${url.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`;
           }),
-        ),
+        );
+    },
     /** 写しのHTMLに、元のURLを戻す */
     restore(copy: Element) {
-      copy.querySelectorAll("img").forEach((image) => {
-        for (const name of NAMES) {
-          const value = image.getAttribute(name);
-          if (value) setAttribute.call(image, name, mapUrls(name, value, undrawn));
+      copy.querySelectorAll("img, link").forEach((node) => {
+        for (const name of [...NAMES, "href", "imagesrcset"]) {
+          const value = node.getAttribute(name);
+          if (value) setAttribute.call(node, name, mapUrls(name, value, undrawn));
         }
       });
     },

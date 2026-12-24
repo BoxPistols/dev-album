@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from '@/features/nextjs/samples/server-actions';
 
 export default function ServerActions() {
   return (
@@ -25,6 +28,15 @@ export default function ServerActions() {
             JavaScript が無効な環境でも動作するプログレッシブエンハンスメントも自動的にサポートされます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">フォームを送ると、サーバーの関数が動く</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            仕事を1つ足すフォームです。送った中身はサーバーに届いていますが、画面の一覧は変わりません。
+            画面を作り直す合図を1行足して、すぐに出るようにします。
+          </p>
+          <NextPlayground sample={ACTION_TODO} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: Server Actions とは */}
@@ -232,6 +244,10 @@ export default function ContactPage() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">useActionState</code> を使います。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={ACTION_STATE} />
+            </div>
+
             <CodeBlock
               code={`// app/contact/SubmitButton.tsx
 'use client';
@@ -261,31 +277,54 @@ export function SubmitButton() {
               title="useFormStatus で送信中の状態を表示"
             />
 
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              入力の誤りのように、起きると分かっている失敗は、投げずに戻り値で返します。
+              サーバーで投げた<code className="text-sm bg-muted px-1.5 py-0.5 rounded">Error</code>の文は、公開したサイトではブラウザに届きません。
+            </p>
+
+            <CodeBlock
+              code={`// app/contact/actions.ts（結果を返す形に変える）
+'use server';
+
+// Server Action の戻り値を型定義
+export type ActionState = {
+  success?: boolean;
+  error?: string;
+  values?: { name: string; email: string; message: string };
+};
+
+export async function submitContact(
+  _prevState: ActionState, // useActionStateに渡すActionは、1つめに前の状態を受け取る
+  formData: FormData,
+): Promise<ActionState> {
+  const name = formData.get('name') as string;
+  const email = formData.get('email') as string;
+  const message = formData.get('message') as string;
+
+  if (!name || !email || !message) {
+    // 書いた内容も返し、フォームに入れ直してもらう
+    return { error: 'すべての項目を入力してください', values: { name, email, message } };
+  }
+
+  await db.contact.create({ data: { name, email, message } });
+  return { success: true };
+}`}
+              language="tsx"
+              title="結果を戻り値で返すServer Action"
+            />
+
             <CodeBlock
               code={`// app/contact/ContactForm.tsx
 'use client';
 
 import { useActionState } from 'react';
-import { submitContact } from './actions';
+import { submitContact, type ActionState } from './actions';
 import { SubmitButton } from './SubmitButton';
-
-// Server Action の戻り値を型定義
-type ActionState = {
-  success?: boolean;
-  error?: string;
-};
 
 export function ContactForm() {
   // useActionState: Action の結果を状態として管理
   const [state, formAction] = useActionState<ActionState, FormData>(
-    async (_prevState, formData) => {
-      try {
-        await submitContact(formData);
-        return { success: true };
-      } catch (error) {
-        return { error: (error as Error).message };
-      }
-    },
+    submitContact,
     {} // 初期状態
   );
 
@@ -305,9 +344,25 @@ export function ContactForm() {
         </div>
       )}
 
-      <input name="name" placeholder="お名前" className="w-full border rounded-lg px-3 py-2" />
-      <input name="email" type="email" placeholder="メール" className="w-full border rounded-lg px-3 py-2" />
-      <textarea name="message" placeholder="メッセージ" className="w-full border rounded-lg px-3 py-2" />
+      <input
+        name="name"
+        placeholder="お名前"
+        defaultValue={state.values?.name}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <input
+        name="email"
+        type="email"
+        placeholder="メール"
+        defaultValue={state.values?.email}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <textarea
+        name="message"
+        placeholder="メッセージ"
+        defaultValue={state.values?.message}
+        className="w-full border rounded-lg px-3 py-2"
+      />
 
       <SubmitButton />
     </form>
@@ -317,6 +372,11 @@ export function ContactForm() {
               title="useActionState でエラー・成功状態を管理"
               showLineNumbers
             />
+
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              Reactは、送り終わったフォームの入力を空に戻します。
+              この例のServer Actionは、誤りのときに、送られた値も返します。フォームがその値を<code className="text-sm bg-muted px-1.5 py-0.5 rounded">defaultValue</code>で入れ直すので、書いた内容が残ります。
+            </p>
           </section>
 
           {/* セクション 4: revalidatePath と revalidateTag */}
@@ -387,6 +447,7 @@ export async function updateTheme(formData: FormData) {
                 <strong>revalidatePath</strong>: 特定のパスのキャッシュを無効化します。そのページが次にアクセスされたとき再生成されます。<br />
                 <strong>revalidateTag</strong>: タグで関連するキャッシュをまとめて無効化します。fetch にタグを付けておくと便利です。<br />
                 どちらも Server Action 内と Route Handler 内で使えます。
+                Server Actionの中で、いま見ているページを<code className="text-sm bg-muted px-1.5 py-0.5 rounded">revalidatePath</code>に渡すと、返事といっしょに新しい画面が届きます。
               </p>
             </InfoBox>
           </section>
@@ -548,6 +609,10 @@ export function TodoItem({ todo }: { todo: Todo }) {
               認証チェックやバリデーションを必ず行いましょう。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={ACTION_TRUST} />
+            </div>
+
             <CodeBlock
               code={`// app/actions.ts
 'use server';
@@ -654,6 +719,33 @@ export async function createPost(formData: FormData) {
                   </li>
                 </ul>
               </div>
+            </div>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'「消す」ボタンは、管理者だけに出しています。ボタンから呼ぶServer Actionの中でも、管理者かどうかを確かめますか？'}
+                options={[
+                  { label: '確かめる。ボタンを出していなくても、関数は呼べる', correct: true },
+                  { label: '要らない。ボタンが無ければ、呼ぶ手段が無い' },
+                  { label: '要らない。Next.jsが、ボタンを出した人かどうかを確かめる' },
+                  { label: "'use client'の部品から呼ぶときだけ確かめる" },
+                ]}
+                explanation={'Server Actionは、POSTのリクエストを受け付ける入口です。画面を通らずに送ることもできるので、ボタンを隠すことと、関数の中で確かめることの両方が要ります。'}
+              />
+              <Quiz
+                question={"Server Actionで値段を書き換えました。/booksの一覧と、/books/12のページで使うfetchには、どちらも'books'というタグが付いています。両方を1回で古くするのはどれですか？"}
+                options={[
+                  { label: "revalidateTag('books', 'max')", correct: true },
+                  { label: "revalidatePath('/books')" },
+                  { label: "redirect('/books')" },
+                  { label: 'router.refresh()' },
+                ]}
+                explanation={"タグは、同じ印の付いたデータをまとめて古くします。'max'は、残してある内容を見せながら、うしろで取り直す指定です。書いた本人の画面にすぐ出したいときは、Server Actionの中だけで使えるupdateTag('books')があります。"}
+              />
             </div>
           </section>
         </div>

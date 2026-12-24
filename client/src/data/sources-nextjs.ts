@@ -1,5 +1,6 @@
 // Next.jsの、書いて動かすページが依拠する一次情報。書式と規則はsources.tsと同じ（引用は逐語のみ）。
 import type { Source } from "./sources";
+import { NEXTJS_SERVER_SOURCES } from "./sources-nextjs-server";
 
 const DOCS = "https://nextjs.org/docs/app";
 /** npmのnext@16.5.3に入っているドキュメント（dist/docs/app/）の本文と照合した日 */
@@ -16,6 +17,7 @@ const CSS_MODULES_SC = "/react/nextjs-css/css-modules-sc";
 const VERCEL = "/react/deploy/vercel";
 
 export const NEXTJS_SOURCES: Source[] = [
+  ...NEXTJS_SERVER_SOURCES,
   {
     id: "nextjs-docs-layouts-and-pages",
     title: "Layouts and Pages - Next.js Docs",
@@ -35,7 +37,7 @@ export const NEXTJS_SOURCES: Source[] = [
       "handle any unmatched URLs for your whole application",
       "After streaming starts, the status code remains `200` and the not-found UI renders in the response.",
     ],
-    usedBy: [ROUTING],
+    usedBy: [ROUTING, "/react/nextjs-server/loading-error"],
   },
   {
     id: "nextjs-docs-template",

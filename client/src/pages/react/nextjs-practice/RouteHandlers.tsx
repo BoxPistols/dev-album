@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { ROUTE_CONTACT, ROUTE_GET, ROUTE_POST } from '@/features/nextjs/samples/route-handlers';
 
 export default function RouteHandlers() {
   return (
@@ -25,6 +28,15 @@ export default function RouteHandlers() {
             フォームの送信先、外部 API のプロキシ、Webhook の受信など、様々な用途に使えます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">URLを開くと、データが返る</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            <code className="text-sm bg-muted px-1.5 py-0.5 rounded">page.tsx</code>の代わりに<code className="text-sm bg-muted px-1.5 py-0.5 rounded">route.ts</code>を置くと、画面ではなくデータを返すURLになります。
+            関数を1つ書いて、ブラウザから開いて確かめます。
+          </p>
+          <NextPlayground sample={ROUTE_GET} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: route.ts の基本 */}
@@ -86,6 +98,10 @@ export async function GET() {
               1つの route.ts ファイルに複数の HTTP メソッドを定義できます。
               RESTful API の設計パターンに沿って実装しましょう。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={ROUTE_POST} />
+            </div>
 
             <CodeBlock
               code={`// app/api/users/route.ts
@@ -219,12 +235,12 @@ export async function DELETE(request: NextRequest, { params }: Params) {
 export async function POST(request: NextRequest) {
   // --- リクエストの読み取り ---
 
-  // JSON ボディ
+  // JSONのボディ（本文を読めるのは1回だけ。下のformDataとは、どちらか片方を使う）
   const json = await request.json();
 
-  // フォームデータ
-  const formData = await request.formData();
-  const name = formData.get('name');
+  // フォームデータの場合
+  // const formData = await request.formData();
+  // const name = formData.get('name');
 
   // ヘッダー
   const authHeader = request.headers.get('authorization');
@@ -285,6 +301,10 @@ export async function GET() {
             <p className="text-foreground/80 mb-4 leading-relaxed">
               実際のプロジェクトでよく使う「お問い合わせフォーム」の API エンドポイントを作ってみましょう。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={ROUTE_CONTACT} />
+            </div>
 
             <CodeBlock
               code={`// app/api/contact/route.ts
@@ -407,6 +427,7 @@ export default function ContactPage() {
       >
         {status === 'sending' ? '送信中...' : '送信する'}
       </button>
+      {status === 'error' && <p role="alert">送れませんでした。もう一度「送信する」を押してください。</p>}
     </form>
   );
 }`}
@@ -482,6 +503,33 @@ export async function POST(request: NextRequest) {
               language="typescript"
               title="CORS とレート制限"
             />
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'app/products/page.tsxで商品の一覧を出しています。同じデータを、JSONでも返せるようにします。route.tsをどこに置きますか？'}
+                options={[
+                  { label: 'app/api/products/route.ts', correct: true },
+                  { label: 'app/products/route.ts' },
+                  { label: 'app/products/api.ts' },
+                  { label: 'public/products/route.ts' },
+                ]}
+                explanation={'1つのURLを、page.tsxとroute.tsの両方で受け持つことはできません。app/products/route.tsを足すと、組み立てるところで止まります。app/api/の中に置けば、/api/productsという別のURLになります。'}
+              />
+              <Quiz
+                question={'サーバーの部品（page.tsx）で、自分のサイトの/api/booksと同じ一覧を出します。どう書きますか？'}
+                options={[
+                  { label: '一覧を読む関数をlib/に分け、page.tsxとroute.tsの両方から呼ぶ', correct: true },
+                  { label: "page.tsxの中で、fetch('/api/books')を呼ぶ" },
+                  { label: "page.tsxに'use client'を書いて、useEffectで取りに行く" },
+                  { label: 'page.tsxから、route.tsのGETをimportして呼ぶ' },
+                ]}
+                explanation={'サーバーの部品は、もうサーバーで動いているので、自分のAPIを通らずにデータを読めます。サーバーのfetchは、/api/booksのような省略したURLを読めません。route.tsのGETをimportして呼ぶ書き方は動きますが、データをJSONの応答にしてから、もう一度読み直す手間が増えます。'}
+              />
+            </div>
           </section>
         </div>
 

@@ -41,14 +41,30 @@ export interface ResolvedMetadata extends Omit<Metadata, "title"> {
   template?: string;
 }
 
+const folderOf = (file: string) => file.slice(0, file.lastIndexOf("/"));
+
+/** i番目のファイルの題を入れる形は、何番目までのファイルで決まった物か。page.tsxは、同じフォルダのlayout.tsxの形を使わない */
+const templateFrom = (files: readonly string[], i: number): number =>
+  i > 0 && folderOf(files[i]) === folderOf(files[i - 1]) ? i - 2 : i - 1;
+
+/** 重ねた結果をファイルごとに並べたところへ、次のファイルの分を足す */
+export function addMetadata(done: ResolvedMetadata[], files: readonly string[], own: Metadata): void {
+  const i = done.length;
+  done.push(mergeMetadata(done[i - 1] ?? {}, own, done[templateFrom(files, i)]?.template));
+}
+
 /** 親の結果に、子の内容を重ねる。openGraphなどは、中まで混ぜずに丸ごと置き換わる */
-export function mergeMetadata(parent: ResolvedMetadata, own: Metadata): ResolvedMetadata {
+function mergeMetadata(
+  parent: ResolvedMetadata,
+  own: Metadata,
+  template: string | undefined,
+): ResolvedMetadata {
   const { title, ...rest } = own;
   const given = Object.entries(rest).filter(([, value]) => value !== undefined);
   const merged: ResolvedMetadata = { ...parent, ...Object.fromEntries(given) };
   if (title === undefined) return merged;
   if (title === null) return { ...merged, title: null };
-  const fill = (text: string) => (parent.template ? parent.template.replace("%s", text) : text);
+  const fill = (text: string) => (template ? template.replace("%s", text) : text);
   if (typeof title === "string") return { ...merged, title: fill(title), template: undefined };
   return {
     ...merged,

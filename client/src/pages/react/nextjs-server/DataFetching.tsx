@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { FETCH_CACHE, FETCH_PARALLEL, FETCH_STREAM } from '@/features/nextjs/samples/data-fetching';
 
 export default function DataFetching() {
   return (
@@ -25,6 +28,15 @@ export default function DataFetching() {
             正しいパターンを知ることで、高速で最新のデータを表示するアプリを作れます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">待つ順番で、開くまでの時間が変わる</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            3つのデータを使うページを開いて、かかった時間を記録で見ます。
+            同じデータでも、1つずつ待つか、並べて待つかで、開くまでの時間が変わります。
+          </p>
+          <NextPlayground sample={FETCH_PARALLEL} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: サーバーサイド fetch */}
@@ -89,6 +101,10 @@ export default async function PostsPage() {
               適切なキャッシュ戦略を選ぶことで、パフォーマンスとデータの鮮度を両立できます。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={FETCH_CACHE} />
+            </div>
+
             <CodeBlock
               code={`// 1. デフォルト: auto no cache（Next.js 15 以降）
 // Next.js 15 以降、fetch はデフォルトではキャッシュされない。
@@ -119,7 +135,7 @@ const res4 = await fetch('https://api.example.com/products', {
               title="キャッシュオプション"
             />
 
-            <div className="overflow-x-auto mt-6">
+            <div className="overflow-x-auto mt-6" tabIndex={0} role="region" aria-label="キャッシュ戦略の使い分け">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">
@@ -289,6 +305,10 @@ export default async function Dashboard() {
               ユーザーは遅いデータの取得を待たずに、ページの一部を先に見ることができます。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={FETCH_STREAM} />
+            </div>
+
             <CodeBlock
               code={`import { Suspense } from 'react';
 
@@ -400,6 +420,33 @@ async function RecentOrders() {
                   デザイナーの腕の見せどころです。
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'会員（1秒）、その会員の番号で聞く注文（1秒）、だれにでも同じお知らせ（2秒）の3つを読みます。いちばん短く待つと、何秒ですか？'}
+                options={[
+                  { label: '2秒', correct: true },
+                  { label: '1秒' },
+                  { label: '3秒' },
+                  { label: '4秒' },
+                ]}
+                explanation={'注文は会員の番号が要るので、会員のあとになり、合わせて2秒です。お知らせはどちらも待たなくてよいので、同時に始めれば、この2秒の間に終わります。'}
+              />
+              <Quiz
+                question={'next: { revalidate: 60 }を付けたfetchで、最後に取ってから5分たちました。次に開いた人には、何が出ますか？'}
+                options={[
+                  { label: '残してあった古い内容。そのうしろで、新しい内容を取りに行く', correct: true },
+                  { label: '取り直したばかりの新しい内容' },
+                  { label: 'エラーの画面' },
+                  { label: '読み込み中の表示だけ' },
+                ]}
+                explanation={'期限が切れても、最初の1人は待たせずに、残してある内容を返します。取り直した内容は、その次に開いた人から出ます。上の枠の「10秒進める」で、同じ順番を確かめられます。'}
+              />
             </div>
           </section>
         </div>

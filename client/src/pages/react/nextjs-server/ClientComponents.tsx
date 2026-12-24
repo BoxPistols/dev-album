@@ -2,9 +2,12 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS } from '@/features/nextjs/samples/client-components';
 
 export default function ClientComponents() {
   return (
@@ -25,6 +28,15 @@ export default function ClientComponents() {
             Client Component を適切に使い分けることで、パフォーマンスとインタラクティビティの両方を実現するアプリを作れます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">サーバーの部品で、ボタンを動かす</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            サーバーの部品に<code className="text-sm bg-muted px-1.5 py-0.5 rounded">onClick</code>を書くと、エラーで止まります。
+            先にそのエラーを見てから、ボタンだけを小さな部品に切り出して直します。
+          </p>
+          <NextPlayground sample={CLIENT_BUTTON} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: 'use client' ディレクティブ */}
@@ -217,6 +229,10 @@ export default function ThemeToggle() {
               最も重要なのは「Server Component を Client Component の子として渡す」パターンです。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={CLIENT_CHILDREN} />
+            </div>
+
             <CodeBlock
               code={`// パターン 1: Server Component から Client Component を使う（基本）
 // app/page.tsx (Server Component)
@@ -286,10 +302,13 @@ export default async function DashboardLayout({
   const navItems = await getNavItems();
 
   return (
-    <Sidebar>
-      {/* NavigationLinks は Server Component のまま */}
-      <NavigationLinks items={navItems} />
-    </Sidebar>
+    <div className="flex">
+      <Sidebar>
+        {/* NavigationLinksはServer Componentのまま */}
+        <NavigationLinks items={navItems} />
+      </Sidebar>
+      <main>{children}</main>
+    </div>
   );
 }`}
               language="tsx"
@@ -379,7 +398,11 @@ export default function Page() {
               その値はネットワークを通じて送られるため「シリアライズ可能」である必要があります。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="mb-6">
+              <NextPlayground sample={CLIENT_PROPS} />
+            </div>
+
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="Propsに渡せる型">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">
@@ -410,7 +433,7 @@ export default function Page() {
                     <td className="py-3 px-4 font-mono text-xs">{`date={new Date()}`}</td>
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="py-3 px-4 font-mono">Function</td>
+                    <td className="py-3 px-4 font-mono">Function（Server Actionは渡せる）</td>
                     <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-300">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`onClick={() => {}}`}</td>
                   </tr>
@@ -484,6 +507,33 @@ export default function Page() {
                 この「必要になるまで Client にしない」アプローチが推奨されています。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={"開け閉めするAccordion（'use client'）の中に、データベースを読むArticle（サーバーの部品）を出します。Articleをサーバーに残すには、どう書きますか？"}
+                options={[
+                  { label: 'page.tsxで、<Accordion>の中に<Article />を書いて渡す', correct: true },
+                  { label: 'accordion.tsxで、Articleをimportする' },
+                  { label: "Articleの1行目にも'use client'を書く" },
+                  { label: "accordion.tsxの'use client'を消す" },
+                ]}
+                explanation={'サーバーの部品のpage.tsxが組み合わせると、Articleはサーバーで画面になってから、childrenとしてAccordionに届きます。accordion.tsxからimportすると、Articleもブラウザのコードに入ります。'}
+              />
+              <Quiz
+                question={"'use client'を書いた部品は、いつ動きますか？"}
+                options={[
+                  { label: 'はじめのHTMLを作るときにサーバーで動き、そのあとブラウザでも動く', correct: true },
+                  { label: 'ブラウザだけで動き、サーバーでは1度も動かない' },
+                  { label: 'サーバーだけで動き、できた画面がブラウザに届く' },
+                  { label: 'ボタンを押したときに、はじめて動く' },
+                ]}
+                explanation={'はじめて開いたときは、サーバーでも1回動いてHTMLになります。そのため、windowやlocalStorageを部品の中で直接読むと、サーバーで止まります。useEffectか、押したときの関数の中で使います。'}
+              />
+            </div>
           </section>
         </div>
 
