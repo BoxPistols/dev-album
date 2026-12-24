@@ -290,7 +290,7 @@ git push -u origin feature/add-login`}
                 "ブランチを作成して切り替えるのは git switch -c",
                 "リモートへ反映するのは git push（-u で上流ブランチを設定）",
               ]}
-              keywords={["switch", "push"]}
+              keywords={[["switch -c", "checkout -b"], "push"]}
             />
           </section>
 

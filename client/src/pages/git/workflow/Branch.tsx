@@ -476,7 +476,7 @@ export default function BranchWorkflow() {
               'git checkout に -b オプションを付けると、作成と切り替えを同時にできます',
               'git switch -c でも同じことができます',
             ]}
-            keywords={['checkout', '-b']}
+            keywords={[['checkout -b', 'switch -c'], 'feature/dark-mode']}
             preview
           />
         </section>

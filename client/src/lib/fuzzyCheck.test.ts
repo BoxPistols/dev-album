@@ -1,9 +1,9 @@
 /**
  * fuzzyCheck（合格判定ロジック）のユニットテスト
- * CodingChallenge.tsx から export された実関数を直接テスト
+ * challenge-check.tsの実関数を直接テスト
  */
 import { describe, it, expect } from "vitest";
-import { fuzzyCheck } from "@/components/CodingChallenge";
+import { fuzzyCheck } from "@/lib/challenge-check";
 
 // ============================================================
 // keywords ベースの判定

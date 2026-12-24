@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-challenge-check",
+    date: "2026-12-24",
+    category: "update",
+    title: "コード問題の判定とヒントを、使いやすく直した",
+    description:
+      "引用符の種類が違っても正解になる。動かないコードには直す場所の手がかりを、空欄が残っていれば残りの数を出す。クイズの選択肢は、正解の位置が偏らない並びにした。",
+    link: "/training",
+  },
+  {
     id: "2026-12-24-search-jumps-to-text",
     date: "2026-12-24",
     title: "検索で選んだ語が載っている所へ、直接移るようにした",
