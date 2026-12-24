@@ -162,7 +162,11 @@ export async function register(prev: unknown, formData: FormData) {
       id: "pending",
       text: "名前を書いて送り、返事が来るまで、ボタンの文字が変わって押せなくなることを見る",
       note: "`pending`が`true`の間は押せないので、同じ内容が2回送られません。",
-      done: (state) => said(state, "送っています") && /<button[^>]*disabled/.test(state.html),
+      // 名前が空のままでも、返事を待つ間は同じ画面になる。会員のAPIに聞きに行ったときだけを数える
+      done: (state) =>
+        said(state, "送っています") &&
+        /<button[^>]*disabled/.test(state.html) &&
+        lastRequest(state).some(({ kind }) => kind === "fetch"),
       steps: [{ fill: "お名前", value: "青木" }, { click: "登録する" }],
     },
     {
@@ -199,7 +203,7 @@ const DIRECT = "1円にして直接送る";
 export const ACTION_TRUST: NextSample = {
   id: "action-trust",
   title: "届いた値段を、そのまま信じない",
-  lead: "Server Actionは、フォームを通さなくても呼べます。「1円にして直接送る」は、値を書き換えて送る人の代わりです。いまの`buy`がどう受け取るかを見ます。",
+  lead: "Server Actionは、フォームを通さなくても呼べます。「1円にして直接送る」は、値を書き換えて送る人の代わりで、1800円の「海辺の時刻表」を1円で注文します。いまの`buy`がどう受け取るかを見ます。",
   files: {
     "app/layout.tsx": ROOT_LAYOUT,
     "app/page.tsx": `import { DirectCall } from "@/components/direct-call";
@@ -234,7 +238,7 @@ import { buy } from "@/app/actions";
 export function DirectCall() {
   async function send() {
     const data = new FormData();
-    data.set("id", "1");
+    data.set("id", "2");
     data.set("price", "1");
     await buy(data);
   }
@@ -242,7 +246,10 @@ export function DirectCall() {
   return <button onClick={send}>${DIRECT}</button>;
 }
 `,
-    "lib/shop.ts": `export const books = [{ id: 1, title: "夜の動物園", price: 1500 }];
+    "lib/shop.ts": `export const books = [
+  { id: 1, title: "夜の動物園", price: 1500 },
+  { id: 2, title: "海辺の時刻表", price: 1800 },
+];
 export const orders: { id: number; price: number }[] = [];
 `,
   },
@@ -264,10 +271,9 @@ export const orders: { id: number; price: number }[] = [];
     },
     {
       id: "checked",
-      text: `\`buy\`が受け取るのを\`id\`だけにし、値段は\`books\`から探して入れる。もう一度「${DIRECT}」を押す`,
+      text: `\`buy\`が受け取るのを\`id\`だけにし、値段は\`books\`から探して入れる。もう一度「${DIRECT}」を押し、1800円の注文になることを見る`,
       note: "値段を決めるのは、サーバーが持っているデータだけになりました。ログインしているかも、同じように関数の中で確かめます。",
-      done: (state) =>
-        state.clicks.at(-1)?.text.includes(DIRECT) === true && said(state, "注文: 1500円") && !said(state, "注文: 1円"),
+      done: (state) => said(state, "注文: 1800円"),
       steps: [{ edit: { [ACTIONS]: BUY_CHECKED } }, { click: DIRECT }],
     },
   ],

@@ -32,6 +32,6 @@ export const logged = (state: LabState, test: (entry: LogEntry) => boolean): boo
 /** その間違いが、いま出ているか（core/problems.tsの種類の名前） */
 export const failed = (state: LabState, code: string): boolean => state.problems.some((problem) => problem.code === code);
 
-/** 押したとき、もうブラウザで反応したか */
+/** 押したとき、もうブラウザで反応したか。前のコードで押した記録も数える */
 export const clicked = (state: LabState, text: string): boolean =>
   state.clicks.some((click) => click.hydrated && click.text.includes(text));

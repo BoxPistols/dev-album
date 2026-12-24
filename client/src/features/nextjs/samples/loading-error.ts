@@ -1,6 +1,6 @@
 import type { LabState, NextSample } from "../core/types";
 import { navLayout, swap } from "./bookshop";
-import { clicked, opened, said } from "./judge";
+import { clicked, lastRequest, opened, said } from "./judge";
 
 const LAYOUT = navLayout([
   ["/", "トップ"],
@@ -12,7 +12,7 @@ const HOME = `export default function Home() {
 `;
 const BOOKS_API = "https://api.example.com/books";
 const BOOKS_PAGE = `export default async function BooksPage() {
-  const res = await fetch("${BOOKS_API}");
+  const res = await fetch("${BOOKS_API}", { cache: "no-store" });
   if (!res.ok) throw new Error("本のAPIが失敗しました");
   const books = await res.json();
 
@@ -64,20 +64,28 @@ export const LOADING_SKELETON: NextSample = {
       id: "after",
       text: `\`${LOADING}\`を足し、「トップ」に戻ってから、もう一度「本の一覧」を押す`,
       note: "押すとすぐに画面が切り替わり、本が届いたところで中身が入れ替わりました。上のリンクは、待っている間も使えます。",
-      done: (state) => state.url === "/books" && said(state, WAITING),
-      steps: [{ edit: { [LOADING]: LOADING_CODE } }, { go: "/" }, { click: "本の一覧" }],
+      done: (state) => state.url === "/books" && state.visits.at(-1)?.via === "navigation" && said(state, WAITING),
+      steps: [{ edit: { [LOADING]: LOADING_CODE } }, { click: "トップ" }, { click: "本の一覧" }],
     },
     {
       id: "document",
       text: "`/books`のまま読み込み直し、「ブラウザに届いた物」で、HTMLが2回に分かれて届いたことを見る",
       note: "`loading.tsx`は、`page.tsx`を`<Suspense>`で囲む書き方の省略です。はじめに開いたときも、先に送れます。",
-      done: (state) => chunkOf(state, WAITING) >= 0 && chunkOf(state, BOOKS[0]) > chunkOf(state, WAITING),
+      done: (state) =>
+        waitedByLink(state) &&
+        state.visits.at(-1)?.via === "document" &&
+        chunkOf(state, WAITING) >= 0 &&
+        chunkOf(state, BOOKS[0]) > chunkOf(state, WAITING),
       steps: [{ go: "/books" }],
     },
   ],
   answer: { [LOADING]: LOADING_CODE },
-  note: "公開用に組み立てたサイトでは、リンクが見えたときに`loading.tsx`の画面まで先に取っておくので、もっと早く切り替わります。",
+  note: "`cache: \"no-store\"`は、開かれるたびに聞きに行く書き方です。書かないと、公開用に組み立てるときにページが先に作られ、待つ画面は出ません。公開したサイトでは、リンクが見えたときに`loading.tsx`の画面まで先に取っておくので、もっと早く切り替わります。",
 };
+
+/** loading.tsxを足したあとに、リンクから開いたことがあるか。足したときの読み込み直しは数えない */
+const waitedByLink = ({ log }: LabState) =>
+  log.some(({ file, request }) => file === LOADING && log.some(({ id, via }) => id === request && via === "navigation"));
 
 const chunkOf = ({ delivered }: LabState, text: string) => delivered.html.findIndex((chunk) => chunk.text.includes(text));
 
@@ -89,7 +97,8 @@ export default function BooksError({ error, retry, reset }) {
     <section>
       <h2>本の一覧を出せませんでした</h2>
       <p>{error.message}</p>
-      <button onClick={() => retry()}>もう一度試す</button>
+      <button onClick={() => retry()}>もう一度試す</button>{" "}
+      <button onClick={() => reset()}>描き直す</button>
     </section>
   );
 }
@@ -125,21 +134,21 @@ export const ERROR_RETRY: NextSample = {
       id: "retry",
       text: "「失敗（500）を返す」の印を外し、「もう一度試す」を押す",
       note: "`retry`は、サーバーにもう一度聞きに行ってから、画面を作り直します。",
-      done: (state) => clicked(state, "もう一度試す") && state.url === "/books" && said(state, BOOKS[0]) && !said(state, ERROR_TITLE),
+      // 失敗している間に押した記録も残る。最後に押した「もう一度試す」が、画面を取り直したときだけを数える
+      done: (state) =>
+        state.clicks.at(-1)?.text.includes("もう一度試す") === true &&
+        lastRequest(state)[0]?.via === "navigation" &&
+        state.url === "/books" &&
+        said(state, BOOKS[0]) &&
+        !said(state, ERROR_TITLE),
       steps: [{ api: BOOKS_API, fail: false }, { click: "もう一度試す" }],
     },
     {
       id: "reset",
-      text: "`retry()`を`reset()`に変え、失敗させてから印を外し、「もう一度試す」を押す",
+      text: "印を付けて読み込み直し、もう一度失敗させる。印を外してから、今度は「描き直す」を押す",
       note: "`reset`は、手もとの画面だけを描き直します。サーバーには聞きに行かないので、同じエラーがまた出ました。",
-      done: (state) => /=>\s*reset\(\)/.test(state.files[ERROR] ?? "") && clicked(state, "もう一度試す") && said(state, ERROR_TITLE),
-      steps: [
-        { edit: { [ERROR]: swap(ERROR_CODE, ["=> retry()", "=> reset()"]) } },
-        { api: BOOKS_API, fail: true },
-        { go: "/books" },
-        { api: BOOKS_API, fail: false },
-        { click: "もう一度試す" },
-      ],
+      done: (state) => clicked(state, "描き直す") && said(state, ERROR_TITLE),
+      steps: [{ api: BOOKS_API, fail: true }, { go: "/books" }, { api: BOOKS_API, fail: false }, { click: "描き直す" }],
     },
   ],
   answer: { [ERROR]: ERROR_CODE },

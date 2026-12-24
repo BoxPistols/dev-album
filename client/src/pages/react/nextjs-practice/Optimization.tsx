@@ -379,8 +379,8 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  // データを取得（Next.js 15 以降、fetch はデフォルトではキャッシュされない。
-  // ページコンポーネントと同じデータを取るので force-cache を明示する）
+  // 下のページと同じfetchは、1回の表示の中で1回にまとまる。
+  // 次に開いた人にも同じ返事を使いたいので、force-cacheを書く
   const post = await fetch(
     \`https://api.example.com/posts/\${slug}\`,
     { cache: 'force-cache' }

@@ -85,7 +85,7 @@ export const books = [
     {
       id: "hook",
       text: "`components/like-button.tsx`の1行目も消して、出てくる文を読む。読んだら戻す",
-      note: "`useState`は、ブラウザで動く部品だけが使えます。止まった場所と直し方が、左下に出ました。",
+      note: "`useState`は、ブラウザで動く部品だけが使えます。止まった場所と直し方が、コードの下の欄に出ました。",
       done: (state) => failed(state, "client-hook"),
       steps: [{ edit: { "components/like-button.tsx": swap(LIKE_BUTTON, ['"use client";\n\n', ""]) } }],
     },

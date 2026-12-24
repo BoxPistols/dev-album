@@ -226,6 +226,10 @@ export default async function BookPage({ params }: Props) {
 `;
 const BOOK_FILE = "app/books/[slug]/page.tsx";
 
+/** 最後に開いた2つの本のページが、別の本か。題を直す前に2冊とも開いていても、直したあとで別の本を開くまでは満たさない */
+const comparedBooks = ({ visits }: LabState) =>
+  new Set(visits.filter(({ url, status }) => url.startsWith("/books/") && status < 400).slice(-2).map(({ url }) => url)).size === 2;
+
 /** メタデータを書き、検索結果とSNSのカードの見本を変える */
 export const META_CARD: NextSample = {
   id: "meta-card",
@@ -253,8 +257,8 @@ export const META_CARD: NextSample = {
       id: "dynamic",
       text: `\`${BOOK_FILE}\`の\`generateMetadata\`で、\`title\`を\`book.title\`に変え、2冊のページを開き比べる`,
       note: "1つのファイルから、URLごとに違う題が作られました。",
-      done: (state) => state.url.startsWith("/books/") && /夜の動物園|はじめての焚き火/.test(state.title),
-      steps: [{ click: "焚き火" }],
+      done: (state) => state.url.startsWith("/books/") && comparedBooks(state) && /夜の動物園|はじめての焚き火/.test(state.title),
+      steps: [{ click: "焚き火" }, { click: "夜の動物園" }],
     },
     {
       id: "template",

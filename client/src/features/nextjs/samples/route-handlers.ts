@@ -197,15 +197,19 @@ export default function ContactPage() {
     setErrors([]);
 
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    const res = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
 
-    if (res.ok) {
-      setStatus("sent");
-    } else {
+      if (res.ok) {
+        setStatus("sent");
+      } else {
+        setStatus("error");
+      }
+    } catch {
       setStatus("error");
     }
   }
@@ -229,7 +233,7 @@ export default function ContactPage() {
 `;
 const CONTACT_DONE = swap(CONTACT_PAGE, [
   `setStatus("error");\n`,
-  `const result = await res.json();\n      setErrors(result.errors);\n      setStatus("error");\n`,
+  `const result = await res.json();\n        setErrors(result.errors ?? []);\n        setStatus("error");\n`,
 ]);
 
 /** 確かめた結果をAPIが返し、フォームが出す */
@@ -266,8 +270,8 @@ export const ROUTE_CONTACT: NextSample = {
     },
     {
       id: "detail",
-      text: "`setStatus(\"error\")`の前で`await res.json()`を読み、中の`errors`を`setErrors`に渡して、もう一度送る",
-      note: "直す所が、文で分かるようになりました。確かめる決まりは、APIの1か所にまとまっています。",
+      text: "`else`の中の`setStatus(\"error\")`の前で`await res.json()`を読み、中の`errors`（無ければ`[]`）を`setErrors`に渡して、もう一度送る",
+      note: "直す所が、文で分かるようになりました。サーバーの不調で`errors`の無い返事が来たときは、`[]`を使うので、「送れませんでした」だけが出ます。",
       done: (state) => said(state, "メールに@が入っていません", "内容を書いてください"),
       steps: [{ click: "送る" }],
     },

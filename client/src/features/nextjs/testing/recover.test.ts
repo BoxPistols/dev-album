@@ -77,13 +77,27 @@ export default function ErrorView({ reset }: { reset: () => void }) {
     expect(l.state().text).toContain("在庫あり");
   });
 
-  it("失敗した画面から別のページへ移ると、前の画面の間違いは残らない", async () => {
+  it.each<[string, Step]>([
+    ["リンクで", { click: "home" }],
+    ["「戻る」で", { back: true }],
+  ])("失敗した画面から%s別のページへ移ると、前の画面の間違いは残らない", async (_, move) => {
     const l = (lab = await openLab(sample));
     await l.run({ api: STOCK, fail: true });
     await l.run({ click: "a" });
     expect(l.state().problems).toHaveLength(1);
-    await l.run({ click: "home" });
+    await l.run(move);
     expect(l.state().text).toContain("Home");
+    expect(l.state().problems).toEqual([]);
+  });
+
+  it("「戻る」のあと「進む」で失敗した画面に帰ると、error.tsxの画面が出る", async () => {
+    const l = (lab = await openLab(sample));
+    await l.run({ api: STOCK, fail: true });
+    await l.run({ click: "a" });
+    await l.run({ back: true });
+    await l.run({ forward: true });
+    expect(l.state().url).toBe("/a");
+    expect(l.state().text).toContain(BROKEN);
     expect(l.state().problems).toEqual([]);
   });
 });

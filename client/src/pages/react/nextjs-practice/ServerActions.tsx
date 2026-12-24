@@ -290,6 +290,7 @@ export function SubmitButton() {
 export type ActionState = {
   success?: boolean;
   error?: string;
+  values?: { name: string; email: string; message: string };
 };
 
 export async function submitContact(
@@ -301,7 +302,8 @@ export async function submitContact(
   const message = formData.get('message') as string;
 
   if (!name || !email || !message) {
-    return { error: 'すべての項目を入力してください' };
+    // 書いた内容も返し、フォームに入れ直してもらう
+    return { error: 'すべての項目を入力してください', values: { name, email, message } };
   }
 
   await db.contact.create({ data: { name, email, message } });
@@ -342,9 +344,25 @@ export function ContactForm() {
         </div>
       )}
 
-      <input name="name" placeholder="お名前" className="w-full border rounded-lg px-3 py-2" />
-      <input name="email" type="email" placeholder="メール" className="w-full border rounded-lg px-3 py-2" />
-      <textarea name="message" placeholder="メッセージ" className="w-full border rounded-lg px-3 py-2" />
+      <input
+        name="name"
+        placeholder="お名前"
+        defaultValue={state.values?.name}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <input
+        name="email"
+        type="email"
+        placeholder="メール"
+        defaultValue={state.values?.email}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <textarea
+        name="message"
+        placeholder="メッセージ"
+        defaultValue={state.values?.message}
+        className="w-full border rounded-lg px-3 py-2"
+      />
 
       <SubmitButton />
     </form>
@@ -354,6 +372,11 @@ export function ContactForm() {
               title="useActionState でエラー・成功状態を管理"
               showLineNumbers
             />
+
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              Reactは、送り終わったフォームの入力を空に戻します。
+              この例のServer Actionは、誤りのときに、送られた値も返します。フォームがその値を<code className="text-sm bg-muted px-1.5 py-0.5 rounded">defaultValue</code>で入れ直すので、書いた内容が残ります。
+            </p>
           </section>
 
           {/* セクション 4: revalidatePath と revalidateTag */}

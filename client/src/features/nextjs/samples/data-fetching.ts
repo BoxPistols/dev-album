@@ -21,7 +21,9 @@ const AT_ONCE = `  const [user, orders, news] = await Promise.all([
   ]);
 `;
 const DASHBOARD = `async function getJson(path: string) {
-  const res = await fetch("https://api.example.com/" + path);
+  const res = await fetch("https://api.example.com/" + path, {
+    cache: "no-store",
+  });
   return res.json();
 }
 
@@ -88,7 +90,7 @@ export const FETCH_PARALLEL: NextSample = {
     },
   ],
   answer: { "app/dashboard/page.tsx": swap(DASHBOARD, [IN_ORDER, AT_ONCE]) },
-  note: "返事までの時間は、この見本で決めた値です。本物では、APIの速さやサーバーとの距離で変わります。",
+  note: "`cache: \"no-store\"`は、開かれるたびに聞きに行く書き方です。返事までの時間は、この見本で決めた値で、本物ではAPIの速さやサーバーとの距離で変わります。",
 };
 
 const STOCK_URL = "https://api.example.com/stock";
@@ -191,13 +193,17 @@ export const FETCH_STREAM: NextSample = {
     "app/layout.tsx": ROOT_LAYOUT,
     "app/page.tsx": BOOK_PAGE,
     "components/reviews.tsx": `export async function Reviews() {
-  const res = await fetch("https://api.example.com/reviews");
+  const res = await fetch("https://api.example.com/reviews", {
+    cache: "no-store",
+  });
   const review = await res.json();
   return <p>感想: {review.text}</p>;
 }
 `,
     "components/related.tsx": `export async function Related() {
-  const res = await fetch("https://api.example.com/related");
+  const res = await fetch("https://api.example.com/related", {
+    cache: "no-store",
+  });
   const book = await res.json();
   return <p>近い本: {book.title}</p>;
 }
@@ -246,4 +252,5 @@ export const FETCH_STREAM: NextSample = {
     },
   ],
   answer: { "app/page.tsx": BOTH_APART },
+  note: "`cache: \"no-store\"`は、開かれるたびに聞きに行く書き方です。書かないと、公開用に組み立てるときに感想まで入ったページが先に作られ、あとから届く動きは見られません。",
 };

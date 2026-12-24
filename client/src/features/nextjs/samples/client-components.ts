@@ -60,8 +60,8 @@ export async function getProduct() {
       text: "`components/cart-button.tsx`を足し、`app/page.tsx`の`<button>`を`<CartButton />`に置き換えて押す",
       note: "ブラウザに届くのは`cart-button.tsx`だけです。商品を読む`app/page.tsx`は、サーバーの部品のままです。",
       done: (state) =>
-        clicked(state, "カートに入れる") &&
-        said(state, "夜の動物園", "カートに入れる") &&
+        said(state, "夜の動物園") &&
+        /カートに入れる\D{0,2}[1-9]/.test(state.text) &&
         state.places["app/page.tsx"] === "server" &&
         Object.values(state.places).includes("browser"),
       steps: [

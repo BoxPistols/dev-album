@@ -186,7 +186,7 @@ export class LabSession {
     if (!same) this.set({ problems: [...problems, problem] });
   }
 
-  /** 画面を作り直すリクエストを送るとき、前の画面で起きた間違いを片付ける。まだ直っていなければ、返事といっしょにまた届く */
+  /** 画面を作り直すリクエストを送るときと、履歴で戻る・進むとき、前の画面で起きた間違いを片付ける。作り直した画面でも起きれば、返事といっしょにまた届く */
   private forgetProblems(via: RequestVia): void {
     if (via !== "navigation" && via !== "action") return;
     const { problems } = this.state;
@@ -643,6 +643,7 @@ export class LabSession {
       this.load(target.url, { index });
       return;
     }
+    this.forgetProblems("navigation");
     this.at = index;
     this.toPage({ type: "restore", entry: target.id, url: target.url });
     this.set({ url: target.url, restored: true, ...this.arrows() });

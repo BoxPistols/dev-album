@@ -181,6 +181,11 @@ export function proxy(request: NextRequest) {
 
   return response;
 }
+
+export const config = {
+  // Next.jsが配るファイル（JavaScriptなど）のリクエストでは動かさない
+  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
+};
 `;
 const WITH_PATH = swap(PASS, ["request.headers);\n", 'request.headers);\n  headers.set("x-pathname", request.nextUrl.pathname);\n']);
 const VISITS = `
@@ -253,4 +258,5 @@ export default function MapPage() {
     },
   ],
   answer: { [PROXY]: swap(WITH_PATH, ["{ headers } });\n", `{ headers } });\n${VISITS}`]) },
+  note: "`matcher`を書かないと、JavaScriptや画像のリクエストでも`proxy`が動き、そのたびに数が増えます。公開したサイトでは、リンクの先読みでも動くので、数は開いた回数より多くなります。",
 };

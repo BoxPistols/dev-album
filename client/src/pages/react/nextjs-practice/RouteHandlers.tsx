@@ -427,6 +427,7 @@ export default function ContactPage() {
       >
         {status === 'sending' ? '送信中...' : '送信する'}
       </button>
+      {status === 'error' && <p role="alert">送れませんでした。もう一度「送信する」を押してください。</p>}
     </form>
   );
 }`}
@@ -526,7 +527,7 @@ export async function POST(request: NextRequest) {
                   { label: "page.tsxに'use client'を書いて、useEffectで取りに行く" },
                   { label: 'page.tsxから、route.tsのGETをimportして呼ぶ' },
                 ]}
-                explanation={'サーバーの部品は、もうサーバーで動いているので、自分のAPIを通らずにデータを読めます。サーバーのfetchは、/api/booksのような省略したURLを読めません。'}
+                explanation={'サーバーの部品は、もうサーバーで動いているので、自分のAPIを通らずにデータを読めます。サーバーのfetchは、/api/booksのような省略したURLを読めません。route.tsのGETをimportして呼ぶ書き方は動きますが、データをJSONの応答にしてから、もう一度読み直す手間が増えます。'}
               />
             </div>
           </section>
