@@ -20,6 +20,78 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-rsc-lab",
+    date: "2026-12-24",
+    title: "\"use client\"を付け外しして、届くコードを見比べられるようにした",
+    description:
+      "Server Componentsのページに、ブラウザに届くコードの変わり方を見る枠を置いた。鍵をサーバーにとどめる書き方と、サーバーでデータを読む書き方も試せる。",
+    category: "update",
+    link: "/react/nextjs-server/rsc",
+  },
+  {
+    id: "2026-12-24-client-components-lab",
+    date: "2026-12-24",
+    title: "Client Componentsのページに、エラーを見てから直す枠を足した",
+    description:
+      "サーバーの部品にonClickを書いたときのエラーを読み、小さな部品に切り出して直せる。childrenで渡す形と、propsで渡せる値も確かめられる。",
+    category: "update",
+    link: "/react/nextjs-server/client",
+  },
+  {
+    id: "2026-12-24-data-fetching-lab",
+    date: "2026-12-24",
+    title: "データの待ち時間とキャッシュを、記録で比べる枠を足した",
+    description:
+      "データ取得のページで、順番に待つときと並べて待つときの時間や、読み込み直したときの返事の使い回しを見比べられる。",
+    category: "update",
+    link: "/react/nextjs-server/data-fetching",
+  },
+  {
+    id: "2026-12-24-loading-error-lab",
+    date: "2026-12-24",
+    title: "APIをわざと失敗させて、エラーの画面から戻る枠を足した",
+    description:
+      "Loading / Error UIのページで、loading.tsxの有無も比べられる。エラーから戻る関数の説明は、Next.js 16.3で安定したretryに直した。",
+    category: "update",
+    link: "/react/nextjs-server/loading-error",
+  },
+  {
+    id: "2026-12-24-route-handlers-lab",
+    date: "2026-12-24",
+    title: "route.tsを書いて、リクエストを送れるようにした",
+    description:
+      "Route Handlersのページで、GET・POST・DELETEの番号と本文を確かめられる。APIが返した入力の誤りを、フォームに出すところまで試せる。",
+    category: "update",
+    link: "/react/nextjs-practice/route-handlers",
+  },
+  {
+    id: "2026-12-24-server-actions-lab",
+    date: "2026-12-24",
+    title: "Server Actionsのページに、フォームを送って試す枠を足した",
+    description:
+      "revalidatePathの有無で一覧の変わり方を比べ、送っている間の表示と入力の誤りを出せる。届いた値をサーバーで確かめる書き方も試せる。",
+    category: "update",
+    link: "/react/nextjs-practice/server-actions",
+  },
+  {
+    id: "2026-12-24-proxy-lab",
+    date: "2026-12-24",
+    title: "proxy.tsで通り道を変える枠を足した",
+    description:
+      "ミドルウェアと認証のページで、Cookieの有無による行き先と、redirectとrewriteの違いを見比べられる。ヘッダーとCookieのコード例は、値がページに届く順番に直した。",
+    category: "update",
+    link: "/react/nextjs-practice/middleware",
+  },
+  {
+    id: "2026-12-24-image-metadata-lab",
+    date: "2026-12-24",
+    title: "sizesで届く画像の幅が変わる様子を見られるようにした",
+    description:
+      "画像最適化とメタデータのページで、検索結果とSNSのカードの見本も書き換えられる。priorityの説明は、Next.js 16のpreloadに直した。",
+    category: "update",
+    link: "/react/nextjs-practice/optimization",
+  },
+  {
     id: "2026-12-24-nextjs-rendering-timeline",
     date: "2026-12-24",
     title: "CSR・SSR・SSGを、同じ時刻で見比べる帯を足した",
