@@ -1,5 +1,5 @@
 import type { NextSample } from "../core/types";
-import { clicked, failed, lastRequest, opened, ran, said } from "./judge";
+import { clicked, currentLinks, failed, lastRequest, opened, ran, said } from "./judge";
 
 const ROOT_LAYOUT = `export default function RootLayout({
   children,
@@ -440,10 +440,10 @@ export function Nav() {
       id: "current",
       text: "1つ目の空欄を埋めて、「お知らせ」を開いたとき、そのリンクだけを太字にする",
       note: "`usePathname()`は、いまのURLの道（`/news`）を返します。それぞれのリンクの`href`と比べました。",
-      done: (state) =>
-        state.url === "/news" &&
-        /<a[^>]*aria-current="page"[^>]*>お知らせ/.test(state.html) &&
-        !/<a[^>]*aria-current="page"[^>]*>トップ/.test(state.html),
+      done: (state) => {
+        const links = currentLinks(state);
+        return state.url === "/news" && links.length === 1 && links[0].includes("お知らせ");
+      },
       steps: [{ click: "お知らせ" }],
     },
     {

@@ -104,6 +104,7 @@ export default function Home() {
 |---|---|
 | `opened(state, "/about", "navigation")` | そのURLを開けた。3つ目を書くと、開き方（`"document"`は読み込み直し、`"navigation"`は画面の中の移動）まで見る |
 | `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
+| `currentLinks(state)` | `aria-current="page"`を付けたリンクの文字の並び |
 | `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
 | `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
