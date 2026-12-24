@@ -60,6 +60,14 @@ test("空欄を埋めると、動かした結果で答え合わせをする", as
   await expect(result(page, TITLE).getByText("在庫: 3個")).toBeVisible();
   await box.getByRole("button", { name: "答え合わせ" }).click();
   await expect(box.getByText(/^正解。/)).toBeVisible();
+
+  // 解いたことは、開き直しても残る。画面は元のコードに戻り、前に解いたコードを開ける
+  await page.reload();
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.getByText("解答済み")).toBeVisible();
+  await expect(editor).toHaveValue(code);
+  await box.getByRole("button", { name: "前に解いたコードを開く" }).click();
+  await expect(editor).toHaveValue(solved);
 });
 
 test("ルーターは枠の中だけで動き、キーボードで編集欄から結果へ移れる", async ({

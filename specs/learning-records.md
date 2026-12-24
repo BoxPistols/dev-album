@@ -8,9 +8,9 @@
 
 | キー | 中身 | 書く場所 |
 |---|---|---|
-| `solved-challenges` | 解いた問題の一覧。`<ページのパス>#<問題の題名>`の配列 | `CodingChallenge` |
-| `challenge-answer:<パス>#<題名>` | 最後に正解したときのコード | `CodingChallenge` |
-| `streak-data` | 学習した日の記録。ページを完了にした日と、問題を解いた日を数える | `PageNavigation`・`CodingChallenge` |
+| `solved-challenges` | 解いた問題の一覧。`<ページのパス>#<問題の題名>`の配列 | `CodingChallenge`・`VueChallenge` |
+| `challenge-answer:<パス>#<題名>` | 最後に正解したときのコード。Vueの問題は、ファイル名とコードの組をJSONにまとめる | `CodingChallenge`・`VueChallenge` |
+| `streak-data` | 学習した日の記録。ページを完了にした日と、問題を解いた日を数える | `PageNavigation`・`CodingChallenge`・`VueChallenge` |
 | `last-page` | 最後に開いた教材のページのパス | `useLastPage` |
 
 キーは、プライバシーのページ（`PolicyPrivacy.tsx`）にも載せる。設定の「進捗をリセット」で消し、「バックアップ」に含める。

@@ -1,6 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useLocation } from "wouter";
 import {
   CheckCircle2,
+  History,
   Lightbulb,
   ListChecks,
   Loader2,
@@ -17,9 +19,17 @@ import {
   incrementChallengePassCount,
 } from "@/hooks/useAchievements";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import {
+  challengeId,
+  readSolvedCode,
+  recordSolved,
+  useSolvedChallenges,
+} from "@/hooks/useSolvedChallenges";
+import { recordActivity } from "@/hooks/useStreak";
 import { reasonsOf, type Reason } from "./core/check-results";
 import { hasBlank, usesRouter } from "./core/compile";
 import { VUE_PREVIEW_SANDBOX } from "./core/preview-html";
+import { packFiles, unpackFiles } from "./core/solved-files";
 import type { CheckResult, VueExercise, VueFile } from "./core/types";
 import FilePane from "./ui/FilePane";
 import InlineCode from "./ui/InlineCode";
@@ -112,16 +122,20 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
     isDark: isDarkTheme(theme),
     nuxt: exercise.nuxt,
   });
-  const counted = useRef(false);
-  const onPass = useCallback(() => {
-    // 解いたあとに何度押しても、正解の数は1つだけ増やす
-    if (counted.current) return;
-    counted.current = true;
-    incrementChallengePassCount();
+  const [path] = useLocation();
+  const id = challengeId(path, exercise.title);
+  const solved = useSolvedChallenges().isSolved(id);
+  const solvedFiles = solved
+    ? unpackFiles(readSolvedCode(id), exercise.files)
+    : null;
+  const onPass = () => {
+    // 同じ問題を何度解いても、数えるのは1回だけ
+    if (recordSolved(id, packFiles(files))) incrementChallengePassCount();
+    recordActivity();
     for (const achievement of checkAchievements()) {
       showAchievementToast(achievement);
     }
-  }, []);
+  };
   const checks = useChecks({
     files,
     checks: exercise.checks,
@@ -176,7 +190,15 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
         <StatusStrip preview={preview} />
 
         <div className="space-y-3 rounded-xl border border-border bg-card p-3">
-          <p className="text-sm font-bold text-foreground">確かめること</p>
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold text-foreground">確かめること</p>
+            {solved && (
+              <span className="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                解答済み
+              </span>
+            )}
+          </div>
           <CheckList exercise={exercise} results={results} />
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -219,6 +241,19 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
             >
               {showAnswer ? "答えを閉じる" : "答えを見る"}
             </button>
+            {solvedFiles && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFiles(solvedFiles);
+                  clear();
+                }}
+                className={SECONDARY_BUTTON}
+              >
+                <History size={16} aria-hidden="true" />
+                前に解いたコードを開く
+              </button>
+            )}
           </div>
           {/* 合わなかった理由はボタンの下に出す。上の一覧に足すと、押したボタンが動いてしまう */}
           <div
