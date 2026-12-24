@@ -13,7 +13,7 @@ import type { Files } from "./useLab";
 const EDITOR_HEIGHT = 400;
 
 interface FilePaneProps {
-  sample: Pick<NextSample, "files" | "manageFiles" | "templates">;
+  sample: Pick<NextSample, "files" | "answer" | "manageFiles" | "templates">;
   files: Files;
   onFiles: (files: Files) => void;
   active: string;
