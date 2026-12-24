@@ -4,7 +4,9 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import LayerMap from '@/features/architecture/layers/LayerMap';
 
 export default function ArchOverview() {
   return (
@@ -30,6 +32,15 @@ export default function ArchOverview() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、ファイルを正しい段へ移す</h2>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              小さなお店のアプリを、<code>app</code>・<code>features</code>・<code>shared</code>の3つの段に分けました。
+              2つのファイルの置き場所が合っていないので、線を見ながら直します。
+            </p>
+            <LayerMap />
+          </section>
+
           {/* セクション 1: フロントエンドアーキテクチャとは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">フロントエンドアーキテクチャとは</h2>
@@ -640,6 +651,19 @@ function AddProductButton() {
             </InfoBox>
           </section>
 
+          <section>
+            <Quiz
+              question="商品一覧で選んだ「色: 青」の絞り込みを、リンクで人に送っても同じ画面が出るようにします。選んだ色はどこに持ちますか？"
+              options={[
+                { label: 'URL（/products?color=blueのような検索条件）', correct: true },
+                { label: '一覧の部品のuseState' },
+                { label: 'アプリ全体のContext' },
+                { label: 'TanStack Queryのキャッシュ' },
+              ]}
+              explanation="リンクで再現したい状態は、URLに持たせます。useStateやContextの値は自分のブラウザの中だけにあるので、リンクを送った相手には届きません。"
+            />
+          </section>
+
           {/* セクション 5: Next.js のアーキテクチャ */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">Next.js のアーキテクチャ</h2>
@@ -964,6 +988,20 @@ Q4. チームで統一的なスタイリングをしたい？
                 記録しておくと、後から参加するメンバーにも判断の理由を伝えられます。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="features/productsの商品カードと、features/cartのカートの欄の両方で、日付をそろえて表示する関数が要ります。どこに置きますか？"
+              options={[
+                { label: 'shared（機能をまたいで使う場所）', correct: true },
+                { label: 'features/productsに置き、カートから読み込む' },
+                { label: '両方の機能に、同じ関数を1つずつ書く' },
+                { label: 'appに置き、2つの機能から読み込む' },
+              ]}
+              explanation="2つ以上の機能が使い、どの機能のことも知らない関数はsharedに置きます。機能どうしを直接つなぐと片方だけを直したり消したりしにくくなり、機能からappを読み込むと向きが逆になります。"
+            />
           </section>
 
           {/* セクション 8: まとめ */}

@@ -3,7 +3,9 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReleaseDesk from '@/features/architecture/release/ReleaseDesk';
 
 export default function Maintenance() {
   return (
@@ -32,6 +34,14 @@ export default function Maintenance() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、次のバージョンを決める</h2>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              バージョン番号は、使う側への知らせです。どの変更を入れるかで番号が決まることを、実際に選びながら確かめます。
+            </p>
+            <ReleaseDesk />
+          </section>
+
           {/* セクション 1: デザインシステムの長期運用 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">デザインシステムの長期運用</h2>
@@ -579,6 +589,20 @@ test('バリデーションエラーの表示', async ({ page }) => {
   await expect(page.getByText('メールアドレスは必須です')).toBeVisible();
   await expect(page.getByText('パスワードは必須です')).toBeVisible();
 });`}
+            />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="Inputに、書かなくてもよいhelpTextというpropを足しました。1.5.0の次は、どの番号で出しますか？"
+              options={[
+                { label: '1.6.0', correct: true },
+                { label: '1.5.1' },
+                { label: '2.0.0' },
+                { label: '番号は変えない' },
+              ]}
+              explanation="使える物が増え、いまのコードはそのまま動くので、MINORを上げます。もしhelpTextを必ず書く決まりにすると、いまのコードの書き直しが要るので、2.0.0になります。"
             />
           </section>
 
