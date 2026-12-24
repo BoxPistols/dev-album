@@ -203,6 +203,8 @@ const nextConfig: NextConfig = {
             <p className="text-foreground/80 leading-relaxed">
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>や<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cookies()</code>の同期アクセスも16で完全に削除され、15の移行期間に残っていた書き方は動かなくなります。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">revalidateTag()</code>は第2引数に<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheLife</code>プロファイルが必要になりました。
+              公式が勧める<code className="text-sm bg-muted px-1.5 py-0.5 rounded">"max"</code>は、次に開いた人にまず古い内容を返し、裏で新しくします。
+              書いた本人の画面にすぐ出したいときは、Server Actionで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">updateTag()</code>を使います。
             </p>
           </section>
 

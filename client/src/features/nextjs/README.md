@@ -152,6 +152,7 @@ CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`�
 - `images.remotePatterns`の`{a,b}`のような、候補を並べる書き方（`*`と`**`は使える）
 - 上の表に無いnpmのパッケージ（`zod` `clsx` `next-auth` `@mui/material`など）。importすると、間違いとして知らせる。`cn`のような短い関数は、見本の`lib/`に書く
 - Node.jsの機能（`fs`など）とEdge Runtime
+- 関数の外（ファイルのいちばん上）に書いた`await`。書くと、場所の付かない文法の間違いになる
 
 これらを題材にするときは、コードを読む形のままにするか、結果だけをまねた小さな図にする。
 

@@ -1,4 +1,4 @@
-import type { NextSample } from "../core/types";
+import type { LogEntry, NextSample } from "../core/types";
 import { failed, lastRequest, logged, said } from "./judge";
 
 /** Next.js 16へ上げるときに手を入れる所を、書き直して確かめる見本 */
@@ -90,7 +90,7 @@ export async function join() {
     },
   ],
   answer: { "middleware.ts": null, "proxy.ts": gate("proxy") },
-  note: "Next.js 16では`middleware.ts`も、非推奨の知らせを出しながら動きます。この枠では、その知らせは出ません。",
+  note: "Next.js 16では`middleware.ts`も、非推奨の知らせを出しながら動きます。この枠では、その知らせは出ません。この見本は、Cookieがあるかどうかだけを見ています。本物では、推測できない値を使い、データを返すところでも、もう一度確かめます。",
 };
 
 const NEWS = "https://api.example.com/news";
@@ -122,6 +122,9 @@ const CACHED = newsPage(
 
 `,
 );
+
+/** 作り置きの画面を返した行か。staleは期限の切れた画面、hitは新しい画面 */
+const isPageCache = (result: "stale" | "hit") => ({ kind, text, cache }: LogEntry) => kind === "cache" && text === "page" && cache === result;
 
 /** ページごとの設定（revalidate）を、"use cache"へ移す */
 export const NEXT16_CACHE_COMPONENTS: NextSample = {
@@ -175,7 +178,7 @@ export const revalidate = 3600;
       id: "hour",
       text: "「1時間進める」を押してから2回、再読み込みして、回数が増えるのを見る",
       note: "期限を過ぎて最初に開いた人には前の画面を返し、裏で作り直します。次に開いた人から新しくなります。",
-      done: (state) => state.clock >= 3600 && lastRequest(state).length > 0 && state.files["app/page.tsx"]?.includes("use cache") === true && logged(state, ({ kind, cache, text }) => kind === "cache" && text === "page" && cache === "stale"),
+      done: (state) => state.clock >= 3600 && state.files["app/page.tsx"]?.includes("use cache") === true && logged(state, isPageCache("stale")) && lastRequest(state).some(isPageCache("hit")),
       steps: [{ clock: 3600 }, { reload: true }, { reload: true }],
     },
   ],

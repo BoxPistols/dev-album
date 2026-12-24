@@ -33,6 +33,14 @@ export const PROBLEMS = {
     (tag) =>
       `<${tag}>を閉じるタグがそろっていません。</${tag}>を、同じ深さのところに書きます。`,
   ),
+  "await-not-async": entry(
+    "build",
+    () => "await isn't allowed in non-async function",
+    (side) =>
+      `awaitを使う関数には、asyncを付けます。この行を囲むいちばん内側の関数を、async function …か、async (…) => …の形にします。${
+        side === "client" ? "ブラウザの部品そのものと、useEffectに渡す関数には付けられないので、中にasyncの付いた関数を作ります。" : ""
+      }`,
+  ),
   "css-brace": entry(
     "build",
     (m) => m,

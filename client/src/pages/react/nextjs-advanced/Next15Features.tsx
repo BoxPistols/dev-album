@@ -146,7 +146,7 @@ next dev --turbopack
               </p>
             </InfoBox>
 
-            <h3 className="text-lg font-semibold text-foreground mb-3 mt-6">params の変更</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-3 mt-6">paramsの変更</h3>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
@@ -373,12 +373,19 @@ export const revalidate = 3600;          // 1時間ごとに再生成`}
               下の2つ目の例のように注文の確認メールを送るときも、取りこぼせない店では背景ジョブを選びます。
             </p>
 
+            <p className="text-foreground/80 mb-6 leading-relaxed">
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">after()</code>を呼んでも、静的なページは静的なままです。作り置きした画面を返すだけなので、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">after()</code>の中の処理は、ビルドのときと作り直しのときにだけ動きます。
+              開かれるたびに数えたいページでは、下の1つ目の例のように、先に<code className="text-sm bg-muted px-1.5 py-0.5 rounded">await connection()</code>を呼んで、リクエストのたびに作るページにします。
+            </p>
+
             <CodeBlock
-              code={`import { after } from 'next/server';
+              code={`import { after, connection } from 'next/server';
 import { log } from '@/lib/logger';
 import { analytics } from '@/lib/analytics';
 
 export default async function DashboardPage() {
+  // リクエストのたびに作るページにする。無いと、after()がビルドのときにだけ動くことがある
+  await connection();
   const data = await fetchDashboardData();
 
   // レスポンス送信後にバックグラウンドで実行される

@@ -1,5 +1,5 @@
 import type { Scope } from "sucrase/dist/esm/parser/index.js";
-import { findAwaits } from "./awaits";
+import { awaitsOutsideAsync, findAwaits } from "./awaits";
 import { capturedBy } from "./closure";
 import { CLOSE, findDirectives, OPEN, parseSource, type Source } from "./parse";
 
@@ -91,6 +91,8 @@ export interface RewriteResult {
   code: string;
   /** asyncの付いていない関数の行と、書いてあった指示 */
   notAsync: { line: number; value: string }[];
+  /** asyncの付いていない関数の中の、awaitの行 */
+  awaitOutside: number[];
 }
 
 /** 部品の名前として扱う、大文字で始まる関数。サーバーの記録に名前とファイルを出すために使う */
@@ -170,5 +172,5 @@ export function rewriteDirectives(code: string, path: string): RewriteResult {
   out += code.slice(from);
   if (names.length > 0)
     out += `\n;$components({${names.map((n) => `${n}:()=>${n}`).join(",")}});`;
-  return { code: out, notAsync };
+  return { code: out, notAsync, awaitOutside: awaitsOutsideAsync(source) };
 }

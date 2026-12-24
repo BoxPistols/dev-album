@@ -35,7 +35,7 @@ const broken = (text: string): Behavior => ({ outcome: "broken", text });
 export const CHANGES: readonly Change[] = [
   {
     id: "params",
-    place: "ページの params",
+    place: "ページのparams",
     before: {
       code: "const { slug } = params;",
       on: {
@@ -55,7 +55,7 @@ export const CHANGES: readonly Change[] = [
   },
   {
     id: "fetch",
-    place: "サーバーの部品の fetch",
+    place: "サーバーの部品のfetch",
     before: {
       code: "await fetch(url);",
       on: {
@@ -119,8 +119,8 @@ export const CHANGES: readonly Change[] = [
     before: {
       code: 'revalidateTag("posts");',
       on: {
-        14: ok("タグの付いた答えを、古い物として扱います。"),
-        15: ok("タグの付いた答えを、古い物として扱います。"),
+        14: ok("タグの付いた答えを捨てます。次に開いた人から、新しい答えになります。"),
+        15: ok("タグの付いた答えを捨てます。次に開いた人から、新しい答えになります。"),
         16: notice("動きますが、2つ目の値が無い書き方は非推奨で、TypeScriptのエラーになります。"),
       },
     },
@@ -129,13 +129,13 @@ export const CHANGES: readonly Change[] = [
       on: {
         14: notice("2つ目の値は使われません。TypeScriptでは、渡す値が多いというエラーになります。"),
         15: notice("2つ目の値は使われません。TypeScriptでは、渡す値が多いというエラーになります。"),
-        16: ok("古い答えを出しながら、裏で新しくします。"),
+        16: ok('次に開いた人には古い答えを返し、裏で新しくします。Server Actionですぐ反映したいときは、updateTag("posts")を使います。'),
       },
     },
   },
   {
     id: "node",
-    place: "動かす環境の Node.js",
+    place: "動かす環境のNode.js",
     before: {
       code: "node -v  # v18.20.0",
       on: {
@@ -177,7 +177,7 @@ export const MISSIONS = [
   {
     id: "all-ok",
     text: "「書き直す」を押して、16で6つとも「動く」にする",
-    note: "これが、15から16へ上げるときに手を入れる所の一覧になります。",
+    note: "これが、14から16へ上げるときに手を入れる所の一覧になります。15から上げるときは、`fetch`の動きは変わらないので、そのままで構いません。",
   },
   {
     id: "back",

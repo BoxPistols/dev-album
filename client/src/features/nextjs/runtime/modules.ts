@@ -93,6 +93,11 @@ export class Layer {
     return wasLoaded.length > 0;
   }
 
+  /** 知らせたkeyの付け忘れを忘れ、まだ直っていなければもう一度知らせる */
+  forgetReported(): void {
+    this.reported.clear();
+  }
+
   has(path: string): boolean {
     return this.modules.has(path);
   }

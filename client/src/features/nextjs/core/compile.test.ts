@@ -114,6 +114,47 @@ describe("組み立てのときに分かる誤り", () => {
     ]);
   });
 
+  it.each([
+    ["関数の宣言", `export default function Page({ params }) {\n  const { slug } = await params;\n  return <p>{slug}</p>;\n}`, 2],
+    ["アロー関数", `const Page = ({ params }) => {\n  const { slug } = await params;\n  return <p>{slug}</p>;\n};\nexport default Page;`, 2],
+    ["asyncの関数の中の、asyncの無い関数", `export default async function Page() {\n  const list = await get();\n  return list.map((id) => {\n    return await load(id);\n  });\n}`, 4],
+    ["かっこの無い引数の、1つの式だけの関数", `export default async function Page() {\n  const load = async (id) =>\n    id => await get(id);\n  return load(1);\n}`, 3],
+    ["ブラウザの部品の中の関数", `"use client";\nexport default function Page() {\n  const load = () => {\n    await fetch("/api");\n  };\n  return <button onClick={load}>a</button>;\n}`, 4],
+    ["for await", `export default function Page() {\n  const read = (items) => {\n    for await (const item of items) item;\n  };\n  return <p>{String(read)}</p>;\n}`, 3],
+  ])("asyncの無い関数の中のawaitの行を示す: %s", (_, code, line) => {
+    expect(page(code)).toEqual([["await-not-async", "app/page.tsx", line]]);
+  });
+
+  it("ブラウザの部品のファイルでだけ、asyncを付けられない関数があると断る", () => {
+    const code = `export default function Page({ params }) {\n  const { slug } = await params;\n  return <p>{slug}</p>;\n}`;
+    const hintOf = (source: string) => compileProject({ "app/layout.tsx": LAYOUT, "app/page.tsx": source }).problems[0].hint;
+    expect(hintOf(code)).not.toContain("useEffect");
+    expect(hintOf(`"use client";\n${code}`)).toContain("ブラウザの部品そのものと、useEffectに渡す関数には付けられない");
+  });
+
+  it("asyncの付け忘れは、awaitがいくつあっても関数ごとに1つだけ知らせる", () => {
+    expect(
+      page(
+        `export async function generateMetadata() { return { title: await name() }; }\nexport default function Page({ params, searchParams }) {\n  const { slug } = await params;\n  const { color } = await searchParams;\n  return <p>{slug}{color}</p>;\n}`,
+      ),
+    ).toEqual([["await-not-async", "app/page.tsx", 3]]);
+  });
+
+  it.each([
+    "export async function a(x) { if (x) { await x; } for (const y of x) { await y; } try { await 1; } catch (e) { await e; } }",
+    "export default async function (x) { await x; }",
+    "export const a = async (x: string): Promise<void> => { await x; };",
+    "export const a = async x => await x;",
+    "export const a = (id) => async (x) => await id + x;",
+    "export const a = async function b(x) { await x; };",
+    "export async function* a(x) { yield await x; }",
+    'export const a = { async b(x) { await x; }, async "c"(x) { await x; }, async *[Symbol.asyncIterator]() { yield await 1; } };',
+    "export class A { static async a(x) { await x; } async #b(x) { await x; } async [String(1)](x) { await x; } async *c() { yield await this.#b(1); } }",
+    "export const a = { await: 1 };\nexport const b = () => a.await;",
+  ])("asyncの付いた関数の中のawaitは、誤りにしない: %s", (code) => {
+    expect(problemsOf({ "lib/a.ts": code })).toEqual([]);
+  });
+
   it("閉じるタグの食い違いと、書きかけのコードの行を示す", () => {
     expect(
       page(

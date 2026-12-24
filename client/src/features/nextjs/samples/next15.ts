@@ -248,11 +248,11 @@ const loggedAfter = (state: LabState) => {
 const VIEWS_LIB = `/** 見られた回数を、外の集計サービスへ送る（返事に2秒かかる） */
 export async function sendView(page: string) {
   console.log("集計を送り始めました");
-  await fetch("${VIEWS}", {
+  const res = await fetch("${VIEWS}", {
     method: "POST",
     body: JSON.stringify({ page }),
   });
-  console.log("集計が終わりました");
+  console.log(res.ok ? "集計が終わりました" : "集計に失敗しました");
 }
 `;
 
@@ -330,7 +330,7 @@ export default function ReportPage() {
     {
       id: "fail",
       text: "`after()`のまま、「集計のサービス」を失敗（500）にして`/report`を開く",
-      note: "集計が失敗しても、画面はもう届いています。`after()`の中の失敗は、自動ではやり直されません。",
+      note: "集計が失敗しても、画面はもう届いています。失敗は、サーバーの記録にだけ残ります。`after()`の中の失敗は、自動ではやり直されません。",
       done: (state) => loggedAfter(state) && said(state, "12件") && lastRequest(state).some(({ kind, url, status }) => kind === "fetch" && url === VIEWS && status === 500),
       steps: [{ api: VIEWS, fail: true }, { go: "/report" }],
     },
@@ -352,7 +352,7 @@ export default function ReportPage() {
 }
 `,
   },
-  note: "集計のサービスと2秒の待ち時間は、この枠のために用意した物です。",
+  note: "集計のサービスと2秒の待ち時間は、この枠のために用意した物です。この枠は`npm run dev`のまねです。公開したサイトでは、このページのように毎回同じ画面はビルドのときに作り置きされ、`after()`もそのとき1回だけ動きます。開かれるたびに数えるには、部品に`async`を付け、`after()`の前で`await connection();`を呼びます（`connection`は`next/server`からimportします）。",
 };
 
 /** forbidden()とunauthorized()で、入れない理由ごとの画面を出す */
@@ -439,10 +439,10 @@ export default function Forbidden() {
   missions: [
     {
       id: "unauthorized",
-      text: "1つ目の`return`を`unauthorized();`に変え、ログインしないで`/admin`を開く",
-      note: "状態コードが401になり、`app/unauthorized.tsx`の画面が出ました。「だれか分からない」という返事です。",
+      text: "1つ目の`return`を`unauthorized();`に変える。ログインしないで`/admin`を開き、再読み込みして状態コードを見る",
+      note: "状態コードが401になり、`app/unauthorized.tsx`の画面が出ました。「だれか分からない」という返事です。リンクやボタンで移ったときは、同じ画面が出ても状態コードは200のままです。URLを直接開いたときに401になります。",
       done: (state) => state.url === "/admin" && state.status === 401 && said(state, "ログインが必要です"),
-      steps: [{ go: "/admin" }],
+      steps: [{ go: "/" }, { click: "管理画面を開く" }, { reload: true }],
     },
     {
       id: "forbidden",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { behaviorOf, CHANGES, countOk, metMissions, toggle, VERSIONS } from "./changes";
+import { behaviorOf, CHANGES, countOk, metMissions, MISSIONS, toggle, VERSIONS } from "./changes";
 
 const NONE = new Set<string>();
 const ALL = new Set(CHANGES.map(({ id }) => id));
@@ -41,5 +41,12 @@ describe("ミッション", () => {
       CHANGES.filter((change) => behaviorOf(change, fixed, version).outcome === "broken").map(({ id }) => id);
     expect(brokenOn(NONE, 16)).toEqual(["params", "webpack", "node"]);
     expect(brokenOn(ALL, 15)).toEqual(["proxy", "webpack"]);
+  });
+
+  it("15から16で変わらない項目を、6つとも書き直したあとの説明で断っている", () => {
+    const same = CHANGES.filter(({ before }) => before.on[15].outcome === before.on[16].outcome).map(({ id }) => id);
+    expect(same).toEqual(["fetch"]);
+    const note = MISSIONS.find(({ id }) => id === "all-ok")?.note;
+    for (const id of same) expect(note).toContain(`\`${id}\``);
   });
 });

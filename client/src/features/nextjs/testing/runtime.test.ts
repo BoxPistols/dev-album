@@ -311,6 +311,24 @@ export default function Button(props: { onSelect?: () => void; at?: unknown }) {
     await l.run({ reload: true });
     expect(l.state().problems.map((p) => [p.code, p.file])).toEqual(told);
   });
+  it.each([
+    ["awaitの無いparams", "sync-dynamic", `export default function P({ params }: { params: { id: string } }) { return <p>値は{String(params.id)}</p>; }`],
+    ["サーバーの部品のkeyの付け忘れ", "missing-key", `export default function P() { return <ul>{["a"].map((x) => <li>{x}</li>)}</ul>; }`],
+    ["ブラウザの部品のkeyの付け忘れ", "missing-key", `"use client";\nexport default function P() { return <ul>{["a"].map((x) => <li>{x}</li>)}</ul>; }`],
+  ])("直していない注意は、リンクで開くたびにもう一度知らせる: %s", async (_, code, page) => {
+    const home = `import Link from "next/link";\nexport default function Home() { return <main><Link href="/p/3">3</Link><Link href="/p/4">4</Link></main>; }`;
+    const l = await open({ "app/page.tsx": home, "app/p/[id]/page.tsx": page });
+    const codes = () => l.state().problems.map((p) => p.code);
+    await l.run({ click: "3" });
+    expect(codes()).toEqual([code]);
+    // 注意の無い画面へ移ると消える
+    await l.run({ click: "home" });
+    expect(codes()).toEqual([]);
+    await l.run({ click: "4" });
+    expect(codes()).toEqual([code]);
+    await l.run({ reload: true });
+    expect(codes()).toEqual([code]);
+  });
   it("はじめのHTMLを作るときのwindow", async () => {
     expect(await problems(`"use client";\nexport default function Page() {\n  return <p>幅{window.innerWidth}</p>;\n}`)).toEqual([["window-server", "app/page.tsx", 3]]);
     expect(lab?.state().text).toContain("幅");

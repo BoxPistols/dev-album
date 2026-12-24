@@ -208,6 +208,7 @@ export const NEXTJS_SOURCES: Source[] = [
     verifiedAt: VERIFIED,
     quotes: [
       "`after` is best-effort: the callback runs in the same process as the request, isn't retried, and stops if the request reaches its `maxDuration` or the server stops.",
+      "If it's used within a static page, the callback will execute at build time, or whenever a page is revalidated.",
     ],
     usedBy: [NEXT15],
   },
@@ -228,6 +229,15 @@ export const NEXTJS_SOURCES: Source[] = [
     verifiedAt: VERIFIED,
     quotes: ["synchronous access is fully removed. These APIs can only be accessed asynchronously."],
     usedBy: [NEXT15, NEXT16],
+  },
+  {
+    id: "nextjs-docs-revalidate-tag-16",
+    title: "revalidateTag - Next.js Docs",
+    url: `${DOCS}/api-reference/functions/revalidateTag`,
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ["With the recommended `max` profile, users receive stale content while fresh data loads in the background."],
+    usedBy: [NEXT16],
   },
   {
     id: "nextjs-docs-caching-shell",
@@ -254,8 +264,8 @@ export const NEXTJS_SOURCES: Source[] = [
     kind: "measured",
     verifiedAt: VERIFIED,
     reproduce:
-      "`app/blog/[slug]/page.tsx`・`app/page.tsx`（fetchの答えに呼ばれた回数を返すサーバーを読む）・`proxy.ts`・webpackの設定を置いた小さなアプリを、`next dev`と`next build`で動かす",
-    note: "15.5.7では、awaitの無い`params.slug`は`next dev`で値を読めて警告が出る。`params: { slug: string }`の型のままだと`next build`は型のエラーで終わる。fetchは14.2.35だけが答えを使い回す。`proxy.ts`はどちらでも動かず、`next build --webpack`は`unknown option`で終わる",
+      "`app/blog/[slug]/page.tsx`・`app/page.tsx`（fetchの答えに呼ばれた回数を返すサーバーを読む）・`proxy.ts`・webpackの設定・タグを付けたfetchのページと`revalidateTag('posts')`を呼ぶ`route.js`を置いた小さなアプリを、`next dev`と`next build`（続けて`next start`）で動かす",
+    note: "15.5.7では、awaitの無い`params.slug`は`next dev`で値を読めて警告が出る。`params: { slug: string }`の型のままだと`next build`は型のエラーで終わる。fetchは14.2.35だけが答えを使い回す。`proxy.ts`はどちらでも動かず、`next build --webpack`は`unknown option`で終わる。`revalidateTag('posts')`のあとは、どちらも最初に開いた1回目から新しい値が出る",
     usedBy: [NEXT15, NEXT16],
   },
 ];

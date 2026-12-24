@@ -28,11 +28,11 @@ export const PPR_TIMING: BandSample = {
       id: "wide",
       label: "PPR: 境界でページ全体を包む",
       parts: [
-        { label: "見出しと説明", stages: [[0, "build"], [50, "send"], [150, "fallback"], [1500, "send"], [1600, "shown"]] },
-        { label: "在庫（毎回変わる）", stages: [[0, "build"], [50, "send"], [150, "fallback"], [1500, "send"], [1600, "shown"]] },
+        { label: "見出しと説明", stages: [[0, "server"], [150, "fallback"], [1500, "send"], [1600, "shown"]] },
+        { label: "在庫（毎回変わる）", stages: [[0, "server"], [150, "fallback"], [1500, "send"], [1600, "shown"]] },
       ],
       moments: [
-        { at: 0, text: "作り置きの殻はあります。ただし、中に入っているのは「読み込み中」だけです" },
+        { at: 0, text: "サーバーが在庫を調べ始めました。作り置きの殻もありますが、入っているのは「読み込み中」だけです" },
         { at: 50, text: "殻を送っています" },
         { at: 150, text: "「読み込み中」が見えました。見出しも境界の中なので、まだ出せません" },
         { at: 1500, text: "在庫が分かり、見出しといっしょに送っています" },
@@ -233,7 +233,7 @@ export const PPR_APART: NextSample = {
   panel: "browser",
   apis: [
     { url: SALES, label: "売上のAPI", delay: 2000, reply: () => ({ json: { total: 48200 } }) },
-    { url: ORDERS, label: "注文のAPI", delay: 500, reply: () => ({ json: { latest: "土鍋 1点" } }) },
+    { url: ORDERS, label: "注文のAPI", delay: 500, reply: () => ({ json: { latest: "土鍋（1点）" } }) },
   ],
   missions: [
     {
