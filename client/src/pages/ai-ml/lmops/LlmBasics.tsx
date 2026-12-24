@@ -74,12 +74,12 @@ export default function LlmBasics() {
                   Self-Attention は、文中の各単語が他のどの単語と関連が強いかを数値的に計算する仕組みです。
                 </p>
                 <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">彼は</span>
-                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">リンゴを</span>
+                  <span className="px-3 py-1 rounded-full bg-card border border-primary/30 text-primary font-medium">彼は</span>
+                  <span className="px-3 py-1 rounded-full bg-card border border-primary/30 text-primary font-medium">リンゴを</span>
                   <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground">食べた</span>
-                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-bold border border-primary/30">それは</span>
+                  <span className="px-3 py-1 rounded-full bg-card text-primary font-bold border border-primary/30">それは</span>
                   <ArrowRight size={14} className="text-primary" />
-                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">リンゴ</span>
+                  <span className="px-3 py-1 rounded-full bg-card border border-primary/30 text-primary font-medium">リンゴ</span>
                   <span className="text-xs text-muted-foreground ml-1">（Attention が高い）</span>
                 </div>
               </div>
@@ -106,10 +106,10 @@ export default function LlmBasics() {
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground w-16 flex-shrink-0">トークン</span>
                     <div className="flex gap-1 flex-wrap">
-                      <span className="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-mono border border-primary/20">こん</span>
-                      <span className="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-mono border border-primary/20">にち</span>
-                      <span className="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-mono border border-primary/20">は</span>
-                      <span className="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-mono border border-primary/20">世界</span>
+                      <span className="px-2 py-1 rounded bg-card text-primary text-xs font-mono border border-primary/20">こん</span>
+                      <span className="px-2 py-1 rounded bg-card text-primary text-xs font-mono border border-primary/20">にち</span>
+                      <span className="px-2 py-1 rounded bg-card text-primary text-xs font-mono border border-primary/20">は</span>
+                      <span className="px-2 py-1 rounded bg-card text-primary text-xs font-mono border border-primary/20">世界</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -464,12 +464,12 @@ for block in message.content:
                 <p className="text-xs font-semibold text-muted-foreground mb-3">意味が近い単語はベクトルも近い</p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
-                    <span className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-medium text-sm min-w-[3rem] text-center">"猫"</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-card border border-primary/30 text-primary font-medium text-sm min-w-[3rem] text-center">"猫"</span>
                     <ArrowRight size={14} className="text-muted-foreground" />
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-border text-foreground font-mono text-xs">[0.2, 0.8, 0.1, 0.5, ...]</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-medium text-sm min-w-[3rem] text-center">"犬"</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-card border border-primary/30 text-primary font-medium text-sm min-w-[3rem] text-center">"犬"</span>
                     <ArrowRight size={14} className="text-muted-foreground" />
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-border text-foreground font-mono text-xs">[0.3, 0.7, 0.2, 0.4, ...]</span>
                     <span className="text-xs text-primary font-medium">← 類似度が高い</span>

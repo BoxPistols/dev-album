@@ -161,7 +161,7 @@ export default function ErDiagram() {
               </p>
               <div className="max-w-xs">
                 <div className="rounded-xl border border-border bg-muted overflow-hidden">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     USER
                   </div>
                   <ul className="text-sm divide-y divide-border">
@@ -247,7 +247,7 @@ export default function ErDiagram() {
               </p>
               <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-3">
                 <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[200px]">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     USER
                   </div>
                   <ul className="text-sm divide-y divide-border">
@@ -266,7 +266,7 @@ export default function ErDiagram() {
                 </div>
 
                 <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[220px]">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     ORDER
                   </div>
                   <ul className="text-sm divide-y divide-border">
@@ -359,7 +359,7 @@ export default function ErDiagram() {
               </p>
               <div className="flex flex-col md:flex-row md:items-center gap-3">
                 <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[160px]">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     POST
                   </div>
                   <ul className="text-sm divide-y divide-border">
@@ -378,7 +378,7 @@ export default function ErDiagram() {
                 </div>
 
                 <div className="rounded-xl border border-primary/40 bg-primary/5 overflow-hidden w-full md:max-w-[180px]">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     POST_TAG
                   </div>
                   <ul className="text-sm divide-y divide-border">
@@ -398,7 +398,7 @@ export default function ErDiagram() {
                 </div>
 
                 <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[160px]">
-                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-primary">
+                  <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     TAG
                   </div>
                   <ul className="text-sm divide-y divide-border">
