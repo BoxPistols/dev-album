@@ -30,6 +30,26 @@ export const REACT_PRACTICE_SOURCES: Source[] = [
     usedBy: [API],
   },
   {
+    id: "react-strict-mode-effects",
+    title: "StrictMode - React Docs",
+    url: "https://github.com/reactjs/react.dev/blob/main/src/content/reference/react/StrictMode.md",
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "When Strict Mode is on, React will also run **one extra setup+cleanup cycle in development for every Effect.**",
+    ],
+    usedBy: [API],
+  },
+  {
+    id: "vite-template-react-ts-main",
+    title: "create-vite template-react-ts/src/main.tsx",
+    url: "https://github.com/vitejs/vite/blob/main/packages/create-vite/template-react-ts/src/main.tsx",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: ["import { StrictMode } from 'react'"],
+    usedBy: [API],
+  },
+  {
     id: "bulletproof-react-project-structure",
     title: "Project Structure - bulletproof-react",
     url: "https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md",

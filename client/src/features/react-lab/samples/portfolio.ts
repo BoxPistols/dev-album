@@ -5,8 +5,8 @@ const PROFILE_FILE = "src/data/profile.ts";
 const PROJECTS_FILE = "src/data/projects.ts";
 const SHARED = [PROFILE_FILE, PROJECTS_FILE];
 
-const NOTE =
-  "Tailwind CSSとReact Routerは本物です。書いた名前と作品は、この端末のブラウザにだけ残り、ポートフォリオ①〜③の枠で引き継ぎます。「はじめから」で消えます。";
+const KEPT = "Tailwind CSSとReact Routerは本物です。書いた名前と作品は、この端末のブラウザにだけ残り、ポートフォリオ①〜③の枠で引き継ぎます。";
+const NOTE = `${KEPT}「はじめから」を押しても残り、消すときはポートフォリオ①の1つ目の枠で「はじめから」を押します。`;
 
 const BASE = {
   "src/main.tsx": MAIN_WITH_CSS,
@@ -18,7 +18,8 @@ const BASE = {
 
 const heading = (html: string) => /<h1[^>]*>([^<]*)</.exec(html)?.[1].trim();
 const countOf = (html: string, tag: string) => html.split(`<${tag}`).length - 1;
-const colorOf = (html: string) => /background-color: (rgb\([^)]*\))/.exec(html)?.[1];
+/** 丸の色。rgb()の形でも、色の名前でも読む */
+const colorOf = (html: string) => /rounded-full[^>]*background-color: ([^;"]+)/.exec(html)?.[1];
 
 /** はじめの色（#4f46e5） */
 const FIRST_COLOR = "rgb(79, 70, 229)";
@@ -67,7 +68,7 @@ export const PORTFOLIO_PROFILE: ReactSample = {
     },
     {
       id: "color",
-      text: "`color`を`#be123c`などの好きな色に変える。丸・肩書き・背景の色がそろって変わる",
+      text: "`color`を`#be123c`のような、`#`と6桁の色に変える。丸・肩書き・背景の色がそろって変わる",
       note: "色を1か所にまとめてあるので、1行で全体が変わります。",
       done: ({ html }) => colorOf(html) !== undefined && colorOf(html) !== FIRST_COLOR,
       steps: [],
@@ -103,7 +104,7 @@ export const PORTFOLIO_PROFILE: ReactSample = {
 `,
     ),
   },
-  note: NOTE,
+  note: `${KEPT}この枠の「はじめから」で消えます。`,
 };
 
 const HOME = `import Hero from '../components/Hero';
@@ -478,7 +479,7 @@ export const PORTFOLIO_FILTER: ReactSample = {
     },
     {
       id: "empty",
-      text: "「モバイル」は0件になる。`filtered.length === 0`のときに「まだ作品がありません」と出す",
+      text: "作品の無いカテゴリ（はじめの作品なら「モバイル」）を押すと、何も出ない。`filtered.length === 0`のときに「まだ作品がありません」と出す",
       done: ({ html, text, clicks }) => clicks.length > 0 && countOf(html, "article") === 0 && /ありません|いません/.test(text),
       steps: [{ click: "モバイル" }],
     },

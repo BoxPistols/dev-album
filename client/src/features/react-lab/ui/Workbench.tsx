@@ -5,7 +5,7 @@ import { filesWithBlank } from "@/features/nextjs/core/compile";
 import { sameFiles } from "@/features/nextjs/core/files";
 import FilePane from "@/features/nextjs/ui/FilePane";
 import { TEXT_BUTTON } from "@/features/nextjs/ui/styles";
-import { saveShared, withSaved } from "../core/shared";
+import { isHome, SharedLink } from "../core/shared";
 import type { Files, ReactLabState, ReactSample } from "../types";
 import ApiPane from "./ApiPane";
 import BrowserPane from "./BrowserPane";
@@ -15,7 +15,8 @@ import { useReactLab } from "./useReactLab";
 /** 枠の中身。変換の道具を含むので、ReactLabから遅らせて読み込む */
 export default function Workbench({ sample, onState }: { sample: ReactSample; onState: (state: ReactLabState) => void }) {
   const { theme } = useTheme();
-  const [files, setFiles] = useState<Files>(() => withSaved(sample, localStorage));
+  const [link] = useState(() => new SharedLink(sample, localStorage));
+  const [files, setFiles] = useState<Files>(link.start);
   const [isInherited, setInherited] = useState(() => !sameFiles(files, sample.files));
   /** 答えを見ている間、自分のコードを取っておく場所 */
   const [mine, setMine] = useState<Files | null>(null);
@@ -23,13 +24,28 @@ export default function Workbench({ sample, onState }: { sample: ReactSample; on
   const blank = filesWithBlank(files).length > 0;
   const lab = useReactLab(sample, files, isDarkTheme(theme), blank);
   const { state, restart, run } = lab;
-  const isMine = useRef(true);
-  isMine.current = mine === null;
+  const latest = useRef({ files, isMine: true });
+  latest.current = { files, isMine: mine === null };
 
   useEffect(() => {
     onState(state);
-    if (isMine.current && state.html !== "" && state.problems.length === 0) saveShared(sample, state.files, localStorage);
-  }, [sample, state, onState]);
+    const { files: written, isMine } = latest.current;
+    // 書き換えたばかりで、まだ前のコードが動いている間は残さない
+    if (isMine && state.files === written && state.html !== "" && state.problems.length === 0) link.save(written);
+  }, [link, state, onState]);
+
+  useEffect(
+    () =>
+      link.follow((incoming) => {
+        const { isMine } = latest.current;
+        // 答えに入っているファイルは、答えを見ている間は替えない
+        const visible = Object.entries(incoming).filter(([path]) => isMine || !(path in sample.answer));
+        setFiles((now) => ({ ...now, ...Object.fromEntries(visible) }));
+        setMine((now) => now && { ...now, ...incoming });
+        setInherited(!sameFiles(link.start(), sample.files));
+      }),
+    [link, sample],
+  );
 
   const toggleAnswer = () => {
     if (mine) {
@@ -44,9 +60,10 @@ export default function Workbench({ sample, onState }: { sample: ReactSample; on
     setActive(Object.keys(sample.answer)[0]);
   };
   const reset = () => {
+    const first = isHome(sample) ? sample.files : link.start();
     setMine(null);
-    setInherited(false);
-    setFiles(sample.files);
+    setInherited(!sameFiles(first, sample.files));
+    setFiles(first);
     setActive(sample.open);
     restart();
   };
@@ -83,7 +100,7 @@ export default function Workbench({ sample, onState }: { sample: ReactSample; on
         />
         <div className="min-w-0 space-y-3">
           <BrowserPane lab={lab} blank={blank} singlePage={sample.singlePage === true} isTall={sample.isTall === true} />
-          <StatusStrip state={state} blank={blank} onOpen={(file) => file in files && setActive(file)} />
+          <StatusStrip state={state} blank={blank} singlePage={sample.singlePage === true} onOpen={(file) => file in files && setActive(file)} />
           {sample.apis && <ApiPane apis={sample.apis} lab={lab} />}
         </div>
       </div>

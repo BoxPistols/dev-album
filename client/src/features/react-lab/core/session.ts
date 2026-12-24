@@ -66,8 +66,9 @@ interface Entry {
   document: number;
 }
 
-const normalize = (url: string): string => {
-  const text = url.trim().replace(/^https?:\/\/[^/]+/, "");
+/** URL欄に書いた物を、/から始まる形にそろえる。http://localhost:5173/worksのように書いてもよい */
+export const normalize = (url: string): string => {
+  const text = url.trim().replace(/^(https?:\/\/[^/]*|localhost(:\d*)?(?=\/|$))/i, "");
   return text.startsWith("/") ? text : `/${text}`;
 };
 

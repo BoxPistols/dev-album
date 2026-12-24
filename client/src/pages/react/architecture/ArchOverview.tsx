@@ -7,6 +7,8 @@ import StepLink from '@/components/StepLink';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import LayerMap from '@/features/architecture/layers/LayerMap';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { LIFT_STATE } from '@/features/react-lab/samples/architecture';
 
 export default function ArchOverview() {
   return (
@@ -438,6 +440,13 @@ function SearchBar() {
 // - カートの中身（複数ページで参照）
 // - 通知の一覧（ヘッダーとページ本体で参照）`}
             />
+
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              ローカルとグローバルの間に、隣り合う2つの部品だけで使う状態があります。全体で共有する仕組みが無くても、1つ上の親へ移すと両方に渡せます。
+            </p>
+            <div className="mb-6">
+              <ReactLab sample={LIFT_STATE} />
+            </div>
 
             <div className="rounded-lg border border-border p-5 mb-6">
               <h3 className="font-bold text-foreground mb-3">状態の種類と管理方法の指針</h3>

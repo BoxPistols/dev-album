@@ -1,6 +1,7 @@
 import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { API_POST, API_RETRY, API_STATES } from "../client/src/features/react-lab/samples/api";
+import { KEEP_OLD_NAME, LIFT_STATE } from "../client/src/features/react-lab/samples/architecture";
 import { BUTTON_API, TOKENS_SPREAD } from "../client/src/features/react-lab/samples/design-system";
 import {
   PORTFOLIO_CONTACT,
@@ -28,7 +29,9 @@ const PAGES: { path: string; samples: ReactSample[] }[] = [
   { path: `${PRACTICE}/portfolio`, samples: [PORTFOLIO_PROFILE, PORTFOLIO_LAYOUT] },
   { path: `${PRACTICE}/portfolio-sections`, samples: [PORTFOLIO_HOME, PORTFOLIO_FILTER] },
   { path: `${PRACTICE}/portfolio-finish`, samples: [PORTFOLIO_DETAIL, PORTFOLIO_CONTACT] },
+  { path: `${ARCHITECTURE}/overview`, samples: [LIFT_STATE] },
   { path: `${ARCHITECTURE}/design-system`, samples: [TOKENS_SPREAD, BUTTON_API] },
+  { path: `${ARCHITECTURE}/maintenance`, samples: [KEEP_OLD_NAME] },
 ];
 
 interface Lab {
@@ -39,8 +42,13 @@ interface Lab {
 const boxOf = (page: Page, title: string) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true }) }).last();
 
-async function openLab(page: Page, path: string, { title }: ReactSample): Promise<Lab> {
+async function openLab(page: Page, path: string, sample: ReactSample): Promise<Lab> {
   await page.goto(path);
+  return labOf(page, sample);
+}
+
+/** 開いているページの中の枠。近づくと読み込まれる */
+async function labOf(page: Page, { title }: ReactSample): Promise<Lab> {
   const box = boxOf(page, title);
   await box.scrollIntoViewIfNeeded();
   await expect(box.getByRole("button", { name: "はじめから" })).toBeVisible({ timeout: 20_000 });
@@ -105,6 +113,14 @@ for (const { path, samples } of PAGES)
       });
   });
 
+test("どのページにも、理解度チェックのクイズが画面に出ている", async ({ page }) => {
+  test.slow();
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    await expect(page.getByText("理解度チェック").first(), path).toBeVisible();
+  }
+});
+
 test("名前を書き換えると画面が変わり、次のページの枠にも引き継がれる", async ({ page }) => {
   const { box, frame } = await openLab(page, `${PRACTICE}/portfolio`, PORTFOLIO_PROFILE);
   const path = PORTFOLIO_PROFILE.shared?.[0] ?? "";
@@ -116,6 +132,27 @@ test("名前を書き換えると画面が変わり、次のページの枠に�
   const next = await openLab(page, `${PRACTICE}/portfolio-sections`, PORTFOLIO_HOME);
   await openFile(next.box, path);
   await expect(editor(next.box)).toHaveValue(/鈴木 一郎/);
+});
+
+test("同じページの2つの枠で、書いた名前がすぐに伝わり、もう一方を操作しても消えない", async ({ page }) => {
+  const first = await openLab(page, `${PRACTICE}/portfolio`, PORTFOLIO_PROFILE);
+  await expect(first.frame.locator("body")).toContainText("山田 太郎");
+  const second = await labOf(page, PORTFOLIO_LAYOUT);
+  await expect(second.frame.locator("body")).toContainText("山田 太郎");
+  const path = PORTFOLIO_PROFILE.shared?.[0] ?? "";
+  const saved = () => page.evaluate((key) => localStorage.getItem(key), `react-lab-file:${path}`);
+
+  await openFile(first.box, path);
+  await editor(first.box).fill((await editor(first.box).inputValue()).replaceAll("山田 太郎", "鈴木 一郎"));
+  await expect(second.frame.locator("body")).toContainText("鈴木 一郎");
+  await second.frame.getByRole("button", { name: "メニュー" }).click();
+  await second.box.getByRole("button", { name: "はじめから" }).click();
+  await expect(second.frame.locator("body")).toContainText("鈴木 一郎");
+  expect(await saved()).toContain("鈴木 一郎");
+
+  await first.box.getByRole("button", { name: "はじめから" }).click();
+  await expect(second.frame.locator("body")).toContainText("山田 太郎");
+  await expect.poll(saved).toBeNull();
 });
 
 test("間違いは、ファイルと行番号で知らせ、直すと消える", async ({ page }) => {

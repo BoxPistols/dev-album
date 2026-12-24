@@ -6,6 +6,8 @@ import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import ReleaseDesk from '@/features/architecture/release/ReleaseDesk';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { KEEP_OLD_NAME } from '@/features/react-lab/samples/architecture';
 
 export default function Maintenance() {
   return (
@@ -205,6 +207,11 @@ function Button({ variant, ...props }: ButtonProps) {
   // ...
 }`}
             />
+
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              この例の置き換えを、使う側のコードといっしょに動かします。
+            </p>
+            <ReactLab sample={KEEP_OLD_NAME} />
 
             <h3 className="text-lg font-semibold text-foreground mt-6 mb-3">依存関係のアップデート戦略</h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">

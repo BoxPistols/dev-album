@@ -11,7 +11,7 @@ const SUCCESS: ApiMode = { id: "success", label: "成功（3件）", reply: () =
 const FAILURE: ApiMode = { id: "failure", label: "失敗（500）", reply: () => ({ status: 500, json: { message: "Internal Server Error" } }) };
 const OFFLINE: ApiMode = { id: "offline", label: "通信が切れている", reply: () => ({ offline: true }) };
 
-const API_NOTE = "通信は外へ出さず、用意した返事をこの枠の中で返しています。返事までの時間は、待っている様子を見るための値です。";
+const API_NOTE = "通信は外へ出さず、用意した返事をこの枠の中で返しています。返事までの時間は、待っている様子を見るための値です。Viteのひな形は`StrictMode`で囲まれているので、手元で開発している間は、はじめの通信が2回起きます。";
 
 const settled = ({ requests }: ReactLabState) => requests.length > 0 && requests.every(({ status }) => status !== undefined);
 const LOADING = /読み込み中/;

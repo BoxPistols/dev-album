@@ -8,14 +8,18 @@ const MAIN_WITH_TOKENS = MAIN.replace("import App from './App';\n", "import App 
 
 const plain = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** トークンの値を、var()をたどって最後まで求める。見つからなければnull */
+/** トークンの値を、var()をたどって最後まで求める。見つからないときと、「;」を忘れて次の行までつながったときはnull */
 export function tokenValue(css: string, name: string, depth = 0): string | null {
   const root = /:root\s*{([^}]*)}/.exec(plain(css))?.[1] ?? "";
-  const value = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(root)?.[1].trim();
-  if (value === undefined || depth > 5) return null;
+  const value = new RegExp(`${name}\\s*:\\s*([^;]+)`).exec(root)?.[1].trim();
+  if (value === undefined || value.includes(":") || depth > 5) return null;
   const next = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
   return next ? tokenValue(css, next, depth + 1) : value;
 }
+
+/** #166534やrgb()の形の色 */
+const isColor = (value: string | null) => value !== null && /^(#[0-9a-f]{3,8}|[a-z]+\([^()]+\))$/i.test(value);
+const isLength = (value: string | null) => value !== null && /^\d+(\.\d+)?(px|rem|em|%)$/.test(value);
 
 /** その部品のCSSに、16進数の色が直接書かれているか */
 const hasRawColor = (files: Files, path: string) => /#[0-9a-f]{3,8}\b/i.test(plain(files[path] ?? ""));
@@ -106,7 +110,7 @@ export default function App() {
       note: "部品は用途の名前を読むだけなので、指す先を変えると、使っている所がまとめて変わります。",
       done: ({ files, html }) => {
         const value = tokenValue(files[TOKENS_FILE] ?? "", "--color-primary");
-        return html !== "" && value !== null && value !== "#1d4ed8";
+        return html !== "" && isColor(value) && value !== "#1d4ed8";
       },
       steps: [],
     },
@@ -126,7 +130,10 @@ export default function App() {
     {
       id: "radius",
       text: "`--button-radius`を`9999px`に変える。ボタンだけが丸くなり、カードの角は変わらない",
-      done: ({ files, html }) => html !== "" && !["8px", null].includes(tokenValue(files[TOKENS_FILE] ?? "", "--button-radius")),
+      done: ({ files, html }) => {
+        const value = tokenValue(files[TOKENS_FILE] ?? "", "--button-radius");
+        return html !== "" && isLength(value) && value !== "8px";
+      },
       steps: [],
     },
   ],

@@ -1,4 +1,4 @@
-/** どの見本でも同じ、Viteのひな形のファイル */
+/** どの見本でも同じ、入り口のファイル。Viteのひな形にあるStrictModeは、通信や表示の回数を読みやすくするために外している */
 
 export const MAIN = `import { createRoot } from 'react-dom/client';
 import App from './App';
