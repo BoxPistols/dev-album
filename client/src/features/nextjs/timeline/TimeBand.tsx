@@ -12,10 +12,11 @@ import {
   SkipForward,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { CHOICE_ROW, PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import LabFrame from "@/features/course/ui/LabFrame";
-import { formatTime, milestonesOf, momentAt, spansOf, stageAt, stepTo } from "./core";
+import Missions from "../ui/Missions";
+import { formatTime, milestonesOf, momentAt, newlySeen, spansOf, stageAt, stepTo } from "./core";
 import type { BandPart, BandSample, Stage } from "./types";
 import { usePlayer } from "./usePlayer";
 
@@ -82,7 +83,7 @@ function Screen({ parts, time }: { parts: readonly BandPart[]; time: number }) {
 
 /** いつサーバーで作られ、いつブラウザに届き、いつ操作できるようになるかを、時間に沿って見せる図 */
 export default function TimeBand({ sample }: { sample: BandSample }) {
-  const { title, lead, length, plans, note } = sample;
+  const { title, lead, length, plans, missions, note } = sample;
   const [planId, setPlanId] = useState(plans[0].id);
   const plan = plans.find(({ id }) => id === planId) ?? plans[0];
   const name = useId();
@@ -92,8 +93,18 @@ export default function TimeBand({ sample }: { sample: BandSample }) {
   const { seen, complete } = milestonesOf(plan);
   const isLast = next(time) === time;
 
+  const [achieved, setAchieved] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    if (!missions) return;
+    setAchieved((current) => {
+      const added = newlySeen(missions, current, { plan: plan.id, time });
+      return added.length > 0 ? new Set([...current, ...added]) : current;
+    });
+  }, [missions, plan.id, time]);
+
   return (
     <LabFrame title={title} hint={lead}>
+      {missions && <Missions missions={missions} achieved={achieved} />}
       {plans.length > 1 && (
         <fieldset>
           <legend className="mb-2 text-xs font-bold text-foreground">作り方</legend>

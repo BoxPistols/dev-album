@@ -446,8 +446,8 @@ export function startServer(
       return clientParts.modules[spec] ?? shared[spec] ?? fontModule(spec, from);
     },
     globals: () => ({
+      // 最初のHTMLはサーバーで作るので、公開していない環境変数も読める（本物の16.5.3で確かめた）
       ...globals(),
-      process: { env: publicEnv(env) },
       fetch: (input: string | URL) => data.fetch(input),
     }),
     replace: (module) =>

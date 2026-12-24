@@ -7,7 +7,8 @@ export default function Missions({
   missions,
   achieved,
 }: {
-  missions: readonly Mission[];
+  /** 判定のしかたは、置く枠ごとに違う。ここでは文だけを使う */
+  missions: readonly Pick<Mission, "id" | "text" | "note">[];
   achieved: ReadonlySet<string>;
 }) {
   const count = missions.filter(({ id }) => achieved.has(id)).length;

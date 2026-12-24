@@ -418,13 +418,13 @@ export const metadata = { title: { absolute: "題" }, description: "説明", ope
 export default function Page() { return <main className={styles.card + " " + inter.className}><Image src="/hero.png" alt="景色" width={300} height={200} /><Image src={hero} alt="b" priority /><Env secret={process.env.SECRET} /></main>; }`,
         "app/page.module.css": `.card { color: red; }`,
         "app/globals.css": `body { margin: 0; }`,
-        "app/env.tsx": `"use client"; export default function Env({ secret }: { secret?: string }) { return <p>{secret}|{process.env.NEXT_PUBLIC_SITE}|{String(process.env.SECRET)}</p>; }`,
+        "app/env.tsx": `"use client"; export default function Env({ secret }: { secret?: string }) { return <p>{secret}|{process.env.NEXT_PUBLIC_SITE}</p>; }`,
         ".env.local": `SECRET=himitsu\nNEXT_PUBLIC_SITE="公開"`,
       },
       { assets: { "/hero.png": { width: 1600, height: 900, kb: 800, label: "景色" } } },
     );
     expect(l.state().problems).toEqual([]);
-    expect(l.state().text).toContain("himitsu|公開|undefined");
+    expect(l.state().text).toContain("himitsu|公開");
     const image = l.document().querySelector("img");
     expect(image?.getAttribute("srcset")).toContain("data:image/svg+xml");
     expect(l.state().html).toContain("/_next/image?url=%2Fhero.png&amp;w=384&amp;q=75 1x");
@@ -432,6 +432,24 @@ export default function Page() { return <main className={styles.card + " " + int
     expect(l.state().html).toContain("body { margin: 0; }");
     expect(l.state().html).toContain('content="http://localhost:3000/og.png"');
     expect(l.state().title).toBe("題");
+  });
+
+  it("公開していない環境変数は、ブラウザに届かないが、ブラウザの部品の画面に書くと、最初のHTMLに値が出る", async () => {
+    const l = await open({
+      "app/page.tsx": `import Env from "./env"; export default function Page() { return <Env />; }`,
+      "app/env.tsx": `"use client";
+import { useState } from "react";
+export default function Env() {
+  const [read, setRead] = useState("");
+  return <button onClick={() => setRead(String(process.env.SECRET))}>{process.env.SECRET ?? "なし"}/{read}</button>;
+}`,
+      ".env.local": "SECRET=himitsu",
+    });
+    expect(l.state().delivered.html.map(({ text }) => text).join("")).toContain("himitsu");
+    expect(l.state().problems.map(({ code }) => code)).toEqual(["hydration"]);
+    expect(l.state().text).toContain("なし/");
+    await l.run({ click: "なし/" });
+    expect(l.state().text).toContain("なし/undefined");
   });
 
   it("許していない置き場所の画像を知らせる", async () => {
