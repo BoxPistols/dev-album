@@ -20,6 +20,69 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-nextjs-rendering-timeline",
+    date: "2026-12-24",
+    title: "CSR・SSR・SSGを、同じ時刻で見比べる帯を足した",
+    description:
+      "Next.jsとはのページで、いつ画面が見えて、いつボタンが押せるようになるかを3つの作り方で比べられる。1行書き換えて動かす枠も置いた。",
+    category: "update",
+    link: "/react/nextjs-basics/what-is-nextjs",
+  },
+  {
+    id: "2026-12-24-create-next-app-files",
+    date: "2026-12-24",
+    title: "create-next-appの質問に答えると、できるファイルが見えるようにした",
+    description:
+      "プロジェクト作成のページで、答えを変えるとファイルの木と中身が変わる。16.5.3で実際に作った結果を使っている。",
+    category: "update",
+    link: "/react/nextjs-basics/project-setup",
+  },
+  {
+    id: "2026-12-24-nextjs-layout-lab",
+    date: "2026-12-24",
+    title: "layoutとtemplateで、残る状態を比べる枠を足した",
+    description:
+      "レイアウトのページで、同じボタンを両方に置き、ページを移ったあとに残る数と0に戻る数を確かめられる。",
+    category: "update",
+    link: "/react/nextjs-basics/layout",
+  },
+  {
+    id: "2026-12-24-nextjs-tailwind-lab",
+    date: "2026-12-24",
+    title: "Next.jsでのTailwind CSSとMUIのページに、書き換える枠を足した",
+    description:
+      "@themeの色を1か所変えて全体の変化を見る枠と、部品をどこから使うかを試す枠を置いた。手動で入れる手順も、いまの公式の方法に直した。",
+    category: "update",
+    link: "/react/nextjs-css/tailwind-mui",
+  },
+  {
+    id: "2026-12-24-nextjs-css-first-html",
+    date: "2026-12-24",
+    title: "4つの書き方で、最初のHTMLに色が付くかを比べる枠を足した",
+    description:
+      "CSS Modulesとstyled-componentsのページで、同じ名前のクラスがぶつかる所も直して試せる。レジストリが要る場面の説明を、実測に合わせて書き直した。",
+    category: "update",
+    link: "/react/nextjs-css/css-modules-sc",
+  },
+  {
+    id: "2026-12-24-vercel-release-lab",
+    date: "2026-12-24",
+    title: "pushからロールバックまでを、画面の中で試せるようにした",
+    description:
+      "Vercelのページで、プレビューと本番の画面がどう変わるかを見られる。NEXT_PUBLIC_の有無で、値がどこに届くかを確かめる枠も置いた。",
+    category: "update",
+    link: "/react/deploy/vercel",
+  },
+  {
+    id: "2026-12-24-nextjs-summary-practice",
+    date: "2026-12-24",
+    title: "Next.jsの総まとめに、3か所の間違いを直す枠を足した",
+    description:
+      "買い物メモを仕上げる問題と、復習先のページが分かるクイズも置いた。",
+    category: "update",
+    link: "/react/deploy/summary",
+  },
+  {
     id: "2026-12-24-copy-button",
     date: "2026-12-24",
     title: "コードのコピーが失敗したときに、そう知らせるようにした",
