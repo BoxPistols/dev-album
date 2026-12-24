@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useId } from 'react';
-import { Code2, CheckCircle2, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
+import { Code2, CheckCircle2, CircleAlert, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
 import { Highlight } from 'prism-react-renderer';
 import { CODE_THEME } from '@/lib/codeTheme';
 import {
@@ -13,6 +13,8 @@ import {
   isP5Sketch,
   type PreviewLib,
 } from '@/lib/preview';
+import { checkChallenge, type ChallengeKeyword, type ChallengeResult } from '@/lib/challenge-check';
+import { readPreviewError } from '@/lib/preview-error';
 import P5Frame from '@/features/p5/P5Frame';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
 import { incrementChallengePassCount, checkAchievements } from '@/hooks/useAchievements';
@@ -24,8 +26,8 @@ interface CodingChallengeProps {
   initialCode: string;
   answer: string;
   hints?: string[];
-  /** 重要なキーワード: これらが含まれていれば正解とみなす */
-  keywords?: string[];
+  /** 重要なキーワード: これらが含まれていれば正解とみなす。配列を入れると、その中のどれか1つでよい */
+  keywords?: readonly ChallengeKeyword[];
   validator?: (input: string) => boolean;
   /** プレビューを表示するか */
   preview?: boolean;
@@ -34,72 +36,6 @@ interface CodingChallengeProps {
   css?: string;
   /** プレビュー iframe に読み込む外部ライブラリ（MUI は import 文から自動検出される） */
   libs?: PreviewLib[];
-}
-
-/**
- * キーワードベースの緩い判定
- * initialCode が渡された場合、ユーザーが変更した部分のみを keyword チェック対象にする
- */
-export function fuzzyCheck(code: string, answer: string, keywords?: string[], initialCode?: string): boolean {
-  const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
-  const normalizedCode = normalize(code);
-  const normalizedAnswer = normalize(answer);
-
-  if (normalizedCode === normalizedAnswer) return true;
-
-  // 空欄（___）が残っていれば不正解。同じキーワードを入れる空欄が2か所あると、
-  // 1か所埋めただけでキーワードの判定を通ってしまう（p5.jsマニュアルの点検で見つかった）。
-  // 答えそのものに___を含む問題は無いが、念のため答えに無いときだけ当てる
-  const BLANK = /\b___\b/;
-  if (BLANK.test(code) && !BLANK.test(answer)) return false;
-
-  if (keywords && keywords.length > 0) {
-    // initialCode がある場合: ユーザーが変更した部分（差分）のみで判定
-    // これにより、プリフィル済みコード内の keyword 誤マッチを防ぐ
-    if (initialCode) {
-      const normalizedInitial = normalize(initialCode);
-      // 差分: initialCode にはないが userCode にはある部分を抽出
-      // 行単位で比較し、変更された行のみを結合
-      const initialLines = initialCode.split('\n').map(l => l.trim());
-      const userLines = code.split('\n').map(l => l.trim());
-      const changedParts = userLines
-        .filter(line => line && !initialLines.includes(line))
-        .join(' ');
-      // 差分がない場合（何も変更していない）は不正解
-      if (!changedParts || normalizedCode === normalizedInitial) return false;
-      // keyword が差分部分に含まれているか確認（プリフィル部分は対象外）
-      // 空白の入れ方で判定を変えない（`a=G`と`a = G`を同じに扱う）
-      const compactChanged = changedParts.replace(/\s+/g, '');
-      return keywords.every((kw) => compactChanged.includes(kw.replace(/\s+/g, '')));
-    }
-    // initialCode がない場合: 従来の全文チェック
-    const compactCode = normalizedCode.replace(/\s+/g, '');
-    return keywords.every((kw) => compactCode.includes(kw.replace(/\s+/g, '')));
-  }
-
-  const importantPatterns = [
-    /interface\s+\w+/g,
-    /type\s+\w+/g,
-    /:\s*(?:string|number|boolean|ReactNode)/g,
-    /\?\s*:/g,
-    /'\w+'\s*\|/g,
-    /\|\s*'\w+'/g,
-  ];
-
-  const tokens = new Set<string>();
-  for (const pattern of importantPatterns) {
-    const matches = answer.match(pattern);
-    if (matches) matches.forEach((m) => tokens.add(normalize(m)));
-  }
-
-  if (tokens.size === 0) {
-    const answerLines = normalizedAnswer.split(/[;\n]/).map(normalize).filter(Boolean);
-    const matchCount = answerLines.filter((line) => normalizedCode.includes(line)).length;
-    return matchCount >= Math.ceil(answerLines.length * 0.5);
-  }
-
-  const matchCount = Array.from(tokens).filter((t) => normalizedCode.includes(t)).length;
-  return matchCount >= Math.ceil(tokens.size * 0.8);
 }
 
 /** プレビュータイプを自動判定 */
@@ -319,6 +255,24 @@ export function HighlightedEditor({
   );
 }
 
+/** 判定の結果を、次に何をすればよいかが分かる文にする */
+function resultMessage(result: ChallengeResult, runtimeError: string | null): string {
+  switch (result.status) {
+    case 'correct':
+      return runtimeError === null ? '正解' : `あと少し！必要な語はそろっています。いまは動いていないので、次のエラーの行を直してください: ${runtimeError}`;
+    case 'blank':
+      return `空欄（___）があと${result.remaining}か所残っています。`;
+    case 'short':
+      return '元のコードを残したまま、空欄（___）のところだけを書き換えてください。「リセット」で元に戻せます。';
+    case 'syntax':
+      return `書き方に誤りがあり、まだ動きません。括弧・引用符・タグの閉じ忘れが無いか見てください: ${result.message}`;
+    case 'mismatch':
+      return result.total > 0
+        ? `もう少し！${result.total}つのポイントのうち${result.matched}つが合っています。`
+        : 'もう少し！「ヒントを見る」を押すと、直す場所の手がかりが出ます。';
+  }
+}
+
 /** JSX・CSSなどの結果枠の、最低の高さ（px） */
 const PREVIEW_MIN_HEIGHT = 160;
 
@@ -341,12 +295,14 @@ export default function CodingChallenge({
   const [showAnswer, setShowAnswer] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [matchInfo, setMatchInfo] = useState<{ matched: number; total: number } | null>(null);
+  const [checked, setChecked] = useState<ChallengeResult | null>(null);
+  // 結果枠の中で起きた実行時のエラー（枠から届く）。構文の誤りはchallenge-checkが見つける
+  const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [previewHtml, setPreviewHtml] = useState('');
   // p5は枠（P5Frame）が組み立てるので、打鍵が止まったあとのコードだけを持つ
   const [p5Code, setP5Code] = useState(initialCode);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const frameRef = useRef<HTMLIFrameElement>(null);
 
   // p5かどうかは元のコードで決める。編集中に括弧を1つ消しただけで判定が外れ、結果欄が別物になっていた
   const resolvedType = resolvePreviewType(code, previewType ?? (isP5Sketch(initialCode) ? 'p5' : undefined));
@@ -372,29 +328,32 @@ export default function CodingChallenge({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 結果枠が新しいコードに入れ替わったら、前のコードのエラーは消す
+  useEffect(() => { setRuntimeError(null); }, [previewHtml, p5Code]);
+
+  useEffect(() => {
+    const handle = (event: MessageEvent) => {
+      const message = readPreviewError(event, frameRef.current?.contentWindow);
+      if (message !== null) setRuntimeError(message);
+    };
+    window.addEventListener('message', handle);
+    return () => window.removeEventListener('message', handle);
+  }, []);
+
+  const refreshPreview = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (resolvedType === 'p5') setP5Code(code);
+    else setPreviewHtml(buildPreviewForType(resolvedType, code, css, isDark, resolvedLibs));
+  };
+
   const handleCheck = () => {
-    let correct: boolean;
-    if (validator) {
-      correct = validator(code);
-      setIsCorrect(correct);
-      setMatchInfo(null);
-    } else {
-      correct = fuzzyCheck(code, answer, keywords, initialCode);
-      setIsCorrect(correct);
-      if (!correct && keywords && keywords.length > 0) {
-        const initialLines = initialCode.split('\n').map(l => l.trim());
-        const userLines = code.split('\n').map(l => l.trim());
-        const changedParts = userLines.filter(line => line && !initialLines.includes(line)).join(' ');
-        const compactChanged = changedParts.replace(/\s+/g, '');
-        const matched = keywords.filter((kw) => compactChanged.includes(kw.replace(/\s+/g, ''))).length;
-        setMatchInfo({ matched, total: keywords.length });
-      } else {
-        setMatchInfo(null);
-      }
-    }
+    const next = checkChallenge({ code, answer, previewType: resolvedType, keywords, initialCode, validator });
+    setChecked(next);
+    // 入力してすぐに押しても、いまのコードの結果で判定できるようにする
+    if (preview) refreshPreview();
 
     // 正解時: チャレンジカウントを増加 + 実績チェック
-    if (correct) {
+    if (next.status === 'correct') {
       incrementChallengePassCount();
       setTimeout(() => {
         const newlyUnlocked = checkAchievements();
@@ -405,10 +364,14 @@ export default function CodingChallenge({
     }
   };
 
+  const handleEdit = (value: string) => {
+    setCode(value);
+    setChecked(null);
+  };
+
+  // 最初に押したときは1つ目を出し、続けて押すと次へ進む。最後まで見たら1つ目に戻る
   const handleNextHint = () => {
-    if (hintIndex < hints.length - 1) {
-      setHintIndex((prev) => prev + 1);
-    }
+    if (showHint) setHintIndex((prev) => (prev + 1) % hints.length);
     setShowHint(true);
   };
 
@@ -417,9 +380,11 @@ export default function CodingChallenge({
     setShowAnswer(false);
     setShowHint(false);
     setHintIndex(0);
-    setIsCorrect(null);
-    setMatchInfo(null);
+    setChecked(null);
   };
+
+  // 語がそろっていても、結果枠で動いていないコードは正解にしない
+  const passed = checked?.status === 'correct' && runtimeError === null;
 
   const isP5 = resolvedType === 'p5';
   const isThree = resolvedType === 'threejs';
@@ -452,7 +417,7 @@ export default function CodingChallenge({
             </div>
             <HighlightedEditor
               code={code}
-              onChange={(v) => { setCode(v); setIsCorrect(null); setMatchInfo(null); }}
+              onChange={handleEdit}
             />
           </div>
           {isP5 ? (
@@ -460,6 +425,7 @@ export default function CodingChallenge({
               code={p5Code}
               isDark={isDark}
               title={`プレビュー: ${title}`}
+              onError={setRuntimeError}
               className={canvasFrameClass}
               style={canvasFrameStyle}
             />
@@ -473,6 +439,7 @@ export default function CodingChallenge({
             </div>
             {previewHtml && (
               <iframe
+                ref={frameRef}
                 srcDoc={previewHtml}
                 className={`w-full h-full border-0 ${isThree ? 'block' : ''}`}
                 style={isThree ? undefined : { minHeight: PREVIEW_MIN_HEIGHT }}
@@ -490,33 +457,30 @@ export default function CodingChallenge({
           </div>
           <HighlightedEditor
             code={code}
-            onChange={(v) => { setCode(v); setIsCorrect(null); setMatchInfo(null); }}
+            onChange={handleEdit}
           />
         </div>
       )}
 
-      {/* 結果表示 */}
-      {isCorrect !== null && (
-        <div
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg mb-4 ${
-            isCorrect
-              ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-              : 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300'
-          }`}
-        >
-          {isCorrect ? (
-            <>
-              <CheckCircle2 size={18} />
-              <span className="text-sm font-semibold">正解</span>
-            </>
-          ) : (
-            <>
-              <Code2 size={18} />
-              <span className="text-sm font-semibold">{matchInfo ? `もう少し！キーワードが ${matchInfo.matched}/${matchInfo.total} 含まれています。` : 'もう少し！ヒントを確認してみましょう。'}</span>
-            </>
-          )}
-        </div>
-      )}
+      {/* 結果表示。あとから入る文を読み上げられるよう、入れ物は先に置いておく */}
+      <div role="status">
+        {checked && (
+          <div
+            className={`flex items-start gap-2 px-4 py-2.5 rounded-lg mb-4 ${
+              passed
+                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                : 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300'
+            }`}
+          >
+            {passed ? (
+              <CheckCircle2 size={18} className="mt-px flex-shrink-0" />
+            ) : (
+              <CircleAlert size={18} className="mt-px flex-shrink-0" />
+            )}
+            <span className="text-sm font-semibold break-words min-w-0">{resultMessage(checked, runtimeError)}</span>
+          </div>
+        )}
+      </div>
 
       {/* ヒント */}
       {showHint && hints.length > 0 && (
@@ -552,13 +516,13 @@ export default function CodingChallenge({
           チェックする
         </button>
 
-        {hints.length > 0 && (
+        {hints.length > 0 && !(showHint && hints.length === 1) && (
           <button
             onClick={handleNextHint}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-sm hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
           >
             <Lightbulb size={14} />
-            {showHint && hintIndex < hints.length - 1 ? '次のヒント' : 'ヒントを見る'}
+            {!showHint ? 'ヒントを見る' : hintIndex < hints.length - 1 ? '次のヒント' : '最初のヒントに戻る'}
           </button>
         )}
 

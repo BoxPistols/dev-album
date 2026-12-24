@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-challenge-check",
+    date: "2026-12-24",
+    category: "update",
+    title: "コード問題の判定とヒントを、使いやすく直しました",
+    description:
+      "引用符の種類が違っても正解になり、動かないコードには直す場所のヒントを出します。空欄の残りの数も分かります。クイズの選択肢の並びも見直しました",
+    link: "/training",
+  },
+  {
     id: "2026-12-23-ocean-wave-formula-source",
     date: "2026-12-23",
     title: "海の波のコードを、出典の式と見比べられる書き方にした",

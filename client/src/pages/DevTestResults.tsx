@@ -4,7 +4,7 @@
  * 全 CodingChallenge の fuzzyCheck 正当性を一覧で検証する
  */
 import { useState, useEffect, useCallback } from "react";
-import { fuzzyCheck } from "@/components/CodingChallenge";
+import { fuzzyCheck } from "@/lib/challenge-check";
 import { level1Challenges, type Challenge } from "@/pages/Training";
 import { level2Challenges } from "@/data/training-level2";
 import { level3Challenges } from "@/data/training-level3";

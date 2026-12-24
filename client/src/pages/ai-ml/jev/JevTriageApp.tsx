@@ -696,7 +696,7 @@ export default function Home() {
             />
             <CodingChallenge
               title="シミュレーション: 人の確認に回す条件（Jevは呼ばない）"
-              description="decideの ___ を埋めて、confidenceが低い判定と、緊急度が中間の判定をreviewに回してください。データは上の実測値です。"
+              description="decideの ___ を埋めて、confidenceが0.8より低い判定と、緊急度が中間の判定をreviewに回してください。データは上の実測値です。"
               preview={true}
               initialCode={`// /api/triageが返すのと同じ形の固定データ（シミュレーション用。値は実測）
 const results = [

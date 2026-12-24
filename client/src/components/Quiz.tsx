@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle, HelpCircle, RotateCcw } from 'lucide-react';
+import { orderQuizOptions } from '@/lib/quiz-order';
 
 interface QuizOption {
   label: string;
@@ -12,7 +13,9 @@ interface QuizProps {
   explanation: string;
 }
 
-export default function Quiz({ question, options, explanation }: QuizProps) {
+export default function Quiz({ question, options: written, explanation }: QuizProps) {
+  // 書かれた順のまま出すと正解が2番目に偏るので、並べ替えて出す
+  const options = useMemo(() => orderQuizOptions(question, written), [question, written]);
   const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
 

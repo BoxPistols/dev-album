@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { transform } from 'sucrase';
+import { looksLikeJson, stripJsonComments } from './challenge-check';
 import { STORAGE_FALLBACK_SCRIPT } from './storage-fallback';
 
 /** プレビュー iframe に追加読み込みできる外部ライブラリ */
@@ -88,6 +89,13 @@ function detectComponentName(code: string): string {
  * 元の構文のまま通る。
  */
 const BLANK_DECLARATION = "var ___ = '';";
+
+/**
+ * 結果枠の中で起きたエラーを、親のページへ知らせる処理。枠の中のスクリプトに埋め込む。
+ * コード問題の採点が、動いていないコードを正解にしないために使う（lib/preview-error.ts）
+ */
+const REPORT_ERROR_SCRIPT =
+  "function __reportError(message){try{parent.postMessage({type:'preview-error',message:String(message)},'*');}catch(e){}}";
 
 /**
  * JSX/TSX コードを iframe 用 HTML に変換する
@@ -194,9 +202,11 @@ ${cssCode}
 // 空欄（___）が残っているあいだのエラーは学習者の誤りではないので、赤いエラー文ではなく
 // 「埋めると動く」案内を先に出し、元のメッセージは補足として小さく添える
 var __hasBlanks=${hasBlanks ? 'true' : 'false'};
+${REPORT_ERROR_SCRIPT}
 function __showError(message){
   var root=document.getElementById('root');
   if(!root||root.childElementCount>0)return;
+  __reportError(message);
   var text=String(message).replace(/^Uncaught /,'').replace(/</g,'&lt;');
   if(__hasBlanks){
     root.innerHTML=
@@ -358,7 +368,8 @@ ${STORAGE_FALLBACK_SCRIPT}
 <div id="error"></div>${isR3f ? '\n<div id="root"></div>' : ''}
 <script>
 // 名前の頭に__を付けて、動かすコードの中の関数と重ならないようにする
-function __showError(text) { document.getElementById('error').textContent = text; }
+${REPORT_ERROR_SCRIPT}
+function __showError(text) { __reportError(text); document.getElementById('error').textContent = text; }
 // 下のtryに入らない例外（構文の誤り、動き始めた後の例外、Reactの描画の中の例外）を拾う。
 // ResizeObserverの通知は、大きさを変えた直後に起きる無害なもの
 window.addEventListener('error', function(event) {
@@ -504,9 +515,11 @@ ${STORAGE_FALLBACK_SCRIPT}
 <script>
 var __hasBlanks = ${hasBlanks ? 'true' : 'false'};
 var __failed = false;
+${REPORT_ERROR_SCRIPT}
 function __showError(message) {
   if (__failed) return;
   __failed = true;
+  __reportError(message);
   var el = document.getElementById('__error');
   var text = String(message).replace(/^Uncaught /, '');
   if (__hasBlanks) {
@@ -911,7 +924,10 @@ document.getElementById('terminal').innerHTML = render(${jsonContent});
  * JSON設定ファイルのバリデーション付きプレビュー
  */
 export function buildConfigPreviewHtml(config: string, isDark = true): string {
-  const jsonContent = JSON.stringify(config).replace(/<\//g, '<\\/');
+  const embed = (text: string) => JSON.stringify(text).replace(/<\//g, '<\\/');
+  const jsonContent = embed(config);
+  const isJson = looksLikeJson(config);
+  const withoutComments = embed(stripJsonComments(config));
   const bg = isDark ? '#1e1e2e' : '#fafafa';
   const textColor = isDark ? '#cdd6f4' : '#333';
   const validBg = isDark ? '#1e3a2f' : '#dafbe1';
@@ -938,6 +954,7 @@ export function buildConfigPreviewHtml(config: string, isDark = true): string {
   .status { padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; }
   .valid { background: ${validBg}; color: ${validColor}; border: 1px solid ${validBorder}; }
   .invalid { background: ${invalidBg}; color: ${invalidColor}; border: 1px solid ${invalidBorder}; }
+  .hint { background: ${isDark ? '#313244' : '#f4f4f5'}; color: ${textColor}; border: 1px solid ${isDark ? '#45475a' : '#e4e4e7'}; }
   .key { color: ${keyColorVal}; }
   .string { color: ${stringColorVal}; }
   .number { color: ${numberColor}; }
@@ -952,20 +969,40 @@ export function buildConfigPreviewHtml(config: string, isDark = true): string {
 <pre id="output"></pre>
 <script>
 var raw = ${jsonContent};
-try {
-  var parsed = JSON.parse(raw);
-  document.getElementById('status').innerHTML = '<div class="status valid">\\u2713 Valid JSON</div>';
-  var formatted = JSON.stringify(parsed, null, 2);
-  var highlighted = formatted
-    .replace(/"([^"]+)"\\s*:/g, '<span class="key">"$1"</span>:')
-    .replace(/:\\s*"([^"]*)"(,?)/g, ': <span class="string">"$1"</span>$2')
-    .replace(/:\\s*(\\d+\\.?\\d*)(,?)/g, ': <span class="number">$1</span>$2')
-    .replace(/:\\s*(true|false)(,?)/g, ': <span class="boolean">$1</span>$2')
-    .replace(/:\\s*(null)(,?)/g, ': <span class="null">$1</span>$2')
-    .replace(/([{}\\[\\]])/g, '<span class="bracket">$1</span>');
-  document.getElementById('output').innerHTML = highlighted;
-} catch(e) {
-  document.getElementById('status').innerHTML = '<div class="status invalid">\\u2717 ' + e.message + '</div>';
+var hasBlanks = ${/\b___\b/.test(config)};
+function show(kind, text) {
+  var el = document.createElement('div');
+  el.className = 'status ' + kind;
+  el.textContent = text;
+  document.getElementById('status').appendChild(el);
+}
+function escapeHtml(text) { return text.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function wrap(name, text) { return '<span class="' + name + '">' + escapeHtml(text) + '</span>'; }
+// 文字列・数値・真偽値・括弧に色を付ける。文字列は丸ごと1つとして読むので、時刻やURLの途中は塗らない
+function highlight(text) {
+  var out = '', last = 0, m;
+  var token = /("(?:\\\\.|[^"\\\\])*")(\\s*:)?|(\\b(?:true|false)\\b)|(\\bnull\\b)|(-?\\b\\d+(?:\\.\\d+)?\\b)|([{}\\[\\]])/g;
+  while ((m = token.exec(text))) {
+    out += escapeHtml(text.slice(last, m.index));
+    if (m[1]) out += wrap(m[2] ? 'key' : 'string', m[1]) + (m[2] || '');
+    else out += wrap(m[3] ? 'boolean' : m[4] ? 'null' : m[5] ? 'number' : 'bracket', m[0]);
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(text.slice(last));
+}
+if (${isJson}) {
+  try {
+    var formatted = JSON.stringify(JSON.parse(${withoutComments}), null, 2);
+    show('valid', '\\u2713 JSONとして読めます');
+    document.getElementById('output').innerHTML = highlight(formatted);
+  } catch(e) {
+    if (hasBlanks) show('hint', '空欄（___）を埋めると、JSONとして読めるかを確かめます');
+    else show('invalid', '\\u2717 JSONとして読めません: ' + e.message);
+    document.getElementById('output').textContent = raw;
+  }
+} else {
+  // TOML・YAML・コードなど。JSONの決まりでは調べず、書いたとおりに出す
+  if (hasBlanks) show('hint', '空欄（___）が残っています');
   document.getElementById('output').textContent = raw;
 }
 <\/script>
