@@ -121,8 +121,8 @@ $ claude mcp add -s user my-tool -- npx -y @mcp/my-tool`} language="bash" />
                   { cmd: 'claude mcp login <name>', desc: 'HTTP/SSEサーバのOAuth認証をCLIから実行（logout で解除）' },
                   { cmd: '/mcp', desc: 'セッション内でMCPサーバを管理・OAuth認証' },
                 ].map(item => (
-                  <div key={item.cmd} className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
-                    <code className="text-[var(--claude-primary)] font-bold text-xs min-w-[220px] shrink-0">{item.cmd}</code>
+                  <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
+                    <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[220px] sm:shrink-0">{item.cmd}</code>
                     <span className="text-sm text-muted-foreground">{item.desc}</span>
                   </div>
                 ))}

@@ -193,9 +193,9 @@ GitHub issue $ARGUMENTS をコーディング規約に従って修正してく�
               ].map((item) => (
                 <div
                   key={item.syntax}
-                  className="flex items-start gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50"
+                  className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50"
                 >
-                  <code className="text-[var(--claude-primary)] font-bold text-xs min-w-[140px] shrink-0">
+                  <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[140px] sm:shrink-0">
                     {item.syntax}
                   </code>
                   <span className="text-sm text-muted-foreground">

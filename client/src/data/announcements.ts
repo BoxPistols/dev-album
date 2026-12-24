@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-narrow-width",
+    date: "2026-12-24",
+    title: "スマートフォンの幅で、ページが横に動かないようにした",
+    description:
+      "長いコードや見出しが画面の外へ出ていた21ページを直した。長いコードは枠の中だけが横に動き、行より長い見出しやURLは途中で折り返す。",
+    category: "fix",
+    link: "/react/nextjs-basics/what-is-nextjs",
+  },
+  {
     id: "2026-12-24-react-challenge-results",
     date: "2026-12-24",
     title: "Reactのコード問題すべてに、動く結果を付けた",

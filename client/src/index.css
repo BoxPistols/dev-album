@@ -663,6 +663,18 @@
      truncate / whitespace-nowrap の要素は改行しないため影響を受けない。 */
   body {
     word-break: auto-phrase;
+    /* 1つの文節やURLが行より長いときは、途中で折り返す。横並びの札が1文字まで縮まないように、
+       最小幅を変えないbreak-wordを既定にし、文の入れ物だけをanywhereにする */
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  p,
+  p code {
+    overflow-wrap: anywhere;
+  }
+  :is(td, th) p {
+    overflow-wrap: break-word;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', sans-serif;

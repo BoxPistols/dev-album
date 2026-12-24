@@ -81,7 +81,8 @@ export default function CodeBlock({
   const prismLanguage = resolveLanguage(language);
 
   return (
-    <div ref={rootRef} className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e] text-slate-100 my-4">
+    // w-0とmin-w-full: 長い行の幅を親へ伝えない（段組みやflexの中でも、枠の中だけが横に動く）
+    <div ref={rootRef} className="w-0 min-w-full rounded-lg overflow-hidden border border-border bg-[#1e1e2e] text-slate-100 my-4">
       {/* ヘッダー */}
       {(title || language) && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 bg-[#181825] border-b border-[#313244]">

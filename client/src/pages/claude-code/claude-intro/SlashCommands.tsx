@@ -73,8 +73,8 @@ export default function SlashCommands() {
                   { cmd: '/copy [N]', desc: '最後のアシスタント応答をクリップボードへ。N で N 番目以前を指定可能（例: /copy 2 で 2 つ前）。コードブロック単位の選択も可能。' },
                   { cmd: '/diff', desc: '未コミット差分とターン毎の差分をインタラクティブに表示。左右で git diff と各ターンを切替、上下でファイル間移動。' },
                 ].map(item => (
-                  <div key={item.cmd} className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
-                    <code className="text-[var(--claude-primary)] font-bold text-sm min-w-[160px] shrink-0">{item.cmd}</code>
+                  <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
+                    <code className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[160px] sm:shrink-0">{item.cmd}</code>
                     <span className="text-sm text-muted-foreground">{item.desc}</span>
                   </div>
                 ))}
@@ -133,8 +133,8 @@ export default function SlashCommands() {
                   { cmd: '/terminal-setup', desc: 'Shift+Enter 等のキーバインドをターミナルへインストール。設定が必要なターミナルでのみ表示される（VS Code / Cursor / Devin Desktop（旧 Windsurf）/ Kitty / Alacritty / Zed / Warp / WezTerm など）。' },
                   { cmd: '/heapdump', desc: 'JS ヒープスナップショットとメモリ内訳を ~/Desktop に書き出し（高メモリ使用時の診断用）。' },
                 ].map(item => (
-                  <div key={item.cmd} className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
-                    <code className="text-[var(--claude-primary)] font-bold text-sm min-w-[160px] shrink-0">{item.cmd}</code>
+                  <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
+                    <code className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[160px] sm:shrink-0">{item.cmd}</code>
                     <span className="text-sm text-muted-foreground">{item.desc}</span>
                   </div>
                 ))}
@@ -191,8 +191,8 @@ export default function SlashCommands() {
                   { cmd: '/btw <question>', desc: '会話に追加せず、サイド質問だけを投げる。' },
                   { cmd: '/focus', desc: 'フォーカスビュー（最新プロンプト + ツール呼び出し要約 + 最終応答のみ表示）の切替。fullscreen モード時のみ。' },
                 ].map(item => (
-                  <div key={item.cmd} className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
-                    <code className="text-[var(--claude-primary)] font-bold text-sm min-w-[160px] shrink-0">{item.cmd}</code>
+                  <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
+                    <code className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[160px] sm:shrink-0">{item.cmd}</code>
                     <span className="text-sm text-muted-foreground">{item.desc}</span>
                   </div>
                 ))}

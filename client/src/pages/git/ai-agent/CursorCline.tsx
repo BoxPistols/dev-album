@@ -355,7 +355,7 @@ index.html の内容を確認して`}
             前へ
           </Button>
           <Button className="gap-2" onClick={() => navigate('/git/ai-agent/sub-tools')}>
-            次へ：予備ツール（Gemini CLI / Warp / Antigravity）
+            次へ：予備ツール
             <ArrowRight size={20} />
           </Button>
         </div>
