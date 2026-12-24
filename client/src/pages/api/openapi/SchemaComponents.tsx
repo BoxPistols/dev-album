@@ -200,7 +200,12 @@ paths:
               で必須項目を、そして各種キーワードで制約を表現します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="検証に使うキーワード（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-muted-foreground border-b border-border">

@@ -143,7 +143,12 @@ export default function Caching() {
               「誰がキャッシュしてよいか」を指定します。代表的なものを整理します。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="Cache-Controlの指定と役割（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

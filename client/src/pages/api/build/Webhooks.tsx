@@ -149,7 +149,12 @@ export default function Webhooks() {
               起きたらすぐ反応したい」イベントです。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="イベントと用途の例（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

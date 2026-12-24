@@ -148,7 +148,12 @@ export default function SwaggerUi() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <div
+              className="overflow-x-auto rounded-xl border border-border"
+              tabIndex={0}
+              role="region"
+              aria-label="Swagger UIとRedocの比較（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-muted text-foreground">

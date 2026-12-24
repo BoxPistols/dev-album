@@ -465,7 +465,12 @@ if (error) {
               状態を別々に描き分けます（デザイン章の状態設計と同じ考え方です）。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="4つの状態と画面（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

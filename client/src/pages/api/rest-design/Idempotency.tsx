@@ -167,7 +167,12 @@ export default function Idempotency() {
               下の表で、どのメソッドにべき等キーが要るかを整理します。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="メソッドごとの冪等性（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

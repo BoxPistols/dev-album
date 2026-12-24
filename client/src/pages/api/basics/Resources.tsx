@@ -173,7 +173,7 @@ export default function Resources() {
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 text-sm">
                     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                      <p className="text-xs font-bold text-destructive mb-1">
+                      <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-1">
                         避けたい
                       </p>
                       <code className="text-muted-foreground">{p.bad}</code>
@@ -274,7 +274,12 @@ GET  /users?status=active # アクティブなユーザーだけ`}
               は「ユーザー全体を条件で絞った結果」を指します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="クエリパラメータの用途と書き方（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">

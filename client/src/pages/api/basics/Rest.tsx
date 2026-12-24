@@ -316,7 +316,12 @@ GET    /users        # ユーザー一覧`}
               がどの Level にあるかは分かりません。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="HATEOASと、よくあるREST APIの比較（横スクロールできます）"
+            >
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="border-b border-border">

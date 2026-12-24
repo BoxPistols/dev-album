@@ -136,7 +136,12 @@ export default function DocumentStructure() {
               残りは必要に応じて足していきます。まずは各キーの役割を一望します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="文書のいちばん上に書くキー（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-muted-foreground border-b border-border">
@@ -247,7 +252,12 @@ export default function DocumentStructure() {
               <code>required</code> で必須かどうかを定義します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="パラメータの置き場所（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-muted-foreground border-b border-border">

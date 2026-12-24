@@ -315,7 +315,12 @@ curl https://api.example.com/v1/me \\
               なら「権限がない」と伝えるのが自然な対応だからです。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="401と403の違い（横スクロールできます）"
+            >
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

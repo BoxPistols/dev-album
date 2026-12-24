@@ -307,7 +307,12 @@ X-RateLimit-Reset: 1782547680
               代表的な4方式を比較します。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="数え方の4方式の比較（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">
@@ -364,7 +369,12 @@ X-RateLimit-Reset: 1782547680
               用途に応じて単位を選び、組み合わせることもあります。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="制限をかける単位の比較（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

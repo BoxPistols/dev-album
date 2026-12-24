@@ -150,7 +150,12 @@ export default function HttpMethods() {
               リクエストを冪等に構成することはできます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="メソッドごとの安全性と冪等性の一覧（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">
