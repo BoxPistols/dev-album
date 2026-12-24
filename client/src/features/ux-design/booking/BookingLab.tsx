@@ -163,11 +163,19 @@ export default function BookingLab() {
               <summary className="min-h-11 cursor-pointer rounded py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 日付で進めないとき
               </summary>
-              <p>
-                この画面が受け付けるのは
-                <code className="mx-1 font-mono">2027/01/09</code>
-                だけです。
-              </p>
+              {/* 書き方の問題を直した画面では、ほかの書き方も通る */}
+              {fixes.format ? (
+                <p>
+                  <code className="mr-1 font-mono">1/9</code>
+                  や「1月9日」のように書けます。
+                </p>
+              ) : (
+                <p>
+                  この画面が受け付けるのは
+                  <code className="mx-1 font-mono">2027/01/09</code>
+                  だけです。
+                </p>
+              )}
             </details>
           </div>
           <div role="status">

@@ -50,7 +50,7 @@ function Screen({ colors }: { colors: Paint["colors"] }) {
   return (
     <div
       aria-hidden="true"
-      className="space-y-3 rounded-lg border border-border p-4 text-sm"
+      className="space-y-3 self-start rounded-lg border border-border p-4 text-sm"
       style={{ backgroundColor: "#FFFFFF", color: "#18181B" }}
     >
       <div className="flex items-center gap-4">

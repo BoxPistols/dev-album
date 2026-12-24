@@ -202,7 +202,7 @@ export default function CardSortLab({
             </caption>
             <thead>
               <tr className="border-t border-border text-xs text-muted-foreground">
-                <th className="w-2/5 px-3 py-2 text-left font-medium">
+                <th className="w-[44%] py-2 pl-3 pr-1 text-left font-medium">
                   カード
                 </th>
                 {BOX_INDEXES.map((box) => (
@@ -215,7 +215,10 @@ export default function CardSortLab({
             <tbody>
               {CARDS.map(({ id, label }) => (
                 <tr key={id} className="border-t border-border">
-                  <th scope="row" className="px-3 py-1.5 text-left font-normal">
+                  <th
+                    scope="row"
+                    className="py-1.5 pl-3 pr-1 text-left font-normal"
+                  >
                     {label}
                     {isSplit(id) && (
                       <strong className="block text-xs text-primary">

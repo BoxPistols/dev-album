@@ -464,6 +464,17 @@ describe("状態の扱い", () => {
     expect(field).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("日付の問題を直すと、日付の書き方の案内も変わる", () => {
+    render(<BookingLab />);
+    expect(screen.getByText(/だけです。$/)).toHaveTextContent("2027/01/09");
+    type("希望日", "2027/01/09");
+    press("送信");
+    act(() => vi.advanceTimersByTime(DELAY));
+    check(ISSUES.find(({ id }) => id === "format")?.fix ?? "");
+    expect(screen.getByText(/のように書けます。$/)).toHaveTextContent("1/9");
+    expect(screen.queryByText(/だけです。$/)).not.toBeInTheDocument();
+  });
+
   it("行間を広げても比が変わらないうちは、比が下がった印を付けない", () => {
     render(<GroupingLab />);
     slide("行間", 2);
