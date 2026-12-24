@@ -13,7 +13,7 @@ import type { PayloadSegment, RoutePayload } from "../protocol";
 import type { Recorder, Scope } from "./context";
 import { runIn, track } from "./context";
 import { asPageProps } from "./data";
-import { mergeMetadata, metadataTags, type Metadata, type ResolvedMetadata } from "./metadata";
+import { addMetadata, metadataTags, type Metadata, type ResolvedMetadata } from "./metadata";
 
 /** URLに合ったファイルを、layoutからpageまで順に重ねる */
 
@@ -136,14 +136,15 @@ export function createTree(deps: TreeDeps) {
       return Promise.resolve(made).finally(() => end());
     };
     if (!parts.some(({ exports }) => typeof exports.generateMetadata === "function")) {
-      let meta: ResolvedMetadata = {};
-      for (const part of parts) meta = mergeMetadata(meta, own(part, meta) as Metadata);
-      return metadataTags(meta, JsxRuntime);
+      const done: ResolvedMetadata[] = [];
+      for (const part of parts) addMetadata(done, files, own(part, done.at(-1) ?? {}) as Metadata);
+      return metadataTags(done.at(-1) ?? {}, JsxRuntime);
     }
     const Meta = async () => {
-      let meta: ResolvedMetadata = {};
-      for (const part of parts) meta = mergeMetadata(meta, await track(Promise.resolve(own(part, meta)), scope));
-      return metadataTags(meta, JsxRuntime);
+      const done: ResolvedMetadata[] = [];
+      for (const part of parts)
+        addMetadata(done, files, await track(Promise.resolve(own(part, done.at(-1) ?? {})), scope));
+      return metadataTags(done.at(-1) ?? {}, JsxRuntime);
     };
     return JsxRuntime.jsx(React.Suspense, { fallback: null, children: JsxRuntime.jsx(Meta, {}) });
   }

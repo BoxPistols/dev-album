@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Lightbulb, Monitor, RotateCcw, Server, Undo2, type LucideIcon } from "lucide-react";
+import { Lightbulb, Monitor, RotateCcw, Server, Share2, Undo2, type LucideIcon } from "lucide-react";
 import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
 import { filesWithBlank } from "../core/compile";
 import { applyFiles, sameFiles } from "../core/files";
@@ -9,6 +9,7 @@ import Controls, { hasControls } from "./Controls";
 import DeliveredPanel from "./DeliveredPanel";
 import FilePane from "./FilePane";
 import ServerLog from "./ServerLog";
+import SharePanel from "./SharePanel";
 import StatusStrip from "./StatusStrip";
 import { PANE, TEXT_BUTTON } from "./styles";
 import { useLab, type Files } from "./useLab";
@@ -16,19 +17,22 @@ import { useLab, type Files } from "./useLab";
 const PANELS: { id: PanelId; title: string; Icon: LucideIcon }[] = [
   { id: "server", title: "サーバーの記録", Icon: Server },
   { id: "browser", title: "ブラウザに届いた物", Icon: Monitor },
+  { id: "share", title: "検索とSNSの見え方", Icon: Share2 },
 ];
 
 const firstFile = ({ open, files }: NextSample) => open ?? ("app/page.tsx" in files ? "app/page.tsx" : Object.keys(files)[0]);
 
 /** 動いた場所の記録。タブで、サーバーの側とブラウザの側を切り替える */
-function Panels({ state, initial }: { state: LabState; initial: PanelId }) {
+function Panels({ state, sample: { panel: initial = "server", assets } }: { state: LabState; sample: NextSample }) {
   const id = useId();
   const [shown, setShown] = useState<PanelId>(initial);
+  const panels = PANELS.filter((panel) => panel.id !== "share" || initial === "share");
   const tabs = useRef<Partial<Record<PanelId, HTMLButtonElement | null>>>({});
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next = shown === "server" ? "browser" : "server";
+    const step = event.key === "ArrowRight" ? 1 : panels.length - 1;
+    const next = panels[(panels.findIndex((panel) => panel.id === shown) + step) % panels.length].id;
     setShown(next);
     tabs.current[next]?.focus();
   };
@@ -36,7 +40,7 @@ function Panels({ state, initial }: { state: LabState; initial: PanelId }) {
   return (
     <div className={`${PANE} flex h-96 flex-col lg:h-auto lg:min-h-80 lg:flex-1`}>
       <div role="tablist" aria-label="動いた場所の記録" className="flex border-b border-border bg-muted">
-        {PANELS.map((panel) => (
+        {panels.map((panel) => (
           <button
             key={panel.id}
             ref={(element) => {
@@ -68,7 +72,9 @@ function Panels({ state, initial }: { state: LabState; initial: PanelId }) {
           tabIndex={0}
           className="absolute inset-0 overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
-          {shown === "server" ? <ServerLog log={state.log} build={state.build} /> : <DeliveredPanel state={state} />}
+          {shown === "server" && <ServerLog log={state.log} build={state.build} />}
+          {shown === "browser" && <DeliveredPanel state={state} />}
+          {shown === "share" && <SharePanel state={state} assets={assets} />}
         </div>
       </div>
     </div>
@@ -135,7 +141,7 @@ export default function Workbench({ sample, onState }: { sample: NextSample; onS
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           <BrowserPane lab={lab} files={files} blank={blank} onOpenUrl={(url) => act((session) => session.open(url))} />
-          <Panels state={state} initial={sample.panel ?? "server"} />
+          <Panels state={state} sample={sample} />
         </div>
       </div>
     </div>

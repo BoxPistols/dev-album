@@ -175,7 +175,8 @@ export function drawAsset(asset: LabAsset, delivered?: number): string {
   const width = Math.min(delivered ?? asset.width, asset.width);
   const height = Math.round((asset.height * width) / asset.width);
   const kb = estimateKb(asset, delivered);
-  const size = Math.max(10, Math.round(width / 16));
+  // 小さく並べても読める大きさ。いちばん長い行（13文字ほど）が、幅に収まるところまで大きくする
+  const size = Math.max(10, Math.round(width / 12));
   const lines = [
     asset.label,
     `${width}×${height}`,
@@ -184,7 +185,7 @@ export function drawAsset(asset: LabAsset, delivered?: number): string {
   const texts = lines
     .map(
       (line, i) =>
-        `<text x="50%" y="${50 + (i - 1) * 14}%" text-anchor="middle" dominant-baseline="middle">${escapeXml(line)}</text>`,
+        `<text x="50%" y="${50 + (i - 1) * 18}%" text-anchor="middle" dominant-baseline="middle">${escapeXml(line)}</text>`,
     )
     .join("");
   return `data:image/svg+xml,${encodeURIComponent(

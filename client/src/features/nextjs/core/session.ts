@@ -19,6 +19,7 @@ import type {
   MockApi,
   NextSample,
   Problem,
+  RequestVia,
 } from "./types";
 
 /**
@@ -183,6 +184,17 @@ export class LabSession {
       (p) => p.code === problem.code && p.file === problem.file && p.line === problem.line && p.message === problem.message,
     );
     if (!same) this.set({ problems: [...problems, problem] });
+  }
+
+  /** 画面を作り直すリクエストを送るとき、前の画面で起きた間違いを片付ける。まだ直っていなければ、返事といっしょにまた届く */
+  private forgetProblems(via: RequestVia): void {
+    if (via !== "navigation" && via !== "action") return;
+    const { problems } = this.state;
+    const rest = problems.filter(
+      (problem) =>
+        this.app.problems.includes(problem) || (via === "action" && (problem.warning === true || problem.phase === "browser")),
+    );
+    if (rest.length < problems.length) this.set({ problems: rest });
   }
 
   // ---- 始める・書き換える ----
@@ -540,6 +552,7 @@ export class LabSession {
         break;
       }
       case "request":
+        this.forgetProblems(message.request.via);
         this.ask(message.request);
         break;
       case "dropped":

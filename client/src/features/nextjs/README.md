@@ -86,7 +86,7 @@ export default function Home() {
 | 項目 | 使いどころ |
 |---|---|
 | `files` / `answer` | 仮想のプロジェクトと、答えで変わる分。`answer`の`null`は、そのファイルを消す |
-| `open` / `url` / `panel` | はじめに開くファイル / はじめのURL / はじめに開く下の欄（`"server"`か`"browser"`） |
+| `open` / `url` / `panel` | はじめに開くファイル / はじめのURL / はじめに開く下の欄（`"server"` `"browser"` `"share"`）。`"share"`は検索結果とSNSのカードの見本で、指定した見本だけにタブが出る |
 | `manageFiles` / `templates` | ファイルを足す・名前を変える・消すボタン / 足すときの候補 |
 | `apis` | 外のAPIのまね。`url`の`*`は任意の1区切り。待ち時間と失敗は、学習者が画面で変えられる。`reply`は`(request, 何回目か)`を受け取る |
 | `assets` | `public/`の画像。大きさと色だけを決める。絵の中に、届いた幅と形式が出る |
@@ -110,6 +110,8 @@ export default function Home() {
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
+
+届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
 
 `state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
 
