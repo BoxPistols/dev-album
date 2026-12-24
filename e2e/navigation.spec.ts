@@ -91,3 +91,15 @@ test("今いるページの見出しを検索から選ぶと、その見出し�
     expect(await scrollY(page), `${wait}ms後に戻る`).toBe(6000);
   }
 });
+
+test("見出しに無い語を検索から選ぶと、その語が載っている所に着く", async ({
+  page,
+}) => {
+  const path = "/react/react-basics/components";
+  await page.goto("/go");
+  await page.getByPlaceholder("全マニュアルを検索...").fill("コンポジション");
+  await page.locator(`a[href="${path}#コンポジション"]`).click();
+  const target = page.locator("main .search-highlight");
+  await expect(target).toContainText("コンポジション");
+  await expect(target).toBeInViewport();
+});
