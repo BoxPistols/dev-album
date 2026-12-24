@@ -7,6 +7,7 @@ import StepBadge from "@/components/StepBadge";
 import StepLink from "@/components/StepLink";
 import Quiz from "@/components/Quiz";
 import CodingChallenge from "@/components/CodingChallenge";
+import { tokenThemeStage } from "@/data/reactStages";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
 export default function TokensPractice() {
@@ -946,31 +947,32 @@ Dark                          .dark { ... }`}
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={tokenThemeStage}
               title="CSS 変数でデザイントークンを定義する"
               description="以下の CSS に、デザイントークンの定義を穴埋めしてください。カラー、スペーシング、ボーダー半径、アニメーションの 4 カテゴリを定義します。コメントを参考に適切な値を入力してください。"
               initialCode={`:root {
   /* カラー: Primary（青系） */
-  --color-primary: ____;
+  --color-primary: ___;
 
   /* カラー: Error（赤系） */
-  --color-error: ____;
+  --color-error: ___;
 
   /* スペーシング: 基本単位 16px */
-  --spacing-4: ____;
+  --spacing-4: ___;
 
   /* ボーダー半径: 標準サイズ */
-  --radius-md: ____;
+  --radius-md: ___;
 
   /* アニメーション: 高速な反応 */
-  --duration-fast: ____;
+  --duration-fast: ___;
 }
 
 .dark {
   /* ダークモード: Primary は明るめの青 */
-  --color-primary: ____;
+  --color-primary: ___;
 
   /* ダークモード: Error は明るめの赤 */
-  --color-error: ____;
+  --color-error: ___;
 }`}
               answer={`:root {
   /* カラー: Primary（青系） */
@@ -1005,7 +1007,6 @@ Dark                          .dark { ... }`}
                 "16px",
                 "8px",
                 "150ms",
-                ".dark",
               ]}
               hints={[
                 "Primary カラーはライトモードでは濃い青（#2563EB）、ダークモードでは明るい青（#60A5FA）を使います",

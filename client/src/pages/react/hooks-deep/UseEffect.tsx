@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { fetchStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -811,6 +812,7 @@ const filteredItems = items.filter((item) => item.active);
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={fetchStage}
               title="API からユーザーリストを取得して表示する"
               description="useEffect 内の ___ を埋めてください。AbortController で fetch をキャンセル可能にし、クリーンアップで abort するのがポイントです。"
               initialCode={`function UserList() {

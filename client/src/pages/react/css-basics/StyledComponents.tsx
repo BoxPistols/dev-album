@@ -1159,6 +1159,7 @@ const Box = styled.div<{ $isActive: boolean }>\`
           {/* コーディングチャレンジ */}
           <section>
             <CodingChallenge
+              preview={true}
               title="Props で動的スタイリングする Button を作成"
               description="styled-components の動的スタイルの ___ を埋めてください。Props に応じて背景色とパディングを三項演算子で切り替えます。"
               initialCode={`import styled from 'styled-components';

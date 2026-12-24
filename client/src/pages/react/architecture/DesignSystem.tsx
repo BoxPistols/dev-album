@@ -608,7 +608,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <div>
         <label className="text-sm font-medium">{label}</label>
         <input
-          ref={ref}             {/* 外部から ref を渡せる */}
+          ref={ref}             // 外部からrefを渡せる
           className={\`input \${error ? 'input-error' : ''} \${className ?? ''}\`}
           aria-invalid={!!error}
           aria-describedby={error ? \`\${props.id}-error\` : undefined}

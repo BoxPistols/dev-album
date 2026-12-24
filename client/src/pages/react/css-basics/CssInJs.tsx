@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { vanillaExtractStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1098,6 +1099,7 @@ function Card({ children }) {
           {/* コーディングチャレンジ */}
           <section>
             <CodingChallenge
+              stage={vanillaExtractStage}
               title="CSS-in-JS の概念理解"
               description="vanilla-extract の card スタイルの ___ を埋めてください。CSS プロパティをキャメルケースで書き、擬似セレクタを文字列キーで指定します。"
               initialCode={`import { style } from '@vanilla-extract/css';

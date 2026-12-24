@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { tableScrollStage, tableCardStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1926,10 +1927,11 @@ function UserTable({ users }: { users: User[] }) {
           <section>
             <CodingChallenge
               preview={false}
+              stage={tableScrollStage}
               title="横スクロール + 固定カラムの CSS"
               description="各セレクタの ___ を埋めてください。横スクロール可能なラッパーと、最初のカラムを sticky で固定する CSS を作成します。"
               initialCode={`.table-wrapper {
-  overflow-x: ___; // ← ここを埋める
+  overflow-x: ___; /* ← ここを埋める */
 }
 
 .table-wrapper table {
@@ -1941,7 +1943,7 @@ function UserTable({ users }: { users: User[] }) {
 
 .table-wrapper th:first-child,
 .table-wrapper td:first-child {
-  position: ___; // ← ここを埋める
+  position: ___; /* ← ここを埋める */
   left: 0;
   z-index: 1;
   background: white;
@@ -1978,11 +1980,12 @@ function UserTable({ users }: { users: User[] }) {
           <section>
             <CodingChallenge
               preview={false}
+              stage={tableCardStage}
               title="レスポンシブテーブルのカード化 CSS"
               description="カード化 CSS の ___ を埋めてください。モバイル幅で thead を非表示にし、各行をカード形式に変換します。"
               initialCode={`@media (max-width: 768px) {
   .responsive-table thead {
-    display: ___; // ← ここを埋める（非表示）
+    display: ___; /* ← ここを埋める（非表示） */
   }
 
   .responsive-table tbody tr {
@@ -2000,7 +2003,7 @@ function UserTable({ users }: { users: User[] }) {
   }
 
   .responsive-table tbody td::before {
-    content: ___(data-label); // ← ここを埋める（CSS関数名）
+    content: ___(data-label); /* ← ここを埋める（CSS関数名） */
     font-weight: 600;
   }
 }`}

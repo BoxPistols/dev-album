@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { badgeStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -971,6 +972,7 @@ function TeamPage() {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={badgeStage}
               title="Badge コンポーネントを Props で柔軟にしよう"
               description="BadgeProps の interface を完成させてください。___ の部分を埋めて、color と size をオプショナルなユニオン型の Props として定義しましょう。"
               initialCode={`interface BadgeProps {

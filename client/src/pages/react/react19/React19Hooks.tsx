@@ -5,6 +5,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { actionStateStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -821,6 +822,7 @@ function TodoApp() {
               </InfoBox>
             </div>
             <CodingChallenge
+              stage={actionStateStage}
               title="useActionState でコメント投稿フォームを作成する"
               description="CommentForm の ___ を埋めてください。React 19 の useActionState でフォームアクションの状態管理を行います。"
               initialCode={`import { useActionState } from 'react';

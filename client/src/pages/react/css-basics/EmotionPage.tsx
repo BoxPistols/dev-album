@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { emotionStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -989,6 +990,7 @@ function Portfolio() {
           {/* コーディングチャレンジ */}
           <section>
             <CodingChallenge
+              stage={emotionStage}
               title="Emotion でレスポンシブカードを作成"
               description="レスポンシブカードの ___ を埋めてください。メディアクエリをオブジェクト記法の文字列キーで指定し、768px 以上で padding を変更します。"
               initialCode={`/** @jsxImportSource @emotion/react */

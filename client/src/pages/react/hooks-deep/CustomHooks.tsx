@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { mediaQueryStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -953,6 +954,7 @@ const { data, loading } = useFetch('/api/users');
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={mediaQueryStage}
               title="useMediaQuery カスタム Hook を作成する"
               description="useMediaQuery の ___ を埋めてください。window.matchMedia でメディアクエリを監視し、クリーンアップでリスナーを解除するのがポイントです。"
               initialCode={`function useMediaQuery(query: string): boolean {

@@ -391,48 +391,39 @@ export const Danger: Story = {
             </InfoBox>
 
             <p className="text-muted-foreground my-4 leading-relaxed">
-              args を変えるだけでコンポーネントの見た目がどう変わるか、実際に試してみましょう。
-              下のコードで <code>title</code> や <code>hasImage</code> を編集すると、カードの表示がリアルタイムに変化します。
+              下のコードの<code>args</code>を書き換えると、カードの表示がすぐに変わります。
+              <code>title</code>を長くする、<code>hasImage</code>を<code>false</code>にする、の順に試すと、崩れやすいところが見えます。
             </p>
 
-            <CodePreview previewOnly
-  code={`function ArgsVariationDemo() {
-  const [activeTab, setActiveTab] = React.useState(0);
-  const variants = [
-    { title: 'React 入門ガイド', description: '初心者向けのチュートリアルです。', hasImage: true, imgColor: '#6366f1' },
-    { title: 'CSS Tips', description: 'レスポンシブデザインのコツ', hasImage: false, imgColor: '' },
-    { title: '超長いタイトルのカードで折り返し表示のテストを行う場合はこのように書きます', description: 'エッジケースの確認', hasImage: true, imgColor: '#f59e0b' },
-  ];
-  const tabs = ['画像あり', '画像なし', '長いタイトル'];
-  const v = variants[activeTab];
+            <CodePreview
+              code={`// Storyのargsにあたる値。ここを書き換える
+const args = {
+  title: 'React入門ガイド',
+  description: '初めて書く人向けのチュートリアル',
+  hasImage: true,
+  imgColor: '#6366f1',
+};
+
+function Card({ title, description, hasImage, imgColor }) {
   return (
-    <div style={{ padding: '24px', fontFamily: 'system-ui, sans-serif' }}>
-      <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px' }}>args を切り替えてバリエーション確認</div>
-      {/* タブ */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-        {tabs.map((t, i) => (
-          <button key={i} onClick={() => setActiveTab(i)} style={{ padding: '6px 16px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, border: 'none', cursor: 'pointer', background: activeTab === i ? '#6366f1' : 'var(--bg-muted)', color: activeTab === i ? 'white' : 'var(--text-muted)', transition: 'all 0.2s' }}>{t}</button>
-        ))}
-      </div>
-      {/* カード */}
-      <div style={{ width: '320px', borderRadius: '12px', border: '1px solid var(--border)', overflow: 'hidden', background: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
-        {v.hasImage && <div style={{ height: '160px', background: v.imgColor, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '24px', fontWeight: 700 }}>Image</div>}
-        <div style={{ padding: '16px' }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 700, color: 'var(--text)', lineHeight: 1.4 }}>{v.title}</h3>
-          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.5 }}>{v.description}</p>
-        </div>
-      </div>
-      {/* 現在の args 表示 */}
-      <div style={{ marginTop: '16px', padding: '12px', background: 'var(--bg-muted)', borderRadius: '8px', border: '1px solid var(--border)' }}>
-        <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>現在の args</div>
-        <code style={{ fontSize: '12px', color: '#6366f1' }}>{'{ title: "' + v.title.substring(0, 30) + (v.title.length > 30 ? '...' : '') + '", hasImage: ' + v.hasImage + ' }'}</code>
+    <div style={{ width: '280px', borderRadius: '12px', border: '1px solid var(--border)', overflow: 'hidden', background: 'var(--bg-card)' }}>
+      {hasImage && (
+        <div style={{ height: '120px', background: imgColor }} />
+      )}
+      <div style={{ padding: '16px' }}>
+        <h3 style={{ margin: '0 0 8px', fontSize: '16px' }}>{title}</h3>
+        <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>{description}</p>
       </div>
     </div>
   );
+}
+
+function App() {
+  return <Card {...args} />;
 }`}
-  title="args によるバリエーション管理"
-  language="tsx"
-/>
+              title="argsを書き換えて、カードの表示を変える"
+              language="tsx"
+            />
           </section>
 
           {/* セクション5: play 関数 */}

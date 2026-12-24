@@ -7,6 +7,7 @@ import StepBadge from "@/components/StepBadge";
 import StepLink from "@/components/StepLink";
 import Quiz from "@/components/Quiz";
 import CodingChallenge from "@/components/CodingChallenge";
+import { themeProviderStage } from "@/data/reactStages";
 import ReferenceLinks from "@/components/ReferenceLinks";
 
 export default function DarkModeImpl() {
@@ -991,22 +992,23 @@ grep -rn 'text-\\[#' src/`}
             </h2>
 
             <CodingChallenge
+              stage={themeProviderStage}
               title="ThemeProvider の穴埋め"
-              description="以下のコードの _____ 部分を埋めて、System / Light / Dark の 3 モードに対応した ThemeProvider を完成させてください。getSystemTheme() は OS のカラースキームに基づいて 'light' または 'dark' を返す関数です。"
+              description="以下のコードの ___ 部分を埋めて、System / Light / Darkの3モードに対応したThemeProviderを完成させてください。getSystemTheme() はOSのカラースキームに基づいて 'light' または 'dark' を返す関数です。"
               initialCode={`function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(
-    () => localStorage.getItem('theme') ?? '_____'
+    () => localStorage.getItem('theme') ?? '___'
   );
 
   const setTheme = (newTheme) => {
     setThemeState(newTheme);
-    _____('theme', newTheme);
+    ___('theme', newTheme);
     const resolved =
-      newTheme === 'system' ? _____ : newTheme;
+      newTheme === 'system' ? ___ : newTheme;
     document.documentElement.classList.remove(
       'light', 'dark'
     );
-    document.documentElement.classList._____(resolved);
+    document.documentElement.classList.___(resolved);
   };
 
   return (

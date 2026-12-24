@@ -135,7 +135,7 @@ function ProductList() {
       {/* 子にデータとコールバックを渡す */}
       <FilterPanel
         currentFilter={filter}
-        onFilterChange={setFilter}  {/* 子→親の通知 */}
+        onFilterChange={setFilter}  // 子→親の通知
       />
       <ProductGrid products={filtered} />
     </div>

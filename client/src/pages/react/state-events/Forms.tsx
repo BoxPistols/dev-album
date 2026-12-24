@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { signupStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1022,6 +1023,7 @@ function PracticalForm() {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={signupStage}
               title="バリデーション付きサインアップフォーム"
               description="バリデーション関数の ___ を埋めてください。name は2文字以上、email はメール形式、password は8文字以上を検証します。"
               initialCode={`interface Errors {
