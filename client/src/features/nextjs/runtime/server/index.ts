@@ -132,7 +132,8 @@ export function startServer(
   const problemsTold = new Set<string>();
 
   const tell = (problem: Problem, scope: Scope | null = currentScope()) => {
-    if (scope?.request.quiet) return;
+    // 書き換える前のコードの間違いは、もう直っているかもしれない
+    if (scope && (scope.request.quiet || scope.request.generation !== data.generation())) return;
     const key = `${problem.code}:${problem.file}:${problem.line}:${problem.message}`;
     if (problem.warning && problemsTold.has(key)) return;
     problemsTold.add(key);

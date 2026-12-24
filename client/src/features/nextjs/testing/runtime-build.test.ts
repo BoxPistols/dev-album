@@ -236,6 +236,22 @@ export async function getCount() { "use cache"; cacheTag("count"); return (await
     expect(l.state().text).toBe("new");
   });
 
+  it("途中でやめたビルドの間違いは知らせない", async () => {
+    const page = (value: string) => `export async function generateStaticParams() { await fetch("https://api.example.com/count"); return [{ slug: ${value} }]; }
+export default async function P({ params }: { params: Promise<{ slug: string }> }) { return <p>{(await params).slug}</p>; }`;
+    const l = await open({}, { apis: [{ ...COUNT, delay: 4000 }] });
+    const { session } = l;
+    session.setFiles({ ...l.state().files, "app/blog/[slug]/page.tsx": page("1") });
+    session.build();
+    await pause(80);
+    session.setControl(COUNT.url, { delay: 2000 });
+    session.setFiles({ ...l.state().files, "app/blog/[slug]/page.tsx": page(`"a"`) });
+    session.build();
+    await pause(900);
+    expect(codes(l)).toEqual([]);
+    expect(rows(l)).toEqual(["/blog/a static"]);
+  });
+
   const search = {
     "components/q.tsx": `"use client"; import { useSearchParams } from "next/navigation"; export function Q() { return <b>q={useSearchParams().get("q")}</b>; }`,
     "app/q/page.tsx": `import { Suspense } from "react"; import { Q } from "@/components/q"; export default function P() { return <Suspense fallback={<i>待ち</i>}><Q /></Suspense>; }`,

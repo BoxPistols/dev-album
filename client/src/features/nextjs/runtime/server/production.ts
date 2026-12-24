@@ -275,10 +275,13 @@ export function createProduction(deps: Deps) {
 
   const namesOf = (route: Route): string[] => route.segments.flatMap(({ param }) => param ?? []);
 
+  /** 知らせずに組み立てを止めるエラー */
+  const stopped = (reason: string) => Object.assign(new Error(reason), { digest: "NEXT_STATIC_PARAMS" });
+
   /** 知らせてから、組み立てを止める */
   function stopFor(code: ProblemCode, detail: string, file: string): never {
     deps.tell(makeProblem(code, detail, { file }), null);
-    throw Object.assign(new Error(code), { digest: "NEXT_STATIC_PARAMS" });
+    throw stopped(code);
   }
 
   /** generateStaticParamsを上のlayoutから順に呼び、親の値ごとに、子の値をつなぐ */
@@ -300,6 +303,7 @@ export function createProduction(deps: Deps) {
       const next: GivenParams[] = [];
       for (const parent of list.length > 0 ? list : [{}]) {
         const made = (await runIn(scope, () => run({ params: parent }))) as GivenParams[];
+        if (request.generation !== data.generation()) throw stopped("code changed");
         if (made.length === 0 && deps.cacheComponents()) stopFor("empty-static-params", "", file);
         next.push(...made.map((own) => ({ ...parent, ...own })));
         if (made.length === 0 && list.length > 0) next.push(parent);
@@ -547,7 +551,7 @@ export function createProduction(deps: Deps) {
         return make(match, url, { open, quiet: true });
       })
       .catch(() => null);
-    if (outcome?.kind === "blocked") tellBlocked(outcome, match.route);
+    if (outcome?.kind === "blocked" && request.generation === data.generation()) tellBlocked(outcome, match.route);
   }
 
   return {
