@@ -19,6 +19,7 @@ import {
   readRedirect,
   serverDigest,
 } from "../errors";
+import { inspect } from "../inspect";
 import { fromWire, type JsxRuntime, type ServerLibs } from "../libs";
 import { asModule, Layer, type Component, type ComponentInfo, type JsxSource, type ModuleExports } from "../modules";
 import type {
@@ -212,7 +213,7 @@ export function startServer(
   /** 学習者のコードのconsole。サーバーの記録に出す */
   const labConsole = new Proxy(console, {
     get: (_, level) => (...args: unknown[]) => {
-      const text = args.map((arg) => (typeof arg === "string" ? arg : JSON.stringify(arg))).join(" ");
+      const text = args.map((arg) => (typeof arg === "string" ? arg : inspect(arg))).join(" ");
       recorder.here(currentScope(), { kind: level === "error" ? "error" : "console", text, ms: 0 });
     },
   });

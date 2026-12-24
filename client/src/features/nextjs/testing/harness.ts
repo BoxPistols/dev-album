@@ -30,7 +30,7 @@ const SHARED = [
   "performance", "queueMicrotask", "setTimeout", "structuredClone", "crypto", "File",
 ] as const;
 
-const openServer: SessionDeps["openServer"] = (receive) => {
+export const openServer: SessionDeps["openServer"] = (receive) => {
   const shared = Object.fromEntries(SHARED.map((name) => [name, globalThis[name as keyof typeof globalThis]]));
   let closed = false;
   const context = vm.createContext({
