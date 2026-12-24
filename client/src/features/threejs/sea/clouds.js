@@ -1,4 +1,5 @@
 // ---- 雲：3Dのノイズを空気の層に置き、視線に沿って濃さと明るさを足す ----
+// pcg3は、Mark JarzynskiとMarc Olanoの公開コードpcg3dを写した物（Copyright 2020、MIT License。全文はthreejs/LICENSE-pcg3d.txt）
 const HASH_GLSL = `
   // 整数の演算だけで作る乱数。sinを使う書き方と違い、どのGPUでも同じ模様になる
   uvec3 pcg3(uvec3 v) {

@@ -19,6 +19,7 @@
 | 空気・ちり・オゾンの係数 | `sea/sky.js` | https://raw.githubusercontent.com/sebh/UnrealEngineSkyAtmosphere/183ead5bdacc701b3b626347a680a2f3cd3d4fbd/Application/SkyAtmosphereCommon.cpp | MIT |
 | 粗い形を、細かいノイズで削る雲（Andrew Schneider、2015年の講演） | `sea/clouds.js` | https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/sky_shaders/sky_volumetric_clouds.gdshader | MIT |
 | 雲の中で何度も散る光の近似（Christopher Kullaほか、2013年の講演） | `sea/clouds.js` | https://raw.githubusercontent.com/fpsunflower/ckulla/cec05ec5b328d152d782da039aef87e1e226e052/index.html | 書誌だけを参照 |
+| 整数だけで作る乱数（pcg3d。Mark JarzynskiとMarc Olano、2020年） | `sea/clouds.js`、`island/sky.ts`の`pcg3` | https://raw.githubusercontent.com/markjarzynski/PCG3D/master/pcg3d.hlsl | MIT。コードを写した。写した先にも、著作権の表示とライセンスの全文（`client/src/features/threejs/LICENSE-pcg3d.txt`）を添える |
 
 ## 波と水
 
@@ -63,6 +64,8 @@
 ## 確かめた範囲
 
 - 上の公開コードと部品を、単語や記号の並びで機械的に比べた（続けて14個以上一致した所を調べた）。長く一致したのは、ノイズの5次の曲線（決まった式）、くり返しの書き出し、
-  three.jsのシェーダーの決まった書き方、AgXの係数だけだった。名前だけを変えた写しは、簡単な検査しかしていない
+  three.jsのシェーダーの決まった書き方、AgXの係数だけだった
+- その後、名前を消した並び（26個以上）でも比べ直し、乱数の関数`pcg3`が、一覧に無かった公開コードpcg3dの写しだと分かった。
+  表とライセンスの文を足した。式の書き方まで変えた写しは、この比べ方では見つからない
 - 比べた相手は、この一覧にある物だけになる。一覧に無いコードと偶然似ているかは、調べていない
 - 同梱しているthree.js（`assets/three-*.min.js`）は、MIT Licenseの配布物をそのまま入れてある

@@ -157,6 +157,16 @@ const OCEAN_SOURCES: Source[] = [
     usedBy: [SKY],
   },
   {
+    id: "ocean-pcg3d",
+    title: "Mark JarzynskiとMarc Olano: pcg3d（整数の演算だけで作る乱数。MIT License）",
+    url: `${GITHUB_RAW}/markjarzynski/PCG3D/master/pcg3d.hlsl`,
+    kind: "official-repo",
+    verifiedAt: "2026-12-24",
+    quotes: ["Copyright 2020 Mark Jarzynski & Marc Olano", "v = v * 1664525u + 1013904223u;"],
+    note: "雲の部品のpcg3は、このコードを写している。ライセンスの全文は、リポジトリのclient/src/features/threejs/LICENSE-pcg3d.txtにある",
+    usedBy: [SKY],
+  },
+  {
     id: "ocean-rayleigh",
     title: "Wikipedia: Rayleigh scattering",
     url: "https://en.wikipedia.org/w/index.php?title=Rayleigh_scattering&oldid=1391582550",

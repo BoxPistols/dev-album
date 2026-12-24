@@ -123,6 +123,7 @@ const CLEAR_SKY = /* glsl */ `
     o = vec4(L, 1.0);
   }`;
 
+// pcg3は、Mark JarzynskiとMarc Olanoの公開コードpcg3dを写した物（Copyright 2020、MIT License。全文はthreejs/LICENSE-pcg3d.txt）
 export const HASH_GLSL = /* glsl */ `
   // 整数の演算だけで作る乱数。sinを使う書き方と違い、どのGPUでも同じ模様になる
   uvec3 pcg3(uvec3 v) {
