@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-nextjs-routing-playground",
+    date: "2026-12-24",
+    title: "Next.jsのファイルを書き換えて動かす枠を足した",
+    description:
+      "ページとルーティングのページで、フォルダとファイルを足すとURLが増える様子を、小さなブラウザとサーバーの記録で確かめられる。[slug]、layoutの入れ子、404の画面、リンクの移動も試せる。",
+    category: "feature",
+    link: "/react/nextjs-basics/routing",
+  },
+  {
     id: "2026-12-24-text-contrast",
     date: "2026-12-24",
     title: "読み取りにくかった文字の色を直した",

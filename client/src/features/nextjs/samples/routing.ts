@@ -18,7 +18,7 @@ const ROOT_LAYOUT = `export default function RootLayout({
 export const ROUTING_FOLDERS: NextSample = {
   id: "routing-folders",
   title: "ファイルを足して、URLを増やす",
-  lead: "`app/`の中にフォルダと`page.tsx`を足すと、その道がそのままURLになります。右の小さなブラウザで開いて確かめます。",
+  lead: "`app/`の中にフォルダと`page.tsx`を足すと、その道がそのままURLになります。小さなブラウザで開いて確かめます。",
   files: {
     "app/layout.tsx": ROOT_LAYOUT,
     "app/page.tsx": `import Link from "next/link";
