@@ -20,6 +20,60 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-react-router-lab",
+    date: "2026-12-24",
+    title: "React Routerを、ページの中で動かせるようにした",
+    description:
+      "URL欄のある小さなブラウザで、ルートの追加、aタグとLinkの違い、URLの値の受け取り、共通の枠を試せる。",
+    category: "feature",
+    link: "/react/practice-app/routing",
+  },
+  {
+    id: "2026-12-24-api-states-lab",
+    date: "2026-12-24",
+    title: "APIの返事を選んで、画面の出し分けを試せるようにした",
+    description:
+      "API連携のページで、成功・0件・失敗を切り替えながら、待機中の表示、再読み込み、データの送信を書ける。",
+    category: "update",
+    link: "/react/practice-app/api",
+  },
+  {
+    id: "2026-12-24-portfolio-lab",
+    date: "2026-12-24",
+    title: "ポートフォリオを、自分の名前と作品で組み立てられるようにした",
+    description:
+      "書き換えた名前と作品が次のページの枠にも引き継がれ、絞り込み、詳細ページ、お問い合わせフォームまで作り進められる。",
+    category: "update",
+    link: "/react/practice-app/portfolio",
+  },
+  {
+    id: "2026-12-24-architecture-placement",
+    date: "2026-12-24",
+    title: "ファイルの置き場所を決めると、importの向きが見える図を足した",
+    description:
+      "アーキテクチャの総論で、app・features・sharedのどこに置くかを選ぶと、向きの違反が線と文で分かる。検索の言葉を1つ上の部品へ移し、2つの部品で使う練習も足した。",
+    category: "update",
+    link: "/react/architecture/overview",
+  },
+  {
+    id: "2026-12-24-token-ripple-lab",
+    date: "2026-12-24",
+    title: "色のトークンを1行変えて、部品への広がりを見られるようにした",
+    description:
+      "デザインシステムのページで、付いてくる部品と取り残される部品が分かる。Buttonのpropsの設計も書いて試せる。",
+    category: "update",
+    link: "/react/architecture/design-system",
+  },
+  {
+    id: "2026-12-24-release-desk",
+    date: "2026-12-24",
+    title: "変更を選んで、次のバージョン番号を決める練習を足した",
+    description:
+      "長期運用とチーム開発のページで、修正・機能の追加・破壊的変更を選ぶと、次のバージョンと変更履歴が決まる。古い名前を残したまま、Buttonを新しい名前へ移す練習も足した。",
+    category: "update",
+    link: "/react/architecture/maintenance",
+  },
+  {
     id: "2026-12-24-next15-lab",
     date: "2026-12-24",
     title: "Next.js 15の変更点を、書き換えて確かめられるようにした",
