@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-text-contrast",
+    date: "2026-12-24",
+    title: "読み取りにくかった文字の色を直した",
+    description:
+      "明るいテーマで薄すぎた「対応」「推奨」などの文字と、ほとんど見えなかった一覧の✓を、背景に対して4.5:1以上の濃さにした。暗いテーマで地の色が明るいまま残っていた枠も直した。",
+    category: "fix",
+    link: "/git/markdown-prompt/prompt-engineering",
+  },
+  {
     id: "2026-12-24-git-terminal",
     date: "2026-12-24",
     title: "Gitのコマンドを打てる練習用の端末を足した",

@@ -92,13 +92,13 @@ export default function ExtendedThinking() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
-                { level: 'low', desc: '最小限の推論。短く影響範囲が限定されたタスク向き。', color: 'emerald' },
-                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', color: 'blue' },
-                { level: 'high', desc: '多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', color: 'purple' },
+                { level: 'low', desc: '最小限の推論。短く影響範囲が限定されたタスク向き。', box: 'border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/20', name: 'text-emerald-700 dark:text-emerald-400' },
+                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', box: 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/20', name: 'text-blue-700 dark:text-blue-400' },
+                { level: 'high', desc: '多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', box: 'border-purple-200 dark:border-purple-900 bg-purple-50 dark:bg-purple-950/20', name: 'text-purple-700 dark:text-purple-400' },
               ].map(item => (
-                <div key={item.level} className={`p-4 rounded-xl border border-${item.color}-200 dark:border-${item.color}-900 bg-${item.color}-50 dark:bg-${item.color}-950/20`}>
+                <div key={item.level} className={`p-4 rounded-xl border ${item.box}`}>
                   <div className="flex items-center gap-2 mb-2">
-                    <code className={`font-bold text-${item.color}-700 dark:text-${item.color}-400`}>{item.level}</code>
+                    <code className={`font-bold ${item.name}`}>{item.level}</code>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
