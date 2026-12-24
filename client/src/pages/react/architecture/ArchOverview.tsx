@@ -637,7 +637,11 @@ function AddProductButton() {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (newProduct: Product) =>
-      fetch('/api/products', { method: 'POST', body: JSON.stringify(newProduct) }),
+      fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newProduct),
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] }); // キャッシュ無効化 → 再取得
     },

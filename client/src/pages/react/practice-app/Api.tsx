@@ -478,6 +478,7 @@ export default function TodoApp() {
           }),
         }
       );
+      if (!response.ok) throw new Error('追加失敗');
       const newTodo: Todo = await response.json();
 
       // ローカルの state に追加（APIは仮のIDを返す）

@@ -233,6 +233,11 @@ export default function Button({ children }: ButtonProps) {
 .button-danger {
   background: #b91c1c;
 }
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 `,
   },
   missions: [
@@ -245,7 +250,8 @@ export default function Button({ children }: ButtonProps) {
     },
     {
       id: "disabled",
-      text: "「売り切れ」を、押せない見た目にする。`disabled`も`...props`の中に入っている",
+      text: "「売り切れ」を、押せないボタンにする。`disabled`も`...props`の中に入っていて、渡すと色が薄くなる",
+      note: "薄くしているのは、`src/components/button.css`の`.button:disabled`です。",
       done: ({ html }) => /<button[^>]* disabled[^>]*>売り切れ/.test(html),
       steps: [],
     },

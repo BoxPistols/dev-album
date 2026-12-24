@@ -155,8 +155,8 @@ export default function Header() {
     },
     {
       id: "current",
-      text: "`Link`を`NavLink`に変えて移動する。いまいるページのリンクが太字になる",
-      note: "NavLinkは、いまのURLと合うリンクにaria-current=\"page\"を付けます。読み上げソフトにも、現在地が伝わります。",
+      text: '`Link`を`NavLink`に変えて移動する。いまいるページのリンクに`aria-current="page"`が付き、この枠では太字になる',
+      note: '`aria-current`は、読み上げソフトにも現在地を伝えます。太字は、この枠が付けている見た目です。自分のプロジェクトでは、CSSに`a[aria-current="page"] { font-weight: 700; }`を書くか、`className`の`isActive`で付けます。',
       done: ({ html, visits }) => visits.length > 0 && html.includes('aria-current="page"'),
       steps: [{ click: "トップ" }],
     },

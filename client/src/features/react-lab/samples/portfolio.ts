@@ -1,5 +1,6 @@
 import type { ReactLabState, ReactSample } from "../types";
 import { CARD, CSS, HERO, LINKED_CARD, MAIN_WITH_CSS, PROFILE, PROJECTS, TYPES } from "./portfolio-files";
+import { OFFLINE } from "./shared-files";
 
 const PROFILE_FILE = "src/data/profile.ts";
 const PROJECTS_FILE = "src/data/projects.ts";
@@ -615,7 +616,8 @@ export default function ProjectDetail() {
 const posted = ({ requests }: ReactLabState) => requests.filter(({ method }) => method === "POST");
 const invalidCount = (html: string) => html.split('aria-invalid="true"').length - 1;
 
-const contactForm = (check: string) => `import { useState } from 'react';
+/** sendは、「送信中」にしたあとの、送って結果を画面に出す部分 */
+const contactForm = (send: string) => `import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { validate, type ContactForm } from './lib/validate';
 
@@ -635,8 +637,7 @@ export default function App() {
     if (Object.keys(found).length > 0) return;
 
     setStatus('sending');
-    const response = await fetch('/api/contact', { method: 'POST', body: JSON.stringify(form) });${check}
-    setStatus('done');
+${send}
   };
 
   if (status === 'done') return <p role="status" className="bg-white p-6 text-gray-900">送信しました。ありがとうございます。</p>;
@@ -696,7 +697,12 @@ export const PORTFOLIO_CONTACT: ReactSample = {
   files: {
     "src/main.tsx": MAIN_WITH_CSS,
     "src/index.css": CSS,
-    "src/App.tsx": contactForm(""),
+    "src/App.tsx": contactForm(`    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    });
+    setStatus('done');`),
     "src/lib/validate.ts": validateFile("  // ここに、欄ごとの確認を書く"),
   },
   apis: [
@@ -707,6 +713,7 @@ export const PORTFOLIO_CONTACT: ReactSample = {
       modes: [
         { id: "ok", label: "受け付ける", reply: () => ({ status: 201, json: { ok: true } }) },
         { id: "fail", label: "失敗（500）", reply: () => ({ status: 500, json: { message: "Internal Server Error" } }) },
+        OFFLINE,
       ],
     },
   ],
@@ -741,8 +748,8 @@ export const PORTFOLIO_CONTACT: ReactSample = {
     },
     {
       id: "failed",
-      text: "下で「失敗（500）」を選んで送ると、送れていないのに「送信しました」と出る。`src/App.tsx`で`response.ok`を確かめ、`setStatus('failed')`に進める",
-      note: "書いた文字はそのまま残るので、もう一度押すだけで送り直せます。",
+      text: "下で「失敗（500）」を選んで送ると、送れていないのに「送信しました」と出る。`src/App.tsx`で、`fetch`から`setStatus('done')`までを`try`で囲む。`response.ok`が`false`なら`throw`し、`catch`で`setStatus('failed')`を呼ぶ",
+      note: "書いた文字はそのまま残るので、もう一度押すだけで送り直せます。`catch`は返事が届かないときも受け取るので、「通信が切れている」でも同じ文が出ます。",
       done: (state) => posted(state).at(-1)?.status === 500 && state.text.includes("送信できませんでした") && !state.text.includes("送信しました"),
       steps: [
         { api: "/api/contact", mode: "fail" },
@@ -758,10 +765,16 @@ export const PORTFOLIO_CONTACT: ReactSample = {
   if (!form.email.trim()) errors.email = 'メールアドレスを書いてください';
   else if (!form.email.includes('@')) errors.email = 'name@example.comのように、@を含む形で書いてください';
   if (!form.message.trim()) errors.message = '内容を書いてください';`),
-    "src/App.tsx": contactForm(`
-    if (!response.ok) {
+    "src/App.tsx": contactForm(`    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      setStatus('done');
+    } catch {
       setStatus('failed');
-      return;
     }`),
   },
   note: "Tailwind CSSは本物です。送信先はこの枠の中にあり、書いた内容は外へ送りません。",

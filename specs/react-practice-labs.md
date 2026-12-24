@@ -3,7 +3,7 @@
 ## 概要
 Reactマニュアルの「実践アプリ制作」5ページと「アーキテクチャ」3ページに、書き換えて動かす枠と、置き場所・バージョン番号を操作で確かめる図を置く。
 実践アプリ制作はNext.jsではなくVite＋Reactの制作なので、`specs/nextjs-hands-on.md`の模擬環境とは別に、ブラウザだけで動く小さなプロジェクトの枠（ReactLab）を作る。
-既存の本文は変えない。Next.jsの応用のページ（Next.js 15・16・PPR）の見本は、`specs/nextjs-hands-on.md`の決まりに従う。
+既存の本文は、誤りの訂正のほかは変えない。Next.jsの応用のページ（Next.js 15・16・PPR）の見本は、`specs/nextjs-hands-on.md`の決まりに従う。
 
 ## 要件
 - F1: `src/main.tsx`から始まるプロジェクトのファイルを書き換えると、手が止まったところで動き直し、小さなブラウザに出る
@@ -27,7 +27,7 @@ Reactマニュアルの「実践アプリ制作」5ページと「アーキテ�
 4. `fetch`は、見本に書いた返事を、決めた時間のあとに返す。外への通信は起こさない
 5. 親の`core/session.ts`が、履歴・通信・画面の様子を1つの`ReactLabState`にまとめ、表示とミッションの判定はこれだけを見る
 
-枠の守りは、`specs/nextjs-hands-on.md`の「枠の守り」と同じ部品（`features/nextjs/runtime/browser/outer.ts`・`listen.ts`）を使う。`location.href`の書き換えや`location.reload()`は、`<a>`と同じく枠の中で文書ごと作り直す。
+枠の守りは、`specs/nextjs-hands-on.md`の「枠の守り」と同じ部品（`features/nextjs/runtime/browser/outer.ts`・`listen.ts`）を使う。`location.href`の書き換えや`location.reload()`は、`<a>`と同じく枠の中で文書ごと作り直す。履歴は本物と同じで、`location.reload()`では増えず、`location.replace()`ではいまの1つが置き換わる。
 
 React Routerは`scripts/build-react-router.mjs`が`client/public/vendor/`に書き出す。バージョンを上げるときは、このスクリプトを回して`vendor.json`といっしょにcommitする。
 
@@ -38,11 +38,13 @@ React Routerは`scripts/build-react-router.mjs`が`client/public/vendor/`に書�
 - 出典は`client/src/data/sources-react-practice.ts`
 
 ## エッジケース
-- 組み立てられないコード → 前の画面を残し、間違いの場所と直し方を出す
+- 組み立てられないコード → 前の画面を残し、間違いの場所と直し方を出す。直すまでは、画面を開き直しても知らせを残し、書いた内容を保存せず、ミッションの判定もしない
+- 返事が届かないのに、受け止める`catch`が無い → 名前や値ではなく、`try`と`catch`で囲む形を案内する
 - 受け持ちの無いURLへの`fetch` → 404を返し、通信の一覧に出す
 - 動いたのに画面に何も出ない（合う`Route`が無い、`return`が無い）→ エラーではないが、見る所を文で出す
-- `useEffect`の書き方で通信が終わらない → 25回で止めて、依存配列を見直す案内を出す
-- 外のサイトへのリンク → 開かず、開かない理由を出す
+- 依存配列の書き忘れや、`async`を付けた部品で通信が終わらない → 25回で止めて、直し方を出す
+- `async`を付けた部品 → サーバーの部品の話はせず、`useEffect`の中で読む形を案内する
+- 外のサイトへのリンク → 開かず、開かない理由を出す。URL欄の無い枠では、いまの様子の欄に出す。次に画面を移ると消える
 - localStorageが使えないブラウザ → 引き継ぎをせず、そのページの中だけで動く
 - 使う側に届かない変更（docs）だけを選ぶ → 番号を変えず、変更履歴も作らない
 - 1つの機能しか使わないファイルを`shared`に置く → 違反にはせず、置き場所の見直しを案内する
@@ -57,6 +59,7 @@ React Routerは`scripts/build-react-router.mjs`が`client/public/vendor/`に書�
 ## 本物との違い
 - 履歴はURL欄につないだ物で、読者のブラウザのURLは変わらない
 - 待ち時間は、説明のための値
+- 余白や、いまいるページのリンクの太字などは、枠が足している見た目（`features/nextjs/ui/base-css.ts`）。ミッションの文で見た目に触れるときは、見本のCSSに書くか、枠の見た目だと断る
 - `src/main.tsx`は、Viteのひな形にある`StrictMode`で囲まない。手元の開発では`useEffect`の通信が2回起きることを、APIの枠に書く
 - 型の間違いは調べない。`vite build`や`tsc`の結果とは異なることがある
 - ブラウザの部品の無限ループは、ページの操作も止める（ほかのプレビューと同じ）

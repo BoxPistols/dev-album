@@ -103,6 +103,15 @@ describe("画面の移動", () => {
     await lab.run({ click: "外" });
     expect(lab.state()).toMatchObject({ url: "/", outside: "https://example.com" });
   });
+
+  it("外のサイトの知らせは、枠の「前の画面へ戻る」で移ると消える", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "リンク" });
+    await lab.run({ click: "外" });
+    expect(lab.state().outside).toBe("https://example.com");
+    await lab.run({ back: true });
+    expect(lab.state()).toMatchObject({ url: "/", outside: null });
+  });
 });
 
 const FETCHING = `import { useEffect, useState } from 'react';
@@ -168,6 +177,23 @@ describe("間違いの説明", () => {
     expect(lab.state().problems).toMatchObject([{ code: "missing-key", warning: true, line: 2 }]);
     expect(lab.state().text).toBe("1 2");
   });
+
+  it("asyncを付けた部品には、サーバーの部品ではなく、useEffectの中で読む形を案内する", async () => {
+    await open("export default async function App() {\n  return <p>a</p>;\n}\n");
+    const [problem] = lab.state().problems;
+    expect(problem.code).toBe("async-client");
+    expect(problem.hint).toContain("useEffect");
+    expect(problem.hint).not.toContain("サーバー");
+  });
+
+  it("asyncを付けた部品の中の通信が止まらないときも、asyncを外すことを案内する", async () => {
+    await open(
+      "export default async function App() {\n  const res = await fetch('/api/items');\n  const { name } = await res.json();\n  return <p>{name}</p>;\n}\n",
+      { apis },
+    );
+    const loop = lab.state().problems.find(({ code }) => code === "request-loop");
+    expect(loop?.hint).toContain("async");
+  });
 });
 
 describe("枠の外", () => {
@@ -191,6 +217,21 @@ export default function App() {
     await lab.run({ click: "数0" });
     expect(lab.state()).toMatchObject({ url: "/items/7", canGoBack: true });
     expect(lab.state().visits.at(-1)?.via).toBe("document");
+  });
+
+  it("location.reload()は履歴を増やさず、location.replace()はいまの履歴を置き換える", async () => {
+    await open(ROUTED.replace("setCount(count + 1)", "window.location.reload()"));
+    await lab.run({ click: "数0" });
+    expect(lab.state()).toMatchObject({ url: "/", canGoBack: false, visits: [{ url: "/", via: "document" }] });
+
+    lab.session.close();
+    await open(ROUTED.replace("setCount(count + 1)", "window.location.replace('/items/7')"));
+    await lab.run({ click: "リンク" });
+    await lab.run({ click: "数0" });
+    expect(lab.state()).toMatchObject({ url: "/items/7", canGoBack: true, canGoForward: false });
+    expect(lab.state().visits.at(-1)?.via).toBe("document");
+    await lab.run({ back: true });
+    expect(lab.state()).toMatchObject({ url: "/", canGoBack: false, canGoForward: true });
   });
 
   it("親のページからではない知らせには、従わない", async () => {

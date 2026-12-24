@@ -5,6 +5,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import nextVendor from "@/features/nextjs/vendor.json";
 import { pageHtml } from "../core/page-html";
 import { LabSession, type SessionDeps } from "../core/session";
+import { metMissions } from "../core/status";
 import runtime from "../runtime/entry.ts?iife";
 import type { ReactLabState, ReactSample, Step } from "../types";
 import vendor from "../vendor.json";
@@ -122,7 +123,7 @@ export async function openLab(sample: ReactSample, speed = 0.05): Promise<TestLa
 
   const achieved = new Set<string>();
   // 画面と同じく、途中の様子でも達成を判定する
-  session.subscribe((now) => sample.missions.forEach(({ id, done }) => done(now) && achieved.add(id)));
+  session.subscribe((now) => metMissions(sample.missions, now).forEach((id) => achieved.add(id)));
   return {
     session,
     state,

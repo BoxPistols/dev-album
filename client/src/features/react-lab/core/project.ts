@@ -25,7 +25,13 @@ export interface Project {
   tailwind: string;
 }
 
-function explain(problem: Problem): Problem {
+/** サーバーの部品が無いなど、Next.jsと違うところの直し方に差し替える */
+export function explain(problem: Problem): Problem {
+  if (problem.code === "async-client")
+    return { ...problem, hint: "部品には、asyncを付けられません。asyncを外し、データはuseEffectの中で読んで、useStateに入れます。" };
+  // 返事が届かないときに、runtime/api.tsのfetchが投げる文
+  if (problem.message === "Failed to fetch")
+    return { ...problem, hint: "返事が届きませんでしたが、失敗を受け止める所がありません。fetchをtryで囲み、catchの中でエラーの文を出します。" };
   if (problem.code !== "package-missing") return problem;
   const spec = /resolve '([^']+)'/.exec(problem.message)?.[1] ?? "";
   return {

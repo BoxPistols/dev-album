@@ -37,12 +37,12 @@ export function startPage(
   const here = () => router?.url() ?? config.entries[config.index];
 
   /** 画面ごと読み込み直して開く。外のサイトなら、開かずに知らせる */
-  const leave = (href: string) => {
+  const leave = (href: string, replace = false) => {
     const url = insideUrl(href, here());
-    post(url === null ? { type: "outside", url: href } : { type: "leave", url });
+    post(url === null ? { type: "outside", url: href } : { type: "leave", url, replace });
   };
   const outer = createOuter(
-    { origin: ORIGIN, url: here, open: leave, reload: () => post({ type: "leave", url: here() }) },
+    { origin: ORIGIN, url: here, open: leave, reload: () => post({ type: "leave", url: here(), replace: true }) },
     { fetch: api.fetch },
   );
 

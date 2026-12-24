@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { API_RETRY } from "../samples/api";
+import { API_RETRY, API_STATES } from "../samples/api";
+import { KEEP_OLD_NAME } from "../samples/architecture";
 import { ROUTING_ROUTES } from "../samples/routing";
 import { openLab, type TestLab } from "../testing/harness";
 import type { ReactSample } from "../types";
+import type { LabSession } from "./session";
 import { isEmptyScreen } from "./status";
 
 let lab: TestLab | undefined;
@@ -42,5 +44,55 @@ export default function App() {
 `,
     });
     expect(state().problems[0]?.code).toBe("request-loop");
+  });
+
+  it.each<[string, (session: LabSession) => void]>([
+    ["再読み込み", (session) => session.reload()],
+    ["APIの返事の切り替え", (session) => session.setMode("/api/users", "empty")],
+    ["URL欄", (session) => session.open("/about")],
+  ])("組み立てられないコードのまま、%sで画面を開き直しても、知らせは消えない。直すと消える", async (_, reopen) => {
+    const { session, settle, state } = await start(API_STATES);
+    const good = state().files;
+    session.setFiles({ ...good, "src/App.tsx": "export default function App() {\n  return <p>a</div>;\n}\n" });
+    const { problems } = state();
+    expect(problems).toMatchObject([{ code: "jsx-close", line: 2 }]);
+    reopen(session);
+    await settle();
+    expect(state().html).not.toBe("");
+    expect(state().problems).toEqual(problems);
+    session.setFiles(good);
+    await settle();
+    expect(state().problems).toEqual([]);
+  });
+
+  it("組み立てられないコードの間は、残っている前の画面を見て、ミッションを達成にしない", async () => {
+    const { achieved, run, state } = await start(KEEP_OLD_NAME, KEEP_OLD_NAME.files);
+    const [app, button] = ["src/App.tsx", "src/components/Button.tsx"];
+    await run({ edit: { [button]: KEEP_OLD_NAME.answer[button] } });
+    expect([...achieved]).toEqual(["alias"]);
+    await run({ edit: { [app]: KEEP_OLD_NAME.files[app].replace('variant="primary"', 'variant="') } });
+    expect(state().problems[0]?.phase).toBe("build");
+    expect(state().html).toContain("保存する");
+    expect([...achieved]).toEqual(["alias"]);
+    await run({ edit: { [app]: KEEP_OLD_NAME.answer[app] } });
+    expect([...achieved]).toEqual(["alias", "move"]);
+  });
+
+  it("返事が届かないのに受け止める所が無いときは、tryとcatchで囲むことを案内する", async () => {
+    const { run, state } = await start(API_STATES, {
+      "src/App.tsx": `import { useEffect, useState } from 'react';
+
+export default function App() {
+  const [error, setError] = useState<Error | null>(null);
+  useEffect(() => {
+    fetch('/api/users').catch(setError);
+  }, []);
+  if (error) throw error;
+  return <p>一覧</p>;
+}
+`,
+    });
+    await run({ api: "/api/users", mode: "offline" });
+    expect(state().problems[0]).toMatchObject({ message: "Failed to fetch", hint: expect.stringContaining("catch") });
   });
 });

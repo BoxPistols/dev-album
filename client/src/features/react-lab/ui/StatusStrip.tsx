@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Loader2, PenLine } from "lucide-react";
 import InlineCode from "@/features/nextjs/ui/InlineCode";
 import { ProblemNote } from "@/features/nextjs/ui/StatusStrip";
+import { moveText } from "../core/describe";
 import { emptyHint, isEmptyScreen } from "../core/status";
 import type { ReactLabState } from "../types";
 
@@ -18,6 +19,8 @@ export default function StatusStrip({
   singlePage: boolean;
   onOpen: (file: string) => void;
 }) {
+  // URL欄のある枠では、小さなブラウザの下に出る
+  const outside = singlePage && state.outside !== null;
   const [problem] = [...state.problems].sort((a, b) => Number(a.warning ?? false) - Number(b.warning ?? false));
   return (
     <div role="status" className="min-h-[10.5rem] space-y-1 rounded-xl border border-border bg-card p-3 lg:min-h-[8.5rem]">
@@ -48,11 +51,14 @@ export default function StatusStrip({
             )}
             {state.loading ? "動かしています" : "動いています"}
           </p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            書き換えると、手が止まったところで動かし直します。間違いがあれば、ファイルと行番号といっしょにここへ出ます
-          </p>
+          {!outside && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              書き換えると、手が止まったところで動かし直します。間違いがあれば、ファイルと行番号といっしょにここへ出ます
+            </p>
+          )}
         </>
       )}
+      {outside && <p className="break-words text-sm leading-relaxed text-foreground">{moveText(state)}</p>}
     </div>
   );
 }

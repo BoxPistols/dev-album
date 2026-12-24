@@ -1,7 +1,7 @@
 import type { Problem } from "@/features/nextjs/core/types";
 import type { FromPage, ToPage } from "../runtime/protocol";
 import type { ApiMode, Files, LabApi, PageConfig, ReactLabState, ReactSample, SentRequest, VisitVia } from "../types";
-import { buildProject, type Project } from "./project";
+import { buildProject, explain, type Project } from "./project";
 
 /** 練習枠の進行役。コードの変換、画面の開き直し、履歴、APIの返事を受け持つ */
 
@@ -28,7 +28,7 @@ const LOOP_PROBLEM: Problem = {
   phase: "browser",
   code: "request-loop",
   message: `fetch was called more than ${REQUEST_LIMIT} times`,
-  hint: "通信が止まらないので、返事を止めました。useEffectの2つ目の引数に[]を渡すと、はじめの1回だけ動きます。",
+  hint: "通信が止まらないので、返事を止めました。通信をuseEffectの中に書き、2つ目の引数に[]を渡すと、はじめの1回だけ動きます。部品にasyncを付けているときは、外します。",
 };
 
 const CRASHED: Problem = {
@@ -76,6 +76,8 @@ export class LabSession {
   private state: ReactLabState;
   private listeners = new Set<(state: ReactLabState) => void>();
   private project: Project | null = null;
+  /** いまのコードが組み立てられないときの間違い。画面は前のコードで動くので、開き直してもこれを知らせ続ける */
+  private broken: readonly Problem[] = [];
   private page: Page | null = null;
   private entries: Entry[];
   private index = 0;
@@ -107,10 +109,12 @@ export class LabSession {
   setFiles(files: Files): void {
     const project = buildProject(files);
     if (project.problems.some(({ warning }) => !warning)) {
+      this.broken = project.problems;
       this.set({ files, problems: project.problems, loading: false });
       return;
     }
     this.project = project;
+    this.broken = [];
     this.set({ files });
     this.load();
   }
@@ -122,6 +126,12 @@ export class LabSession {
   }
 
   reload(): void {
+    this.load("document");
+  }
+
+  /** いまの履歴を置き換えて開く */
+  private replace(url: string): void {
+    this.entries[this.index] = { url: normalize(url), document: this.document };
     this.load("document");
   }
 
@@ -180,7 +190,7 @@ export class LabSession {
       seen: [],
       clicks: [],
       requests: [],
-      problems: project.problems,
+      problems: this.broken.length > 0 ? this.broken : project.problems,
       outside: null,
       ...(via && { visits: [...this.state.visits, { url, via }], before: this.state.text }),
     });
@@ -211,7 +221,8 @@ export class LabSession {
         this.moved(message);
         break;
       case "leave":
-        this.open(message.url);
+        if (message.replace) this.replace(message.url);
+        else this.open(message.url);
         break;
       case "outside":
         this.set({ outside: message.url });
@@ -223,7 +234,7 @@ export class LabSession {
         this.request(message);
         break;
       case "problem":
-        this.set({ loading: false, problems: [...state.problems, message.problem] });
+        this.set({ loading: false, problems: [...state.problems, explain(message.problem)] });
         break;
       case "crashed":
         this.set({ loading: false, problems: [CRASHED] });
@@ -242,6 +253,7 @@ export class LabSession {
       ...this.ends(),
       visits: [...this.state.visits, { url, via: action === "POP" ? "back" : "link" }],
       before: this.state.text,
+      outside: null,
     });
   }
 

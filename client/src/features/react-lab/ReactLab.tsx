@@ -5,6 +5,7 @@ import InlineCode from "@/features/nextjs/ui/InlineCode";
 import Missions from "@/features/nextjs/ui/Missions";
 import { useAchieved } from "@/features/nextjs/ui/useAchieved";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import { metMissions } from "./core/status";
 import type { ReactLabState, ReactSample } from "./types";
 
 // 変換の道具とReactの準備は大きいので、枠が画面に近づいてから読み込む
@@ -27,7 +28,7 @@ export default function ReactLab({ sample }: { sample: ReactSample }) {
   const achieved = useAchieved(met);
   const judge = useCallback(
     (state: ReactLabState) => {
-      const now = sample.missions.filter(({ done }) => done(state)).map(({ id }) => id);
+      const now = metMissions(sample.missions, state);
       setMet((before) => (before.join() === now.join() ? before : now));
     },
     [sample],

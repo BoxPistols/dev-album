@@ -1,5 +1,5 @@
 import type { ApiMode, ReactLabState, ReactSample } from "../types";
-import { MAIN } from "./shared-files";
+import { MAIN, OFFLINE } from "./shared-files";
 
 const USERS = [
   { id: 1, name: "田中 花子", job: "デザイナー" },
@@ -9,7 +9,6 @@ const USERS = [
 
 const SUCCESS: ApiMode = { id: "success", label: "成功（3件）", reply: () => ({ json: USERS }) };
 const FAILURE: ApiMode = { id: "failure", label: "失敗（500）", reply: () => ({ status: 500, json: { message: "Internal Server Error" } }) };
-const OFFLINE: ApiMode = { id: "offline", label: "通信が切れている", reply: () => ({ offline: true }) };
 
 const API_NOTE = "通信は外へ出さず、用意した返事をこの枠の中で返しています。返事までの時間は、待っている様子を見るための値です。Viteのひな形は`StrictMode`で囲まれているので、手元で開発している間は、はじめの通信が2回起きます。";
 
@@ -321,9 +320,16 @@ export default function App() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/api/todos')
-      .then((response) => response.json())
-      .then(setTodos);
+    async function load() {
+      try {
+        const response = await fetch('/api/todos');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        setTodos(await response.json());
+      } catch {
+        setError('一覧を読み込めませんでした');
+      }
+    }
+    load();
   }, []);
 
   const addTodo = async (event: FormEvent) => {
@@ -370,13 +376,15 @@ export default function App() {
           label: "追加だけ失敗",
           reply: ({ method }) => (method === "POST" ? { status: 500, json: { message: "Internal Server Error" } } : { json: [{ id: 1, title: "見積もりを送る" }] }),
         },
+        OFFLINE,
       ],
     },
   ],
   missions: [
     {
       id: "send",
-      text: "`method: 'POST'`と、`body: JSON.stringify({ title })`を付けて送る。「通信の記録」に、書いた文字が出る",
+      text: "`method: 'POST'`、`headers: { 'Content-Type': 'application/json' }`、`body: JSON.stringify({ title })`を付けて送る。「通信の記録」に、書いた文字が出る",
+      note: "`Content-Type`は、送る内容がJSONだと伝えるヘッダーです。付けないと、中身を読まないサーバーがあります。",
       done: ({ requests }) => requests.some(({ method, body }) => method === "POST" && sentTitle(body) !== null),
       steps: [{ fill: "やること", value: "写真を選ぶ" }, { click: "追加" }],
     },
@@ -392,8 +400,8 @@ export default function App() {
     },
     {
       id: "keep",
-      text: "「追加だけ失敗」を選んで送る。エラーの文を出し、書いた文字を入力欄に残す",
-      note: "消してしまうと、同じ文をもう一度書くことになります。成功してから空にします。",
+      text: "「追加だけ失敗」を選んで送る。`response.ok`が`false`なら`throw`し、`catch`でエラーの文を出す。書いた文字は、入力欄に残す",
+      note: "成功する前に空にすると、同じ文をもう一度書くことになります。`catch`は返事が届かないときも受け取るので、「通信が切れている」でも同じ文が出ます。",
       done: ({ requests, html }) => {
         const post = requests.find(({ method, status }) => method === "POST" && status === 500);
         const title = post && sentTitle(post.body);
@@ -417,26 +425,34 @@ export default function App() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/api/todos')
-      .then((response) => response.json())
-      .then(setTodos);
+    async function load() {
+      try {
+        const response = await fetch('/api/todos');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        setTodos(await response.json());
+      } catch {
+        setError('一覧を読み込めませんでした');
+      }
+    }
+    load();
   }, []);
 
   const addTodo = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
-    const response = await fetch('/api/todos', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title }),
-    });
-    if (!response.ok) {
+    try {
+      const response = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title }),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const added: Todo = await response.json();
+      setTodos((current) => [added, ...current]);
+      setTitle('');
+    } catch {
       setError('追加できませんでした。もう一度「追加」を押してください');
-      return;
     }
-    const added: Todo = await response.json();
-    setTodos((current) => [added, ...current]);
-    setTitle('');
   };
 
   return (
