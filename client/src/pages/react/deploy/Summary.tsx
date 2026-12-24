@@ -94,7 +94,7 @@ export default function Summary() {
         <section className="mt-8">
           <h2 className="text-2xl font-bold text-foreground mb-4">腕試し: 小さなお店を直す</h2>
           <p className="text-foreground/80 mb-4 leading-relaxed">
-            部品の動く場所、動的なページ、ファイルの名前の決まりを、1つのアプリの中で使います。どこから直しても構いません。
+            部品の動く場所、動的なページ、ファイルの名前の決まりを、1つのアプリの中で使います。まず1つ目を直すと、画面が出ます。残りの2つは、どちらからでも構いません。
           </p>
           <NextPlayground sample={FINAL_REPAIR} />
           <p className="mt-4 text-sm text-foreground/80 leading-relaxed">

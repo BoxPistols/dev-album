@@ -68,7 +68,7 @@ export const QUESTIONS: readonly Question[] = [
   },
 ];
 
-/** 「Yes, use recommended defaults」を選んだときの答え */
+/** 「Yes, use recommended defaults」を選んだときの答え。本物は、ここで聞かないAgent feedbackもYesにする */
 export const DEFAULTS: Answers = {
   typescript: "yes",
   linter: "eslint",

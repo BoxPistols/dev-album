@@ -397,8 +397,9 @@ export function unevenBrace(css: string): { heading: string | null; line: number
   const last = opened.at(-1);
   if (last === undefined) return null;
   const start = Math.max(...["{", "}", ";"].map((mark) => bare.lastIndexOf(mark, last - 1))) + 1;
-  const heading = css.slice(start, last);
-  return { heading: heading.trim(), line: lineAt(last - heading.trimStart().length) };
+  // すぐ上のコメントを見出しに入れないように、始まりはコメントを消した側で探す
+  const at = last - bare.slice(start, last).trimStart().length;
+  return { heading: css.slice(at, last).trim(), line: lineAt(at) };
 }
 
 /** 閉じ忘れで止まるのは、Tailwindが読むCSSだけ。ふつうのCSSは、終わりで閉じた物として読まれる（16.5.3で確かめた） */

@@ -488,7 +488,7 @@ const DEFINED_ONLY_IN_BROWSER =
   /^(window|document|localStorage|sessionStorage|alert) is not defined$/;
 
 /** 画面の中のTailwindが、CSSを読むときに投げる文の書き出し */
-const TAILWIND_MESSAGE = /^(Cannot apply |Invalid (custom property|declaration)|Unterminated string|`@\w)/;
+const TAILWIND_MESSAGE = /^(Cannot apply |Invalid (custom property|declaration)|Unterminated string:|`@\w)/;
 
 /** ReactやJavaScriptが出した文から、一覧のどれに当たるかを探す */
 export function explainMessage(

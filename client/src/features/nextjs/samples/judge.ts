@@ -10,10 +10,10 @@ export const opened = (state: LabState, url: string, via?: Visit["via"]): boolea
 /** いまの画面に、その文字がすべて出ているか */
 export const said = (state: LabState, ...texts: string[]): boolean => texts.every((text) => state.text.includes(text));
 
-/** `aria-current="page"`を付けたリンクの文字。中をspanなどで囲んでいても読み取る */
+/** `aria-current`に`page`か`true`を付けたリンクの文字。中をspanなどで囲んでいても読み取る */
 export const currentLinks = ({ html }: LabState): string[] =>
   [...html.matchAll(/<a\b((?:"[^"]*"|[^">])*)>([\s\S]*?)<\/a>/g)]
-    .filter(([, attributes]) => attributes.includes(' aria-current="page"'))
+    .filter(([, attributes]) => / aria-current="(page|true)"/.test(attributes))
     .map(([, , inner]) => textInHtml(inner));
 
 /** 記録の中で、いちばん新しいリクエストの行。prefetchは除く */

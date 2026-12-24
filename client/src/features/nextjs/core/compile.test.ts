@@ -316,6 +316,8 @@ it("CSS Modulesのクラス名を、ファイルごとの名前に変える", ()
 describe("CSSの波括弧", () => {
   it("閉じ忘れた見出しと、余った}の行を示す", () => {
     expect(unevenBrace('@import "tailwindcss";\n\n@theme {\n  --color-brand: teal;\n')).toEqual({ heading: "@theme", line: 3 });
+    expect(unevenBrace('@import "tailwindcss";\n\n/* ブランドの色 */\n@theme {\n  --color-brand: teal;\n')).toEqual({ heading: "@theme", line: 4 });
+    expect(unevenBrace('a[href="x"] {')).toEqual({ heading: 'a[href="x"]', line: 1 });
     expect(unevenBrace(".a { color: red }\n.b { color: red }\n}")).toEqual({ heading: null, line: 3 });
     expect(unevenBrace("{ color: red")).toEqual({ heading: "", line: 1 });
     expect(unevenBrace("@media print { .a { color: red }")).toEqual({ heading: "@media print", line: 1 });

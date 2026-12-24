@@ -12,7 +12,7 @@ const PHASE: Record<Problem["phase"], string> = {
 
 const ROW = "flex items-start gap-1.5 text-sm";
 
-function ProblemNote({ problem, more, onOpen }: { problem: Problem; more: number; onOpen: (file: string) => void }) {
+function ProblemNote({ problem, more, shown, onOpen }: { problem: Problem; more: number; shown: boolean; onOpen: (file: string) => void }) {
   const { file, line, warning, phase, hint, message } = problem;
   const Icon = warning ? AlertTriangle : XCircle;
   const place = file && `${file}${line ? `の${line}行目` : ""}`;
@@ -30,7 +30,7 @@ function ProblemNote({ problem, more, onOpen }: { problem: Problem; more: number
         <InlineCode text={hint} />
       </p>
       {phase === "build" && !warning && (
-        <p className="text-xs text-muted-foreground">画面は、この間違いが入る前のままです</p>
+        <p className="text-xs text-muted-foreground">{shown ? "画面は、この間違いが入る前のままです" : "ここを直すと、画面が出ます"}</p>
       )}
       <p lang="en" className="line-clamp-3 break-words font-mono text-xs text-muted-foreground">
         {message}
@@ -67,7 +67,7 @@ export default function StatusStrip({
           コードの___が空欄です。書き換えると、すぐに動きます
         </p>
       ) : problem ? (
-        <ProblemNote problem={problem} more={problems.length - 1} onOpen={onOpen} />
+        <ProblemNote problem={problem} more={problems.length - 1} shown={state.html !== ""} onOpen={onOpen} />
       ) : (
         <>
           <p className={`${ROW} font-bold ${state.loading ? "text-foreground" : "text-emerald-700 dark:text-emerald-300"}`}>

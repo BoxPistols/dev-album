@@ -95,6 +95,19 @@ describe("答えと違う、正しい書き方", () => {
     expect(lab.achieved()).toEqual(new Set(["child", "home"]));
   });
 
+  it.each([
+    ["{label}\n", "<span>{label}</span>\n"],
+    ['isActive ? "page" : undefined', 'pathname === href ? "page" : isActive ? "true" : undefined'],
+  ])("リンクの文字を包んでも、親の印を\"true\"にしても達成になる: %s", async (from, to) => {
+    lab = await openLab(LAYOUT_ACTIVE);
+    const code = LAYOUT_ACTIVE.files[NAV];
+    expect(code).toContain(from);
+    await lab.run({ edit: { [NAV]: code.replace(from, to).replace(FIRST, 'const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);') } });
+    await lab.run({ go: "/blog/spring" });
+    await lab.run({ go: "/about" });
+    expect(lab.achieved()).toEqual(new Set(["child", "home"]));
+  });
+
   it.each(["<html lang='ja'>", '<html lang={"ja"}>', '<html className="page" lang="ja-JP">'])("言語を日本語にする: %s", async (tag) => {
     const path = "app/layout.tsx";
     lab = await openLab(SETUP_FIRST_PAGE);

@@ -41,7 +41,7 @@ export default function TailwindMui() {
         <div className="space-y-12 mt-12">
           <InfoBox type="info" title="MUIのコード例はMUI v9の記法">
             <p>
-              このページのMUIのコード例はv9の記法で書いています。上の2つの枠はMUIを読み込まないので、MUIのコードは手元のプロジェクトで動かします。
+              このページのMUIのコード例はv9の記法で書いています。このページの2つの枠はMUIを読み込まないので、MUIのコードは手元のプロジェクトで動かします。
               MUI入門・コンポーネント活用・カスタマイズの各ページのプレビューはMUI v5で動かしているので、Gridの書き方が異なります（このページは<code>{'<Grid size={{ xs: 12, md: 4 }}>'}</code>、プレビューは<code>{'<Grid item xs={12} md={4}>'}</code>）。
             </p>
           </InfoBox>

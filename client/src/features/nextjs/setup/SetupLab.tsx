@@ -143,7 +143,8 @@ export default function SetupLab() {
         </p>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        本物は、このほかに「おすすめの既定を使うか」「<code>@/</code>の名前を変えるか」「AIの道具に報告の下書きを許すか」も聞きます。ここでは質問を減らし、あとの2つはNoで作りました。インストールのあとは、
+        本物は、このほかに「おすすめの既定を使うか」「<code>@/</code>の名前を変えるか」「AIの道具に報告の下書きを許すか」も聞きます。ここでは質問を減らし、あとの2つはNoで作りました。
+        本物でおすすめの既定を選ぶと、報告の下書きはYesになり、<code>next.config.ts</code>に<code>{"experimental: { agentFeedback: true }"}</code>が加わります。上のコマンドではNoです。インストールのあとは、
         <code>node_modules/</code>と<code>package-lock.json</code>も増えます。
       </p>
     </LabFrame>

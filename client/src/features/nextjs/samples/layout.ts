@@ -1,5 +1,5 @@
 import type { LabState, NextSample } from "../core/types";
-import { clicked, opened, said } from "./judge";
+import { clicked, currentLinks, opened, said } from "./judge";
 
 /** 「レイアウトとナビゲーション」に置く見本 */
 
@@ -253,9 +253,6 @@ export function Nav() {
 }
 `;
 
-const marked = ({ html }: LabState): string[] =>
-  [...html.matchAll(/<a\b[^>]*aria-current="page"[^>]*>([^<]*)/g)].map(([, label]) => label);
-
 /** 記事を開いたときも、親のリンクに印を付ける */
 export const LAYOUT_ACTIVE: NextSample = {
   id: "layout-active",
@@ -301,8 +298,8 @@ export default function BlogPage() {
     {
       id: "child",
       text: "`/blog/spring`を開いたときに、「ブログ」のリンクにも印を付ける（`startsWith`が使えます）",
-      note: "`pathname.startsWith(\"/blog\")`は、`/blog`でも`/blog/spring`でも`true`です。",
-      done: (state) => state.url === "/blog/spring" && marked(state).includes("ブログ"),
+      note: "`pathname.startsWith(\"/blog\")`は、`/blog`でも`/blog/spring`でも`true`です。`aria-current`の`\"page\"`は、読み上げで「現在のページ」と伝わる値なので、答えのコードでは、記事を開いているときの「ブログ」を`\"true\"`にして区別しています。",
+      done: (state) => state.url === "/blog/spring" && currentLinks(state).includes("ブログ"),
       steps: [{ go: "/blog/spring" }],
     },
     {
@@ -314,7 +311,7 @@ export default function BlogPage() {
         state.url === "/about" &&
         // はじめのコードでも/aboutの印は合うので、比べ方を変えたことも見る
         /startsWith|segment|includes|indexOf|split|slice|match|test\(/i.test(state.files["components/nav.tsx"] ?? "") &&
-        marked(state).join() === "このサイトについて",
+        currentLinks(state).join() === "このサイトについて",
       steps: [{ go: "/about" }],
     },
   ],
@@ -322,7 +319,8 @@ export default function BlogPage() {
     "components/nav.tsx": NAV.replace(
       "const isActive = pathname === href;",
       `const isActive =
-          href === "/" ? pathname === "/" : pathname.startsWith(href);`,
-    ),
+          href === "/" ? pathname === "/" : pathname.startsWith(href);
+        const current = pathname === href ? "page" : "true";`,
+    ).replace('isActive ? "page" : undefined', "isActive ? current : undefined"),
   },
 };

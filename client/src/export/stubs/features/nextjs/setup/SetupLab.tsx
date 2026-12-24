@@ -12,7 +12,7 @@ export default function SetupLab() {
         <strong>質問に答えて、できるファイルを見る枠（create-next-app {recorded.version}）</strong>
       </p>
       <Tasks missions={SETUP_MISSIONS} />
-      <p>質問と、おすすめの既定の答え:</p>
+      <p>質問と、おすすめの既定の答え（本物でおすすめの既定を選ぶと、報告の下書きもYesになり、<code>next.config.ts</code>に<code>{"experimental: { agentFeedback: true }"}</code>が加わります）:</p>
       <ul>
         {QUESTIONS.map(({ id, asked, options }) => (
           <li key={id}>
