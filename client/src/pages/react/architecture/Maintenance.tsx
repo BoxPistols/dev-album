@@ -830,7 +830,7 @@ onCLS(console.log);   // CLS の計測結果`}
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">1</span>
-                  <h3 className="font-bold text-foreground">第1部: React + Vite + TypeScript（STEP 1-35）</h3>
+                  <h3 className="font-bold text-foreground">第1部: React + Vite + TypeScript（STEP 1-37）</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">
                   HTML/CSS/JavaScript の基礎から始めて、React のコア概念を身につけました。
@@ -851,7 +851,7 @@ onCLS(console.log);   // CLS の計測結果`}
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-green-100 text-green-800 flex items-center justify-center font-bold text-sm">2</span>
-                  <h3 className="font-bold text-foreground">第2部: Next.js（STEP 36-53）</h3>
+                  <h3 className="font-bold text-foreground">第2部: Next.js（STEP 38-56）</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">
                   React の知識を基盤に、Next.js の App Router を学びました。
@@ -871,7 +871,7 @@ onCLS(console.log);   // CLS の計測結果`}
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">3</span>
-                  <h3 className="font-bold text-foreground">第3部: Storybook（STEP 54-59）</h3>
+                  <h3 className="font-bold text-foreground">第3部: Storybook（STEP 57-62）</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">
                   コンポーネントカタログとしての Storybook を導入し、
@@ -888,7 +888,7 @@ onCLS(console.log);   // CLS の計測結果`}
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">4</span>
-                  <h3 className="font-bold text-foreground">第4部: アーキテクチャとデザインシステム（STEP 60-62）</h3>
+                  <h3 className="font-bold text-foreground">第4部: アーキテクチャとデザインシステム（STEP 63-65）</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-3">
                   個々の技術を統合し、プロジェクト全体を設計する力を身につけました。

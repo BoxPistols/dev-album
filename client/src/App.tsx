@@ -61,6 +61,8 @@ const MuiCustomization = lazy(() => import("./pages/react/mui/MuiCustomization")
 const Api = lazy(() => import("./pages/react/practice-app/Api"));
 const Routing = lazy(() => import("./pages/react/practice-app/Routing"));
 const Portfolio = lazy(() => import("./pages/react/practice-app/Portfolio"));
+const PortfolioSections = lazy(() => import("./pages/react/practice-app/PortfolioSections"));
+const PortfolioFinish = lazy(() => import("./pages/react/practice-app/PortfolioFinish"));
 const GraphQL = lazy(() => import("./pages/react/api-design/GraphQL"));
 const OpenApiSwagger = lazy(() => import("./pages/react/api-design/OpenApiSwagger"));
 const WhatIsNextjs = lazy(() => import("./pages/react/nextjs-basics/WhatIsNextjs"));
@@ -76,6 +78,7 @@ const ServerActions = lazy(() => import("./pages/react/nextjs-practice/ServerAct
 const Middleware = lazy(() => import("./pages/react/nextjs-practice/Middleware"));
 const Optimization = lazy(() => import("./pages/react/nextjs-practice/Optimization"));
 const Next15Features = lazy(() => import("./pages/react/nextjs-advanced/Next15Features"));
+const Next16Features = lazy(() => import("./pages/react/nextjs-advanced/Next16Features"));
 const Next15Ppr = lazy(() => import("./pages/react/nextjs-advanced/Next15Ppr"));
 const TailwindMui = lazy(() => import("./pages/react/nextjs-css/TailwindMui"));
 const CssModulesSc = lazy(() => import("./pages/react/nextjs-css/CssModulesSc"));
@@ -598,6 +601,8 @@ function App() {
                 <Route path="/react/practice-app/api" component={Api} />
                 <Route path="/react/practice-app/routing" component={Routing} />
                 <Route path="/react/practice-app/portfolio" component={Portfolio} />
+                <Route path="/react/practice-app/portfolio-sections" component={PortfolioSections} />
+                <Route path="/react/practice-app/portfolio-finish" component={PortfolioFinish} />
                 <Route path="/react/api-design/graphql" component={GraphQL} />
                 <Route path="/react/api-design/openapi-swagger" component={OpenApiSwagger} />
                 <Route path="/react/nextjs-basics/what-is-nextjs" component={WhatIsNextjs} />
@@ -613,6 +618,7 @@ function App() {
                 <Route path="/react/nextjs-practice/middleware" component={Middleware} />
                 <Route path="/react/nextjs-practice/optimization" component={Optimization} />
                 <Route path="/react/nextjs-advanced/next15-features" component={Next15Features} />
+                <Route path="/react/nextjs-advanced/next16-features" component={Next16Features} />
                 <Route path="/react/nextjs-advanced/next15-ppr" component={Next15Ppr} />
                 <Route path="/react/nextjs-css/tailwind-mui" component={TailwindMui} />
                 <Route path="/react/nextjs-css/css-modules-sc" component={CssModulesSc} />

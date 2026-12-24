@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-split-portfolio",
+    date: "2026-12-24",
+    title: "ポートフォリオ制作を3ページに分けた",
+    description:
+      "設計とレイアウト、トップページの組み立て、詳細ページとフォームの仕上げに分けた。1ページで1つの区切りまで進む。完了の記録とブックマークは、1ページ目に残る。",
+    category: "update",
+    link: "/react/practice-app/portfolio",
+  },
+  {
+    id: "2026-12-24-split-nextjs-versions",
+    date: "2026-12-24",
+    title: "Next.js 15と16の変更点を、別のページに分けた",
+    description:
+      "15の変更点と、16の変更点（Turbopackの既定化、proxyへの改称、Cache Components、React Compiler）を、それぞれのページで読めるようにした。",
+    category: "update",
+    link: "/react/nextjs-advanced/next16-features",
+  },
+  {
     id: "2026-12-24-react-step-numbers",
     date: "2026-12-24",
     title: "ページのSTEP番号と、ほかのページへの案内を直した",

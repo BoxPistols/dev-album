@@ -66,14 +66,14 @@ const curriculumPart1 = [
   {
     icon: <Rocket size={20} />,
     title: '実践アプリ制作',
-    steps: 'STEP 31-33',
+    steps: 'STEP 31-35',
     description: 'API 連携、ルーティング、ポートフォリオ',
     color: 'bg-purple-600',
   },
   {
     icon: <Server size={20} />,
     title: '本格 API 連携',
-    steps: 'STEP 34-35',
+    steps: 'STEP 36-37',
     description: 'REST API 設計、エラーハンドリング、認証',
     color: 'bg-purple-700',
   },
@@ -83,42 +83,42 @@ const curriculumPart2 = [
   {
     icon: <Server size={20} />,
     title: 'Next.js 基礎',
-    steps: 'STEP 36-39',
+    steps: 'STEP 38-41',
     description: 'プロジェクト作成、ルーティング、レイアウト',
     color: 'bg-emerald-500',
   },
   {
     icon: <Server size={20} />,
     title: 'Server / Client',
-    steps: 'STEP 40-43',
+    steps: 'STEP 42-45',
     description: 'RSC、データフェッチング、Loading UI',
     color: 'bg-emerald-700',
   },
   {
     icon: <Code2 size={20} />,
     title: 'Next.js 実践',
-    steps: 'STEP 44-47',
+    steps: 'STEP 46-49',
     description: 'Server Actions、ミドルウェア、最適化',
     color: 'bg-primary',
   },
   {
     icon: <Zap size={20} />,
     title: 'Next.js 15 / 16新機能',
-    steps: 'STEP 48-49',
+    steps: 'STEP 50-52',
     description: 'Turbopack、proxy、Cache Components、PPR、非同期API',
     color: 'bg-primary',
   },
   {
     icon: <Palette size={20} />,
     title: 'Next.js + CSS',
-    steps: 'STEP 50-51',
+    steps: 'STEP 53-54',
     description: 'Tailwind / MUI / CSS Modules 統合',
     color: 'bg-sky-500',
   },
   {
     icon: <Rocket size={20} />,
     title: 'デプロイと総まとめ',
-    steps: 'STEP 52-53',
+    steps: 'STEP 55-56',
     description: 'Vercel デプロイ、学習の次のステップ',
     color: 'bg-sky-600',
   },
@@ -128,7 +128,7 @@ const curriculumPart3 = [
   {
     icon: <Layers size={20} />,
     title: 'Storybook',
-    steps: 'STEP 54-59',
+    steps: 'STEP 57-62',
     description: '導入・構造・CSS・Figma連携・応用',
     color: 'bg-pink-500',
   },
@@ -138,7 +138,7 @@ const curriculumPart4 = [
   {
     icon: <Zap size={20} />,
     title: 'アーキテクチャ',
-    steps: 'STEP 60-62',
+    steps: 'STEP 63-65',
     description: '設計・デザインシステム・保守運用',
     color: 'bg-emerald-700',
   },
@@ -148,49 +148,49 @@ const curriculumPart5 = [
   {
     icon: <Layout size={20} />,
     title: 'CSS レイアウト実践',
-    steps: 'STEP 63-64',
+    steps: 'STEP 66-67',
     description: 'Flexbox・CSS Grid の完全ガイド',
     color: 'bg-amber-500',
   },
   {
     icon: <Layers size={20} />,
     title: 'UI コンポーネント設計',
-    steps: 'STEP 65-67',
+    steps: 'STEP 68-70',
     description: 'Dialog・Snackbar・Form の設計パターン',
     color: 'bg-amber-600',
   },
   {
     icon: <Shield size={20} />,
     title: 'アクセシビリティ実践',
-    steps: 'STEP 68-70',
+    steps: 'STEP 71-73',
     description: 'ARIA・Table設計・Form a11y',
     color: 'bg-orange-500',
   },
   {
     icon: <BookOpen size={20} />,
     title: 'Web 品質と技術倫理',
-    steps: 'STEP 71',
+    steps: 'STEP 74',
     description: 'ダークパターン回避・公共性・倫理',
     color: 'bg-orange-600',
   },
   {
     icon: <Palette size={20} />,
     title: 'デザイントークンとダークモード',
-    steps: 'STEP 72-74',
+    steps: 'STEP 75-77',
     description: 'ダークモードの理由・トークンの設計・実装',
     color: 'bg-amber-700',
   },
   {
     icon: <RotateCcw size={20} />,
     title: 'コンポーネント駆動開発',
-    steps: 'STEP 75-77',
+    steps: 'STEP 78-80',
     description: 'CDD・デザインとコードの同期・デザインQA',
     color: 'bg-orange-700',
   },
   {
     icon: <CheckCircle2 size={20} />,
     title: 'テスト戦略',
-    steps: 'STEP 78-82',
+    steps: 'STEP 81-85',
     description: 'Vitest・RTL・Playwright・見た目の回帰',
     color: 'bg-amber-800',
   },
@@ -567,7 +567,7 @@ export default function Home() {
           {/* 第1部 */}
           <CurriculumPart
             partLabel="第1部"
-            partTitle="React + Vite + TypeScript（STEP 1-35）"
+            partTitle="React + Vite + TypeScript（STEP 1-37）"
             partColor="bg-primary/10 text-primary"
             items={curriculumPart1}
           />
@@ -575,7 +575,7 @@ export default function Home() {
           {/* 第2部 */}
           <CurriculumPart
             partLabel="第2部"
-            partTitle="Next.js（STEP 36-53）"
+            partTitle="Next.js（STEP 38-56）"
             partColor="bg-accent/10 text-accent"
             items={curriculumPart2}
           />
@@ -583,7 +583,7 @@ export default function Home() {
           {/* 第3部 */}
           <CurriculumPart
             partLabel="第3部"
-            partTitle="Storybook（STEP 54-59）"
+            partTitle="Storybook（STEP 57-62）"
             partColor="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400"
             items={curriculumPart3}
           />
@@ -591,7 +591,7 @@ export default function Home() {
           {/* 第4部 */}
           <CurriculumPart
             partLabel="第4部"
-            partTitle="アーキテクチャ（STEP 60-62）"
+            partTitle="アーキテクチャ（STEP 63-65）"
             partColor="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
             items={curriculumPart4}
           />
@@ -599,7 +599,7 @@ export default function Home() {
           {/* 第5部 */}
           <CurriculumPart
             partLabel="第5部"
-            partTitle="実務品質とアクセシビリティ（STEP 63-82）"
+            partTitle="実務品質とアクセシビリティ（STEP 66-85）"
             partColor="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400"
             items={curriculumPart5}
           />

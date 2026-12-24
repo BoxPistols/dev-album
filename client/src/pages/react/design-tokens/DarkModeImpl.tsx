@@ -4,6 +4,7 @@ import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
 import StepBadge from "@/components/StepBadge";
+import StepLink from "@/components/StepLink";
 import Quiz from "@/components/Quiz";
 import CodingChallenge from "@/components/CodingChallenge";
 import ReferenceLinks from "@/components/ReferenceLinks";
@@ -34,8 +35,8 @@ export default function DarkModeImpl() {
           ]}
         >
           <p>
-            STEP 72 でダークモードの必要性を、STEP 73
-            でデザイントークンの設計を学んだ。
+            <StepLink to="/react/design-tokens/why-dark-mode" />でダークモードの必要性を、
+            <StepLink to="/react/design-tokens/tokens-practice" />でデザイントークンの設計を学んだ。
             このステップでは、それらの知識を統合して「動くダークモード」を実装する。
             CSS 変数の定義だけでは不十分で、JavaScript
             による切替ロジック、localStorage への永続化、 FOUC（Flash of
