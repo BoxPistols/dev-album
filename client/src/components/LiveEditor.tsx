@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Play, RotateCcw, Maximize2, Minimize2, Eye, Code2 } from 'lucide-react';
-import { buildPreviewHtml } from '@/lib/preview';
+import { buildPreviewHtml, PREVIEW_SANDBOX } from '@/lib/preview';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
 
 // --- 型定義 ---
@@ -247,7 +247,7 @@ export default function LiveEditor({
                 <iframe
                   ref={iframeRef}
                   srcDoc={previewHtml}
-                  sandbox="allow-scripts allow-same-origin"
+                  sandbox={PREVIEW_SANDBOX}
                   title="プレビュー"
                   className="w-full h-full border-0"
                   style={{ minHeight: previewHeight }}

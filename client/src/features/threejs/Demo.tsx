@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
 import { useNearViewport } from "@/hooks/useNearViewport";
-import { buildThreePreviewHtml } from "@/lib/preview";
+import { buildThreePreviewHtml, PREVIEW_SANDBOX } from "@/lib/preview";
 import CodeFold from "./CodeFold";
 import DemoFrame from "./DemoFrame";
 import { useDemoChannel, type DemoParams } from "./useDemoChannel";
@@ -74,7 +74,7 @@ export default function Demo({ title, code, height = 300, controls, params, paus
             key={shown}
             srcDoc={buildThreePreviewHtml(shown, dark)}
             onLoad={() => setLoaded(true)}
-            sandbox="allow-scripts allow-same-origin"
+            sandbox={PREVIEW_SANDBOX}
             title={`プレビュー: ${title}`}
             className={`block w-full h-full border-0 ${loaded ? "" : "invisible"}`}
           />

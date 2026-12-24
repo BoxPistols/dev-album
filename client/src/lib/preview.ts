@@ -41,7 +41,15 @@ export const PREVIEW_MOCK_API_ORIGIN = 'https://jsonplaceholder.typicode.com';
 // 「読み込み中...」かエラー表示しか見られなかった。
 // allow-same-originを外すとlocalStorageがSecurityErrorになり、useLocalStorage等の教材デモが
 // 永続化できなくなる。そのためsandboxでの隔離は諦め、外部送信の遮断をCSPに任せている。
-const PREVIEW_CSP = `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data: https:; connect-src ${PREVIEW_MOCK_API_ORIGIN}; base-uri 'none'`;
+const PREVIEW_CSP = `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data: https:; connect-src ${PREVIEW_MOCK_API_ORIGIN}; base-uri 'none'; form-action 'none'`;
+
+/**
+ * プレビューのiframeに付けるsandbox。
+ * - allow-forms: 無いと、ブラウザは送信を止めるだけでなくsubmitイベントも起こさない。onSubmitを書いた
+ *   教材のフォームが、押しても何も起きなかった。ページの外への送信は、CSPのform-action 'none'で止める
+ * - allow-modals: 無いと、alert()とconfirm()が何も出さずに終わる。結果をalert()で見せる教材がある
+ */
+export const PREVIEW_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals';
 
 /**
  * コード中の import 文からプレビューに必要な外部ライブラリを検出する。
@@ -425,7 +433,7 @@ export interface P5IframeAttributes {
 /**
  * p5プレビューのiframe属性を、スケッチの内容から決める。
  *
- * - sandbox: JSX用の既定（allow-scripts allow-same-origin）に、PNG・GIF保存のためのallow-downloadsを足す
+ * - sandbox: スクリプトと同一オリジンの許可に、PNG・GIF保存のためのallow-downloadsを足す
  * - allow: カメラ・マイクは、createCapture()かgetUserMedia()を使うスケッチにだけ許す。
  *   allowを付けないだけでは、同一オリジンの枠は既定で許可されるので、使わない枠には'none'を明示する
  *   （許可そのものはブラウザが利用者に確認する）

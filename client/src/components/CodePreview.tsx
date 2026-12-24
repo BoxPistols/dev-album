@@ -8,6 +8,7 @@ import {
   isP5Sketch,
   useDebouncedPreview,
   type PreviewLib,
+  PREVIEW_SANDBOX,
 } from '@/lib/preview';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -309,7 +310,7 @@ export default function CodePreview({
         ) : previewHtml && (
           <iframe
             srcDoc={previewHtml}
-            sandbox="allow-scripts allow-same-origin"
+            sandbox={PREVIEW_SANDBOX}
             title={isThree && title ? `プレビュー: ${title}` : 'プレビュー'}
             className={isThree ? 'w-full border-0 block sticky top-3' : 'w-full h-full border-0'}
             style={isThree ? canvasStyle : undefined}

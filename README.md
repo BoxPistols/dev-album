@@ -134,7 +134,7 @@ resolvePreviewType() で自動判定
   ├── config   → JSON バリデーション + ハイライト
   └── markdown → Markdown パーサーで HTML 変換
   ↓
-srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
+srcDoc iframe（sandbox="allow-scripts allow-same-origin allow-forms allow-modals" + CSP）で表示
 ```
 
 - プレビューが読むUMD（React / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.js、Three.jsの追加の部品、React Three Fiber）は`client/public/vendor/`に**セルフホスト**する。CDNを単一障害点にせず、オフライン・社内網でも動かすため。
