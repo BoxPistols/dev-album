@@ -7,6 +7,9 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { cachingLab } from "@/features/api/labs/caching";
+import ApiConsole from "@/features/api/ui/ApiConsole";
+import BrowserCacheLab from "@/features/api/ui/BrowserCacheLab";
 
 const directives = [
   {
@@ -72,6 +75,17 @@ export default function Caching() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              ETagで、変わっていないことを確かめる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              ETagは、中身が変わったかどうかを見分ける印です。このページの中だけで動く練習用のサーバーから記事を取得し、受け取ったETagを次のリクエストに付けて、返ってくるものの違いを見ます。
+            </p>
+            <ApiConsole lab={cachingLab} />
+          </section>
+
           {/* なぜ API でキャッシュ */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -176,6 +190,10 @@ ETag: "v3-9c1f2a"
               最新性は担保しつつ転送量は減らしたい応答には
               <code>no-cache</code> + <code>ETag</code> を使います。
             </InfoBox>
+
+            <div className="mt-6">
+              <BrowserCacheLab />
+            </div>
           </section>
 
           {/* ETag と条件付きリクエスト */}

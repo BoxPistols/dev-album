@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { rateLimitLab } from "@/features/api/labs/rateLimit";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const algorithms = [
   {
@@ -100,6 +102,17 @@ export default function RateLimiting() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              上限に当たるまで送ってみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              上限を超えると429が返り、どれだけ待てばよいかがヘッダーに書かれます。このページの中だけで動く練習用のサーバーで、上限に当たるところから、待って送り直すところまでを試します。
+            </p>
+            <ApiConsole lab={rateLimitLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               レート制限の判定フロー

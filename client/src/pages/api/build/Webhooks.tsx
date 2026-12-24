@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { webhooksLab } from "@/features/api/labs/webhooks";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const useCases = [
   {
@@ -71,6 +73,17 @@ export default function Webhooks() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              通知を送る側になってみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              Webhookの受け口はURLを知っていれば誰でも送れるので、受け取る側は署名を確かめます。このページの中だけで動く練習用の受け口に、署名の無い通知、正しい通知、途中で書き換えた通知を送り比べます。
+            </p>
+            <ApiConsole lab={webhooksLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Webhook の配信とリトライ

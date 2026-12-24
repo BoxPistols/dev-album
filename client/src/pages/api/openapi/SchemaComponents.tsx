@@ -7,6 +7,7 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import SchemaLab from "@/features/api/ui/SchemaLab";
 
 const componentSlots = [
   {
@@ -103,6 +104,17 @@ export default function SchemaComponents() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 動かしてみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              スキーマとデータを、突き合わせてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              スキーマは、データが決まりに合っているかを機械で調べるためにも使えます。Userのスキーマと、少し誤りのあるデータを並べて、どの決まりに引っかかるかを見ます。
+            </p>
+            <SchemaLab />
+          </section>
+
           {/* schemas と $ref */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

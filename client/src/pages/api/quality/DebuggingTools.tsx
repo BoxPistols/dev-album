@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { debuggingLab } from "@/features/api/labs/debugging";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // curl の主要オプション早見表（CLI デバッグの最小語彙）
 const curlFlags = [
@@ -105,6 +107,17 @@ export default function DebuggingTools() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              原因を当ててみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              うまくいかないリクエストは、返事の中に手がかりがあります。このページの中だけで動く練習用のサーバーに、4つの症状のリクエストをそのまま送り、返事を読んで原因を選び、直します。
+            </p>
+            <ApiConsole lab={debuggingLab} />
+          </section>
+
           {/* 切り分けの方法論 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

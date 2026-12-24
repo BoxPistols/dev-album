@@ -7,6 +7,7 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import OpenApiTryout from "@/features/api/ui/OpenApiTryout";
 
 // Swagger UI と Redoc の役割の違いを 1 行で対比できる比較データ
 const toolComparison = [
@@ -101,6 +102,17 @@ export default function SwaggerUi() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 動かしてみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              仕様書から作られた画面を、動かしてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              下の画面は、横にある短いOpenAPIの文書から作られています。このページの中だけで動く練習用のサーバーにつながっていて、外部には何も送りません。操作を開いて実行し、文書を書き換えると画面がどう変わるかも見ます。
+            </p>
+            <OpenApiTryout />
+          </section>
+
           {/* 2 つのツールの役割 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { errorsLab } from "@/features/api/labs/errors";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const problemFields = [
   {
@@ -81,6 +83,17 @@ export default function ErrorHandling() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              3種類の失敗を送って、見比べる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              エラーの形が処理ごとに違うと、画面の側で共通の処理を書けません。このページの中だけで動く練習用のサーバーに3種類の失敗を送り、形を揃える前と後で、画面に出る文を見比べます。
+            </p>
+            <ApiConsole lab={errorsLab} />
+          </section>
+
           {/* 一貫した形式 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

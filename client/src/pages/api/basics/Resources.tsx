@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { resourcesLab } from "@/features/api/labs/resources";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const principles = [
   {
@@ -88,6 +90,17 @@ export default function Resources() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              URLの決まりを使って、住所を当ててみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              決まりどおりに付いたURLは、説明書を読まなくても推測できます。このページの中だけで動く練習用のサーバーで、一覧の住所から、1人・その人の注文・絞り込みの住所を当てます。
+            </p>
+            <ApiConsole lab={resourcesLab} />
+          </section>
+
           {/* リソースとは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -323,7 +336,10 @@ GET  /users?status=active # アクティブなユーザーだけ`}
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               関連リソースはネストで表せますが、深くしすぎると扱いにくくなります。
-              <code>/users/42/orders/99/items/3/reviews</code> のように
+              <code className="break-all">
+                /users/42/orders/99/items/3/reviews
+              </code>{" "}
+              のように
               階層が深い URL は、生成も記憶も難しく、
               中間のリソースが本当に必要かも曖昧になります。 目安として
               <strong>ネストは 2 階層程度まで</strong>に抑え、 深い関連は{" "}

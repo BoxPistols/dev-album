@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { httpLab } from "@/features/api/labs/http";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // 主要ヘッダーの早見表。役割と方向（リクエスト/レスポンス）を併記する
 const headers = [
@@ -87,6 +89,17 @@ export default function Http() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              ページの中のサーバーに送ってみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              下の送信画面は、このページの中だけで動く練習用のサーバーにつながっています。外部には何も送りません。例を読み込んで「送信」を押し、リクエストとレスポンスの生の形を見ます。続きの説明で出てくる用語は、ここに戻って実物と見比べられます。
+            </p>
+            <ApiConsole lab={httpLab} />
+          </section>
+
           {/* リクエスト/レスポンスの全体像 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

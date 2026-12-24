@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { methodsLab } from "@/features/api/labs/methods";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const methods = [
   {
@@ -83,6 +85,17 @@ export default function HttpMethods() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              2回送って、違いを見る
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              通信が不安定なときは、同じリクエストが2回届くことがあります。このページの中だけで動く練習用のサーバーに、同じものを2回ずつ送り、データが何行変わるかをメソッドごとに見比べます。
+            </p>
+            <ApiConsole lab={methodsLab} />
+          </section>
+
           {/* 安全と冪等の定義 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { linksLab, uniformLab } from "@/features/api/labs/rest";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const constraints = [
   {
@@ -103,6 +105,17 @@ export default function Rest() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              URLを変えずに、メソッドだけを変えてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              RESTでは、URLが「何を」、メソッドが「どうするか」を表します。このページの中だけで動く練習用のサーバーに、同じURLで3つのメソッドを送って確かめます。
+            </p>
+            <ApiConsole lab={uniformLab} />
+          </section>
+
           {/* REST とは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -282,6 +295,10 @@ GET    /users        # ユーザー一覧`}
               <code>pay</code> リンクは消え、別の操作リンクが現れます。
               これにより、状態遷移のロジックをサーバ側に集約できます。
             </p>
+
+            <div className="mt-6">
+              <ApiConsole lab={linksLab} />
+            </div>
           </section>
 
           {/* 「REST API」という呼称と成熟度モデルの関係 */}

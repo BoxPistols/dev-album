@@ -7,6 +7,7 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import DocumentLab from "@/features/api/ui/DocumentLab";
 
 const topLevelKeys = [
   {
@@ -112,6 +113,17 @@ export default function DocumentStructure() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 動かしてみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              短い仕様書を、直してみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              文書の構造は、直しながら見ると位置関係がつかめます。3か所に誤りの入った短い仕様書を直し、指摘が減っていくのを見ます。項目の意味は、すぐ下の表で確かめられます。
+            </p>
+            <DocumentLab />
+          </section>
+
           {/* トップレベルキー */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

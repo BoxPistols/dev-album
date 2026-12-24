@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { validationLab } from "@/features/api/labs/validation";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // 検証する観点（型・必須・範囲・形式・列挙値）を 1 枚で見渡せる表データ
 const validationAxes = [
@@ -75,6 +77,17 @@ export default function Validation() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              検証に引っかかって、直して通す
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              サーバーは、画面を通らずに届くリクエストも受け取ります。このページの中だけで動く練習用のサーバーに直接送り、エラーの返り方と、画面に無い項目を足したときの動きを見ます。
+            </p>
+            <ApiConsole lab={validationLab} />
+          </section>
+
           {/* 2層の検証 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

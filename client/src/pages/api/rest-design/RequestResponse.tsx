@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { requestResponseLab } from "@/features/api/labs/requestResponse";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const designDecisions = [
   {
@@ -76,6 +78,17 @@ export default function RequestResponse() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              レスポンスの形を変えて、画面の側を見る
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              レスポンスの形は、受け取る画面との約束です。このページの中だけで動く練習用のサーバーで、キーの書き方や包み方を変え、画面の側のコードがどうなるかを見ます。
+            </p>
+            <ApiConsole lab={requestResponseLab} />
+          </section>
+
           {/* リクエストボディの基本 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
