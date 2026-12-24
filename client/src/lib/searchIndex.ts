@@ -131,7 +131,12 @@ export const searchIndex: Record<string, string[]> = {
   ],
   '/react/practice-app/portfolio': [
     'ポートフォリオ', 'プロジェクト設計', '型定義', 'レイアウト', 'ヘッダー',
-    'ヒーロー', 'スキル', 'プロジェクトギャラリー', 'お問い合わせフォーム', 'レスポンシブ', 'デプロイ',
+  ],
+  '/react/practice-app/portfolio-sections': [
+    'ポートフォリオ', 'ヒーロー', 'スキル', 'プロジェクトギャラリー', 'フィルター', 'トップページ',
+  ],
+  '/react/practice-app/portfolio-finish': [
+    'ポートフォリオ', '詳細ページ', 'useParams', 'お問い合わせフォーム', 'バリデーション', 'レスポンシブ', 'デプロイ',
   ],
   '/react/api-design/graphql': [
     'GraphQL', 'Query', 'Mutation', 'Subscription', 'Apollo Client', 'urql',
@@ -1527,7 +1532,7 @@ export const searchIndex: Record<string, string[]> = {
     'unit', 'integration', 'end-to-end', 'テストの ROI', 'どこまでテストするか',
   ],
   '/react/testing/vitest-unit': [
-    'Vitest で単体テスト', 'Vitest', 'vitest', 'describe', 'it', 'test', 'expect',
+    'Vitestで単体テスト', 'Vitest', 'vitest', 'describe', 'it', 'test', 'expect',
     'アサーション', 'AAA パターン', 'Arrange Act Assert', '純粋関数のテスト',
     'カバレッジ', 'coverage', 'jsdom', 'モック', 'mock', 'vi.fn', 'test.each',
     '任意の TS/JS に効く', 'フレームワーク非依存', '単体テスト',
@@ -1539,7 +1544,7 @@ export const searchIndex: Record<string, string[]> = {
     'クエリ優先順位', 'findBy', 'waitFor', '疎結合なテスト', 'コンポーネント単体テスト',
   ],
   '/react/testing/playwright-e2e': [
-    'Playwright で E2E テスト', 'Playwright', 'playwright', 'E2E', 'end-to-end',
+    'PlaywrightでE2Eテスト', 'Playwright', 'playwright', 'E2E', 'end-to-end',
     'ブラウザ自動化', 'page.goto', 'locator', 'getByRole', 'expect', 'webServer',
     'playwright.config', 'axe-core', 'a11y 自動チェック', 'フレームワーク非依存',
     '任意の Web アプリを駆動', 'CI 連携', 'トレース', 'リトライ', 'フレーキーテスト',

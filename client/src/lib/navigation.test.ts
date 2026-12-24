@@ -41,12 +41,12 @@ describe("navigation データ整合性", () => {
   });
 
   it("総ページ数", () => {
-    expect(pages.length).toBe(463);
+    expect(pages.length).toBe(466);
   });
 
   it("マニュアル別ページ数", () => {
     expect(getManualPages("learning").length).toBe(10);
-    expect(getManualPages("react").length).toBe(82);
+    expect(getManualPages("react").length).toBe(85);
     expect(getManualPages("git").length).toBe(43);
     expect(getManualPages("threejs").length).toBe(43);
     expect(getManualPages("p5js").length).toBe(29);

@@ -20,7 +20,7 @@ export default function Summary() {
 
         <WhyNowBox tags={['振り返り', 'ロードマップ', 'ポートフォリオ', 'コミュニティ', '次のステップ']}>
           <p>
-            STEP 1からSTEP 53までの学習、お疲れさまでした。
+            STEP 1からSTEP 56までの学習、お疲れさまでした。
             React の基礎から Next.js のデプロイまで、デザイナーとして必要なフロントエンド開発の知識を体系的に学んできました。
             ここで一度立ち止まって全体を俯瞰し、学んだことを整理しましょう。
             そして、これからの成長に向けた次のステップを計画します。
@@ -72,7 +72,7 @@ export default function Summary() {
 
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">20-35</span>
+                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">20-37</span>
                   <h3 className="font-bold text-foreground">CSS / Tailwind / MUI / 実践アプリ</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-2">
@@ -89,7 +89,7 @@ export default function Summary() {
 
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">36-53</span>
+                  <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">38-56</span>
                   <h3 className="font-bold text-foreground">Next.js とデプロイ</h3>
                 </div>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-2">
@@ -501,7 +501,7 @@ npm run dev
 
             <div className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-violet-500/5 p-8 text-center">
               <p className="text-lg text-foreground leading-relaxed mb-4">
-                STEP 1からSTEP 53までの学習、おめでとうございます。
+                STEP 1からSTEP 56までの学習、おめでとうございます。
               </p>
               <p className="text-foreground/80 leading-relaxed mb-4">
                 React と Next.js の基礎を一通り学び、アプリケーションを作ってデプロイする力が身につきました。

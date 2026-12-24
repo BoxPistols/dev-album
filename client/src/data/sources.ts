@@ -608,7 +608,7 @@ export const CURATED_SOURCES: Source[] = [
       "Minimum version now 20.9.0 (LTS); Node.js 18 no longer supported",
       "Chrome 111+, Edge 111+, Firefox 111+, Safari 16.4+",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-basics/what-is-nextjs"],
+    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next16-features", "/react/nextjs-basics/what-is-nextjs"],
   },
   {
     id: "nextjs-blog-16-4",
@@ -621,7 +621,7 @@ export const CURATED_SOURCES: Source[] = [
       "As of today, all new apps created with `create-next-app` will have Cache Components enabled by default.",
       "Starting with Next.js 16.4, we’re excited to recommend Cache Components as the best choice for every Next.js app.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-basics/project-setup", "/react/nextjs-basics/what-is-nextjs"],
+    usedBy: ["/react/nextjs-advanced/next16-features", "/react/nextjs-basics/project-setup", "/react/nextjs-basics/what-is-nextjs"],
   },
   {
     id: "nextjs-upgrade-version-16",
@@ -638,7 +638,7 @@ export const CURATED_SOURCES: Source[] = [
       "The `upgrade` codemod does not run every migration codemod.",
       "The `experimental.dynamicIO` and `experimental.useCache` flags have been removed.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next15-ppr"],
+    usedBy: ["/react/nextjs-advanced/next16-features", "/react/nextjs-advanced/next15-ppr"],
   },
   {
     id: "nextjs-docs-turbopack",
@@ -653,7 +653,7 @@ export const CURATED_SOURCES: Source[] = [
       "Turbopack for `dev` stable",
       "Turbopack does not support webpack plugins.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features"],
+    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next16-features"],
   },
   {
     id: "nextjs-docs-cache-components",
@@ -665,7 +665,7 @@ export const CURATED_SOURCES: Source[] = [
       "Data fetching is dynamic by default, and you choose what to cache at the page, component, or function level.",
       "Leaving it unset logs a warning, because the first release of Cache Components did not include Partial Prefetching.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next15-ppr"],
+    usedBy: ["/react/nextjs-advanced/next16-features", "/react/nextjs-advanced/next15-ppr"],
   },
   {
     id: "nextjs-docs-partial-prefetching",
@@ -676,7 +676,7 @@ export const CURATED_SOURCES: Source[] = [
     quotes: [
       "`partialPrefetching` introduced. Requires `cacheComponents` to be enabled.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next15-ppr"],
+    usedBy: ["/react/nextjs-advanced/next16-features", "/react/nextjs-advanced/next15-ppr"],
   },
   {
     id: "nextjs-docs-react-compiler",
@@ -687,7 +687,7 @@ export const CURATED_SOURCES: Source[] = [
     quotes: [
       "`reactCompiler` stabilized and moved from `experimental.reactCompiler` to the top-level `reactCompiler` option.",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features"],
+    usedBy: ["/react/nextjs-advanced/next16-features"],
   },
   {
     id: "nextjs-docs-proxy",
@@ -699,7 +699,7 @@ export const CURATED_SOURCES: Source[] = [
       "Middleware is deprecated and renamed to Proxy.",
       "npx @next/codemod@canary middleware-to-proxy .",
     ],
-    usedBy: ["/react/nextjs-advanced/next15-features"],
+    usedBy: ["/react/nextjs-advanced/next16-features"],
   },
   {
     id: "nextjs-docs-create-next-app",
@@ -723,7 +723,7 @@ export const CURATED_SOURCES: Source[] = [
     reproduce:
       "npx create-next-app@16.4.5 my-app --yes --use-npm --disable-git && cd my-app && npm run dev（別の端末でcurl http://localhost:3000/）。続けてnpm run build。実測時は@latestで実行し、16.4.5に解決された",
     note: "2026-11-07、macOS、Node.js 26.13.0、next 16.4.5、react 19.3.0で実行した。next.config.tsにcacheComponents: trueとpartialPrefetching: trueが入り、devとbuildは成功した。--no-cache-componentsを付けるとこの2行が消え、next devとnext buildの出力からCache Components enabledとPartial Prefetching enabledの行も消えた",
-    usedBy: ["/react/nextjs-basics/project-setup", "/react/nextjs-advanced/next15-features"],
+    usedBy: ["/react/nextjs-basics/project-setup", "/react/nextjs-advanced/next16-features"],
   },
   {
     id: "nextjs-create-next-app-webpack-flag-ignored",
@@ -753,7 +753,7 @@ export const CURATED_SOURCES: Source[] = [
     reproduce:
       "create-next-app 16.4.5の既定で作り、ページに`export const revalidate = 3600`、`export const dynamic = 'force-static'`、Suspenseの外の`await fetch`をそれぞれ書いて`npx next build`を実行する。--no-cache-componentsで作った設定で同じページをビルドする",
     note: "有効時はどれも終了コード1。revalidateとdynamicは「Route segment config ... is not compatible with `nextConfig.cacheComponents`」で止まり、fetchはプリレンダーのエラーで止まった。無効時はrevalidateとfetchを書いたページのビルドが終了コード0で通った",
-    usedBy: ["/react/nextjs-basics/project-setup", "/react/nextjs-advanced/next15-features"],
+    usedBy: ["/react/nextjs-basics/project-setup", "/react/nextjs-advanced/next15-features", "/react/nextjs-advanced/next16-features"],
   },
   {
     id: "mui-upgrade-to-v9",
