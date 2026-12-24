@@ -6,6 +6,8 @@ import vm from "node:vm";
 import { JSDOM, VirtualConsole } from "jsdom";
 import browserCode from "../runtime/browser/entry.ts?iife";
 import serverCode from "../runtime/server/entry.ts?iife";
+import { applyFiles } from "../core/files";
+import { newlyDone } from "../core/missions";
 import { LabSession, type SessionDeps } from "../core/session";
 import type { LabState, NextSample, Step } from "../core/types";
 import { pageHtml } from "../ui/page-html";
@@ -48,6 +50,8 @@ const openServer: SessionDeps["openServer"] = (receive) => {
 const pause = (ms: number) => new Promise<void>((done) => void setTimeout(done, ms));
 
 export interface Lab {
+  /** いままでに達成したミッション */
+  achieved: () => ReadonlySet<string>;
   session: LabSession;
   state: () => LabState;
   document: () => Document;
@@ -92,7 +96,7 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
     };
   };
 
-  const session = new LabSession(sample, { openServer, openPage, baseCss: () => "", speed });
+  const session = new LabSession(sample, { openServer, openPage, baseCss: "", speed });
   const state = session.getState;
   /** 通信と画面の書き換えが止まるまで待つ */
   const settle = async () => {
@@ -146,16 +150,21 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
 
   const fill = (element: HTMLElement, value: string) => {
     const { window } = dom as JSDOM;
-    const field = element as HTMLInputElement;
+    // labelの文字で指したときは、その欄を書き換える
+    const field = (element instanceof window.HTMLLabelElement ? element.control : element) as HTMLInputElement;
     const proto = Object.getPrototypeOf(field) as object;
     // Reactが見ている値の置き場所を通さずに変え、入力の知らせだけを送る
     Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(field, value);
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
   };
 
+  const achieved = new Set<string>();
+  // 画面と同じく、途中の様子でも達成を判定する
+  session.subscribe((now) => newlyDone(sample.missions, achieved, now).forEach((id) => achieved.add(id)));
   session.start();
   await settle();
   return {
+    achieved: () => achieved,
     session,
     state,
     document: doc,
@@ -166,13 +175,4 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
     settle,
     close: () => session.close(),
   };
-}
-
-/** 見本のファイルに、答えや書き換えを重ねる。nullのファイルは消す */
-export function applyFiles(
-  files: Readonly<Record<string, string>>,
-  changes: Readonly<Record<string, string | null>>,
-): Record<string, string> {
-  const merged = Object.entries({ ...files, ...changes });
-  return Object.fromEntries(merged.filter((entry): entry is [string, string] => entry[1] !== null));
 }

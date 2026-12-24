@@ -7,7 +7,7 @@ import { digestOf, isControlFlow, problemOf } from "../errors";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
 import { asModule, Layer, type ModuleExports } from "../modules";
 import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage } from "../protocol";
-import { watchImages } from "./images";
+import { createImages } from "./images";
 
 /** 画面のiframeの中で動く。届いたHTMLを表示し、'use client'の部品を動かす */
 
@@ -23,8 +23,8 @@ export interface PageConfig {
   prefetch: boolean;
   /** 模擬環境が足す見た目 */
   baseCss: string;
-  /** Tailwindのブラウザ用のファイル。使わない見本ではnull */
-  tailwind: string | null;
+  /** Tailwindのブラウザ用のファイルと、渡すCSS。使わない見本ではnull */
+  tailwind: { script: string; css: string } | null;
 }
 
 interface Stream {
@@ -64,6 +64,9 @@ function openStream(): Stream {
     },
   };
 }
+
+/** はじめの区切りのHTMLを読み終えたときに呼ぶ関数の名前 */
+const PARSED = "__NEXTLAB_PARSED__";
 
 /** サーバーでは待ち始めたときの様子へ戻すが、ブラウザでは1つの画面しか動かないので、そのまま待つ */
 const PLAIN_AWAIT = {
@@ -380,7 +383,7 @@ export function startBrowser(
   // ---- 文書 ----
   const page = openStream();
   streams.set(config.document, page);
-  let images: ReturnType<typeof watchImages> | null = null;
+  const images = createImages(config.assets);
   let opened = false;
   let isPage = false;
 
@@ -389,7 +392,7 @@ export function startBrowser(
     const root = document.documentElement;
     if (!root) return;
     const copy = root.cloneNode(true) as Element;
-    images?.restore(copy);
+    images.restore(copy);
     copy.querySelectorAll("[data-nextlab], script, template").forEach((node) => node.remove());
     const { body } = document;
     // 隠れている続き（Suspenseの中身が届く前の置き場所）は、画面の文字に入れない
@@ -409,10 +412,7 @@ export function startBrowser(
   };
 
   function listen(): void {
-    const observer = new MutationObserver(() => {
-      images?.swapAll(document);
-      soon();
-    });
+    const observer = new MutationObserver(soon);
     observer.observe(document, { childList: true, subtree: true, characterData: true, attributes: true });
     document.addEventListener(
       "click",
@@ -454,21 +454,26 @@ export function startBrowser(
   function withBase(html: string): string {
     const extra =
       `<style data-nextlab>${escapeStyle(config.baseCss)}</style>` +
-      (config.tailwind ? `<script data-nextlab src="${config.tailwind}"></script>` : "");
+      (config.tailwind
+        ? `<style data-nextlab type="text/tailwindcss">${escapeStyle(config.tailwind.css)}</style><script data-nextlab src="${config.tailwind.script}"></script>`
+        : "");
     return /<head[^>]*>/.test(html)
       ? html.replace(/<head[^>]*>/, (tag) => tag + extra)
       : extra + html;
   }
 
-  function writeHtml(text: string): void {
+  function writeHtml(received: string): void {
+    const text = isPage ? images.swapHtml(received) : received;
     if (!opened) {
       opened = true;
       document.open();
       onReopen();
       listen();
-      document.write(isPage ? withBase(text) : plainDocument(text));
-      images = watchImages(document, config.assets);
-      if (isPage) setTimeout(() => void hydrate(), 0);
+      if (isPage) {
+        // Tailwindのファイルを待つ間は、ここまでのHTMLがまだ組み立てられていない。最後まで読まれたら始める
+        Object.assign(window, { [PARSED]: () => setTimeout(() => void hydrate(), 0) });
+        document.write(`${withBase(text)}<script>document.currentScript.remove();${PARSED}()</script>`);
+      } else document.write(plainDocument(text));
     } else document.write(isPage ? text : escapeText(text));
     soon();
   }
@@ -573,6 +578,10 @@ export function startBrowser(
       case "failed":
         api.get(message.id)?.reject(new TypeError("Failed to fetch"));
         api.delete(message.id);
+        break;
+      case "look":
+        config.baseCss = message.css;
+        document.querySelectorAll("style[data-nextlab]:not([type])").forEach((style) => (style.textContent = message.css));
         break;
       case "restore": {
         entry = message.entry;

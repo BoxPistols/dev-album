@@ -350,6 +350,35 @@ export const PROBLEMS = {
     () =>
       "サーバーの処理が終わらないので、止めました。終わる条件の無いwhileやforが無いか見ます。書き換えると、もう一度動きます。",
   ),
+  "load-failed": entry(
+    "browser",
+    () => "Failed to load React.",
+    () =>
+      "模擬環境の部品を読み込めませんでした。通信がつながったら、「はじめから」を押すと動きます。",
+  ),
+  // ---- JavaScriptのエラー ----
+  "not-defined": entry(
+    "server",
+    (name) => `${name} is not defined`,
+    (name) =>
+      `${name}という名前が、このファイルの中にありません。importの書き忘れか、つづりの違いが無いかを見ます。`,
+  ),
+  "not-a-function": entry(
+    "server",
+    (name) => `${name} is not a function`,
+    (name) =>
+      /\.(map|filter|find|forEach|slice|join)$/.test(name)
+        ? `${name.replace(/\.\w+$/, "")}に、配列ではない物が入っています。APIが失敗を返すと、データの代わりにエラーの内容が届きます。fetchのすぐ後でres.okを確かめます。`
+        : `${name}は、呼び出せる関数ではありません。つづりと、importのしかた（{ }が要るか）を確かめます。`,
+  ),
+  "read-empty": entry(
+    "server",
+    (m) => m,
+    (m) => {
+      const [, value, name] = /of (undefined|null) \(reading '([^']+)'\)/.exec(m) ?? [];
+      return `${name}を読もうとした相手が、${value}（中身が無い状態）でした。ここまでに値が入っているかを確かめるか、?.${name}のように書きます。`;
+    },
+  ),
   unknown: entry(
     "server",
     (m) => m,
@@ -435,5 +464,10 @@ export function explainMessage(
     /reading 'use(State|Effect|Context|Ref|Memo|Reducer)/.test(raw)
   )
     return { code: "hook-place", name: "" };
+  const missing = /^([\w$]+) is not defined$/.exec(raw);
+  if (missing) return { code: "not-defined", name: missing[1] };
+  const uncallable = /^([\w$.]+) is not a function$/.exec(raw);
+  if (uncallable) return { code: "not-a-function", name: uncallable[1] };
+  if (/^Cannot read properties of (undefined|null) \(reading '[^']+'\)$/.test(raw)) return { code: "read-empty", name: raw };
   return { code: "unknown", name: raw };
 }

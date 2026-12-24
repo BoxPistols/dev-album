@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { build } from "esbuild";
 import type { Plugin } from "vite";
 
@@ -34,7 +35,8 @@ export function inlineScriptPlugin(): Plugin & {
         charset: "utf8",
         metafile: true,
       });
-      for (const file of Object.keys(metafile.inputs)) this.addWatchFile(file);
+      // 中で読み込むファイルを変えたときも、開発サーバーが作り直す
+      for (const file of Object.keys(metafile.inputs)) this.addWatchFile(resolve(file));
       return `export default ${JSON.stringify(outputFiles[0].text)};`;
     },
   };

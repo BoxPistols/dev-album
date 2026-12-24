@@ -9,7 +9,7 @@ import type {
   ToServer,
 } from "../runtime/protocol";
 import { compileProject, filesWithBlank, placesOf } from "./compile";
-import { makeProblem } from "./problems";
+import { makeProblem, type ProblemCode } from "./problems";
 import type {
   ApiControl,
   CompiledApp,
@@ -34,7 +34,8 @@ export interface Port<M> {
 export interface SessionDeps {
   openServer: (receive: (message: FromServer) => void) => Port<ToServer>;
   openPage: (config: PageConfig, receive: (message: FromPage) => void) => Port<ToPage>;
-  baseCss: () => string;
+  /** 模擬環境が足す見た目。あとからsetLookで変えられる */
+  baseCss: string;
   /** 数字だけを確かめたいテストで、待ち時間を短くする倍率 */
   speed?: number;
 }
@@ -55,6 +56,7 @@ export function initialState(sample: NextSample): LabState {
     title: "",
     loading: false,
     files: sample.files,
+    places: {},
     log: [],
     visits: [],
     clicks: [],
@@ -134,12 +136,14 @@ export class LabSession {
   private timer: ReturnType<typeof setInterval> | undefined;
   private lastPong = 0;
   private closed = false;
+  private baseCss: string;
   private notifying = false;
 
   constructor(
     readonly sample: NextSample,
     private deps: SessionDeps,
   ) {
+    this.baseCss = deps.baseCss;
     this.state = initialState(sample);
     this.controls = Object.fromEntries(
       (sample.apis ?? []).map((api) => [api.url, { delay: api.delay, fail: false }]),
@@ -200,7 +204,7 @@ export class LabSession {
   private compile(files: Readonly<Record<string, string>>): boolean {
     this.app = compileProject(withAssets(files, this.sample));
     const { problems } = this.app;
-    this.set({ problems });
+    this.set({ problems, places: placesOf(this.app) });
     return !problems.some((problem) => !problem.warning);
   }
 
@@ -247,7 +251,11 @@ export class LabSession {
       return;
     }
     this.send({ type: "ping", id: ++this.count });
-    if (performance.now() - this.lastPong < HANG_AFTER) return;
+    if (performance.now() - this.lastPong >= HANG_AFTER) this.crash("server-hang");
+  }
+
+  /** サーバーを止める。次に書き換えるか、開き直したときに、新しく始める */
+  private crash(code: ProblemCode): void {
     this.server?.close();
     clearInterval(this.timer);
     this.server = null;
@@ -255,7 +263,7 @@ export class LabSession {
     this.waiting = null;
     this.building = false;
     this.set({ loading: false });
-    this.addProblem(makeProblem("server-hang"));
+    this.addProblem(makeProblem(code));
   }
 
   private fromServer(message: FromServer): void {
@@ -268,6 +276,9 @@ export class LabSession {
         waiting?.();
         break;
       }
+      case "crashed":
+        this.crash("load-failed");
+        break;
       case "pong":
         this.lastPong = performance.now();
         break;
@@ -400,6 +411,12 @@ export class LabSession {
   }
 
   // ---- 画面 ----
+  /** 明るい・暗いテーマが変わったとき、動いている画面の見た目だけを替える */
+  setLook(css: string): void {
+    this.baseCss = css;
+    this.toPage({ type: "look", css });
+  }
+
   private toPage(message: ToPage): void {
     if (!this.page) return;
     if (this.pageReady) this.page.send(message);
@@ -449,8 +466,8 @@ export class LabSession {
         images: this.config.images,
         assets: this.sample.assets ?? {},
         prefetch: this.sample.mode === "production",
-        baseCss: this.deps.baseCss(),
-        tailwind: usesTailwind(this.state.files) ? TAILWIND : null,
+        baseCss: this.baseCss,
+        tailwind: tailwindOf(this.app),
       },
       (message) => {
         if (this.page === page) this.fromPage(message);
@@ -547,6 +564,9 @@ export class LabSession {
       case "console":
         this.note("console", message.text);
         break;
+      case "crashed":
+        this.crash("load-failed");
+        break;
     }
   }
 
@@ -593,11 +613,13 @@ export class LabSession {
   }
 }
 
-export const TAILWIND = "/vendor/tailwindcss-browser-4.3.2.global.js";
+const TAILWIND = "/vendor/tailwindcss-browser-4.3.2.global.js";
 
 /** globals.cssで@import "tailwindcss"と書いた見本だけ、Tailwindを読み込む */
-export const usesTailwind = (files: Readonly<Record<string, string>>): boolean =>
-  Object.entries(files).some(([path, code]) => path.endsWith(".css") && /@import\s+["']tailwindcss["']/.test(code));
+function tailwindOf({ modules }: CompiledApp): PageConfig["tailwind"] {
+  const css = modules.flatMap((module) => module.tailwind ?? []);
+  return css.length > 0 ? { script: TAILWIND, css: css.join("\n") } : null;
+}
 
 function parseJson(body: unknown): unknown {
   if (typeof body !== "string") return body;

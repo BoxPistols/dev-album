@@ -29,7 +29,7 @@ interface PageHtmlOptions {
 
 export function pageHtml({ id, config, react, runtime, inline }: PageHtmlOptions): string {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"></head><body>${
-    inline ? inlineScript(react) : `<script src="${react}"></script>`
+    inline ? inlineScript(react) : `<script src="${react}" onerror='parent.postMessage(${inlineJson({ nextlab: id, failed: true })},"*")'></script>`
   }${inlineScript(`window.__NEXTLAB_PAGE__=${inlineJson({ id, config })}`)}${inlineScript(runtime)}</body></html>`;
 }
 
@@ -48,6 +48,7 @@ export function serverHtml({ id, reactUrl, runtime }: ServerHtmlOptions): string
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"></head><body>${inlineScript(
     `const id=${inlineJson(id)};
 const worker=new Worker(URL.createObjectURL(new Blob([${inlineJson(worker)}],{type:"text/javascript"})));
+worker.onerror=()=>parent.postMessage({nextlab:id,failed:true},"*");
 worker.onmessage=(event)=>parent.postMessage({nextlab:id,message:event.data},"*");
 addEventListener("message",(event)=>{if(event.data?.nextlab===id)worker.postMessage(event.data.message)});
 parent.postMessage({nextlab:id,opened:true},"*");`,

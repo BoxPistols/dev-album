@@ -168,7 +168,29 @@ function conflictsOf(routes: readonly Route[]): Problem[] {
           },
     );
   }
-  return problems;
+  return [...problems, ...slugConflictsOf(routes)];
+}
+
+/** 同じ場所に、[slug]と[id]のような違う名前の動的なフォルダを並べたとき */
+function slugConflictsOf(routes: readonly Route[]): Problem[] {
+  const names = new Map<string, Segment>();
+  const problems = new Map<string, Problem>();
+  for (const route of routes)
+    route.segments.forEach((segment, i) => {
+      if (segment.type !== "dynamic") return;
+      const parent = route.segments.slice(0, i).filter((s) => s.type !== "group").at(-1)?.dir ?? "";
+      const other = names.get(parent) ?? segment;
+      names.set(parent, other);
+      if (other.param === segment.param) return;
+      problems.set(segment.dir, {
+        phase: "build",
+        code: "slug-names",
+        message: `You cannot use different slug names for the same dynamic path ('${other.param}' !== '${segment.param}').`,
+        hint: `同じ場所に、${other.name}と${segment.name}が並んでいます。どちらのフォルダがURLを受け持つか決まらないので、名前をどちらかにそろえます。`,
+        file: route.file,
+      });
+    });
+  return [...problems.values()];
 }
 
 const RANK: Record<SegmentType, number> = {

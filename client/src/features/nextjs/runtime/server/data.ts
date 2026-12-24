@@ -148,7 +148,7 @@ export function createData(deps: DataDeps) {
     const found = responses.get(url, now(), softTags(scope));
     if (!found) return save(await ask("miss"));
     // 裏で画面を作り直すときは、古い値を使わず、新しい値がそろうまで待つ
-    if (found.freshness === "stale" && isRebuilding(scope)) return save(await ask("stale"));
+    if (found.freshness === "stale" && isRebuilding(scope)) return save(await ask("miss"));
     recorder.here(scope, {
       kind: "fetch",
       url,

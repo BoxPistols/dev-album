@@ -207,6 +207,9 @@ export interface BuildRow {
   expire?: string;
 }
 
+/** ファイルが動く場所。bothは、サーバーの部品とブラウザの部品の両方から読み込まれているとき */
+export type FilePlace = "server" | "browser" | "both" | "style" | "config";
+
 /** ミッションの判定に渡す、いまの様子 */
 export interface LabState {
   url: string;
@@ -217,6 +220,8 @@ export interface LabState {
   title: string;
   loading: boolean;
   files: Readonly<Record<string, string>>;
+  /** ファイルごとの、動く場所。画面にあるファイルの印と同じ */
+  places: Readonly<Record<string, FilePlace>>;
   log: readonly LogEntry[];
   visits: readonly Visit[];
   clicks: readonly ClickRecord[];
@@ -243,6 +248,8 @@ export interface CompiledModule {
   deps: Record<string, string>;
   /** CSSのファイルなら、その中身 */
   css?: string;
+  /** Tailwind CSSを読み込むCSS。画面の中のTailwindが受け取り、使ったクラスの分のCSSを作る */
+  tailwind?: string;
   /** 元のファイルの大きさ（バイト） */
   size: number;
 }

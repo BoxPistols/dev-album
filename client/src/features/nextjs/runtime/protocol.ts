@@ -76,7 +76,9 @@ export type FromServer =
   | { type: "delivered"; id: string; files: string[] }
   | { type: "api"; id: string; method: string; url: string; body: unknown }
   | { type: "built"; rows: BuildRow[]; ok: boolean }
-  | { type: "pong"; id: number };
+  | { type: "pong"; id: number }
+  /** Reactのファイルを読み込めなかった。枠の外側が送る */
+  | { type: "crashed" };
 
 export interface PageRequest {
   id: string;
@@ -104,7 +106,8 @@ export type FromPage =
   | { type: "snapshot"; html: string; text: string; title: string }
   | { type: "click"; text: string; hydrated: boolean }
   | { type: "problem"; problem: Problem }
-  | { type: "console"; text: string };
+  | { type: "console"; text: string }
+  | { type: "crashed" };
 
 export type ToPage =
   | { type: "head"; head: ResponseHead }
@@ -113,6 +116,8 @@ export type ToPage =
   | { type: "end"; id: string }
   | { type: "reply"; id: string; status: number; json: unknown }
   | { type: "failed"; id: string }
+  /** 模擬環境が足した見た目を替える */
+  | { type: "look"; css: string }
   /** 戻る・進むで、同じ文書の中の別の画面へ移る */
   | { type: "restore"; entry: string; url: string };
 

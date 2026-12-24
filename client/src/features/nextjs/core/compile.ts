@@ -12,7 +12,7 @@ import {
 import { makeProblem } from "./problems";
 import { rewriteDirectives } from "./rewrite";
 import { appDirOf, buildRoutes, specialFileOf } from "./routes";
-import type { CompiledApp, CompiledModule, Problem } from "./types";
+import type { CompiledApp, CompiledModule, FilePlace, Problem } from "./types";
 
 /** 仮想のプロジェクトのファイルを、サーバーとブラウザのまねで動かせる形に変換し、組み立てのときに分かる誤りを集める */
 
@@ -383,6 +383,8 @@ export function entryFiles(paths: readonly string[]): string[] {
   );
 }
 
+const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
+
 export function compileProject(files: Files): CompiledApp {
   const problems: Problem[] = [];
   const modules: CompiledModule[] = [];
@@ -401,7 +403,8 @@ export function compileProject(files: Files): CompiledApp {
         css,
       });
     } else if (path.endsWith(".css")) {
-      modules.push({ ...base, code: "", css: code });
+      // Tailwindの書き方は、そのままではブラウザが読めない
+      modules.push({ ...base, code: "", ...(TAILWIND_IMPORT.test(code) ? { css: "", tailwind: code } : { css: code }) });
     } else if (path.endsWith(".json")) {
       modules.push({ ...base, code: `module.exports=${code}` });
     } else if (path.startsWith(".env")) {
@@ -427,8 +430,6 @@ export function filesWithBlank(files: Files): string[] {
     .filter(([, code]) => /(^|[^\w$])_{3,}(?![\w$])/.test(code))
     .map(([path]) => path);
 }
-
-export type FilePlace = "server" | "browser" | "both" | "style" | "config";
 
 /** ファイルがどこで動くか。ファイルの木に印を付けるために使う */
 export function placesOf(app: CompiledApp): Record<string, FilePlace> {
