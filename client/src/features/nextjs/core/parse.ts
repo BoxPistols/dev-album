@@ -1,5 +1,5 @@
 import { parse, type Scope, type Token } from "sucrase/dist/esm/parser/index.js";
-import { isDeclaration } from "sucrase/dist/esm/parser/tokenizer/index.js";
+import { isTopLevelDeclaration } from "sucrase/dist/esm/parser/tokenizer/index.js";
 import { TokenType as tt } from "sucrase/dist/esm/parser/tokenizer/types.js";
 
 /** コードを語に分け、importやexport、"use client"などの指示の場所を調べる */
@@ -165,7 +165,7 @@ function functionAt(source: Source, i: number): { async: boolean } | null {
   return scope ? { async: false } : null;
 }
 
-/** `a = 1, { b, c } = d`のような宣言の並びを、`,`ごとに分ける。valueは、右辺のはじめの語の番号 */
+/** ファイルのいちばん上の`a = 1, { b, c } = d`のような宣言の並びを、`,`ごとに分ける。valueは、右辺のはじめの語の番号 */
 function* declarators(
   source: Source,
   from: number,
@@ -174,9 +174,10 @@ function* declarators(
   for (let i = from; ; i++) {
     const isPattern = OPEN.test(text(i));
     const end = isPattern ? closeOf(source, i) : i;
+    // 既定の値の中の関数で作った名前は、いちばん上の名前ではない
     const names = tokens
       .slice(i, end + 1)
-      .flatMap((token, k) => (isDeclaration(token) ? [text(i + k)] : []));
+      .flatMap((token, k) => (isTopLevelDeclaration(token) ? [text(i + k)] : []));
     let next = end + 1;
     while (tokens[next]?.isType) next++;
     const hasValue = text(next) === "=";
@@ -254,9 +255,12 @@ export function findDirectives(source: Source): DirectiveUse[] {
   return found;
 }
 
+/** JavaScriptが行の区切りとして扱う文字 */
+const LINE_END = /[\n\r\u2028\u2029]/;
+
 export function breaksLine(source: Source, i: number): boolean {
   const [a, b] = [source.tokens[i - 1], source.tokens[i]];
-  return a !== undefined && b !== undefined && source.code.slice(a.end, b.start).includes("\n");
+  return a !== undefined && b !== undefined && LINE_END.test(source.code.slice(a.end, b.start));
 }
 
 /** 開きと閉じがそろっていないタグを探す。sucraseは、名前の違いまでは調べない */

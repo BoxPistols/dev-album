@@ -1,15 +1,6 @@
 import { drawAsset, readImageUrl } from "../../core/image";
 import type { LabAsset } from "../../core/types";
 
-/** 作った絵の最後に、元のURLを付ける目印。絵の中身が同じでも、どの画像だったかが分かる */
-const FROM = "#nextlab=";
-
-/** 絵に付けておいた、元のURLに戻す */
-const undrawn = (url: string): string => {
-  const at = url.startsWith("data:") ? url.indexOf(FROM) : -1;
-  return at === -1 ? url : decodeURIComponent(url.slice(at + FROM.length));
-};
-
 /** srcsetは、URLと幅の組の並び。URLだけを替える */
 const mapUrls = (name: string, value: string, change: (url: string) => string): string =>
   name === "src"
@@ -24,13 +15,19 @@ const mapUrls = (name: string, value: string, change: (url: string) => string): 
 
 /**
  * 模擬環境には画像のサーバーが無いので、画像のURLを、その場で作った絵に差し替える。
- * 元のURLは絵のURLに付けておき、HTMLを見せるときに戻す。
+ * 絵のURLと元のURLの組を覚えておき、HTMLを見せるときに戻す。
  */
 export function createImages(assets: Record<string, LabAsset>) {
+  const originals = new Map<string, string>();
+  const undrawn = (url: string): string => originals.get(url) ?? url;
   const drawn = (url: string): string => {
     const found = readImageUrl(url);
     const asset = found && assets[found.src];
-    return asset ? `${drawAsset(asset, found.width)}${FROM}${encodeURIComponent(url)}` : url;
+    if (!asset) return url;
+    // 絵の中身が同じでも、どの画像だったかが分かるように、元のURLも付ける
+    const made = `${drawAsset(asset, found.width)}#${encodeURIComponent(url)}`;
+    originals.set(made, url);
+    return made;
   };
 
   /** srcかsrcsetの値を、絵に替える。用意の無い画像と、もう替えた物は、そのまま返す */

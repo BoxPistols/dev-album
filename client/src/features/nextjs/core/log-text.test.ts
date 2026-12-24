@@ -49,8 +49,10 @@ describe("いま表示している物の1文", () => {
     expect(summaryOf(at(second))).toBe(`${second} へ、画面の中で移動しました（200）`);
   });
 
-  it("戻る・進むのあとは、いまのURLと、そのページを開いたときの結果を出す", () => {
-    expect(summaryOf(at(first))).toBe(`${first} へ、戻る・進むで移動しました（404）`);
+  it("戻る・進むのあとは、いまのURLと、出し直した画面の結果を出す", () => {
+    // 同じURLを、あとで開き直して200になっていても、戻った先の画面は404のまま
+    const again = [visits[0], { ...visits[0], status: 200 }, visits[1]];
+    expect(summaryOf({ ...at(first), visits: again, status: 404 })).toBe(`${first} へ、戻る・進むで移動しました（404）`);
   });
 
   it("返事の無かったURLは、開けなかったと伝える", () => {

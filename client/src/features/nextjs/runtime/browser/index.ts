@@ -5,6 +5,7 @@ import type { CompiledModule, LabAsset, Problem } from "../../core/types";
 import { apiResponse, untilAborted } from "../api-response";
 import { createClientParts, resolveHref, stateOf, type RouterState } from "../client-parts";
 import { digestOf, isControlFlow, problemOf } from "../errors";
+import { inspect } from "../inspect";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
 import { asModule, Layer, type ModuleExports } from "../modules";
 import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage, WireBody } from "../protocol";
@@ -140,7 +141,9 @@ export function startBrowser(
     // 2つ目の引数に書いた見出しは、Requestの見出しに足すのではなく、まるごと置き換える
     const headers = new Headers(init.headers ?? given?.headers);
     const { body, type } = await readBody(init.body ?? (given?.body ? given : null));
-    if (type && !headers.has("content-type")) headers.set("content-type", type);
+    // FormDataは、サーバーで組み立て直すときに区切りの文字が変わる。元の区切りが入った見出しは送らない
+    if (typeof body === "object" && headers.get("content-type") === type) headers.delete("content-type");
+    else if (type && !headers.has("content-type")) headers.set("content-type", type);
     const answer = exchange({
       url: resolveUrl(given ? given.url : String(input)),
       method: (init.method ?? given?.method ?? "GET").toUpperCase(),
@@ -681,14 +684,6 @@ async function readBody(source: BodyInit | Request | null): Promise<{ body: Wire
   const type = carrier.headers.get("content-type");
   const isForm = type?.startsWith("multipart/form-data");
   return { body: toWire(isForm ? await carrier.formData() : await carrier.text()), type };
-}
-
-function inspect(value: unknown): string {
-  try {
-    return JSON.stringify(value) ?? String(value);
-  } catch {
-    return String(value);
-  }
 }
 
 /** 画面に見えている文字。区切りの要素のあいだには空白を入れる */

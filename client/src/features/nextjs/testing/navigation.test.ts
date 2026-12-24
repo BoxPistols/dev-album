@@ -216,6 +216,25 @@ export default function Home() {
   it("URLと設定を渡す書き方では、本文の種類も付ける", async () => {
     expect(await send(`fetch("/api/echo", { method: "POST", body: "x" })`)).toBe("POST|text/plain;charset=UTF-8||x");
   });
+  it("Requestに入れたFormDataを、route.tsで読める", async () => {
+    const l = await open({
+      "app/api/form/route.ts": `export async function POST(request: Request) { return Response.json((await request.formData()).get("name")); }`,
+      "app/page.tsx": `"use client"; import { useState } from "react";
+export default function Home() {
+  const [text, setText] = useState("");
+  const send = async () => {
+    const body = new FormData();
+    body.set("name", "花");
+    const answer = await fetch(new Request("/api/form", { method: "POST", body }));
+    setText(answer.ok ? await answer.json() : String(answer.status));
+  };
+  return <><button onClick={send}>send</button><h1>{text}</h1></>;
+}`,
+    });
+    await l.run({ click: "send" });
+    expect(l.state().problems).toEqual([]);
+    expect(l.document().querySelector("h1")?.textContent).toBe("花");
+  });
   it("307で移されたら、同じメソッドと本文で送り直す", async () => {
     expect(await send(`fetch("/api/old", { method: "POST", body: "x", headers: { "x-a": "1" } })`)).toBe("POST|text/plain;charset=UTF-8|1|x");
   });
@@ -271,6 +290,13 @@ export default function Home() {
     expect(html).toContain('srcset="/_next/image?url=%2Fb.png&amp;w=128&amp;q=75 1x, /_next/image?url=%2Fb.png&amp;w=256&amp;q=75 2x"');
     expect(html).not.toContain("data:");
     expect([...l.document().querySelectorAll("img")].every((image) => image.src.startsWith("data:image/svg+xml,"))).toBe(true);
+  });
+
+  it("枠の目印に似た文字が付いた画像でも、HTMLを見せられる", async () => {
+    const src = "data:image/svg+xml,%3Csvg/%3E#nextlab=%";
+    const l = await open({ "app/page.tsx": `export default function Home() { return <img src="${src}" alt="印" />; }` });
+    expect(l.state().problems).toEqual([]);
+    expect(l.state().html).toContain(`src="${src}"`);
   });
 });
 

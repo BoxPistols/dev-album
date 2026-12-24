@@ -42,7 +42,9 @@ function serve(files: Record<string, string>) {
     messages.filter((m) => (m.type === "head" ? m.head.id === id : "id" in m && m.id === id && m.type !== "logged"));
   /** 応答が最後まで届くまで待つ */
   const answer = async (id = "r1") => {
-    for (let i = 0; i < 100 && !of(id).some((m) => m.type === "end"); i++) await pause(10);
+    const ended = () => of(id).some((m) => m.type === "end");
+    for (let i = 0; i < 100 && !ended(); i++) await pause(10);
+    expect(ended(), `${id}の応答が終わっていない`).toBe(true);
     const head = of(id).flatMap((m) => (m.type === "head" ? [m.head] : []));
     return { head: head[0], heads: head.length, body: of(id).map((m) => (m.type === "html" ? m.text : "")).join("") };
   };
@@ -185,6 +187,12 @@ describe("サーバーの記録", () => {
   console.log(BigInt(1), undefined, loop);
   console.log("件数", { n: 2, name: "花", list: [1, "a"], at: new Date(0), save() {} });
   console.error(new TypeError("boom"), new Map([["a", 1]]), new Set([2]));
+  const gone = Proxy.revocable({}, {});
+  gone.revoke();
+  let read = 0;
+  const own = { entries() { read++; return []; }, get now() { return ++read; } };
+  console.log(own, new URLSearchParams("q=a"), gone.proxy);
+  console.log(read);
   return <p>出ました</p>;
 }`,
     });
@@ -194,6 +202,8 @@ describe("サーバーの記録", () => {
       "1n undefined { id: 1, self: [Circular] }",
       "件数 { n: 2, name: '花', list: [ 1, 'a' ], at: 1970-01-01T00:00:00.000Z, save: [Function: save] }",
       "TypeError: boom Map(1) { 'a' => 1 } Set(1) { 2 }",
+      "{ entries: [Function: entries], now: [Getter] } URLSearchParams { q: 'a' } [object]",
+      "0",
     ]);
   });
 });

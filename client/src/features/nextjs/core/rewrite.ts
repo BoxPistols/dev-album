@@ -117,6 +117,9 @@ export function rewriteDirectives(code: string, path: string): RewriteResult {
   const inserts: Insert[] = [];
   const notAsync: RewriteResult["notAsync"] = [];
   let count = 0;
+  // 足す引数の名前。書かれている名前と重なると、中の関数がそちらを読めなくなる
+  let args = "$args";
+  while (code.includes(args)) args += "$";
   const add = (at: number, text: string) =>
     inserts.push({ at, text, order: inserts.length });
 
@@ -141,8 +144,8 @@ export function rewriteDirectives(code: string, path: string): RewriteResult {
       add(fn.bodyStart, `return $cache(${id},[${outer}...arguments],async()=>{`);
       add(fn.bodyEnd, "})");
     } else if (outer) {
-      add(fn.start, `((...$args)=>$cache(${id},[${outer}...$args],()=>(`);
-      add(fn.end, ")(...$args)))");
+      add(fn.start, `((...${args})=>$cache(${id},[${outer}...${args}],()=>(`);
+      add(fn.end, `)(...${args})))`);
     } else {
       add(fn.start, `$cacheFn(${id},`);
       add(fn.end, ")");

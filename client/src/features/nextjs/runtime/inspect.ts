@@ -24,14 +24,21 @@ function visit(value: unknown, parents: readonly object[]): string {
   const inner = (item: unknown) => visit(item, [...parents, value]);
   const fields = (entries: Iterable<[string, unknown]>) =>
     [...entries].map(([key, item]) => `${keyText(key)}: ${inner(item)}`);
+  /** Node.jsと同じく、getterは動かさない */
+  const own = () =>
+    Object.entries(Object.getOwnPropertyDescriptors(value))
+      .filter(([, { enumerable }]) => enumerable)
+      .map(([key, { get, set, value: item }]) => {
+        const accessor = [get && "Getter", set && "Setter"].filter(Boolean).join("/");
+        return `${keyText(key)}: ${accessor ? `[${accessor}]` : inner(item)}`;
+      });
   if (Array.isArray(value)) return wrap("[", value.map(inner), "]");
   if (value instanceof Map)
     return wrap(`Map(${value.size}) {`, [...value].map(([key, item]) => `${inner(key)} => ${inner(item)}`), "}");
   if (value instanceof Set) return wrap(`Set(${value.size}) {`, [...value].map(inner), "}");
-  // FormData・Headers・URLSearchParams
-  if ("entries" in value && typeof value.entries === "function")
-    return wrap(`${name} {`, fields(value.entries() as Iterable<[string, unknown]>), "}");
-  return wrap(name && name !== "Object" ? `${name} {` : "{", fields(Object.entries(value)), "}");
+  if (value instanceof FormData || value instanceof Headers || value instanceof URLSearchParams)
+    return wrap(`${name} {`, fields(value.entries()), "}");
+  return wrap(name && name !== "Object" ? `${name} {` : "{", own(), "}");
 }
 
 /** console.logに渡された値を、Node.jsの出し方に近い1行にする。調べるための記録で、処理を止めないように、例外は投げない */
@@ -39,6 +46,7 @@ export function inspect(value: unknown): string {
   try {
     return visit(value, []);
   } catch {
-    return Object.prototype.toString.call(value);
+    // 調べるだけで失敗する値（取り消したProxyなど）には、もう触らない
+    return `[${typeof value}]`;
   }
 }

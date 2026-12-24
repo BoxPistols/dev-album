@@ -227,8 +227,10 @@ export function createData(deps: DataDeps) {
   async function keyOf(id: string, args: readonly unknown[]): Promise<string> {
     const body = await deps.FlightClient.encodeReply(args.map(withoutSearch), { temporaryReferences: new Map() });
     if (typeof body === "string") return `${id}(${body})`;
+    // Uint8Arrayなどは、文字にすると違いが消えるので、バイトのまま比べる
+    const bytesOf = async (blob: Blob) => [blob.type, ...new Uint8Array(await blob.arrayBuffer())];
     const parts = await Promise.all(
-      [...body].map(async ([name, value]) => [name, typeof value === "string" ? value : await value.text()]),
+      [...body].map(async ([name, value]) => [name, typeof value === "string" ? value : await bytesOf(value)]),
     );
     return `${id}(${JSON.stringify(parts)})`;
   }

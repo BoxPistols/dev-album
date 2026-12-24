@@ -33,5 +33,6 @@ declare module "sucrase/dist/esm/parser/tokenizer/index.js" {
   import type { Token } from "sucrase/dist/esm/parser/index.js";
   export const IdentifierRole: Record<string, number>;
   export function isDeclaration(token: Token): boolean;
+  export function isTopLevelDeclaration(token: Token): boolean;
   export function isFunctionScopedDeclaration(token: Token): boolean;
 }

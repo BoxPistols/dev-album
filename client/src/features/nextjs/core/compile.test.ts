@@ -208,6 +208,11 @@ describe("変換", () => {
     expect(code).toContain("await $box( n))\n  ++n");
   });
 
+  it.each(["\r", "\r\n", "\u2028", "\u2029"])("%jのあとの++は、次の文のはじまりとして読む", (end) => {
+    const { code = "" } = codeOf("lib/a.ts", `export async function a(n) {${end}await n${end}++n${end}}`) ?? {};
+    expect(code).toContain(`await $box( n))${end}++n`);
+  });
+
   it("'use cache'の関数が読む外側の値を、残すときの目印に含める", () => {
     const { code = "" } =
       codeOf(
@@ -224,6 +229,13 @@ export async function page(user, list, open) {
     expect(code).toContain(`$cache("lib/data.ts#read$0",[[slug,user.name,list,open],...arguments],`);
     expect(code).toContain(`((...$args)=>$cache("lib/data.ts#show$1",[[slug],...$args],()=>(async (n) => {`);
     expect(code).toContain(`$cacheFn("lib/data.ts#own$2",async (slug) => {`);
+  });
+
+  it("くるむときに足す引数の名前は、書かれている名前と重ねない", () => {
+    const { code = "" } =
+      codeOf("lib/data.ts", `export function make() {\n  const $args = "A";\n  return async () => { "use cache"; return $args; };\n}`) ?? {};
+    expect(code).toContain(`((...$args$)=>$cache("lib/data.ts#anonymous$0",[[$args],...$args$],()=>(`);
+    expect(code).toContain(")(...$args$)))");
   });
 
   it("'use cache'の関数を、残す仕組みでくるむ", () => {
@@ -251,6 +263,13 @@ export async function page(user, list, open) {
         `export const a: Map<string, number> = new Map(), b = () => { const inner = 1, x = 2; return inner + x; }, { c, d: [e], ...rest } = f(1, 2);\nexport let g, h = 1\nconst no = 1;`,
       )?.exports,
     ).toEqual(["a", "b", "c", "e", "rest", "g", "h"]);
+    // 既定の値の中で作った名前は、外へ出ない
+    expect(
+      codeOf(
+        "lib/c.ts",
+        `export const first = 1, { second = (() => { const hidden = 1; return hidden; })(), third: [fourth = (own) => own] } = {};`,
+      )?.exports,
+    ).toEqual(["first", "second", "fourth"]);
   });
 });
 

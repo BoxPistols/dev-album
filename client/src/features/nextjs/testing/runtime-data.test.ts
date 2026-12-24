@@ -107,6 +107,16 @@ export default async function P() {
     expect(l.state().text).toBe("undefined1 object2 undefined3 object4 object5 number6 object2 object5");
   });
 
+  it("文字にできないバイトの違いも、違う引数として残す", async () => {
+    const l = await open({
+      ...CONFIG,
+      "app/page.tsx": `async function first(bytes: Uint8Array) { "use cache"; return bytes[0]; }
+export default async function P() { return <p>{await first(new Uint8Array([128]))} {await first(new Uint8Array([129]))}</p>; }`,
+    });
+    expect(codes(l)).toEqual([]);
+    expect(l.state().text).toBe("128 129");
+  });
+
   it("ページに付けたときは、paramsの中身ごとに残す", async () => {
     const l = await open({
       ...CONFIG,
