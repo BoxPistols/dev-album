@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-fold-long-code",
+    date: "2026-12-24",
+    title: "長いコードを畳んで出すようにした",
+    description:
+      "40行を超えるコードは、はじめの20行ほどを見せ、ボタンで全体を開く。本文の流れを追いながら読める。コピーのボタンは、畳んだままでも全体を写す。",
+    category: "update",
+    link: "/react/practice-app/portfolio",
+  },
+  {
     id: "2026-12-24-resume-from-top",
     date: "2026-12-24",
     title: "トップから、前に開いていたページの続きへ戻れるようにした",

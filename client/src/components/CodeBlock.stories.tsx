@@ -42,3 +42,12 @@ export const WithBadge: Story = {
     badge: "対象チャンネルで実行",
   },
 };
+
+// 40行を超えるコードは畳んで出し、ボタンで全体を開く
+export const Long: Story = {
+  args: {
+    code: Array.from({ length: 60 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n"),
+    language: "ts",
+    title: "長いコード",
+  },
+};

@@ -1,5 +1,5 @@
-import { Copy, Check } from 'lucide-react';
-import { useState } from 'react';
+import { Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 import { Highlight, type Language } from 'prism-react-renderer';
 import { CODE_THEME } from '@/lib/codeTheme';
 
@@ -38,6 +38,13 @@ const languageMap: Record<string, Language> = {
   glsl: 'cpp', // GLSLの文法は同梱されていないので、書き方の近いC++で色を付ける
 };
 
+/** この行数を超えるコードは、はじめは畳んで出す。長いコードが続くページで、本文の流れを見失わないため */
+const FOLD_OVER_LINES = 40;
+/** 畳んだときに見せる行数。最後の行を半分だけ見せて、続きがあることを示す */
+const FOLDED_LINES = 20.5;
+const LINE_HEIGHT_PX = 22.75;
+const PADDING_PX = 16;
+
 function resolveLanguage(lang: string): Language {
   const lower = lang.toLowerCase();
   return languageMap[lower] ?? (lower as Language);
@@ -51,6 +58,13 @@ export default function CodeBlock({
   showLineNumbers = true,
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const bodyId = useId();
+  const body = code.trim();
+  const lineCount = body.split('\n').length;
+  const foldable = lineCount > FOLD_OVER_LINES;
+  const folded = foldable && !opened;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
@@ -58,10 +72,16 @@ export default function CodeBlock({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleFold = () => {
+    setOpened(!opened);
+    // 畳むと下の本文が大きく上へ動くので、このコードの先頭を見せ直す
+    if (opened) requestAnimationFrame(() => rootRef.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
   const prismLanguage = resolveLanguage(language);
 
   return (
-    <div className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e] text-slate-100 my-4">
+    <div ref={rootRef} className="rounded-lg overflow-hidden border border-border bg-[#1e1e2e] text-slate-100 my-4">
       {/* ヘッダー */}
       {(title || language) && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 bg-[#181825] border-b border-[#313244]">
@@ -99,10 +119,13 @@ export default function CodeBlock({
       )}
 
       {/* コード本体（横スクロールをキーボードでも操作できるよう focusable にする） */}
-      <Highlight theme={CODE_THEME} code={code.trim()} language={prismLanguage}>
+      <Highlight theme={CODE_THEME} code={body} language={prismLanguage}>
         {({ tokens, getLineProps, getTokenProps }) => (
           <div
+            id={bodyId}
             className="overflow-x-auto focus:outline-2 focus:outline-primary"
+            // 隠れた行も残しておく（ページ内の検索と、検索から語の場所へ移る機能が見つけられるように）
+            style={folded ? { maxHeight: PADDING_PX + FOLDED_LINES * LINE_HEIGHT_PX, overflowY: 'hidden' } : undefined}
             tabIndex={0}
             role="region"
             aria-label={title ? `コード: ${title}` : 'コードブロック'}
@@ -131,6 +154,19 @@ export default function CodeBlock({
           </div>
         )}
       </Highlight>
+
+      {foldable && (
+        <button
+          type="button"
+          onClick={handleFold}
+          aria-expanded={opened}
+          aria-controls={bodyId}
+          className="flex w-full items-center justify-center gap-1.5 border-t border-[#313244] bg-[#181825] px-4 py-2.5 text-sm font-medium text-[#cdd6f4] hover:bg-[#313244] transition-colors"
+        >
+          {opened ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+          {opened ? 'コードを畳む' : `全${lineCount}行を開く`}
+        </button>
+      )}
     </div>
   );
 }
