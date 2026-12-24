@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-search-jumps-to-text",
+    date: "2026-12-24",
+    title: "検索で選んだ語が載っている所へ、直接移るようにした",
+    description:
+      "これまでは、語が見出しと同じときだけその場所へ移っていた。今は、その語を含む見出しへ、無ければ本文の載っている所へ移る。",
+    category: "update",
+    link: "/react/react-basics/components",
+  },
+  {
     id: "2026-12-23-ocean-wave-formula-source",
     date: "2026-12-23",
     title: "海の波のコードを、出典の式と見比べられる書き方にした",
