@@ -25,10 +25,10 @@ interface State extends UsersState {
 
 type Ctx = Context<State>;
 
-const TOKENS: Record<string, "admin" | "member"> = {
-  "admin-token": "admin",
-  "member-token": "member",
-};
+const TOKENS = new Map<string, "admin" | "member">([
+  ["admin-token", "admin"],
+  ["member-token", "member"],
+]);
 
 const refuse = (
   state: State,
@@ -49,7 +49,7 @@ function guard(request: HttpRequest, state: State): Reply<State> | null {
   const token = /^Bearer (.+)$/i.exec(
     getHeader(request, "authorization") ?? "",
   )?.[1];
-  const role = token ? TOKENS[token] : undefined;
+  const role = token ? TOKENS.get(token) : undefined;
   if (!role) {
     return refuse(
       state,

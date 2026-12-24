@@ -54,6 +54,10 @@ function Lines({
   );
 }
 
+/** 送った側が受け取ったもの。届かなかった返事の中身は、ここでも見せない */
+const received = <S extends BaseState>({ lost, response }: Exchange<S>) =>
+  lost ? "（返事が届かなかった）" : renderMessage(responseParts(response));
+
 /** データの変化。表の作り方がやり取りの履歴に寄る演習もあるので、その時点までの履歴を渡す */
 export function changeOf<S extends BaseState>(
   lab: Lab<S>,
@@ -128,8 +132,8 @@ export default function DiffView<S extends BaseState>({
       />
       <Lines
         title="レスポンス"
-        before={renderMessage(responseParts(base.response))}
-        after={renderMessage(responseParts(exchange.response))}
+        before={received(base)}
+        after={received(exchange)}
       />
     </div>
   );

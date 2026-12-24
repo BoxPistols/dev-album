@@ -17,16 +17,16 @@ interface State extends BaseState {
 
 type Ctx = Context<State>;
 
-const ROLES: Record<string, "editor" | "admin"> = {
-  "editor-token": "editor",
-  "admin-token": "admin",
-};
+const ROLES = new Map<string, "editor" | "admin">([
+  ["editor-token", "editor"],
+  ["admin-token", "admin"],
+]);
 
 const roleOf = (request: HttpRequest) => {
   const token = /^Bearer +(\S+)$/i.exec(
     getHeader(request, "authorization") ?? "",
   )?.[1];
-  return token ? ROLES[token] : undefined;
+  return token ? ROLES.get(token) : undefined;
 };
 
 const unauthorized = (state: State): Reply<State> => ({
@@ -102,11 +102,17 @@ const remove = withArticle(({ state, request }, article) => {
 
 const CAUSES = ["URL", "メソッド", "ヘッダー", "本文", "権限"];
 
-const CASES: (Example & { mission: string; hint: string })[] = [
+const CASES: (Example & {
+  mission: string;
+  hint: string;
+  /** 直したリクエストに返るステータスコード */
+  goal: number;
+})[] = [
   {
     id: "prefix",
     label: "症状1: 記事が開けない",
     mission: "症状1のリクエストを直して、200を受け取る",
+    goal: 200,
     hint: "ほかの症状のパスと見比べる",
     draft: {
       method: "GET",
@@ -123,6 +129,7 @@ const CASES: (Example & { mission: string; hint: string })[] = [
     id: "content-type",
     label: "症状2: 下書きを保存できない",
     mission: "症状2のリクエストを直して、201を受け取る",
+    goal: 201,
     hint: "本文の形と、Content-Typeに書いてある形式が合っているかを見る",
     draft: {
       method: "POST",
@@ -140,6 +147,7 @@ const CASES: (Example & { mission: string; hint: string })[] = [
     id: "typo",
     label: "症状3: 題が無いと言われる",
     mission: "症状3のリクエストを直して、201を受け取る",
+    goal: 201,
     hint: "返事のerrorsにあるfieldの名前と、本文の項目の名前を見比べる",
     draft: {
       method: "POST",
@@ -156,10 +164,12 @@ const CASES: (Example & { mission: string; hint: string })[] = [
     id: "forbidden",
     label: "症状4: 記事を消せない",
     mission: "症状4のリクエストを直して、204を受け取る",
+    goal: 204,
     hint: "直すには、admin-tokenを使う",
     draft: {
       method: "DELETE",
-      target: "/v1/articles/42",
+      // 症状1が取り出す42番とは別にする。先に消しても、症状1を直せるように残す
+      target: "/v1/articles/41",
       headers: "Authorization: Bearer editor-token",
       body: "",
     },
@@ -174,16 +184,14 @@ const missionOf = ({
   id,
   mission,
   hint,
+  goal,
 }: (typeof CASES)[number]): Mission<State> => ({
   id,
   title: mission,
   hint,
   done: (entries) =>
     exchangesOf(entries).some(
-      (e) =>
-        e.exampleId === id &&
-        e.response.status >= 200 &&
-        e.response.status < 300,
+      (e) => e.exampleId === id && e.response.status === goal,
     ),
 });
 

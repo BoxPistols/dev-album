@@ -169,7 +169,8 @@ export const replaceUser = ({
   const body = readBody(request);
   if (!body.ok) return { response: body.response, state, note: body.note };
   const id = Number(params.id);
-  if (!Number.isInteger(id) || id < 1) return notFound(state, request);
+  // 「042」や「1e2」は番号の書き方として受け取らない
+  if (!/^[1-9]\d{0,8}$/.test(params.id)) return notFound(state, request);
   const old = findUser(state, params.id);
   const user: User = {
     id,

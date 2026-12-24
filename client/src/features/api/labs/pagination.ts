@@ -184,23 +184,26 @@ const screenTable = (state: State, entries: Entry<State>[]): DataTable => {
       };
     }),
   );
-  const skipped = inspectScroll(entries)?.skipped ?? [];
+  // 届かなかった人は、並びの中で、本当なら出ていた場所に入れる
+  for (const id of inspectScroll(entries)?.skipped ?? []) {
+    const place = rows.findIndex((row) => Number(row.cells[0]) < id);
+    rows.splice(place === -1 ? rows.length : place, 0, {
+      key: `skipped-${id}`,
+      cells: [
+        String(id),
+        state.users.find((u) => u.id === id)?.name ?? "",
+        "届いていない（抜け）",
+        "",
+      ],
+    });
+  }
   return {
     title: "画面に並んだ人（1ページ目から順に）",
     columns: ["id", "名前", "気づいたこと", "届いた所"],
-    rows: [
-      ...rows,
-      ...skipped.map((id) => ({
-        key: `skipped-${id}`,
-        cells: [
-          String(id),
-          state.users.find((u) => u.id === id)?.name ?? "",
-          "届いていない（抜け）",
-          "",
-        ],
-      })),
-    ],
+    rows,
     empty: "まだ何も受け取っていない",
+    replaced: true,
+    tall: true,
   };
 };
 
@@ -260,6 +263,7 @@ export const paginationLab: Lab<State> = {
         cells: [String(u.id), u.name],
       })),
       empty: "1人もいない",
+      tall: true,
     },
     screenTable(state, entries),
   ],
@@ -288,8 +292,14 @@ export const paginationLab: Lab<State> = {
         const last = exchangesOf(entries).at(-1);
         const info = last ? bodyOf(last).pageInfo : undefined;
         const cursor = isObject(info) ? info.nextCursor : undefined;
+        const limit = isObject(info) ? info.limit : undefined;
         return typeof cursor === "string"
-          ? { ...draft, ...get(`/v1/users?limit=4&cursor=${cursor}`) }
+          ? {
+              ...draft,
+              ...get(
+                `/v1/users?limit=${limit ?? DEFAULT_LIMIT}&cursor=${cursor}`,
+              ),
+            }
           : null;
       },
       unavailable:

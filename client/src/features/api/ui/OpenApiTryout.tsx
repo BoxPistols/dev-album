@@ -26,6 +26,7 @@ import {
   type OperationForm,
   type TryoutView,
 } from "../openapi/tryout";
+import AchievedNote from "./AchievedNote";
 import CodeArea from "./CodeArea";
 import MessageView from "./MessageView";
 import Missions from "./Missions";
@@ -237,7 +238,9 @@ export default function OpenApiTryout() {
   const [results, setResults] = useState<Record<string, Result>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [spoken, setSpoken] = useState("");
-  const { achieved, add } = useAchievements("openapi-tryout");
+  // 戻すと増える番号。操作の欄に書いた値も、一緒にはじめへ戻す
+  const [round, setRound] = useState(0);
+  const { achieved, latest, add } = useAchievements("openapi-tryout");
   const reading = useMemo(() => readTryout(source), [source]);
   const picked = view.servers.some((s) => s.url === server)
     ? server
@@ -368,7 +371,7 @@ export default function OpenApiTryout() {
           <ul className="space-y-2">
             {view.operations.map((operation) => (
               <Operation
-                key={operation.key}
+                key={`${round} ${operation.key}`}
                 operation={operation}
                 open={open === operation.key}
                 onToggle={() =>
@@ -383,6 +386,7 @@ export default function OpenApiTryout() {
           <p role="status" className="sr-only">
             {spoken}
           </p>
+          <AchievedNote missions={TRYOUT_MISSIONS} latest={latest} />
         </div>
         <div className="min-w-0 space-y-2">
           <CodeArea
@@ -420,6 +424,7 @@ export default function OpenApiTryout() {
           setResults({});
           setErrors({});
           setSpoken("");
+          setRound(round + 1);
         }}
         className={SECONDARY_BUTTON}
       >

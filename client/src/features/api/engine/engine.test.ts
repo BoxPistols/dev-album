@@ -64,6 +64,7 @@ X-Id: 1
 
   it.each([
     [{ target: "v1/users" }, "「/」"],
+    [{ target: "／v1/users" }, "全角"],
     [{ headers: "Accept application/json" }, "1行目"],
     [{ headers: "A: 1\nAccept：text/csv" }, "2行目のコロンが全角"],
   ])("%jは、理由を添えて送らない", (change, reason) => {
@@ -101,6 +102,16 @@ describe("toCurl", () => {
   -H 'Content-Type: application/json' \\
   --data-raw '{"a":"it'\\''s"}'`);
   });
+
+  it("curlが自動で変える所を、送ったとおりに保つ", () => {
+    // 本文だけを渡すと、curlはフォームの形式のContent-Typeを足す
+    const noType = toCurl(build({ method: "POST", body: "{}" }));
+    expect(noType).toContain("-H 'Content-Type:'");
+    // 「X:」はヘッダーを消す指示、「X;」は空の値の指示になる
+    expect(toCurl(build({ headers: "X-Empty:" }))).toContain("-H 'X-Empty;'");
+    // [ ]と{ }は、いくつものURLを表す記号として読まれる
+    expect(toCurl(build({ target: "/v1/users/{id}" }))).toContain("--globoff");
+  });
 });
 
 describe("parseJson", () => {
@@ -128,6 +139,16 @@ describe("parseJson", () => {
   ])("%jは、JSON.parseと同じく断る", (text) => {
     expect(() => JSON.parse(text)).toThrow();
     expect(parseJson(text).ok).toBe(false);
+  });
+
+  it.each([
+    ["{“a”:1}", "全角"],
+    ['{"a"：1}', "全角"],
+    ['{"a":1，"b":2}', "全角"],
+    ["[".repeat(5000), "深すぎる"],
+  ])("つまずきやすい書き間違い%#は、理由を名指しする", (text, reason) => {
+    const result = parseJson(text);
+    expect(!result.ok && result.reason).toContain(reason);
   });
 
   it("どの行で止まったかを返す", () => {
@@ -199,5 +220,9 @@ describe("差の計算", () => {
       "1行追加・1行変更・1行削除",
     );
     expect(summarizeChange([before], [before])).toBe("変化なし");
+    // 画面の中身のように入れ替わる表では、消えた行を残さない
+    expect(
+      markRows(before, { ...after, replaced: true }).map((r) => r.key),
+    ).toEqual(["1", "3", "4"]);
   });
 });

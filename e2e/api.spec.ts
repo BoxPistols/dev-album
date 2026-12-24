@@ -97,3 +97,46 @@ test("送信を繰り返しても、部品の高さがほとんど変わらな�
     expect(Math.abs((await height()) - before)).toBeLessThan(60);
   }
 });
+
+test("めくり終えてから1ページ目を送り直すと、新しい並びが見える所に出る", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/api/rest-design/pagination");
+  const lab = firstLab(page);
+  const press = (name: string) =>
+    lab.getByRole("button", { name, exact: true }).click();
+  const rows = lab
+    .getByRole("region", { name: /画面に並んだ人/ })
+    .getByRole("row");
+
+  await press("送信");
+  await press("先頭の人が退会する");
+  await press("オフセット: 2ページ目");
+  await press("送信");
+  // 届かなかった人は、並びの途中の、本当なら出ていた場所に入る
+  await expect(rows.nth(5)).toContainText("届いていない（抜け）");
+  await press("カーソル: 1ページ目");
+  await press("送信");
+  await expect(rows).toHaveCount(5);
+  await expect(rows.nth(1)).toContainText("111");
+});
+
+test("仕様書の欄は、打ち間違いや深すぎる入れ子でも止まらず、直すと戻る", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/api/openapi/document-structure");
+  const lab = firstLab(page);
+  const editor = lab.getByLabel("openapi.yaml");
+  const original = await editor.inputValue();
+
+  await editor.fill(`a: ${"[".repeat(5000)}`);
+  await expect(lab.getByText(/入れ子が深すぎます/)).toBeVisible();
+  await editor.fill(original.replace("  title", " title"));
+  await expect(lab.getByText(/字下げ/).first()).toBeVisible();
+  await editor.fill(original);
+  await expect(lab.getByText("指摘が3件")).toBeVisible();
+  expect(errors).toEqual([]);
+});

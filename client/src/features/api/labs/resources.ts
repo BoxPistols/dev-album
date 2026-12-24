@@ -73,7 +73,7 @@ const withUser =
 export const resourcesLab: Lab<ShopState> = {
   id: "resources",
   title: "住所（URL）を推測して当てる",
-  hint: "左上の欄のパスを書き換えて送り、下の表のデータを取り出します。このサーバーのURLは、名詞・複数形・番号・ネストの決まりどおりに付いています。",
+  hint: "「パス」の欄を書き換えて送り、下の表のデータを取り出します。このサーバーのURLは、名詞・複数形・番号・ネストの決まりどおりに付いています。",
   host: API_HOST,
   omits: ["読み取り（GET）だけを受け付ける、小さなサーバーです。"],
   initial,

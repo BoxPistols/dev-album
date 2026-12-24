@@ -25,8 +25,14 @@ const LITERALS: [string, JsonValue][] = [
   ["null", null],
 ];
 
+/** 入れ子の上限。これより深いと、読み取りの呼び出しが重なりすぎて止まる */
+export const MAX_DEPTH = 100;
+
+const WIDE = "全角になっている。半角にする";
+
 class Reader {
   private at = 0;
+  private depth = 0;
   constructor(private readonly text: string) {}
 
   read(): JsonValue {
@@ -48,8 +54,14 @@ class Reader {
     if (char === undefined) {
       throw new JsonProblem(this.at, "途中で終わっている");
     }
-    if (char === "{") return this.object();
-    if (char === "[") return this.array();
+    if (char === "{" || char === "[") {
+      if (++this.depth > MAX_DEPTH) {
+        throw new JsonProblem(this.at, "入れ子が深すぎる");
+      }
+      const value = char === "{" ? this.object() : this.array();
+      this.depth--;
+      return value;
+    }
     if (char === '"') return this.string();
     for (const [word, value] of LITERALS) {
       if (this.text.startsWith(word, this.at)) {
@@ -63,7 +75,7 @@ class Reader {
       this.at += number[0].length;
       return Number(number[0]);
     }
-    if (/['“”「『]/.test(char)) {
+    if (/['“”＂「『]/.test(char)) {
       throw new JsonProblem(this.at, '文字列を囲む記号が違う。半角の " で囲む');
     }
     throw new JsonProblem(this.at, `値の位置に「${char}」がある`);
@@ -87,12 +99,22 @@ class Reader {
         throw new JsonProblem(this.at, "「}」で閉じていない");
       }
       if (char !== '"') {
-        throw new JsonProblem(this.at, '項目の名前を " で囲んでいない');
+        throw new JsonProblem(
+          this.at,
+          /[“”＂]/.test(char)
+            ? `項目の名前を囲む「${char}」が${WIDE}`
+            : '項目の名前を " で囲んでいない',
+        );
       }
       const key = this.string();
       this.space();
       if (this.text[this.at] !== ":") {
-        throw new JsonProblem(this.at, `「${key}」のあとに「:」が無い`);
+        throw new JsonProblem(
+          this.at,
+          this.text[this.at] === "："
+            ? `「${key}」のあとの「：」が${WIDE}`
+            : `「${key}」のあとに「:」が無い`,
+        );
       }
       this.at++;
       out[key] = this.value();
@@ -105,7 +127,9 @@ class Reader {
           this.at - 1,
           next === undefined
             ? "「}」で閉じていない"
-            : `「${key}」の値のあとに「,」が無い`,
+            : /[，、]/.test(next)
+              ? `「${key}」の値のあとの「${next}」が${WIDE}`
+              : `「${key}」の値のあとに「,」が無い`,
         );
       }
     }

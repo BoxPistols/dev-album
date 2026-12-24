@@ -48,6 +48,10 @@ export type Inspection =
     }
   | { ok: false; line: number; reason: string };
 
+/** 字下げの崩れとして読めなかったか。書きかけの行のような、ほかの理由と分ける */
+const brokenIndent = (result: Inspection) =>
+  !result.ok && result.reason.includes("字下げ");
+
 export function inspectDocument(source: string): Inspection {
   const parsed = parseYaml(source);
   if (!parsed.ok) return parsed;
@@ -87,6 +91,7 @@ export const DOCUMENT_MISSIONS: DocumentMission[] = [
   {
     id: "indent",
     title: "どこかの行の字下げを崩して、何行目と言われるかを見る",
-    done: (result) => !result.ok,
+    hint: "summaryの行の先頭に、半角スペースを1つ足す。指摘は、深さが合わなくなった行に出る",
+    done: brokenIndent,
   },
 ];

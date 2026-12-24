@@ -39,6 +39,14 @@ export type Comparison =
 export function compare(schemaText: string, dataText: string): Comparison {
   const schema = parseYaml(schemaText);
   if (!schema.ok) return { ...schema, side: "schema" };
+  if (!isObject(schema.value) && typeof schema.value !== "boolean") {
+    return {
+      ok: false,
+      side: "schema",
+      line: 1,
+      reason: "スキーマを「名前: 値」の並びで書きます",
+    };
+  }
   const data = parseJson(dataText);
   if (!data.ok) return { ...data, side: "data" };
   return {
@@ -94,6 +102,7 @@ export const SCHEMA_MISSIONS: SchemaMission[] = [
   {
     id: "typo",
     title: "maxLengthをmaxlengthに書き換えて、無視されるのを見る",
-    done: ({ result }) => result.ok && result.ignored.length > 0,
+    done: ({ result }) =>
+      result.ok && result.ignored.some((where) => where.endsWith("maxlength")),
   },
 ];

@@ -50,7 +50,7 @@ export default function ServerData({
         role="region"
         aria-label={after.title}
         tabIndex={0}
-        className="max-h-72 min-h-40 overflow-auto rounded-xl border border-border bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className={`overflow-auto rounded-xl border border-border bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${after.tall ? "h-80" : "max-h-72 min-h-40"}`}
       >
         <table className="w-full text-left text-xs text-foreground">
           <thead className="sticky top-0 bg-card">

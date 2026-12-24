@@ -84,6 +84,29 @@ describe("ApiConsole", () => {
     expect(lose.checked).toBe(false);
   });
 
+  it("届かなかった返事の中身は、前との違いのタブでも見せない", () => {
+    render(<ApiConsole lab={idempotencyLab} />);
+    fireEvent.click(screen.getByRole("checkbox"));
+    click("送信");
+    click("送信");
+    fireEvent.click(screen.getByRole("tab", { name: "前との違い" }));
+    expect(screen.getByText("（返事が届かなかった）")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /#1 POST/ }));
+    expect(screen.queryByText(/HTTP\/1\.1 201/)).toBeNull();
+  });
+
+  it("道具がリクエストを替えたら、選んだ例の印も替わる", () => {
+    render(<ApiConsole lab={cachingLab} />);
+    click("送信");
+    click("題を書き換える");
+    click("前に取得したときのETagを付ける");
+    expect(
+      screen
+        .getByRole("button", { name: "記事を取得" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+
   it("使えない道具は、先に何をすればよいかを伝える", () => {
     render(<ApiConsole lab={cachingLab} />);
     click("前に取得したときのETagを付ける");
@@ -162,6 +185,12 @@ describe("OpenAPIの欄", () => {
     type(label, "openapi: [");
     expect(screen.getByRole("button", { name: /退会させる/ })).toBeTruthy();
     expect(screen.getByText(/1行目: 「\]」で閉じていません/)).toBeTruthy();
+    // はじめに戻すと、操作の欄に書いた値も戻る
+    type("Request body", "{}");
+    click("文書とデータをはじめに戻す");
+    expect(
+      screen.getByLabelText<HTMLTextAreaElement>("Request body").value,
+    ).toContain("ichiro@example.com");
   });
 });
 
@@ -174,6 +203,7 @@ describe("そのほかの図", () => {
     click("返事を届ける（#1）");
     expect(screen.getByText(/見出しは42番なのに/)).toBeTruthy();
     expect(achieved()).toBe(1);
+    expect(screen.getByText(/ミッション達成: 42番に切り替え/)).toBeTruthy();
   });
 
   it("max-age=60のうちに書き換えて開くと、前の内容が出る", () => {

@@ -21,6 +21,7 @@ import {
   type BrowserState,
   type Route,
 } from "../cache/browserCache";
+import AchievedNote from "./AchievedNote";
 import Missions from "./Missions";
 import { useAchievements } from "./useAchievements";
 
@@ -35,7 +36,7 @@ const TITLE = (revision: number) => `記事の第${revision}稿`;
 /** ブラウザの控えの動き。Cache-Controlを選び、開く・時間を進める・書き換えるを組み合わせる */
 export default function BrowserCacheLab() {
   const [state, setState] = useState(() => startBrowser(POLICIES[0]));
-  const { achieved, add } = useAchievements("browser-cache");
+  const { achieved, latest, add } = useAchievements("browser-cache");
   const view = state.views.at(-1);
   const left = freshFor(state);
 
@@ -116,6 +117,7 @@ export default function BrowserCacheLab() {
           </>
         )}
       </p>
+      <AchievedNote missions={CACHE_MISSIONS} latest={latest} />
       <div
         role="region"
         aria-label="開いた記録"

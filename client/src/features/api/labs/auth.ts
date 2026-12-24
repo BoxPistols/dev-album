@@ -1,4 +1,9 @@
-import { getHeader, withHeader, type HttpRequest } from "../engine/http";
+import {
+  getHeader,
+  withHeader,
+  type HttpRequest,
+  type RequestDraft,
+} from "../engine/http";
 import { isObject, parseJson } from "../engine/json";
 import { json, problem, readBody } from "../engine/reply";
 import { createHandler, type Context } from "../engine/router";
@@ -179,13 +184,20 @@ const tokenOf = (body: string): string | null => {
 const loginAs = ({ email, password }: Account) =>
   JSON.stringify({ email, password }, null, 2);
 
+const ME: RequestDraft = {
+  method: "GET",
+  target: "/v1/me",
+  headers: "",
+  body: "",
+};
+
 const WAITS = [passTime<State>("minutes", "15分", LIFETIME)];
 
 /** 認証と認可: トークンの有無・期限・権限で、返事がどう変わるか */
 export const authLab: Lab<State> = {
   id: "auth",
   title: "トークンをもらって、付けて送る",
-  hint: "ログインの例を送るとトークンが届きます。「届いたトークンを付ける」で次のリクエストに付け、付けないとき・期限切れ・権限が足りないときと見比べます。",
+  hint: "ログインの例を送るとトークンが届きます。「届いたトークンを付ける」で「自分の情報」のリクエストに付け、付けないとき・期限切れ・権限が足りないときと見比べます。",
   host: API_HOST,
   omits: [
     "トークンは、中身を読めるJWTではなく、サーバーの控えと照らし合わせるだけの短い文字列です。",
@@ -221,7 +233,7 @@ export const authLab: Lab<State> = {
     {
       id: "me",
       label: "自分の情報",
-      draft: { method: "GET", target: "/v1/me", headers: "", body: "" },
+      draft: ME,
     },
     {
       id: "login",
@@ -263,16 +275,13 @@ export const authLab: Lab<State> = {
           .toReversed()
           .map((e) => tokenOf(e.response.body))
           .find((value) => value !== null);
-        return token
-          ? {
-              ...draft,
-              headers: withHeader(
-                draft.headers,
-                "Authorization",
-                `Bearer ${token}`,
-              ),
-            }
-          : null;
+        if (!token) return null;
+        // ログインを送ったすぐあとなら、次に送る「自分の情報」に替えてから付ける
+        const next = draft.target.startsWith("/v1/login") ? ME : draft;
+        return {
+          ...next,
+          headers: withHeader(next.headers, "Authorization", `Bearer ${token}`),
+        };
       },
       unavailable: "先にログインの例を送ると、トークンが届きます",
     },
@@ -291,7 +300,7 @@ export const authLab: Lab<State> = {
     {
       id: "login",
       title: "ログインして、届いたトークンを付けて200を受け取る",
-      hint: "ログインを送ったあと「自分の情報」の例を読み込み、「届いたトークンを付ける」を押す",
+      hint: "ログインを送ったあと「届いたトークンを付ける」を押すと、「自分の情報」のリクエストにトークンが付く。それを送る",
       done: (entries) => hasSent(entries, { path: /^\/v1\/me$/, status: 200 }),
     },
     {
@@ -305,7 +314,7 @@ export const authLab: Lab<State> = {
     {
       id: "forbidden",
       title: "花子のトークンで「管理者だけの集計」を送り、403を受け取る",
-      hint: "期限が切れていたら、もう一度ログインする",
+      hint: "「管理者だけの集計」の例を読み込んでから「届いたトークンを付ける」を押す。期限が切れていたら、もう一度ログインする",
       done: (entries) =>
         hasSent(entries, { path: /^\/v1\/admin\/report$/, status: 403 }),
     },

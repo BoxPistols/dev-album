@@ -12,11 +12,13 @@ import {
 } from "../engine/session";
 import type {
   BaseState,
+  Example,
   Exchange,
   Lab,
   RequestTool,
   ServerEvent,
 } from "../engine/types";
+import { achievedText } from "./AchievedNote";
 import { useAchievements } from "./useAchievements";
 
 /** 送信画面1つぶんの状態。処理はengineの純関数に任せ、ここでは画面の入力と選択だけを持つ */
@@ -34,10 +36,7 @@ export function useApiConsole<S extends BaseState>(lab: Lab<S>) {
     setSession(next);
     setSelectedId(null);
     const fresh = add(achievedMissions(lab, next.entries));
-    const titles = lab.missions
-      .filter((m) => fresh.includes(m.id))
-      .map((m) => m.title);
-    setMessage(titles.length > 0 ? `ミッション達成: ${titles.join("、")}` : "");
+    setMessage(achievedText(lab.missions, fresh));
   };
 
   const latest = session.entries.at(-1);
@@ -97,7 +96,14 @@ export function useApiConsole<S extends BaseState>(lab: Lab<S>) {
       const next = tool.apply(draft, session.entries, session.state);
       setError(null);
       setMessage(next ? "リクエストに入れました" : tool.unavailable);
-      if (next) setDraft(next);
+      if (!next) return;
+      setDraft(next);
+      // 道具が別のリクエストに替えたときは、選んだ例の印も合わせる
+      const matches = ({ draft: d }: Example) =>
+        d.method === next.method && d.target === next.target;
+      const picked = lab.examples.find((e) => e.id === exampleId);
+      if (picked && matches(picked)) return;
+      setExampleId(lab.examples.find(matches)?.id ?? exampleId);
     },
     select: setSelectedId,
     setLose,

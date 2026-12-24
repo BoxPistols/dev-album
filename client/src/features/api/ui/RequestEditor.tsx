@@ -44,7 +44,7 @@ export default function RequestEditor<S extends BaseState>({
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      aria-label="リクエストを書く"
+      aria-label={`リクエストを書く（${lab.title}）`}
       className="space-y-3 rounded-xl border border-border bg-card p-3"
     >
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2">

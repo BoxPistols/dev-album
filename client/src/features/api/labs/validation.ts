@@ -122,7 +122,7 @@ const updateMe = ({ state, request }: Ctx): Reply<State> => {
   const profile: Profile = { ...state.profile };
   for (const key of allowed) {
     const value = body.value[key];
-    if (key in profile && typeof value === "string") {
+    if (Object.hasOwn(profile, key) && typeof value === "string") {
       profile[key as keyof Profile] = value;
     }
   }

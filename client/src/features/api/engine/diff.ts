@@ -61,6 +61,7 @@ export function markRows(before: DataTable, after: DataTable): MarkedRow[] {
     const same = row.cells.every((cell, i) => cell === previous.cells[i]);
     return { ...row, mark: same ? "same" : "changed" };
   });
+  if (after.replaced) return marked;
   for (const [i, row] of before.rows.entries()) {
     if (!now.has(row.key)) {
       marked.splice(Math.min(i, marked.length), 0, { ...row, mark: "removed" });

@@ -8,6 +8,7 @@ import {
   USER_SCHEMA,
   compare,
 } from "../openapi/schemaLab";
+import AchievedNote from "./AchievedNote";
 import CodeArea from "./CodeArea";
 import FindingList, { type FindingItem } from "./FindingList";
 import Missions from "./Missions";
@@ -17,7 +18,7 @@ import { useAchievements } from "./useAchievements";
 export default function SchemaLab() {
   const [schemaText, setSchemaText] = useState(USER_SCHEMA);
   const [dataText, setDataText] = useState(USER_DATA);
-  const { achieved, add } = useAchievements("openapi-schema");
+  const { achieved, latest, add } = useAchievements("openapi-schema");
   const result = useMemo(
     () => compare(schemaText, dataText),
     [schemaText, dataText],
@@ -65,6 +66,7 @@ export default function SchemaLab() {
             marked={brokenLine("data")}
             heightClass="h-44"
           />
+          <AchievedNote missions={SCHEMA_MISSIONS} latest={latest} />
           <FindingList
             title="調べた結果"
             passed="データは、スキーマの決まりに合っています"

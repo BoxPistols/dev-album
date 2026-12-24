@@ -151,7 +151,12 @@ export function buildRequest(
 ): { ok: true; request: HttpRequest } | { ok: false; error: string } {
   const typed = draft.target.trim().replace(`https://${host}`, "");
   if (!typed.startsWith("/")) {
-    return { ok: false, error: "パスは「/」から書き始めます" };
+    return {
+      ok: false,
+      error: typed.startsWith("／")
+        ? "パスの「／」が全角です。半角の「/」にします"
+        : "パスは「/」から書き始めます",
+    };
   }
   const parsed = parseHeaderLines(draft.headers);
   if (!parsed.ok) return parsed;
@@ -204,22 +209,34 @@ const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 export function toCurl(request: HttpRequest): string {
   const host = getHeader(request, "host") ?? "";
   const url = quote(`https://${host}${request.target}`);
-  const lines = [
-    request.method === "HEAD" ? `curl --head ${url}` : `curl -i ${url}`,
+  const options = [
+    // curlは、URLの[ ]と{ }を、いくつものURLをまとめて書く記号として読む
+    ...(/[[\]{}]/.test(request.target) ? ["--globoff"] : []),
+    request.method === "HEAD" ? "--head" : "-i",
   ];
   if (
     request.method !== "GET" &&
     request.method !== "HEAD" &&
     !(request.method === "POST" && request.body)
   ) {
-    lines[0] = `curl -i -X ${request.method} ${url}`;
+    options.push(`-X ${request.method}`);
   }
+  const lines = [`curl ${options.join(" ")} ${url}`];
   for (const { name, value } of request.headers) {
     if (name.toLowerCase() !== "host") {
-      lines.push(`  -H ${quote(`${name}: ${value}`)}`);
+      // 「名前:」で終えると、curlはそのヘッダーを消す。空の値は「名前;」と書く
+      lines.push(
+        `  -H ${quote(value === "" ? `${name};` : `${name}: ${value}`)}`,
+      );
     }
   }
-  if (request.body) lines.push(`  --data-raw ${quote(request.body)}`);
+  if (request.body) {
+    // 本文を渡すと、curlはフォームの形式のContent-Typeを足す。付けずに送ったなら、足させない
+    if (getHeader(request, "content-type") === undefined) {
+      lines.push("  -H 'Content-Type:'");
+    }
+    lines.push(`  --data-raw ${quote(request.body)}`);
+  }
   return lines.join(" \\\n");
 }
 

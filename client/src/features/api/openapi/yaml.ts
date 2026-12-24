@@ -2,7 +2,7 @@
 // 入れ子の「名前: 値」・「- 」の一覧・1行の[ ]と{ }・引用符・コメントを読む。
 // 読めなかったときは、何行目がどう読めないかを返す
 
-import type { JsonObject, JsonValue } from "../engine/json";
+import { MAX_DEPTH, type JsonObject, type JsonValue } from "../engine/json";
 
 export type YamlResult =
   | {
@@ -96,9 +96,12 @@ function plain(text: string): JsonValue {
   return text;
 }
 
+const TOO_DEEP = "入れ子が深すぎます";
+
 /** 1行に収まる値を、先頭から読む */
 class FlowReader {
   private at = 0;
+  private depth = 0;
 
   constructor(
     private readonly text: string,
@@ -136,8 +139,12 @@ class FlowReader {
   private value(): JsonValue {
     this.skip();
     const char = this.text[this.at];
-    if (char === "[") return this.list();
-    if (char === "{") return this.map();
+    if (char === "[" || char === "{") {
+      if (++this.depth > MAX_DEPTH) this.fail(TOO_DEEP);
+      const value = char === "[" ? this.list() : this.map();
+      this.depth--;
+      return value;
+    }
     if (char === '"' || char === "'") return this.quoted(char);
     const start = this.at;
     while (
@@ -221,6 +228,7 @@ const isItem = (text: string) => text === "-" || text.startsWith("- ");
 
 class BlockReader {
   private at = 0;
+  private depth = 0;
   readonly positions = new Map<string, number>();
 
   constructor(private readonly lines: Line[]) {}
@@ -238,8 +246,14 @@ class BlockReader {
 
   private block(indent: number, pointer: string): JsonValue {
     const line = this.lines[this.at];
-    if (isItem(line.text)) return this.list(indent, pointer);
-    if (KEY.test(line.text)) return this.map(indent, pointer);
+    if (isItem(line.text) || KEY.test(line.text)) {
+      if (++this.depth > MAX_DEPTH) throw new YamlError(line.no, TOO_DEEP);
+      const value = isItem(line.text)
+        ? this.list(indent, pointer)
+        : this.map(indent, pointer);
+      this.depth--;
+      return value;
+    }
     if (this.lines.length === 1) {
       this.at++;
       return new FlowReader(line.text, line.no).whole();

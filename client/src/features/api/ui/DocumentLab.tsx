@@ -7,6 +7,7 @@ import {
   DOCUMENT_MISSIONS,
   inspectDocument,
 } from "../openapi/documentLab";
+import AchievedNote from "./AchievedNote";
 import CodeArea from "./CodeArea";
 import FindingList from "./FindingList";
 import Missions from "./Missions";
@@ -15,7 +16,7 @@ import { useAchievements } from "./useAchievements";
 /** OpenAPIの文書を直すと、検証の指摘と操作の一覧がその場で変わる */
 export default function DocumentLab() {
   const [source, setSource] = useState(BROKEN_DOCUMENT);
-  const { achieved, add } = useAchievements("openapi-document");
+  const { achieved, latest, add } = useAchievements("openapi-document");
   const result = useMemo(() => inspectDocument(source), [source]);
 
   const change = (next: string) => {
@@ -52,6 +53,7 @@ export default function DocumentLab() {
           heightClass="h-96 lg:h-[34rem]"
         />
         <div className="min-w-0 space-y-3">
+          <AchievedNote missions={DOCUMENT_MISSIONS} latest={latest} />
           <FindingList
             title="検証の結果"
             passed="指摘はありません"

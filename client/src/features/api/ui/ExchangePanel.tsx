@@ -132,7 +132,7 @@ export default function ExchangePanel<S extends BaseState>({
             />
             <div>
               <h5 className="text-xs text-muted-foreground">
-                同じものをターミナルから送るとき
+                同じものをターミナルから送るとき（User-Agentなどはcurlが足します）
               </h5>
               <pre className="mt-1 rounded-lg bg-muted p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
                 {toCurl(exchange.request)}

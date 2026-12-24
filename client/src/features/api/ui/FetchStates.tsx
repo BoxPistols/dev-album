@@ -19,6 +19,7 @@ import {
   type Outcome,
   type Request,
 } from "../states/fetchStates";
+import AchievedNote from "./AchievedNote";
 import Missions from "./Missions";
 import { useAchievements } from "./useAchievements";
 
@@ -109,7 +110,7 @@ function Screen({
 export default function FetchStates() {
   const [state, setState] = useState(() => mount());
   const [outcome, setOutcome] = useState<Outcome>("success");
-  const { achieved, add } = useAchievements("react-fetch");
+  const { achieved, latest, add } = useAchievements("react-fetch");
 
   const commit = (next: FetchState) => {
     setState(next);
@@ -213,6 +214,7 @@ export default function FetchStates() {
           </Verdict>
         )}
       </div>
+      <AchievedNote missions={STATE_MISSIONS} latest={latest} />
 
       <button
         type="button"

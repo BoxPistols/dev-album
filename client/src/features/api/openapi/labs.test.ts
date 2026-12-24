@@ -62,6 +62,29 @@ components:
       ),
     ).toEqual(["indent"]);
   });
+
+  it("versionを書いている途中の行では、字下げの印を付けない", () => {
+    expect(
+      documentDone(BROKEN_DOCUMENT.replace("paths:", "  ver\npaths:")),
+    ).toEqual([]);
+  });
+
+  it("手がかりのとおりsummaryの前に1つ足すと、字下げの印が付く", () => {
+    expect(
+      documentDone(BROKEN_DOCUMENT.replace("      summary", "       summary")),
+    ).toEqual(["indent"]);
+  });
+
+  it("深すぎる入れ子でも、止まらずに理由を返す", () => {
+    const deep = [
+      `a: ${"[".repeat(5000)}`,
+      Array.from({ length: 3000 }, (_, i) => `${" ".repeat(i)}a:`).join("\n"),
+    ];
+    for (const source of deep) {
+      const result = inspectDocument(source);
+      expect(!result.ok && result.reason).toContain("深すぎ");
+    }
+  });
 });
 
 describe("スキーマの演習", () => {
@@ -105,5 +128,14 @@ describe("スキーマの演習", () => {
     expect(
       schemaDone(USER_SCHEMA.replace("maxLength", "maxlength"), USER_DATA),
     ).toEqual(["typo"]);
+    // minLengthを打っている途中や、ほかの知らないキーワードでは付けない
+    expect(
+      schemaDone(USER_SCHEMA.replace("maxLength", "nullable"), USER_DATA),
+    ).toEqual([]);
+  });
+
+  it("空のスキーマは、合っているとは言わない", () => {
+    expect(compare("", USER_DATA)).toMatchObject({ ok: false, side: "schema" });
+    expect(compare("true", USER_DATA)).toMatchObject({ ok: true, issues: [] });
   });
 });

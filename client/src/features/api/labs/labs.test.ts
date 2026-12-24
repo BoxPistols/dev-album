@@ -9,6 +9,7 @@ import {
   startSession,
   type Session,
 } from "../engine/session";
+import { markRows } from "../engine/diff";
 import type { BaseState, Lab } from "../engine/types";
 import { authLab } from "./auth";
 import { cachingLab, noneMatch } from "./caching";
@@ -315,6 +316,84 @@ solves(debuggingLab, {
 });
 
 describe("模擬サーバーの細かい動き", () => {
+  it("症状は、どの順に直しても全部達成できる", () => {
+    const fixes: Record<string, Step> = {
+      prefix: { edit: { target: "/v1/articles/42" } },
+      "content-type": {
+        edit: swap("application/x-www-form-urlencoded", "application/json"),
+      },
+      typo: { edit: swap("titel", "title") },
+      forbidden: { edit: swap("editor-token", "admin-token") },
+    };
+    const ids = debuggingLab.examples.map((e) => e.id).toReversed();
+    const { entries } = play(
+      debuggingLab,
+      ids.flatMap((load) => [{ load }, fixes[load]]),
+    );
+    expect(achievedMissions(debuggingLab, entries).toSorted()).toEqual(
+      ids.toSorted(),
+    );
+  });
+
+  it("症状4は、消さずにGETへ替えただけでは達成しない", () => {
+    const { entries } = play(debuggingLab, [
+      { load: "forbidden", edit: { method: "GET" } },
+    ]);
+    expect(last({ entries } as Session<BaseState>).response.status).toBe(200);
+    expect(achievedMissions(debuggingLab, entries)).toEqual([]);
+  });
+
+  it("ログインの直後にトークンを付けると、自分の情報を頼む形になる", () => {
+    const session = play(authLab, [{ load: "login" }, { tool: "attach" }]);
+    expect(last(session).request.target).toBe("/v1/me");
+    expect(last(session).response.status).toBe(200);
+  });
+
+  it("トークンの名前がJavaScriptのもとからある名前でも、知らないものとして断る", () => {
+    const { response } = last(
+      play(statusCodesLab, [
+        { load: "create", edit: swap("admin-token", "constructor") },
+      ]),
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("「042」のような番号のPUTは、別の人を作らずに断る", () => {
+    const session = play(methodsLab, [
+      { load: "put", edit: { target: "/v1/users/042" } },
+    ]);
+    expect(last(session).response.status).toBe(404);
+    expect(session.state.users).toHaveLength(2);
+  });
+
+  it("画面に並んだ人の表は、いまのページだけを並べ、抜けた人を本来の場所に出す", () => {
+    const rowsOf = (steps: Step[]) => {
+      const { state, entries } = play(paginationLab, steps);
+      const [before, after] = [
+        paginationLab.tables(state, entries.slice(0, -1))[1],
+        paginationLab.tables(state, entries)[1],
+      ];
+      return markRows(before, after).map((r) => r.cells[0]);
+    };
+    const skip: Step[] = [
+      { load: "offset-1" },
+      { event: "leave" },
+      { load: "offset-2" },
+    ];
+    const ids = rowsOf(skip);
+    expect(ids).toEqual(ids.toSorted((a, b) => Number(b) - Number(a)));
+    expect(ids).toContain("108");
+    expect(rowsOf([...skip, { load: "cursor-1" }])).toHaveLength(4);
+  });
+
+  it("nextCursorで続きを頼むと、前と同じlimitを使う", () => {
+    const session = play(paginationLab, [
+      { edit: { target: "/v1/users?limit=2" } },
+      { tool: "next" },
+    ]);
+    expect(last(session).request.query.get("limit")).toBe("2");
+  });
+
   it("PUTは指定しなかった項目を空にし、PATCHは残す", () => {
     const put = play(methodsLab, [{ load: "put-partial" }]);
     expect(put.state.users.find((u) => u.id === 42)?.name).toBeNull();

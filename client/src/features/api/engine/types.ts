@@ -31,6 +31,10 @@ export interface DataTable {
   rows: DataRow[];
   /** 1行も無いときに出す文 */
   empty: string;
+  /** いま並んでいるものだけを見せ、消えた行を残さない。画面の中身のように、入れ替わる表に使う */
+  replaced?: boolean;
+  /** 行が増えても下の部品が動かないように、はじめから高くしておく */
+  tall?: boolean;
 }
 
 export interface Exchange<S extends BaseState> {
