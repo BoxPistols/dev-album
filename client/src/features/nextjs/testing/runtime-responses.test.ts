@@ -327,3 +327,33 @@ export default function A() { return <h1 className={lora.className}>A</h1>; }`;
     expect(css(l)).not.toContain("--font-lora");
   });
 });
+
+describe("Xのカードのmetadata", () => {
+  const page = (metadata: string) => `export const metadata = ${metadata}; export default function Page() { return <p>x</p>; }`;
+  const tags = (l: Lab) =>
+    [...l.document().querySelectorAll(`meta[name^="twitter:"]`)].map((m) => `${m.getAttribute("name")?.slice(8)}=${m.getAttribute("content")}`);
+
+  it("twitter.imagesからタグを作り、cardを省くと、画像があれば大きなカードになる", async () => {
+    const l = await open({
+      "app/page.tsx": page(`{ title: "題", description: "説明", twitter: { images: ["/card.png", { url: "/b.png", alt: "B", width: 10, height: 20 }] } }`),
+    });
+    expect(tags(l)).toEqual([
+      "card=summary_large_image", "title=題", "description=説明",
+      "image=http://localhost:3000/card.png", "image=http://localhost:3000/b.png", "image:alt=B", "image:width=10", "image:height=20",
+    ]);
+  });
+
+  it("twitter.imagesが無ければ、openGraphの画像を使う。URLはmetadataBaseで補う", async () => {
+    const l = await open({
+      "app/page.tsx": page(`{ metadataBase: new URL("https://example.com"), openGraph: { title: "題", images: "/og.png" } }`),
+      "app/a/page.tsx": page(`{ metadataBase: new URL("https://example.com"), openGraph: { images: "/og.png" }, twitter: { title: "別の題" } }`),
+      "app/b/page.tsx": page(`{ openGraph: { images: "/og.png" }, twitter: { card: "summary", title: "題", images: "/card.png" } }`),
+    });
+    expect(tags(l)).toEqual(["card=summary_large_image", "title=題", "image=https://example.com/og.png"]);
+    await l.run({ go: "/a" });
+    // twitterを書いたときのcardは、twitter自身の画像があるかで決まる
+    expect(tags(l)).toEqual(["card=summary", "title=別の題", "image=https://example.com/og.png"]);
+    await l.run({ go: "/b" });
+    expect(tags(l)).toEqual(["card=summary", "title=題", "image=http://localhost:3000/card.png"]);
+  });
+});

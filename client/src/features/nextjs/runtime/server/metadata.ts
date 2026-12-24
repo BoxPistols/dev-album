@@ -26,7 +26,14 @@ export interface Metadata {
   icons?: string | { icon?: string };
 }
 
-type OgImage = string | URL | { url: string | URL; width?: number; height?: number; alt?: string };
+interface Picture {
+  url: string | URL;
+  width?: number;
+  height?: number;
+  alt?: string;
+}
+
+type OgImage = string | URL | Picture;
 
 export interface ResolvedMetadata extends Omit<Metadata, "title"> {
   title?: string | null;
@@ -63,6 +70,11 @@ export function metadataTags(meta: ResolvedMetadata, { jsx, Fragment }: JsxRunti
     if (content !== undefined && content !== null) add("meta", { property: name, content: String(content) });
   };
   const absolute = (url: string | URL) => new URL(url, meta.metadataBase ?? "http://localhost:3000").href;
+  const picturesOf = (images: OgImage | OgImage[] | undefined): Picture[] =>
+    [images ?? []].flat().map((image) => {
+      const picture = typeof image === "string" || image instanceof URL ? { url: image } : image;
+      return { ...picture, url: absolute(picture.url) };
+    });
 
   if (meta.title) add("title", { children: meta.title });
   named("description", meta.description);
@@ -83,10 +95,8 @@ export function metadataTags(meta: ResolvedMetadata, { jsx, Fragment }: JsxRunti
     property("og:url", og.url && absolute(og.url));
     property("og:site_name", og.siteName);
     property("og:locale", og.locale);
-    for (const image of [og.images ?? []].flat()) {
-      const { url, width, height, alt } =
-        typeof image === "string" || image instanceof URL ? { url: image } : image;
-      property("og:image", absolute(url));
+    for (const { url, width, height, alt } of picturesOf(og.images)) {
+      property("og:image", url);
       property("og:image:width", width);
       property("og:image:height", height);
       property("og:image:alt", alt);
@@ -94,9 +104,17 @@ export function metadataTags(meta: ResolvedMetadata, { jsx, Fragment }: JsxRunti
     property("og:type", og.type);
   }
   if (twitter ?? og) {
-    named("twitter:card", twitter?.card ?? (og?.images ? "summary_large_image" : "summary"));
+    // twitterを書いたときの大きさは、twitter自身の画像で決まる。タグの画像は、無ければopenGraphから借りる
+    const isLarge = picturesOf((twitter ?? og)?.images).length > 0;
+    named("twitter:card", twitter?.card ?? (isLarge ? "summary_large_image" : "summary"));
     named("twitter:title", textOf(twitter?.title) ?? textOf(og?.title) ?? meta.title);
     named("twitter:description", twitter?.description ?? og?.description ?? meta.description);
+    for (const { url, width, height, alt } of picturesOf(twitter?.images ?? og?.images)) {
+      named("twitter:image", url);
+      named("twitter:image:alt", alt);
+      named("twitter:image:width", width);
+      named("twitter:image:height", height);
+    }
   }
   const icon = typeof meta.icons === "string" ? meta.icons : meta.icons?.icon;
   if (icon) add("link", { rel: "icon", href: icon });
