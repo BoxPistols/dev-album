@@ -227,7 +227,10 @@ export default defineEventHandler(async (event) => {
     // statusCode を付けて投げると、その status の JSON エラーになる
     throw createError({
       statusCode: 400,
-      statusMessage: 'name は必須です',
+      // HTTPの応答の1行目に入るので、半角の英数字で書く
+      statusMessage: 'Bad Request',
+      // 日本語の説明は、こちらに書く
+      message: 'nameは必須です',
     })
   }
 

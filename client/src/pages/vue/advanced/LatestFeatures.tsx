@@ -413,7 +413,8 @@ onMounted(() => {
                     compatibilityVersion 4
                   </strong>
                   : Nuxt 4 では既定で有効。Nuxt 3.12+ でも{" "}
-                  <code>nuxt.config.ts</code> に書けば先行して有効化できる。
+                  <code>nuxt.config.ts</code> の<code>future</code>
+                  の中に書けば先行して有効化できる。
                 </li>
                 <li>
                   <strong className="text-foreground">
