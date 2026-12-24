@@ -158,7 +158,7 @@ export const searchIndex: Record<string, string[]> = {
   ],
   '/react/nextjs-basics/routing': [
     'App Router', 'ファイル規約', '動的ルート', 'slug', 'ルートグループ',
-    'Link', 'useRouter', 'usePathname', 'ブログ ルーティング',
+    'Link', 'useRouter', 'usePathname', 'ブログ ルーティング', 'not-found', '404', 'layoutの入れ子',
   ],
   '/react/nextjs-basics/layout': [
     'ルートレイアウト', 'ネストレイアウト', 'ダッシュボード', 'template.tsx',

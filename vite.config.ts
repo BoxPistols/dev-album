@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { pageSourcesPlugin } from "./vite-page-sources-plugin";
 import { apiDevPlugin } from "./vite-api-plugin";
 import { courseAppsPlugin } from "./vite-course-apps-plugin";
+import { inlineScriptPlugin } from "./vite-inline-script-plugin";
 import { seoPlugin } from "./vite-seo-plugin";
 import { parsePort, resolveDevPort } from "./client/src/lib/port";
 
@@ -23,6 +24,7 @@ export default defineConfig({
     seoPlugin(),
     pageSourcesPlugin(),
     courseAppsPlugin(),
+    inlineScriptPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],

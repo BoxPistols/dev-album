@@ -169,7 +169,7 @@ client/src/
 | `/* コメント */` in CodingChallenge initialCode | Sucrase が正規表現と誤認 | `// コメント` を使用 |
 | p5.jsのスケッチで`preload()`・外部URLの`loadImage()`・p5.sound | 2.x系に`preload()`は無く、プレビューのCSPが外部通信を遮断する | `async setup()`と`await`、`createGraphics`・`createFileInput`・カメラ、Web Audio API |
 | プレビューに React 19 / Three.js 0.161+ を指定 | UMD ビルド未配布のためセルフホストできない | React 18.3.1 / Three.js 0.160.1 |
-| プレビューiframeに`sandbox="allow-scripts"` のみ | 同一オリジンの `/vendor/` UMDを解決できない。フォームの`onSubmit`と`alert()`も動かない | `PREVIEW_SANDBOX`（`lib/preview.ts`）を使う |
+| プレビューiframeに`sandbox="allow-scripts"` のみ | 同一オリジンの `/vendor/` UMDを解決できない。フォームの`onSubmit`と`alert()`も動かない | `PREVIEW_SANDBOX`（`lib/preview.ts`）を使う。Next.jsの枠だけは、`/vendor/`を絶対URLで読むので、親のページと切り離した`LAB_SANDBOX`（`features/nextjs/ui/frames.ts`）を使う |
 | エモーショナルなコピー（「劇的に」「飛躍的に」） | 教材のトーンに合わない | フラットで実用的な表現 |
 
 ## プレビューシステム
@@ -184,6 +184,7 @@ client/src/
   - `CodePreview`のp5スケッチは、書き換えた内容を`localStorage`に下書きとして残す（`useSketchDraft`。キーは`sketch-draft:<パス>#<題名>`）。そのため`title`を必ず付け、同じページの中で重ならないようにする（`p5-sketches.test.ts`が検査する）
   - iframeの属性は`p5IframeAttributes(code)`で決める（`allow-downloads`と、カメラ・マイクを使うスケッチにだけ`allow`）。`sandbox`や`allow`を各所に直書きしない
 - Vue: `.vue`を書き換える枠は`features/vue/`の`VuePlayground`、空欄の問題は`VueChallenge`で、上の部品とは別に動く。見本は`features/vue/samples/`に置き、`solve`（ミッションを達成する書き換え）と`answer`（問題の答え）を必ず書く。テストが全件を動かす
+- Next.js: ファイルを書き換えて動かす枠は`features/nextjs/`の`NextPlayground`、時間の流れの図は`TimeBand`。React 19の本物の仕組みを、Web Workerとiframeの中で動かす。見本は`features/nextjs/samples/`に置き、書き方と使える物は`features/nextjs/README.md`、本物との違いは`specs/nextjs-hands-on.md`にある
 - Terminal/Config/Markdown: 専用レンダラー
 - `resolvePreviewType()` で自動判定: JSX / terminal / config / markdown / threejs / p5
 - `detectComponentName()`: `App` が定義されていれば優先的にレンダリング
@@ -229,6 +230,7 @@ client/src/
 - Goのコード例とターミナルの結果: `pnpm check:go`（手元のgoで動かして記録と比べる。コードを変えたら`--write`で取り直す）。更新チェッカーか練習用のサイトのGoを変えたら`pnpm build:go`でwasmを作り直す
 - Gitの練習用の端末: `pnpm check:git`（手元のgitで同じ手順を動かし、出力の記録と1文字ずつ比べる。端末の仕様は`specs/git-terminal.md`）。`GitTerminal`に渡す筋書きは`features/git/`に置く
 - Vueの見本と問題: `pnpm test client/src/features/vue`（全部の見本と問題を動かす）。VueやPiniaのバージョンを上げるときは、`scripts/build-vue-vendor.mjs`を直して`pnpm build:vue`で`/vendor/`のファイルを作り直す
+- Next.jsの見本: `pnpm test client/src/features/nextjs`（全部の見本で、答えのコードがミッションをすべて達成するかを見る）と`e2e/nextjs.spec.ts`。Reactを上げるときは`node scripts/build-react19.mjs`を回し、書き出したファイルをcommitする
 
 ## Git ワークフロー
 

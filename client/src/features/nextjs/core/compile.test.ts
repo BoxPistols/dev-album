@@ -1,0 +1,336 @@
+import { describe, expect, it } from "vitest";
+import {
+  compileProject,
+  filesWithBlank,
+  hasCacheComponents,
+  placesOf,
+  resolveImport,
+  scopeCss,
+} from "./compile";
+
+const LAYOUT = `export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ja"><body>{children}</body></html>;
+}`;
+
+const problemsOf = (files: Record<string, string>) =>
+  compileProject({ "app/layout.tsx": LAYOUT, ...files }).problems.map(
+    ({ code, file, line }) => [code, file, line],
+  );
+
+const page = (code: string) => problemsOf({ "app/page.tsx": code });
+
+describe("組み立てのときに分かる誤り", () => {
+  it("ふつうのページには、誤りが無い", () => {
+    expect(
+      page(
+        `import Link from "next/link";\nexport default async function Page() {\n  return <Link href="/a">It's a</Link>;\n}`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("サーバーの部品でuseStateを読み込むと、その行を示す", () => {
+    expect(
+      page(
+        `import Link from "next/link";\nimport { useState } from "react";\nexport default function Page() { const [a] = useState(0); return <Link href="/">{a}</Link>; }`,
+      ),
+    ).toEqual([["client-hook", "app/page.tsx", 2]]);
+  });
+
+  it("サーバーの部品から読み込まれたファイルも、サーバーの部品として調べる", () => {
+    const counter = `import { useState } from "react";\nexport function Counter() { const [n] = useState(0); return <b>{n}</b>; }`;
+    const home = `import { Counter } from "@/components/Counter";\nexport default function Page() { return <Counter />; }`;
+    expect(
+      problemsOf({ "app/page.tsx": home, "components/Counter.tsx": counter }),
+    ).toEqual([["client-hook", "components/Counter.tsx", 1]]);
+    expect(
+      problemsOf({
+        "app/page.tsx": home,
+        "components/Counter.tsx": `"use client";\n${counter}`,
+      }),
+    ).toEqual([]);
+  });
+
+  it("どこからも使われていないファイルは、境目の誤りにしない", () => {
+    expect(
+      problemsOf({
+        "app/page.tsx": `export default function Page() { return null; }`,
+        "components/Old.tsx": `import { useState } from "react";\nexport const Old = () => useState(0);`,
+      }),
+    ).toEqual([]);
+  });
+
+  it("ブラウザの部品でnext/headersを読み込むと、その行を示す", () => {
+    expect(
+      page(
+        `"use client";\nimport { cookies } from "next/headers";\nexport default function Page() { cookies(); return null; }`,
+      ),
+    ).toEqual([["server-api", "app/page.tsx", 2]]);
+  });
+
+  it("先頭に無い'use client'と、'use client'の中の'use server'を見つける", () => {
+    expect(
+      page(
+        `import a from "./a";\n"use client";\nexport default function Page() { return <p>{a}</p>; }`,
+      ),
+    ).toEqual([
+      ["directive-position", "app/page.tsx", 2],
+      ["module-not-found", "app/page.tsx", 1],
+    ]);
+    expect(
+      page(
+        `"use client";\nexport default function Page() {\n  async function save() {\n    "use server";\n  }\n  return <form action={save} />;\n}`,
+      ),
+    ).toEqual([["action-in-client", "app/page.tsx", 4]]);
+  });
+
+  it("コメントのあとの'use client'は、先頭として扱う", () => {
+    expect(
+      page(
+        `// 数を数える部品\n'use client'\nimport { useState } from "react";\nexport default function Page() { return <p>{useState(0)[0]}</p>; }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("1つのexportに並べた関数も、asyncを調べる", () => {
+    expect(
+      problemsOf({
+        "app/page.tsx": `import { a } from "./actions";\nexport default function Page() { return <form action={a} />; }`,
+        "app/actions.ts": `"use server";\nexport const a = async () => {}, b = () => {};`,
+      }).map(([code]) => code),
+    ).toEqual(["action-not-async"]);
+  });
+
+  it("asyncの無いServer Actionを見つける", () => {
+    expect(
+      problemsOf({
+        "app/page.tsx": `import { a, b } from "./actions";\nexport default function Page() { return <form action={a}><button formAction={b}>x</button></form>; }`,
+        "app/actions.ts": `"use server";\nexport async function a() {}\nexport function b() {}\nexport const c = async () => {};\nexport const d = () => {};`,
+      }),
+    ).toEqual([
+      ["action-not-async", "app/actions.ts", 3],
+      ["action-not-async", "app/actions.ts", 5],
+    ]);
+  });
+
+  it("閉じるタグの食い違いと、書きかけのコードの行を示す", () => {
+    expect(
+      page(
+        `export default function Page() {\n  return (\n    <main>\n      <h1>a</h2>\n    </main>\n  );\n}`,
+      ),
+    ).toEqual([["jsx-close", "app/page.tsx", 4]]);
+    expect(page(`export default function Page() {\n  return (`)).toEqual([
+      ["syntax", "app/page.tsx", 2],
+    ]);
+  });
+
+  it("属性の中のタグや、閉じないタグを取り違えない", () => {
+    expect(
+      page(
+        `export default function Page() { const n = 1; return <><img alt="" src={n > 0 ? "a" : "b"} /><div title={<b>x</b> as never}>{n < 2 && <i.a b="1" />}<br/></div></>; }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("'use cache'には、cacheComponentsの設定が要る", () => {
+    const code = `async function getA() { "use cache"; return 1; }\nexport default async function Page() { return <p>{await getA()}</p>; }`;
+    expect(page(code)).toEqual([["cache-flag", "app/page.tsx", 1]]);
+    expect(
+      problemsOf({
+        "app/page.tsx": code,
+        "next.config.ts": `export default { cacheComponents: true };`,
+      }),
+    ).toEqual([]);
+    expect(
+      hasCacheComponents({ "next.config.ts": "// cacheComponents: true\n" }),
+    ).toBe(false);
+  });
+
+  it("error.tsx・metadata・proxyの決まりを確かめる", () => {
+    expect(
+      problemsOf({
+        "app/page.tsx": `"use client";\nexport const metadata = { title: "a" };\nexport default function Page() { return null; }`,
+        "app/error.tsx": `export default function E() { return null; }`,
+        "proxy.ts": `export const config = { matcher: "/a" };`,
+      }),
+    ).toEqual([
+      ["client-metadata", "app/page.tsx", 2],
+      ["error-needs-client", "app/error.tsx", 1],
+      ["proxy-export", "proxy.ts", undefined],
+    ]);
+  });
+
+  it("無い部品と、next/routerを見つける", () => {
+    expect(
+      page(
+        `import x from "lodash";\nimport { useRouter } from "next/router";\nexport default function Page() { useRouter(); return x; }`,
+      ),
+    ).toEqual([
+      ["package-missing", "app/page.tsx", 1],
+      ["next-router", "app/page.tsx", 2],
+    ]);
+  });
+});
+
+describe("変換", () => {
+  const codeOf = (path: string, code: string) =>
+    compileProject({ "app/layout.tsx": LAYOUT, [path]: code }).modules.find(
+      (m) => m.path === path,
+    );
+
+  it("行番号を変えない", () => {
+    const code = `import type { Metadata } from "next";\n\nexport const metadata: Metadata = {};\n\nexport default function Page() {\n  throw new Error("x");\n}`;
+    const lines = codeOf("app/page.tsx", code)?.code.split("\n") ?? [];
+    expect(lines[5]).toContain("throw new Error");
+  });
+
+  it("関数の中の'use server'に、目印を付ける", () => {
+    const { code = "" } =
+      codeOf(
+        "app/page.tsx",
+        `export default function Page() {\n  async function add(data) {\n    "use server";\n    save(data);\n  }\n  return <form action={add}><button formAction={async () => { "use server"; save(1); }}>x</button></form>;\n}`,
+      ) ?? {};
+    expect(code).toContain(`var add=$action("app/page.tsx#add$0",async function add(data) {`);
+    expect(code).toContain(
+      `$action("app/page.tsx#anonymous$1",async () => { "use server"; save(1); })`,
+    );
+  });
+
+  it("セミコロンの無い行のあとの宣言にも、名前を残す", () => {
+    const { code = "" } =
+      codeOf("app/page.tsx", `const a = 1\nasync function add() { "use server" }\nexport default function Page() { return <form action={add}>{a}</form> }`) ?? {};
+    expect(code).toContain("var add=$action(");
+  });
+
+  it("後置の++と--まで、awaitの待つ式に含める", () => {
+    const { code = "" } = codeOf("lib/a.ts", `export async function a(n) {\n  await n++;\n  await n.x--;\n  await n\n  ++n\n}`) ?? {};
+    expect(code).toContain("await $box( n++))");
+    expect(code).toContain("await $box( n.x--))");
+    expect(code).toContain("await $box( n))\n  ++n");
+  });
+
+  it.each(["\r", "\r\n", "\u2028", "\u2029"])("%jのあとの++は、次の文のはじまりとして読む", (end) => {
+    const { code = "" } = codeOf("lib/a.ts", `export async function a(n) {${end}await n${end}++n${end}}`) ?? {};
+    expect(code).toContain(`await $box( n))${end}++n`);
+  });
+
+  it("'use cache'の関数が読む外側の値を、残すときの目印に含める", () => {
+    const { code = "" } =
+      codeOf(
+        "lib/data.ts",
+        `const top = 1;
+export async function page(user, list, open) {
+  const slug = await user.slug;
+  async function read(n) { "use cache"; return top + slug + user.name + list.map((x) => x + n) + (open && open.at); }
+  const show = async (n) => { "use cache"; const top = n; return { slug, top }; };
+  const own = async (slug) => { "use cache"; return slug; };
+  return [read, show, own];
+}`,
+      ) ?? {};
+    expect(code).toContain(`$cache("lib/data.ts#read$0",[[slug,user.name,list,open],...arguments],`);
+    expect(code).toContain(`((...$args)=>$cache("lib/data.ts#show$1",[[slug],...$args],()=>(async (n) => {`);
+    expect(code).toContain(`$cacheFn("lib/data.ts#own$2",async (slug) => {`);
+  });
+
+  it("くるむときに足す引数の名前は、書かれている名前と重ねない", () => {
+    const { code = "" } =
+      codeOf("lib/data.ts", `export function make() {\n  const $args = "A";\n  return async () => { "use cache"; return $args; };\n}`) ?? {};
+    expect(code).toContain(`((...$args$)=>$cache("lib/data.ts#anonymous$0",[[$args],...$args$],()=>(`);
+    expect(code).toContain(")(...$args$)))");
+  });
+
+  it("'use cache'の関数を、残す仕組みでくるむ", () => {
+    const { code = "" } =
+      codeOf(
+        "lib/data.ts",
+        `export async function getA(id) {\n  "use cache";\n  return id;\n}\nexport const getB = async (id) => {\n  "use cache";\n  return id;\n};`,
+      ) ?? {};
+    expect(code).toContain(
+      `{return $cache("lib/data.ts#getA$0",[...arguments],async()=>{\n  "use cache";`,
+    );
+    expect(code).toContain(`$cacheFn("lib/data.ts#getB$1",async (id) => {`);
+  });
+
+  it("exportの名前を集める", () => {
+    expect(
+      codeOf(
+        "lib/a.ts",
+        `export const a = 1;\nexport function b() {}\nexport default class C {}\nconst d = 1, e = 2;\nexport { d, e as f };\nexport interface G {}\nexport type H = 1;`,
+      )?.exports,
+    ).toEqual(["a", "b", "default", "d", "f"]);
+    expect(
+      codeOf(
+        "lib/b.ts",
+        `export const a: Map<string, number> = new Map(), b = () => { const inner = 1, x = 2; return inner + x; }, { c, d: [e], ...rest } = f(1, 2);\nexport let g, h = 1\nconst no = 1;`,
+      )?.exports,
+    ).toEqual(["a", "b", "c", "e", "rest", "g", "h"]);
+    // 既定の値の中で作った名前は、外へ出ない
+    expect(
+      codeOf(
+        "lib/c.ts",
+        `export const first = 1, { second = (() => { const hidden = 1; return hidden; })(), third: [fourth = (own) => own] } = {};`,
+      )?.exports,
+    ).toEqual(["first", "second", "fourth"]);
+  });
+});
+
+describe("読み込みの道", () => {
+  const files = {
+    "app/page.tsx": "",
+    "components/Card.tsx": "",
+    "lib/data/index.ts": "",
+    "app/globals.css": "",
+  };
+  it("@/・相対の道・index・拡張子の省略を解決する", () => {
+    expect(resolveImport("@/components/Card", "app/page.tsx", files)).toBe(
+      "components/Card.tsx",
+    );
+    expect(resolveImport("../lib/data", "app/page.tsx", files)).toBe(
+      "lib/data/index.ts",
+    );
+    expect(resolveImport("./globals.css", "app/page.tsx", files)).toBe(
+      "app/globals.css",
+    );
+    expect(resolveImport("./none", "app/page.tsx", files)).toBeNull();
+  });
+  it("src/の中に置いたときは、@/がsrc/を指す", () => {
+    expect(
+      resolveImport("@/lib/a", "src/app/page.tsx", {
+        "src/app/page.tsx": "",
+        "src/lib/a.ts": "",
+      }),
+    ).toBe("src/lib/a.ts");
+  });
+});
+
+it("CSS Modulesのクラス名を、ファイルごとの名前に変える", () => {
+  const { css, names } = scopeCss(
+    ".card { padding: 1.5rem }\n.card:hover .title { color: red }",
+    "components/Card.module.css",
+  );
+  expect(Object.keys(names)).toEqual(["card", "title"]);
+  expect(css).toContain(`.${names.card}:hover .${names.title}`);
+  expect(css).toContain("1.5rem");
+});
+
+it("空欄の残ったファイルを見つける", () => {
+  expect(
+    filesWithBlank({ a: "const x = ___;", b: "const __dirname = 1; a___b" }),
+  ).toEqual(["a"]);
+});
+
+it("ファイルがどこで動くかを決める", () => {
+  const app = compileProject({
+    "app/layout.tsx": LAYOUT,
+    "app/page.tsx": `import { Like } from "@/components/Like";\nimport { price } from "@/lib/format";\nexport default function Page() { return <Like>{price(1)}</Like>; }`,
+    "components/Like.tsx": `"use client";\nimport { price } from "@/lib/format";\nexport function Like() { return <b>{price(1)}</b>; }`,
+    "lib/format.ts": `export const price = (n: number) => n;`,
+    "app/globals.css": "",
+  });
+  expect(placesOf(app)).toEqual({
+    "app/layout.tsx": "server",
+    "app/page.tsx": "server",
+    "components/Like.tsx": "browser",
+    "lib/format.ts": "both",
+    "app/globals.css": "style",
+  });
+});

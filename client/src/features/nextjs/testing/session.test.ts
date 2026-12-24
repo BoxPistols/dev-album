@@ -1,0 +1,175 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LabSession } from "../core/session";
+import type { NextSample } from "../core/types";
+import type { FromPage, FromServer, ToPage, ToServer } from "../runtime/protocol";
+
+/** 進行役だけを、手で返事をするサーバーと画面につないで動かす。作り直したサーバーや、届くのが遅れた返事を試す */
+
+const files = {
+  "app/layout.tsx": `export default function L({ children }: { children: React.ReactNode }) { return <html><body>{children}</body></html>; }`,
+  "app/page.tsx": `export default function Home() { return <p>top</p>; }`,
+};
+
+interface Server {
+  sent: ToServer[];
+  receive: (message: FromServer) => void;
+  closed: boolean;
+}
+interface Page {
+  sent: ToPage[];
+  receive: (message: FromPage) => void;
+}
+
+function start(rest: Partial<NextSample> = {}) {
+  const servers: Server[] = [];
+  const pages: Page[] = [];
+  const session = new LabSession(
+    { id: "test", title: "", lead: "", files, missions: [], answer: {}, ...rest },
+    {
+      baseCss: "",
+      openServer: (receive) => {
+        const server: Server = { sent: [], receive, closed: false };
+        servers.push(server);
+        return { send: (message) => server.sent.push(message), close: () => (server.closed = true) };
+      },
+      openPage: (_, receive) => {
+        const page: Page = { sent: [], receive };
+        pages.push(page);
+        return { send: (message) => page.sent.push(message), close: () => {} };
+      },
+    },
+  );
+  session.start();
+  return { session, servers, pages, state: session.getState };
+}
+
+const CONFIGURED: FromServer = { type: "configured", images: { remotePatterns: [] }, env: {} };
+const kinds = ({ sent }: Server) => sent.map(({ type }) => type);
+const requests = ({ sent }: Server) => sent.flatMap((message) => (message.type === "request" ? [message.request] : []));
+const headOf = (id: string, cookies: { name: string; value: string }[] = []): FromServer => ({
+  type: "head",
+  head: { id, status: 200, contentType: "text/html", headers: {}, cookies },
+});
+
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => void vi.useRealTimers());
+
+/** 返事をしないまま待ち、進行役にサーバーを止めさせる */
+const hang = () => vi.advanceTimersByTime(6000);
+
+describe("サーバーを作り直したとき", () => {
+  const API = { url: "https://api.example.com/x", label: "", delay: 8000, reply: (_: unknown, count: number) => ({ json: count }) };
+
+  it("前のサーバーが頼んだAPIの返事を、新しいサーバーへ渡さない", () => {
+    const { session, servers } = start({ apis: [API] });
+    const ask = (server: Server) => server.receive({ type: "api", id: "s1", method: "GET", url: API.url, body: null });
+    servers[0].receive(CONFIGURED);
+    ask(servers[0]);
+    hang();
+    expect(servers[0].closed).toBe(true);
+    session.setFiles({ ...files, "app/page.tsx": `export default function Home() { return <p>fixed</p>; }` });
+    servers[1].receive(CONFIGURED);
+    ask(servers[1]);
+    const replies = () => servers[1].sent.filter(({ type }) => type === "reply");
+    vi.advanceTimersByTime(3000);
+    servers[1].receive({ type: "pong", id: 0 });
+    expect(replies()).toEqual([]);
+    vi.advanceTimersByTime(3900);
+    servers[1].receive({ type: "pong", id: 0 });
+    vi.advanceTimersByTime(1200);
+    expect(replies()).toEqual([{ type: "reply", id: "s1", status: 200, json: 2 }]);
+  });
+
+  it("設定を読み終える前に止まっていても、再読み込みで動かし直す", () => {
+    const { session, servers, pages, state } = start();
+    hang();
+    expect(state().problems.map(({ code }) => code)).toEqual(["server-hang"]);
+    session.reload();
+    expect(servers.map(kinds).at(-1)).toEqual(["project"]);
+    servers[1].receive(CONFIGURED);
+    expect(pages).toHaveLength(1);
+    expect(requests(servers[1])).toHaveLength(1);
+    expect(state().problems).toEqual([]);
+  });
+
+  it("空欄が残っていて一度も動かしていないときは、再読み込みでもサーバーを始めない", () => {
+    const { session, servers } = start({ files: { ...files, "app/page.tsx": "export default ___;" } });
+    session.reload();
+    expect(servers).toHaveLength(0);
+  });
+
+  it("進めた時計を、リクエストより先に引き継ぐ", () => {
+    const { session, servers, state } = start({ clock: [60] });
+    servers[0].receive(CONFIGURED);
+    session.advance(60);
+    session.advance(60);
+    hang();
+    session.reload();
+    expect(state().clock).toBe(120);
+    expect(servers[1].sent[0]).toEqual({ type: "clock", seconds: 120 });
+    expect(kinds(servers[1])).toEqual(["clock", "project", "request"]);
+  });
+});
+
+describe("やめたリクエスト", () => {
+  it("読み込み直したあとに届いた、前のページのCookieと部品の知らせを使わない", () => {
+    const { session, servers, state } = start();
+    const [server] = servers;
+    server.receive(CONFIGURED);
+    const [{ id }] = requests(server);
+    session.open("/next");
+    expect(server.sent).toContainEqual({ type: "abort", id });
+    server.receive(headOf(id, [{ name: "from", value: "old" }]));
+    server.receive({ type: "delivered", id, files: ["components/Old.tsx"] });
+    server.receive({ type: "end", id });
+    expect(state().cookies).toEqual({});
+    expect(state().delivered.clientFiles).toEqual([]);
+    expect(state().loading).toBe(true);
+    const next = requests(server)[1].id;
+    server.receive(headOf(next, [{ name: "from", value: "new" }]));
+    server.receive({ type: "delivered", id: next, files: ["components/New.tsx"] });
+    server.receive({ type: "end", id: next });
+    expect(state()).toMatchObject({ cookies: { from: "new" }, loading: false });
+    expect(state().delivered.clientFiles).toEqual(["components/New.tsx"]);
+  });
+
+  it("いまの画面が同時に出しているリクエストは、どれも使う", () => {
+    const { servers, pages, state } = start();
+    const [server] = servers;
+    server.receive(CONFIGURED);
+    for (const id of ["a", "b"]) pages[0].receive({ type: "request", request: { id, via: "fetch", method: "GET", url: "/api" } });
+    for (const id of ["b", "a"]) server.receive(headOf(id, [{ name: id, value: "1" }]));
+    expect(state().cookies).toEqual({ a: "1", b: "1" });
+  });
+});
+
+describe("ビルドの間の書き換え", () => {
+  const production = () => {
+    const lab = start({ mode: "production" });
+    lab.servers[0].receive(CONFIGURED);
+    return lab;
+  };
+  const edited = { ...files, "app/page.tsx": `export default function Home() { return <p>B</p>; }` };
+  const built: FromServer = { type: "built", rows: [], ok: true };
+
+  it("ビルドを始めたときのファイルを、ビルドした物として残す", () => {
+    const { session, servers, state } = production();
+    session.setFiles({ ...files, "app/page.tsx": "export default function (" });
+    servers[0].receive(built);
+    expect(state().built).toEqual(files);
+    expect(state().problems).toEqual([]);
+    session.setFiles(edited);
+    expect(kinds(servers[0]).filter((type) => type === "build")).toHaveLength(1);
+  });
+
+  it("押したときの、まだ動かしていないファイルでビルドする", () => {
+    const { session, servers, state } = production();
+    servers[0].receive(built);
+    session.build(edited);
+    const project = servers[0].sent.findLast((message) => message.type === "project");
+    expect(project?.config.modules.find(({ path }) => path === "app/page.tsx")?.code).toContain('"B"');
+    servers[0].receive(built);
+    expect(state()).toMatchObject({ files: edited, built: edited });
+  });
+});

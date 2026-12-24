@@ -1,0 +1,679 @@
+import type { PageConfig } from "../runtime/browser/index";
+import type {
+  FromPage,
+  FromServer,
+  PageRequest,
+  ProjectConfig,
+  ResponseHead,
+  ToPage,
+  ToServer,
+} from "../runtime/protocol";
+import { compileProject, filesWithBlank, placesOf } from "./compile";
+import { makeProblem, type ProblemCode } from "./problems";
+import type {
+  ApiControl,
+  CompiledApp,
+  CompiledModule,
+  LabState,
+  LogEntry,
+  MockApi,
+  NextSample,
+  Problem,
+} from "./types";
+
+/**
+ * 見本1つぶんの進行役。サーバーのまねと画面のあいだを取り次ぎ、URLの履歴・Cookie・記録を持つ。
+ * サーバーと画面の開き方は外から受け取るので、テストでも同じ物を動かせる。
+ */
+
+export interface Port<M> {
+  send: (message: M) => void;
+  close: () => void;
+}
+
+export interface SessionDeps {
+  openServer: (receive: (message: FromServer) => void) => Port<ToServer>;
+  openPage: (config: PageConfig, receive: (message: FromPage) => void) => Port<ToPage>;
+  /** 模擬環境が足す見た目。あとからsetLookで変えられる */
+  baseCss: string;
+  /** 数字だけを確かめたいテストで、待ち時間を短くする倍率 */
+  speed?: number;
+}
+
+const MAX_LOG = 400;
+const MAX_REDIRECTS = 10;
+const PING_EVERY = 1000;
+const HANG_AFTER = 4000;
+
+const EMPTY_DELIVERED: LabState["delivered"] = { html: [], clientFiles: [], browserRuns: {} };
+
+export function initialState(sample: NextSample): LabState {
+  return {
+    url: sample.url ?? "/",
+    status: 0,
+    text: "",
+    html: "",
+    title: "",
+    loading: false,
+    files: sample.files,
+    places: {},
+    log: [],
+    visits: [],
+    clicks: [],
+    problems: [],
+    delivered: EMPTY_DELIVERED,
+    browserLog: [],
+    cookies: {},
+    build: null,
+    built: null,
+    clock: 0,
+    restored: false,
+    canGoBack: false,
+    canGoForward: false,
+  };
+}
+
+/** 外のAPIのうち、このURLに答える物を探す */
+export function findApi(apis: readonly MockApi[], url: string): MockApi | undefined {
+  const [path] = url.split("?");
+  const matches = (pattern: string) =>
+    new RegExp(
+      `^${pattern
+        .split("*")
+        .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+        .join("[^/]+")}$`,
+    ).test(path);
+  return apis.find((api) => api.url === path) ?? apis.find((api) => matches(api.url));
+}
+
+/** ブラウザへ届ける分のファイル。サーバーの部品のコードは入れない */
+export function modulesForBrowser(app: CompiledApp): CompiledModule[] {
+  const places = placesOf(app);
+  return app.modules.flatMap((module) => {
+    if (module.directive === "server") return [{ ...module, code: "" }];
+    const place = places[module.path];
+    const isStyleModule = module.path.endsWith(".module.css");
+    return place === "browser" || place === "both" || isStyleModule || module.path.endsWith(".css")
+      ? [module]
+      : [];
+  });
+}
+
+/** 名前をURLとして正しい形にする。ドメインから書いた場合は、道だけを取り出す */
+export function normalizeUrl(input: string): string {
+  const text = input.trim().replace(/^https?:\/\/localhost(:\d+)?/, "").replace(/^localhost(:\d+)?/, "");
+  const url = new URL(text.startsWith("/") ? text : `/${text}`, "http://localhost:3000");
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+interface HistoryEntry {
+  id: string;
+  url: string;
+  /** どの文書の中の画面か */
+  document: string;
+}
+
+export class LabSession {
+  private state: LabState;
+  private listeners = new Set<(state: LabState) => void>();
+  private server: Port<ToServer> | null = null;
+  private page: Port<ToPage> | null = null;
+  private pageReady = false;
+  private held: ToPage[] = [];
+  private app: CompiledApp = { modules: [], problems: [] };
+  private config: Extract<FromServer, { type: "configured" }> | null = null;
+  /** 設定が決まるのを待っている、ページの読み込み */
+  private waiting: (() => void) | null = null;
+  /** ビルドしているファイル。ビルドしていなければnull */
+  private building: LabState["files"] | null = null;
+  private history: HistoryEntry[] = [];
+  private at = -1;
+  private document = "";
+  private documentStarted = 0;
+  private count = 0;
+  private redirects = 0;
+  /** まだ終わっていないリクエスト。値は、画面がその返事を待っているか */
+  private pending = new Map<string, boolean>();
+  private apiCounts = new Map<string, number>();
+  private controls: Record<string, ApiControl>;
+  private readonly started = performance.now();
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private lastPong = 0;
+  private closed = false;
+  private baseCss: string;
+  private notifying = false;
+
+  constructor(
+    readonly sample: NextSample,
+    private deps: SessionDeps,
+  ) {
+    this.baseCss = deps.baseCss;
+    this.state = initialState(sample);
+    this.controls = Object.fromEntries(
+      (sample.apis ?? []).map((api) => [api.url, { delay: api.delay, fail: false }]),
+    );
+  }
+
+  // ---- 様子 ----
+  readonly getState = (): LabState => this.state;
+
+  readonly subscribe = (listener: (state: LabState) => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  private set(patch: Partial<LabState>): void {
+    this.state = { ...this.state, ...patch };
+    if (this.notifying) return;
+    // 記録は一度にたくさん届くので、まとめて知らせる
+    this.notifying = true;
+    queueMicrotask(() => {
+      this.notifying = false;
+      if (!this.closed) for (const listener of this.listeners) listener(this.state);
+    });
+  }
+
+  private get now(): number {
+    return Math.round(performance.now() - this.started);
+  }
+
+  private addProblem(problem: Problem): void {
+    const { problems } = this.state;
+    const same = problems.some(
+      (p) => p.code === problem.code && p.file === problem.file && p.line === problem.line && p.message === problem.message,
+    );
+    if (!same) this.set({ problems: [...problems, problem] });
+  }
+
+  // ---- 始める・書き換える ----
+  start(): void {
+    this.setFiles(this.sample.files);
+  }
+
+  /** ファイルを入れ替える。next devでは画面も読み込み直し、next buildでは組み立て直すまで変えない */
+  setFiles(files: Readonly<Record<string, string>>): void {
+    this.set({ files });
+    if (filesWithBlank(files).length > 0) {
+      this.set({ problems: [] });
+      return;
+    }
+    if (this.sample.mode === "production" && (this.state.build || this.building)) return;
+    if (!this.compile(files)) return;
+    this.push();
+    if (this.sample.mode === "production") this.startBuild();
+    else this.load(this.state.url, { replace: this.at >= 0 });
+  }
+
+  /** 変換して、組み立ての誤りが無ければtrue */
+  private compile(files: Readonly<Record<string, string>>): boolean {
+    this.app = compileProject(withAssets(files, this.sample));
+    this.set({ problems: this.app.problems, places: placesOf(this.app) });
+    return this.isRunnable;
+  }
+
+  private get isRunnable(): boolean {
+    const { modules, problems } = this.app;
+    return modules.length > 0 && !problems.some((problem) => !problem.warning);
+  }
+
+  /** いまのファイルをサーバーへ送る */
+  private push(): void {
+    if (!this.server) this.openServer();
+    const config: ProjectConfig = {
+      modules: this.app.modules,
+      mode: this.sample.mode ?? "dev",
+      assets: this.sample.assets ?? {},
+    };
+    this.config = null;
+    this.send({ type: "project", config });
+  }
+
+  /** ビルドし直す。まだ動かしていない書き換えがあれば、filesで渡す */
+  build(files: LabState["files"] = this.state.files): void {
+    this.set({ files, build: null });
+    if (!this.compile(files)) return;
+    this.push();
+    this.startBuild();
+  }
+
+  private startBuild(): void {
+    this.building = this.state.files;
+    this.set({ loading: true });
+    this.send({ type: "build" });
+  }
+
+  // ---- サーバー ----
+  private openServer(): void {
+    this.server = this.deps.openServer((message) => this.fromServer(message));
+    this.lastPong = performance.now();
+    this.timer = setInterval(() => this.watch(), PING_EVERY);
+    // 新しいサーバーの時計は進んでいないので、表示している分をはじめに渡す
+    const { clock } = this.state;
+    if (clock > 0) this.send({ type: "clock", seconds: clock });
+  }
+
+  private send(message: ToServer): void {
+    this.server?.send(message);
+  }
+
+  /** 終わらない処理で返事が無くなったら、サーバーを作り直す */
+  private watch(): void {
+    if (this.pending.size === 0 && !this.waiting && !this.building) {
+      this.lastPong = performance.now();
+      return;
+    }
+    this.send({ type: "ping", id: ++this.count });
+    if (performance.now() - this.lastPong >= HANG_AFTER) this.crash("server-hang");
+  }
+
+  /** サーバーを止める。次に書き換えるか、開き直したときに、新しく始める */
+  private crash(code: ProblemCode): void {
+    this.server?.close();
+    clearInterval(this.timer);
+    this.server = null;
+    this.pending.clear();
+    this.waiting = null;
+    this.building = null;
+    this.set({ loading: false });
+    this.addProblem(makeProblem(code));
+  }
+
+  /** ページを開き直す前のリクエストの返事か。ブラウザは、やめたリクエストのCookieも中身も使わない */
+  private isStale(message: FromServer): boolean {
+    switch (message.type) {
+      case "head":
+        return !this.pending.has(message.head.id);
+      case "html":
+      case "flight":
+      case "delivered":
+      case "end":
+        return !this.pending.has(message.id);
+      default:
+        return false;
+    }
+  }
+
+  private get isWaiting(): boolean {
+    return this.waiting !== null || this.building !== null || [...this.pending.values()].includes(true);
+  }
+
+  private fromServer(message: FromServer): void {
+    if (this.closed || this.isStale(message)) return;
+    switch (message.type) {
+      case "configured": {
+        this.config = message;
+        const { waiting } = this;
+        this.waiting = null;
+        waiting?.();
+        break;
+      }
+      case "crashed":
+        this.crash("load-failed");
+        break;
+      case "pong":
+        this.lastPong = performance.now();
+        break;
+      case "log":
+        this.set({ log: [...this.state.log, { ...message.entry, at: this.now }].slice(-MAX_LOG) });
+        break;
+      case "logged":
+        this.set({
+          log: this.state.log.map((entry): LogEntry =>
+            entry.id === message.id ? { ...entry, ...message.patch } : entry,
+          ),
+        });
+        break;
+      case "problem":
+        this.addProblem(message.problem);
+        break;
+      case "api": {
+        // 返事を待つ間にサーバーを作り直しても、番号は同じ所から始まる。頼んだサーバーにだけ返す
+        const { server } = this;
+        this.answerApi(message, (reply) => server?.send(reply));
+        break;
+      }
+      case "built":
+        this.set({ build: message.rows, built: this.building, loading: false });
+        this.building = null;
+        if (message.ok) this.load(this.state.url, { replace: this.at >= 0 });
+        break;
+      case "delivered": {
+        const { delivered } = this.state;
+        const clientFiles = [...new Set([...delivered.clientFiles, ...message.files])];
+        if (clientFiles.length !== delivered.clientFiles.length) this.set({ delivered: { ...delivered, clientFiles } });
+        break;
+      }
+      case "head":
+        this.takeHead(message.head);
+        break;
+      case "html":
+        if (message.id === this.document) this.takeHtml(message.text);
+        this.toPage(message);
+        break;
+      case "flight":
+        this.toPage(message);
+        break;
+      case "end":
+        this.pending.delete(message.id);
+        this.set({ loading: this.isWaiting });
+        this.toPage(message);
+        break;
+    }
+  }
+
+  private takeHead(head: ResponseHead): void {
+    if (head.cookies.length > 0) {
+      const cookies = { ...this.state.cookies };
+      for (const { name, value } of head.cookies)
+        if (value === null) delete cookies[name];
+        else cookies[name] = value;
+      this.set({ cookies });
+    }
+    if (head.id !== this.document) {
+      this.toPage({ type: "head", head });
+      return;
+    }
+    if (head.location) {
+      if (++this.redirects > MAX_REDIRECTS) {
+        this.addProblem({
+          phase: "browser",
+          code: "too-many-redirects",
+          message: "ERR_TOO_MANY_REDIRECTS",
+          hint: "移動した先でも、また移動させています。移動させないURL（ログインのページなど）を条件から外します。",
+        });
+        return;
+      }
+      this.load(head.location, { replace: true, redirected: true });
+      return;
+    }
+    this.redirects = 0;
+    this.set({
+      status: head.status,
+      visits: [...this.state.visits, { url: this.state.url, via: "document", status: head.status }],
+    });
+    this.toPage({ type: "head", head });
+  }
+
+  private takeHtml(text: string): void {
+    const { delivered } = this.state;
+    const at = Math.round(performance.now() - this.documentStarted);
+    this.set({ delivered: { ...delivered, html: [...delivered.html, { at, text }] } });
+  }
+
+  // ---- 外のAPI ----
+  private answerApi(
+    { id, method, url, body }: { id: string; method: string; url: string; body: unknown },
+    reply: (message: { type: "reply"; id: string; status: number; json: unknown } | { type: "failed"; id: string }) => void,
+  ): void {
+    const api = findApi(this.sample.apis ?? [], url);
+    if (!api) {
+      reply({ type: "failed", id });
+      this.addProblem(makeProblem("fetch-failed", url));
+      return;
+    }
+    const { delay, fail } = this.controls[api.url];
+    const count = (this.apiCounts.get(api.url) ?? 0) + 1;
+    this.apiCounts.set(api.url, count);
+    setTimeout(
+      () => {
+        if (this.closed) return;
+        if (fail) {
+          reply({ type: "reply", id, status: 500, json: { error: "Internal Server Error" } });
+          return;
+        }
+        const query = Object.fromEntries(new URL(url).searchParams);
+        const { status = 200, json } = api.reply(
+          { method, url: url.split("?")[0], query, body: parseJson(body) },
+          count,
+        );
+        reply({ type: "reply", id, status, json });
+      },
+      delay * (this.deps.speed ?? 1),
+    );
+  }
+
+  setControl(url: string, control: Partial<ApiControl>): void {
+    this.controls[url] = { ...this.controls[url], ...control };
+  }
+
+  /** キャッシュの期限を試すために、サーバーの時計を進める */
+  advance(seconds: number): void {
+    this.send({ type: "clock", seconds });
+    this.set({ clock: this.state.clock + seconds });
+  }
+
+  // ---- 画面 ----
+  /** 明るい・暗いテーマが変わったとき、動いている画面の見た目だけを替える */
+  setLook(css: string): void {
+    this.baseCss = css;
+    this.toPage({ type: "look", css });
+  }
+
+  private toPage(message: ToPage): void {
+    if (!this.page) return;
+    if (this.pageReady) this.page.send(message);
+    else this.held.push(message);
+  }
+
+  /** ページを丸ごと読み込む。indexを渡すと、履歴のその場所へ戻る */
+  private load(url: string, options: { replace?: boolean; index?: number; redirected?: boolean } = {}): void {
+    if (!this.config) {
+      // 設定を読み終えた知らせ（configured）が届いてから開く。読み終える前に止まっていたら、始め直す
+      if (!this.server && this.isRunnable) this.push();
+      this.waiting = () => this.load(url, options);
+      this.set({ url, loading: true });
+      return;
+    }
+    for (const id of this.pending.keys()) this.send({ type: "abort", id });
+    this.pending.clear();
+    if (!options.redirected) this.redirects = 0;
+    const id = `d${++this.count}`;
+    this.document = id;
+    const entry: HistoryEntry = { id, url, document: id };
+    if (options.index !== undefined) {
+      this.at = options.index;
+      this.history[this.at] = entry;
+    } else if (options.replace && this.at >= 0) this.history[this.at] = entry;
+    else {
+      this.history = [...this.history.slice(0, this.at + 1), entry];
+      this.at = this.history.length - 1;
+    }
+    this.page?.close();
+    this.pageReady = false;
+    this.held = [];
+    this.documentStarted = performance.now();
+    this.set({
+      url,
+      restored: false,
+      loading: true,
+      delivered: EMPTY_DELIVERED,
+      problems: this.app.problems,
+      ...this.arrows(),
+    });
+    const page = this.deps.openPage(
+      {
+        document: id,
+        entry: id,
+        url,
+        modules: modulesForBrowser(this.app),
+        env: this.config.env,
+        images: this.config.images,
+        assets: this.sample.assets ?? {},
+        prefetch: this.sample.mode === "production",
+        baseCss: this.baseCss,
+        tailwind: tailwindOf(this.app),
+      },
+      (message) => {
+        if (this.page === page) this.fromPage(message);
+      },
+    );
+    this.page = page;
+    this.ask({ id, via: "document", method: "GET", url });
+  }
+
+  private ask(request: PageRequest): void {
+    this.pending.set(request.id, request.via !== "prefetch");
+    this.set({ loading: this.isWaiting });
+    if (!this.server) {
+      this.openServer();
+      this.push();
+    }
+    this.send({
+      type: "request",
+      request: { headers: {}, ...request, cookies: { ...this.state.cookies } },
+    });
+  }
+
+  private arrows(): Pick<LabState, "canGoBack" | "canGoForward"> {
+    return { canGoBack: this.at > 0, canGoForward: this.at < this.history.length - 1 };
+  }
+
+  private fromPage(message: FromPage): void {
+    if (this.closed) return;
+    const { state } = this;
+    switch (message.type) {
+      case "ready": {
+        this.pageReady = true;
+        const { held } = this;
+        this.held = [];
+        for (const item of held) this.page?.send(item);
+        break;
+      }
+      case "request":
+        this.ask(message.request);
+        break;
+      case "dropped":
+        if (this.pending.has(message.id)) this.pending.set(message.id, false);
+        this.set({ loading: this.isWaiting });
+        break;
+      case "api":
+        this.note("fetch", `${message.method} ${message.url}`);
+        this.answerApi(message, (reply) => this.toPage(reply));
+        break;
+      case "load":
+        if (/^[a-z]+:/i.test(message.url)) this.note("console", `${message.url} は、この模擬環境の外のページです`);
+        else this.load(message.url, { replace: message.replace });
+        break;
+      case "moved": {
+        const entry: HistoryEntry = { id: message.entry, url: message.url, document: this.document };
+        if (message.replace) this.history[this.at] = entry;
+        else {
+          this.history = [...this.history.slice(0, this.at + 1), entry];
+          this.at++;
+        }
+        this.set({
+          url: message.url,
+          restored: false,
+          status: message.status,
+          visits: [...state.visits, { url: message.url, via: "navigation", status: message.status }],
+          ...this.arrows(),
+        });
+        break;
+      }
+      case "history":
+        this.go(message.delta);
+        break;
+      case "status":
+        this.set({ status: message.status });
+        break;
+      case "hydrated":
+        this.set({
+          delivered: { ...state.delivered, hydratedAt: Math.round(performance.now() - this.documentStarted) },
+        });
+        break;
+      case "ran": {
+        const { browserRuns } = state.delivered;
+        this.set({
+          delivered: {
+            ...state.delivered,
+            browserRuns: { ...browserRuns, [message.file]: (browserRuns[message.file] ?? 0) + 1 },
+          },
+        });
+        break;
+      }
+      case "snapshot":
+        this.set({ html: message.html, text: message.text, title: message.title });
+        break;
+      case "click":
+        this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated }].slice(-100) });
+        break;
+      case "problem":
+        this.addProblem(message.problem);
+        break;
+      case "console":
+        this.note("console", message.text);
+        break;
+      case "crashed":
+        this.crash("load-failed");
+        break;
+    }
+  }
+
+  private note(kind: "console" | "fetch", text: string): void {
+    this.set({ browserLog: [...this.state.browserLog, { at: this.now, kind, text }].slice(-100) });
+  }
+
+  // ---- 小さなブラウザの操作 ----
+  open(url: string): void {
+    this.load(normalizeUrl(url));
+  }
+
+  reload(): void {
+    this.load(this.state.url, { replace: true });
+  }
+
+  private go(delta: number): void {
+    const index = this.at + delta;
+    const target = this.history[index];
+    if (!target) return;
+    if (target.document !== this.document) {
+      this.load(target.url, { index });
+      return;
+    }
+    this.at = index;
+    this.toPage({ type: "restore", entry: target.id, url: target.url });
+    this.set({ url: target.url, restored: true, ...this.arrows() });
+  }
+
+  back(): void {
+    this.go(-1);
+  }
+
+  forward(): void {
+    this.go(1);
+  }
+
+  close(): void {
+    this.closed = true;
+    clearInterval(this.timer);
+    this.server?.close();
+    this.page?.close();
+    this.listeners.clear();
+  }
+}
+
+const TAILWIND = "/vendor/tailwindcss-browser-4.3.2.global.js";
+
+/** globals.cssで@import "tailwindcss"と書いた見本だけ、Tailwindを読み込む */
+function tailwindOf({ modules }: CompiledApp): PageConfig["tailwind"] {
+  const css = modules.flatMap((module) => module.tailwind ?? []);
+  return css.length > 0 ? { script: TAILWIND, css: css.join("\n") } : null;
+}
+
+function parseJson(body: unknown): unknown {
+  if (typeof body !== "string") return body;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+}
+
+/** public/の画像を、importで読み込めるようにする */
+function withAssets(files: Readonly<Record<string, string>>, { assets = {} }: NextSample): Record<string, string> {
+  const added = Object.entries(assets).map(([src, { width, height }]) => [
+    `public${src}.json`,
+    JSON.stringify({ default: { src, width, height }, __esModule: true }),
+  ]);
+  return { ...files, ...Object.fromEntries(added) };
+}

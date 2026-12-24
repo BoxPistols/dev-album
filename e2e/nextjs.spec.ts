@@ -1,0 +1,170 @@
+import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { clockLabel } from "../client/src/features/nextjs/core/controls";
+import type { NextSample, Step } from "../client/src/features/nextjs/core/types";
+import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
+
+// ============================================================
+// Next.jsの模擬環境（features/nextjs）
+// 見本の中身と判定はsamples.test.tsがjsdomで検査する。ここでは本物のブラウザで、
+// 「答えを見る」を押して操作すると、画面の上のミッションに印が付くところまで見る。
+// 見本をページに置いたら、PAGESに足す。
+// ============================================================
+
+const ROUTING = "/react/nextjs-basics/routing";
+
+const PAGES: { path: string; samples: NextSample[] }[] = [
+  { path: ROUTING, samples: [ROUTING_FOLDERS, ROUTING_SLUG, ROUTING_LAYOUT, ROUTING_HOOKS] },
+];
+
+interface Lab {
+  box: Locator;
+  frame: FrameLocator;
+}
+
+async function openLab(page: Page, path: string, { title }: NextSample): Promise<Lab> {
+  await page.goto(path);
+  const box = page.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true }) }).last();
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.getByRole("button", { name: "はじめから" })).toBeVisible({ timeout: 20_000 });
+  return { box, frame: box.frameLocator('iframe[title^="画面"]') };
+}
+
+const editor = ({ box }: Lab) => box.getByRole("textbox", { name: /のコード$/ });
+
+/** 編集欄で開く。無いファイルならfalseを返す */
+async function openFile({ box }: Lab, path: string): Promise<boolean> {
+  const parts = path.split("/");
+  const files = box.getByRole("navigation", { name: "ファイル" }).getByRole("button", { name: new RegExp(`^${parts.at(-1)?.replace(/\W/g, "\\$&")}`) });
+  // 同じ名前のファイルがあるので、編集欄の題が合うまで順に開く
+  for (const button of await files.all()) {
+    await button.click();
+    if (await box.getByRole("textbox", { name: `${path}のコード` }).isVisible()) return true;
+  }
+  return false;
+}
+
+/** 見本に書いてある操作を、画面から行う */
+async function perform(lab: Lab, step: Step, sample: NextSample): Promise<void> {
+  const { box, frame } = lab;
+  const page = box.page();
+  if ("go" in step) {
+    await box.getByLabel(/^URL/).fill(step.go);
+    await box.getByRole("button", { name: "開く", exact: true }).click();
+  } else if ("click" in step) await frame.locator("a, button, summary, label").filter({ hasText: step.click }).first().click();
+  else if ("fill" in step) await frame.getByLabel(step.fill).fill(step.value);
+  else if ("reload" in step) await box.getByRole("button", { name: "再読み込み" }).click();
+  else if ("back" in step) await box.getByRole("button", { name: "前の画面へ戻る" }).click();
+  else if ("forward" in step) await box.getByRole("button", { name: "次の画面へ進む" }).click();
+  else if ("build" in step) await box.getByRole("button", { name: "ビルドする" }).click();
+  else if ("clock" in step) await box.getByRole("button", { name: `${clockLabel(step.clock)}進める` }).click();
+  else if ("api" in step) {
+    const row = box.getByRole("group", { name: sample.apis?.find(({ url }) => url === step.api)?.label, exact: true });
+    if (step.delay !== undefined) await row.getByLabel("返事まで").selectOption(String(step.delay));
+    if (step.fail !== undefined) await row.getByLabel("失敗（500）を返す").setChecked(step.fail);
+  } else if ("wait" in step) await page.waitForTimeout(step.wait);
+  else
+    for (const [path, code] of Object.entries(step.edit)) {
+      if (!(await openFile(lab, path))) {
+        await box.getByRole("button", { name: "ファイルを足す" }).click();
+        await box.getByLabel(/^足すファイルの名前/).fill(path);
+        await page.keyboard.press("Enter");
+      }
+      if (code === null) await box.getByRole("button", { name: "消す", exact: true }).click();
+      else await editor(lab).fill(code);
+    }
+  // 手が止まってから動き、画面が落ち着くまで待つ
+  await page.waitForTimeout(900);
+}
+
+for (const { path, samples } of PAGES)
+  test.describe(`Next.jsの模擬環境: ${path}`, () => {
+    for (const sample of samples)
+      test(`${sample.title}: 答えのコードで、すべてのミッションに印が付く`, async ({ page }) => {
+        test.slow();
+        const lab = await openLab(page, path, sample);
+        await expect(lab.box.getByRole("img", { name: "達成", exact: true })).toHaveCount(0);
+        await lab.box.getByRole("button", { name: "答えを見る" }).click();
+        await expect(lab.frame.locator("body")).not.toBeEmpty();
+        await page.waitForTimeout(900);
+        for (const [i, { steps }] of sample.missions.entries()) {
+          for (const step of steps) await perform(lab, step, sample);
+          await expect(lab.box.locator("ol").first().getByRole("listitem").nth(i).getByRole("img")).toHaveAccessibleName("達成");
+        }
+      });
+  });
+
+test("キーボードだけで、ファイルを足してURLを増やせる", async ({ page }) => {
+  const { box, frame } = await openLab(page, ROUTING, ROUTING_FOLDERS);
+  await expect(frame.getByRole("heading", { name: "まちの本屋" })).toBeVisible();
+  await box.getByRole("button", { name: "ファイルを足す" }).focus();
+  await page.keyboard.press("Enter");
+  const name = box.getByLabel(/^足すファイルの名前/);
+  await expect(name).toBeFocused();
+  await page.keyboard.type("recruit/page.tsx");
+  await expect(box.getByText("/recruitが、開けるURLになります")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(box.getByRole("textbox", { name: "app/recruit/page.tsxのコード" })).toHaveValue(/function RecruitPage/);
+  await box.getByRole("button", { name: "/recruit", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(frame.getByRole("heading", { name: "recruitのページ" })).toBeVisible();
+  // 編集欄からは、EscのあとのTabで抜けられる
+  await box.getByRole("textbox", { name: "app/recruit/page.tsxのコード" }).focus();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(box.getByRole("textbox", { name: "app/recruit/page.tsxのコード" })).not.toBeFocused();
+});
+
+test("わざと親のページを探すコードでも、枠の外へは届かない", async ({ page }) => {
+  const seen: string[] = [];
+  page.on("request", (request) => request.url().includes("/probe") && seen.push(request.url()));
+  const lab = await openLab(page, ROUTING, ROUTING_FOLDERS);
+  await editor(lab).fill(`"use client";
+import { useEffect, useState } from "react";
+export default function Home() {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    localStorage.setItem("a", "枠の中");
+    try { new Function("return parent")().fetch("/probe"); setText("届いた"); }
+    catch (error) { setText((error as Error).name + localStorage.getItem("a")); }
+  }, []);
+  return <h1>{text}</h1>;
+}
+`);
+  await expect(lab.frame.getByRole("heading")).toHaveText("SecurityError枠の中");
+  expect(seen).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem("a"))).toBeNull();
+});
+
+test("間違いは、ファイルと行番号・直し方・英語の原文で知らせ、直すと消える", async ({ page }) => {
+  const lab = await openLab(page, ROUTING, ROUTING_FOLDERS);
+  const { box, frame } = lab;
+  await expect(frame.getByRole("heading", { name: "まちの本屋" })).toBeVisible();
+  const before = await editor(lab).inputValue();
+  await editor(lab).fill('export default function Home() {\n  return (\n    <button onClick={() => alert("a")}>押す</button>\n  );\n}\n');
+  await expect(box.getByText("サーバーで動かしているときのエラー — app/page.tsxの3行目")).toBeVisible();
+  await expect(box.locator("p[lang=en]")).toContainText("Event handlers cannot be passed to Client Component props");
+  await editor(lab).fill("export default function Home() {\n  return <h1>題</h1\n}\n");
+  await expect(box.getByText(/組み立てるときのエラー — app\/page.tsxの/)).toBeVisible();
+  await editor(lab).fill(before);
+  await expect(box.getByText("/ を開きました（200）")).toBeVisible();
+});
+
+for (const theme of ["light", "dark", "dark-soft"])
+  test(`幅360pxで横にはみ出さず、axeの重大な違反が無い（${theme}）`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.addInitScript((mode) => localStorage.setItem("theme-mode", mode), theme);
+    const { box, frame } = await openLab(page, ROUTING, ROUTING_LAYOUT);
+    await expect(frame.getByRole("heading", { name: "マイページ" })).toBeVisible();
+    await box.getByRole("button", { name: "ファイルを足す" }).click();
+    for (const tab of ["サーバーの記録", "ブラウザに届いた物"]) {
+      await box.getByRole("tab", { name: tab }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      const { violations } = await new AxeBuilder({ page })
+        .include("section:has(> div > h3)")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(violations.filter(({ impact }) => impact === "critical" || impact === "serious").map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
+    }
+  });

@@ -1,4 +1,4 @@
-// jsdomは型を同梱していない。テストの道具（harness.ts）で使う分だけを書く
+// jsdomは型を同梱していない。features/のテストの道具（testing/harness.ts）で使う分だけを書く
 declare module "jsdom" {
   export class VirtualConsole {}
   export class JSDOM {
@@ -9,9 +9,9 @@ declare module "jsdom" {
         pretendToBeVisual?: boolean;
         url?: string;
         virtualConsole?: VirtualConsole;
-        beforeParse?: (window: Window & { eval(code: string): void }) => void;
+        beforeParse?: (window: Window & typeof globalThis) => void;
       },
     );
-    readonly window: Window;
+    readonly window: Window & typeof globalThis;
   }
 }

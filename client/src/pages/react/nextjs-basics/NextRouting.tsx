@@ -2,8 +2,12 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
+import StepLink from '@/components/StepLink';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from '@/features/nextjs/samples/routing';
 
 export default function NextRouting() {
   return (
@@ -23,6 +27,14 @@ export default function NextRouting() {
             直感的にページを追加・管理できるようになります。React Router とは異なるアプローチですが、よりシンプルです。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">フォルダを足すと、URLが増える</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            小さな本屋のサイトに、ページを1つ足します。下の枠の中で、Next.jsのファイルを書き換えて動かせます。
+          </p>
+          <NextPlayground sample={ROUTING_FOLDERS} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: App Router のファイル規約 */}
@@ -132,6 +144,13 @@ export default function Blog() {
               title="動的ルートのファイル構造"
             />
 
+            <p className="text-foreground/80 my-4 leading-relaxed">
+              同じことを、記事が2つあるブログで確かめます。記事を足しても、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">page.tsx</code>は1つのままです。
+            </p>
+            <div className="mb-6">
+              <NextPlayground sample={ROUTING_SLUG} />
+            </div>
+
             <CodeBlock
               code={`// app/blog/[slug]/page.tsx
 type Props = {
@@ -194,6 +213,18 @@ export async function generateStaticParams() {
                 </p>
               </div>
             </div>
+          </section>
+
+          {/* layoutの入れ子 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">layout.tsxの入れ子</h2>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">layout.tsx</code>は、どのフォルダにも置けます。
+              フォルダが深くなるほど、外側のlayoutの中に、内側のlayoutが入っていきます。
+              ページを移っても外側はそのまま残るので、入力欄の文字も消えません。
+              くわしい作り方は、次の<StepLink to="/react/nextjs-basics/layout" />で扱います。
+            </p>
+            <NextPlayground sample={ROUTING_LAYOUT} />
           </section>
 
           {/* セクション 3: ルートグループ */}
@@ -341,6 +372,10 @@ export default function NavigationExample() {
               title="ナビゲーション用 Hooks"
             />
 
+            <div className="my-6">
+              <NextPlayground sample={ROUTING_HOOKS} />
+            </div>
+
             <InfoBox type="warning" title="'use client' を忘れずに">
               <p>
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">useRouter</code>、
@@ -425,6 +460,33 @@ export default async function BlogPost({ params }: Props) {
               language="tsx"
               title="個別記事ページ"
             />
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="app/(shop)/items/[id]/page.tsxが受け持つURLはどれですか？"
+                options={[
+                  { label: '/items/42', correct: true },
+                  { label: '/shop/items/42' },
+                  { label: '/(shop)/items/42' },
+                  { label: '/items' },
+                ]}
+                explanation="丸括弧のフォルダはURLに出ません。[id]には何かの値が要るので、/itemsだけでは合いません。/itemsも開けるようにするには、app/(shop)/items/page.tsxを足します。"
+              />
+              <Quiz
+                question="app/about/team.tsxを作りましたが、/about/teamを開くと404になります。どう直しますか？"
+                options={[
+                  { label: 'app/about/team/page.tsxに置き直す', correct: true },
+                  { label: 'next.config.tsに/about/teamを登録する' },
+                  { label: "ファイルの1行目に'use client'を書く" },
+                  { label: 'app/layout.tsxでteam.tsxをimportする' },
+                ]}
+                explanation="URLになるのは、page.tsxという名前のファイルを置いたフォルダです。team.tsxは、ほかのファイルからimportして使う部品として扱われます。いちばん上の枠で、同じ名前のファイルを足して確かめられます。"
+              />
+            </div>
           </section>
         </div>
 

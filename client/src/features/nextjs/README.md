@@ -1,0 +1,180 @@
+# features/nextjs — Next.jsの模擬環境
+
+ページの中で、Next.jsのファイルを書き換えて動かす枠（`NextPlayground`）と、時間の流れを見る図（`TimeBand`）を置いている。
+仕様と、本物のNext.jsとの違いは[specs/nextjs-hands-on.md](../../../../specs/nextjs-hands-on.md)。ここには、見本を足す人のための手順を書く。
+
+## 見本を足す手順
+
+1. `samples/<題材>.ts`に、`NextSample`を`export const`で書く
+2. `VITE_CONFIG_NATIVE_IGNORE_WARNING=true pnpm vitest run client/src/features/nextjs/samples`を通す。`samples/`に置いただけで検査の対象になる
+3. ページに`<NextPlayground sample={MY_SAMPLE} />`を置く。はじめの2画面に入る位置がよい
+4. `e2e/nextjs.spec.ts`の`PAGES`に、ページのパスと見本を足す。本物のブラウザで「答えを見る」から全部のミッションを行う
+
+検査が見ること: idが重ならない / ミッションが2〜4個 / はじめのコードではどれも達成しない / 答えのコードで間違いが出ず、`steps`の操作ですべて達成する / `steps`を画面から行える。
+
+1つのページに置く枠は3〜4個までにする。枠ごとに、サーバーの役の作業場と画面を1つずつ持つ。
+
+## 書き方の例
+
+```ts
+import type { NextSample } from "../core/types";
+import { opened, ran, said } from "./judge";
+
+export const NEWS_LOADING: NextSample = {
+  id: "news-loading",
+  title: "待っている間の表示を付ける",
+  lead: "`/news`は、APIの返事を2秒待ちます。`loading.tsx`を足すと、待つ間も画面が出ます。",
+  files: {
+    "app/layout.tsx": `export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ja"><body>{children}</body></html>;
+}
+`,
+    "app/page.tsx": `import Link from "next/link";
+
+export default function Home() {
+  return <Link href="/news">お知らせへ</Link>;
+}
+`,
+    "app/news/page.tsx": `export default async function NewsPage() {
+  const res = await fetch("https://api.example.com/news");
+  const news: { id: number; title: string }[] = await res.json();
+  return <ul>{news.map((n) => <li key={n.id}>{n.title}</li>)}</ul>;
+}
+`,
+  },
+  open: "app/news/page.tsx",
+  manageFiles: true,
+  templates: [{ path: "app/news/loading.tsx", code: `export default function Loading() {
+  return <p>読み込み中</p>;
+}
+` }],
+  apis: [
+    {
+      url: "https://api.example.com/news",
+      label: "お知らせのAPI",
+      delay: 2000,
+      reply: () => ({ json: [{ id: 1, title: "冬の営業時間" }] }),
+    },
+  ],
+  missions: [
+    {
+      id: "open",
+      text: "`/news`を開き、サーバーの記録で待った時間を見る",
+      done: (state) => opened(state, "/news") && said(state, "冬の営業時間"),
+      steps: [{ click: "お知らせへ" }],
+    },
+    {
+      id: "loading",
+      text: "`app/news/loading.tsx`を足して、もう一度`/news`を開く",
+      note: "先に`loading.tsx`が届き、記事がそろったところで入れ替わりました。",
+      done: (state) => state.loading && ran(state, "app/news/loading.tsx") && said(state, "読み込み中"),
+      steps: [{ go: "/news" }],
+    },
+  ],
+  answer: {
+    "app/news/loading.tsx": `export default function Loading() {
+  return <p>読み込み中</p>;
+}
+`,
+  },
+  note: "APIの返事と待ち時間は、この枠のために用意した物です。",
+};
+```
+
+型の全部と、項目ごとの説明は`core/types.ts`にある。よく使う項目は次のとおり。
+
+| 項目 | 使いどころ |
+|---|---|
+| `files` / `answer` | 仮想のプロジェクトと、答えで変わる分。`answer`の`null`は、そのファイルを消す |
+| `open` / `url` / `panel` | はじめに開くファイル / はじめのURL / はじめに開く下の欄（`"server"`か`"browser"`） |
+| `manageFiles` / `templates` | ファイルを足す・名前を変える・消すボタン / 足すときの候補 |
+| `apis` | 外のAPIのまね。`url`の`*`は任意の1区切り。待ち時間と失敗は、学習者が画面で変えられる。`reply`は`(request, 何回目か)`を受け取る |
+| `assets` | `public/`の画像。大きさと色だけを決める。絵の中に、届いた幅と形式が出る |
+| `mode: "production"` | `next build`と`next start`のまね。ビルドの表（○ / ƒ / ◐）が出る。書き換えは「ビルドする」で反映される |
+| `clock` | 「10秒進める」のように、サーバーの時計を進めるボタン。キャッシュの期限を試す |
+| `note` | その見本に関係する、本物との違い。1文 |
+
+設定は、本物と同じくファイルに書く。`next.config.ts`は`cacheComponents`・`images.remotePatterns`・`images.domains`・`experimental.authInterrupts`だけを読む。`.env.local`は`NEXT_PUBLIC_`の付いた物だけがブラウザに届く。
+
+## ミッションの判定
+
+`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
+
+| 関数 | 意味 |
+|---|---|
+| `opened(state, "/about", "navigation")` | そのURLを開けた。3つ目を書くと、開き方（`"document"`は読み込み直し、`"navigation"`は画面の中の移動）まで見る |
+| `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
+| `currentLinks(state)` | `aria-current="page"`を付けたリンクの文字の並び |
+| `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
+| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
+| `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
+| `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
+| `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
+
+`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+
+`steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
+
+## 使える物
+
+| 読み込み元 | 使える物 |
+|---|---|
+| `react` | 本物のReact 19。`use` `cache` `useActionState` `useOptimistic` `Suspense`も動く |
+| `react-dom` | `useFormStatus`など |
+| `next/link` `next/form` `next/image` `next/script` `next/dynamic` | 部品 |
+| `next/navigation` | `redirect` `permanentRedirect` `notFound` `forbidden` `unauthorized` `useRouter` `usePathname` `useSearchParams` `useParams` `useSelectedLayoutSegment` `useSelectedLayoutSegments` |
+| `next/headers` | `cookies` `headers` `draftMode`（いつもオフ） |
+| `next/cache` | `revalidatePath` `revalidateTag` `updateTag` `cacheTag` `cacheLife` `unstable_cache` `unstable_noStore` |
+| `next/server` | `NextRequest` `NextResponse` `after` `connection` |
+| `next/font/google` `next/font/local` | 変数とクラス名。字の形は手元のフォントで代わりに出す |
+| `server-only` `client-only` | 置き場所の検査 |
+
+ファイルは`page` `layout` `template` `loading` `error` `not-found` `forbidden` `unauthorized` `route`、`proxy.ts`と`middleware.ts`、`"use client"` `"use server"` `"use cache"`、`generateMetadata` `generateStaticParams`、`[slug]` `[...path]` `[[...path]]` `(group)` `_folder`が動く。
+動的な区切りの`params`は、本物と同じく、ページではURLの書き方のまま（`/blog/日本`なら`%E6%97%A5%E6%9C%AC`）、`route.ts`では元の文字で届く。
+CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`を書いたファイル）が動く。`@/`は、プロジェクトのはじめのフォルダを指す。
+
+データベースの代わりには、`lib/`に配列を書いて使う。サーバーのメモリに残り、「はじめから」とファイルの書き換えで元に戻る。
+
+## 再現していない物
+
+- 並行ルート（`@slot`）と割り込みルート（`(.)photo`）、`default.tsx`、`global-error.tsx`、`dynamicParams`
+- `sitemap.ts` `robots.ts` `opengraph-image.tsx`、`next/og`、`useLinkStatus`、`useServerInsertedHTML`（styled-componentsのサーバーでの描画）
+- `"use cache"`を付けた部品に、`children`を渡すこと
+- `"use cache"`を付けた関数が読む外側の変数を、関数を作った時点の値に固定すること（ここでは呼んだ時点の値になる）。外側の関数を中で呼んだときの間違いも出さない
+- `images.remotePatterns`の`{a,b}`のような、候補を並べる書き方（`*`と`**`は使える）
+- 上の表に無いnpmのパッケージ（`zod` `clsx` `next-auth` `@mui/material`など）。importすると、間違いとして知らせる。`cn`のような短い関数は、見本の`lib/`に書く
+- Node.jsの機能（`fs`など）とEdge Runtime
+
+これらを題材にするときは、コードを読む形のままにするか、結果だけをまねた小さな図にする。
+
+止められない物: ブラウザの部品の無限ループは、ページごと固まる。答えのコードと候補のコードに、終わらない繰り返しを入れない。サーバーの部品の無限ループは、数秒で止めて知らせる。
+
+## 時間の帯（TimeBand）
+
+コードを書かない見本で、いつサーバーで作られ、いつ見えて、いつ押せるようになるかを、再生・停止・段送りで見る図。
+
+```tsx
+import TimeBand from "@/features/nextjs/timeline/TimeBand";
+import { RENDER_TIMING } from "@/features/nextjs/samples/timing";
+
+<TimeBand sample={RENDER_TIMING} />;
+```
+
+- 型は`timeline/types.ts`、例は`samples/timing.ts`（CSR・SSR・ストリーミング・SSGの4つ）
+- `parts`の`stages`は`[始まる時刻, 段階]`の並び。最後の段階は`shown`（見える）か`ready`（押せる）にする
+- 段階が変わる時刻には、`moments`に1文の説明を置く。抜けていると`samples.test.ts`が知らせる
+- `prefers-reduced-motion`のときは、動かさずに説明のある時刻へ順に進む
+- 数字は説明のための例なので、`note`にそう書く
+
+## 中身の作り
+
+| 場所 | 役割 |
+|---|---|
+| `core/` | 画面に依らない純関数。変換・ルーティング・キャッシュの期限・間違いの一覧・記録の文。`session.ts`が、サーバーと画面と履歴をつなぐ |
+| `runtime/server/` | サーバーの役。画面の外のiframeの中の、Web Workerで動く |
+| `runtime/browser/` | 小さなブラウザの中で動く役 |
+| `ui/` | 枠の見た目。`Workbench.tsx`から先は、枠が画面に近づいてから読み込む |
+| `testing/harness.ts` | 同じスクリプトを、nodeとjsdomで動かす道具 |
+| `vendor.json` | `client/public/vendor/`のReactのファイル名。`node scripts/build-react19.mjs`が書き出す |
+
+Reactのバージョンを上げたら、`node scripts/build-react19.mjs`を回し、書き出したファイルをcommitする。
