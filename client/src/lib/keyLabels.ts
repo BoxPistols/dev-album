@@ -20,15 +20,6 @@ export function ctrlKey(isMac?: boolean): string {
   return mac ? '⌃' : 'Ctrl';
 }
 
-export function searchShortcutLabel(isMac?: boolean): string {
-  return `${modKey(isMac)}+K`;
-}
-
 export function navModKey(isMac?: boolean): string {
   return ctrlKey(isMac);
-}
-
-export function pageNavLabel(isMac?: boolean, direction: 'next' | 'prev' = 'next'): string {
-  const arrow = direction === 'next' ? '↓' : '↑';
-  return `${ctrlKey(isMac)}+${arrow}`;
 }

@@ -15,9 +15,10 @@ import {
   MonitorCheck,
   SquarePen,
 } from "lucide-react";
+import { SectionCards, type SectionCard } from "@/components/ManualHome";
 import PageSources from "@/components/PageSources";
 
-const sectionCards = [
+const sectionCards: SectionCard[] = [
   {
     number: 1,
     title: "はじめに",
@@ -209,34 +210,7 @@ export default function SecurityHome() {
           <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-10">
             カリキュラム
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {sectionCards.map((card) => (
-              <Link key={card.number} href={card.href} className="group block">
-                <div className="bg-card border border-border rounded-xl p-6 hover:shadow-sm transition-shadow h-full">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                      <span className="text-primary-foreground font-sans font-bold text-sm">
-                        {card.number}
-                      </span>
-                    </div>
-                    <div className="text-primary">{card.icon}</div>
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
-                    {card.title}
-                  </h3>
-                  <p
-                    className="text-xs text-primary font-medium mb-2"
-                    style={{ fontSize: 13 }}
-                  >
-                    {card.steps}
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {card.description}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <SectionCards cards={sectionCards} />
         </div>
       </section>
 

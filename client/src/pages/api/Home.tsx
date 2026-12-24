@@ -11,11 +11,16 @@ import {
   Code2,
   Rocket,
   Database,
-  Keyboard,
 } from "lucide-react";
-import { modKey } from "@/lib/keyLabels";
+import {
+  Curriculum,
+  ManualHero,
+  ShortcutGuide,
+  StartCta,
+  type SectionCard,
+} from "@/components/ManualHome";
 
-const sectionCards = [
+const sectionCards: SectionCard[] = [
   {
     number: 1,
     title: "API の基礎",
@@ -100,48 +105,16 @@ const sectionCards = [
 ];
 
 export default function Home() {
-  // KeyboardNav.tsxが受け付けるキーと同じ組み合わせを書く。修飾キーは閲覧中のOSの表記に合わせる
-  const mod = modKey();
-  const shortcuts = [
-    { keys: [`${mod}+←`, `${mod}+→`], label: "前後のページに移動" },
-    { keys: [`${mod}+K`], label: "ページ検索" },
-    { keys: [`${mod}+Shift+D`], label: "テーマ切り替え" },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="pt-20 pb-16 px-4 md:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-              <span className="text-primary font-medium text-sm">
-                ゼロから学ぶ API 設計
-              </span>
-            </div>
-          </div>
-
-          <h1 className="text-5xl md:text-6xl font-sans font-bold text-foreground mb-6 leading-tight">
-            API 設計 / OpenAPI 入門
-          </h1>
-
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            REST API の設計原則から OpenAPI/Swagger
-            による仕様化、モック・バリデーション・認証、 契約テストや Lint
-            による検証まで。「なんとなく動く API」ではなく、
-            一貫性があり壊れにくい API
-            を設計するための考え方を、サーバ言語に依存しない形で順を追って学びます。
-          </p>
-
-          <Link
-            href="/api/basics/what-is-api"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity"
-          >
-            学習を始める
-            <ArrowRight size={20} />
-          </Link>
-        </div>
-      </section>
+      <ManualHero
+        label="ゼロから学ぶAPI設計"
+        title="API設計 / OpenAPI入門"
+        startHref="/api/basics/what-is-api"
+      >
+        REST
+        APIの設計原則からOpenAPI/Swaggerによる仕様化、モック・バリデーション・認証、契約テストやLintによる検証まで。「なんとなく動くAPI」ではなく、一貫性があり壊れにくいAPIを設計するための考え方を、サーバ言語に依存しない形で順を追って学びます。
+      </ManualHero>
 
       {/* クイックスタート CTA（FE 向け） */}
       <section className="px-4 md:px-8 -mt-6 mb-4">
@@ -156,8 +129,7 @@ export default function Home() {
                   現場で急いでいる方へ — クイックスタート
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  バックエンドやデータベースが苦手なフロントエンドエンジニアが、要点を絞って最短で
-                  API を扱えるようになるための学習フローです。「まず読む順」を案内します。
+                  バックエンドやデータベースが苦手なフロントエンドエンジニアが、要点を絞って最短でAPIを扱えるようになるための学習フローです。「まず読む順」を案内します。
                 </p>
               </div>
               <ArrowRight
@@ -169,98 +141,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section Cards */}
-      <section className="py-16 px-4 md:px-8">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-12">
-            カリキュラム
-          </h2>
+      <Curriculum cards={sectionCards} />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {sectionCards.map((card) => (
-              <Link key={card.number} href={card.href} className="group block">
-                <div className="bg-card border border-border rounded-xl p-6 hover:shadow-sm transition-shadow h-full">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                      <span className="text-primary-foreground font-sans font-bold text-sm">
-                        {card.number}
-                      </span>
-                    </div>
-                    <div className="text-primary">{card.icon}</div>
-                  </div>
+      <ShortcutGuide />
 
-                  <h3 className="text-xl font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
-                    {card.title}
-                  </h3>
-                  <p
-                    className="text-xs text-primary font-medium mb-2"
-                    style={{ fontSize: 13 }}
-                  >
-                    {card.steps}
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {card.description}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Keyboard Shortcuts */}
-      <section className="py-12 px-4 md:px-8">
-        <div className="max-w-3xl mx-auto">
-          <div className="bg-muted border border-border rounded-xl p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Keyboard size={18} className="text-muted-foreground" />
-              <h3 className="text-sm font-bold text-foreground">
-                キーボードショートカット
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {shortcuts.map((s) => (
-                <div key={s.label} className="flex items-center gap-2">
-                  <div className="flex gap-1">
-                    {s.keys.map((k) => (
-                      <kbd
-                        key={k}
-                        className="inline-block px-2 py-0.5 rounded border border-border bg-card text-xs font-mono text-foreground"
-                        style={{ fontSize: 13 }}
-                      >
-                        {k}
-                      </kbd>
-                    ))}
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 px-4 md:px-8">
-        <div className="max-w-3xl mx-auto bg-primary/5 border border-primary/10 rounded-2xl p-8 md:p-12 text-center">
-          <h2 className="text-3xl font-sans font-bold text-foreground mb-4">
-            まずは「API とは何か」から
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            API
-            がクライアントとサーバの「契約」であることを理解するところから始めましょう。
-          </p>
-          <Link
-            href="/api/basics/what-is-api"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity"
-          >
-            今すぐ始める
-            <ArrowRight size={20} />
-          </Link>
-        </div>
-      </section>
+      <StartCta
+        title="まずは「APIとは何か」から"
+        startHref="/api/basics/what-is-api"
+      >
+        APIがクライアントとサーバの「契約」であることを理解するところから始めましょう。
+      </StartCta>
     </div>
   );
 }

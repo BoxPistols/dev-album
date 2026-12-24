@@ -5,7 +5,6 @@ import CodeBlock from "@/components/CodeBlock";
 import type { Snippet } from "../core/records";
 import { PLACES } from "./places";
 import SnippetOutput from "./SnippetOutput";
-import { useArrival } from "./useArrival";
 
 /** 本文中のインラインコード */
 export function Code({ children }: { children: ReactNode }) {
@@ -115,9 +114,8 @@ export function Section({
   title: string;
   children: ReactNode;
 }) {
-  const section = useArrival<HTMLElement>(id);
   return (
-    <section ref={section} id={id} className="scroll-mt-24">
+    <section id={id} className="scroll-mt-24">
       <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
         {title}
       </h2>

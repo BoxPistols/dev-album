@@ -4,7 +4,6 @@ import CodeBlock from "@/components/CodeBlock";
 import type { StepFile } from "../core/step-files";
 import { NewTabLink, languageOf, ALL_CODE_ID } from "./parts";
 import { PLACES } from "./places";
-import { useArrival } from "./useArrival";
 
 const CHANGE = {
   new: { icon: FilePlus2, label: "新しい" },
@@ -26,11 +25,8 @@ export default function StepFiles({
   const [name, setName] = useState(files[0].name);
   const file = files.find((f) => f.name === name) ?? files[0];
 
-  const details = useArrival<HTMLDetailsElement>(ALL_CODE_ID);
-
   return (
     <details
-      ref={details}
       id={ALL_CODE_ID}
       className="group not-prose scroll-mt-24 rounded-xl border border-border bg-card"
     >
