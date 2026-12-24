@@ -124,9 +124,10 @@ export class Layer {
       },
     };
     const names = Object.keys(scope);
+    // 渡す名前（locationなど）と同じ名前の変数を、ファイルのいちばん上に書けるように、内側の関数に入れる
     const run = new Function(
       ...names,
-      `${module.code}\n//# sourceURL=nextlab://${path}`,
+      `(function () {${module.code}\n})();\n//# sourceURL=nextlab://${path}`,
     );
     run(...names.map((name) => scope[name]));
     const base = path.split("/").pop()?.replace(/\.\w+$/, "") ?? path;

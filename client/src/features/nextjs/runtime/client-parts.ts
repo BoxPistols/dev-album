@@ -52,6 +52,8 @@ export interface ClientEnv {
   React: ReactLib;
   JsxRuntime: JsxRuntime;
   router: Navigation;
+  /** 画面を取り直し、届いた画面への入れ替えと同時に、resetを呼ぶ。サーバーでは呼ばれない */
+  retry?: (reset: () => void) => void;
   imageConfig: () => ImageConfig;
   /** はじめのHTMLで、not-foundかerrorに置き換えた場所 */
   fallback: () => Fallback | null;
@@ -206,12 +208,8 @@ export function createClientParts(env: ClientEnv) {
     }
     componentDidCatch(_error: Error, _info: ErrorInfo) {}
     reset = () => this.setState({ caught: null });
-    retry = () => {
-      React.startTransition(() => {
-        env.router.refresh();
-        this.reset();
-      });
-    };
+    // 先に忘れると、まだ届いていない間の古い画面が、同じエラーをもう一度投げる
+    retry = () => env.retry?.(this.reset);
     render() {
       const { caught } = this.state;
       if (!caught) return this.props.children;

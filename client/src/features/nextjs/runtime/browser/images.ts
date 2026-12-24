@@ -1,36 +1,40 @@
 import { drawAsset, readImageUrl } from "../../core/image";
 import type { LabAsset } from "../../core/types";
 
+/** 作った絵の最後に、元のURLを付ける目印。絵の中身が同じでも、どの画像だったかが分かる */
+const FROM = "#nextlab=";
+
+/** 絵に付けておいた、元のURLに戻す */
+const undrawn = (url: string): string => {
+  const at = url.startsWith("data:") ? url.indexOf(FROM) : -1;
+  return at === -1 ? url : decodeURIComponent(url.slice(at + FROM.length));
+};
+
+/** srcsetは、URLと幅の組の並び。URLだけを替える */
+const mapUrls = (name: string, value: string, change: (url: string) => string): string =>
+  name === "src"
+    ? change(value)
+    : value
+        .split(", ")
+        .map((part) => {
+          const [url, ...size] = part.split(" ");
+          return [change(url), ...size].join(" ");
+        })
+        .join(", ");
+
 /**
  * 模擬環境には画像のサーバーが無いので、画像のURLを、その場で作った絵に差し替える。
- * 元のURLは覚えておき、HTMLを見せるときに戻す。
+ * 元のURLは絵のURLに付けておき、HTMLを見せるときに戻す。
  */
 export function createImages(assets: Record<string, LabAsset>) {
-  /** 作った絵から、元の属性の値へ */
-  const originals = new Map<string, string>();
-
   const drawn = (url: string): string => {
     const found = readImageUrl(url);
     const asset = found && assets[found.src];
-    return asset ? drawAsset(asset, found.width) : url;
+    return asset ? `${drawAsset(asset, found.width)}${FROM}${encodeURIComponent(url)}` : url;
   };
 
-  /** srcかsrcsetの値を、絵に替える。用意の無い画像は、そのまま返す */
-  const toDrawn = (name: string, value: string): string => {
-    if (value.startsWith("data:")) return value;
-    const made =
-      name === "src"
-        ? drawn(value)
-        : value
-            .split(", ")
-            .map((part) => {
-              const [url, size] = part.split(" ");
-              return `${drawn(url)} ${size}`;
-            })
-            .join(", ");
-    if (made !== value) originals.set(made, value);
-    return made;
-  };
+  /** srcかsrcsetの値を、絵に替える。用意の無い画像と、もう替えた物は、そのまま返す */
+  const toDrawn = (name: string, value: string): string => (value.startsWith("data:") ? value : mapUrls(name, value, drawn));
 
   const NAMES = ["srcset", "src"] as const;
 
@@ -66,8 +70,8 @@ export function createImages(assets: Record<string, LabAsset>) {
     restore(copy: Element) {
       copy.querySelectorAll("img").forEach((image) => {
         for (const name of NAMES) {
-          const original = originals.get(image.getAttribute(name) ?? "");
-          if (original !== undefined) setAttribute.call(image, name, original);
+          const value = image.getAttribute(name);
+          if (value) setAttribute.call(image, name, mapUrls(name, value, undrawn));
         }
       });
     },

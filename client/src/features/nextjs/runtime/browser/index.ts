@@ -6,7 +6,7 @@ import { createClientParts, resolveHref, stateOf, type RouterState } from "../cl
 import { digestOf, isControlFlow, problemOf } from "../errors";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
 import { asModule, Layer, type ModuleExports } from "../modules";
-import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage } from "../protocol";
+import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage, WireBody } from "../protocol";
 import { createImages } from "./images";
 
 /** 画面のiframeの中で動く。届いたHTMLを表示し、'use client'の部品を動かす */
@@ -28,6 +28,7 @@ export interface PageConfig {
 }
 
 interface Stream {
+  id: string;
   head: Promise<ResponseHead>;
   onHead: (head: ResponseHead) => void;
   flight: ReadableStream<Uint8Array>;
@@ -37,7 +38,7 @@ interface Stream {
   end: () => void;
 }
 
-function openStream(): Stream {
+function openStream(id: string): Stream {
   const encoder = new TextEncoder();
   let onHead: Stream["onHead"] = () => {};
   let push: Stream["push"] = () => {};
@@ -52,6 +53,7 @@ function openStream(): Stream {
     },
   });
   return {
+    id,
     head,
     onHead,
     flight,
@@ -67,6 +69,11 @@ function openStream(): Stream {
 
 /** はじめの区切りのHTMLを読み終えたときに呼ぶ関数の名前 */
 const PARSED = "__NEXTLAB_PARSED__";
+
+const ORIGIN = "http://localhost:3000";
+
+/** 移し合いが続くとき、fetchがあきらめるまでの回数 */
+const MAX_REDIRECTS = 20;
 
 /** サーバーでは待ち始めたときの様子へ戻すが、ブラウザでは1つの画面しか動かないので、そのまま待つ */
 const PLAIN_AWAIT = {
@@ -93,118 +100,173 @@ export function startBrowser(
   let state: RouterState | null = null;
   let entry = config.entry;
   let hydrated = false;
-  /** 戻る・進むで使う、前に表示した画面 */
-  const history = new Map<string, RouterState>();
+  /** 戻る・進むで使う、前に表示した画面と、そのときの状態コード */
+  const history = new Map<string, { state: RouterState; status: number }>();
   /** 前もって取りに行った画面 */
   const prefetched = new Map<string, Promise<RoutePayload | null>>();
 
   const tell = (problem: Problem) => post({ type: "problem", problem });
+  const currentUrl = () => state?.url ?? config.url;
+  const resolveUrl = (href: string) => resolveHref(href, currentUrl());
 
   // ---- 通信 ----
   function send(request: Omit<Extract<FromPage, { type: "request" }>["request"], "id">): Stream {
     const id = nextId();
-    const stream = openStream();
+    const stream = openStream(id);
     streams.set(id, stream);
     post({ type: "request", request: { id, ...request } });
     return stream;
   }
 
+  /** 相対のURLを、このサイトのページではなく、小さなブラウザのURLから数える */
+  class LabRequest extends Request {
+    constructor(input: string | URL | Request, init?: RequestInit) {
+      super(input instanceof Request ? input : new URL(resolveUrl(String(input)), ORIGIN), init);
+    }
+  }
+
+  interface Exchange {
+    url: string;
+    method: string;
+    headers: Headers;
+    body: WireBody | undefined;
+  }
+
   async function pageFetch(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
-    const url = resolveHref(input instanceof Request ? input.url : String(input), state?.url ?? config.url);
-    const method = (init.method ?? "GET").toUpperCase();
-    const { body } = init;
+    const given = input instanceof Request ? input : null;
+    // 2つ目の引数に書いた見出しは、Requestの見出しに足すのではなく、まるごと置き換える
+    const headers = new Headers(init.headers ?? given?.headers);
+    const { body, type } = await readBody(init.body ?? (given?.body ? given : null));
+    if (type && !headers.has("content-type")) headers.set("content-type", type);
+    return exchange({
+      url: resolveUrl(given ? given.url : String(input)),
+      method: (init.method ?? given?.method ?? "GET").toUpperCase(),
+      headers,
+      body,
+    });
+  }
+
+  async function exchange({ url, method, headers, body }: Exchange, hops = 0): Promise<Response> {
     if (/^https?:/.test(url)) {
       const id = nextId();
       const answer = new Promise<Response>((resolve, reject) => api.set(id, { resolve, reject }));
       post({ type: "api", id, method, url, body: typeof body === "string" ? body : null });
       return answer;
     }
-    const stream = send({
-      via: "fetch",
-      method,
-      url,
-      headers: Object.fromEntries(new Headers(init.headers)),
-      body: typeof body === "string" ? body : body instanceof FormData ? toWire(body) : undefined,
-    });
-    const head = await stream.head;
-    if (head.location) return pageFetch(head.location);
+    const stream = send({ via: "fetch", method, url, headers: Object.fromEntries(headers), body });
+    const { status, location, headers: received } = await stream.head;
+    if (location) {
+      if (hops === MAX_REDIRECTS) throw new TypeError("Failed to fetch");
+      const next = { url: resolveUrl(location), headers };
+      // 307と308は同じ送り方のまま、303とPOSTへの301・302はGETに変えて、送り直す
+      const asGet = status === 303 || (method === "POST" && status < 303);
+      if (asGet) headers.delete("content-type");
+      return exchange(asGet ? { ...next, method: "GET", body: undefined } : { ...next, method, body }, hops + 1);
+    }
     await stream.ended;
-    const empty = head.status === 204 || head.status === 304;
-    return new Response(empty ? null : stream.body, { status: head.status, headers: head.headers });
+    const empty = status === 204 || status === 304;
+    return new Response(empty ? null : stream.body, { status, headers: received });
   }
 
   // ---- 画面の移動 ----
   let latest = 0;
+  /** 画面の移動のために、最後に出したリクエスト */
+  let asked: string | null = null;
 
-  function show(next: RouterState): void {
-    state = next;
-    history.set(entry, next);
-    React.startTransition(() => setRouter?.(next));
+  /** 新しい移動を始める。前の移動の返事は、本物と同じく最後まで届くが、もう使わない */
+  function begin(): number {
+    if (asked) post({ type: "dropped", id: asked });
+    asked = null;
+    return ++latest;
   }
 
+  /** alsoは、画面の入れ替えと同時に行うこと */
+  function show(next: RouterState, status: number, also?: () => void): void {
+    state = next;
+    history.set(entry, { state: next, status });
+    React.startTransition(() => {
+      setRouter?.(next);
+      also?.();
+    });
+  }
+
+  type Move = "push" | "replace" | null;
+
   /** 読み込んだ木を、いまの画面に重ねる。URLの表示も変える */
-  function commit(payload: RoutePayload, move: "push" | "replace" | null, status: number): void {
+  function commit(payload: RoutePayload, move: Move, also?: () => void): void {
+    const status = payload.s;
     if (move) {
       if (move === "push") entry = nextId();
       post({ type: "moved", url: payload.u, replace: move === "replace", entry, status });
     } else post({ type: "status", status });
-    show(stateOf(payload, state ?? undefined));
+    show(stateOf(payload, state ?? undefined), status, also);
   }
 
-  async function load(url: string, via: "navigation" | "prefetch", keep: boolean): Promise<{ payload: RoutePayload | null; head: ResponseHead }> {
+  /** 画面の木を読み込む。urlは、移された先のURL。ページではない返事や、外のURLへ移されたときは、payloadがnull */
+  async function load(
+    url: string,
+    via: "navigation" | "prefetch",
+    keep: boolean,
+    hops = 0,
+  ): Promise<{ payload: RoutePayload | null; url: string }> {
     const from = keep ? state?.segs.map((seg) => seg.k) : [];
+    const ticket = latest;
     const stream = send({ via, method: "GET", url, from });
-    const head = await stream.head;
-    const isTree = head.contentType === "text/x-component";
-    return {
-      head,
-      payload: isTree ? await readTree(stream.flight) : null,
-    };
+    if (via === "navigation") asked = stream.id;
+    const { location, contentType } = await stream.head;
+    // 前もって取りに行くときは、移された先までは追わない
+    if (location && via === "navigation" && ticket === latest) {
+      const target = resolveHref(location, url);
+      if (isOutside(target) || hops === MAX_REDIRECTS) return { payload: null, url: target };
+      return load(target, via, keep, hops + 1);
+    }
+    return { payload: contentType === "text/x-component" ? await readTree(stream.flight) : null, url };
   }
+
+  const isOutside = (url: string) => /^[a-z]+:/i.test(url);
 
   async function navigate(href: string, move: "push" | "replace"): Promise<void> {
-    const url = resolveHref(href, state?.url ?? config.url);
-    if (/^[a-z]+:/i.test(url)) {
+    const url = resolveUrl(href);
+    if (isOutside(url)) {
       post({ type: "load", url });
       return;
     }
-    const ticket = ++latest;
+    const ticket = begin();
     const ready = await prefetched.get(url.split("#")[0]);
     if (ticket !== latest) return;
     if (ready) {
-      commit({ ...ready, u: url }, move, ready.s);
+      commit({ ...ready, u: url }, move);
       return;
     }
-    const { payload, head } = await load(url, "navigation", true);
+    const found = await load(url, "navigation", true);
     if (ticket !== latest) return;
-    if (head.location) {
-      void navigate(head.location, move);
-      return;
-    }
+    if (found.payload) commit(found.payload, move);
     // ページではないURL（route.tsなど）は、読み込み直して開く
-    if (!payload) {
-      post({ type: "load", url });
-      return;
-    }
-    commit(payload, move, payload.s);
+    else post({ type: "load", url: found.url });
   }
 
-  async function refresh(): Promise<void> {
-    const url = state?.url ?? config.url;
-    const ticket = ++latest;
+  /** 履歴のいまの場所の画面を、取り直す。別のURLへ移されたら、同じ場所をその画面に替える */
+  async function renew(url: string, keep: boolean, also?: () => void): Promise<void> {
+    const ticket = begin();
+    const found = await load(url, "navigation", keep);
+    if (ticket !== latest) return;
+    if (found.payload) commit(found.payload, found.url === url ? null : "replace", also);
+    else post({ type: "load", url: found.url, replace: true });
+  }
+
+  function refresh(also?: () => void): void {
     prefetched.clear();
-    const { payload } = await load(url, "navigation", false);
-    if (payload && ticket === latest) commit(payload, null, payload.s);
+    void renew(currentUrl(), false, also);
   }
 
   const router = {
     push: (href: string) => void navigate(href, "push"),
     replace: (href: string) => void navigate(href, "replace"),
-    refresh: () => void refresh(),
+    refresh: () => refresh(),
     back: () => post({ type: "history", delta: -1 }),
     forward: () => post({ type: "history", delta: 1 }),
     prefetch: (href: string) => {
-      const url = resolveHref(href, state?.url ?? config.url).split("#")[0];
+      const url = resolveUrl(href).split("#")[0];
       if (!config.prefetch || prefetched.has(url)) return;
       prefetched.set(url, load(url, "prefetch", false).then(({ payload }) => payload));
     },
@@ -215,7 +277,7 @@ export function startBrowser(
   const callServer: CallServer = (id, args) => {
     const run = async () => {
       const body = toWire(await FlightClient.encodeReply(args));
-      const url = state?.url ?? config.url;
+      const url = currentUrl();
       const stream = send({ via: "action", method: "POST", url, action: id, body });
       const head = await stream.head;
       if (head.location) {
@@ -228,7 +290,9 @@ export function startBrowser(
         const { route } = result;
         // 作り直した木があれば、戻るときに古い画面を出さない
         for (const key of history.keys()) if (key !== entry) history.delete(key);
-        commit(route, route.u === url ? null : "push", route.s);
+        // 待つ間に別の画面へ移っていたら、前の画面へは戻さず、いまの画面を取り直す
+        if (currentUrl() !== url) refresh();
+        else commit(route, route.u === url ? null : "push");
       }
       return result.value;
     };
@@ -245,6 +309,7 @@ export function startBrowser(
     JsxRuntime,
     isServer: false,
     router,
+    retry: refresh,
     imageConfig: () => config.images,
     fallback: () => fallback,
     onRouter: (set) => (setRouter = set),
@@ -255,10 +320,10 @@ export function startBrowser(
 
   const fakeLocation = {
     get href() {
-      return `http://localhost:3000${state?.url ?? config.url}`;
+      return `${ORIGIN}${currentUrl()}`;
     },
     set href(url: string) {
-      post({ type: "load", url: resolveHref(url, state?.url ?? config.url) });
+      post({ type: "load", url: resolveUrl(url) });
     },
     get pathname() {
       return new URL(this.href).pathname;
@@ -269,24 +334,25 @@ export function startBrowser(
     get hash() {
       return new URL(this.href).hash;
     },
-    origin: "http://localhost:3000",
+    origin: ORIGIN,
     host: "localhost:3000",
     hostname: "localhost",
     protocol: "http:",
-    assign: (url: string) => post({ type: "load", url: resolveHref(url, state?.url ?? config.url) }),
-    replace: (url: string) => post({ type: "load", url: resolveHref(url, state?.url ?? config.url), replace: true }),
-    reload: () => post({ type: "load", url: state?.url ?? config.url, replace: true }),
+    assign: (url: string) => post({ type: "load", url: resolveUrl(url) }),
+    replace: (url: string) => post({ type: "load", url: resolveUrl(url), replace: true }),
+    reload: () => post({ type: "load", url: currentUrl(), replace: true }),
     toString() {
       return this.href;
     },
   };
   const bound = new Map<PropertyKey, unknown>();
-  /** location.hrefを書き換えても、サイトのページがiframeの中で開かないようにした、windowの代わり */
+  /**
+   * windowの代わり。location.hrefを書き換えても、サイトのページはiframeの中で開かない。
+   * 親のページは同じオリジンなので、そのfetchを呼ぶと枠のCSPが効かない。親へ届く名前は、どれもこの物に見せる。
+   */
   const fakeWindow: object = new Proxy(window, {
     get(target, key) {
-      if (key === "location") return fakeLocation;
-      if (key === "window" || key === "self" || key === "globalThis") return fakeWindow;
-      if (key === "fetch") return pageFetch;
+      if (Object.hasOwn(outer, key)) return outer[String(key)];
       const value: unknown = Reflect.get(target, key, target);
       // addEventListenerなどは、本物のwindowに対して呼ぶ
       if (typeof value !== "function" || value.prototype) return value;
@@ -299,6 +365,17 @@ export function startBrowser(
       return true;
     },
   });
+
+  /** 枠の外の物の代わりに見せる物。windowからたどっても、そのままの名前で書いても、同じ物になる */
+  const outer: Record<string, unknown> = {
+    ...Object.fromEntries(["window", "self", "globalThis", "frames", "parent", "top"].map((name) => [name, fakeWindow])),
+    opener: null,
+    frameElement: null,
+    location: fakeLocation,
+    fetch: pageFetch,
+    Request: LabRequest,
+  };
+  Object.defineProperty(document, "defaultView", { configurable: true, get: () => fakeWindow });
 
   const externals: Record<string, ModuleExports> = {
     react: asModule({ ...React, default: React }),
@@ -336,11 +413,9 @@ export function startBrowser(
     JsxRuntime,
     external: (spec) => externals[spec] ?? (spec.startsWith("next/font/") ? fonts : undefined),
     globals: () => ({
-      fetch: pageFetch,
+      ...outer,
       process: { env: config.env },
       console: labConsole,
-      window: fakeWindow,
-      location: fakeLocation,
       ...PLAIN_AWAIT,
     }),
     replace: (module) =>
@@ -381,11 +456,12 @@ export function startBrowser(
   });
 
   // ---- 文書 ----
-  const page = openStream();
+  const page = openStream(config.document);
   streams.set(config.document, page);
   const images = createImages(config.assets);
   let opened = false;
   let isPage = false;
+  let documentStatus = 0;
 
   /** 差し込んだスタイルを、見せるHTMLからは外す */
   const snapshot = () => {
@@ -428,7 +504,7 @@ export function startBrowser(
       event.preventDefault();
       const href = anchor.getAttribute("href") ?? "";
       if (href.startsWith("#")) document.getElementById(href.slice(1))?.scrollIntoView();
-      else post({ type: "load", url: resolveHref(href, state?.url ?? config.url) });
+      else post({ type: "load", url: resolveUrl(href) });
     });
     window.addEventListener("submit", (event) => {
       if (event.defaultPrevented) return;
@@ -437,7 +513,7 @@ export function startBrowser(
       if (form.method !== "get") return;
       const query = new URLSearchParams();
       for (const [key, value] of new FormData(form)) query.append(key, String(value));
-      const action = form.getAttribute("action") ?? (state?.url ?? config.url).split("?")[0];
+      const action = form.getAttribute("action") ?? currentUrl().split("?")[0];
       post({ type: "load", url: `${resolveHref(action, config.url)}?${query}` });
     });
     window.addEventListener("error", (event) => {
@@ -499,7 +575,7 @@ export function startBrowser(
     const payload = await readTree(page.flight);
     if (!payload) return;
     state = stateOf(payload);
-    history.set(entry, state);
+    history.set(entry, { state, status: documentStatus });
     const initial = state;
     const Root = () => {
       React.useEffect(() => {
@@ -539,6 +615,7 @@ export function startBrowser(
         const { head } = message;
         if (head.id === config.document) {
           isPage = head.contentType === "text/html";
+          documentStatus = head.status;
           fallback = head.fallback ?? null;
         }
         streams.get(head.id)?.onHead(head);
@@ -586,16 +663,25 @@ export function startBrowser(
       case "restore": {
         entry = message.entry;
         const saved = history.get(entry);
-        latest++;
-        if (saved) show(saved);
-        else
-          void load(message.url, "navigation", true).then(({ payload }) => {
-            if (payload) commit(payload, null, payload.s);
-          });
+        if (saved) {
+          begin();
+          post({ type: "status", status: saved.status });
+          show(saved.state, saved.status);
+        } else void renew(message.url, true);
         break;
       }
     }
   };
+}
+
+/** 本文を、送れる形と、その種類（content-type）にする */
+async function readBody(source: BodyInit | Request | null): Promise<{ body: WireBody | undefined; type: string | null }> {
+  if (source === null) return { body: undefined, type: null };
+  if (source instanceof FormData) return { body: toWire(source), type: null };
+  const carrier = source instanceof Request ? source : new Response(source);
+  const type = carrier.headers.get("content-type");
+  const isForm = type?.startsWith("multipart/form-data");
+  return { body: toWire(isForm ? await carrier.formData() : await carrier.text()), type };
 }
 
 function inspect(value: unknown): string {
