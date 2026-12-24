@@ -1039,6 +1039,8 @@ export function startServer(
         setProject(message.config);
         break;
       case "request":
+        // 注意は、開き直すたびにもう一度知らせる
+        if (message.request.via === "document") problemsTold.clear();
         void handle(message.request);
         break;
       case "abort":

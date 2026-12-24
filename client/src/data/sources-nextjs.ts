@@ -15,6 +15,9 @@ const LAYOUT = "/react/nextjs-basics/layout";
 const TAILWIND_MUI = "/react/nextjs-css/tailwind-mui";
 const CSS_MODULES_SC = "/react/nextjs-css/css-modules-sc";
 const VERCEL = "/react/deploy/vercel";
+const NEXT15 = "/react/nextjs-advanced/next15-features";
+const NEXT16 = "/react/nextjs-advanced/next16-features";
+const PPR = "/react/nextjs-advanced/next15-ppr";
 
 export const NEXTJS_SOURCES: Source[] = [
   ...NEXTJS_SERVER_SOURCES,
@@ -196,5 +199,53 @@ export const NEXTJS_SOURCES: Source[] = [
       "Next.js 16.5.3で.env.localにSECRET_KEYを書き、'use client'の部品の画面に{process.env.SECRET_KEY}を出してnext build && next startを実行する。curlで受け取ったHTMLと、.next/staticの中身から値を探す",
     note: "値は最初のHTMLに入り、.next/staticのJavaScriptには入らなかった。ビルドのあとに.env.localだけを変えて起動し直すと、サーバーで読むSECRET_KEYは新しい値になり、NEXT_PUBLIC_の値はビルドのときのままだった",
     usedBy: [VERCEL],
+  },
+  {
+    id: "nextjs-docs-after",
+    title: "after - Next.js Docs",
+    url: `${DOCS}/api-reference/functions/after`,
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: [
+      "`after` is best-effort: the callback runs in the same process as the request, isn't retried, and stops if the request reaches its `maxDuration` or the server stops.",
+    ],
+    usedBy: [NEXT15],
+  },
+  {
+    id: "nextjs-docs-request-apis-15",
+    title: "Upgrading to Version 15: Async Request APIs - Next.js Docs",
+    url: `${DOCS}/guides/upgrading/version-15`,
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ["the APIs can temporarily be accessed synchronously."],
+    usedBy: [NEXT15, NEXT16],
+  },
+  {
+    id: "nextjs-docs-request-apis-16",
+    title: "Upgrading to Version 16: Async Request APIs - Next.js Docs",
+    url: `${DOCS}/guides/upgrading/version-16`,
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ["synchronous access is fully removed. These APIs can only be accessed asynchronously."],
+    usedBy: [NEXT15, NEXT16],
+  },
+  {
+    id: "nextjs-docs-caching-shell",
+    title: "Caching - Next.js Docs",
+    url: `${DOCS}/getting-started/caching`,
+    kind: "official-docs",
+    verifiedAt: VERIFIED,
+    quotes: ["The fallback ships with the prerendered shell while the async work runs at request time."],
+    usedBy: [PPR],
+  },
+  {
+    id: "nextjs-package-differences",
+    title: "next 14.2.35 / 15.5.7 / 16.0.0の配布物の違い（実測）",
+    kind: "measured",
+    verifiedAt: VERIFIED,
+    reproduce:
+      "`npm pack next@14.2.35`のように3つを取り、package.jsonのengines、dist/bin/nextの各コマンドの指定、dist/lib/constants.jsのPROXY_FILENAME、dist/server/web/spec-extension/revalidate.d.tsを比べる",
+    note: "Node.jsの下限は順に18.17.0、18.18.0、20.9.0。`next build --webpack`と`proxy.ts`の規約は16.0.0にだけあり、revalidateTagの2つ目の引数も16.0.0から型に入っている",
+    usedBy: [NEXT16],
   },
 ];

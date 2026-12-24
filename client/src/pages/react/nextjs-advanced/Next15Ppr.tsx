@@ -6,6 +6,9 @@ import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { PPR_APART, PPR_BOUNDARY, PPR_TIMING } from '@/features/nextjs/samples/ppr';
+import TimeBand from '@/features/nextjs/timeline/TimeBand';
 
 export default function Next15Ppr() {
   return (
@@ -27,6 +30,14 @@ export default function Next15Ppr() {
             動的な部分だけをリクエスト時に生成します。これにより、初回表示速度と最新データの両立が可能になります。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">返し方で、見え始める時刻が変わる</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            在庫を調べるのに時間がかかる商品のページを、3つの返し方で開きます。見出しがいつ読めるかを比べてください。
+          </p>
+          <TimeBand sample={PPR_TIMING} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: PPR とは */}
@@ -119,6 +130,13 @@ export default function Next15Ppr() {
               静的な部分と動的な部分を自動的に分離することです。Suspense の境界の外側は静的シェルとしてビルド時に生成され、
               内側は動的コンテンツとしてリクエスト時に生成されます。
             </p>
+
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              下の枠はNext.js 16のまねで、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents</code>を有効にしてあります。境界の場所を変えて、殻に入る物を確かめます。
+            </p>
+            <div className="mb-6">
+              <NextPlayground sample={PPR_BOUNDARY} />
+            </div>
 
             <CodeBlock
               code={`// app/products/[id]/page.tsx
@@ -465,6 +483,10 @@ export async function PersonalizedRecommendations() {
             />
 
             <h3 className="text-lg font-semibold text-foreground mb-3 mt-6">パターン 2: リアルタイムデータの分離</h3>
+
+            <div className="mb-6">
+              <NextPlayground sample={PPR_APART} />
+            </div>
 
             <CodeBlock
               code={`// app/dashboard/page.tsx

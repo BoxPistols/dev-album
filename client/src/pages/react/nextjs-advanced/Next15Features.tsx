@@ -7,6 +7,8 @@ import StepLink from '@/components/StepLink';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { NEXT15_AFTER, NEXT15_ASYNC_PARAMS, NEXT15_AUTH, NEXT15_FETCH_CACHE } from '@/features/nextjs/samples/next15';
 
 export default function Next15Features() {
   return (
@@ -32,6 +34,15 @@ export default function Next15Features() {
             このページは15の内容で、16で不要になったフラグはその場で注記しています。16の変更点は<StepLink to="/react/nextjs-advanced/next16-features" />で扱います。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">14の書き方のページを、動く形に直す</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            15へ上げるときに、いちばん多く手を入れるのが<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">searchParams</code>です。
+            下の枠の中で、Next.jsのファイルを書き換えて動かせます。
+          </p>
+          <NextPlayground sample={NEXT15_ASYNC_PARAMS} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: Turbopack の安定化 */}
@@ -127,7 +138,14 @@ next dev --turbopack
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">headers()</code> はすべて Promise を返すようになりました。
             </p>
 
-            <h3 className="text-lg font-semibold text-foreground mb-3">params の変更</h3>
+            <InfoBox type="info" title="15には、移行のための猶予があった">
+              <p>
+                仕様では、15から<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>などはPromiseです。実測では、15のあいだは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">await</code>が無くても値を読めることがあります。
+                理由は、書き直しの時間を取れるように、警告を出しながら同期で読める形を一時的に残していたためです。16でこの猶予は無くなりました。
+              </p>
+            </InfoBox>
+
+            <h3 className="text-lg font-semibold text-foreground mb-3 mt-6">params の変更</h3>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
@@ -251,6 +269,10 @@ export async function setTheme(formData: FormData) {
               キャッシュしたい fetch には <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cache: 'force-cache'</code> を明示します。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={NEXT15_FETCH_CACHE} />
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
                 <h4 className="font-semibold text-red-700 dark:text-red-300 text-sm mb-2">Next.js 14のデフォルト</h4>
@@ -337,6 +359,17 @@ export const revalidate = 3600;          // 1時間ごとに再生成`}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">after()</code> は、レスポンスの送信が完了した後に
               追加の処理を実行するための新しい API です。ユーザーへのレスポンスをブロックせずに、
               ログの送信、分析イベントの記録、キャッシュの更新などのバックグラウンド処理を行えます。
+            </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={NEXT15_AFTER} />
+            </div>
+
+            <p className="text-foreground/80 mb-6 leading-relaxed">
+              公式の説明では、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">after()</code>の中の処理は最善の努力で動く物で、失敗しても自動ではやり直されません。
+              メールの送信や決済のように、必ず終える必要がある処理は、記録を残してやり直せる仕組み（背景ジョブ）へ渡します。
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">after()</code>には、記録や集計のように、1回抜けても困らない処理が向いています。
+              下の2つ目の例のように注文の確認メールを送るときも、取りこぼせない店では背景ジョブを選びます。
             </p>
 
             <CodeBlock
@@ -627,9 +660,13 @@ export default nextConfig;`}
               認証・認可版と考えるとわかりやすいでしょう。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={NEXT15_AUTH} />
+            </div>
+
             <CodeBlock
               code={`// app/admin/page.tsx
-import { forbidden } from 'next/navigation';
+import { forbidden, unauthorized } from 'next/navigation';
 import { auth } from '@/lib/auth';
 
 export default async function AdminPage() {

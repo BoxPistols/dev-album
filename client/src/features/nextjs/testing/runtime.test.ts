@@ -182,6 +182,14 @@ export default async function Page() { return <h1>{await get()}回目</h1>; }`;
     expect(l.state().text).toContain("2回目");
   });
 
+  it("cacheの書き方を変えると、別の答えとして残す", async () => {
+    const l = await open({ "app/page.tsx": reader(`, { cache: "force-cache" }`) }, { apis: [API] });
+    await l.run({ edit: { "app/page.tsx": reader(`, { next: { revalidate: 60 } }`) } });
+    await l.run({ reload: true });
+    expect(l.state().text).toContain("2回目");
+    expect(fetches(l).at(-1)).toBe("hit");
+  });
+
   it("1回のリクエストの中の同じfetchは、1回にまとめる", async () => {
     const l = await open({ "app/page.tsx": `async function N() { const r = await fetch("https://api.example.com/time"); return <b>{(await r.json()).n}</b>; }
 export default function Page() { return <main><N /><N /></main>; }` }, { apis: [API] });
@@ -296,8 +304,12 @@ export default function Button(props: { onSelect?: () => void; at?: unknown }) {
   it("awaitの無いparams", async () => {
     const l = await open({ "app/page.tsx": PLAIN("Home"), "app/p/[id]/page.tsx": `export default function P({ params }: { params: { id: string } }) { return <p>値は{String(params.id)}</p>; }` });
     await l.run({ go: "/p/3" });
-    expect(l.state().problems.map((p) => p.code)).toEqual(["sync-dynamic"]);
+    const told = [["sync-dynamic", "app/p/[id]/page.tsx"]];
+    expect(l.state().problems.map((p) => [p.code, p.file])).toEqual(told);
     expect(l.state().text).toContain("undefined");
+    // 開き直しても、もう一度知らせる
+    await l.run({ reload: true });
+    expect(l.state().problems.map((p) => [p.code, p.file])).toEqual(told);
   });
   it("はじめのHTMLを作るときのwindow", async () => {
     expect(await problems(`"use client";\nexport default function Page() {\n  return <p>幅{window.innerWidth}</p>;\n}`)).toEqual([["window-server", "app/page.tsx", 3]]);

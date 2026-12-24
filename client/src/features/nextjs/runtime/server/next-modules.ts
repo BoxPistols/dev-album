@@ -34,13 +34,15 @@ export function exotic<T extends object>(
   /** 待ち始めたときに呼ぶ */
   onWait?: () => void,
 ): Promise<T> {
-  const { file } = currentScope() ?? {};
+  const made = currentScope();
   let told = false;
   return new Proxy(promise, {
     get(target, key) {
       if (key === "then") onWait?.();
       if (typeof key === "string" && isKey(key) && !told) {
         told = true;
+        // paramsは部品の外で作られるので、読んだ部品のファイルを指す
+        const { file } = currentScope() ?? made ?? {};
         onProblem(makeProblem("sync-dynamic", `${label}.${key}`, { file }));
       }
       const value: unknown = Reflect.get(target, key);

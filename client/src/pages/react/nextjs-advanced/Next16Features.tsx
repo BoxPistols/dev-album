@@ -7,6 +7,9 @@ import StepLink from '@/components/StepLink';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { NEXT16_CACHE_COMPONENTS, NEXT16_PROXY } from '@/features/nextjs/samples/next16';
+import VersionBoard from '@/features/nextjs/versions/VersionBoard';
 
 export default function Next16Features() {
   return (
@@ -27,6 +30,15 @@ export default function Next16Features() {
             15で入った変更は<StepLink to="/react/nextjs-advanced/next15-features" />で扱います。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">バージョンを切り替えて、動かなくなる所を探す</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            14で動いていた6か所のコードを、そのまま15と16へ持っていったときの違いを並べました。
+            書き直した形が、古いバージョンでも動くかどうかも確かめられます。
+          </p>
+          <VersionBoard />
+        </section>
 
         <div className="space-y-12 mt-8">
 
@@ -82,6 +94,10 @@ export default function Next16Features() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>のランタイムは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">nodejs</code>で、変更できません。<code className="text-sm bg-muted px-1.5 py-0.5 rounded">edge</code>ランタイムを使い続けるときは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code>のまま残します。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={NEXT16_PROXY} />
+            </div>
+
             <CodeBlock
               code={`# ファイル名と関数名をまとめて書き換える
 npx @next/codemod@canary middleware-to-proxy .
@@ -104,6 +120,10 @@ export function proxy(request: NextRequest) {
               Next.js 16で<code className="text-sm bg-muted px-1.5 py-0.5 rounded">experimental.ppr</code>、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">experimental.dynamicIO</code>、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">experimental.useCache</code>は削除され、
               トップレベルの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents</code>に統合されました。公式ブログは、Next.js 17でこのモデルを既定にするとしています。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={NEXT16_CACHE_COMPONENTS} />
+            </div>
 
             <CodeBlock
               code={`// next.config.ts
