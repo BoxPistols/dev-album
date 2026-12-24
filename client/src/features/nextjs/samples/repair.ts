@@ -1,5 +1,5 @@
 import type { LabState, NextSample } from "../core/types";
-import { clicked, opened, runsOn, said } from "./judge";
+import { opened, runsOn, said } from "./judge";
 
 /** 「総まとめ」に置く腕試し。3つの間違いを直す */
 
@@ -108,7 +108,9 @@ export default function Home() {
       id: "params",
       text: "2つ目: 商品を選んでも、名前が出ない。直して「カートに入れる」を押す",
       note: "`params`はPromiseです。`await`してから、`slug`を取り出します。",
-      done: (state) => said(state, "船の形のランプ") && state.url === "/items/lamp" && clicked(state, "カートに入れる"),
+      // 直す前に押した分を数えないように、押して増えた数を画面で見る。どちらの商品でもよい
+      done: (state) =>
+        ["船の形のランプ", "青いカップ"].some((name) => said(state, name)) && /カートに入れる（[1-9]/.test(state.text),
       steps: [{ click: "船の形のランプ" }, { click: "カートに入れる（0）" }],
     },
     {

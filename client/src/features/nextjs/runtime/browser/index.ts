@@ -125,6 +125,8 @@ export function startBrowser(
   let setRouter: ((next: RouterState) => void) | null = null;
   let state: RouterState | null = null;
   let entry = config.entry;
+  /** いま見えている画面を出した移動。URLを変えても、新しい画面に替わるまでは前のまま */
+  let shown = config.entry;
   let hydrated = false;
   /** 戻る・進むで使う、前に表示した画面と、そのときの状態コード */
   const history = new Map<string, { state: RouterState; status: number }>();
@@ -220,10 +222,11 @@ export function startBrowser(
 
   /** alsoは、画面の入れ替えと同時に行うこと */
   function show(next: RouterState, status: number, also?: () => void): void {
-    state = next;
-    history.set(entry, { state: next, status });
+    const routed = { ...next, entry };
+    state = routed;
+    history.set(entry, { state: routed, status });
     React.startTransition(() => {
-      setRouter?.(next);
+      setRouter?.(routed);
       also?.();
     });
   }
@@ -234,7 +237,7 @@ export function startBrowser(
   function commit(payload: RoutePayload, move: Move, also?: () => void): void {
     const status = payload.s;
     if (move) {
-      if (move === "push") entry = nextId();
+      entry = nextId();
       post({ type: "moved", url: payload.u, replace: move === "replace", entry, status });
     } else post({ type: "status", status });
     // 移動を始めたときに注意が消えているので、次の画面でもう一度知らせる
@@ -356,6 +359,10 @@ export function startBrowser(
     imageConfig: () => config.images,
     fallback: () => fallback,
     onRouter: (set) => (setRouter = set),
+    onShown: (state) => {
+      shown = state.entry ?? shown;
+      soon();
+    },
     refreshing: () => refreshing,
     onProblem: tell,
     prefetchLinks: () => config.prefetch,
@@ -470,7 +477,7 @@ export function startBrowser(
     const { body } = document;
     // 隠れている続き（Suspenseの中身が届く前の置き場所）は、画面の文字に入れない
     const text = body ? visibleText(body) : "";
-    post({ type: "snapshot", html: copy.outerHTML, text, title: document.title });
+    post({ type: "snapshot", entry: shown, html: copy.outerHTML, text, title: document.title });
   };
   let snapping = false;
   const soon = () => {

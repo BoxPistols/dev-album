@@ -55,6 +55,7 @@ export function initialState(sample: NextSample): LabState {
     text: "",
     html: "",
     title: "",
+    stale: true,
     loading: false,
     files: sample.files,
     places: {},
@@ -124,9 +125,13 @@ export class LabSession {
   private app: CompiledApp = { modules: [], problems: [] };
   /** 画面とサーバーを動かしているコード。書き換えて組み立てられなくなっても、直すまではこれで動く */
   private running: CompiledApp = this.app;
+  /** いまの画面を開いたときのコード */
+  private shown: CompiledApp | null = null;
   private config: Extract<FromServer, { type: "configured" }> | null = null;
   /** 設定が決まるのを待っている、ページの読み込み */
   private waiting: (() => void) | null = null;
+  /** サーバーへ送って、まだ設定の知らせが届いていないコードの数 */
+  private configuring = 0;
   /** ビルドしているファイルと、その番号。ビルドしていなければnull */
   private building: { id: number; files: LabState["files"] } | null = null;
   private history: HistoryEntry[] = [];
@@ -222,8 +227,9 @@ export class LabSession {
   private compile(files: Readonly<Record<string, string>>): boolean {
     this.app = compileProject(withAssets(files, this.sample));
     const { modules, problems } = this.app;
-    // 前の画面の文字を残すと、新しい画面が出る前に、ミッションの達成になることがある
-    this.set({ problems, places: placesOf(this.app), text: "" });
+    // 読み取れないファイルがあると、どちらで動くかを決められない。画面は前のコードで動くので、印も前のままにする
+    const unread = problems.some(({ code }) => code === "syntax" || code === "jsx-close");
+    this.set({ problems, stale: true, ...(!unread && { places: placesOf(this.app) }) });
     if (modules.length === 0 || problems.some((problem) => !problem.warning)) return false;
     this.running = this.app;
     return true;
@@ -238,6 +244,7 @@ export class LabSession {
       assets: this.sample.assets ?? {},
     };
     this.config = null;
+    this.configuring++;
     this.send({ type: "project", config });
   }
 
@@ -246,9 +253,14 @@ export class LabSession {
    * 前のビルドの途中なら、それをやめて始め直す。終わるまで待たせると、途中で直した間違いを、すぐに試せない
    */
   build(files: LabState["files"] = this.state.files): void {
+    const interrupted = this.building !== null;
     this.building = null;
     this.set({ files, build: null, loading: this.isWaiting });
-    if (!this.compile(files)) return;
+    if (!this.compile(files)) {
+      // 組み立てられないコードでも、途中のビルドはやめる。前のコードを送り直すと、サーバーがやめる
+      if (interrupted) this.push();
+      return;
+    }
     this.push();
     this.startBuild();
   }
@@ -289,6 +301,7 @@ export class LabSession {
     this.server?.close();
     clearInterval(this.timer);
     this.server = null;
+    this.configuring = 0;
     const cut = [...this.pending.keys()];
     this.pending.clear();
     this.waiting = null;
@@ -317,13 +330,15 @@ export class LabSession {
   }
 
   private get isWaiting(): boolean {
-    return this.waiting !== null || this.building !== null || [...this.pending.values()].includes(true);
+    return (this.waiting !== null && this.server !== null) || this.building !== null || [...this.pending.values()].includes(true);
   }
 
   private fromServer(message: FromServer): void {
     if (this.closed || this.isStale(message)) return;
     switch (message.type) {
       case "configured": {
+        // 続けて書き換えたときは、いちばん新しいコードの設定を待つ
+        if (--this.configuring > 0) break;
         this.config = message;
         const { waiting } = this;
         this.waiting = null;
@@ -347,7 +362,8 @@ export class LabSession {
         });
         break;
       case "problem":
-        this.addProblem(message.problem);
+        // 組み立てられないコードの間は、前のコードで起きた間違いを、いまのコードの間違いに混ぜない
+        if (this.running === this.app) this.addProblem(message.problem);
         break;
       case "api": {
         // 返事を待つ間にサーバーを作り直しても、番号は同じ所から始まる。頼んだサーバーにだけ返す
@@ -484,7 +500,7 @@ export class LabSession {
       // 設定を読み終えた知らせ（configured）が届いてから開く。読み終える前に止まっていたら、始め直す
       if (!this.server && this.running.modules.length > 0) this.push();
       this.waiting = () => this.load(url, options);
-      this.set({ url, loading: true });
+      this.set({ url, stale: true, loading: this.isWaiting });
       return;
     }
     for (const id of this.pending.keys()) this.send({ type: "abort", id });
@@ -505,13 +521,14 @@ export class LabSession {
     this.pageReady = false;
     this.held = [];
     this.documentStarted = performance.now();
+    this.shown = this.running;
     this.set({
       url,
       restored: false,
+      stale: true,
       loading: true,
       delivered: EMPTY_DELIVERED,
       problems: this.app.problems,
-      text: "",
       ...this.arrows(),
     });
     const page = this.deps.openPage(
@@ -589,6 +606,7 @@ export class LabSession {
         this.set({
           url: message.url,
           restored: false,
+          stale: true,
           status: message.status,
           visits: [...state.visits, { url: message.url, via: "navigation", status: message.status }],
           ...this.arrows(),
@@ -616,9 +634,13 @@ export class LabSession {
         });
         break;
       }
-      case "snapshot":
-        this.set({ html: message.html, text: message.text, title: message.title });
+      case "snapshot": {
+        const { html, text, title, entry } = message;
+        // 移動のあとでも、前の画面を写した知らせが先に届く。書き換えたあとも、ビルドが終わるまでは前の画面が動いている
+        const stale = entry !== this.history[this.at]?.id || this.shown !== this.app;
+        this.set({ html, text, title, stale });
         break;
+      }
       case "click":
         this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated }].slice(-100) });
         break;
@@ -658,7 +680,7 @@ export class LabSession {
     this.forgetProblems("navigation");
     this.at = index;
     this.toPage({ type: "restore", entry: target.id, url: target.url });
-    this.set({ url: target.url, restored: true, ...this.arrows() });
+    this.set({ url: target.url, restored: true, stale: true, ...this.arrows() });
   }
 
   back(): void {

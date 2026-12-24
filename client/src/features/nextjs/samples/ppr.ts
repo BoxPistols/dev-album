@@ -1,6 +1,6 @@
 import type { BandSample } from "../timeline/types";
 import type { LabState, NextSample } from "../core/types";
-import { failed, isApart, opened, said } from "./judge";
+import { comesFirst, failed, firstShown, opened, said } from "./judge";
 
 /** 静的な殻と、後から届く部分を見る見本 */
 
@@ -131,8 +131,8 @@ ${inside}  const res = await fetch("${STOCK}");
 const NARROW = narrow("");
 
 const kindOfTop = ({ build }: LabState) => build?.find(({ path }) => path === "/")?.kind;
-/** はじめに届いたHTMLに、その文字が入っているか */
-const inShell = ({ delivered }: LabState, text: string) => delivered.html[0]?.text.replace(/<!-- -->/g, "").includes(text) === true;
+/** 在庫の数まで、はじめに見えるHTMLに入っているか。「在庫: あと」だけなら、`fallback`や境界の外に書くこともある */
+const hasStock = (state: LabState) => /在庫: あと\d/.test(firstShown(state));
 
 /** Suspenseの境界を動かし、殻に入る物を変える */
 export const PPR_BOUNDARY: NextSample = {
@@ -148,7 +148,8 @@ export const PPR_BOUNDARY: NextSample = {
       id: "narrow",
       text: "`<h1>`と説明の`<p>`を`Suspense`の外へ出してビルドし、「ブラウザに届いた物」で、はじめのHTMLを見る",
       note: "見出しと説明が、ビルドのときに作った殻に入りました。待つのは在庫の1行だけです。",
-      done: (state) => kindOfTop(state) === "partial" && inShell(state, "土鍋") && !inShell(state, "在庫: あと") && said(state, "在庫: あと"),
+      done: (state) =>
+        kindOfTop(state) === "partial" && firstShown(state).includes("土鍋") && !hasStock(state) && said(state, "在庫: あと"),
       steps: [{ build: true }, { go: "/" }],
     },
     {
@@ -165,7 +166,7 @@ export const PPR_BOUNDARY: NextSample = {
       id: "cached",
       text: "`Stock`の1行目に`\"use cache\";`を書いてビルドし、在庫も殻に入るのを見る",
       note: "表の印が`◐`から`○`に変わりました。待ち時間は無くなりますが、期限が来るまで同じ数が出ます。在庫のような数には向きません。",
-      done: (state) => kindOfTop(state) === "static" && inShell(state, "在庫: あと") && opened(state, "/"),
+      done: (state) => kindOfTop(state) === "static" && hasStock(state) && opened(state, "/"),
       steps: [{ edit: { "app/page.tsx": narrow(`  "use cache";\n`) } }, { build: true }, { go: "/" }],
     },
   ],
@@ -212,15 +213,6 @@ const APART = dashboard(`      <Suspense fallback={<p>売上を集計してい�
         <Orders />
       </Suspense>`);
 
-/** その文字が入ったHTMLが、開いてから何ミリ秒後に届いたか */
-const arrivedAt = ({ delivered }: LabState, text: string) => delivered.html.find((part) => part.text.includes(text))?.at;
-
-/** 境界が分かれていて、firstの方がsecondより先に届いたか */
-function cameFirst(state: LabState, first: string, second: string): boolean {
-  const [early, late] = [arrivedAt(state, first), arrivedAt(state, second)];
-  return isApart(state) && early !== undefined && late !== undefined && early < late;
-}
-
 /** 境界を分け、早く分かった物から見せる */
 export const PPR_APART: NextSample = {
   id: "ppr-apart",
@@ -238,14 +230,14 @@ export const PPR_APART: NextSample = {
       id: "apart",
       text: "`<Sales />`と`<Orders />`を、別々の`Suspense`で包んでビルドし、注文が先に出るのを見る",
       note: "2つは同時に調べ始めていて、分かった方から順に画面へ入ります。「ブラウザに届いた物」で、届いた時刻の差も見られます。",
-      done: (state) => cameFirst(state, "最新の注文: ", "売上: "),
+      done: (state) => comesFirst(state, "最新の注文: ", "売上: "),
       steps: [{ build: true }, { go: "/" }],
     },
     {
       id: "slower",
       text: "「注文のAPI」の待ち時間を売上より長くして再読み込みし、順番が入れ替わるのを見る",
       note: "コードに書いた順ではなく、答えが届いた順に入ります。画面の場所は、書いた順のままです。",
-      done: (state) => cameFirst(state, "売上: ", "最新の注文: "),
+      done: (state) => comesFirst(state, "売上: ", "最新の注文: "),
       steps: [{ api: ORDERS, delay: 3000 }, { reload: true }],
     },
   ],

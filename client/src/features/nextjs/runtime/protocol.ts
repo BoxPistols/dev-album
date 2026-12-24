@@ -105,7 +105,8 @@ export type FromPage =
   | { type: "status"; status: number }
   | { type: "hydrated" }
   | { type: "ran"; file: string }
-  | { type: "snapshot"; html: string; text: string; title: string }
+  /** 画面を写した物。entryは、どの移動で出した画面か */
+  | { type: "snapshot"; entry: string; html: string; text: string; title: string }
   | { type: "click"; text: string; hydrated: boolean }
   | { type: "problem"; problem: Problem }
   | { type: "console"; text: string }

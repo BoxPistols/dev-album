@@ -1,6 +1,6 @@
 import type { LabState, MockApi, NextSample } from "../core/types";
 import { navLayout, ROOT_LAYOUT, swap } from "./bookshop";
-import { isApart, lastRequest, logged, said } from "./judge";
+import { comesFirst, firstShown, lastRequest, logged, said } from "./judge";
 import { finishedFetches, oneByOne, sideBySide } from "./requests";
 
 const api = (path: string, label: string, delay: number, reply: MockApi["reply"]): MockApi => ({
@@ -181,9 +181,6 @@ const BOTH_APART = swap(
   ["      <Related />", `      <Suspense fallback={${RELATED_WAIT}}>\n        <Related />\n      </Suspense>`],
 );
 
-/** 何番目の区切りで、その文字が届いたか。まだなら-1 */
-const chunkOf = ({ delivered }: LabState, text: string) => delivered.html.findIndex((chunk) => chunk.text.includes(text));
-
 /** 遅い部分だけを<Suspense>で囲む */
 export const FETCH_STREAM: NextSample = {
   id: "fetch-stream",
@@ -220,8 +217,8 @@ export const FETCH_STREAM: NextSample = {
       text: "`react`から`Suspense`を読み込み、2つの部品を`<Suspense fallback={<p>読んでいます…</p>}>`で囲む",
       note: "本の題と値段が先に届き、待っている部分には`fallback`が出ました。「最初に届いたHTML」が、いくつかに分かれています。",
       done: (state) => {
-        const title = chunkOf(state, "夜の動物園");
-        return title >= 0 && chunkOf(state, "眠る前に") > title;
+        const later = state.delivered.html.slice(1).map(({ text }) => text).join("");
+        return firstShown(state).includes("夜の動物園") && ["眠る前に", "近い本: "].every((text) => later.includes(text));
       },
       steps: [
         {
@@ -242,11 +239,7 @@ export const FETCH_STREAM: NextSample = {
       id: "apart",
       text: "`<Reviews />`と`<Related />`を、別々の`<Suspense>`で囲み、近い本が先に出ることを見る",
       note: "コードの順番ではなく、データがそろった順に画面へ入りました。",
-      done: (state) => {
-        const related = chunkOf(state, "近い本: ");
-        // 1つのSuspenseでも、HTMLの続きは分かれて届く。画面に別々に出るのは、囲みを分けたときだけ
-        return isApart(state) && related >= 0 && chunkOf(state, "眠る前に") > related;
-      },
+      done: (state) => comesFirst(state, "近い本: ", "眠る前に"),
       steps: [{ edit: { "app/page.tsx": BOTH_APART } }],
     },
   ],

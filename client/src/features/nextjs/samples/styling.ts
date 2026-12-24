@@ -68,9 +68,11 @@ export const TAILWIND_THEME: NextSample = {
       id: "theme",
       text: "`app/globals.css`の`--color-brand`を、別の色（例: `#9d174d`）に変える",
       note: "`@theme`に`--color-brand`と書いたので、`text-brand`や`bg-brand`が使えます。1か所を変えると、文字とボタンの両方が変わりました。",
-      done: ({ files, visits }) => {
+      done: ({ files, text }) => {
         const color = brandOf(files["app/globals.css"]);
-        return visits.length > 0 && color !== "" && color !== "#0f766e";
+        // 書き換えた色で画面が出るまで、textは空。#の色は、桁が足りないと効かない
+        const isColor = !color.startsWith("#") || /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.test(color);
+        return text !== "" && color !== "" && isColor && color !== "#0f766e";
       },
       steps: [{ go: "/" }],
     },
@@ -299,8 +301,11 @@ export default function Home() {
       id: "typo",
       text: "`styles.title`を`styles.titel`のように書き間違え、画面とHTMLを見る。見たら戻す",
       note: "間違いの知らせは出ず、`class`が付かないだけでした。色が付かないときは、まず名前を見比べます。",
-      done: ({ files, html }) =>
-        /className=\{styles\.\w+\}/.test(files["components/notice.tsx"] ?? "") && /<h2>お知らせ/.test(html),
+      done: ({ files, html }) => {
+        const code = files["components/notice.tsx"] ?? "";
+        // .moduleの付け忘れでも、classは付かない。CSS Modulesを読み込んでいるときだけ数える
+        return code.includes("notice.module.css") && /className=\{styles\.\w+\}/.test(code) && /<h2>お知らせ/.test(html);
+      },
       steps: [{ edit: { "components/notice.tsx": notice(true).replace("styles.title", "styles.titel") } }],
     },
   ],

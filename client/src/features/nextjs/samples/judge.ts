@@ -14,8 +14,18 @@ export const said = (state: LabState, ...texts: string[]): boolean => texts.ever
 export const runsOn = ({ places, problems }: LabState, file: string, side: FilePlace): boolean =>
   places[file] === side && !problems.some(({ phase, warning }) => phase === "build" && !warning);
 
-/** 最初に届いたHTMLに、あとから入れ替わる場所が2つ以上あるか。1つの`Suspense`の中では、早く届いた物も隠れたまま待つ */
-export const isApart = ({ delivered }: LabState): boolean => (delivered.html[0]?.text.match(/<template id="B:/g) ?? []).length >= 2;
+/** 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身は、途中まででも後ろに付いて届くが、隠れている */
+export const firstShown = ({ delivered }: LabState): string =>
+  (delivered.html[0]?.text ?? "").replace(/<div hidden id="S:[\s\S]*/, "").replace(/<!-- -->/g, "");
+
+/** あとから届く中身のうち、earlyが先に画面へ入ったか。1つの`Suspense`の中では、早く届いた物も、遅い物を隠れたまま待つ */
+export function comesFirst(state: LabState, early: string, late: string): boolean {
+  const rest = state.delivered.html.slice(1).map(({ text }) => text);
+  const [from, until] = [early, late].map((text) => rest.findIndex((part) => part.includes(text)));
+  if (from < 0 || until <= from) return false;
+  const waiting = [...firstShown(state).matchAll(/<template id="(B:\d+)"/g)].map(([, id]) => id);
+  return rest.slice(from, until).some((part) => waiting.some((id) => part.includes(`$RC("${id}"`)));
+}
 
 /** `aria-current`に`page`か`true`を付けたリンクの文字。中をspanなどで囲んでいても読み取る */
 export const currentLinks = ({ html }: LabState): string[] =>

@@ -132,6 +132,8 @@ describe("組み立てられないファイルに書き換えたとき", () => {
     session.setFiles(broken);
     servers[0].receive({ type: "delivered", id, files: [BUTTON] });
     expect(state().delivered.clientFiles).toEqual([BUTTON, "lib/label.ts"]);
+    // ファイルの一覧の印も、動いているコードのまま
+    expect(state().places).toMatchObject({ [BUTTON]: "browser", "lib/label.ts": "browser" });
   });
 
   it("開き直しても、画面とサーバーは前のコードで動き、間違いは出したままにする", () => {
@@ -277,5 +279,87 @@ describe("サーバーが止まったとき", () => {
     vi.advanceTimersByTime(200);
     expect(failed(page)).toEqual([requests(servers[0])[0].id]);
     expect(page.sent).toContainEqual({ type: "reply", id: "api", status: 200, json: 1 });
+  });
+});
+
+describe("画面が、いまのURLとコードの物に替わるまで", () => {
+  const snapshot = (entry: string, text = "画面"): FromPage => ({ type: "snapshot", entry, html: `<p>${text}</p>`, text, title: "" });
+  const broken = { ...files, "app/page.tsx": "export default function (" };
+  const edited = { ...files, "app/page.tsx": `export default function Home() { return <p>B</p>; }` };
+  /** 1枚目の画面が出たところ */
+  const shown = (rest?: Partial<NextSample>) => {
+    const lab = start(rest);
+    lab.servers[0].receive(CONFIGURED);
+    if (rest?.mode === "production") {
+      const id = lab.servers[0].sent.findLast((message) => message.type === "build")?.id ?? 0;
+      lab.servers[0].receive({ type: "built", id, rows: [], ok: true });
+    }
+    lab.pages[0].receive(snapshot(lab.opened[0].entry));
+    expect(lab.state().stale).toBe(false);
+    return lab;
+  };
+
+  it("読み込み直すと、新しい画面が出るまで待つ。前の画面の中身は、表示のために残す", () => {
+    const { session, pages, opened, state } = shown();
+    session.reload();
+    expect(state()).toMatchObject({ stale: true, text: "画面" });
+    pages[1].receive(snapshot(opened[1].entry, "新しい画面"));
+    expect(state()).toMatchObject({ stale: false, text: "新しい画面" });
+  });
+
+  it("画面の中の移動と、戻るときは、移る前の画面を写した知らせを数えない", () => {
+    const { session, pages, opened, state } = shown();
+    const [page] = pages;
+    const [{ entry }] = opened;
+    page.receive({ type: "moved", url: "/about", replace: false, entry: "next", status: 200 });
+    page.receive(snapshot(entry));
+    expect(state()).toMatchObject({ url: "/about", stale: true });
+    page.receive(snapshot("next"));
+    expect(state().stale).toBe(false);
+    session.back();
+    expect(state()).toMatchObject({ url: "/", stale: true });
+    page.receive(snapshot(entry));
+    expect(state().stale).toBe(false);
+  });
+
+  it("組み立てられないコードの間は、前の画面が動いても待つ", () => {
+    const { session, pages, opened, state } = shown();
+    session.setFiles(broken);
+    pages[0].receive(snapshot(opened[0].entry, "動き続ける画面"));
+    expect(state().stale).toBe(true);
+  });
+
+  it("ビルドの間は、前のビルドの画面が動いても待つ", () => {
+    const { session, pages, opened, state } = shown({ mode: "production" });
+    session.build(edited);
+    pages[0].receive(snapshot(opened[0].entry, "動き続ける画面"));
+    expect(state().stale).toBe(true);
+  });
+});
+
+describe("続けて書き換えたとき", () => {
+  it("設定の知らせが前のコードの分なら、いちばん新しい分が届くまで画面を開かない", () => {
+    const { session, servers, opened } = start();
+    session.setFiles({ ...files, ".env.local": "NEXT_PUBLIC_API=2" });
+    servers[0].receive({ ...CONFIGURED, env: { NEXT_PUBLIC_API: "1" } });
+    expect(opened).toHaveLength(0);
+    servers[0].receive({ ...CONFIGURED, env: { NEXT_PUBLIC_API: "2" } });
+    expect(opened.map(({ env }) => env)).toEqual([{ NEXT_PUBLIC_API: "2" }]);
+  });
+
+  it("ビルドの途中で組み立てられないコードに変えて押したら、前のビルドで起きた間違いを足さない", () => {
+    const { session, servers, state } = start({ mode: "production" });
+    servers[0].receive(CONFIGURED);
+    session.build({ ...files, "app/page.tsx": "export default function (" });
+    servers[0].receive({ type: "problem", problem: { code: "unknown", phase: "server", title: "", message: "前のコード", hint: "" } });
+    expect(state().problems.map(({ code }) => code)).toEqual(["syntax"]);
+    // サーバーにも、前のビルドをやめさせる
+    expect(kinds(servers[0])).toEqual(["project", "build", "project"]);
+  });
+
+  it("はじめから組み立てられないコードを読み込み直しても、待っている表示にしない", () => {
+    const { session, state } = start({ files: { ...files, "app/page.tsx": "export default function (" } });
+    session.reload();
+    expect(state()).toMatchObject({ loading: false, problems: [{ code: "syntax" }] });
   });
 });

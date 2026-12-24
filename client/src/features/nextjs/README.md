@@ -98,7 +98,7 @@ export default function Home() {
 
 ## ミッションの判定
 
-`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
+`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。URLが変わったりコードを書き換えたりしてから、その画面に替わるまでは、`text`・`html`・`title`は空で届く。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
 
 | 関数 | 意味 |
 |---|---|
@@ -110,7 +110,8 @@ export default function Home() {
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
 | `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
-| `isApart(state)` | あとから入れ替わる場所（`Suspense`）が、2つ以上に分かれている |
+| `firstShown(state)` | 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身も隠れた形で届くので、届いたHTMLをそのまま調べない |
+| `comesFirst(state, "早い文字", "遅い文字")` | あとから届く中身のうち、1つ目が先に画面へ入った。同じ`Suspense`の中で待ったときは、`false`になる |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。

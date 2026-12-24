@@ -218,6 +218,8 @@ export interface LabState {
   text: string;
   html: string;
   title: string;
+  /** 画面が、いまのURLかコードの物に替わるのを待っているか。text・html・titleは、替わるまで前の画面の物 */
+  stale: boolean;
   loading: boolean;
   files: Readonly<Record<string, string>>;
   /** ファイルごとの、動く場所。画面にあるファイルの印と同じ */
