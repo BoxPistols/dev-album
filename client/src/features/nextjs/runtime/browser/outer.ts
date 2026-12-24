@@ -41,8 +41,8 @@ function createLocation({ origin, url, open, reload }: Place) {
 }
 
 /**
- * 親のページは同じオリジンなので、そのfetchを呼ぶと枠のCSPが効かない。
- * 親へ届く名前は、windowからたどっても、そのままの名前で書いても、どれも同じ代わりの物に見せる。
+ * 枠は親のページと別のオリジンで動くので、親の物に触るとSecurityErrorになる。
+ * ふつうのページと同じように書けるように、親へ届く名前は、windowからたどっても、そのままの名前で書いても、どれも同じ代わりの物に見せる。
  * ownには、windowの物の代わりに使わせる物（fetchなど）を渡す
  */
 export function createOuter(place: Place, own: Record<string, unknown>): Record<string, unknown> {

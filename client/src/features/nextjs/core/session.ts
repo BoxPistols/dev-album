@@ -125,8 +125,8 @@ export class LabSession {
   private config: Extract<FromServer, { type: "configured" }> | null = null;
   /** 設定が決まるのを待っている、ページの読み込み */
   private waiting: (() => void) | null = null;
-  /** ビルドしているファイル。ビルドしていなければnull */
-  private building: LabState["files"] | null = null;
+  /** ビルドしているファイルと、その番号。ビルドしていなければnull */
+  private building: { id: number; files: LabState["files"] } | null = null;
   private history: HistoryEntry[] = [];
   private at = -1;
   private document = "";
@@ -240,18 +240,23 @@ export class LabSession {
     this.send({ type: "project", config });
   }
 
-  /** ビルドし直す。まだ動かしていない書き換えがあれば、filesで渡す */
+  /**
+   * ビルドし直す。まだ動かしていない書き換えがあれば、filesで渡す。
+   * 前のビルドの途中なら、それをやめて始め直す。終わるまで待たせると、途中で直した間違いを、すぐに試せない
+   */
   build(files: LabState["files"] = this.state.files): void {
-    this.set({ files, build: null });
+    this.building = null;
+    this.set({ files, build: null, loading: this.isWaiting });
     if (!this.compile(files)) return;
     this.push();
     this.startBuild();
   }
 
   private startBuild(): void {
-    this.building = this.state.files;
+    const id = ++this.count;
+    this.building = { id, files: this.state.files };
     this.set({ loading: true });
-    this.send({ type: "build" });
+    this.send({ type: "build", id });
   }
 
   // ---- サーバー ----
@@ -283,14 +288,17 @@ export class LabSession {
     this.server?.close();
     clearInterval(this.timer);
     this.server = null;
+    const cut = [...this.pending.keys()];
     this.pending.clear();
     this.waiting = null;
     this.building = null;
     this.set({ loading: false });
     this.addProblem(makeProblem(code));
+    // もう返事は届かないので、画面で待っているfetchやServer Actionを終わらせる
+    for (const id of cut) this.toPage({ type: "failed", id });
   }
 
-  /** ページを開き直す前のリクエストの返事か。ブラウザは、やめたリクエストのCookieも中身も使わない */
+  /** 開き直す前のページや、始め直す前のビルドの返事か。ブラウザは、やめたリクエストのCookieも中身も使わない */
   private isStale(message: FromServer): boolean {
     switch (message.type) {
       case "head":
@@ -300,6 +308,8 @@ export class LabSession {
       case "delivered":
       case "end":
         return !this.pending.has(message.id);
+      case "built":
+        return message.id !== this.building?.id;
       default:
         return false;
     }
@@ -345,7 +355,7 @@ export class LabSession {
         break;
       }
       case "built":
-        this.set({ build: message.rows, built: this.building, loading: false });
+        this.set({ build: message.rows, built: this.building?.files ?? null, loading: false });
         this.building = null;
         if (message.ok) this.load(this.state.url, { replace: this.at >= 0 });
         break;

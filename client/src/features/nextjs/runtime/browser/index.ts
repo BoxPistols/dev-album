@@ -37,8 +37,25 @@ interface Stream {
   flight: ReadableStream<Uint8Array>;
   push: (text: string) => void;
   body: string;
-  ended: Promise<void>;
+  /** 最後まで届けばtrue、途中で切れたらfalse */
+  ended: Promise<boolean>;
   end: () => void;
+  /** 返事が途中で切れた */
+  fail: () => void;
+}
+
+/** 通信の失敗。理由は枠の外側が知らせるので、学習者のコードが受け止めなくても、画面からは知らせない */
+const lost = new WeakSet<object>();
+function networkError(message: "Failed to fetch" | "network error"): TypeError {
+  const error = new TypeError(message);
+  lost.add(error);
+  return error;
+}
+const isLost = (error: unknown) => typeof error === "object" && error !== null && lost.has(error);
+/** 通信の失敗なら、いまの画面のままにする */
+function nullIfLost(error: unknown): null {
+  if (isLost(error)) return null;
+  throw error;
 }
 
 function openStream(id: string): Stream {
@@ -46,13 +63,21 @@ function openStream(id: string): Stream {
   let onHead: Stream["onHead"] = () => {};
   let push: Stream["push"] = () => {};
   let close = () => {};
-  let done = () => {};
-  const head = new Promise<ResponseHead>((resolve) => (onHead = resolve));
-  const ended = new Promise<void>((resolve) => (done = resolve));
+  let cut: (error: Error) => void = () => {};
+  let done: (isWhole: boolean) => void = () => {};
+  let noHead: (error: Error) => void = () => {};
+  const head = new Promise<ResponseHead>((resolve, reject) => {
+    onHead = resolve;
+    noHead = reject;
+  });
+  // 誰も待っていないときまで、受け止めていない失敗にはしない
+  head.catch(() => {});
+  const ended = new Promise<boolean>((resolve) => (done = resolve));
   const flight = new ReadableStream<Uint8Array>({
     start(controller) {
       push = (text) => controller.enqueue(encoder.encode(text));
       close = () => controller.close();
+      cut = (error) => controller.error(error);
     },
   });
   return {
@@ -65,7 +90,12 @@ function openStream(id: string): Stream {
     ended,
     end: () => {
       close();
-      done();
+      done(true);
+    },
+    fail: () => {
+      noHead(networkError("Failed to fetch"));
+      cut(networkError("network error"));
+      done(false);
     },
   };
 }
@@ -102,6 +132,9 @@ export function startBrowser(
   const prefetched = new Map<string, Promise<RoutePayload | null>>();
 
   const tell = (problem: Problem) => post({ type: "problem", problem });
+  const tellError = (error: unknown, where?: { file?: string }) => {
+    if (!isLost(error)) tell(problemOf(error, "browser", where));
+  };
   const currentUrl = () => state?.url ?? config.url;
   const resolveUrl = (href: string) => resolveHref(href, currentUrl());
 
@@ -164,8 +197,9 @@ export function startBrowser(
       if (asGet) headers.delete("content-type");
       return exchange(asGet ? { ...next, method: "GET", body: undefined } : { ...next, method, body }, hops + 1);
     }
-    await stream.ended;
+    const isWhole = await stream.ended;
     const empty = status === 204 || status === 304;
+    if (!isWhole && !empty) return cutResponse({ status, headers: received });
     return new Response(empty ? null : stream.body, { status, headers: received });
   }
 
@@ -240,9 +274,10 @@ export function startBrowser(
     const early = move && prefetched.get(url.split("#")[0]);
     const ready = early && (await early);
     if (ticket !== latest) return;
-    const found = ready ? { payload: { ...ready, u: url }, url } : await load(url, "navigation", keep);
+    const found = ready ? { payload: { ...ready, u: url }, url } : await load(url, "navigation", keep).catch(nullIfLost);
     if (ticket !== latest) return;
     heading = null;
+    if (!found) return;
     // 取り直した先で別のURLへ移されたら、同じ場所をその画面に替える
     if (found.payload) commit(found.payload, move ?? (found.url === url ? null : "replace"), also);
     // ページではないURL（route.tsなど）は、読み込み直して開く
@@ -276,7 +311,7 @@ export function startBrowser(
     prefetch: (href: string) => {
       const url = resolveUrl(href).split("#")[0];
       if (!config.prefetch || prefetched.has(url)) return;
-      prefetched.set(url, load(url, "prefetch", false).then(({ payload }) => payload));
+      prefetched.set(url, load(url, "prefetch", false).then(({ payload }) => payload).catch(nullIfLost));
     },
   };
 
@@ -479,10 +514,10 @@ export function startBrowser(
       post({ type: "load", url: `${resolveHref(action, config.url)}?${query}` });
     });
     window.addEventListener("error", (event) => {
-      if (event.error) tell(problemOf(event.error, "browser"));
+      if (event.error) tellError(event.error);
     });
     window.addEventListener("unhandledrejection", (event) => {
-      if (!isControlFlow(digestOf(event.reason))) tell(problemOf(event.reason, "browser"));
+      if (!isControlFlow(digestOf(event.reason))) tellError(event.reason);
     });
   }
 
@@ -524,7 +559,8 @@ export function startBrowser(
   async function readTree(stream: ReadableStream<Uint8Array>): Promise<RoutePayload | null> {
     try {
       return await FlightClient.createFromReadableStream<RoutePayload>(stream, { callServer });
-    } catch {
+    } catch (error) {
+      if (isLost(error)) throw error;
       return null;
     }
   }
@@ -534,7 +570,7 @@ export function startBrowser(
     const broken = fallback?.kind === "error" && fallback.level === -1;
     if (broken) fallback = null;
     // 返ってくる物のthenは次の約束を返さないので、つなげずにawaitで受け取る
-    const payload = await readTree(page.flight);
+    const payload = await readTree(page.flight).catch(nullIfLost);
     if (!payload) return;
     state = { ...stateOf(payload), url: config.url };
     history.set(entry, { state, status: documentStatus });
@@ -553,13 +589,13 @@ export function startBrowser(
           const cause = error instanceof Error && error.cause ? error.cause : error;
           // サーバーで起きて、もう知らせた物は繰り返さない
           if (digestOf(cause) || digestOf(error)) return;
-          tell(problemOf(cause, "browser", { file: [...runs][0] }));
+          tellError(cause, { file: [...runs][0] });
         },
         onCaughtError: (error) => {
-          if (!digestOf(error)) tell(problemOf(error, "browser"));
+          if (!digestOf(error)) tellError(error);
         },
         onUncaughtError: (error) => {
-          if (!digestOf(error)) tell(problemOf(error, "browser"));
+          if (!digestOf(error)) tellError(error);
         },
     };
     React.startTransition(() => {
@@ -610,8 +646,12 @@ export function startBrowser(
         api.delete(message.id);
         break;
       case "failed":
-        api.get(message.id)?.reject(new TypeError("Failed to fetch"));
+        api.get(message.id)?.reject(networkError("Failed to fetch"));
         api.delete(message.id);
+        streams.get(message.id)?.fail();
+        streams.delete(message.id);
+        // 閉じると、Reactが続きのHTMLを待つのをやめ、届いていない場所にエラーの画面を出す
+        if (message.id === config.document && opened) document.close();
         break;
       case "look":
         config.baseCss = message.css;
@@ -629,6 +669,16 @@ export function startBrowser(
       }
     }
   };
+}
+
+/**
+ * 中身の途中で切れた返事。見出しまでは届いているので、中身を読んだところで失敗する。
+ * Chromiumのtext()などは、中身の失敗を別の物に作り替え、知らせない印が消えるので、同じ文の失敗をここで返す
+ */
+function cutResponse(init: ResponseInit): Response {
+  const body = new ReadableStream({ start: (controller) => controller.error(networkError("network error")) });
+  const read = () => Promise.reject(networkError("Failed to fetch"));
+  return Object.assign(new Response(body, init), { arrayBuffer: read, blob: read, bytes: read, formData: read, json: read, text: read });
 }
 
 /** 本文を、送れる形と、その種類（content-type）にする */

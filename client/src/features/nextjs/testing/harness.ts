@@ -57,6 +57,8 @@ export interface Lab {
   document: () => Document;
   run: (step: Step) => Promise<void>;
   settle: () => Promise<void>;
+  /** 動いているサーバーを、途中で落とす */
+  crash: () => void;
   close: () => void;
 }
 
@@ -108,7 +110,16 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
     };
   };
 
-  const session = new LabSession(sample, { openServer, openPage, baseCss: "", speed });
+  let crash = () => {};
+  const session = new LabSession(sample, {
+    openServer: (receive) => {
+      crash = () => receive({ type: "crashed" });
+      return openServer(receive);
+    },
+    openPage,
+    baseCss: "",
+    speed,
+  });
   const state = session.getState;
   /** 通信と画面の書き換えが止まるまで待つ */
   const settle = async () => {
@@ -185,6 +196,7 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
       await settle();
     },
     settle,
+    crash: () => crash(),
     close: () => session.close(),
   };
 }

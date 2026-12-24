@@ -48,7 +48,7 @@ export type ToServer =
   | { type: "abort"; id: string }
   | { type: "reply"; id: string; status: number; json: unknown }
   | { type: "failed"; id: string }
-  | { type: "build" }
+  | { type: "build"; id: number }
   | { type: "clock"; seconds: number }
   | { type: "ping"; id: number };
 
@@ -75,7 +75,7 @@ export type FromServer =
   | { type: "problem"; problem: Problem }
   | { type: "delivered"; id: string; files: string[] }
   | { type: "api"; id: string; method: string; url: string; body: unknown }
-  | { type: "built"; rows: BuildRow[]; ok: boolean }
+  | { type: "built"; id: number; rows: BuildRow[]; ok: boolean }
   | { type: "pong"; id: number }
   /** Reactのファイルを読み込めなかった。枠の外側が送る */
   | { type: "crashed" };
@@ -117,6 +117,7 @@ export type ToPage =
   | { type: "flight"; id: string; text: string }
   | { type: "end"; id: string }
   | { type: "reply"; id: string; status: number; json: unknown }
+  /** APIかサーバーに届かなかったか、返事の途中で切れた。理由は、枠の外側が知らせる */
   | { type: "failed"; id: string }
   /** 模擬環境が足した見た目を替える */
   | { type: "look"; css: string }

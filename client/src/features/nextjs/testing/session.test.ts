@@ -152,12 +152,19 @@ describe("ビルドの間の書き換え", () => {
     return lab;
   };
   const edited = { ...files, "app/page.tsx": `export default function Home() { return <p>B</p>; }` };
-  const built: FromServer = { type: "built", rows: [], ok: true };
+  const broken = { ...files, "app/page.tsx": "export default function (" };
+  /** いちばん新しいビルドを終えた知らせ */
+  const builtOf = ({ sent }: Server): FromServer => ({
+    type: "built",
+    id: sent.findLast((message) => message.type === "build")?.id ?? 0,
+    rows: [],
+    ok: true,
+  });
 
   it("ビルドを始めたときのファイルを、ビルドした物として残す", () => {
     const { session, servers, state } = production();
-    session.setFiles({ ...files, "app/page.tsx": "export default function (" });
-    servers[0].receive(built);
+    session.setFiles(broken);
+    servers[0].receive(builtOf(servers[0]));
     expect(state().built).toEqual(files);
     expect(state().problems).toEqual([]);
     session.setFiles(edited);
@@ -166,11 +173,71 @@ describe("ビルドの間の書き換え", () => {
 
   it("押したときの、まだ動かしていないファイルでビルドする", () => {
     const { session, servers, state } = production();
-    servers[0].receive(built);
+    servers[0].receive(builtOf(servers[0]));
     session.build(edited);
     const project = servers[0].sent.findLast((message) => message.type === "project");
     expect(project?.config.modules.find(({ path }) => path === "app/page.tsx")?.code).toContain('"B"');
-    servers[0].receive(built);
+    servers[0].receive(builtOf(servers[0]));
     expect(state()).toMatchObject({ files: edited, built: edited });
+  });
+
+  it("途中でもう一度押したら、あとから届いた前のビルドの知らせを使わない", () => {
+    const { session, servers, pages, state } = production();
+    const old = builtOf(servers[0]);
+    session.build(edited);
+    servers[0].receive(CONFIGURED);
+    servers[0].receive(old);
+    expect(state()).toMatchObject({ build: null, built: null, loading: true });
+    expect(pages).toHaveLength(0);
+    servers[0].receive(builtOf(servers[0]));
+    expect(state()).toMatchObject({ build: [], built: edited });
+    expect(pages).toHaveLength(1);
+  });
+
+  it("途中で、組み立てられないファイルに変えて押したら、前のビルドの画面は開かない", () => {
+    const { session, servers, pages, state } = production();
+    session.build(broken);
+    servers[0].receive(builtOf(servers[0]));
+    expect(state()).toMatchObject({ build: null, built: null, loading: false, problems: [{ code: "syntax" }] });
+    expect(pages).toHaveLength(0);
+  });
+});
+
+describe("サーバーが止まったとき", () => {
+  const failed = ({ sent }: Page) => sent.flatMap((message) => (message.type === "failed" ? [message.id] : []));
+  const ask = (page: Page, id: string) => page.receive({ type: "request", request: { id, via: "fetch", method: "GET", url: "/api" } });
+
+  it.each<[string, (server: Server) => void]>([
+    ["返事をしなくなった", hang],
+    ["落ちた", (server) => server.receive({ type: "crashed" })],
+  ])("返事の終わっていないリクエストだけを、1度ずつ、失敗として画面へ返す（%s）", (_, stop) => {
+    const { servers, pages } = start();
+    const [server] = servers;
+    server.receive(CONFIGURED);
+    const [page] = pages;
+    page.receive({ type: "ready" });
+    const [{ id }] = requests(server);
+    server.receive(headOf(id));
+    server.receive({ type: "end", id });
+    for (const name of ["done", "head", "none"]) ask(page, name);
+    server.receive(headOf("done"));
+    server.receive({ type: "end", id: "done" });
+    server.receive(headOf("head"));
+    stop(server);
+    vi.advanceTimersByTime(10_000);
+    expect(failed(page)).toEqual(["head", "none"]);
+  });
+
+  it("画面が外のAPIに聞いている分は、サーバーが止まっても失敗にしない", () => {
+    const API = { url: "https://api.example.com/x", label: "", delay: 100, reply: () => ({ json: 1 }) };
+    const { servers, pages } = start({ apis: [API] });
+    servers[0].receive(CONFIGURED);
+    const [page] = pages;
+    page.receive({ type: "ready" });
+    page.receive({ type: "api", id: "api", method: "GET", url: API.url, body: null });
+    servers[0].receive({ type: "crashed" });
+    vi.advanceTimersByTime(200);
+    expect(failed(page)).toEqual([requests(servers[0])[0].id]);
+    expect(page.sent).toContainEqual({ type: "reply", id: "api", status: 200, json: 1 });
   });
 });

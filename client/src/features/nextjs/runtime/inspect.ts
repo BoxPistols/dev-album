@@ -1,7 +1,18 @@
-const nameOf = (value: object): string => {
-  const { constructor } = (Object.getPrototypeOf(value) ?? {}) as { constructor?: { name?: string } };
-  return constructor?.name ?? "";
+/** 関数の名前。記述子で読み、static get name()などは動かさない */
+const functionName = (fn: unknown): string => {
+  const name: unknown = Object.getOwnPropertyDescriptor(Object(fn), "name")?.value;
+  return typeof name === "string" ? name : "";
 };
+
+/** 値を作ったclassの名前。constructorは継いでいることがあるので、見つかるまでプロトタイプをたどる */
+function nameOf(value: object): string {
+  for (let at: unknown = Object.getPrototypeOf(value); at; at = Object.getPrototypeOf(at)) {
+    const found = Object.getOwnPropertyDescriptor(at, "constructor");
+    // getterならvalueが無く、名前も空になる
+    if (found) return functionName(found.value);
+  }
+  return "";
+}
 
 const wrap = (open: string, items: readonly string[], close: string) =>
   items.length === 0 ? `${open}${close}` : `${open} ${items.join(", ")} ${close}`;
@@ -13,7 +24,10 @@ const keyText = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : quote(k
 function visit(value: unknown, parents: readonly object[]): string {
   if (typeof value === "string") return quote(value);
   if (typeof value === "bigint") return `${value}n`;
-  if (typeof value === "function") return value.name ? `[Function: ${value.name}]` : "[Function (anonymous)]";
+  if (typeof value === "function") {
+    const name = functionName(value);
+    return name ? `[Function: ${name}]` : "[Function (anonymous)]";
+  }
   if (typeof value !== "object" || value === null) return String(value);
   if (value instanceof Error) return String(value);
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? "Invalid Date" : value.toISOString();
