@@ -75,6 +75,14 @@ export async function openLab(sample: NextSample, speed = 0.05): Promise<Lab> {
         window.eval(BROWSER_STACK);
         for (const name of ["ReadableStream", "TextEncoder", "TextDecoder", "Request", "Response", "Headers", "MessageChannel"] as const)
           Object.defineProperty(window, name, { value: globalThis[name], configurable: true });
+        // Node.jsのRequestは、Node.jsのFormDataだけをフォームとして扱う。フォームの要素を読むのは、jsdomの物に任せる
+        const { FormData: FromForm } = window;
+        window.FormData = class extends FormData {
+          constructor(form?: HTMLFormElement) {
+            super();
+            if (form) for (const [name, value] of new FromForm(form)) this.append(name, value);
+          }
+        };
         // jsdomには親の画面が無いので、親への知らせをここで受け取る
         window.postMessage = ((data: { nextlab?: string; message: Parameters<typeof receive>[0] }) => {
           if (data?.nextlab === id) setTimeout(() => !closed && receive(data.message), 0);
