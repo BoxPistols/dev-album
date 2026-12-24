@@ -1,4 +1,5 @@
 import { transform } from "sucrase";
+import { noteMark } from "@/lib/challenge-check";
 import { addAutoImports, NUXT_MODULE } from "./auto-import";
 import { explain, lineOfOpenQuote } from "./explain";
 import nuxtMock from "./nuxt-mock.js?raw";
@@ -377,9 +378,13 @@ export function locate(
   return { file, line: originalLine(app.lineMaps[file], generatedLine) };
 }
 
-/** 空欄（___）が残っているか */
+/** 空欄（___）が残っているか。元の行を説明にして控えに残した物は数えない */
 export function hasBlank(files: readonly VueFile[]): boolean {
-  return files.some((file) => /(^|\W)___(\W|$)/.test(file.code));
+  return files.some((file) =>
+    file.code
+      .split("\n")
+      .some((row) => /(^|\W)___(\W|$)/.test(row) && !noteMark(row)),
+  );
 }
 
 /** ルーターを作っているコードか */

@@ -241,6 +241,7 @@ export default function GeometryPage() {
         title="灯台の塔を、細くなめらかにする"
         description="塔が、上から下まで同じ太さの8角柱に見えます。形を作る行で、上の半径を0.32、周りの分割数を64に書き換えて、上が細い、なめらかな塔にしてください。"
         preview
+        edits={["const tower = new THREE.CylinderGeometry(0.5, 0.5, 2.2, 8);"]}
         initialCode={`// 準備：場面・カメラ・光・床
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xccd6d6);

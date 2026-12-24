@@ -504,11 +504,11 @@ alias gic='gh issue create'`}
             description="GitHub CLI を使って、ブランチを Push し、プルリクエストを作成してマージするまでのコマンドを書いてください。"
             initialCode={`# 1. GitHub CLI で認証\ngh ___ login  # ← ここを埋める\n\n# 2. ブランチを GitHub に Push\ngit push origin feature/new-feature\n\n# 3. プルリクエストを作成\ngh ___ create --title "新機能を追加" --body "この PR では新しい機能を追加しました。"  # ← ここを埋める\n\n# 4. プルリクエストをマージ\ngh ___ merge --merge  # ← ここを埋める`}
             answer={`# 1. GitHub CLI で認証\ngh auth login\n\n# 2. ブランチを GitHub に Push\ngit push origin feature/new-feature\n\n# 3. プルリクエストを作成\ngh pr create --title "新機能を追加" --body "この PR では新しい機能を追加しました。"\n\n# 4. プルリクエストをマージ\ngh pr merge --merge`}
-            keywords={['auth', 'pr']}
+            keywords={['gh auth login', 'gh pr create', 'gh pr merge']}
             hints={[
-              'gh auth login で GitHub CLI の認証を行います',
-              'gh pr create --title --body でプルリクエストを作成します',
-              'gh pr merge --merge でプルリクエストをマージします',
+              '認証を扱うサブコマンドは、authenticationを短くした4文字です',
+              'プルリクエストを扱うサブコマンドは、Pull Requestの頭文字2つです。続けてcreateと書くと作成できます',
+              'マージの行にも、作成の行と同じサブコマンドを入れます',
             ]}
             preview
           />

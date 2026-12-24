@@ -1,3 +1,5 @@
+import type { ChallengeKeyword } from "@/lib/challenge-check";
+
 export interface TrainingChallenge {
   id: string;
   title: string;
@@ -5,9 +7,24 @@ export interface TrainingChallenge {
   difficulty: "easy" | "medium" | "hard";
   initialCode: string;
   answer: string;
+  /** keywordsと同じ数を、同じ順に並べる */
   hints: string[];
-  keywords: string[];
+  keywords: ChallengeKeyword[];
 }
+
+/** 開閉を反転する書き方。関数を渡すときの引数名は、よく使われる物を並べる */
+const TOGGLE_OPEN = [
+  "setOpen(!open)",
+  "setOpen(open ? false : true)",
+  ...["prev", "p", "v", "o", "s", "x", "open", "isOpen", "current", "state", "value"].flatMap(
+    (name) => [`setOpen((${name}) => !${name})`, `setOpen(${name} => !${name})`],
+  ),
+];
+
+/** 消すタグ以外を残す条件。続く文字まで見て、tagsと書き間違えた物と見分ける */
+const OTHER_TAGS = ["t !== tag", "tag !== t", "t != tag", "tag != t"].flatMap(
+  (condition) => [`${condition})`, `${condition};`, `${condition} }`],
+);
 
 export const level2Challenges: TrainingChallenge[] = [
   // ─── 1. アバター + ステータスバッジ (easy) ───
@@ -88,11 +105,10 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "親要素に position: relative を設定する",
-      "バッジに position: absolute と bottom / right を指定する",
-      "border で背景色との区切りを付けると見栄えが良い",
+      "バッジを重ねる親の要素に、位置の基準になる値を入れます",
+      "bottomとrightが親を基準に効くように、バッジを通常の並びから外します",
     ],
-    keywords: ["relative", "absolute"],
+    keywords: ["position: 'relative', width: 64", "position: 'absolute'"],
   },
 
   // ─── 2. タブ切り替え (medium) ───
@@ -179,11 +195,13 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "onClick で setActive(i) を呼んでアクティブタブを切り替える",
-      "コンテンツ表示には contents[active] でインデックスアクセスする",
-      "marginBottom: -2 でタブの下線と親の borderBottom を重ねる",
+      "押されたタブの番号iで、activeを更新します",
+      "contentsは配列です。選ばれているタブの番号で、1つだけ取り出します",
     ],
-    keywords: ["setActive(i)", "contents[active]"],
+    keywords: [
+      ["=> setActive(i)", "=> { setActive(i)"],
+      ["{contents[active]", "{contents.at(active)"],
+    ],
   },
 
   // ─── 3. ドロップダウンメニュー (medium) ───
@@ -312,11 +330,13 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "onClick で setOpen(!open) を呼んで開閉を切り替える",
-      "{open && (...)} で条件付きレンダリングする",
-      "boxShadow で浮き上がって見える効果を付ける",
+      "押すたびに、いまのopenと反対の値を入れます",
+      "メニューが開いているときだけ、&&の右側のリストを表示します",
     ],
-    keywords: ["setOpen(!open)", "open"],
+    keywords: [
+      TOGGLE_OPEN.flatMap((toggle) => [`=> ${toggle}`, `=> { ${toggle}`]),
+      ["{open &&", "{open === true &&"],
+    ],
   },
 
   // ─── 4. パンくずリスト (easy) ───
@@ -324,7 +344,7 @@ export const level2Challenges: TrainingChallenge[] = [
     id: "l2-04",
     title: "パンくずリスト",
     description:
-      "「ホーム > カテゴリ > 商品名」のようなパンくずリストを flex レイアウトで作ってください。",
+      "「ホーム > カテゴリ > 商品名」のようなパンくずリストを作ってください。最後の項目は現在地なのでそのまま表示し、その前の項目は、カーソルの形と下線でリンクだと分かるようにします。",
     difficulty: "easy",
     initialCode: `function App() {
   const crumbs = ['ホーム', 'カテゴリ', '商品名'];
@@ -395,11 +415,10 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "リンクに見せるには cursor: pointer を設定する",
-      "textDecoration: underline で下線を付ける",
-      "最後の要素だけスタイルを変えて現在地を示す",
+      "リンクは、マウスを重ねるとカーソルが指の形に変わります",
+      "リンクだと分かるように、文字の下に線を引きます",
     ],
-    keywords: ["pointer", "underline"],
+    keywords: ["? 'pointer' : 'default'", "? 'underline' : 'none'"],
   },
 
   // ─── 5. 価格テーブル (hard) ───
@@ -407,7 +426,7 @@ export const level2Challenges: TrainingChallenge[] = [
     id: "l2-05",
     title: "価格テーブル",
     description:
-      "Free / Pro / Enterprise の3つの価格カードを横並びで表示してください。中央の Pro カードを強調表示します。",
+      "Free / Pro / Enterpriseの3つの価格カードを横並びで表示してください。カードの中身は縦に並べ、中央のProカードは1.05倍に拡大して強調します。",
     difficulty: "hard",
     initialCode: `function App() {
   const plans = [
@@ -636,11 +655,19 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "display: flex で横並びにし、中央のカードだけ transform: scale で拡大する",
-      "強調カードには border / boxShadow / background を差別化する",
-      "flexDirection: column でカード内を縦に並べる",
+      "3つのカードの親を、子要素を横に並べる表示の方法にします",
+      "大きさを変えるtransformの関数に、問題文の倍率を入れます",
+      "カードの中の名前・価格・機能の一覧を、縦に並べます",
     ],
-    keywords: ["flex", "scale(1.05)", "column"],
+    keywords: [
+      "display: 'flex'",
+      [
+        "? 'scale(1.05)' : 'none'",
+        "? 'scale(1.05, 1.05)' : 'none'",
+        "? 'scale(105%)' : 'none'",
+      ],
+      "flexDirection: 'column'",
+    ],
   },
 
   // ─── 6. ツールチップ (medium) ───
@@ -761,11 +788,13 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "onMouseEnter で setShow(true) を呼ぶ",
-      "onMouseLeave で setShow(false) を呼ぶ",
-      "transform: translateX(-50%) と left: 50% で中央揃え",
+      "マウスが乗ったときに、showを表示する側の値にします",
+      "マウスが離れたときに、showを最初の値に戻します",
     ],
-    keywords: ["setShow(true)", "setShow(false)"],
+    keywords: [
+      ["onMouseEnter={() => setShow(true)", "onMouseEnter={() => { setShow(true)"],
+      ["onMouseLeave={() => setShow(false)", "onMouseLeave={() => { setShow(false)"],
+    ],
   },
 
   // ─── 7. 通知バッジ付きアイコン (easy) ───
@@ -844,11 +873,10 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "親要素を position: relative にする",
-      "バッジは position: absolute で top / right をマイナス値に設定",
-      "minWidth と borderRadius: 50% で丸いバッジにする",
+      "バッジを重ねる親の要素に、位置の基準になる値を入れます",
+      "topとrightが親を基準に効くように、バッジを通常の並びから外します",
     ],
-    keywords: ["relative", "absolute"],
+    keywords: ["position: 'relative', display: 'inline-block'", "position: 'absolute'"],
   },
 
   // ─── 8. プログレスバー (easy) ───
@@ -856,7 +884,7 @@ export const level2Challenges: TrainingChallenge[] = [
     id: "l2-08",
     title: "プログレスバー",
     description:
-      "65% の進捗を示す水平プログレスバーをラベル付きで作ってください。",
+      "65%の進捗を示す水平プログレスバーをラベル付きで作ってください。バーの幅は、変数percentの値から決めます。",
     difficulty: "easy",
     initialCode: `function App() {
   const percent = 65;
@@ -935,11 +963,18 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "外側のバーに overflow: hidden を設定する",
-      "内側の div に width を percent + '%' で指定する",
-      "linear-gradient でグラデーション色にすると見栄えが良い",
+      "角を丸めた枠から、中のバーがはみ出して見えないようにします",
+      "widthには、percentの値に単位を付けた文字列を渡します",
     ],
-    keywords: ["hidden", "percent + '%'"],
+    keywords: [
+      ["overflow: 'hidden'", "overflow: 'clip'"],
+      [
+        "width: percent + '%'",
+        "width: `${percent}%`",
+        "width: String(percent) + '%'",
+        "width: percent.toString() + '%'",
+      ],
+    ],
   },
 
   // ─── 9. タグ入力フィールド (hard) ───
@@ -1116,11 +1151,10 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "e.key === 'Enter' で Enter キーを検知する",
-      "tags.filter((t) => t !== tag) で対象タグを除外する",
-      "flexWrap: wrap でタグが増えても折り返す",
+      "e.keyには、押したキーの名前が入ります。先頭が大文字の文字列です",
+      "filterは、条件に合うものを残します。消したいタグではないものを残す条件にします",
     ],
-    keywords: ["Enter", "t !== tag"],
+    keywords: ["e.key === 'Enter'", [...OTHER_TAGS, "!(t === tag)"]],
   },
 
   // ─── 10. 評価スター (medium) ───
@@ -1128,7 +1162,7 @@ export const level2Challenges: TrainingChallenge[] = [
     id: "l2-10",
     title: "評価スター",
     description:
-      "5 つの星をクリックすると、クリックした位置まで黄色く塗りつぶされる評価コンポーネントを作ってください。",
+      "5つの星をクリックすると、クリックした位置まで黄色く塗りつぶされる評価コンポーネントを作ってください。マウスを重ねている間は、重ねた位置まで塗りつぶして見せます。",
     difficulty: "medium",
     initialCode: `function App() {
   const [rating, setRating] = React.useState(0);
@@ -1191,10 +1225,19 @@ export const level2Challenges: TrainingChallenge[] = [
   );
 }`,
     hints: [
-      "n <= (hover || rating) で塗りつぶすかどうかを判定する",
-      "条件に一致すれば ★、そうでなければ ☆ を表示する",
-      "hover 用の state で、クリック前にホバープレビューを実現する",
+      "colorを決めている行と同じ条件で、★と☆を切り替えます",
     ],
-    keywords: ["n <= (hover || rating) ? '★' : '☆'"],
+    keywords: [
+      [
+        "{n <= (hover || rating) ? '★' : '☆'",
+        "{(n <= (hover || rating)) ? '★' : '☆'",
+        "{(hover || rating) >= n ? '★' : '☆'",
+        "{((hover || rating) >= n) ? '★' : '☆'",
+        "{n > (hover || rating) ? '☆' : '★'",
+        "{(n > (hover || rating)) ? '☆' : '★'",
+        "{(hover || rating) < n ? '☆' : '★'",
+        "{((hover || rating) < n) ? '☆' : '★'",
+      ],
+    ],
   },
 ];

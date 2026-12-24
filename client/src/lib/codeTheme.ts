@@ -6,6 +6,7 @@ const AA_CONTRAST_FIXES: Record<string, string> = {
   'rgb(0, 0, 128)': '#569cd6', // prolog: 1.02 → 5.56
   'rgb(100, 102, 149)': '#8a8ac0', // constant（テンプレートリテラルの補間など）: 3.03 → 5.06
   '#808080': '#a6accd', // punctuation: 4.15 → 7.34
+  'rgb(209, 105, 105)': '#d97b7b', // char: 印の付いた行（HighlightedEditor）の上で4.26だった
 };
 
 /** コードの色付け。載せたコードと、書き換えられるコードの両方で使う */

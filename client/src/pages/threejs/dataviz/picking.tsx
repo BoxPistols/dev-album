@@ -179,6 +179,7 @@ export default function DatavizPickingPage() {
           title="画面の座標を正規化デバイス座標に直す"
           description="クリックした位置に丸い枠を出し、その下の地面に球を置くコードです。いまはyが0のままなので、球が枠から外れています。e.clientYから、画面の下の端で-1、上の端で1になるyを求めて、球を枠の中へ入れてください。"
           preview
+          edits={["y = 0;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color('#e2e8ea');
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 50);

@@ -217,6 +217,9 @@ client/src/
 - `keywords={['A', 'B', 'C']}` なら `hints` も 3 個、各 keyword の気づきに対応させる
 - 学習者は「何を書けば正解か」を keyword 単位で把握する。順序依存にしない
 - 5 個以上の keyword は問題そのものが複雑すぎる合図 — 分割を検討
+- `keywords`は、その行だけに出る形で書く（`flex`ではなく`display: 'flex'`）。同じ語が別の行にもあると、1行間違えても正解になる
+- 空欄（`___`）を置けない問題（最初から動くThree.jsのコードなど）は、`edits`に書き換える行の書き出しを並べる。画面の印と、行ごとの結果に使う
+- どちらも`client/src/data/challenge-lines.test.tsx`が全問で検査する（仕様は`specs/coding-challenge.md`）
 
 ## テスト
 

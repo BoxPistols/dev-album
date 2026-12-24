@@ -262,11 +262,9 @@ jobs:
               preview
               previewType="terminal"
               title="ワークフローの骨格を完成させよう"
-              description="トリガー・ランナー・ステップの必須キーを埋めます。checkout のあと、依存インストールと lint を走らせます。"
+              description="トリガー・ランナー・ステップの必須キーを埋めます。ランナーは、GitHubがホストするUbuntuの最新のバージョンにします。checkoutのあと、依存インストールとlintを走らせます。"
               initialCode={`name: CI
-___:
-  push:
-    branches: [main]
+___: [push]
 jobs:
   lint:
     runs-on: ___
@@ -280,9 +278,7 @@ jobs:
       - name: Lint
         run: npm run lint`}
               answer={`name: CI
-on:
-  push:
-    branches: [main]
+on: [push]
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -296,11 +292,11 @@ jobs:
       - name: Lint
         run: npm run lint`}
               hints={[
-                "トリガーを宣言するトップレベルのキーは on",
-                "GitHub がホストする Linux ランナーの指定は ubuntu-latest",
-                "シェルコマンドを実行する step のキーは run",
+                "トリガーを宣言するトップレベルのキー。「pushをきっかけに」を英語で書くときの前置詞と同じ2文字",
+                "ランナーの名前は、OSの名前とバージョンをハイフンでつなぐ。最新のバージョンにはlatestを使う",
+                "シェルのコマンドを実行するstepのキー。すぐ下のLintのstepと同じ",
               ]}
-              keywords={["on", "ubuntu-latest", "run"]}
+              keywords={[["on: [push", "on: push", '"on": [push'], "ubuntu-latest", "run: npm ci"]}
             />
           </section>
 

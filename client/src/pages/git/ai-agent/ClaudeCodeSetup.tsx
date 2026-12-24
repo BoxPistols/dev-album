@@ -360,14 +360,18 @@ claude`}
         <section className="mb-12">
           <CodingChallenge
             title="Claude Code のインストールと起動コマンドを書いてみよう"
-            description="Node.js のバージョン確認、Claude Code のインストール、バージョン確認、起動までのコマンドを書いてください。"
-            initialCode={`# 1. Node.js のバージョンを確認\nnode --version\n\n# 2. Claude Code をグローバルインストール\nnpm ___ -g @anthropic-ai/claude-code  # ← ここを埋める\n\n# 3. Claude Code のバージョンを確認\n___ --version  # ← ここを埋める\n\n# 4. Claude Code を起動\n___  # ← ここを埋める`}
-            answer={`# 1. Node.js のバージョンを確認\nnode --version\n\n# 2. Claude Code をグローバルインストール\nnpm install -g @anthropic-ai/claude-code\n\n# 3. Claude Code のバージョンを確認\nclaude --version\n\n# 4. Claude Code を起動\nclaude`}
-            keywords={['install', 'claude']}
+            description="Claude Codeのインストール、バージョンの確認、最初の質問を添えた起動までのコマンドを完成させてください。"
+            initialCode={`# 1. Node.jsのバージョンを確認\nnode --version\n\n# 2. Claude Codeをグローバルインストール\nnpm ___ -g @anthropic-ai/claude-code  # ← ここを埋める\n\n# 3. Claude Codeのバージョンを確認\n___ --version  # ← ここを埋める\n\n# 4. 最初の質問を添えてClaude Codeを起動\n___ "今いるディレクトリのファイル一覧を教えて"  # ← ここを埋める`}
+            answer={`# 1. Node.jsのバージョンを確認\nnode --version\n\n# 2. Claude Codeをグローバルインストール\nnpm install -g @anthropic-ai/claude-code\n\n# 3. Claude Codeのバージョンを確認\nclaude --version\n\n# 4. 最初の質問を添えてClaude Codeを起動\nclaude "今いるディレクトリのファイル一覧を教えて"`}
+            keywords={[
+              ['npm install -g', 'npm i -g', 'npm add -g'],
+              'claude --version',
+              'claude "',
+            ]}
             hints={[
-              'node --version で Node.js のバージョンを確認します',
-              'npm install -g @anthropic-ai/claude-code でグローバルインストールします',
-              'claude --version でバージョン確認、claude で起動します',
+              'npmでパッケージを入れるサブコマンドを書きます。-gは、どのフォルダからでも使えるように入れる指定です',
+              'コマンドの名前はパッケージ名と違い、-codeが付きません',
+              '起動もバージョンの確認と同じコマンドです。引用符で囲んだ文が、起動した直後の最初の質問になります',
             ]}
             preview
           />

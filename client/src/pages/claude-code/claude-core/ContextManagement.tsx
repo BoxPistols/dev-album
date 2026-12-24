@@ -190,11 +190,15 @@ export default function ContextManagement() {
           initialCode={`# CLAUDE.md\n\n## プロジェクト概要\nReact + TypeScript のWebアプリケーション。\n\n## コンテキスト管理\n- チーム共有ルール: ./CLAUDE.md\n- 個人設定: ~/.claude/CLAUDE.md\n- トピック別: .claude/rules/*.md\n\n___docs/api-guide.md  # ← ここを埋める（インポート記号）\n___.claude/rules/testing.md\n\n## アクセス制御\n.claude/settings.json の ___ に Read 拒否ルールを追加:  # ← ここを埋める（設定キー）\n- "Read(./.env)"\n- "Read(./secrets/**)"`}
           answer={`# CLAUDE.md\n\n## プロジェクト概要\nReact + TypeScript のWebアプリケーション。\n\n## コンテキスト管理\n- チーム共有ルール: ./CLAUDE.md\n- 個人設定: ~/.claude/CLAUDE.md\n- トピック別: .claude/rules/*.md\n\n@docs/api-guide.md\n@.claude/rules/testing.md\n\n## アクセス制御\n.claude/settings.json の permissions.deny に Read 拒否ルールを追加:\n- "Read(./.env)"\n- "Read(./secrets/**)"`}
           hints={[
-            'CLAUDE.md はプロジェクトの技術スタックと基本ルールを定義します',
-            '@import で外部ファイルを参照できます（@path/to/file.md）',
-            'ファイルの読み取り遮断は settings.json の permissions.deny で設定します',
+            'ほかのファイルを読み込む記号を、パスのすぐ前に付けます。間に空白は入れません',
+            '読み込む先が.claudeの中でも、付ける記号は同じです',
+            'settings.jsonで読み取りを拒否する設定です。外側のキーと内側のキーを「.」でつなげて書きます',
           ]}
-          keywords={['@', 'permissions.deny']}
+          keywords={[
+            ['@docs/api-guide.md', '@./docs/api-guide.md'],
+            ['@.claude/rules/testing.md', '@./.claude/rules/testing.md'],
+            ['permissions.deny', 'permissionsのdeny'],
+          ]}
         />
 
         <PageNavigation />

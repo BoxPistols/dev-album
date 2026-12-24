@@ -21,6 +21,33 @@ export const WithPreview: Story = {
   },
 };
 
+export const EditLines: Story = {
+  name: "空欄を置けない問題（書き換える行を示す）",
+  args: {
+    title: "箱を波に浮かべる",
+    description: "箱の高さを、左右の高さの平均に合わせてください。",
+    initialCode: `const left = height(-1), right = height(1);\nbox.position.y = 0;                     // 左右の平均にする\nbox.rotation.z = Math.atan2(0, 2);      // 左右の差から傾きを求める（2は左右の間隔）\nrenderer.render(scene, camera);`,
+    answer: `box.position.y = (left + right) / 2;\nbox.rotation.z = Math.atan2(right - left, 2);`,
+    edits: ["box.position.y = 0;", "box.rotation.z = Math.atan2(0, 2);"],
+    keywords: ["(left + right) / 2", "Math.atan2(right - left, 2)"],
+    hints: ["平均は、2つを足して2で割ります", "atan2の1つ目に高さの差、2つ目に間隔を渡します"],
+  },
+};
+
+/** 1行目だけが合っているときの、行ごとの結果 */
+export const PartlyCorrect: Story = {
+  name: "1行だけ合っている",
+  args: EditLines.args,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /^2行目へ移動/ }));
+    await userEvent.keyboard("(left + right) / 2");
+    await userEvent.click(canvas.getByRole("button", { name: /^3行目へ移動/ }));
+    await userEvent.keyboard("left");
+    await userEvent.click(canvas.getByRole("button", { name: "チェックする" }));
+    await canvas.findByText(/2行のうち1行が合っています/);
+  },
+};
+
 export const CodeOnly: Story = {
   name: "コードのみ（プレビューなし）",
   args: {

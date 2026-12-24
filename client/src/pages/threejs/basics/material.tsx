@@ -209,6 +209,7 @@ material.specularColor = mix( vec3( 0.04 ), diffuseColor.rgb, metalnessFactor );
         title="船の丸窓を、真ちゅうにする"
         description="船の壁の丸窓が、黄色いプラスチックでできているように見えます。窓枠の材質を作る行に1つ書き足して、真ちゅうに見えるようにしてください。"
         preview
+        edits={["const brass = new THREE.MeshStandardMaterial("]}
         initialCode={`// 準備：場面・カメラ・レンダラー
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);

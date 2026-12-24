@@ -308,7 +308,7 @@ jobs:
               preview
               previewType="config"
               title="GitHub Actions のステップを完成させよう"
-              description="Node のセットアップ後、依存のインストール → テストを走らせる step を埋めてください。___ を正しいキー・値に置き換えます。"
+              description="Nodeのセットアップ後、依存をpackage-lock.jsonのとおりにクリーンインストールし、テストを走らせるstepを完成させてください。___を正しいキー・値に置き換えます。"
               initialCode={`name: CI
 on:
   push:
@@ -321,7 +321,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      // ここに依存インストールとテストの step を書く
+      # 依存のインストールとテスト
       - name: Install
         run: ___
       - name: Test
@@ -338,15 +338,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # 依存のインストールとテスト
       - name: Install
         run: npm ci
       - name: Test
         run: npm test`}
               hints={[
-                "クリーンインストールには npm install ではなく npm ci を使う",
-                "シェルコマンドを実行する step のキーは run",
+                "npm installは、package-lock.jsonを書き換えることがある。CI向けに、ロックファイルのとおりに入れ直すコマンドを使う",
+                "シェルのコマンドを実行するstepのキー。すぐ上のInstallのstepと同じ",
               ]}
-              keywords={["npm ci", "run"]}
+              keywords={[["npm ci", "npm clean-install"], "run: npm test"]}
             />
           </section>
 

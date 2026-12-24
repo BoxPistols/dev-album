@@ -852,7 +852,7 @@ function ProductCatalog({ products }: { products: Product[] }) {
   }, [numbers, query]);
 
   const total = ___(() => { // ← ここを埋める（Hook 名）
-    return filteredNumbers.___((_sum, n) => _sum + n, 0); // ← ここを埋める（配列メソッド名）
+    return filteredNumbers.___((sum, n) => sum + n, 0); // ← ここを埋める（配列メソッド名）
   }, [filteredNumbers]);
 
   return (
@@ -901,10 +901,20 @@ function ProductCatalog({ products }: { products: Product[] }) {
     </div>
   );
 }`}
-              keywords={['useMemo(', '.reduce(']}
+              keywords={[
+                [
+                  'filteredNumbers = useMemo(',
+                  'filteredNumbers = React.useMemo(',
+                  'filteredNumbers = useMemo<',
+                  'filteredNumbers = React.useMemo<',
+                ],
+                ['total = useMemo(', 'total = React.useMemo(', 'total = useMemo<', 'total = React.useMemo<'],
+                ['filteredNumbers.reduce(', 'filteredNumbers.reduce<'],
+              ]}
               hints={[
-                '計算結果をキャッシュする Hook は useMemo です',
-                '配列の全要素を畳み込んで合計を出すメソッドは .reduce() です',
+                'filteredNumbersは、numbersかqueryが変わったときだけ計算し直します。計算結果を覚えておくHookを使います',
+                'totalも、filteredNumbersが変わらないかぎり同じ値です。1つ目の空欄と同じHookを使います',
+                '合計は、配列の要素を1つの値にまとめるメソッドで出します。2つ目の引数の0が、はじめの値です',
               ]}
             />
           </section>

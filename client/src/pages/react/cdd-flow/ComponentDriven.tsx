@@ -778,7 +778,7 @@ Style Dictionary:
               title="Story-first でコンポーネントの Story を定義しよう"
               description={`Figma で設計された Badge コンポーネントの Story を完成させてください。
 Figma の Variant Property は variant（info / success / warning / error）と size（sm / md）です。
-穴埋め部分を埋めて、全 Variant の Story を定義してください。`}
+穴埋め部分を埋めて、全VariantのStoryを定義してください。sizeは、どのStoryもmdにそろえます。`}
               preview={false}
               initialCode={`import type { Meta, StoryObj } from '@storybook/react';
 import { Badge } from './Badge';
@@ -833,12 +833,19 @@ export const Error: Story = {
   args: { variant: 'error', size: 'md', children: 'エラー' },
 };`}
               hints={[
-                "Badge は最小のUI要素なので、Atomic Design では Atoms 階層に分類されます",
-                'Info の variant は "info" です',
-                'Success の size は他と同じ "md" です',
-                'Warning で空欄になっているキーは "variant" です',
+                "Badgeは最小のUI要素です。このページのButtonのStoryと、同じ階層に置きます",
+                "InfoのStoryに渡すvariantは、説明文にある4つの中から、名前に合う物を選びます",
+                "Successのsizeは、ほかのStoryとそろえます",
+                "Warningの空欄は、値ではなくキーの名前です。ほかのStoryの同じ位置と見比べます",
+                "ErrorのStoryに渡すvariantも、説明文にある4つの中から選びます",
               ]}
-              keywords={["Atoms", "info", "md", "variant", "error"]}
+              keywords={[
+                ["title: 'Atoms/Badge'", "title: 'Atom/Badge'", "title: 'atoms/Badge'", "title: 'atom/Badge'"],
+                "variant: 'info', size: 'md', children: '情報'",
+                "variant: 'success', size: 'md'",
+                "variant: 'warning'",
+                "variant: 'error', size: 'md', children: 'エラー'",
+              ]}
             />
           </section>
 

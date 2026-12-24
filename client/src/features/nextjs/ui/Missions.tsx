@@ -18,7 +18,7 @@ export default function Missions({
         <span role="status" className="text-xs font-medium text-muted-foreground">
           {count === missions.length
             ? `${missions.length}つとも達成`
-            : `${missions.length}つのうち${count}つ達成（順番は自由）`}
+            : `${missions.length}つ${count > 0 ? `のうち${count}つを達成` : ""}（順番は自由）`}
         </span>
       </p>
       <ol className="space-y-2">

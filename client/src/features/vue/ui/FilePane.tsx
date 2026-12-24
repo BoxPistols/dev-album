@@ -1,5 +1,18 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { CircleAlert, FileCode2 } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { CircleAlert, FileCode2, Pencil } from "lucide-react";
+import {
+  MarkButtons,
+  type EditorHandle,
+  type LineMark,
+} from "@/components/editor-marks";
 import type { Problem, VueFile } from "../core/types";
 import SfcEditor, { editorHeightOf } from "./SfcEditor";
 
@@ -28,6 +41,11 @@ export const tabStateClass = (selected: boolean) =>
     ? "bg-primary text-primary-foreground"
     : "text-foreground hover:bg-background";
 
+export interface FilePaneHandle {
+  /** そのファイルを開いて、印の行へ動く */
+  goTo: (file: string, mark: LineMark) => void;
+}
+
 /** 書き換える側。ファイルが2つ以上あるときは、タブで切り替える */
 export default function FilePane({
   files,
@@ -38,6 +56,8 @@ export default function FilePane({
   problem,
   readOnly = [],
   actions,
+  marks = {},
+  ref,
 }: {
   files: readonly VueFile[];
   initial: readonly VueFile[];
@@ -47,6 +67,9 @@ export default function FilePane({
   problem?: Problem;
   readOnly?: readonly string[];
   actions?: ReactNode;
+  /** ファイルごとの、書き換える行 */
+  marks?: Readonly<Record<string, readonly LineMark[]>>;
+  ref?: Ref<FilePaneHandle>;
 }) {
   const id = useId();
   const index = Math.max(
@@ -60,6 +83,23 @@ export default function FilePane({
   // いちばん長いファイルに合わせ、タブを替えても高さが変わらないようにする
   const height = Math.max(...initial.map(({ code }) => editorHeightOf(code)));
   const several = files.length > 1;
+
+  const editor = useRef<EditorHandle>(null);
+  // ほかのファイルの行へ動くときは、エディタが入れ替わってから動く
+  const waiting = useRef<LineMark | null>(null);
+  useEffect(() => {
+    if (!waiting.current) return;
+    editor.current?.goTo(waiting.current);
+    waiting.current = null;
+  }, [file.name]);
+  useImperativeHandle(ref, () => ({
+    goTo(name, mark) {
+      if (name === file.name) return editor.current?.goTo(mark);
+      waiting.current = mark;
+      onActivate(name);
+    },
+  }));
+  const fileMarks = marks[file.name] ?? [];
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
@@ -98,6 +138,17 @@ export default function FilePane({
                     />
                   </>
                 )}
+                {problem?.file !== name &&
+                  marks[name]?.some(({ state }) => state === "todo") && (
+                    <>
+                      <span className="sr-only">（空欄あり）</span>
+                      <Pencil
+                        size={11}
+                        aria-hidden="true"
+                        className="absolute right-0.5 top-1"
+                      />
+                    </>
+                  )}
               </button>
             ))}
           </div>
@@ -120,7 +171,16 @@ export default function FilePane({
           "aria-labelledby": `${id}-tab-${index}`,
         })}
       >
+        {fileMarks.length > 0 && (
+          <div className="border-b border-[#313244] bg-[#181825] px-3 py-2">
+            <MarkButtons
+              marks={fileMarks}
+              onSelect={(mark) => editor.current?.goTo(mark)}
+            />
+          </div>
+        )}
         <SfcEditor
+          ref={editor}
           key={file.name}
           file={file.name}
           code={file.code}
@@ -128,6 +188,7 @@ export default function FilePane({
           height={height}
           problemLine={problem?.file === file.name ? problem.line : undefined}
           readOnly={readOnly.includes(file.name)}
+          marks={fileMarks}
         />
       </div>
     </div>

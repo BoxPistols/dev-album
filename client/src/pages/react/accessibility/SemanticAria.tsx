@@ -1367,7 +1367,7 @@ function StatusBadge({ status }: { status: 'active' | 'inactive' | 'pending' }) 
     </div>
   );
 }`}
-              keywords={['<label', 'aria-invalid']}
+              keywords={['<label htmlFor="email">メールアドレス</label>', 'aria-invalid={']}
               hints={[
                 'フォーム要素にラベルを関連付けるセマンティック要素は label です',
                 'エラー状態を伝える ARIA 属性は aria-invalid です',

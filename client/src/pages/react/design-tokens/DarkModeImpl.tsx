@@ -1046,10 +1046,11 @@ grep -rn 'text-\\[#' src/`}
                 "クラスの追加は classList.add() を使います。",
               ]}
               keywords={[
-                "system",
-                "localStorage.setItem",
-                "getSystemTheme()",
-                "classList.add",
+                "?? 'system'",
+                "localStorage.setItem('theme', newTheme)",
+                "? getSystemTheme() : newTheme",
+                // 直前で2つとも外しているので、toggleでも必ず付く
+                ["classList.add(resolved)", "classList.toggle(resolved)"],
               ]}
             />
           </section>

@@ -282,10 +282,13 @@ match /posts/{postId} {
     && resource.data.userId == request.auth.uid;
 }`}
                 hints={[
-                  "ログイン済みかは request.auth が null でないかで判定",
-                  "ログイン中ユーザーの ID は request.auth.uid",
+                  "ログインしていないとき、リクエスト（request）が持つ認証の情報はnullになる。その認証の情報を指す",
+                  "所有者のIDは、認証の情報の中にあるユーザーIDと比べる。user IDを短くした3文字のフィールド",
                 ]}
-                keywords={["request.auth", "request.auth.uid"]}
+                keywords={[
+                  ["request.auth != null", "request.auth.uid != null"],
+                  "resource.data.userId == request.auth.uid;",
+                ]}
               />
             </div>
           </section>

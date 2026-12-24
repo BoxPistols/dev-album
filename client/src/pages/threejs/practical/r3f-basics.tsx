@@ -340,6 +340,7 @@ export default function R3FBasicsPage() {
         title="配列から、浮きを3つ並べる"
         description="上の海に、浮きを並べます。横の位置の配列[-1.6, 0, 1.6]から、Buoyを3つ作ってください。Buoyは、横の位置をxで受け取り、その場所の波に合わせて動きます。"
         preview
+        edits={["const buoys = null;"]}
         initialCode={`import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";

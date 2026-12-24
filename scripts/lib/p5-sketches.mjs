@@ -69,6 +69,12 @@ function stringItems(arrayBody) {
   return [...arrayBody.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1] ?? m[2]);
 }
 
+/** 必要な語の並び。言い換えは、配列のまま取り出す */
+function keywordItems(arrayBody) {
+  const items = /\[((?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\]"'])*)\]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
+  return [...arrayBody.matchAll(items)].map(([item, group]) => (group === undefined ? stringItems(item)[0] : stringItems(group)));
+}
+
 /**
  * JSX要素の開始位置から、その要素を閉じる「/>」の位置を返す。
  * 属性の中の文字列（'...' "..." `...`）と波括弧の中は読み飛ばす。
@@ -104,7 +110,7 @@ export function extractChallenges(src) {
       title: titleOf(body),
       initialCode: unescapeTemplate(body.match(/initialCode=\{`([\s\S]*?)`\}/)?.[1] ?? ''),
       answer: unescapeTemplate(body.match(/answer=\{`([\s\S]*?)`\}/)?.[1] ?? ''),
-      keywords: stringItems(body.match(/keywords=\{\[([\s\S]*?)\]\}/)?.[1] ?? ''),
+      keywords: keywordItems(body.match(/keywords=\{\[([\s\S]*?)\]\}/)?.[1] ?? ''),
       hints: stringItems(body.match(/hints=\{\[([\s\S]*?)\]\}/)?.[1] ?? ''),
     });
   }

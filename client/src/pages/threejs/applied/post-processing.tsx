@@ -199,6 +199,7 @@ export default function PostProcessingPage() {
         title="光っている球を、にじませる"
         description="球は、画面の白より明るく光っています。しきい値（threshold）が6と高すぎるので、にじみません。しきい値を1に直して、ランタンのまわりに光をにじませてください。"
         preview
+        edits={["bloom.threshold = 6;"]}
         initialCode={`import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';

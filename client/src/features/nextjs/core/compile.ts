@@ -1,4 +1,5 @@
 import { transform } from "sucrase";
+import { noteMark } from "@/lib/challenge-check";
 import {
   findBrokenTag,
   findDirectives,
@@ -424,10 +425,10 @@ export function compileProject(files: Files): CompiledApp {
   return { modules, problems };
 }
 
-/** 空欄（___）が残っているファイル。残っているあいだは動かさない */
+/** 空欄（___）が残っているファイル。残っているあいだは動かさない。元の行を説明にして控えに残した物は数えない */
 export function filesWithBlank(files: Files): string[] {
   return Object.entries(files)
-    .filter(([, code]) => /(^|[^\w$])_{3,}(?![\w$])/.test(code))
+    .filter(([, code]) => code.split("\n").some((row) => /(^|[^\w$])_{3,}(?![\w$])/.test(row) && !noteMark(row)))
     .map(([path]) => path);
 }
 

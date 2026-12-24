@@ -271,6 +271,7 @@ button.addEventListener('click', () => {
         title="床の下へもぐったカメラを、上へ戻す"
         description="カメラが床の下にあり、灯台を下から見上げています。縦の角度の下の限界を真横（90度）にして、カメラが床の下へ行かないようにしてください。"
         preview
+        edits={["controls.maxPolarAngle = Math.PI;"]}
         initialCode={`import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 

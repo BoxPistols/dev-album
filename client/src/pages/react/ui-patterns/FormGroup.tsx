@@ -840,7 +840,7 @@ function DynamicSkills() {
                 'フォーム要素をグループ化する要素は fieldset です',
                 'グループのタイトルを定義する要素は legend です',
               ]}
-              keywords={['<fieldset>', '<legend>']}
+              keywords={['<fieldset>', '<legend>お問い合わせ内容</legend>']}
             />
           </section>
 

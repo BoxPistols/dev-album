@@ -232,16 +232,16 @@ resource "aws_s3_bucket" "assets" {
               preview
               previewType="config"
               title="Terraform のリソース定義を完成させよう"
-              description="S3 バケットを宣言する resource ブロックを埋めてください。___ をリソース種別とバケット名に置き換えます。"
+              description="S3バケットを宣言するresourceブロックを埋めてください。___を、リソース種別と、タグを付ける属性のキーに置き換えます。"
               initialCode={`provider "aws" {
   region = "ap-northeast-1"
 }
 
 // リソース種別とローカル名を指定して宣言する
 resource "___" "assets" {
-  ___ = "dev-album-assets"
+  bucket = "dev-album-assets"
 
-  tags = {
+  ___ = {
     ManagedBy = "terraform"
   }
 }`}
@@ -257,10 +257,10 @@ resource "aws_s3_bucket" "assets" {
   }
 }`}
               hints={[
-                "AWS の S3 バケットを表すリソース種別は aws_s3_bucket",
-                "バケット名を指定する属性キーは bucket",
+                "リソース種別は「プロバイダ_サービス_種類」を小文字でつなぐ。プロバイダはaws、サービスはs3",
+                "タグはいくつも並べられるので、属性のキーは「タグ」を英語の複数形にした4文字になる",
               ]}
-              keywords={["aws_s3_bucket", "bucket"]}
+              keywords={['resource "aws_s3_bucket"', 'tags = {']}
             />
           </section>
 

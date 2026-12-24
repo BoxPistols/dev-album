@@ -994,9 +994,10 @@ function AddButton() {
             <CodingChallenge
               stage={contextStage}
               title="テーマ + 言語の 2 つの Context を作る"
-              description="ThemeProvider と useTheme の ___ を埋めてください。Context の Provider で値を渡し、カスタム Hook で useContext を使って値を取り出すパターンです。"
+              description="テーマと言語、それぞれのContextの ___ を埋めてください。ContextのProviderで値を渡し、カスタムHookでuseContextを使って値を取り出すパターンです。"
               initialCode={`import { createContext, useContext, useState, ReactNode } from 'react';
 
+// Theme Context
 type Theme = 'light' | 'dark';
 interface ThemeContextType {
   theme: Theme;
@@ -1009,7 +1010,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const toggleTheme = () => setTheme((p) => (p === 'light' ? 'dark' : 'light'));
 
-  // ↓ <___.___ のところを埋める（ContextのProvider）
+  // ↓ 値を渡す部品の名前を埋める（ContextのProvider）
   return (
     <___.___ value={{ theme, toggleTheme }}>
       {children}
@@ -1018,8 +1019,33 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 }
 
 export function useTheme() {
-  const context = ___(ThemeContext); // ← ここを埋める（Hook 名）
-  if (!context) throw new Error('useTheme は ThemeProvider の中で使ってください');
+  const context = ___(ThemeContext); // ← ここを埋める（Hook名）
+  if (!context) throw new Error('useThemeはThemeProviderの中で使ってください');
+  return context;
+}
+
+// Language Context
+type Language = 'ja' | 'en';
+interface LanguageContextType {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguage] = useState<Language>('ja');
+
+  return (
+    <___.___ value={{ language, setLanguage }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = ___(LanguageContext); // ← ここを埋める（Hook名）
+  if (!context) throw new Error('useLanguageはLanguageProviderの中で使ってください');
   return context;
 }`}
               answer={`import { createContext, useContext, useState, ReactNode } from 'react';
@@ -1046,7 +1072,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme は ThemeProvider の中で使ってください');
+  if (!context) throw new Error('useThemeはThemeProviderの中で使ってください');
   return context;
 }
 
@@ -1071,13 +1097,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (!context) throw new Error('useLanguage は LanguageProvider の中で使ってください');
+  if (!context) throw new Error('useLanguageはLanguageProviderの中で使ってください');
   return context;
 }`}
-              keywords={['ThemeContext.Provider', 'useContext(']}
+              keywords={[
+                '<ThemeContext.Provider value={{ theme',
+                'useContext(ThemeContext)',
+                '<LanguageContext.Provider value={{ language',
+                'useContext(LanguageContext)',
+              ]}
               hints={[
-                'Context の値を子コンポーネントに渡すには Context.Provider を使います',
-                'Context から値を取り出す Hook は useContext です',
+                'テーマの値を子へ渡す部品は、作ったContextに付いています。閉じタグと同じ名前になります',
+                'useThemeでは、テーマのContextから値を取り出すHookを呼びます',
+                '言語の値も、テーマと同じように、言語のContextに付いている部品で渡します',
+                'useLanguageでも、useThemeと同じHookで値を取り出します',
               ]}
             />
           </section>

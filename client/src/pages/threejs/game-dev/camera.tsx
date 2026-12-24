@@ -368,6 +368,7 @@ export default function GameCameraPage() {
           title="動かす回数が違う2台のカメラを、そろえる"
           description="路面の数字は、カメラを1秒に動かす回数です。2台とも、同じ0.4秒の間に、機体の後ろの白い線へ近づきます。いまは1回に1割ずつ縮めているので、回数の少ない右のカメラが遅れます。先頭のrateを、経過時間のdtとMath.expから割合を求める式にして、2台の位置をそろえてください。"
           preview
+          edits={["return 0.1;"]}
           initialCode={`// カメラが1回に縮める割合。dtは、前に動かしてからの秒数
 function rate(dt) {
   return 0.1;   // dtを使う式に書き換える

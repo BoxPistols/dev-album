@@ -246,6 +246,7 @@ export default function LightPage() {
         title="灯室の明かりで、手すりの影を落とす"
         description="灯室の明かりが床を照らしているのに、手すりと柱の影がありません。灯の明かりが影を落とすように、1行を書き換えてください。"
         preview
+        edits={["lamp.castShadow = false;"]}
         initialCode={`// 準備：場面・カメラ・レンダラー
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x263644);

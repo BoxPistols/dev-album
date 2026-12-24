@@ -153,6 +153,7 @@ export default function OceanFftPage() {
           title="長い波ほど速く進むようにする"
           description="上から、長さ8m・4m・2mの波です。いまは3本とも同じ速さで進んでいて、海の波になっていません。深い海の波の式（wはgと波数kの積の平方根。gは9.81）に書き換えて、長い波ほど速く進むようにしてください。"
           preview
+          edits={["return 2.0 * k;"]}
           initialCode={`const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-8, 8, 4.5, -4.5, 0, 10);
 camera.position.z = 5;

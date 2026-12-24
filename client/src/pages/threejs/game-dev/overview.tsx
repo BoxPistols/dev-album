@@ -373,6 +373,7 @@ tan(傾き) = 速さ × 1秒に曲がる角度 ÷ 重力加速度`}
           title="描く回数が違っても、同じ時刻に着くようにする"
           description="3機の紙飛行機は、1秒に60回・30回・10回描く端末を、1つの画面で真似たものです。出発から1.2秒後に、3機がそろって右の線に着くように、1回に進む長さを、速さと経過時間から求めてください。"
           preview
+          edits={["plane.position.x += 0.1;"]}
           initialCode={`const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc6d0);
 const tall = 4.9 * window.innerHeight / window.innerWidth;

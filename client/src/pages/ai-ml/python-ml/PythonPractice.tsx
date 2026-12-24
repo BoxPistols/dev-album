@@ -239,11 +239,15 @@ print(total)
 avg = df["amount"].mean()
 print(f"\\n平均売上: {avg:.0f}")`}
               hints={[
-                'グループ化には groupby() メソッドを使います',
-                '合計を計算する集約関数は sum() です',
-                '平均を計算するメソッドは mean() です',
+                '同じ商品の行をまとめる、グループ化のメソッドです。引数に列の名前を渡します',
+                '1つ目の集計は合計です。グループ化したあとのamount列に付けます',
+                '2つ目の集計は平均です。グループ化せず、amount列にそのまま付けます',
               ]}
-              keywords={['groupby', 'sum', 'mean']}
+              keywords={[
+                'df.groupby(',
+                ')["amount"].sum(',
+                'df["amount"].mean(',
+              ]}
             />
           </section>
 
@@ -657,11 +661,15 @@ users = data["users"]
 engineers = [u["name"] for u in users if u["role"] == "engineer"]
 print(f"エンジニア: {engineers}")`}
               hints={[
-                'JSON 文字列を辞書に変換するには json.loads() を使います（load + s = string）',
-                'キー名はそのまま辞書のキーとして使えます',
-                '条件フィルタにはリスト内包表記の if 句を使います',
+                'ファイルではなく文字列から読み込む関数です。jsonモジュールの読み込みの関数に、stringのsが付きます',
+                'JSONのいちばん外側にあるキーの名前が入ります',
+                '取り出す条件は「engineerかどうか」です。その値が入っているキーを、JSONの中から探します',
               ]}
-              keywords={['loads', 'users', 'role']}
+              keywords={[
+                'json.loads(json_str',
+                'data["users"]',
+                'u["role"] == "engineer"',
+              ]}
             />
           </section>
 

@@ -637,10 +637,11 @@ function draw() {
   fill(hue, 70, 100);
   circle(x, 150, size);
 }`}
-              keywords={["constrain", "map"]}
+              keywords={["x = constrain(mouseX", "size = map(mouseX", "hue = map(mouseY"]}
               hints={[
-                "1つ目の空欄は、数を最小値と最大値のあいだに収める関数constrainです",
-                "2つ目と3つ目の空欄は、ある範囲の数を別の範囲へ移す関数mapです",
+                "xの行は、数を最小値と最大値のあいだに収める関数です。「制限する」という意味の名前です",
+                "sizeの行は、ある範囲の数を別の範囲へ移す関数です。mouseXの0〜widthを、10〜160へ移します",
+                "hueの行も、sizeの行と同じ関数です。mouseYの0〜heightを、180〜330へ移します",
               ]}
             />
             <CodingChallenge
@@ -681,7 +682,7 @@ function draw() {
   fill(320, 70, 100);
   circle(x, y, 30);
 }`}
-              keywords={["mouseX", "mouseY"]}
+              keywords={["(mouseX - x)", "(mouseY - y)"]}
               hints={[
                 "xの目標はマウスの横位置mouseXです。目標から現在のxを引くと残りの距離になります",
                 "yの目標はマウスの縦位置mouseYです。xと同じ形の式になります",

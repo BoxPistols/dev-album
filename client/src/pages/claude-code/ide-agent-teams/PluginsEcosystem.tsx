@@ -389,15 +389,19 @@ description: 現在のブランチの差分をレビューする
             preview
             previewType="config"
             title="プラグインのディレクトリ構成と MCP 設定を書こう"
-            description="プラグインの plugin.json とスキル定義の作成、および MCP サーバーの設定を書いてください。"
+            description="プラグインのディレクトリ構成を書いたコメントと、MCPサーバーを登録する.mcp.jsonの空欄を埋めてください。"
             initialCode={`// プラグインのディレクトリ構成\n// my-plugin/\n//   .claude-plugin/\n//     ___.json     // ← ここを埋める（マニフェストファイル名）\n//   ___/review/    // ← ここを埋める（スキルフォルダ名）\n//     SKILL.md       - レビュースキル定義\n//   agents/\n//     reviewer.md    - サブエージェント定義\n\n// MCP サーバーの設定\n// .mcp.json\n{\n  "___": {  // ← ここを埋める（MCP設定キー）\n    "github": {\n      "type": "http",\n      "url": "https://api.githubcopilot.com/mcp/"\n    }\n  }\n}`}
-            answer={`// プラグインのディレクトリ構成\n// my-plugin/\n//   .claude-plugin/\n//     plugin.json  - name, version, description\n//   skills/review/\n//     SKILL.md       - レビュースキル定義\n//   agents/\n//     reviewer.md    - サブエージェント定義\n//   hooks/\n//     hooks.json     - Hook 設定\n\n// MCP サーバーの設定\n// .mcp.json\n{\n  "mcpServers": {\n    "github": {\n      "type": "http",\n      "url": "https://api.githubcopilot.com/mcp/"\n    },\n    "filesystem": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]\n    }\n  }\n}`}
+            answer={`// プラグインのディレクトリ構成\n// my-plugin/\n//   .claude-plugin/\n//     plugin.json\n//   skills/review/\n//     SKILL.md       - レビュースキル定義\n//   agents/\n//     reviewer.md    - サブエージェント定義\n\n// MCP サーバーの設定\n// .mcp.json\n{\n  "mcpServers": {\n    "github": {\n      "type": "http",\n      "url": "https://api.githubcopilot.com/mcp/"\n    }\n  }\n}`}
             hints={[
-              'マニフェストは .claude-plugin/plugin.json で、名前・バージョン・説明を記述します',
-              'skills/ ディレクトリ内のサブディレクトリに SKILL.md を配置するとスラッシュコマンドになります',
-              'MCP サーバーは .mcp.json の mcpServers キーに登録します（HTTP は type と url、stdio は command と args）',
+              'プラグインの名前・説明・バージョンを書くマニフェストです。ファイル名は、置き場所の.claude-pluginと見比べると思い出せます',
+              '中にSKILL.mdを置くフォルダです。agents/と同じように、入れる物の名前の複数形にします',
+              'サーバーの一覧をまとめる、いちばん外側のキーです。MCPとサーバーの複数形を、大文字で区切ってつなげます',
             ]}
-            keywords={['plugin.json', 'skills', 'mcpServers']}
+            keywords={[
+              '// plugin.json',
+              '// skills/review',
+              '"mcpServers": {',
+            ]}
           />
 
         <PageNavigation />

@@ -9,7 +9,6 @@ import {
 } from "./auto-import";
 import { readOutcome, reasonsOf } from "./check-results";
 import { hasBlank, lineFromCodeFrame, renameModuleClasses } from "./compile";
-import { indent } from "./editing";
 import { explain, lineOfName, lineOfOpenQuote } from "./explain";
 import { formatHtml } from "./format-html";
 import {
@@ -204,25 +203,14 @@ describe("行の対応", () => {
 });
 
 describe("編集", () => {
-  it("Tabで空白を2つ足し、Shift+Tabで減らす", () => {
-    expect(indent({ code: "ab", start: 1, end: 1 }, false)).toEqual({
-      code: "a  b",
-      start: 3,
-      end: 3,
-    });
-    expect(indent({ code: "a\n  b", start: 5, end: 5 }, true)).toEqual({
-      code: "a\nb",
-      start: 3,
-      end: 3,
-    });
-    expect(indent({ code: "b", start: 1, end: 1 }, true)).toBeNull();
-  });
-
   it("空欄は、ほかの文字とつながっていない___だけを数える", () => {
     const file = (code: string) => [{ name: "App.vue", code }];
     expect(hasBlank(file("const a = ___(1)"))).toBe(true);
     expect(hasBlank(file("a.___++"))).toBe(true);
     expect(hasBlank(file("const a__b = 1"))).toBe(false);
+    // 元の行を、説明にして控えに残した物
+    expect(hasBlank(file("// const a = ___(1)\nconst a = ref(1)"))).toBe(false);
+    expect(hasBlank(file("<!-- <p ___> -->\n<p v-if='ok'>"))).toBe(false);
   });
 });
 

@@ -252,13 +252,18 @@ $ MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
           preview
           previewType="config"
           title="MCP サーバの設定 JSON を書いてみよう"
-          description="プロジェクトの .mcp.json ファイルにファイルシステムと Figma の MCP サーバを設定する JSON を書いてください。"
-          initialCode={`{\n  "___": {  // ← ここを埋める（MCP設定キー）\n    "filesystem": {\n      "type": "___",  // ← ここを埋める（通信方式）\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]\n    },\n    "figma": {\n      "type": "___",\n      "command": "npx",\n      "args": ["-y", "figma-developer-mcp"]\n    }\n  }\n}`}
-          answer={`{\n  "mcpServers": {\n    "filesystem": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]\n    },\n    "figma": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "figma-developer-mcp"]\n    }\n  }\n}`}
-          keywords={['mcpServers', 'stdio']}
+          description="プロジェクトの.mcp.jsonに、手元で起動するファイルシステムのサーバと、URLでつなぐFigmaのサーバを設定します。空欄を埋めて完成させてください。"
+          initialCode={`{\n  "___": {  // ← ここを埋める（MCP設定キー）\n    "filesystem": {\n      "type": "___", "command": "npx",  // ← ここを埋める（通信方式）\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]\n    },\n    "figma": {\n      "type": "___", "url": "https://mcp.figma.com/mcp"  // ← ここを埋める（通信方式）\n    }\n  }\n}`}
+          answer={`{\n  "mcpServers": {\n    "filesystem": {\n      "type": "stdio", "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]\n    },\n    "figma": {\n      "type": "http", "url": "https://mcp.figma.com/mcp"\n    }\n  }\n}`}
+          keywords={[
+            '"mcpServers": {',
+            '"type": "stdio", "command"',
+            ['"type": "http", "url"', '"type": "streamable-http", "url"'],
+          ]}
           hints={[
-            'MCPサーバは "type", "command", "args" の3プロパティで構成されます',
-            'npx -y でパッケージを自動インストール・実行できます',
+            'サーバの一覧をまとめる、いちばん外側のキーです。MCPとサーバの複数形を、大文字で区切ってつなげます',
+            'commandで起動する、手元のプロセスと話す通信方式です。標準入力と標準出力を縮めた名前です',
+            'commandではなくurlでつなぐ、リモートのサーバの通信方式です',
           ]}
         />
 

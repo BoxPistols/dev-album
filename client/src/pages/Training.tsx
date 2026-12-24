@@ -6,6 +6,7 @@ import { level2Challenges as l2Raw } from '@/data/training-level2';
 import { level3Challenges as l3Raw } from '@/data/training-level3';
 import { level4Challenges as l4Raw } from '@/data/training-level4';
 import { challengeId, useSolvedChallenges } from '@/hooks/useSolvedChallenges';
+import type { ChallengeKeyword } from '@/lib/challenge-check';
 
 // ── 型定義 ──
 export interface Challenge {
@@ -13,8 +14,9 @@ export interface Challenge {
   description: string;
   initialCode: string;
   answer: string;
+  /** keywordsと同じ数を、同じ順に並べる */
   hints: string[];
-  keywords: string[];
+  keywords: ChallengeKeyword[];
   difficulty: 'easy' | 'medium' | 'hard';
 }
 
@@ -73,11 +75,11 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "flex" で Flex Container にします',
-      'justifyContent: "center" で水平方向の中央寄せ',
-      'alignItems: "center" で垂直方向の中央寄せ',
+      'displayには、子要素の並びをalignItemsとjustifyContentで決められるようにする値を入れます',
+      'alignItemsは縦方向の揃え方です。端ではなく、真ん中に揃えます',
+      'justifyContentは横方向の揃え方です。alignItemsと同じ値を使えます',
     ],
-    keywords: ['flex', 'center', 'center'],
+    keywords: ["display: 'flex'", "alignItems: 'center'", "justifyContent: 'center'"],
   },
 
   // ── 2. 要素の中央寄せ（Grid）──
@@ -114,11 +116,10 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "grid" で Grid Container にします',
-      'placeItems は align-items と justify-items の一括指定です',
-      'placeItems: "center" だけで縦横中央寄せが完成します',
+      'displayには、題名にあるレイアウトの方法を入れます',
+      'placeItemsは、縦と横の揃え方をまとめて指定します。両方が同じ揃え方なら、値は1つで済みます',
     ],
-    keywords: ['grid', 'center'],
+    keywords: ["display: 'grid'", ["placeItems: 'center'", "placeItems: 'center center'"]],
   },
 
   // ── 3. 要素の中央寄せ（absolute + transform）──
@@ -173,11 +174,18 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'position: "absolute" で要素を通常フローから外します',
-      'top: "50%", left: "50%" で親の中央に基準点を移動',
-      'transform: "translate(-50%, -50%)" で自身のサイズ分ずらして完全な中央に',
+      'topとleftが、position: relativeの親を基準に効くようにします',
+      'top: 50%とleft: 50%で中央に来るのは、子の左上の角です。位置をずらす関数で、自分の幅と高さの半分だけ左と上へ戻します',
     ],
-    keywords: ['absolute', 'translate(-50%, -50%)'],
+    keywords: [
+      "position: 'absolute'",
+      [
+        "transform: 'translate(-50%, -50%)'",
+        "transform: 'translateX(-50%) translateY(-50%)'",
+        "transform: 'translateY(-50%) translateX(-50%)'",
+        "transform: 'translate3d(-50%, -50%, 0)'",
+      ],
+    ],
   },
 
   // ── 4. カードの横並び（均等配置）──
@@ -238,11 +246,15 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "flex" で横並びにします',
-      'gap: "16px" でカード間のスペースを設定',
-      '各カードに flex: 1 を指定すると均等幅になります',
+      '3枚のカードが、親の幅を同じ割合で分け合うようにします。割合は数値1つで書けます',
+      'divはそのままだと縦に積まれます。子要素を横に並べる表示の方法にします',
+      'カード間の隙間の大きさは、問題文に書いてあります',
     ],
-    keywords: ['1', 'flex', '16px'],
+    keywords: [
+      ['flex: 1,', "flex: '1'", "flex: '1 1", "flex: '1 0"],
+      "display: 'flex'",
+      ["gap: '16px'", 'gap: 16,'],
+    ],
   },
 
   // ── 5. ヘッダーレイアウト（ロゴ + ナビ + ボタン）──
@@ -295,11 +307,11 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "flex" で子要素を横並びに',
-      'justifyContent: "space-between" で左端・中央・右端に要素を配置',
-      'alignItems: "center" で垂直方向の中央揃え',
+      'ロゴ・ナビ・ボタンを横に並べる表示の方法にします',
+      '両側の要素を端に付けて、余った幅を要素の間に分けます',
+      '高さの違うロゴ・ナビ・ボタンを、縦方向の真ん中で揃えます',
     ],
-    keywords: ['flex', 'space-between', 'center'],
+    keywords: ["display: 'flex'", "justifyContent: 'space-between'", "alignItems: 'center'"],
   },
 
   // ── 6. Sticky フッター ──
@@ -360,11 +372,13 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'wrapper に display: "flex" と flexDirection: "column" を設定',
-      'minHeight を指定して最低限の高さを確保（実務では "100vh"）',
-      'main に flex: 1 を指定すると残りの空間を全て占有し、footer が下に押し出されます',
+      'ヘッダー・本文・フッターを、上から下へ並べます',
+      '余った高さをmainがすべて受け取るようにすると、フッターは下へ押し出されます',
     ],
-    keywords: ['column', '1'],
+    keywords: [
+      "flexDirection: 'column'",
+      ['flex: 1,', "flex: '1'", "flex: '1 1", "flex: '1 0", "flex: 'auto'"],
+    ],
   },
 
   // ── 7. 2カラムレイアウト（サイドバー + メイン）──
@@ -433,11 +447,15 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "flex" で横並びにします',
-      'sidebar に width: "200px" と flexShrink: 0 で固定幅に',
-      'main に flex: 1 で残りの幅を全て使います',
+      'サイドバーとメインを横に並べる表示の方法にします',
+      '幅が足りないときに縮む割合です。サイドバーは縮まないようにします',
+      '残りの幅を、メインがすべて受け取るようにします',
     ],
-    keywords: ['flex', '0', '1'],
+    keywords: [
+      "display: 'flex'",
+      ['flexShrink: 0,', "flexShrink: '0'"],
+      ['flex: 1,', "flex: '1'", "flex: '1 1", "flex: '1 0", "flex: 'auto'"],
+    ],
   },
 
   // ── 8. カードグリッド（auto-fill）──
@@ -496,11 +514,10 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "grid" で Grid Container にします',
-      'gridTemplateColumns に repeat(auto-fill, minmax(150px, 1fr)) を使います',
-      'gap: "12px" でカード間のスペースを設定',
+      'gridTemplateColumnsが効く表示の方法にします',
+      'repeat()の回数に題名の値を入れ、列の幅はminmax()で最小と最大を決めます',
     ],
-    keywords: ['grid', 'repeat(auto-fill, minmax(150px, 1fr))'],
+    keywords: ["display: 'grid'", "gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))'"],
   },
 
   // ── 9. テキストの折り返しと省略 ──
@@ -553,17 +570,21 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'overflow: "hidden" ではみ出た部分を隠します',
-      'textOverflow: "ellipsis" で省略記号（...）を表示',
-      'whiteSpace: "nowrap" で改行を防ぎ、1行に収めます',
+      'ボックスからはみ出した部分を見せないようにします',
+      '切れた所を省略記号（...）にする値を選びます',
+      'テキストが途中で折り返さないようにします',
     ],
-    keywords: ['hidden', 'ellipsis', 'nowrap'],
+    keywords: [
+      ["overflow: 'hidden'", "overflow: 'clip'"],
+      "textOverflow: 'ellipsis'",
+      "whiteSpace: 'nowrap'",
+    ],
   },
 
   // ── 10. Flex の折り返し（タグ一覧）──
   {
     title: 'Flex の折り返し（タグ一覧）',
-    description: '8個のタグバッジを横並びにして、収まりきらない場合は次の行に折り返すようにしてください。',
+    description: '8個のタグバッジを横並びにして、収まりきらない場合は次の行に折り返すようにしてください。タグの間は8px空けます。',
     difficulty: 'easy',
     initialCode: `function TagList() {
   var tags = ['React', 'TypeScript', 'Next.js', 'Tailwind', 'Node.js', 'GraphQL', 'Prisma', 'Vercel'];
@@ -620,11 +641,11 @@ export const level1Challenges: Challenge[] = [
   );
 }`,
     hints: [
-      'display: "flex" で横並びにします',
-      'flexWrap: "wrap" で折り返しを有効に',
-      'gap: "8px" でタグ間のスペースを設定',
+      'タグを横に並べる表示の方法にします',
+      '初期値では、幅が足りなくても1行のままです。次の行へ送る値に変えます',
+      'タグの間隔は、問題文に書いてあります',
     ],
-    keywords: ['flex', 'wrap', '8px'],
+    keywords: ["display: 'flex'", "flexWrap: 'wrap'", ["gap: '8px'", 'gap: 8,']],
   },
 ];
 

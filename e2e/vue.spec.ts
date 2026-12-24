@@ -70,6 +70,33 @@ test("空欄を埋めると、動かした結果で答え合わせをする", as
   await expect(editor).toHaveValue(solved);
 });
 
+test("空欄の残る行に印が付き、ほかのファイルの行へも動ける", async ({
+  page,
+}) => {
+  await page.goto("/vue/basics/props-emits");
+  const box = lab(page, "検索の言葉を、親へ知らせる");
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.locator('[data-mark="todo"]')).toHaveCount(2);
+
+  await box.getByRole("button", { name: /^4行目へ移動/ }).click();
+  await page.keyboard.type("defineEmits");
+  await expect(box.locator('[data-line="4"]')).toHaveAttribute(
+    "data-mark",
+    "edited",
+  );
+  const rest = box.getByRole("status").getByRole("button");
+  await expect(rest).toHaveCount(2);
+
+  await rest.filter({ hasText: "App.vue" }).click();
+  const editor = box.getByRole("textbox", { name: "App.vueのコード" });
+  await expect(editor).toBeFocused();
+  expect(
+    await editor.evaluate((field: HTMLTextAreaElement) =>
+      field.value.slice(field.selectionStart, field.selectionEnd),
+    ),
+  ).toBe("___");
+});
+
 test("ルーターは枠の中だけで動き、キーボードで編集欄から結果へ移れる", async ({
   page,
 }) => {
@@ -109,7 +136,7 @@ test("空欄の問題は、押せなくなるボタンにフォーカスが残�
   await editor.fill(code.replaceAll("___", "x"));
   await box.getByRole("button", { name: "答え合わせ" }).click();
   // どの項目も同じ理由で止まるので、理由は1つだけ出る
-  await expect(box.getByText(/0項目が合っている/)).toBeVisible();
+  await expect(box.getByText("まだ合っている項目が無い")).toBeVisible();
   await expect(
     box.getByRole("status").getByText(/xが、宣言も読み込みもされていません/),
   ).toHaveCount(2);
