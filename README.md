@@ -145,6 +145,7 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin allow-forms allow-modal
 - `allow-same-origin`を外さないのは`localStorage`を使う教材のため。外すとiframeが不透明オリジンになり、`localStorage`が`SecurityError`を投げる。例: `/react/hooks-deep/custom-hooks`のuseLocalStorageデモは、外すとリロード後に値が残らない（Chromiumで確認）。`/vendor/`のUMD読み込みは外しても動く。
 - 枠の中に開けるページは、`client/index.html`のCSP（`frame-src 'self'`）で自分のサイトだけに限る。JSXとMarkdownの枠（`buildPreviewHtml`・`buildMarkdownPreviewHtml`）では、リンクを押すと、移動の代わりに行き先を表示する
 - p5.jsのスケッチ（`setup()`と`createCanvas()`を含むコード）は`buildP5PreviewHtml`が組み立てる。iframeの`sandbox`は`allow-scripts allow-same-origin allow-downloads`（PNG保存のため）で、`allow-forms`と`allow-modals`は付けない。カメラ・マイクは使うスケッチの枠にだけ許す。CSPは`P5_PREVIEW_CSP`を使い、枠の中からの外部ホストへの通信は遮断したまま、データURLと利用者が選んだファイル（`blob:`）だけを通す（親ページを経由した通信はJSXプレビューと同じく止められない）。枠は画面に近づいてからマウントする（`P5Frame`。srcdocのiframeには`loading="lazy"`が効かない）。動き続ける表示は一時停止でき、画面外では自動で止まる
+- Vueの`.vue`を書き換える枠（`client/src/features/vue/`）は、上の部品とは別に作ってある。Vue・Vue Router・Pinia・変換プログラム（`@vue/compiler-sfc`）を`client/public/vendor/`から読み、変換プログラムは枠が画面に近づいてから読み込む。バージョンを上げるときは`scripts/build-vue-vendor.mjs`を直して`pnpm build:vue`を回し、`pnpm test client/src/features/vue`で全部の見本と問題を動かす（仕様は`specs/vue-playground.md`）
 - p5.jsのスケッチは`pnpm check:p5`で実ブラウザに通す（`scripts/check-p5-sketches.mjs`）。教材ページから全スケッチを取り出して数フレーム回し、描画時のエラーを検出する
 - Rustのコード例とターミナルの結果は、`pnpm check:rust`で手元のrustcとcargoに通して記録と比べる（`scripts/check-rust-records.mjs`）。ページの図が使う明細アプリのwasmは`pnpm build:rust`で作り直す
 - Goのコード例とターミナルの結果は、`pnpm check:go`で手元のgoに通して記録と比べる（`scripts/check-go-records.mjs`）。最初のページで動く更新チェッカーのwasmは`pnpm build:go`で作り直す

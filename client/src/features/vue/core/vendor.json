@@ -1,0 +1,22 @@
+{
+  "vue": {
+    "version": "3.5.48",
+    "file": "vue-3.5.48.e748066b.min.js",
+    "gzipKb": 62
+  },
+  "router": {
+    "version": "5.7.6",
+    "file": "vue-router-5.7.6.fc6bd509.min.js",
+    "gzipKb": 19
+  },
+  "pinia": {
+    "version": "4.1.1",
+    "file": "pinia-4.1.1.9dbc0c5b.min.js",
+    "gzipKb": 5
+  },
+  "compiler": {
+    "version": "3.5.48",
+    "file": "vue-compiler-sfc-3.5.48.10752cb4.min.js",
+    "gzipKb": 247
+  }
+}
