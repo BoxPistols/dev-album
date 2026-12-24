@@ -52,6 +52,11 @@ const BRAND_CSS = `@import "tailwindcss";
 
 const brandOf = (css = ""): string => /--color-brand:\s*([^;}\s][^;}]*)/.exec(css)?.[1].trim().toLowerCase() ?? "";
 
+/** 色として読めるか。`#`を忘れた形や、桁の足りない形は色にならない。名前の綴りは、ブラウザに尋ねたときだけ分かる */
+const isColor = (value: string): boolean =>
+  globalThis.CSS?.supports?.("color", value) ??
+  /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(value);
+
 /** テーマの色と、クラスだけで変える見た目 */
 export const TAILWIND_THEME: NextSample = {
   id: "tailwind-theme",
@@ -70,9 +75,8 @@ export const TAILWIND_THEME: NextSample = {
       note: "`@theme`に`--color-brand`と書いたので、`text-brand`や`bg-brand`が使えます。1か所を変えると、文字とボタンの両方が変わりました。",
       done: ({ files, text }) => {
         const color = brandOf(files["app/globals.css"]);
-        // 書き換えた色で画面が出るまで、textは空。#を忘れたり、桁が足りなかったりすると、色は効かない
-        const isColor = /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(color);
-        return text !== "" && isColor && color !== "#0f766e";
+        // 書き換えた色で画面が出るまで、textは空
+        return text !== "" && isColor(color) && color !== "#0f766e";
       },
       steps: [{ go: "/" }],
     },

@@ -239,6 +239,28 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     expect(lab?.state().text).toContain("夜の動物園");
   });
 
+  it("失敗が続いている間に「描き直す」を押しても、サーバーに聞きに行かないことを見たことにしない", async () => {
+    const steps: Step[] = [
+      { api: BOOKS_API, fail: true },
+      { edit: ERROR_RETRY.answer },
+      { go: "/books" },
+      { click: "描き直す" },
+      { api: BOOKS_API, fail: false },
+      { click: "描き直す" },
+    ];
+    expect((await doneAfter(ERROR_RETRY, steps)).slice(2)).toEqual(["catch", "catch", "catch", "catch reset"]);
+  });
+
+  it("部品ではなく商品のページに\"use client\"を書いても、印を付ける所を直したことにしない", async () => {
+    const path = "app/items/[slug]/page.tsx";
+    const button = "components/add-button.tsx";
+    const steps: Step[] = [
+      write(path, `"use client";\n\n${FINAL_REPAIR.files[path]}`),
+      { edit: { [path]: FINAL_REPAIR.files[path], [button]: FINAL_REPAIR.answer[button] } },
+    ];
+    expect(await doneAfter(FINAL_REPAIR, steps)).toEqual(["", "client"]);
+  });
+
   it("\"use client\"を消して組み立てられなくなっただけでは、サーバーで動くようにしたことにしない", async () => {
     const path = "components/panel.tsx";
     const code = CLIENT_CHILDREN.files[path].replace('"use client";', "");

@@ -179,6 +179,8 @@ export interface ClickRecord {
   text: string;
   /** そのとき、ブラウザのReactが動いていたか */
   hydrated: boolean;
+  /** そのとき、失敗させる印の付いたAPIがあったか */
+  failing: boolean;
 }
 
 /** ブラウザに届いた物 */

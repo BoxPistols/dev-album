@@ -662,9 +662,11 @@ export class LabSession {
         this.set({ html, text, title, stale });
         break;
       }
-      case "click":
-        this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated }].slice(-100) });
+      case "click": {
+        const failing = Object.values(this.controls).some(({ fail }) => fail);
+        this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated, failing }].slice(-100) });
         break;
+      }
       case "problem":
         // ビルドが終わるまでは、サーバーが新しいコードで動いていても、画面は前のコードのまま
         if (this.shown === this.app) this.addProblem(message.problem);

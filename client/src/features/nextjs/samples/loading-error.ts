@@ -1,6 +1,6 @@
 import type { LabState, NextSample } from "../core/types";
 import { navLayout, swap } from "./bookshop";
-import { clicked, lastRequest, said } from "./judge";
+import { lastRequest, said } from "./judge";
 
 const LAYOUT = navLayout([
   ["/", "トップ"],
@@ -150,7 +150,8 @@ export const ERROR_RETRY: NextSample = {
       id: "reset",
       text: "印を付けて読み込み直し、もう一度失敗させる。印を外してから、今度は「描き直す」を押す",
       note: "`reset`は、手もとの画面だけを描き直します。サーバーには聞きに行かないので、同じエラーがまた出ました。",
-      done: (state) => clicked(state, "描き直す") && caught(state),
+      // 失敗が続いている間に押しても、サーバーに聞きに行かないことは分からない
+      done: (state) => caught(state) && state.clicks.some(({ text, failing }) => text.includes("描き直す") && !failing),
       steps: [{ api: BOOKS_API, fail: true }, { go: "/books" }, { api: BOOKS_API, fail: false }, { click: "描き直す" }],
     },
   ],

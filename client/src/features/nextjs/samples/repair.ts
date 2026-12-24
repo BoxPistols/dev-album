@@ -101,7 +101,12 @@ export default function Home() {
       id: "client",
       text: "1つ目: `useState`を使う部品が、動く場所の印を忘れている",
       note: "状態や`onClick`を使う部品は、1行目に`\"use client\"`を書いて、ブラウザにも届けます。",
-      done: (state) => runsOn(state, "components/add-button.tsx", "browser") && works(state, "/") && said(state, "みなと雑貨店"),
+      // 商品のページの側に印を書いても、トップは動く。ただし、asyncのページはブラウザで動かせない
+      done: (state) =>
+        runsOn(state, "components/add-button.tsx", "browser") &&
+        runsOn(state, "app/items/[slug]/page.tsx", "server") &&
+        works(state, "/") &&
+        said(state, "みなと雑貨店"),
       steps: [{ go: "/" }],
     },
     {
