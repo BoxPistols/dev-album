@@ -72,7 +72,7 @@ export function effectOf(path: string, files: Files): string {
   if (route) {
     const { pattern } = route;
     const dynamic = route.segments.find((segment) => segment.param);
-    const example = pattern.replace(/\[{1,2}(?:\.{3})?(\w+)\]{1,2}/g, "$1の値");
+    const example = pattern.replace(/\[{1,2}(?:\.{3})?([^\]]+)\]{1,2}/g, "$1の値");
     if (route.kind === "handler") return `${pattern}が、データを返すURLになります`;
     return dynamic ? `${example}のURLを、まとめて受け持ちます` : `${pattern}が、開けるURLになります`;
   }
@@ -91,12 +91,28 @@ const EFFECTS: Record<string, (area: string) => string> = {
   unauthorized: (area) => `${area}で、unauthorized()を呼んだときに表示されます`,
 };
 
+const RESERVED = /^(arguments|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|import|in|instanceof|interface|let|new|null|package|params|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|var|void|while|with|yield)$/;
+
+const wordsOf = (name: string): string[] => name.match(/[A-Za-z0-9]+/g) ?? [];
+
+const pascalOf = (words: readonly string[]) => words.map((word) => word[0].toUpperCase() + word.slice(1)).join("");
+
 /** フォルダの名前から作る、部品の名前（about → AboutPage） */
 function componentName(path: string, suffix: string): string {
   const folder = path.split("/").at(-2) ?? "";
-  const words = folder.match(/[A-Za-z0-9]+/g) ?? [];
-  const name = folder === "app" ? "" : words.map((word) => word[0].toUpperCase() + word.slice(1)).join("");
+  const name = folder === "app" ? "" : pascalOf(wordsOf(folder));
   return `${/^\d/.test(name) ? "" : name}${suffix}`;
+}
+
+/** [post-id]のような、そのままでは変数の名前にできないparamsを受け取る書き方 */
+function paramNames(param: string): { key: string; local: string; taken: string } {
+  if (/^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u.test(param) && !RESERVED.test(param))
+    return { key: param, local: param, taken: param };
+  const [first = "", ...rest] = wordsOf(param);
+  const camel = first + pascalOf(rest);
+  const local = /^[A-Za-z]/.test(camel) && !RESERVED.test(camel) ? camel : "value";
+  const key = JSON.stringify(param);
+  return { key, local, taken: `${key}: ${local}` };
 }
 
 /** 足したファイルの、はじめの中身。名前の決まったファイルには、動く形を入れる */
@@ -109,17 +125,32 @@ export function templateFor(path: string): string {
   if (path.endsWith(".css")) return "";
   if (path.endsWith(".json")) return "{}\n";
   if (role === "page" && param) {
-    const isList = type !== "dynamic";
+    const { key, local, taken } = paramNames(param);
+    const field = { catchall: `${key}: string[]`, optional: `${key}?: string[]` }[type as string] ?? `${key}: string`;
+    const shown = { catchall: `${local}.join(" / ")`, optional: `(${local} ?? []).join(" / ")` }[type as string] ?? local;
     return `export default async function ${componentName(path, "Page")}({
   params,
 }: {
-  params: Promise<{ ${param}: string${isList ? "[]" : ""} }>;
+  params: Promise<{ ${field} }>;
 }) {
-  const { ${param} } = await params;
-  return <h1>{${isList ? `${param}.join(" / ")` : param}}のページ</h1>;
+  const { ${taken} } = await params;
+  return <h1>{${shown}}のページ</h1>;
 }
 `;
   }
+  if (/^(src\/)?app\/layout\.\w+$/.test(path))
+    return `export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ja">
+      <body>{children}</body>
+    </html>
+  );
+}
+`;
   const templates: Record<string, string> = {
     page: `export default function ${componentName(path, "Page")}() {
   return <h1>${folder === "app" ? "トップ" : folder}のページ</h1>;
@@ -183,8 +214,9 @@ export function proxy(request: NextRequest) {
 `,
   };
   if (templates[role]) return templates[role];
+  const name = pascalOf(wordsOf(role));
   return path.endsWith("x")
-    ? `export default function ${role[0]?.toUpperCase() ?? ""}${role.slice(1).replace(/\W/g, "")}() {
+    ? `export default function ${/^[A-Z]/.test(name) ? name : `Component${name}`}() {
   return <p>${role}</p>;
 }
 `

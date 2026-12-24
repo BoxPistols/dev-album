@@ -34,6 +34,7 @@ describe("ファイルを足す", () => {
     expect(effectOf("app/about/page.tsx", files)).toBe("/aboutが、開けるURLになります");
     expect(effectOf("app/(site)/news/page.tsx", files)).toBe("/newsが、開けるURLになります");
     expect(effectOf("app/shop/[id]/page.tsx", files)).toBe("/shop/idの値のURLを、まとめて受け持ちます");
+    expect(effectOf("app/shop/[item-id]/page.tsx", files)).toBe("/shop/item-idの値のURLを、まとめて受け持ちます");
     expect(effectOf("app/api/posts/route.ts", files)).toContain("データを返すURL");
     expect(effectOf("app/blog/layout.tsx", files)).toBe("/blogとその下のページを包む、共通の枠になります");
     expect(effectOf("app/not-found.tsx", files)).toContain("すべてのページ");
@@ -61,6 +62,30 @@ describe("ファイルを足す", () => {
     expect(made["app/about/page.tsx"]).toContain("function AboutPage()");
     expect(made["app/news/[id]/page.tsx"]).toContain("params: Promise<{ id: string }>");
     expect(made["app/docs/[...path]/page.tsx"]).toContain("path: string[]");
+  });
+
+  it("変数の名前にできないフォルダやファイルの名前でも、動く中身を入れる", () => {
+    const paths = [
+      "app/layout.tsx",
+      "app/a/[post-id]/page.tsx",
+      "app/b/[class]/page.tsx",
+      "app/c/[...2nd]/page.tsx",
+      "app/d/[[...path]]/page.tsx",
+      "app/e/[params]/page.tsx",
+      "components/404-card.tsx",
+      "components/カード.tsx",
+      "components/priceTag.tsx",
+    ];
+    const made = Object.fromEntries(paths.map((path) => [path, templateFor(path)]));
+    expect(compileProject(made).problems).toEqual([]);
+    expect(made["app/layout.tsx"]).toContain(`<html lang="ja">`);
+    expect(templateFor("app/blog/layout.tsx")).not.toContain("<html");
+    expect(made["app/a/[post-id]/page.tsx"]).toContain(`const { "post-id": postId } = await params;`);
+    expect(made["app/b/[class]/page.tsx"]).toContain(`const { "class": value } = await params;`);
+    expect(made["app/d/[[...path]]/page.tsx"]).toContain("params: Promise<{ path?: string[] }>");
+    expect(made["components/404-card.tsx"]).toContain("function Component404Card()");
+    expect(made["components/カード.tsx"]).toContain("function Component()");
+    expect(made["components/priceTag.tsx"]).toContain("function PriceTag()");
   });
 });
 
