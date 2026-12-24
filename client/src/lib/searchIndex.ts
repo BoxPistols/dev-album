@@ -152,9 +152,11 @@ export const searchIndex: Record<string, string[]> = {
   '/react/nextjs-basics/what-is-nextjs': [
     'Next.js', 'レンダリング方式', 'SSR', 'SSG', 'ISR',
     'ファイルベースルーティング', 'Server Components', 'RSC', 'React Vite 比較',
+    'CSR', '時間の帯', 'hydration',
   ],
   '/react/nextjs-basics/project-setup': [
     'create-next-app', 'プロジェクト構造', 'ファイル構造', '開発サーバー', 'TypeScript',
+    'jsconfig.json', 'next.config.ts', 'srcフォルダ', 'Biome', 'ESLint', 'AGENTS.md',
   ],
   '/react/nextjs-basics/routing': [
     'App Router', 'ファイル規約', '動的ルート', 'slug', 'ルートグループ',
@@ -163,6 +165,7 @@ export const searchIndex: Record<string, string[]> = {
   '/react/nextjs-basics/layout': [
     'ルートレイアウト', 'ネストレイアウト', 'ダッシュボード', 'template.tsx',
     'ナビゲーション', 'Metadata API', 'next/font',
+    'usePathname', '現在地', 'titleのtemplate', '状態が残る',
   ],
   '/react/nextjs-server/rsc': [
     'Server Components', 'RSC', 'async コンポーネント', 'データ取得パターン', 'Server Client 境界',
@@ -198,16 +201,20 @@ export const searchIndex: Record<string, string[]> = {
   '/react/nextjs-css/tailwind-mui': [
     'Tailwind CSS セットアップ', 'Tailwind カスタマイズ', 'MUI セットアップ',
     'MUI コンポーネント', 'Tailwind vs MUI', 'shadcn/ui',
+    '@theme', '@tailwindcss/turbopack', 'postcss.config.mjs', 'onClickを渡す',
   ],
   '/react/nextjs-css/css-modules-sc': [
     'CSS Modules', 'styled-components', 'Emotion', 'スタイリング比較', '判断フロー',
+    'クラス名の衝突', 'レジストリ', 'useServerInsertedHTML', 'FOUC', 'use client',
   ],
   '/react/deploy/vercel': [
     'Vercel', 'デプロイ', '環境変数', 'プレビューデプロイ', 'カスタムドメイン', 'チェックリスト',
+    'NEXT_PUBLIC_', 'ロールバック', '再デプロイ', 'Preview', 'Production',
   ],
   '/react/deploy/summary': [
     '学習の振り返り', 'スキルセット', '次に学ぶべきこと', 'プロジェクトアイデア',
     '学習リソース', 'デザイナー × エンジニア',
+    '腕試し', '間違いを直す', '復習',
   ],
   '/react/storybook/intro': [
     'Storybook とは', 'なぜ Storybook', 'コンポーネント開発', '4つの問題',

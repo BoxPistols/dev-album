@@ -1,5 +1,5 @@
 import { FileCode2, FolderOpen } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { treeOf, type TreeNode } from "../core/files";
 import type { FilePlace, Problem } from "../core/types";
 import PlaceMark from "./PlaceMark";
@@ -29,6 +29,15 @@ interface FileTreeProps {
 
 export default function FileTree({ paths, places, changed, problems, active, onOpen, height }: FileTreeProps) {
   const tree = useMemo(() => treeOf(paths), [paths]);
+  const box = useRef<HTMLElement>(null);
+  // 開いているファイルを、木の見えている範囲に入れる。動かすのは木の中だけで、ページは動かさない
+  useEffect(() => {
+    const row = box.current?.querySelector("[aria-current]")?.getBoundingClientRect();
+    const view = box.current?.getBoundingClientRect();
+    if (!box.current || !row || !view) return;
+    if (row.bottom > view.bottom) box.current.scrollTop += row.bottom - view.bottom + 4;
+    else if (row.top < view.top) box.current.scrollTop -= view.top - row.top + 4;
+  }, [active]);
   const broken = new Set(problems.filter(({ warning }) => !warning).map(({ file }) => file));
 
   const list = (nodes: readonly TreeNode[], depth: number) => (
@@ -71,7 +80,7 @@ export default function FileTree({ paths, places, changed, problems, active, onO
   );
 
   return (
-    <nav aria-label="ファイル" className="overflow-y-auto py-1" style={{ height }}>
+    <nav ref={box} aria-label="ファイル" className="overflow-y-auto py-1" style={{ height }}>
       {list(tree, 0)}
     </nav>
   );

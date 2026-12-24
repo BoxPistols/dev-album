@@ -4,6 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import TimeBand from '@/features/nextjs/timeline/TimeBand';
+import { FIRST_BUILD, FIRST_EDIT, FIRST_TIMING } from '@/features/nextjs/samples/first';
 
 export default function WhatIsNextjs() {
   return (
@@ -24,7 +28,23 @@ export default function WhatIsNextjs() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">いつ、何が見えるか</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            同じ記事のページでも、HTMLをどこで、いつ作るかで、見えるまでの時間が変わります。作り方を選び、時間を進めて見比べます。
+          </p>
+          <TimeBand sample={FIRST_TIMING} />
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-2xl font-bold text-foreground mb-4">はじめの1行を書き換える</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            サーバーが画面を作り、ブラウザに届けるまでを、小さなお店のページで動かします。インストールは要りません。
+          </p>
+          <NextPlayground sample={FIRST_EDIT} />
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: なぜ React の次に Next.js なのか */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">なぜ React の次に Next.js なのか</h2>
@@ -33,7 +53,7 @@ export default function WhatIsNextjs() {
               ブラウザが JavaScript をダウンロードして実行するまで、画面には何も表示されません。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="課題ごとの、React + ViteとNext.jsの違い">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">
@@ -88,7 +108,7 @@ export default function WhatIsNextjs() {
               3つの主要な方式を、料理に例えて理解しましょう。
             </p>
 
-            <div className="grid gap-6 md:grid-cols-1 mb-6">
+            <div className="grid grid-cols-1 gap-6 mb-6">
               <div className="rounded-lg border border-border p-6">
                 <h3 className="text-lg font-bold text-foreground mb-2">SSR（Server-Side Rendering）</h3>
                 <p className="text-sm text-muted-foreground mb-3">リクエストごとにサーバーで HTML を生成</p>
@@ -183,6 +203,23 @@ export default async function Blog() {
                 <code>next: {'{'} revalidate {'}'}</code> を明示します。
               </p>
             </InfoBox>
+
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-3">3つの作り方を、1つのアプリで動かす</h3>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              上の3つのコードと同じ書き方のページを並べました。どのページが前もって作られ、いつ新しくなるかを、サーバーの記録と画面で確かめます。
+            </p>
+            <NextPlayground sample={FIRST_BUILD} />
+
+            <Quiz
+              question="ビルドのときに作ったお知らせのページがあります。公開したあとで、データベースのお知らせを1件増やしました。revalidateは書いていません。ページはどうなりますか？"
+              options={[
+                { label: 'もう一度作り直すまで、増える前のお知らせのまま表示される', correct: true },
+                { label: '次に開いた人から、増えたお知らせが表示される' },
+                { label: '60秒たつと、増えたお知らせが表示される' },
+                { label: 'ページが404になる' },
+              ]}
+              explanation="前もって作ったページは、できているHTMLをそのまま返します。データが変わったことは、作り直すまで画面に出ません。ときどき変わるページではrevalidateで作り直す間隔を決め、いつも最新が要るページでは、開かれるたびに作ります。"
+            />
           </section>
 
           {/* セクション 3: ファイルベースルーティング */}
@@ -277,6 +314,17 @@ export default function LikeButton() {
                 </ul>
               </div>
             </div>
+
+            <Quiz
+              question="商品のページを作ります。'use client'を付けるのは、どの部品ですか？"
+              options={[
+                { label: '押すと数が増える「カートに入れる」ボタン', correct: true },
+                { label: 'データベースから商品を読んで並べる一覧' },
+                { label: '商品の説明の文章' },
+                { label: 'すべての部品' },
+              ]}
+              explanation="押したときの処理や、数を覚えておくuseStateは、ブラウザで動かす必要があります。データを読む一覧や文章はサーバーで作れば足り、その分のJavaScriptはブラウザに届きません。"
+            />
           </section>
 
           {/* セクション 5: React + Vite との比較 */}
@@ -287,7 +335,7 @@ export default function LikeButton() {
               Next.js は React を置き換えるものではなく、React の上に構築されたフレームワークです。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="機能ごとの、React + ViteとNext.jsの違い">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

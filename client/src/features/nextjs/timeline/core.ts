@@ -1,4 +1,4 @@
-import type { BandPart, BandPlan, BandSample, Stage } from "./types";
+import type { BandMission, BandPart, BandPlan, BandSample, BandView, Stage } from "./types";
 
 /** その時刻の段階 */
 export const stageAt = ({ stages }: BandPart, time: number): Stage => stages.findLast(([from]) => from <= time)?.[1] ?? "idle";
@@ -24,6 +24,10 @@ export function stepTo({ moments }: BandPlan, time: number, direction: 1 | -1): 
   return next?.at ?? time;
 }
 
+/** いま新しく達成したミッションの名前 */
+export const newlySeen = (missions: readonly BandMission[], achieved: ReadonlySet<string>, view: BandView): string[] =>
+  missions.filter(({ id, done }) => !achieved.has(id) && done(view)).map(({ id }) => id);
+
 const VISIBLE: readonly Stage[] = ["fallback", "shown", "ready"];
 
 /** はじめて何かが見える時刻と、すべての部分が最後の段階（中身が見える・押せる）になる時刻 */
@@ -38,8 +42,14 @@ export function milestonesOf({ parts }: BandPlan): { seen: number; complete: num
 export const formatTime = (ms: number): string => `${(ms / 1000).toFixed(1)}秒`;
 
 /** 書き方の間違い。テストで、すべての見本にかける */
-export function checkBand({ length, plans }: BandSample): string[] {
+export function checkBand({ length, plans, missions = [] }: BandSample): string[] {
   const problems: string[] = [];
+  if (new Set(missions.map(({ id }) => id)).size !== missions.length) problems.push("ミッションの名前が重なっています");
+  for (const { id, done } of missions) {
+    if (done({ plan: plans[0].id, time: 0 })) problems.push(`${id}: はじめから達成しています`);
+    if (!plans.some((plan) => plan.moments.some(({ at }) => done({ plan: plan.id, time: at }))))
+      problems.push(`${id}: 段送りで止まる時刻では、達成できません`);
+  }
   for (const { id, parts, moments } of plans) {
     const times = moments.map(({ at }) => at);
     if (times[0] !== 0) problems.push(`${id}: はじめの説明（0ミリ秒）がありません`);

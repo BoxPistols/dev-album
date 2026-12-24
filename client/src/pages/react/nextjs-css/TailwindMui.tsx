@@ -4,6 +4,9 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { LIBRARY_BOUNDARY, TAILWIND_THEME } from '@/features/nextjs/samples/styling';
 
 export default function TailwindMui() {
   return (
@@ -27,10 +30,18 @@ export default function TailwindMui() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">クラスを足して、見た目を変える</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            Tailwind CSSは、サーバーの部品でもそのまま使えます。クラスとテーマの色を書き換え、画面と、ブラウザに届いた物を見比べます。
+          </p>
+          <NextPlayground sample={TAILWIND_THEME} />
+        </section>
+
+        <div className="space-y-12 mt-12">
           <InfoBox type="info" title="MUIのコード例はMUI v9の記法">
             <p>
-              このページのMUIのコード例はv9の記法で書いています。このページに実行プレビューはありません。
+              このページのMUIのコード例はv9の記法で書いています。このページの2つの枠はMUIを読み込まないので、MUIのコードは手元のプロジェクトで動かします。
               MUI入門・コンポーネント活用・カスタマイズの各ページのプレビューはMUI v5で動かしているので、Gridの書き方が異なります（このページは<code>{'<Grid size={{ xs: 12, md: 4 }}>'}</code>、プレビューは<code>{'<Grid item xs={12} md={4}>'}</code>）。
             </p>
           </InfoBox>
@@ -49,10 +60,11 @@ export default function TailwindMui() {
 npx create-next-app@latest my-app
 # ✔ Would you like to use Tailwind CSS? … Yes を選択
 
-# 既存プロジェクトに手動で追加する場合
-npm install tailwindcss @tailwindcss/postcss postcss
+# 既存プロジェクトに手動で追加する場合（既定のTurbopack）
+npm install -D tailwindcss @tailwindcss/turbopack
 
-# Tailwind v4 ではCSSファイルに@importを追加するだけでOK`}
+# --webpackでビルドする場合は、こちらを入れる
+npm install -D tailwindcss @tailwindcss/postcss`}
               language="bash"
               title="Tailwind CSS のインストール"
             />
@@ -66,18 +78,35 @@ npm install tailwindcss @tailwindcss/postcss postcss
   --color-primary: #3b82f6;
   --color-secondary: #8b5cf6;
   --font-sans: 'Inter', 'Noto Sans JP', sans-serif;
-}
+}`}
+              language="css"
+              title="globals.css"
+            />
 
-/* postcss.config.mjs */
-const config = {
-  plugins: {
-    "@tailwindcss/postcss": {},
+            <CodeBlock
+              code={`// next.config.ts - Turbopackで使う場合
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      '*.css': { loaders: ['@tailwindcss/turbopack'] },
+    },
   },
 };
-export default config;`}
-              language="css"
-              title="globals.css と PostCSS 設定"
+
+export default nextConfig;
+
+// postcss.config.mjs - --webpackでビルドする場合は、上の代わりにこちらを作る
+// export default { plugins: { '@tailwindcss/postcss': {} } };`}
+              language="tsx"
+              title="ビルドの設定"
             />
+
+            <p className="text-foreground/80 mt-4 mb-4 leading-relaxed">
+              create-next-appで作ると、上の設定は初めから入っています。16.5.3の既定では<code className="text-sm bg-muted px-1.5 py-0.5 rounded">postcss.config.mjs</code>は作られず、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code>にTurbopack用の設定が入ります。
+              以前のバージョンで作ったプロジェクトには、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">postcss.config.mjs</code>があることもあります。
+            </p>
 
             <CodeBlock
               code={`// app/layout.tsx - グローバルCSSを読み込む
@@ -356,6 +385,10 @@ export default theme;`}
                 テーマのファイルにも公式の手順どおり<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>を付けます。
               </p>
             </InfoBox>
+
+            <div className="mt-6">
+              <NextPlayground sample={LIBRARY_BOUNDARY} />
+            </div>
           </section>
 
           {/* セクション 4: MUI コンポーネントの使い方 */}
@@ -626,6 +659,33 @@ export default function PricingPage() {
                 App Router との相性も良く、現在の Next.js プロジェクトで最も人気のある選択肢の一つです。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="color変数に'red'を入れ、クラスの名前を`bg-${color}-600`と組み立てました。このクラスを使うのはここだけです。本番の画面で、背景はどうなりますか？"
+                options={[
+                  { label: '色が付かない', correct: true },
+                  { label: '赤い背景になる' },
+                  { label: 'ビルドがエラーで止まる' },
+                  { label: '黒い背景になる' },
+                ]}
+                explanation="Tailwindは、ビルドのときにファイルの文字を読み、見つけたクラスの分だけCSSを作ります。bg-red-600という文字がどこにも無いので、CSSが作られません。{ red: 'bg-red-600' }のように、クラスの名前をそのまま書いた一覧から選びます。"
+              />
+              <Quiz
+                question="app/page.tsxは、データを読むサーバーの部品です。MUIのButtonを押したら、ダイアログを開きたいです。どう書きますか？"
+                options={[
+                  { label: "Buttonとダイアログだけを、'use client'の別のファイルに分ける", correct: true },
+                  { label: "app/page.tsxの1行目に'use client'を書く" },
+                  { label: 'app/page.tsxで、ButtonのonClickに関数を渡す' },
+                  { label: "app/layout.tsxの1行目に'use client'を書く" },
+                ]}
+                explanation="押したときの処理を持つ所だけを分けると、ページはサーバーでデータを読めるままです。サーバーの部品から関数を渡すと、エラーになります。ページやlayoutに'use client'を付けると、そこで使っている部品もブラウザへ届く分に入ります。"
+              />
+            </div>
           </section>
         </div>
 

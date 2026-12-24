@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkBand, milestonesOf, momentAt, spansOf, stageAt, stepTo } from "./core";
+import { checkBand, milestonesOf, momentAt, newlySeen, spansOf, stageAt, stepTo } from "./core";
 import type { BandPlan, BandSample } from "./types";
 
 const plan: BandPlan = {
@@ -38,5 +38,15 @@ describe("時間の帯", () => {
     expect(checkBand(sample({}))).toEqual([]);
     expect(checkBand(sample({ moments: plan.moments.slice(0, 3) }))[0]).toContain("500ミリ秒の説明がありません");
     expect(checkBand(sample({ parts: [{ label: "a", stages: [[0, "server"]] }] }))[0]).toContain("ready");
+  });
+
+  it("ミッションは、見ている作り方と時刻で決まり、段送りで達成できない物を見つける", () => {
+    const at = (time: number) => ({ id: `t${time}`, text: "", done: (view: { time: number }) => view.time === time });
+    expect(newlySeen([at(100), at(300)], new Set(["t100"]), { plan: "p", time: 100 })).toEqual([]);
+    expect(newlySeen([at(100), at(300)], new Set(["t100"]), { plan: "p", time: 300 })).toEqual(["t300"]);
+    const sample = (missions: BandSample["missions"]): BandSample => ({ id: "s", title: "", lead: "", length: 1000, plans: [plan], missions });
+    expect(checkBand(sample([at(300)]))).toEqual([]);
+    expect(checkBand(sample([at(0)]))[0]).toContain("はじめから");
+    expect(checkBand(sample([at(250)]))[0]).toContain("達成できません");
   });
 });

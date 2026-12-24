@@ -2,7 +2,12 @@ import { expect, test, type FrameLocator, type Locator, type Page } from "@playw
 import AxeBuilder from "@axe-core/playwright";
 import { clockLabel } from "../client/src/features/nextjs/core/controls";
 import type { NextSample, Step } from "../client/src/features/nextjs/core/types";
+import { ENV_PUBLIC } from "../client/src/features/nextjs/samples/deploy";
+import { FIRST_BUILD, FIRST_EDIT, SETUP_FIRST_PAGE } from "../client/src/features/nextjs/samples/first";
+import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from "../client/src/features/nextjs/samples/layout";
+import { FINAL_REPAIR } from "../client/src/features/nextjs/samples/repair";
 import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
+import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/src/features/nextjs/samples/styling";
 
 // ============================================================
 // Next.jsの模擬環境（features/nextjs）
@@ -15,6 +20,13 @@ const ROUTING = "/react/nextjs-basics/routing";
 
 const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: ROUTING, samples: [ROUTING_FOLDERS, ROUTING_SLUG, ROUTING_LAYOUT, ROUTING_HOOKS] },
+  { path: "/react/nextjs-basics/what-is-nextjs", samples: [FIRST_EDIT, FIRST_BUILD] },
+  { path: "/react/nextjs-basics/project-setup", samples: [SETUP_FIRST_PAGE] },
+  { path: "/react/nextjs-basics/layout", samples: [LAYOUT_SHARED, LAYOUT_TEMPLATE, LAYOUT_ACTIVE] },
+  { path: "/react/nextjs-css/tailwind-mui", samples: [TAILWIND_THEME, LIBRARY_BOUNDARY] },
+  { path: "/react/nextjs-css/css-modules-sc", samples: [CSS_MODULES_SCOPE] },
+  { path: "/react/deploy/vercel", samples: [ENV_PUBLIC] },
+  { path: "/react/deploy/summary", samples: [FINAL_REPAIR] },
 ];
 
 interface Lab {
@@ -146,6 +158,19 @@ test("間違いは、ファイルと行番号・直し方・英語の原文で�
   await expect(box.locator("p[lang=en]")).toContainText("Event handlers cannot be passed to Client Component props");
   await editor(lab).fill("export default function Home() {\n  return <h1>題</h1\n}\n");
   await expect(box.getByText(/組み立てるときのエラー — app\/page.tsxの/)).toBeVisible();
+  await editor(lab).fill(before);
+  await expect(box.getByText("/ を開きました（200）")).toBeVisible();
+});
+
+test("Tailwindの}の閉じ忘れを、ファイルと行番号で知らせ、直すと消える", async ({ page }) => {
+  const lab = await openLab(page, "/react/nextjs-css/tailwind-mui", TAILWIND_THEME);
+  const { box, frame } = lab;
+  await expect(frame.getByRole("heading", { name: "会員の種類" })).toBeVisible();
+  await openFile(lab, "app/globals.css");
+  const before = await editor(lab).inputValue();
+  await editor(lab).fill(before.replace(/}\s*$/, ""));
+  await expect(box.getByText("組み立てるときのエラー — app/globals.cssの3行目")).toBeVisible();
+  await expect(box.locator("p[lang=en]")).toHaveText("Missing closing } at @theme");
   await editor(lab).fill(before);
   await expect(box.getByText("/ を開きました（200）")).toBeVisible();
 });

@@ -1,11 +1,8 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import type Original from "@/features/nextjs/NextPlayground";
+import { Tasks, withCode } from "@/export/stub-parts";
 
-/** 見本の文では、コードを`で囲んで書いている */
-const withCode = (text: string): ReactNode[] =>
-  text.split(/`([^`]+)`/).map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part));
-
-const languageOf = (path: string) => (/\.(css|json)$/.exec(path)?.[1] ?? "tsx");
+const languageOf = (path: string) => (path.startsWith(".env") ? "bash" : (/\.(css|json)$/.exec(path)?.[1] ?? "tsx"));
 
 // 模擬環境はブラウザの中でしか動かないので、書き出しでは、題名・ミッション・はじめのファイル・答えのファイルを残す
 export default function NextPlayground({ sample }: ComponentProps<typeof Original>) {
@@ -16,12 +13,7 @@ export default function NextPlayground({ sample }: ComponentProps<typeof Origina
         <strong>書き換えて動かす枠: {sample.title}</strong>
       </p>
       <p>{withCode(sample.lead)}</p>
-      <p>やってみる:</p>
-      <ul>
-        {sample.missions.map(({ id, text }) => (
-          <li key={id}>{withCode(text)}</li>
-        ))}
-      </ul>
+      <Tasks missions={sample.missions} />
       {Object.entries(sample.files).map(([path, code]) => (
         <div key={path}>
           <p>

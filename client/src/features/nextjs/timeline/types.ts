@@ -30,6 +30,21 @@ export interface BandPlan {
   moments: BandMoment[];
 }
 
+/** いま見ている作り方と時刻 */
+export interface BandView {
+  plan: string;
+  time: number;
+}
+
+/** 達成すると印が付く、短い手順。無くてもよい */
+export interface BandMission {
+  id: string;
+  /** 何をするか。`で囲むとコードの見た目になる */
+  text: string;
+  note?: string;
+  done: (view: BandView) => boolean;
+}
+
 export interface BandSample {
   id: string;
   title: string;
@@ -37,6 +52,7 @@ export interface BandSample {
   /** 帯の右端の時刻（ミリ秒）。0は、URLを開いた瞬間 */
   length: number;
   plans: BandPlan[];
+  missions?: BandMission[];
   /** 数字の前提や、本物との違い。1文 */
   note?: string;
 }

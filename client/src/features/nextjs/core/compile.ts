@@ -384,6 +384,34 @@ export function entryFiles(paths: readonly string[]): string[] {
   );
 }
 
+/** {と}の数が合わない所。閉じ忘れなら、そのまとまりの見出しを返す。余りなら、見出しはnull */
+export function unevenBrace(css: string): { heading: string | null; line: number } | null {
+  // コメントと文字列の中の括弧は数えない。行の位置を変えないように、空白へ置き換える
+  const bare = css.replace(/\/\*[\s\S]*?(\*\/|$)|"[^"\n]*"|'[^'\n]*'/g, (text) => text.replace(/[^\n]/g, " "));
+  const lineAt = (index: number) => bare.slice(0, index).split("\n").length;
+  const opened: number[] = [];
+  for (const { index, 0: brace } of bare.matchAll(/[{}]/g)) {
+    if (brace === "{") opened.push(index);
+    else if (opened.pop() === undefined) return { heading: null, line: lineAt(index) };
+  }
+  const last = opened.at(-1);
+  if (last === undefined) return null;
+  const start = Math.max(...["{", "}", ";"].map((mark) => bare.lastIndexOf(mark, last - 1))) + 1;
+  // すぐ上のコメントを見出しに入れないように、始まりはコメントを消した側で探す
+  const at = last - bare.slice(start, last).trimStart().length;
+  return { heading: css.slice(at, last).trim(), line: lineAt(at) };
+}
+
+/** 閉じ忘れで止まるのは、Tailwindが読むCSSだけ。ふつうのCSSは、終わりで閉じた物として読まれる（16.5.3で確かめた） */
+function checkCss(path: string, css: string): Problem[] {
+  const isTailwind = TAILWIND_IMPORT.test(css);
+  const uneven = unevenBrace(css);
+  if (!uneven || (uneven.heading !== null && !isTailwind)) return [];
+  const { heading, line } = uneven;
+  const message = heading !== null ? `Missing closing } at ${heading}` : isTailwind ? "Missing opening {" : "Parsing CSS source code failed";
+  return [makeProblem("css-brace", message, { file: path, line })];
+}
+
 const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
 
 export function compileProject(files: Files): CompiledApp {
@@ -396,6 +424,7 @@ export function compileProject(files: Files): CompiledApp {
   for (const [path, code] of Object.entries(files)) {
     const size = encoder.encode(code).length;
     const base = { path, directive: null, exports: [], deps: {}, size };
+    if (path.endsWith(".css")) problems.push(...checkCss(path, code));
     if (path.endsWith(".module.css")) {
       const { css, names } = scopeCss(code, path);
       modules.push({

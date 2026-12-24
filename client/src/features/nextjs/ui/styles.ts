@@ -13,3 +13,10 @@ export const FIELD =
 
 /** 中身が増えても枠の高さを変えない欄 */
 export const PANE = "min-w-0 overflow-hidden rounded-xl border border-border bg-card";
+
+/** 選んで起きたことの1文。1列に並ぶ幅では、操作のすぐ近くに見えるよう、画面の下に留める */
+export const NEWS =
+  "sticky bottom-3 z-10 min-h-26 rounded-lg border border-border bg-background p-3 pr-16 text-xs leading-relaxed text-foreground shadow-sm sm:min-h-18 sm:text-sm md:bottom-14 lg:static lg:pr-3 lg:shadow-none";
+
+/** NEWSと同じ列に付ける。Tabで進んだ先の操作が、画面の下に留めた文の後ろに隠れないようにする */
+export const NEWS_ROOM = "[&_:is(input,select,button)]:scroll-mb-48 lg:[&_:is(input,select,button)]:scroll-mb-20";

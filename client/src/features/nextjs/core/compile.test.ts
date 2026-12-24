@@ -6,6 +6,7 @@ import {
   placesOf,
   resolveImport,
   scopeCss,
+  unevenBrace,
 } from "./compile";
 
 const LAYOUT = `export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -310,6 +311,32 @@ it("CSS Modulesのクラス名を、ファイルごとの名前に変える", ()
   expect(Object.keys(names)).toEqual(["card", "title"]);
   expect(css).toContain(`.${names.card}:hover .${names.title}`);
   expect(css).toContain("1.5rem");
+});
+
+describe("CSSの波括弧", () => {
+  it("閉じ忘れた見出しと、余った}の行を示す", () => {
+    expect(unevenBrace('@import "tailwindcss";\n\n@theme {\n  --color-brand: teal;\n')).toEqual({ heading: "@theme", line: 3 });
+    expect(unevenBrace('@import "tailwindcss";\n\n/* ブランドの色 */\n@theme {\n  --color-brand: teal;\n')).toEqual({ heading: "@theme", line: 4 });
+    expect(unevenBrace('a[href="x"] {')).toEqual({ heading: 'a[href="x"]', line: 1 });
+    expect(unevenBrace(".a { color: red }\n.b { color: red }\n}")).toEqual({ heading: null, line: 3 });
+    expect(unevenBrace("{ color: red")).toEqual({ heading: "", line: 1 });
+    expect(unevenBrace("@media print { .a { color: red }")).toEqual({ heading: "@media print", line: 1 });
+  });
+
+  it("コメントと文字列の中の括弧は数えない", () => {
+    expect(unevenBrace('/* { */\n.a::before { content: "}" }')).toBeNull();
+    expect(unevenBrace("")).toBeNull();
+  });
+
+  it("閉じ忘れで止まるのは、Tailwindを読み込むCSSだけ", () => {
+    expect(problemsOf({ "app/globals.css": '@import "tailwindcss";\n@theme {\n  --color-brand: teal;' })).toEqual([
+      ["css-brace", "app/globals.css", 2],
+    ]);
+    expect(problemsOf({ "components/card.module.css": ".title {\n  color: teal;" })).toEqual([]);
+    expect(problemsOf({ "components/card.module.css": ".title {\n  color: teal;\n}\n}" })).toEqual([
+      ["css-brace", "components/card.module.css", 4],
+    ]);
+  });
 });
 
 it("空欄の残ったファイルを見つける", () => {

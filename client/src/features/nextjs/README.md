@@ -94,7 +94,7 @@ export default function Home() {
 | `clock` | 「10秒進める」のように、サーバーの時計を進めるボタン。キャッシュの期限を試す |
 | `note` | その見本に関係する、本物との違い。1文 |
 
-設定は、本物と同じくファイルに書く。`next.config.ts`は`cacheComponents`・`images.remotePatterns`・`images.domains`・`experimental.authInterrupts`だけを読む。`.env.local`は`NEXT_PUBLIC_`の付いた物だけがブラウザに届く。
+設定は、本物と同じくファイルに書く。`next.config.ts`は`cacheComponents`・`images.remotePatterns`・`images.domains`・`experimental.authInterrupts`だけを読む。`.env.local`は、`NEXT_PUBLIC_`の付いた物だけがブラウザで読める。付いていない物も、`"use client"`の部品の画面に書くと、サーバーが作る最初のHTMLに値が入る（16.5.3と同じ）。
 
 ## ミッションの判定
 
@@ -104,7 +104,7 @@ export default function Home() {
 |---|---|
 | `opened(state, "/about", "navigation")` | そのURLを開けた。3つ目を書くと、開き方（`"document"`は読み込み直し、`"navigation"`は画面の中の移動）まで見る |
 | `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
-| `currentLinks(state)` | `aria-current="page"`を付けたリンクの文字の並び |
+| `currentLinks(state)` | `aria-current`に`page`か`true`を付けたリンクの文字の並び |
 | `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
 | `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
@@ -163,8 +163,21 @@ import { RENDER_TIMING } from "@/features/nextjs/samples/timing";
 - 型は`timeline/types.ts`、例は`samples/timing.ts`（CSR・SSR・ストリーミング・SSGの4つ）
 - `parts`の`stages`は`[始まる時刻, 段階]`の並び。最後の段階は`shown`（見える）か`ready`（押せる）にする
 - 段階が変わる時刻には、`moments`に1文の説明を置く。抜けていると`samples.test.ts`が知らせる
+- `missions`（無くてもよい）には、見ている作り方と時刻で達成が決まる短い手順を書く。例は`samples/first.ts`
 - `prefers-reduced-motion`のときは、動かさずに説明のある時刻へ順に進む
 - 数字は説明のための例なので、`note`にそう書く
+
+## 書き換えない枠（setup・styling・deploy）
+
+模擬環境では動かせない題材に、本物の記録や決まりを使った枠を置いている。どれもpropsは無く、計算は純関数に分けて単体テストで見る。操作は`e2e/nextjs-labs.spec.ts`が見る。
+
+| 部品 | 中身 | もとにした物 |
+|---|---|---|
+| `setup/SetupLab` | create-next-appの質問に答えると、できるファイルの木と中身が変わる | `setup/scaffold.json`。`node scripts/build-next-scaffold.mjs <バージョン>`が、本物を答えの組み合わせごとに動かして書き出す |
+| `styling/StylingLab` | CSS Modules・Tailwind・styled-components・Emotionの、最初のHTMLと追加のJavaScript | `styling/methods.ts`。本番ビルドを動かした記録（日付とバージョンはファイルの先頭） |
+| `deploy/ReleaseLab` | push・マージ・環境変数・再デプロイ・ロールバックで変わる画面 | `deploy/releases.ts`。vercel.com/docsの決まり |
+
+記録を使う枠は、画面にバージョンと「この枠の中でビルドしていない」ことを書く。
 
 ## 中身の作り
 
