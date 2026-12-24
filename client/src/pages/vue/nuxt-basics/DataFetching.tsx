@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  dataFetchingExercise,
+  dataFetchingSample,
+} from "@/features/vue/samples/nuxt";
 
 const apiComparison = [
   {
@@ -71,6 +77,13 @@ export default function DataFetching() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={dataFetchingSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               useFetch の SSR データフロー
@@ -230,6 +243,13 @@ const { data: results, pending } = await useFetch('/api/search', {
   </ul>
 </template>`}
             />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={dataFetchingExercise} />
           </section>
 
           {/* useAsyncData */}

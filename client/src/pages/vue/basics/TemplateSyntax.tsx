@@ -7,6 +7,12 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  templateSyntaxExercise,
+  templateSyntaxSample,
+} from "@/features/vue/samples/template-syntax";
 
 const directives = [
   {
@@ -81,6 +87,13 @@ export default function TemplateSyntax() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={templateSyntaxSample} />
+          </section>
+
           {/* 対応表 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -403,6 +416,13 @@ const profile = ref({ name: 'Hana', role: 'engineer' })
                 <code>map()</code> + <code>key</code> でも同じ注意点です。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={templateSyntaxExercise} />
           </section>
 
           {/* Quiz 2 */}

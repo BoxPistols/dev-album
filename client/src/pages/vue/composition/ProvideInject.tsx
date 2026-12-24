@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  provideInjectExercise,
+  provideInjectSample,
+} from "@/features/vue/samples/provide-inject";
 
 const reactMap = [
   {
@@ -75,6 +81,13 @@ export default function ProvideInject() {
         <div className="space-y-12 mt-8">
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={provideInjectSample} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               provide / inject で Props ドリリングを回避
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -138,6 +151,13 @@ const message = inject('message', '既定のあいさつ')
               が祖先に存在しないときに使われるため、
               コンポーネントを単体で使った テストや再利用がしやすくなります。
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={provideInjectExercise} />
           </section>
 
           {/* React 対応 */}

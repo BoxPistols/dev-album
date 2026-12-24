@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  lifecycleExercise,
+  lifecycleSample,
+} from "@/features/vue/samples/lifecycle";
 
 const hooks = [
   {
@@ -108,6 +114,13 @@ export default function Lifecycle() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={lifecycleSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               コンポーネントのライフサイクル
@@ -324,6 +337,13 @@ onUnmounted(() => {
               <code>ref</code> を更新しようとして例外になることもあります。
               「登録したら同じ場所で解除を書く」を癖にすると安全です。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={lifecycleExercise} />
           </section>
 
           {/* その他のフック */}

@@ -18,6 +18,7 @@ import { SECURITY_SOURCES } from "./sources-security";
 import { STACK_SOURCES } from "./sources-stack";
 import { THREEJS_SOURCES } from "./sources-threejs";
 import { UX_DESIGN_SOURCES } from "./sources-ux-design";
+import { VUE_SOURCES } from "./sources-vue";
 
 /** 出典のうち、画面に出す項目 */
 export type DisplaySource = Pick<
@@ -54,6 +55,7 @@ function buildPageSources(): PageSourceData {
     ...API_SOURCES,
     ...THREEJS_SOURCES,
     ...UX_DESIGN_SOURCES,
+    ...VUE_SOURCES,
   ].flatMap((source) =>
     source.usedBy?.length
       ? [{ source: toDisplay(source), pages: source.usedBy }]

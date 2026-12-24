@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import VuePlayground from "@/features/vue/VuePlayground";
+import { setupSample } from "@/features/vue/samples/setup";
 
 const projectFiles = [
   {
@@ -57,6 +59,13 @@ export default function Setup() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={setupSample} />
+          </section>
+
           {/* プロジェクト作成 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

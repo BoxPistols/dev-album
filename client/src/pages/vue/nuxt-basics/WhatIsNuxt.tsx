@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VuePlayground from "@/features/vue/VuePlayground";
+import { whatIsNuxtSample } from "@/features/vue/samples/nuxt";
 
 const features = [
   {
@@ -73,6 +75,13 @@ export default function WhatIsNuxt() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={whatIsNuxtSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Nuxt 4 のディレクトリ構成

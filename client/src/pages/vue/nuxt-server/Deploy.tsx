@@ -8,6 +8,7 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import RuntimeConfigLab from "@/features/vue/nuxt/RuntimeConfigLab";
 
 const buildModes = [
   {
@@ -77,6 +78,13 @@ export default function Deploy() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <RuntimeConfigLab />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ビルドからデプロイまでの流れ

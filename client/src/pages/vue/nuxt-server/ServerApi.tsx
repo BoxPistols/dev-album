@@ -9,6 +9,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  serverApiExercise,
+  serverApiSample,
+} from "@/features/vue/samples/nuxt";
 
 const h3Utils = [
   {
@@ -93,6 +99,13 @@ export default function ServerApi() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={serverApiSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               server/api を BFF にした CORS 回避
@@ -256,6 +269,13 @@ export default defineEventHandler(async (event) => {
               のユーティリティです。やはり自動インポートされるため import
               は要りません。
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={serverApiExercise} />
           </section>
 
           {/* useFetch で叩く側 */}

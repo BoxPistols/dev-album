@@ -8,6 +8,7 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import PageRouteLab from "@/features/vue/nuxt/PageRouteLab";
 
 const routeMap = [
   {
@@ -75,6 +76,13 @@ export default function RoutingLayouts() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <PageRouteLab />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ファイル名からルートへの対応

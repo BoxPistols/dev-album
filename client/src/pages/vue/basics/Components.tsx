@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  componentsExercise,
+  componentsSample,
+} from "@/features/vue/samples/components";
 
 const sfcBlocks = [
   {
@@ -60,6 +66,13 @@ export default function Components() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={componentsSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               コンポーネントと slot の関係
@@ -391,6 +404,13 @@ import Card from './components/Card.vue'
               <strong>render props</strong>
               に相当します（発展トピックとして公式ドキュメントを参照してください）。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={componentsExercise} />
           </section>
 
           {/* 分割の考え方 */}

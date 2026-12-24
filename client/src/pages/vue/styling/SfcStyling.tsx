@@ -7,6 +7,12 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  sfcStylingExercise,
+  sfcStylingSample,
+} from "@/features/vue/samples/sfc-styling";
 
 const stylingApproaches = [
   {
@@ -82,6 +88,13 @@ export default function SfcStyling() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={sfcStylingSample} />
+          </section>
+
           {/* 全体像 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -245,6 +258,13 @@ import BaseInput from './BaseInput.vue'
               では届かないが、どうしても親から微調整したい」
               ケースの最終手段と捉えるのが安全です。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={sfcStylingExercise} />
           </section>
 
           {/* Quiz 1 */}

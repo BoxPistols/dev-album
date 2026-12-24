@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  latestFeaturesExercise,
+  latestFeaturesSample,
+} from "@/features/vue/samples/latest-features";
 
 // React 概念との対応表（移行者向けに再掲）
 const reactMapping = [
@@ -114,6 +120,13 @@ export default function LatestFeatures() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={latestFeaturesSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               マニュアル全体の地図
@@ -250,6 +263,13 @@ const model = defineModel<string>()
               React で言えば「value と onChange を毎回ペアで配線していたのが、1
               つの双方向ハンドルになった」イメージです。
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={latestFeaturesExercise} />
           </section>
 
           {/* useId / useTemplateRef / onWatcherCleanup */}

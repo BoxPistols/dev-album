@@ -8,6 +8,12 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import {
+  composablesExercise,
+  composablesSample,
+} from "@/features/vue/samples/composables";
 
 const conventions = [
   {
@@ -72,6 +78,13 @@ export default function Composables() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={composablesSample} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Composables による再利用
@@ -184,6 +197,13 @@ const { x, y } = useMouse()
               全コンポーネントで状態を共有したい場合は、composable ではなく
               Pinia（ストア）を使います。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={composablesExercise} />
           </section>
 
           {/* 引数を取る composable */}

@@ -8,6 +8,9 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import VueChallenge from "@/features/vue/VueChallenge";
+import VuePlayground from "@/features/vue/VuePlayground";
+import { piniaExercise, piniaSample } from "@/features/vue/samples/pinia";
 
 const storeParts = [
   {
@@ -76,6 +79,13 @@ export default function Pinia() {
         <div className="space-y-12 mt-8">
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
+              まず触ってみる
+            </h2>
+            <VuePlayground sample={piniaSample} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Pinia の単方向データフロー
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -102,12 +112,14 @@ export default function Pinia() {
               で「Pinia」を選んでいれば設定済みです。後から追加する場合は
               <code>pinia</code> をインストールし、
               <code>createPinia()</code> を <code>app.use()</code> に渡します。
+              Pinia 4では、開発者ツールとの連携に使う
+              <code>@vue/devtools-api</code>も、いっしょに入れます。
             </p>
 
             <CodeBlock
               language="bash"
               title="Pinia を追加する"
-              code={`npm install pinia`}
+              code={`npm install pinia @vue/devtools-api`}
             />
 
             <CodeBlock
@@ -352,6 +364,13 @@ export const useUserStore = defineStore('user', () => {
               コンポーネントで <code>useUserStore()</code> を呼んでも、同じ
               state を共有できます。
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              空欄を埋めて確かめる
+            </h2>
+            <VueChallenge exercise={piniaExercise} />
           </section>
 
           {/* Quiz 2 */}
