@@ -91,7 +91,7 @@ export default function VersionBoard() {
         書き直す前に戻す
       </button>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Next.jsを動かした結果ではなく、公式の移行の手引き、14.2・15.5・16.0の配布物、小さなアプリの実行で確かめた内容を並べた表です。
+        ここでNext.jsを動かしているのではなく、公式の移行の手引き、14.2・15.5・16.0の配布物、小さなアプリの実行で確かめた内容を並べた表です。
       </p>
     </LabFrame>
   );
