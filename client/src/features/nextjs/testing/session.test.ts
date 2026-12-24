@@ -352,11 +352,15 @@ describe("画面が、いまのURLとコードの物に替わるまで", () => {
     expect(state().stale).toBe(true);
   });
 
-  it("ビルドの間は、前のビルドの画面が動いても待つ", () => {
+  it("ビルドの間は、前のビルドの画面が動いても待つ。その画面で起きた間違いも足さない", () => {
     const { session, pages, opened, state } = shown({ mode: "production" });
+    const problem = { code: "unknown", phase: "browser", title: "", message: "前のコード", hint: "" } as const;
+    pages[0].receive({ type: "problem", problem });
+    expect(state().problems).toEqual([problem]);
     session.build(edited);
     pages[0].receive(snapshot(opened[0].entry, "動き続ける画面"));
-    expect(state().stale).toBe(true);
+    pages[0].receive({ type: "problem", problem });
+    expect(state()).toMatchObject({ stale: true, problems: [] });
   });
 });
 

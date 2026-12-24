@@ -195,11 +195,6 @@ export class LabSession {
     if (!same) this.set({ problems: [...problems, problem] });
   }
 
-  /** 動かして見つかった間違いを足す。組み立てられないコードの間は、前のコードが動いているので、いまのコードの間違いに混ぜない */
-  private addRuntimeProblem(problem: Problem): void {
-    if (this.running === this.app) this.addProblem(problem);
-  }
-
   /** 画面を作り直すリクエストを送るときと、履歴で戻る・進むとき、前の画面で起きた間違いを片付ける。作り直した画面でも起きれば、返事といっしょにまた届く */
   private forgetProblems(via: RequestVia): void {
     if (via !== "navigation" && via !== "action") return;
@@ -386,7 +381,8 @@ export class LabSession {
         });
         break;
       case "problem":
-        this.addRuntimeProblem(message.problem);
+        // 組み立てられないコードの間は、前のコードで起きた間違いを、いまのコードの間違いに混ぜない
+        if (this.running === this.app) this.addProblem(message.problem);
         break;
       case "api": {
         // 返事を待つ間にサーバーを作り直しても、番号は同じ所から始まる。頼んだサーバーにだけ返す
@@ -670,7 +666,8 @@ export class LabSession {
         this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated }].slice(-100) });
         break;
       case "problem":
-        this.addRuntimeProblem(message.problem);
+        // ビルドが終わるまでは、サーバーが新しいコードで動いていても、画面は前のコードのまま
+        if (this.shown === this.app) this.addProblem(message.problem);
         break;
       case "console":
         this.note("console", message.text);
