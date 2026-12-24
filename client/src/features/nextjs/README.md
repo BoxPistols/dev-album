@@ -98,7 +98,7 @@ export default function Home() {
 
 ## ミッションの判定
 
-`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
+`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。`state.stale`が`true`の間（URLが変わったりコードを書き換えたりしてから、その画面に替わるまで）は、`text`・`html`・`title`は空で届く。`next build`の見本では、書き換えただけでは画面もサーバーも前のままなので、ビルドするまで空にならない。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
 
 | 関数 | 意味 |
 |---|---|
@@ -106,20 +106,29 @@ export default function Home() {
 | `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
 | `currentLinks(state)` | `aria-current`に`page`か`true`を付けたリンクの文字の並び |
 | `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
-| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
+| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う。`state.stale`の間は空になる（`ran`は`false`） |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
+| `broken(state)` | 直すまで動かない間違いか、既定のエラーの画面が出ている。`key`の付け忘れなどの注意は数えない |
+| `wordsIn(html)` | HTMLに書いてある文字。途中を`<strong>`などで囲んでも読めるように、空白を外してある |
+| `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
+| `firstShown(state)` | 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身も隠れた形で届くので、届いたHTMLをそのまま調べない |
+| `firstOutside(state)` | そのうち、待っている`Suspense`の外にある分。`fallback`に書いた物は含まない |
+| `comesFirst(state, /早い文字/, /遅い文字/)` | あとから届く中身のうち、1つ目が先に画面へ入った。見出しは境界の外に書くこともあるので、APIの返事の値で見る。文字は、空白を外して比べる。同じ`Suspense`の中で待ったときは、`false`になる |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
 
-`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
 
-文のとおりに操作する前に達成しないように、次の3つを確かめる。
+文のとおりに操作する前に達成しないように、次の4つを確かめる。
 
 - ファイルを書き換えると、いまのURLが読み込み直される。「書き換えてから、リンクを押す」ミッションでは、`state.visits.at(-1)?.via`も見る
 - `clicked` `opened` `logged`は、それまでの記録をすべて見る。前のミッションで押したボタンや、直す前のコードで押したボタンでも満たす。押した結果の文字か、`state.clicks.at(-1)`と`lastRequest`で見分ける
+- 404とエラーの画面にも、見出しと題がある。書き換えた見出しを見るときは、`state.url`と`state.status`も見る
 - 押した知らせは、サーバーの返事より先に届く。「〜が出ていない」だけを条件にすると、返事を待つ間に達成する。返事が来てから出る文字を条件にする
+
+正しく書いたのに達成しないことが無いように、ミッションの文で決めていない文言は条件にしない。`loading.tsx`や`not-found.tsx`の文は、書く人が決める。元からある文字が消えたことや、そのファイルがあって、上のリンクが残っていることで見る。`state.delivered.browserRuns`は、中身を別のファイルに置くと数えない。`not-found.tsx`は、どのページを開いても先に作られるので、`ran`だけでは、画面に出たかを見分けられない。
 
 `steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
 
@@ -156,7 +165,7 @@ CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`�
 
 これらを題材にするときは、コードを読む形のままにするか、結果だけをまねた小さな図にする。
 
-止められない物: ブラウザの部品の無限ループは、ページごと固まる。答えのコードと候補のコードに、終わらない繰り返しを入れない。サーバーの部品の無限ループは、数秒で止めて知らせる。
+止められない物: ブラウザの部品の無限ループは、ページごと固まることがある（枠を別のプロセスに分けるかは、ブラウザが決める）。答えのコードと候補のコードに、終わらない繰り返しを入れない。サーバーの部品の無限ループは、数秒で止めて知らせる。
 
 ## 時間の帯（TimeBand）
 

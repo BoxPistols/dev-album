@@ -34,6 +34,8 @@ export interface RouterState {
   segs: PayloadSegment[];
   /** 前もって作っている画面か。URLの?より後ろは、開かれるまで決まらない */
   isPrerender?: boolean;
+  /** どの移動で出す画面か。サーバーでは使わない */
+  entry?: string;
 }
 
 export const stateOf = (payload: RoutePayload, prev?: RouterState): RouterState => ({
@@ -62,6 +64,8 @@ export interface ClientEnv {
   fallback: () => Fallback | null;
   /** 状態を外から変える手段を受け取る。サーバーでは呼ばれない */
   onRouter?: (set: (next: RouterState) => void) => void;
+  /** 画面が替わり終わった。サーバーでは呼ばれない */
+  onShown?: (state: RouterState) => void;
   /** refreshで取り直している途中なら、新しい木を画面に渡し終えるまでの約束。サーバーでは呼ばれない */
   refreshing?: () => Promise<void> | null;
   onProblem: (problem: Problem) => void;
@@ -252,6 +256,7 @@ export function createClientParts(env: ClientEnv) {
   function Router({ initial }: { initial: RouterState }) {
     const [state, setState] = React.useState(initial);
     if (!env.isServer) env.onRouter?.(setState);
+    React.useEffect(() => env.onShown?.(state), [state]);
     const { segs, url } = state;
     const path = pathOf(url);
     return h(

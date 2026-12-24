@@ -62,7 +62,7 @@ React Routerは`scripts/build-react-router.mjs`が`client/public/vendor/`に書�
 - 余白や、いまいるページのリンクの太字などは、枠が足している見た目（`features/nextjs/ui/base-css.ts`）。ミッションの文で見た目に触れるときは、見本のCSSに書くか、枠の見た目だと断る
 - `src/main.tsx`は、Viteのひな形にある`StrictMode`で囲まない。手元の開発では`useEffect`の通信が2回起きることを、APIの枠に書く
 - 型の間違いは調べない。`vite build`や`tsc`の結果とは異なることがある
-- ブラウザの部品の無限ループは、ページの操作も止める（ほかのプレビューと同じ）
+- ブラウザの部品の無限ループは、ページの操作も止めることがある（Next.jsの枠と同じ）
 
 ## 出力
 - 正常系: 画面、移動の説明、通信の一覧、ミッションの印

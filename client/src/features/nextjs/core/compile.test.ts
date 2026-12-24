@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   compileProject,
   filesWithBlank,
@@ -279,6 +279,38 @@ export async function page(user, list, open) {
       codeOf("lib/data.ts", `export function make() {\n  const $args = "A";\n  return async () => { "use cache"; return $args; };\n}`) ?? {};
     expect(code).toContain(`((...$args$)=>$cache("lib/data.ts#anonymous$0",[[$args],...$args$],()=>(`);
     expect(code).toContain(")(...$args$)))");
+  });
+
+  const argsNameFor = (body: string) =>
+    /\(\.\.\.(\$args\$*)\)=>/.exec(
+      codeOf("lib/data.ts", `export function make(a) {\n${body}\n  return async () => { "use cache"; return a; };\n}`)?.code ?? "",
+    )?.[1];
+
+  it.each([
+    ["書かれていない", "", "$args"],
+    ["$だけが並ぶ", "$$$.args;", "$args"],
+    ["いちばん長い並びが先にある", "$args$$; $args;", "$args$$$"],
+    ["いちばん長い並びが後にある", "$args; $args$$;", "$args$$$"],
+    ["続きが別の文字になる", "$args$1; $args_;", "$args$$"],
+    ["名前の途中と、文字列の中にある", `my$args$; "$args$$";`, "$args$$$"],
+    ["すき間なく続く", "$args$args$$;", "$args$$$"],
+  ])("くるむときに足す引数の名前は、いちばん長い並びより1つだけ長い（%s）", (_, body, name) => {
+    expect(argsNameFor(body)).toBe(name);
+  });
+
+  it("足す引数の名前を探す回数は、$の並びが長くなっても増えない", () => {
+    const includes = vi.spyOn(String.prototype, "includes");
+    const searches = (length: number) => {
+      includes.mockClear();
+      const written = `$args${"$".repeat(length)}`;
+      expect(argsNameFor(`${written};`) === `${written}$`).toBe(true);
+      return includes.mock.calls.length;
+    };
+    try {
+      expect(searches(40_000)).toBe(searches(10));
+    } finally {
+      includes.mockRestore();
+    }
   });
 
   it("'use cache'の関数を、残す仕組みでくるむ", () => {

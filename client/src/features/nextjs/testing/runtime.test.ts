@@ -49,7 +49,7 @@ export default function Counter({ start }: { start: number }) {
     expect(l.state().delivered.hydratedAt).toBeGreaterThan(0);
     await l.run({ click: "3回" });
     expect(l.state().text).toContain("4回");
-    expect(l.state().clicks).toEqual([{ text: "3回", hydrated: true }]);
+    expect(l.state().clicks).toEqual([{ text: "3回", hydrated: true, failing: false }]);
   });
 });
 

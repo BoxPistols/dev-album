@@ -1,6 +1,6 @@
 import type { NextSample } from "../core/types";
 import { navLayout, ROOT_LAYOUT, swap } from "./bookshop";
-import { clicked, failed, logged, opened, said } from "./judge";
+import { clicked, failed, logged, opened, runsOn, said } from "./judge";
 import { firstHtml } from "./requests";
 
 const LIKE_BUTTON = `"use client";
@@ -79,7 +79,7 @@ export const books = [
       id: "to-server",
       text: "`components/book-list.tsx`の1行目の`\"use client\"`を消し、届いたファイルが減ることを見る",
       note: "画面は同じまま、`book-list.tsx`と`lib/books.ts`がサーバーに残りました。仕入れの値段（`cost`）も、ブラウザには届きません。",
-      done: (state) => state.places["components/book-list.tsx"] === "server" && said(state, "夜の動物園") && !state.delivered.clientFiles.includes("lib/books.ts"),
+      done: (state) => runsOn(state, "components/book-list.tsx", "server") && said(state, "夜の動物園") && !state.delivered.clientFiles.includes("lib/books.ts"),
       steps: [{ reload: true }],
     },
     {
@@ -236,7 +236,7 @@ export const RSC_SECRET: NextSample = {
       id: "props",
       text: "`getSales()`を`app/page.tsx`で呼び、`<SalesPanel sales={…} />`のように、結果だけを渡す",
       note: "ブラウザに届くのは、売上の数だけです。`lib/sales.ts`は、サーバーだけで動くファイルに変わりました。",
-      done: (state) => state.places["lib/sales.ts"] === "server" && said(state, "482000円"),
+      done: (state) => runsOn(state, "lib/sales.ts", "server") && said(state, "482000円"),
       steps: [
         {
           edit: {

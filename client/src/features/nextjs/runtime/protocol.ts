@@ -48,7 +48,7 @@ export type ToServer =
   | { type: "abort"; id: string }
   | { type: "reply"; id: string; status: number; json: unknown }
   | { type: "failed"; id: string }
-  | { type: "build" }
+  | { type: "build"; id: number }
   | { type: "clock"; seconds: number }
   | { type: "ping"; id: number };
 
@@ -75,7 +75,7 @@ export type FromServer =
   | { type: "problem"; problem: Problem }
   | { type: "delivered"; id: string; files: string[] }
   | { type: "api"; id: string; method: string; url: string; body: unknown }
-  | { type: "built"; rows: BuildRow[]; ok: boolean }
+  | { type: "built"; id: number; rows: BuildRow[]; ok: boolean }
   | { type: "pong"; id: number }
   /** Reactのファイルを読み込めなかった。枠の外側が送る */
   | { type: "crashed" };
@@ -100,12 +100,13 @@ export type FromPage =
   /** ページを丸ごと読み込み直す */
   | { type: "load"; url: string; replace?: boolean }
   /** 画面を読み込み直さずにURLが変わった */
-  | { type: "moved"; url: string; replace: boolean; entry: string; status: number }
+  | { type: "moved"; url: string; replace: boolean; from: string; entry: string; status: number }
   | { type: "history"; delta: number }
   | { type: "status"; status: number }
   | { type: "hydrated" }
   | { type: "ran"; file: string }
-  | { type: "snapshot"; html: string; text: string; title: string }
+  /** 画面を写した物。entryは、どの移動で出した画面か */
+  | { type: "snapshot"; entry: string; html: string; text: string; title: string }
   | { type: "click"; text: string; hydrated: boolean }
   | { type: "problem"; problem: Problem }
   | { type: "console"; text: string }
@@ -117,6 +118,7 @@ export type ToPage =
   | { type: "flight"; id: string; text: string }
   | { type: "end"; id: string }
   | { type: "reply"; id: string; status: number; json: unknown }
+  /** APIかサーバーに届かなかったか、返事の途中で切れた。理由は、枠の外側が知らせる */
   | { type: "failed"; id: string }
   /** 模擬環境が足した見た目を替える */
   | { type: "look"; css: string }

@@ -21,13 +21,13 @@ export const config = {
 const GUARD_FILLED = swap(GUARD, ["___", "!session"]);
 const GUARD_DONE = swap(GUARD_FILLED, ['"/dashboard"', '"/dashboard/:path*"']);
 
-/** そのURLへのリクエストを、proxyが/loginへ回したか */
-const turnedAway = (state: LabState, from: string) =>
+/** そのURLへのリクエストを、proxyがほかのURLへ回したか */
+const turnedAway = (state: LabState, from: string, to = "/login") =>
   state.log.some(
     (entry) =>
       entry.kind === "proxy" &&
       entry.text === "redirect" &&
-      entry.url === "/login" &&
+      entry.url === to &&
       state.log.some((request) => request.id === entry.request && request.url === from),
   );
 
@@ -158,7 +158,7 @@ export const PROXY_REWRITE: NextSample = {
       id: "redirect",
       text: "「古いURL」を押し、URLの欄が`/news`に変わることを見る",
       note: "ブラウザに「`/news`へ行ってください」と返し、ブラウザが改めて`/news`を開きました。リクエストは2回です。",
-      done: (state) => state.url === "/news" && said(state, "今月のお知らせ"),
+      done: (state) => turnedAway(state, "/old-news", "/news") && state.url === "/news" && said(state, "今月のお知らせ"),
       steps: [{ edit: { [PROXY]: MOVE } }, { click: "古いURL" }],
     },
     {

@@ -1,6 +1,6 @@
-import type { LabState, NextSample } from "../core/types";
+import type { LabState, LogEntry, NextSample } from "../core/types";
 import { ROOT_LAYOUT, swap } from "./bookshop";
-import { clicked, lastRequest, logged, said } from "./judge";
+import { clicked, lastRequest, said } from "./judge";
 
 const ACTIONS = "app/actions.ts";
 const ADD_ACTION = `"use server";
@@ -19,6 +19,11 @@ const ADD_AND_REFRESH = swap(
 );
 
 const byAction = (state: LabState) => lastRequest(state)[0]?.via === "action";
+/** いちばん新しい、送信の行。先に別の書き方を試した記録は入れない */
+function lastSent({ log }: LabState): LogEntry[] {
+  const head = log.findLast(({ kind, via }) => kind === "request" && via === "action");
+  return head ? log.filter(({ request }) => request === head.id) : [];
+}
 const refreshed = (state: LabState) => lastRequest(state).some(({ kind }) => kind === "revalidate");
 
 /** フォームから足し、一覧を作り直す */
@@ -62,8 +67,8 @@ export const tasks: string[] = ["棚を整える"];
       done: (state) =>
         clicked(state, "足す") &&
         lastRequest(state)[0]?.via === "document" &&
-        !logged(state, ({ kind }) => kind === "revalidate") &&
-        logged(state, ({ kind }) => kind === "action"),
+        lastSent(state).some(({ kind }) => kind === "action") &&
+        !lastSent(state).some(({ kind }) => kind === "revalidate"),
       steps: [
         { edit: { [ACTIONS]: ADD_ACTION } },
         { fill: "仕事", value: "値札を作る" },

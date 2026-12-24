@@ -143,6 +143,7 @@ describe("ビルドする", () => {
   const receive = (message: FromServer) => act(async () => server.receive(message));
   const sent = <T extends ToServer["type"]>(type: T) =>
     (server.sent as ToServer[]).filter((message): message is Extract<ToServer, { type: T }> => message.type === type);
+  const finish = () => receive({ type: "built", id: sent("build").at(-1)?.id ?? 0, rows: [], ok: true });
 
   it("書き換えた直後に押しても、書き換えた分をビルドする", async () => {
     render(
@@ -151,7 +152,7 @@ describe("ビルドする", () => {
       </ThemeProvider>,
     );
     await receive({ type: "configured", images: { remotePatterns: [] }, env: {} });
-    await receive({ type: "built", rows: [], ok: true });
+    await finish();
     fireEvent.change(editor("app/news/page.tsx"), { target: { value: page("Edited") } });
     expect(screen.getByText(/コードが変わりました/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "ビルドする" }));
@@ -161,7 +162,7 @@ describe("ビルドする", () => {
     // ビルドの間に書き換えた分は、終わっても「まだ反映されていない」と分かる
     fireEvent.change(editor("app/news/page.tsx"), { target: { value: page("Later") } });
     await act(() => vi.advanceTimersByTimeAsync(1000));
-    await receive({ type: "built", rows: [], ok: true });
+    await finish();
     expect(sent("build")).toHaveLength(2);
     expect(screen.getByText(/コードが変わりました/)).toBeInTheDocument();
   });

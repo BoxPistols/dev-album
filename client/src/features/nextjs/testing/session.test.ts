@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LabSession } from "../core/session";
 import type { NextSample } from "../core/types";
+import type { PageConfig } from "../runtime/browser";
 import type { FromPage, FromServer, ToPage, ToServer } from "../runtime/protocol";
 
 /** 進行役だけを、手で返事をするサーバーと画面につないで動かす。作り直したサーバーや、届くのが遅れた返事を試す */
@@ -24,6 +25,7 @@ interface Page {
 function start(rest: Partial<NextSample> = {}) {
   const servers: Server[] = [];
   const pages: Page[] = [];
+  const opened: PageConfig[] = [];
   const session = new LabSession(
     { id: "test", title: "", lead: "", files, missions: [], answer: {}, ...rest },
     {
@@ -33,7 +35,8 @@ function start(rest: Partial<NextSample> = {}) {
         servers.push(server);
         return { send: (message) => server.sent.push(message), close: () => (server.closed = true) };
       },
-      openPage: (_, receive) => {
+      openPage: (config, receive) => {
+        opened.push(config);
         const page: Page = { sent: [], receive };
         pages.push(page);
         return { send: (message) => page.sent.push(message), close: () => {} };
@@ -41,7 +44,7 @@ function start(rest: Partial<NextSample> = {}) {
     },
   );
   session.start();
-  return { session, servers, pages, state: session.getState };
+  return { session, servers, pages, opened, state: session.getState };
 }
 
 const CONFIGURED: FromServer = { type: "configured", images: { remotePatterns: [] }, env: {} };
@@ -112,6 +115,52 @@ describe("サーバーを作り直したとき", () => {
   });
 });
 
+describe("組み立てられないファイルに書き換えたとき", () => {
+  const BUTTON = "components/button.tsx";
+  const client = {
+    "app/layout.tsx": files["app/layout.tsx"],
+    "app/page.tsx": `import { Button } from "@/components/button";\nexport default function Home() { return <Button />; }`,
+    [BUTTON]: `"use client";\nimport { label } from "@/lib/label";\nexport function Button() { return <button>{label}</button>; }`,
+    "lib/label.ts": `export const label = "押す";`,
+  };
+  const broken = { ...client, [BUTTON]: `"use client";\nexport function Button() { return <button>押す; }` };
+
+  it("届いたファイルの一覧は、画面を動かしているコードで調べる", () => {
+    const { session, servers, state } = start({ files: client });
+    servers[0].receive(CONFIGURED);
+    const [{ id }] = requests(servers[0]);
+    session.setFiles(broken);
+    servers[0].receive({ type: "delivered", id, files: [BUTTON] });
+    expect(state().delivered.clientFiles).toEqual([BUTTON, "lib/label.ts"]);
+    // ファイルの一覧の印も、動いているコードのまま
+    expect(state().places).toMatchObject({ [BUTTON]: "browser", "lib/label.ts": "browser" });
+  });
+
+  it("見つからないファイルをimportしている間も、印は前のまま。前の画面で起きた間違いは足さない", () => {
+    const { session, servers, pages, state } = start({ files: client });
+    servers[0].receive(CONFIGURED);
+    session.setFiles({ ...client, "app/page.tsx": client["app/page.tsx"].replace("components/button", "components/butto") });
+    pages[0].receive({ type: "problem", problem: { code: "unknown", phase: "browser", title: "", message: "前のコード", hint: "" } });
+    expect(state().places).toMatchObject({ [BUTTON]: "browser", "lib/label.ts": "browser" });
+    expect(state().problems.map(({ code }) => code)).toEqual(["module-not-found"]);
+  });
+
+  it("開き直しても、画面とサーバーは前のコードで動き、間違いは出したままにする", () => {
+    const { session, servers, opened, state } = start({ files: client });
+    servers[0].receive(CONFIGURED);
+    session.setFiles(broken);
+    session.reload();
+    expect(opened).toHaveLength(2);
+    expect(opened[1].modules).toEqual(opened[0].modules);
+    expect(state().problems.some(({ file, warning }) => file === BUTTON && !warning)).toBe(true);
+    // サーバーが止まったあとでも、前のコードで始め直せる
+    hang();
+    session.reload();
+    const [project] = servers[1].sent;
+    expect(project).toEqual(servers[0].sent[0]);
+  });
+});
+
 describe("やめたリクエスト", () => {
   it("読み込み直したあとに届いた、前のページのCookieと部品の知らせを使わない", () => {
     const part = '"use client"; export default function Part() { return null; }';
@@ -152,12 +201,19 @@ describe("ビルドの間の書き換え", () => {
     return lab;
   };
   const edited = { ...files, "app/page.tsx": `export default function Home() { return <p>B</p>; }` };
-  const built: FromServer = { type: "built", rows: [], ok: true };
+  const broken = { ...files, "app/page.tsx": "export default function (" };
+  /** いちばん新しいビルドを終えた知らせ */
+  const builtOf = ({ sent }: Server): FromServer => ({
+    type: "built",
+    id: sent.findLast((message) => message.type === "build")?.id ?? 0,
+    rows: [],
+    ok: true,
+  });
 
   it("ビルドを始めたときのファイルを、ビルドした物として残す", () => {
     const { session, servers, state } = production();
-    session.setFiles({ ...files, "app/page.tsx": "export default function (" });
-    servers[0].receive(built);
+    session.setFiles(broken);
+    servers[0].receive(builtOf(servers[0]));
     expect(state().built).toEqual(files);
     expect(state().problems).toEqual([]);
     session.setFiles(edited);
@@ -166,11 +222,208 @@ describe("ビルドの間の書き換え", () => {
 
   it("押したときの、まだ動かしていないファイルでビルドする", () => {
     const { session, servers, state } = production();
-    servers[0].receive(built);
+    servers[0].receive(builtOf(servers[0]));
     session.build(edited);
     const project = servers[0].sent.findLast((message) => message.type === "project");
     expect(project?.config.modules.find(({ path }) => path === "app/page.tsx")?.code).toContain('"B"');
-    servers[0].receive(built);
+    servers[0].receive(builtOf(servers[0]));
     expect(state()).toMatchObject({ files: edited, built: edited });
+  });
+
+  it("途中でもう一度押したら、あとから届いた前のビルドの知らせを使わない", () => {
+    const { session, servers, pages, state } = production();
+    const old = builtOf(servers[0]);
+    session.build(edited);
+    servers[0].receive(CONFIGURED);
+    servers[0].receive(old);
+    expect(state()).toMatchObject({ build: null, built: null, loading: true });
+    expect(pages).toHaveLength(0);
+    servers[0].receive(builtOf(servers[0]));
+    expect(state()).toMatchObject({ build: [], built: edited });
+    expect(pages).toHaveLength(1);
+  });
+
+  it("途中で、組み立てられないファイルに変えて押したら、前のビルドの画面は開かない", () => {
+    const { session, servers, pages, state } = production();
+    session.build(broken);
+    servers[0].receive(builtOf(servers[0]));
+    expect(state()).toMatchObject({ build: null, built: null, loading: false, problems: [{ code: "syntax" }] });
+    expect(pages).toHaveLength(0);
+  });
+});
+
+describe("サーバーが止まったとき", () => {
+  const failed = ({ sent }: Page) => sent.flatMap((message) => (message.type === "failed" ? [message.id] : []));
+  const ask = (page: Page, id: string) => page.receive({ type: "request", request: { id, via: "fetch", method: "GET", url: "/api" } });
+
+  it.each<[string, (server: Server) => void]>([
+    ["返事をしなくなった", hang],
+    ["落ちた", (server) => server.receive({ type: "crashed" })],
+  ])("返事の終わっていないリクエストだけを、1度ずつ、失敗として画面へ返す（%s）", (_, stop) => {
+    const { servers, pages } = start();
+    const [server] = servers;
+    server.receive(CONFIGURED);
+    const [page] = pages;
+    page.receive({ type: "ready" });
+    const [{ id }] = requests(server);
+    server.receive(headOf(id));
+    server.receive({ type: "end", id });
+    for (const name of ["done", "head", "none"]) ask(page, name);
+    server.receive(headOf("done"));
+    server.receive({ type: "end", id: "done" });
+    server.receive(headOf("head"));
+    stop(server);
+    vi.advanceTimersByTime(10_000);
+    expect(failed(page)).toEqual(["head", "none"]);
+  });
+
+  it("画面が外のAPIに聞いている分は、サーバーが止まっても失敗にしない", () => {
+    const API = { url: "https://api.example.com/x", label: "", delay: 100, reply: () => ({ json: 1 }) };
+    const { servers, pages } = start({ apis: [API] });
+    servers[0].receive(CONFIGURED);
+    const [page] = pages;
+    page.receive({ type: "ready" });
+    page.receive({ type: "api", id: "api", method: "GET", url: API.url, body: null });
+    servers[0].receive({ type: "crashed" });
+    vi.advanceTimersByTime(200);
+    expect(failed(page)).toEqual([requests(servers[0])[0].id]);
+    expect(page.sent).toContainEqual({ type: "reply", id: "api", status: 200, json: 1 });
+  });
+});
+
+describe("画面が、いまのURLとコードの物に替わるまで", () => {
+  const snapshot = (entry: string, text = "画面"): FromPage => ({ type: "snapshot", entry, html: `<p>${text}</p>`, text, title: "" });
+  const broken = { ...files, "app/page.tsx": "export default function (" };
+  const edited = { ...files, "app/page.tsx": `export default function Home() { return <p>B</p>; }` };
+  /** 1枚目の画面が出たところ */
+  const shown = (rest?: Partial<NextSample>) => {
+    const lab = start(rest);
+    lab.servers[0].receive(CONFIGURED);
+    if (rest?.mode === "production") {
+      const id = lab.servers[0].sent.findLast((message) => message.type === "build")?.id ?? 0;
+      lab.servers[0].receive({ type: "built", id, rows: [], ok: true });
+    }
+    lab.pages[0].receive(snapshot(lab.opened[0].entry));
+    expect(lab.state().stale).toBe(false);
+    return lab;
+  };
+
+  it("読み込み直すと、新しい画面が出るまで待つ。前の画面の中身は、表示のために残す", () => {
+    const { session, pages, opened, state } = shown();
+    session.reload();
+    expect(state()).toMatchObject({ stale: true, text: "画面" });
+    pages[1].receive(snapshot(opened[1].entry, "新しい画面"));
+    expect(state()).toMatchObject({ stale: false, text: "新しい画面" });
+  });
+
+  it("画面の中の移動と、戻るときは、移る前の画面を写した知らせを数えない", () => {
+    const { session, pages, opened, state } = shown();
+    const [page] = pages;
+    const [{ entry }] = opened;
+    page.receive({ type: "moved", url: "/about", replace: false, from: entry, entry: "next", status: 200 });
+    page.receive(snapshot(entry));
+    expect(state()).toMatchObject({ url: "/about", stale: true });
+    page.receive(snapshot("next"));
+    expect(state().stale).toBe(false);
+    session.back();
+    expect(state()).toMatchObject({ url: "/", stale: true });
+    page.receive(snapshot(entry));
+    expect(state().stale).toBe(false);
+  });
+
+  it("「戻る」を押したのと同時に画面が移り終えていたら、その移動は無かったことにする", () => {
+    const { session, pages, opened, state } = shown();
+    const [page] = pages;
+    const [{ entry }] = opened;
+    page.receive({ type: "moved", url: "/b", replace: false, from: entry, entry: "b", status: 200 });
+    session.back();
+    // 画面は、「戻る」の知らせを受け取る前に、/bから/cへ移っていた
+    page.receive({ type: "moved", url: "/c", replace: false, from: "b", entry: "c", status: 200 });
+    page.receive(snapshot(entry));
+    expect(state()).toMatchObject({ url: "/", stale: false, canGoForward: true });
+    session.forward();
+    expect(state().url).toBe("/b");
+  });
+
+  it("組み立てられないコードの間は、前の画面が動いても待つ", () => {
+    const { session, pages, opened, state } = shown();
+    session.setFiles(broken);
+    pages[0].receive(snapshot(opened[0].entry, "動き続ける画面"));
+    expect(state().stale).toBe(true);
+  });
+
+  it("ビルドの間は、前のビルドの画面が動いても待つ。その画面で起きた間違いも足さない", () => {
+    const { session, pages, opened, state } = shown({ mode: "production" });
+    const problem = { code: "unknown", phase: "browser", title: "", message: "前のコード", hint: "" } as const;
+    pages[0].receive({ type: "problem", problem });
+    expect(state().problems).toEqual([problem]);
+    session.build(edited);
+    pages[0].receive(snapshot(opened[0].entry, "動き続ける画面"));
+    pages[0].receive({ type: "problem", problem });
+    expect(state()).toMatchObject({ stale: true, problems: [] });
+  });
+});
+
+describe("続けて書き換えたとき", () => {
+  const fixed = { ...files, "app/page.tsx": `export default function Home() { return <p>fixed</p>; }` };
+  const pageOf = ({ sent }: Server) =>
+    sent.flatMap((message) => (message.type === "project" ? message.config.modules : [])).findLast(({ path }) => path === "app/page.tsx")?.code;
+
+  it("サーバーが終わらない処理で止まっている間に書き直したら、新しいサーバーで、書き直したコードの画面を開く", () => {
+    const { session, servers, opened, state } = start();
+    servers[0].receive(CONFIGURED);
+    vi.advanceTimersByTime(2000);
+    session.setFiles(fixed);
+    vi.advanceTimersByTime(2500);
+    expect(servers.map(({ closed }) => closed)).toEqual([true, false]);
+    expect(pageOf(servers[1])).toContain('"fixed"');
+    expect(state()).toMatchObject({ problems: [], loading: true });
+    servers[1].receive(CONFIGURED);
+    expect(opened).toHaveLength(2);
+    expect(requests(servers[1])).toHaveLength(1);
+    // 書き直したコードも終わらないなら、間違いとして知らせる
+    hang();
+    expect(servers).toHaveLength(2);
+    expect(state()).toMatchObject({ problems: [{ code: "server-hang" }], loading: false });
+  });
+
+  it("終わらないビルドの間に書き直して押したら、新しいサーバーでビルドを続ける", () => {
+    const { session, servers, opened, state } = start({ mode: "production" });
+    servers[0].receive(CONFIGURED);
+    vi.advanceTimersByTime(2000);
+    session.build(fixed);
+    vi.advanceTimersByTime(2500);
+    expect(kinds(servers[1])).toEqual(["project", "build"]);
+    expect(state()).toMatchObject({ problems: [], loading: true });
+    servers[1].receive(CONFIGURED);
+    const id = servers[1].sent.findLast((message) => message.type === "build")?.id ?? 0;
+    servers[1].receive({ type: "built", id, rows: [], ok: true });
+    expect(state().built).toEqual(fixed);
+    expect(opened).toHaveLength(1);
+  });
+
+  it("設定の知らせが前のコードの分なら、いちばん新しい分が届くまで画面を開かない", () => {
+    const { session, servers, opened } = start();
+    session.setFiles({ ...files, ".env.local": "NEXT_PUBLIC_API=2" });
+    servers[0].receive({ ...CONFIGURED, env: { NEXT_PUBLIC_API: "1" } });
+    expect(opened).toHaveLength(0);
+    servers[0].receive({ ...CONFIGURED, env: { NEXT_PUBLIC_API: "2" } });
+    expect(opened.map(({ env }) => env)).toEqual([{ NEXT_PUBLIC_API: "2" }]);
+  });
+
+  it("ビルドの途中で組み立てられないコードに変えて押したら、前のビルドで起きた間違いを足さない", () => {
+    const { session, servers, state } = start({ mode: "production" });
+    servers[0].receive(CONFIGURED);
+    session.build({ ...files, "app/page.tsx": "export default function (" });
+    servers[0].receive({ type: "problem", problem: { code: "unknown", phase: "server", title: "", message: "前のコード", hint: "" } });
+    expect(state().problems.map(({ code }) => code)).toEqual(["syntax"]);
+    // サーバーにも、前のビルドをやめさせる
+    expect(kinds(servers[0])).toEqual(["project", "build", "project"]);
+  });
+
+  it("はじめから組み立てられないコードを読み込み直しても、待っている表示にしない", () => {
+    const { session, state } = start({ files: { ...files, "app/page.tsx": "export default function (" } });
+    session.reload();
+    expect(state()).toMatchObject({ loading: false, problems: [{ code: "syntax" }] });
   });
 });

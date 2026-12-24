@@ -1060,7 +1060,7 @@ export function startServer(
         waiting.delete(message.id);
         break;
       case "build":
-        void production.build();
+        void production.build(message.id);
         break;
       case "clock":
         clockOffset += message.seconds;

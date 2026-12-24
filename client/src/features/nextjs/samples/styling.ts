@@ -1,5 +1,5 @@
 import type { NextSample } from "../core/types";
-import { clicked, failed, opened, said } from "./judge";
+import { clicked, failed, opened, runsOn, said } from "./judge";
 
 /** 「Tailwind / MUI」と「CSS Modules / styled-components」に置く見本 */
 
@@ -50,7 +50,19 @@ const BRAND_CSS = `@import "tailwindcss";
 }
 `;
 
-const brandOf = (css = ""): string => /--color-brand:\s*([^;\s][^;]*);/.exec(css)?.[1].trim().toLowerCase() ?? "";
+/** テーマの色。コメントと改行は、色の値に含めない */
+const brandOf = (css = ""): string => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  return /--color-brand ?: ?([^;} ][^;}]*)/.exec(plain)?.[1].trim().toLowerCase() ?? "";
+};
+
+/** 色として読めるか。`#`を忘れた形や、桁の足りない形は色にならない。名前の綴りは、ブラウザに尋ねたときだけ分かる */
+const isColor = (value: string): boolean =>
+  globalThis.CSS?.supports?.("color", value) ??
+  /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(value);
+
+/** 2列以上に並べる`<ul>`。`grid-cols-[1fr_1fr]`のように、列を自分で書く形も読む */
+const TWO_COLUMNS = /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[(repeat\((?!1\b)|[^\]_(]*(\([^)]*\)[^\]_(]*)*_))/;
 
 /** テーマの色と、クラスだけで変える見た目 */
 export const TAILWIND_THEME: NextSample = {
@@ -68,9 +80,10 @@ export const TAILWIND_THEME: NextSample = {
       id: "theme",
       text: "`app/globals.css`の`--color-brand`を、別の色（例: `#9d174d`）に変える",
       note: "`@theme`に`--color-brand`と書いたので、`text-brand`や`bg-brand`が使えます。1か所を変えると、文字とボタンの両方が変わりました。",
-      done: ({ files, visits }) => {
+      done: ({ files, text }) => {
         const color = brandOf(files["app/globals.css"]);
-        return visits.length > 0 && color !== "" && color !== "#0f766e";
+        // 書き換えた色で画面が出るまで、textは空
+        return text !== "" && isColor(color) && color !== "#0f766e";
       },
       steps: [{ go: "/" }],
     },
@@ -78,7 +91,7 @@ export const TAILWIND_THEME: NextSample = {
       id: "grid",
       text: "`<ul>`に`grid-cols-2`を足し、2枚のカードを横に並べる",
       note: "`sm:grid-cols-2`と書くと、画面の幅が640px以上のときだけ横に並びます。",
-      done: ({ html }) => /<ul[^>]*class="[^"]*grid-cols-\d/.test(html),
+      done: ({ html }) => TWO_COLUMNS.test(html),
       steps: [{ go: "/" }],
     },
     {
@@ -193,7 +206,7 @@ export function Button({ variant = "text", onClick, children }: ButtonProps) {
       text: "`components/report-button.tsx`を足して`app/page.tsx`から使い、押すと「レポートを開きました」と出るようにする",
       note: "押したときの処理を持つ小さな部品だけを分けました。`app/page.tsx`は、サーバーの部品のままです。",
       done: (state) =>
-        clicked(state, "レポートを開く") && said(state, "レポートを開きました") && state.places["app/page.tsx"] === "server",
+        clicked(state, "レポートを開く") && said(state, "レポートを開きました") && runsOn(state, "app/page.tsx", "server"),
       steps: [
         {
           edit: {
@@ -299,8 +312,11 @@ export default function Home() {
       id: "typo",
       text: "`styles.title`を`styles.titel`のように書き間違え、画面とHTMLを見る。見たら戻す",
       note: "間違いの知らせは出ず、`class`が付かないだけでした。色が付かないときは、まず名前を見比べます。",
-      done: ({ files, html }) =>
-        /className=\{styles\.\w+\}/.test(files["components/notice.tsx"] ?? "") && /<h2>お知らせ/.test(html),
+      done: ({ files, html }) => {
+        const code = files["components/notice.tsx"] ?? "";
+        // .moduleの付け忘れでも、classは付かない。CSS Modulesを読み込んでいるときだけ数える
+        return code.includes("notice.module.css") && /className=\{styles\.\w+\}/.test(code) && /<h2>お知らせ/.test(html);
+      },
       steps: [{ edit: { "components/notice.tsx": notice(true).replace("styles.title", "styles.titel") } }],
     },
   ],

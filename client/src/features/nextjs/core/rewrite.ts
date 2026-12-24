@@ -114,14 +114,22 @@ function componentNames(source: Source): string[] {
   return [...names];
 }
 
+/**
+ * 足す引数の名前。書かれている名前と重なると、中の関数がそちらを読めなくなるので、いちばん長い並びより1つ長くする。
+ * $args$args$$のように続く所も見落とさないように、$の並びは先読みで数える
+ */
+function freeName(code: string): string {
+  let longest = -1;
+  for (const [, dollars] of code.matchAll(/\$args(?=(\$*))/g)) longest = Math.max(longest, dollars.length);
+  return `$args${"$".repeat(longest + 1)}`;
+}
+
 export function rewriteDirectives(code: string, path: string): RewriteResult {
   const source = parseSource(code, { jsx: false, ts: false });
   const inserts: Insert[] = [];
   const notAsync: RewriteResult["notAsync"] = [];
   let count = 0;
-  // 足す引数の名前。書かれている名前と重なると、中の関数がそちらを読めなくなる
-  let args = "$args";
-  while (code.includes(args)) args += "$";
+  const args = freeName(code);
   const add = (at: number, text: string) =>
     inserts.push({ at, text, order: inserts.length });
 

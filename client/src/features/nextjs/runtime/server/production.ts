@@ -421,7 +421,7 @@ export function createProduction(deps: Deps) {
     deps.tell(makeProblem(code, route.pattern, { file: file ?? route.file }), null);
   }
 
-  async function build(): Promise<void> {
+  async function build(id: number): Promise<void> {
     pages.clear();
     kinds = new Map();
     const rows: BuildRow[] = [];
@@ -449,7 +449,7 @@ export function createProduction(deps: Deps) {
     if ([...layer.files.keys()].some((path) => /^(src\/)?(proxy|middleware)\./.test(path)))
       rows.push({ path: "Proxy (Middleware)", kind: "proxy" });
     recorder.patch(request.log, { ms, text: ok ? "done" : "failed" });
-    post({ type: "built", rows, ok });
+    post({ type: "built", id, rows, ok });
   }
 
   async function sendSaved(page: SavedPage, match: RouteMatch, request: RequestState): Promise<void> {

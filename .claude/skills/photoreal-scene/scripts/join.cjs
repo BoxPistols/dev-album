@@ -26,7 +26,19 @@ const left = code.split('\n').map((line, i) => [i + 1, line]).filter(([, line]) 
 if (left.length) { console.error('自動では直せない書き方が残っている（つないだ後の行）\n' + left.map(([n, line]) => `${n}: ${line.trim()}`).join('\n')); process.exit(1); }
 if (/ShaderChunk/.test(code)) console.error('注意：three.jsの中のシェーダー（ShaderChunk）の文面に頼る部品がある。three.jsのバージョンが変わると、置き換えが黙って効かなくなることがある。組み込んだ後の絵を、shoot.cjsの絵と見比べる');
 
-const module_ = `import * as THREE from 'three';
+// 公開コードを写した部品（乱数のpcg3）をつないだときは、ライセンスの全文も書き出す。文は、部品から上へたどって探す
+const copied = files.map((f) => path.resolve(f)).find((f) => /\bpcg3\(/.test(fs.readFileSync(f, 'utf8')));
+const licence = (() => {
+  if (!copied) return '';
+  for (let dir = path.dirname(copied); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    const text = path.join(dir, 'LICENSE-pcg3d.txt');
+    if (fs.existsSync(text)) return `/*! 乱数の関数pcg3は、pcg3dを写した物\n${fs.readFileSync(text, 'utf8').trimEnd()}\n*/\n`;
+  }
+  console.error(`注意：${copied}のpcg3は、公開コードpcg3d（MIT License）の写し。LICENSE-pcg3d.txtが見つからないので、ライセンスの全文を自分で添える`);
+  return '';
+})();
+
+const module_ = `${licence}import * as THREE from 'three';
 
 function build(element, again) {
   // 部品から見えるページ。大きさは置き場所の要素に合わせ、登録した処理は片付けのときに外す
