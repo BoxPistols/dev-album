@@ -6,6 +6,10 @@ declare module "sucrase/dist/esm/parser/index.js" {
     end: number;
     scopeDepth: number;
     isType: boolean;
+    /** 名前の役割（宣言か、読み取りか）。名前でなければnull */
+    identifierRole: number | null;
+    /** 宣言の`=`のとき、右辺のあとの語の番号 */
+    rhsEndIndex: number | null;
   }
   export interface Scope {
     startTokenIndex: number;
@@ -23,4 +27,11 @@ declare module "sucrase/dist/esm/parser/index.js" {
 declare module "sucrase/dist/esm/parser/tokenizer/types.js" {
   /** 名前から種類の番号を引く */
   export const TokenType: Record<string, number>;
+}
+
+declare module "sucrase/dist/esm/parser/tokenizer/index.js" {
+  import type { Token } from "sucrase/dist/esm/parser/index.js";
+  export const IdentifierRole: Record<string, number>;
+  export function isDeclaration(token: Token): boolean;
+  export function isFunctionScopedDeclaration(token: Token): boolean;
 }

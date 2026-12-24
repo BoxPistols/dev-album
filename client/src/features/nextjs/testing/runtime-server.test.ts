@@ -88,6 +88,21 @@ export default async function A() { return <p>{(await cookies()).get("user")?.va
     expect(l.state().text).toContain("hanaさん");
   });
 
+  it("returnのあとに書いた関数は、formに渡すときにはまだundefinedになる", async () => {
+    const l = await open({
+      "app/page.tsx": `let count = 0;
+export default function Page() {
+  return <form action={save}><b>{count}回</b><button>保存</button></form>;
+  async function save() { "use server"; count++; }
+}`,
+    });
+    expect(l.state().problems).toEqual([]);
+    await l.run({ click: "保存" });
+    expect(l.state()).toMatchObject({ url: "/?", problems: [] });
+    expect(l.state().text).toContain("0回");
+    expect(lines(l, "action")).toEqual([]);
+  });
+
   it("useActionStateとuseFormStatusで、結果と送信中を出す", async () => {
     const l = await open({
       ...todos,
@@ -251,6 +266,49 @@ export async function soon() { revalidateTag("count", "max"); }`,
     expect(l.state().text).toContain("3番04");
     await l.run({ reload: true });
     expect(l.state().text).toContain("5番0");
+  });
+
+  it("updateTagのあとにrevalidateTagを呼んでも、捨てた値は出さない", async () => {
+    const l = await open(
+      {
+        "next.config.ts": `export default { cacheComponents: true };`,
+        "app/page.tsx": `import { cacheTag, revalidateTag, updateTag } from "next/cache";
+let count = 0;
+async function read() { "use cache"; cacheTag("n"); count++; return count; }
+export default async function Page() {
+  async function both() { "use server"; updateTag("n"); revalidateTag("n", "max"); }
+  return <form action={both}><b>{await read()}番</b><button>両方</button></form>;
+}`,
+      },
+    );
+    expect(l.state().text).toContain("1番");
+    await l.run({ click: "両方" });
+    expect(l.state().text).toContain("2番");
+    await l.run({ reload: true });
+    expect(l.state().text).toContain("2番");
+  });
+
+  it("関数の外側の値が違えば、別の結果として残す", async () => {
+    const l = await open({
+      "next.config.ts": `export default { cacheComponents: true };`,
+      "app/page.tsx": `export default function Page() { return <p>top</p>; }`,
+      "app/items/[slug]/page.tsx": `let runs = 0;
+export default async function Item({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const user = { name: slug.toUpperCase() };
+  async function read() { "use cache"; runs++; return slug + runs; }
+  const greet = async (n: number) => { "use cache"; runs++; return user.name + n + runs; };
+  return <p>{await read()} {await greet(1)} {await greet(2)}</p>;
+}
+export function generateStaticParams() { return [{ slug: "a" }]; }`,
+    });
+    const shown = async (url: string) => {
+      await l.run({ go: url });
+      return l.state().text.replace("home a ", "");
+    };
+    expect(await shown("/items/a")).toBe("a1 A12 A23");
+    expect(await shown("/items/b")).toBe("b4 B15 B26");
+    expect(await shown("/items/a")).toBe("a1 A12 A23");
   });
 
   it("時計を進めると、期限のあとに作り直す", async () => {

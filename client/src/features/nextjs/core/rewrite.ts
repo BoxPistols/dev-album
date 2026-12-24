@@ -1,5 +1,7 @@
+import type { Scope } from "sucrase/dist/esm/parser/index.js";
 import { findAwaits } from "./awaits";
-import { findDirectives, parseSource, type Source } from "./parse";
+import { capturedBy } from "./closure";
+import { CLOSE, findDirectives, OPEN, parseSource, type Source } from "./parse";
 
 /**
  * "use server"と"use cache"を書いた関数を、目印の付いた関数に置き換え、awaitの前後に印を挟む。
@@ -13,6 +15,8 @@ interface Insert {
 }
 
 interface FunctionPlace {
+  /** 引数と本文を合わせた範囲 */
+  scope: Scope;
   /** 関数の書き始め（asyncを含む） */
   start: number;
   /** 閉じる波括弧のあと */
@@ -22,8 +26,8 @@ interface FunctionPlace {
   /** 本文の、閉じる波括弧の前 */
   bodyEnd: number;
   arrow: boolean;
-  /** 宣言（function name() {…}）のときの名前 */
-  declared: string | null;
+  /** 宣言（function name() {…}）か */
+  declared: boolean;
   name: string;
   async: boolean;
 }
@@ -47,19 +51,19 @@ function functionAround(source: Source, first: number): FunctionPlace | null {
   const arrow = source.text(body - 1) === "=>";
   const last = scope.endTokenIndex - 1;
   let start = scope.startTokenIndex;
-  let declared: string | null = null;
   let name = "";
   if (arrow) {
     const isAsync = source.text(start - 1) === "async";
     if (isAsync) start--;
     if (source.text(start - 1) === "=") name = source.text(start - 2);
     return {
+      scope,
       start: tokens[start].start,
       end: tokens[last].end,
       bodyStart: tokens[body].end,
       bodyEnd: tokens[last].start,
       arrow,
-      declared,
+      declared: false,
       name,
       async: isAsync,
     };
@@ -69,16 +73,15 @@ function functionAround(source: Source, first: number): FunctionPlace | null {
     name = source.text(start + 1);
   const isAsync = source.text(start - 1) === "async";
   if (isAsync) start--;
-  const before = source.text(start - 1);
-  if (name && (start === 0 || /^[;{}]$|^(export|default)$/.test(before)))
-    declared = name;
   return {
+    scope,
     start: tokens[start].start,
     end: tokens[last].end,
     bodyStart: tokens[body].end,
     bodyEnd: tokens[last].start,
     arrow,
-    declared,
+    // 式の中の関数だけ、名前から始まる範囲がある
+    declared: name !== "" && source.text(scope.startTokenIndex) !== name && source.text(start - 1) !== "default",
     name,
     async: isAsync,
   };
@@ -103,8 +106,8 @@ function componentNames(source: Source): string[] {
         (before === "const" && /^(\(|async|function)$/.test(source.text(i + 2)));
       if (isFunction) names.add(text);
     }
-    if (/^[({[]$/.test(text) || text === "${") depth++;
-    else if (/^[)}\]]$/.test(text)) depth--;
+    if (OPEN.test(text)) depth++;
+    else if (CLOSE.test(text)) depth--;
   }
   return [...names];
 }
@@ -127,20 +130,22 @@ export function rewriteDirectives(code: string, path: string): RewriteResult {
     }
     const id = JSON.stringify(`${path}#${fn.name || "anonymous"}$${count++}`);
     if (value === "use server") {
-      if (fn.declared) add(fn.end, `;$action(${id},${fn.declared});`);
-      else {
-        add(fn.start, `$action(${id},`);
-        add(fn.end, ")");
-      }
-    } else if (fn.arrow) {
+      // Next.jsも、宣言をvarへの代入に変える。returnのあとに書いた関数は、代入まで進まずundefinedになる
+      add(fn.start, `${fn.declared ? `var ${fn.name}=` : ""}$action(${id},`);
+      add(fn.end, fn.declared ? ");" : ")");
+      continue;
+    }
+    const captured = capturedBy(source, fn.scope);
+    const outer = captured.length > 0 ? `[${captured.join(",")}],` : "";
+    if (!fn.arrow) {
+      add(fn.bodyStart, `return $cache(${id},[${outer}...arguments],async()=>{`);
+      add(fn.bodyEnd, "})");
+    } else if (outer) {
+      add(fn.start, `((...$args)=>$cache(${id},[${outer}...$args],()=>(`);
+      add(fn.end, ")(...$args)))");
+    } else {
       add(fn.start, `$cacheFn(${id},`);
       add(fn.end, ")");
-    } else {
-      add(
-        fn.bodyStart,
-        `return $cache(${id},[...arguments],async()=>{`,
-      );
-      add(fn.bodyEnd, "})");
     }
   }
 

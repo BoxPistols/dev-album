@@ -1,4 +1,5 @@
 import { parse, type Scope, type Token } from "sucrase/dist/esm/parser/index.js";
+import { isDeclaration } from "sucrase/dist/esm/parser/tokenizer/index.js";
 import { TokenType as tt } from "sucrase/dist/esm/parser/tokenizer/types.js";
 
 /** コードを語に分け、importやexport、"use client"などの指示の場所を調べる */
@@ -31,6 +32,22 @@ export function parseSource(
   };
 }
 
+export const OPEN = /^([({[]|\$\{)$/;
+export const CLOSE = /^[)}\]]$/;
+
+/** 開くかっこ（またはテンプレートの始まり）に対応する、閉じる語の番号 */
+export function closeOf(source: Source, from: number): number {
+  const inTemplate = source.text(from) === "`";
+  let depth = 0;
+  for (let i = from + (inTemplate ? 1 : 0); i < source.tokens.length; i++) {
+    const text = source.text(i);
+    if (inTemplate && depth === 0 && text === "`") return i;
+    if (OPEN.test(text)) depth++;
+    else if (CLOSE.test(text) && --depth === 0 && !inTemplate) return i;
+  }
+  return source.tokens.length - 1;
+}
+
 export interface ImportedName {
   /** 元の名前。defaultと*もそのまま入る */
   name: string;
@@ -56,8 +73,8 @@ function* topLevel(source: Source): Generator<number> {
   for (let i = 0; i < source.tokens.length; i++) {
     const text = source.text(i);
     if (depth === 0) yield i;
-    if (/^[({[]$/.test(text) || text === "${") depth++;
-    else if (/^[)}\]]$/.test(text)) depth--;
+    if (OPEN.test(text)) depth++;
+    else if (CLOSE.test(text)) depth--;
   }
 }
 
@@ -148,6 +165,28 @@ function functionAt(source: Source, i: number): { async: boolean } | null {
   return scope ? { async: false } : null;
 }
 
+/** `a = 1, { b, c } = d`のような宣言の並びを、`,`ごとに分ける。valueは、右辺のはじめの語の番号 */
+function* declarators(
+  source: Source,
+  from: number,
+): Generator<{ names: string[]; value: number | null }> {
+  const { tokens, text } = source;
+  for (let i = from; ; i++) {
+    const isPattern = OPEN.test(text(i));
+    const end = isPattern ? closeOf(source, i) : i;
+    const names = tokens
+      .slice(i, end + 1)
+      .flatMap((token, k) => (isDeclaration(token) ? [text(i + k)] : []));
+    let next = end + 1;
+    while (tokens[next]?.isType) next++;
+    const hasValue = text(next) === "=";
+    yield { names, value: hasValue && !isPattern ? next + 1 : null };
+    if (hasValue) next = tokens[next].rhsEndIndex ?? tokens.length;
+    if (text(next) !== ",") return;
+    i = next;
+  }
+}
+
 export function findExports(source: Source): ExportInfo[] {
   const found: ExportInfo[] = [];
   for (const i of topLevel(source)) {
@@ -163,18 +202,9 @@ export function findExports(source: Source): ExportInfo[] {
     else if (next === "class")
       found.push({ name: source.text(i + 2), line, fn: null });
     else if (/^(const|let|var)$/.test(next)) {
-      // 型の注記（: Metadata）は飛ばして、=の次を見る
-      let value = i + 3;
-      while (
-        value < source.tokens.length &&
-        !(source.text(value) === "=" && !source.tokens[value].isType)
-      )
-        value++;
-      found.push({
-        name: source.text(i + 2),
-        line,
-        fn: functionAt(source, value + 1),
-      });
+      for (const { names, value } of declarators(source, i + 2))
+        for (const name of names)
+          found.push({ name, line, fn: value === null ? null : functionAt(source, value) });
     } else if (next === "{") {
       for (let k = i + 2; source.text(k) !== "}" && source.text(k); k++) {
         if (source.text(k) === ",") continue;
@@ -224,7 +254,7 @@ export function findDirectives(source: Source): DirectiveUse[] {
   return found;
 }
 
-function breaksLine(source: Source, i: number): boolean {
+export function breaksLine(source: Source, i: number): boolean {
   const [a, b] = [source.tokens[i - 1], source.tokens[i]];
   return a !== undefined && b !== undefined && source.code.slice(a.end, b.start).includes("\n");
 }
@@ -265,8 +295,8 @@ function isSelfClosing(source: Source, from: number): boolean {
   for (let i = from; i < source.tokens.length; i++) {
     const { type } = source.tokens[i];
     const text = source.text(i);
-    if (/^[({[]$/.test(text) || text === "${") depth++;
-    else if (/^[)}\]]$/.test(text)) depth--;
+    if (OPEN.test(text)) depth++;
+    else if (CLOSE.test(text)) depth--;
     else if (type === tt.jsxTagEnd && depth === 0)
       return source.text(i - 1) === "/";
   }

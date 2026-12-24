@@ -91,6 +91,15 @@ describe("組み立てのときに分かる誤り", () => {
     ).toEqual([]);
   });
 
+  it("1つのexportに並べた関数も、asyncを調べる", () => {
+    expect(
+      problemsOf({
+        "app/page.tsx": `import { a } from "./actions";\nexport default function Page() { return <form action={a} />; }`,
+        "app/actions.ts": `"use server";\nexport const a = async () => {}, b = () => {};`,
+      }).map(([code]) => code),
+    ).toEqual(["action-not-async"]);
+  });
+
   it("asyncの無いServer Actionを見つける", () => {
     expect(
       problemsOf({
@@ -180,10 +189,41 @@ describe("変換", () => {
         "app/page.tsx",
         `export default function Page() {\n  async function add(data) {\n    "use server";\n    save(data);\n  }\n  return <form action={add}><button formAction={async () => { "use server"; save(1); }}>x</button></form>;\n}`,
       ) ?? {};
-    expect(code).toContain(`;$action("app/page.tsx#add$0",add);`);
+    expect(code).toContain(`var add=$action("app/page.tsx#add$0",async function add(data) {`);
     expect(code).toContain(
       `$action("app/page.tsx#anonymous$1",async () => { "use server"; save(1); })`,
     );
+  });
+
+  it("セミコロンの無い行のあとの宣言にも、名前を残す", () => {
+    const { code = "" } =
+      codeOf("app/page.tsx", `const a = 1\nasync function add() { "use server" }\nexport default function Page() { return <form action={add}>{a}</form> }`) ?? {};
+    expect(code).toContain("var add=$action(");
+  });
+
+  it("後置の++と--まで、awaitの待つ式に含める", () => {
+    const { code = "" } = codeOf("lib/a.ts", `export async function a(n) {\n  await n++;\n  await n.x--;\n  await n\n  ++n\n}`) ?? {};
+    expect(code).toContain("await $box( n++))");
+    expect(code).toContain("await $box( n.x--))");
+    expect(code).toContain("await $box( n))\n  ++n");
+  });
+
+  it("'use cache'の関数が読む外側の値を、残すときの目印に含める", () => {
+    const { code = "" } =
+      codeOf(
+        "lib/data.ts",
+        `const top = 1;
+export async function page(user, list, open) {
+  const slug = await user.slug;
+  async function read(n) { "use cache"; return top + slug + user.name + list.map((x) => x + n) + (open && open.at); }
+  const show = async (n) => { "use cache"; const top = n; return { slug, top }; };
+  const own = async (slug) => { "use cache"; return slug; };
+  return [read, show, own];
+}`,
+      ) ?? {};
+    expect(code).toContain(`$cache("lib/data.ts#read$0",[[slug,user.name,list,open],...arguments],`);
+    expect(code).toContain(`((...$args)=>$cache("lib/data.ts#show$1",[[slug],...$args],()=>(async (n) => {`);
+    expect(code).toContain(`$cacheFn("lib/data.ts#own$2",async (slug) => {`);
   });
 
   it("'use cache'の関数を、残す仕組みでくるむ", () => {
@@ -205,6 +245,12 @@ describe("変換", () => {
         `export const a = 1;\nexport function b() {}\nexport default class C {}\nconst d = 1, e = 2;\nexport { d, e as f };\nexport interface G {}\nexport type H = 1;`,
       )?.exports,
     ).toEqual(["a", "b", "default", "d", "f"]);
+    expect(
+      codeOf(
+        "lib/b.ts",
+        `export const a: Map<string, number> = new Map(), b = () => { const inner = 1, x = 2; return inner + x; }, { c, d: [e], ...rest } = f(1, 2);\nexport let g, h = 1\nconst no = 1;`,
+      )?.exports,
+    ).toEqual(["a", "b", "c", "e", "rest", "g", "h"]);
   });
 });
 

@@ -1,4 +1,4 @@
-import type { Source } from "./parse";
+import { breaksLine, closeOf, OPEN, type Source } from "./parse";
 
 /**
  * awaitの続きが、どのリクエストの、どの部品の中かを見失わないようにする。
@@ -6,21 +6,6 @@ import type { Source } from "./parse";
  */
 
 const PREFIX = /^([!~+-]|\+\+|--|typeof|void|delete|await|new)$/;
-const OPEN = /^([({[]|\$\{)$/;
-const CLOSE = /^[)}\]]$/;
-
-/** 開くかっこ（またはテンプレートの始まり）に対応する、閉じる語の番号 */
-function closeOf(source: Source, from: number): number {
-  const inTemplate = source.text(from) === "`";
-  let depth = 0;
-  for (let i = from + (inTemplate ? 1 : 0); i < source.tokens.length; i++) {
-    const text = source.text(i);
-    if (inTemplate && depth === 0 && text === "`") return i;
-    if (OPEN.test(text)) depth++;
-    else if (CLOSE.test(text) && --depth === 0 && !inTemplate) return i;
-  }
-  return source.tokens.length - 1;
-}
 
 /** awaitが待つ式の、最後の語の番号 */
 function operandEnd(source: Source, from: number): number {
@@ -39,7 +24,8 @@ function operandEnd(source: Source, from: number): number {
       if (next === "?." && OPEN.test(member)) last = closeOf(source, last + 2);
       else last += member === "#" ? 3 : 2;
     } else if (next === "(" || next === "[" || next === "`") last = closeOf(source, last + 1);
-    else return last;
+    // 改行のあとの++は、次の文のはじまり
+    else return /^(\+\+|--)$/.test(next) && !breaksLine(source, last + 1) ? last + 1 : last;
   }
 }
 
