@@ -231,6 +231,8 @@ export interface LabState {
   /** 名前と値。値は、いまのブラウザが持っている物 */
   cookies: Readonly<Record<string, string>>;
   build: readonly BuildRow[] | null;
+  /** いま動いているビルドの、元のファイル。next devではnull */
+  built: Readonly<Record<string, string>> | null;
   /** 進めた時間の合計（秒） */
   clock: number;
   canGoBack: boolean;

@@ -65,6 +65,7 @@ export function initialState(sample: NextSample): LabState {
     browserLog: [],
     cookies: {},
     build: null,
+    built: null,
     clock: 0,
     canGoBack: false,
     canGoForward: false,
@@ -122,14 +123,16 @@ export class LabSession {
   private config: Extract<FromServer, { type: "configured" }> | null = null;
   /** 設定が決まるのを待っている、ページの読み込み */
   private waiting: (() => void) | null = null;
-  private building = false;
+  /** ビルドしているファイル。ビルドしていなければnull */
+  private building: LabState["files"] | null = null;
   private history: HistoryEntry[] = [];
   private at = -1;
   private document = "";
   private documentStarted = 0;
   private count = 0;
   private redirects = 0;
-  private pending = new Set<string>();
+  /** まだ終わっていないリクエスト。値は、画面がその返事を待っているか */
+  private pending = new Map<string, boolean>();
   private apiCounts = new Map<string, number>();
   private controls: Record<string, ApiControl>;
   private readonly started = performance.now();
@@ -193,7 +196,7 @@ export class LabSession {
       this.set({ problems: [] });
       return;
     }
-    if (this.sample.mode === "production" && this.state.build) return;
+    if (this.sample.mode === "production" && (this.state.build || this.building)) return;
     if (!this.compile(files)) return;
     this.push();
     if (this.sample.mode === "production") this.startBuild();
@@ -203,9 +206,13 @@ export class LabSession {
   /** 変換して、組み立ての誤りが無ければtrue */
   private compile(files: Readonly<Record<string, string>>): boolean {
     this.app = compileProject(withAssets(files, this.sample));
-    const { problems } = this.app;
-    this.set({ problems, places: placesOf(this.app) });
-    return !problems.some((problem) => !problem.warning);
+    this.set({ problems: this.app.problems, places: placesOf(this.app) });
+    return this.isRunnable;
+  }
+
+  private get isRunnable(): boolean {
+    const { modules, problems } = this.app;
+    return modules.length > 0 && !problems.some((problem) => !problem.warning);
   }
 
   /** いまのファイルをサーバーへ送る */
@@ -220,15 +227,16 @@ export class LabSession {
     this.send({ type: "project", config });
   }
 
-  build(): void {
-    this.set({ build: null });
-    if (!this.compile(this.state.files)) return;
+  /** ビルドし直す。まだ動かしていない書き換えがあれば、filesで渡す */
+  build(files: LabState["files"] = this.state.files): void {
+    this.set({ files, build: null });
+    if (!this.compile(files)) return;
     this.push();
     this.startBuild();
   }
 
   private startBuild(): void {
-    this.building = true;
+    this.building = this.state.files;
     this.set({ loading: true });
     this.send({ type: "build" });
   }
@@ -238,6 +246,9 @@ export class LabSession {
     this.server = this.deps.openServer((message) => this.fromServer(message));
     this.lastPong = performance.now();
     this.timer = setInterval(() => this.watch(), PING_EVERY);
+    // 新しいサーバーの時計は進んでいないので、表示している分をはじめに渡す
+    const { clock } = this.state;
+    if (clock > 0) this.send({ type: "clock", seconds: clock });
   }
 
   private send(message: ToServer): void {
@@ -261,13 +272,32 @@ export class LabSession {
     this.server = null;
     this.pending.clear();
     this.waiting = null;
-    this.building = false;
+    this.building = null;
     this.set({ loading: false });
     this.addProblem(makeProblem(code));
   }
 
+  /** ページを開き直す前のリクエストの返事か。ブラウザは、やめたリクエストのCookieも中身も使わない */
+  private isStale(message: FromServer): boolean {
+    switch (message.type) {
+      case "head":
+        return !this.pending.has(message.head.id);
+      case "html":
+      case "flight":
+      case "delivered":
+      case "end":
+        return !this.pending.has(message.id);
+      default:
+        return false;
+    }
+  }
+
+  private get isWaiting(): boolean {
+    return this.waiting !== null || this.building !== null || [...this.pending.values()].includes(true);
+  }
+
   private fromServer(message: FromServer): void {
-    if (this.closed) return;
+    if (this.closed || this.isStale(message)) return;
     switch (message.type) {
       case "configured": {
         this.config = message;
@@ -295,12 +325,15 @@ export class LabSession {
       case "problem":
         this.addProblem(message.problem);
         break;
-      case "api":
-        this.answerApi(message, (reply) => this.send(reply));
+      case "api": {
+        // 返事を待つ間にサーバーを作り直しても、番号は同じ所から始まる。頼んだサーバーにだけ返す
+        const { server } = this;
+        this.answerApi(message, (reply) => server?.send(reply));
         break;
+      }
       case "built":
-        this.building = false;
-        this.set({ build: message.rows, loading: false });
+        this.set({ build: message.rows, built: this.building, loading: false });
+        this.building = null;
         if (message.ok) this.load(this.state.url, { replace: this.at >= 0 });
         break;
       case "delivered": {
@@ -321,7 +354,7 @@ export class LabSession {
         break;
       case "end":
         this.pending.delete(message.id);
-        this.set({ loading: this.pending.size > 0 });
+        this.set({ loading: this.isWaiting });
         this.toPage(message);
         break;
     }
@@ -340,9 +373,7 @@ export class LabSession {
       return;
     }
     if (head.location) {
-      this.pending.delete(head.id);
       if (++this.redirects > MAX_REDIRECTS) {
-        this.set({ loading: false });
         this.addProblem({
           phase: "browser",
           code: "too-many-redirects",
@@ -426,12 +457,13 @@ export class LabSession {
   /** ページを丸ごと読み込む。indexを渡すと、履歴のその場所へ戻る */
   private load(url: string, options: { replace?: boolean; index?: number; redirected?: boolean } = {}): void {
     if (!this.config) {
-      // 設定を読み終えた知らせ（configured）が届いてから開く
+      // 設定を読み終えた知らせ（configured）が届いてから開く。読み終える前に止まっていたら、始め直す
+      if (!this.server && this.isRunnable) this.push();
       this.waiting = () => this.load(url, options);
       this.set({ url, loading: true });
       return;
     }
-    for (const id of this.pending) this.send({ type: "abort", id });
+    for (const id of this.pending.keys()) this.send({ type: "abort", id });
     this.pending.clear();
     if (!options.redirected) this.redirects = 0;
     const id = `d${++this.count}`;
@@ -478,8 +510,8 @@ export class LabSession {
   }
 
   private ask(request: PageRequest): void {
-    this.pending.add(request.id);
-    if (request.via !== "prefetch") this.set({ loading: true });
+    this.pending.set(request.id, request.via !== "prefetch");
+    this.set({ loading: this.isWaiting });
     if (!this.server) {
       this.openServer();
       this.push();
@@ -507,6 +539,10 @@ export class LabSession {
       }
       case "request":
         this.ask(message.request);
+        break;
+      case "dropped":
+        if (this.pending.has(message.id)) this.pending.set(message.id, false);
+        this.set({ loading: this.isWaiting });
         break;
       case "api":
         this.note("fetch", `${message.method} ${message.url}`);

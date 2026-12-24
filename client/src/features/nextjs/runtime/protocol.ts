@@ -94,6 +94,8 @@ export interface PageRequest {
 export type FromPage =
   | { type: "ready" }
   | { type: "request"; request: PageRequest }
+  /** 別の移動を始めたので、このリクエストの返事はもう待たない */
+  | { type: "dropped"; id: string }
   | { type: "api"; id: string; method: string; url: string; body: unknown }
   /** ページを丸ごと読み込み直す */
   | { type: "load"; url: string; replace?: boolean }
