@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
+import { useLocation } from 'wouter';
 import CodingChallenge from '@/components/CodingChallenge';
 import { level2Challenges as l2Raw } from '@/data/training-level2';
 import { level3Challenges as l3Raw } from '@/data/training-level3';
 import { level4Challenges as l4Raw } from '@/data/training-level4';
+import { challengeId, useSolvedChallenges } from '@/hooks/useSolvedChallenges';
 
 // ── 型定義 ──
 export interface Challenge {
@@ -625,7 +628,6 @@ export const level1Challenges: Challenge[] = [
   },
 ];
 
-// レベル 2-4 は別エージェントが追加する想定。空配列を export しておく
 // 外部データを Challenge 型に変換（型互換のため）
 const level2Challenges: Challenge[] = l2Raw.map(c => ({ title: c.title, description: c.description, initialCode: c.initialCode, answer: c.answer, hints: c.hints, keywords: c.keywords, difficulty: c.difficulty }));
 const level3Challenges: Challenge[] = l3Raw.map(c => ({ title: c.title, description: c.description, initialCode: c.initialCode, answer: c.answer, hints: c.hints, keywords: c.keywords, difficulty: c.difficulty }));
@@ -646,6 +648,9 @@ type FilterLevel = 'all' | 1 | 2 | 3 | 4;
 // ══════════════════════════════════════════════════════════════
 export default function Training() {
   const [filter, setFilter] = useState<FilterLevel>('all');
+  const [path] = useLocation();
+  const { isSolved } = useSolvedChallenges();
+  const cards = useRef(new Map<string, HTMLDivElement>());
 
   const filterTabs: { value: FilterLevel; label: string }[] = [
     { value: 'all', label: '全て' },
@@ -655,20 +660,58 @@ export default function Training() {
     { value: 4, label: 'レベル4' },
   ];
 
-  const visibleLevels = levels.filter(
-    (lv) => lv.challenges.length > 0 && (filter === 'all' || filter === lv.id),
-  );
+  const solvedIn = (challenges: readonly Challenge[]) =>
+    challenges.filter((ch) => isSolved(challengeId(path, ch.title))).length;
+  const all = levels.flatMap((lv) => lv.challenges);
+  const solvedCount = solvedIn(all);
+
+  // 選んでいるレベルの中で、まだ解いていない最初の問題
+  const next = levels
+    .filter((lv) => filter === 'all' || filter === lv.id)
+    .flatMap((lv) => lv.challenges)
+    .find((ch) => !isSolved(challengeId(path, ch.title)));
+
+  const goToNext = () => {
+    if (!next) return;
+    const card = cards.current.get(next.title);
+    card?.scrollIntoView({ block: 'start' });
+    card?.querySelector('textarea')?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="min-h-screen bg-background page-enter">
-      <div className="max-w-4xl mx-auto px-4 md:px-8 py-12">
+      <div className="max-w-4xl mx-auto px-4 md:px-8 pt-20 pb-12 md:pt-12">
         {/* ── ページヘッダー ── */}
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">
           UI トレーニング
         </h1>
-        <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+        <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
           よくある UI パターンを、手を動かして再現するトレーニング
         </p>
+
+        {/* ── 進み具合 ── */}
+        <div className="mb-8 rounded-xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-foreground">
+              {all.length}問のうち
+              <span className="mx-1 text-xl font-bold text-primary">{solvedCount}</span>
+              問を解いた
+            </p>
+            {next && (
+              <button
+                type="button"
+                onClick={goToNext}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                {solvedCount === 0 ? '最初の問題へ' : 'まだ解いていない問題へ'}
+                <ArrowDown size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${(solvedCount / all.length) * 100}%` }} />
+          </div>
+        </div>
 
         {/* ── レベルフィルタ ── */}
         <div className="flex flex-wrap gap-2 mb-10">
@@ -676,6 +719,7 @@ export default function Training() {
             <button
               key={String(tab.value)}
               onClick={() => setFilter(tab.value)}
+              aria-pressed={filter === tab.value}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 filter === tab.value
                   ? 'bg-foreground text-background'
@@ -689,11 +733,12 @@ export default function Training() {
 
         {/* ── チャレンジ一覧 ── */}
         <div className="space-y-16">
-          {visibleLevels.map((lv) => (
-            <section key={lv.id}>
+          {/* 選んでいないレベルは隠すだけにする。外すと、書きかけのコードが消えるため */}
+          {levels.map((lv) => (
+            <section key={lv.id} hidden={filter !== 'all' && filter !== lv.id}>
               {/* セクションヘッダー */}
-              <div className="flex items-center gap-3 mb-6">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-6">
+                <div className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-2xl font-bold text-foreground">
                     {lv.label}:
                   </span>
@@ -701,15 +746,22 @@ export default function Training() {
                     {lv.subtitle}
                   </span>
                 </div>
-                <span className="ml-auto text-sm text-muted-foreground bg-muted px-3 py-1 rounded-full">
-                  {lv.challenges.length} 問
+                <span className="sm:ml-auto text-sm text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                  {lv.challenges.length}問のうち{solvedIn(lv.challenges)}問を解いた
                 </span>
               </div>
 
               {/* チャレンジカード */}
               <div className="space-y-8">
                 {lv.challenges.map((ch, i) => (
-                  <div key={i}>
+                  <div
+                    key={ch.title}
+                    ref={(node) => {
+                      if (node) cards.current.set(ch.title, node);
+                      else cards.current.delete(ch.title);
+                    }}
+                    className="scroll-mt-4"
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm font-mono text-muted-foreground">
                         #{i + 1}
@@ -730,15 +782,6 @@ export default function Training() {
               </div>
             </section>
           ))}
-
-          {/* フィルタ結果が空の場合 */}
-          {visibleLevels.length === 0 && (
-            <div className="text-center py-20">
-              <p className="text-muted-foreground text-lg">
-                このレベルのチャレンジはまだ追加されていません。
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

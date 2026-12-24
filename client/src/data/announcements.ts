@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-solved-challenges",
+    date: "2026-12-24",
+    title: "解いたコード問題が記録に残るようにした",
+    description:
+      "解いた問題に「解答済み」と出て、前に解いたコードを開き直せる。UIトレーニングでは、40問のうち何問を解いたかと、まだ解いていない問題へ移るボタンを出した。問題を解いた日も、連続記録に数える。",
+    category: "feature",
+    link: "/training",
+  },
+  {
     id: "2026-12-24-challenge-check",
     date: "2026-12-24",
     category: "update",

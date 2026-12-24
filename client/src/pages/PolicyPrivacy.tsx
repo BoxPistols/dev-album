@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 // 最終更新日。内容を変えたらここも更新する。
-const UPDATED_AT = "2026-12-23";
+const UPDATED_AT = "2026-12-24";
 
 // Vercel Web Analytics が 1 データポイントごとに保存しうる項目。
 // 出典: https://vercel.com/docs/analytics/privacy-policy
@@ -31,6 +31,12 @@ const ANALYTICS_FIELDS = [
 const LOCAL_STORAGE = [
   { key: "bookmarked-pages", detail: "ブックマークしたページ" },
   { key: "completed-pages", detail: "学習の進捗（読了したページ）" },
+  { key: "solved-challenges", detail: "解いたコード問題の一覧" },
+  {
+    key: "challenge-answer:<パス>#<題名>",
+    detail: "コード問題に最後に正解したときのコード。問題ごとに1件",
+  },
+  { key: "challenge-pass-count", detail: "解いたコード問題の数" },
   { key: "streak-data", detail: "連続して学習した日数の記録" },
   { key: "achievements", detail: "獲得した実績" },
   { key: "page-note:<パス>", detail: "ページごとに書いたメモ" },

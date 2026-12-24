@@ -86,7 +86,7 @@ export const achievementDefs: AchievementDef[] = [
 // ── localStorage 管理 ──
 
 const STORAGE_KEY = "achievements";
-const CHALLENGE_COUNT_KEY = "challenge-pass-count";
+export const CHALLENGE_COUNT_KEY = "challenge-pass-count";
 
 export interface UnlockedAchievement {
   id: AchievementId;
@@ -110,6 +110,7 @@ export function getChallengePassCount(): number {
   }
 }
 
+/** 解いた問題の数を1つ増やす。同じ問題を2回数えないように、初めて解いたときだけ呼ぶ */
 export function incrementChallengePassCount(): number {
   const count = getChallengePassCount() + 1;
   unsavedPassCount = writeStorage(CHALLENGE_COUNT_KEY, String(count)) ? null : count;

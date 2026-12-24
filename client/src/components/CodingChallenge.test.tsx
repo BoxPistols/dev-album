@@ -20,7 +20,11 @@ describe("CodingChallenge", () => {
       </ThemeProvider>,
     );
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    localStorage.clear();
+  });
 
   const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
   const type = (value: string) => fireEvent.change(screen.getByRole("textbox"), { target: { value } });
@@ -62,5 +66,44 @@ describe("CodingChallenge", () => {
     notify("Uncaught role is not defined", frame.contentWindow);
     expect(status()).toContain("いまは動いていない");
     expect(status()).toContain("role is not defined");
+  });
+
+  it("正解すると解答済みになり、同じ問題を2回解いても1問と数える", () => {
+    vi.useFakeTimers();
+    const answer = "function App() {\n  return <p>{name}</p>;\n}";
+    const solve = () => {
+      type(answer);
+      press("チェックする");
+      act(() => vi.advanceTimersByTime(1000));
+    };
+    expect(screen.queryByText("解答済み")).toBeNull();
+    solve();
+    expect(screen.getByText("解答済み")).toBeTruthy();
+    press("リセット");
+    solve();
+    expect(localStorage.getItem("challenge-pass-count")).toBe("1");
+
+    press("リセット");
+    press("前に解いたコードを開く");
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(answer);
+  });
+
+  it("結果の枠で動かなかったコードは、解いた問題に入れない", () => {
+    vi.useFakeTimers();
+    type("function App() {\n  return <p>{name}</p>;\n}");
+    press("チェックする");
+    const frame = screen.getByTitle("プレビュー") as HTMLIFrameElement;
+    act(() => {
+      vi.advanceTimersByTime(300);
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "preview-error", message: "name is not defined" },
+          source: frame.contentWindow,
+        }),
+      );
+    });
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.queryByText("解答済み")).toBeNull();
+    expect(localStorage.getItem("challenge-pass-count")).toBeNull();
   });
 });

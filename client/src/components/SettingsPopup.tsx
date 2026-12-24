@@ -6,6 +6,8 @@ import { getIsMac, modKey } from '@/lib/keyLabels';
 import { getAllNotes } from '@/hooks/usePageNotes';
 import { bookmarkStore } from '@/hooks/useBookmarks';
 import { progressStore } from '@/hooks/useProgress';
+import { CHALLENGE_COUNT_KEY } from '@/hooks/useAchievements';
+import { clearSolvedChallenges, getSolvedAnswers } from '@/hooks/useSolvedChallenges';
 import { removeFromStorage, writeStorage } from '@/lib/storage-fallback';
 
 type FontSize = 'small' | 'medium' | 'large';
@@ -60,6 +62,7 @@ export default function SettingsPopup() {
       bookmarks: bookmarkStore.getSnapshot(),
       completed: progressStore.getSnapshot(),
       notes: getAllNotes(),
+      solvedChallenges: getSolvedAnswers(),
       settings: { fontSize, mode, layoutMode },
       exportedAt: new Date().toISOString(),
     };
@@ -74,9 +77,11 @@ export default function SettingsPopup() {
 
   // データリセット
   const handleReset = () => {
-    if (confirm('学習進捗、ブックマーク、メモをすべて削除しますか？この操作は取り消せません。')) {
+    if (confirm('学習進捗、解いた問題、ブックマーク、メモをすべて削除しますか？この操作は取り消せません。')) {
       removeFromStorage('bookmarked-pages');
       removeFromStorage('completed-pages');
+      clearSolvedChallenges();
+      removeFromStorage(CHALLENGE_COUNT_KEY);
       // メモを削除
       // 先にキーを集めてから消す（削除に失敗しても同じキーを見続けないように）
       const noteKeys: string[] = [];
@@ -213,7 +218,7 @@ export default function SettingsPopup() {
               </button>
             </div>
             <p className="mt-3 text-[12px] text-muted-foreground leading-relaxed px-1">
-              ※ 進捗、ブックマーク、メモはブラウザの LocalStorage に保存されています。別のブラウザやシークレットモードでは共有されません。
+              ※ 進捗、解いた問題、ブックマーク、メモはブラウザのLocalStorageに保存されています。別のブラウザやシークレットモードでは共有されません。
             </p>
           </section>
         </div>

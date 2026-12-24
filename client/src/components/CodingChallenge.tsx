@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useId } from 'react';
-import { Code2, CheckCircle2, CircleAlert, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
+import { useLocation } from 'wouter';
+import { Code2, CheckCircle2, CircleAlert, History, Lightbulb, RotateCcw, Eye, EyeOff } from 'lucide-react';
 import { Highlight } from 'prism-react-renderer';
 import { CODE_THEME } from '@/lib/codeTheme';
 import {
@@ -18,6 +19,8 @@ import { readPreviewError } from '@/lib/preview-error';
 import P5Frame from '@/features/p5/P5Frame';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
 import { incrementChallengePassCount, checkAchievements } from '@/hooks/useAchievements';
+import { recordActivity } from '@/hooks/useStreak';
+import { challengeId, readSolvedCode, recordSolved, useSolvedChallenges } from '@/hooks/useSolvedChallenges';
 import { showAchievementToast } from './AchievementToast';
 
 interface CodingChallengeProps {
@@ -273,6 +276,12 @@ function resultMessage(result: ChallengeResult, runtimeError: string | null): st
   }
 }
 
+/**
+ * 正解になってから記録するまでの待ち時間（ms）。
+ * 結果の枠は動き始めてからエラーを知らせるので、動かないコードを「解いた」と残さないように少し待つ
+ */
+const RECORD_DELAY_WITH_PREVIEW = 800;
+
 /** JSX・CSSなどの結果枠の、最低の高さ（px） */
 const PREVIEW_MIN_HEIGHT = 160;
 
@@ -291,6 +300,9 @@ export default function CodingChallenge({
 }: CodingChallengeProps) {
   const { theme } = useTheme();
   const isDark = isDarkTheme(theme);
+  const [path] = useLocation();
+  const id = challengeId(path, title);
+  const solved = useSolvedChallenges().isSolved(id);
   const [code, setCode] = useState(initialCode);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -351,17 +363,6 @@ export default function CodingChallenge({
     setChecked(next);
     // 入力してすぐに押しても、いまのコードの結果で判定できるようにする
     if (preview) refreshPreview();
-
-    // 正解時: チャレンジカウントを増加 + 実績チェック
-    if (next.status === 'correct') {
-      incrementChallengePassCount();
-      setTimeout(() => {
-        const newlyUnlocked = checkAchievements();
-        for (const achievement of newlyUnlocked) {
-          showAchievementToast(achievement);
-        }
-      }, 100);
-    }
   };
 
   const handleEdit = (value: string) => {
@@ -386,6 +387,19 @@ export default function CodingChallenge({
   // 語がそろっていても、結果枠で動いていないコードは正解にしない
   const passed = checked?.status === 'correct' && runtimeError === null;
 
+  useEffect(() => {
+    if (!passed) return;
+    const timer = setTimeout(() => {
+      // 同じ問題を何度解いても、数えるのは1回だけ
+      if (recordSolved(id, code)) incrementChallengePassCount();
+      recordActivity();
+      for (const achievement of checkAchievements()) showAchievementToast(achievement);
+    }, preview ? RECORD_DELAY_WITH_PREVIEW : 0);
+    return () => clearTimeout(timer);
+  }, [passed, id, code, preview]);
+
+  const solvedCode = solved ? readSolvedCode(id) : null;
+
   const isP5 = resolvedType === 'p5';
   const isThree = resolvedType === 'threejs';
   // キャンバスに描く結果枠（p5・Three.js）は、エディタの高さに合わせず固定し、スクロールに追従させる。
@@ -403,6 +417,12 @@ export default function CodingChallenge({
         <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
           コーディングチャレンジ
         </span>
+        {solved && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-xs font-semibold text-green-800 dark:text-green-300">
+            <CheckCircle2 size={14} aria-hidden="true" />
+            解答済み
+          </span>
+        )}
       </div>
 
       <h4 className="text-lg font-semibold text-foreground mb-2">{title}</h4>
@@ -533,6 +553,16 @@ export default function CodingChallenge({
           {showAnswer ? <EyeOff size={14} /> : <Eye size={14} />}
           {showAnswer ? '模範解答を隠す' : '模範解答を見る'}
         </button>
+
+        {solvedCode !== null && solvedCode !== code && (
+          <button
+            onClick={() => handleEdit(solvedCode)}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-muted-foreground text-sm hover:bg-muted transition-colors"
+          >
+            <History size={14} />
+            前に解いたコードを開く
+          </button>
+        )}
 
         <button
           onClick={handleReset}

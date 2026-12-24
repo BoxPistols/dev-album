@@ -15,7 +15,7 @@ import {
 } from "@/lib/navigation";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { useProgress } from "@/hooks/useProgress";
-import { useStreak } from "@/hooks/useStreak";
+import { recordActivity } from "@/hooks/useStreak";
 import { checkAchievements } from "@/hooks/useAchievements";
 import { showAchievementToast } from "./AchievementToast";
 import PageNotes from "./PageNotes";
@@ -31,7 +31,6 @@ export default function PageNavigation() {
     : 0;
   const { isBookmarked, toggle: toggleBookmark } = useBookmarks();
   const { isCompleted, toggleCompleted } = useProgress();
-  const { recordActivity } = useStreak();
 
   const bookmarked = isBookmarked(location);
   const completed = isCompleted(location);
@@ -58,7 +57,7 @@ export default function PageNavigation() {
         }
       }, 100);
     }
-  }, [completed, location, toggleCompleted, recordActivity]);
+  }, [completed, location, toggleCompleted]);
 
   return (
     <>
