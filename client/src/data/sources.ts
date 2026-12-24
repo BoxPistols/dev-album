@@ -58,6 +58,7 @@ import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
 import { STACK_SOURCES } from "./sources-stack";
 import { THREEJS_SOURCES } from "./sources-threejs";
+import { UX_DESIGN_SOURCES } from "./sources-ux-design";
 
 /** 手で書いた出典。ページの出典欄に出す */
 const MUI_INTRO = "/react/mui/intro";
@@ -960,6 +961,7 @@ export const SOURCES: Source[] = [
   ...GO_SOURCES,
   ...API_SOURCES,
   ...THREEJS_SOURCES,
+  ...UX_DESIGN_SOURCES,
   ...GENERATED_SOURCES,
 ];
 
@@ -973,6 +975,7 @@ export function getSourcesForPage(path: string): Source[] {
     ...GO_SOURCES,
     ...API_SOURCES,
     ...THREEJS_SOURCES,
+    ...UX_DESIGN_SOURCES,
   ].filter((s) => s.usedBy?.includes(path));
 }
 

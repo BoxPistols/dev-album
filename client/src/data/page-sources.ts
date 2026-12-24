@@ -17,6 +17,7 @@ import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
 import { STACK_SOURCES } from "./sources-stack";
 import { THREEJS_SOURCES } from "./sources-threejs";
+import { UX_DESIGN_SOURCES } from "./sources-ux-design";
 
 /** 出典のうち、画面に出す項目 */
 export type DisplaySource = Pick<
@@ -52,6 +53,7 @@ function buildPageSources(): PageSourceData {
     ...GO_SOURCES,
     ...API_SOURCES,
     ...THREEJS_SOURCES,
+    ...UX_DESIGN_SOURCES,
   ].flatMap((source) =>
     source.usedBy?.length
       ? [{ source: toDisplay(source), pages: source.usedBy }]
