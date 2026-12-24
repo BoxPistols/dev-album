@@ -37,6 +37,7 @@ const LOCAL_STORAGE = [
     detail: "コード問題に最後に正解したときのコード。問題ごとに1件",
   },
   { key: "challenge-pass-count", detail: "解いたコード問題の数" },
+  { key: "last-page", detail: "最後に開いた教材のページ。トップの「続きから」に使う" },
   { key: "streak-data", detail: "連続して学習した日数の記録" },
   { key: "achievements", detail: "獲得した実績" },
   { key: "page-note:<パス>", detail: "ページごとに書いたメモ" },

@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { getManualPages } from '@/lib/navigation';
 import PageNavigation from '@/components/PageNavigation';
 import StackGuide from '@/features/stack-guide/StackGuide';
+import CodingChallenge from '@/components/CodingChallenge';
 import { modKey } from '@/lib/keyLabels';
 
 const curriculumPart1 = [
@@ -201,6 +202,11 @@ function FloatingReactIcon({ className }: { className?: string }) {
   );
 }
 
+/** 引用符の中に何か書いてあれば、名前は何でもよい */
+function isNameWritten(code: string): boolean {
+  return /const name = (["'])(?!___)[^"'\n]*\S[^"'\n]*\1/.test(code) && code.includes('{name}');
+}
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-background grain page-enter">
@@ -259,6 +265,30 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* 説明を読む前に、実物を1つ動かしてもらう */}
+      <section className="max-w-4xl mx-auto px-4 md:px-8 pt-12">
+        <h2 className="text-3xl font-bold text-foreground mb-4">まず1つ書いてみる</h2>
+        <p className="text-muted-foreground leading-relaxed">
+          このマニュアルでは、ページの中でコードを書いて結果を見ます。
+          <code className="bg-muted px-1 py-0.5 rounded text-xs">___</code>を消して自分の名前を書き、「チェックする」を押します。
+        </p>
+        <CodingChallenge
+          title="名前を書いて、画面に出す"
+          description="引用符はそのまま残し、中の___だけを書き換えます。プレビューには、書いた名前がすぐに出ます。"
+          preview
+          initialCode={`function App() {
+  const name = "___";
+  return <h1>こんにちは、{name}さん</h1>;
+}`}
+          answer={`function App() {
+  const name = "さくら";
+  return <h1>こんにちは、{name}さん</h1>;
+}`}
+          validator={isNameWritten}
+          hints={['___の3文字を消して、好きな名前を入れます。前後の"は残してください']}
+        />
+      </section>
 
       <div className="max-w-5xl mx-auto px-4 md:px-8 pt-16">
         <StackGuide id="react" />
@@ -346,7 +376,7 @@ export default function Home() {
               <h3 className="text-lg font-bold text-foreground">コーディングチャレンジの使い方</h3>
             </div>
             <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-              各ページ下部にある<strong className="text-foreground">緑色のエリア</strong>がコーディングチャレンジです。お題に沿ってコードを書き、採点やヒントを活用しながら学習を進められます。
+              各ページにある<strong className="text-foreground">緑色のエリア</strong>がコーディングチャレンジです。お題に沿ってコードを書き、採点やヒントを活用しながら学習を進められます。
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
@@ -358,7 +388,7 @@ export default function Home() {
                 <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-medium shrink-0 mt-0.5">
                   <Lightbulb size={10} />ヒント
                 </div>
-                <span className="text-muted-foreground">段階的にヒントを表示。複数のヒントがある場合は「次のヒント」で順番に表示されます</span>
+                <span className="text-muted-foreground">手がかりを1つずつ表示します。複数あるときは「次のヒント」で順に進みます</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-border text-muted-foreground text-xs font-medium shrink-0 mt-0.5">

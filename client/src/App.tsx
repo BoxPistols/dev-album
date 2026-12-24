@@ -11,6 +11,7 @@ import SettingsPopup from "./components/SettingsPopup";
 import AchievementToastContainer from "./components/AchievementToast";
 import ChatWidget from "./components/ChatWidget";
 import { useAutoHeadingIds } from "./hooks/useAutoHeadingIds";
+import { useRecordLastPage } from "./hooks/useLastPage";
 import { useManualTheme } from "./hooks/useManualTheme";
 import { useSeo } from "./hooks/useSeo";
 import { Analytics } from "@vercel/analytics/react";
@@ -530,6 +531,7 @@ function MainContent({ children }: { children: ReactNode }) {
   const { layoutMode } = useLayout();
   useManualTheme();
   useSeo();
+  useRecordLastPage();
   return (
     // ワイドモードではサイドバーが引っ込むので、その分の左マージンも外す
     <main className={`flex-1 min-w-0 ${layoutMode === 'wide' ? 'layout-wide' : 'md:ml-64'}`}>

@@ -6,10 +6,11 @@ import {
   pages,
   type ManualId,
 } from "@/lib/navigation";
-import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server, ShieldCheck, Cog } from "lucide-react";
+import { ArrowRight, Compass, Code2, GitBranch, Box, Terminal, Brain, Palette, Network, Triangle, Sparkles, Wrench, Bug, Tag, Cloud, Workflow, Gauge, Brush, Server, ShieldCheck, Cog, Dumbbell } from "lucide-react";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
 import AboutSiteMaking from "@/components/AboutSiteMaking";
+import StartOrResume from "@/components/StartOrResume";
 import { ANNOUNCEMENTS, type AnnouncementCategory } from "@/data/announcements";
 
 /* ── お知らせカテゴリ ── */
@@ -207,85 +208,26 @@ const liveEditorDemoCode = `function Greeting() {
 }`;
 
 /* ── チャレンジ デモ用 ── */
-const challengeDemoCode = `function App() {
+const challengeDemoCode = `const card = {
+  flex: 1,
+  padding: "1rem",
+  color: "var(--text)",
+  background: "var(--bg-accent)",
+  border: "1px solid var(--border)",
+  borderRadius: "0.5rem",
+};
+
+function App() {
   return (
-    <div style={{
-      display: "___", // ← "flex" に変えてみよう
-      gap: "1rem",
-      padding: "1.5rem",
-      fontFamily: "system-ui, sans-serif",
-      color: "var(--text)",
-    }}>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card A</strong>
-      </div>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card B</strong>
-      </div>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card C</strong>
-      </div>
+    <div style={{ display: "___", gap: "1rem" }}>
+      <div style={card}>Card A</div>
+      <div style={card}>Card B</div>
+      <div style={card}>Card C</div>
     </div>
   );
 }`;
 
-const challengeDemoAnswer = `function App() {
-  return (
-    <div style={{
-      display: "flex",
-      gap: "1rem",
-      padding: "1.5rem",
-      fontFamily: "system-ui, sans-serif",
-      color: "var(--text)",
-    }}>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card A</strong>
-      </div>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card B</strong>
-      </div>
-      <div style={{
-        padding: "1rem",
-        background: "var(--bg-accent)",
-        borderRadius: "0.5rem",
-        border: "1px solid var(--border)",
-        flex: 1,
-      }}>
-        <strong>Card C</strong>
-      </div>
-    </div>
-  );
-}`;
+const challengeDemoAnswer = challengeDemoCode.replace("___", "flex");
 
 /* ── メイン ── */
 export default function Landing() {
@@ -310,7 +252,7 @@ export default function Landing() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/react"
+              href="/react/react-basics/hello-react"
               className="inline-flex items-center gap-2 px-6 py-3 rounded bg-white text-zinc-900 font-semibold text-sm hover:bg-zinc-100 transition-colors"
             >
               学習をはじめる
@@ -329,6 +271,43 @@ export default function Landing() {
               このサイトの作り方
             </a>
           </div>
+        </div>
+      </section>
+
+      <StartOrResume />
+
+      {/* ═══ Challenge Demo ═══ */}
+      <section className="border-b border-border">
+        <div className="max-w-5xl mx-auto px-6 py-12 md:py-16">
+          <p className="text-xs font-mono tracking-[0.15em] uppercase text-muted-foreground mb-2">
+            Try It
+          </p>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
+            体験してみる
+          </h2>
+          <p className="text-muted-foreground mb-8 max-w-xl leading-relaxed">
+            コードの<code className="rounded bg-muted px-1.5 py-0.5 text-sm text-foreground">___</code>を消して1語を書くと、プレビューがすぐに変わります。
+          </p>
+          <CodingChallenge
+            title="1語を書いて、カードを横に並べる"
+            description='縦に積まれた3つのカードを、横並びにします。display: "___"の空欄を埋めてください。'
+            initialCode={challengeDemoCode}
+            answer={challengeDemoAnswer}
+            keywords={["flex"]}
+            hints={[
+              "displayに、子要素を横に並べる値を入れます。CSSのFlexboxの名前がヒントです。",
+              '答えは"flex"です。display: "flex"と書くと、3つのカードが横に並びます。',
+            ]}
+            preview
+          />
+          <Link
+            href="/training"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4"
+          >
+            <Dumbbell size={16} aria-hidden="true" />
+            同じ形の問題を、UIトレーニングで続ける
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -501,33 +480,6 @@ export default function Landing() {
             language="tsx"
             title="Hello World"
             previewHeight={200}
-          />
-        </div>
-      </section>
-
-      {/* ═══ Challenge Demo ═══ */}
-      <section className="border-t border-border">
-        <div className="max-w-5xl mx-auto px-6 py-16 md:py-20">
-          <p className="text-xs font-mono tracking-[0.15em] uppercase text-muted-foreground mb-2">
-            Try It
-          </p>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            体験してみる
-          </h2>
-          <p className="text-muted-foreground mb-8 max-w-xl leading-relaxed">
-            空欄を埋めてカードを横並びにしてください。
-          </p>
-          <CodingChallenge
-            title="display を埋めてカードを横並びにする"
-            description={`display: "___" を埋めて、3 つのカードを横並びにしてください。`}
-            initialCode={challengeDemoCode}
-            answer={challengeDemoAnswer}
-            keywords={["flex"]}
-            hints={[
-              "CSS の Flexbox を使います。display に指定する値を考えてみましょう。",
-              '答えは "flex" です。display: "flex" と書くと子要素が横並びになります。',
-            ]}
-            preview
           />
         </div>
       </section>

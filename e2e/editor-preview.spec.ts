@@ -118,9 +118,9 @@ test.describe('ナビゲーション', () => {
     expect(text).toContain('実践リファレンス');
   });
 
-  test('UI トレーニングリンクがサイドバーにある', async ({ page }) => {
+  test('UIトレーニングのリンクがサイドバーにある', async ({ page }) => {
     await page.goto('/training');
-    const link = page.locator('a:has-text("UI トレーニング")');
+    const link = page.locator('nav a:has-text("UIトレーニング")');
     await expect(link).toBeVisible({ timeout: 10_000 });
   });
 

@@ -30,7 +30,10 @@ export default function PageNavigation() {
     ? getManualPages(currentPage.manualId).length
     : 0;
   const { isBookmarked, toggle: toggleBookmark } = useBookmarks();
-  const { isCompleted, toggleCompleted } = useProgress();
+  const { isCompleted, toggleCompleted, getProgressStats } = useProgress();
+  const progress = getProgressStats(
+    currentPage ? getManualPages(currentPage.manualId).map((page) => page.path) : [],
+  );
 
   const bookmarked = isBookmarked(location);
   const completed = isCompleted(location);
@@ -118,8 +121,8 @@ export default function PageNavigation() {
           <div className="mb-8 p-4 rounded-2xl bg-muted/30 border border-border">
             <div className="flex justify-between items-end mb-3">
               <div>
-                <p className="text-[12px] text-muted-foreground uppercase tracking-widest font-bold">
-                  Progress
+                <p className="text-[12px] text-muted-foreground font-bold">
+                  いまのページ
                 </p>
                 <h4 className="text-sm font-bold text-foreground">
                   STEP {currentPage.step}{" "}
@@ -128,14 +131,16 @@ export default function PageNavigation() {
                   </span>
                 </h4>
               </div>
-              <p className="text-sm font-black text-primary">
-                {Math.round((currentPage.step / totalSteps) * 100)}%
+              <p className="text-sm text-muted-foreground">
+                完了したステップ
+                <span className="ml-1.5 font-bold text-primary">{progress.count}</span>
+                <span> / {progress.total}</span>
               </p>
             </div>
             <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary rounded-full transition-all duration-700 ease-out shadow-[0_0_8px_rgba(var(--primary),0.3)]"
-                style={{ width: `${(currentPage.step / totalSteps) * 100}%` }}
+                style={{ width: `${progress.percentage}%` }}
               />
             </div>
           </div>

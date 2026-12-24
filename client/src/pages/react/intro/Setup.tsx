@@ -4,6 +4,7 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import { Monitor, Apple } from 'lucide-react';
+import { Link } from 'wouter';
 import { usePlatform } from '@/contexts/PlatformContext';
 
 export default function Setup() {
@@ -26,6 +27,14 @@ export default function Setup() {
           React の開発に必要なツールをインストールし、最初のプロジェクトを作成して、
           ブラウザに「Hello」を表示するところまで進めましょう。
         </p>
+
+        <InfoBox type="success" title="インストールは後回しにできます">
+          <p>
+            このマニュアルのコードは、ページの中で書いて動かせます。先に書いてみたい人は、
+            <Link href="/react/react-basics/hello-react" className="text-primary font-medium underline underline-offset-4">次のページ「Hello React」</Link>
+            へ進んでください。ここに戻るのは、自分のパソコンにファイルを作って動かしたくなったときで間に合います。
+          </p>
+        </InfoBox>
 
         {/* OS 切り替えタブ */}
         <div className="flex p-1 bg-muted rounded-xl mb-8 w-fit">

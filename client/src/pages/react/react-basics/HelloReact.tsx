@@ -25,6 +25,41 @@ export default function HelloReact() {
           最初のコード変更を行いましょう。
         </p>
 
+        <p className="text-muted-foreground leading-relaxed">
+          説明の前に、1か所だけ書き換えます。Reactでは、画面の部品を1つ作っておくと、名前を書くだけで何度でも置けます。
+        </p>
+        <CodingChallenge
+          title="部品をもう1つ置く"
+          description="プレビューには、いいねボタンが1つ出ています。___を消して<LikeButton />と書き、2つに増やしてください。"
+          preview
+          initialCode={`function LikeButton() {
+  return <button>いいね</button>;
+}
+
+function App() {
+  return (
+    <div>
+      <LikeButton />
+      ___
+    </div>
+  );
+}`}
+          answer={`function LikeButton() {
+  return <button>いいね</button>;
+}
+
+function App() {
+  return (
+    <div>
+      <LikeButton />
+      <LikeButton />
+    </div>
+  );
+}`}
+          validator={(code) => (code.match(/<LikeButton\s*\/>/g) ?? []).length >= 2}
+          hints={['1つ上の行と同じ<LikeButton />を、そのまま書きます。最後の/>まで入れてください']}
+        />
+
         <WhyNowBox tags={['React', 'UI ライブラリ', 'コンポーネント指向', 'SPA']}>
           <p>
             React は Meta（旧 Facebook）が開発した UI ライブラリで、

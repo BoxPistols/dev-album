@@ -683,7 +683,7 @@ export default function Training() {
       <div className="max-w-4xl mx-auto px-4 md:px-8 pt-20 pb-12 md:pt-12">
         {/* ── ページヘッダー ── */}
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">
-          UI トレーニング
+          UIトレーニング
         </h1>
         <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
           よくある UI パターンを、手を動かして再現するトレーニング
