@@ -3,7 +3,10 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { ROUTING_LINK, ROUTING_NESTED, ROUTING_PARAMS, ROUTING_ROUTES } from '@/features/react-lab/samples/routing';
 
 export default function Routing() {
   return (
@@ -28,6 +31,14 @@ export default function Routing() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、URLを1つ増やす</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              下のコードは、隣の小さなブラウザで動いています。<code>Route</code>を1行足すと、開けるURLが1つ増えます。
+            </p>
+            <ReactLab sample={ROUTING_ROUTES} />
+          </section>
+
           {/* セクション1: インストールとセットアップ */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">インストールとセットアップ</h2>
@@ -223,6 +234,10 @@ function Header() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={ROUTING_LINK} />
+          </section>
+
           {/* セクション4: useNavigate */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">useNavigate でプログラム的に遷移</h2>
@@ -348,6 +363,10 @@ function UserPost() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={ROUTING_PARAMS} />
+          </section>
+
           {/* セクション6: ネストされたルート */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">ネストされたルート</h2>
@@ -438,6 +457,10 @@ function App() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={ROUTING_NESTED} />
+          </section>
+
           {/* セクション7: 実践 — マルチページアプリ */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">実践：マルチページアプリの構成</h2>
@@ -520,6 +543,20 @@ export default function App() {
                 次のステップでは、これまで学んだすべてを組み合わせてポートフォリオサイトを制作します。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="カートに入れた数をuseStateで持っています。メニューの「商品」を押すと、数が0に戻りました。まず見るのはどこですか？"
+              options={[
+                { label: '「商品」のリンクが、Linkではなくaタグのhrefで書かれていないか', correct: true },
+                { label: 'useStateの初期値を0ではなく、いまの数にしているか' },
+                { label: 'Routeのpathが、すべて小文字で書かれているか' },
+                { label: 'BrowserRouterを、画面ごとに1つずつ置いているか' },
+              ]}
+              explanation="aタグは画面全体を読み込み直すので、Reactが覚えていた値も最初からになります。アプリの中の移動にはLinkかNavLinkを使い、外のサイトへ移るときにaタグを使います。"
+            />
           </section>
         </div>
 

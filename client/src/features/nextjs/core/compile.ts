@@ -70,7 +70,7 @@ const SERVER_ONLY: Record<string, readonly string[]> = {
 };
 
 /** この模擬環境が持っている、プロジェクトの外の部品 */
-export const PROVIDED = new Set([
+export const PROVIDED: ReadonlySet<string> = new Set([
   "react",
   "react-dom",
   "react/jsx-runtime",
@@ -140,6 +140,7 @@ function analyze(
   code: string,
   files: Files,
   cacheComponents: boolean,
+  provided: ReadonlySet<string>,
   problems: Problem[],
 ): Analyzed | null {
   let source: Source;
@@ -192,7 +193,7 @@ function analyze(
 
   const deps: Record<string, string> = {};
   for (const { spec, line, typeOnly } of imports) {
-    if (typeOnly || PROVIDED.has(spec)) continue;
+    if (typeOnly || provided.has(spec)) continue;
     const where = { file: path, line };
     if (spec === "next/router")
       problems.push(makeProblem("next-router", "", where));
@@ -415,7 +416,8 @@ function checkCss(path: string, css: string): Problem[] {
 
 const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
 
-export function compileProject(files: Files): CompiledApp {
+/** providedには、プロジェクトの外から読み込める部品の名前を渡す */
+export function compileProject(files: Files, provided: ReadonlySet<string> = PROVIDED): CompiledApp {
   const problems: Problem[] = [];
   const modules: CompiledModule[] = [];
   const analyzed = new Map<string, Analyzed>();
@@ -441,7 +443,7 @@ export function compileProject(files: Files): CompiledApp {
     } else if (path.startsWith(".env")) {
       modules.push({ ...base, code });
     } else if (CODE.test(path) && !path.endsWith(".d.ts")) {
-      const result = analyze(path, code, files, cacheComponents, problems);
+      const result = analyze(path, code, files, cacheComponents, provided, problems);
       if (!result) continue;
       analyzed.set(path, result);
       const compiled = compileCode(result, size, problems);

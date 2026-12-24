@@ -7,7 +7,7 @@ import type { PageConfig } from "../runtime/browser/index";
  * 読み込んでよいのは、Reactのファイルと同じ置き場所（/vendor/）にあるスクリプトと、枠の中に書いた物だけ。
  * 枠は別のオリジンとして動くので、'self'ではなく置き場所のURLを書く
  */
-const frameCsp = (reactUrl?: string) => [
+export const frameCsp = (reactUrl?: string) => [
   "default-src 'none'",
   `script-src ${reactUrl ? new URL(".", reactUrl).href : ""} 'unsafe-inline' 'unsafe-eval' blob:`,
   "style-src 'unsafe-inline'",
@@ -19,8 +19,8 @@ const frameCsp = (reactUrl?: string) => [
 ].join("; ");
 
 /** 文の途中で</script>が現れて、タグが閉じるのを防ぐ */
-const inlineScript = (code: string) => `<script>${code.replace(/<\/script/gi, "<\\/script")}</script>`;
-const inlineJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+export const inlineScript = (code: string) => `<script>${code.replace(/<\/script/gi, "<\\/script")}</script>`;
+export const inlineJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 interface PageHtmlOptions {
   id: string;

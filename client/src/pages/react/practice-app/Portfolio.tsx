@@ -4,7 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { PORTFOLIO_LAYOUT, PORTFOLIO_PROFILE } from '@/features/react-lab/samples/portfolio';
 
 export default function Portfolio() {
   return (
@@ -26,6 +29,15 @@ export default function Portfolio() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、自分の名前を入れる</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              完成に近い小さなポートフォリオを用意しました。名前と作品のデータを書き換えると、自分のページに変わります。
+              ここで書いた内容は、次の2ページの枠にも引き継がれます。
+            </p>
+            <ReactLab sample={PORTFOLIO_PROFILE} />
+          </section>
+
           {/* プロジェクト設計 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">プロジェクト設計</h2>
@@ -464,6 +476,24 @@ function NotFound() {
                 <code>z-50</code> でヘッダーが他の要素の上に表示されるようにしています。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <ReactLab sample={PORTFOLIO_LAYOUT} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="一覧に新しい作品を1つ増やします。このページの作り方なら、書き換えるファイルはどれですか？"
+              options={[
+                { label: 'src/data/projects.tsの配列に、1つ書き足す', correct: true },
+                { label: 'ProjectCard.tsxを写して、作品専用の部品を作る' },
+                { label: 'App.tsxに、作品のためのRouteを1行足す' },
+                { label: 'Layout.tsxに、作品の見出しを書く' },
+              ]}
+              explanation="カードの部品とルートは、データの数だけ使い回します。内容をデータのファイルに分けておくと、作品が増えても部品は書き換えずに済みます。"
+            />
           </section>
 
           <p className="text-foreground/80 leading-relaxed">

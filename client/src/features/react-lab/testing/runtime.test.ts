@@ -1,0 +1,171 @@
+import { afterEach, describe, expect, it } from "vitest";
+import type { ReactSample } from "../types";
+import { openLab, type TestLab } from "./harness";
+
+const MAIN = `import { createRoot } from 'react-dom/client';
+import App from './App';
+
+createRoot(document.getElementById('root')!).render(<App />);
+`;
+
+const ROUTED = `import { useState } from 'react';
+import { BrowserRouter, Link, Routes, Route, useNavigate, useParams } from 'react-router';
+
+function Item() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  return <button onClick={() => navigate('/', { replace: true })}>商品{id}</button>;
+}
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return (
+    <BrowserRouter>
+      <button onClick={() => setCount(count + 1)}>数{count}</button>
+      <Link to="/items/3">リンク</Link>
+      <a href="/items/5">aタグ</a>
+      <a href="https://example.com">外</a>
+      <form><input name="q" defaultValue="猫" /><button>送る</button></form>
+      <Routes>
+        <Route path="/" element={<p>トップ</p>} />
+        <Route path="/items/:id" element={<Item />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`;
+
+const sample = (app: string, more: Partial<ReactSample> = {}): ReactSample => ({
+  id: "test",
+  title: "",
+  lead: "",
+  open: "src/App.tsx",
+  files: { "src/main.tsx": MAIN, "src/App.tsx": app },
+  missions: [],
+  answer: {},
+  ...more,
+});
+
+let lab: TestLab;
+const open = async (app: string, more?: Partial<ReactSample>) => {
+  lab = await openLab(sample(app, more));
+  lab.session.setFiles(lab.state().files);
+  await lab.settle();
+};
+afterEach(() => lab.session.close());
+
+describe("画面の移動", () => {
+  it("Linkは部品の状態を残し、aタグは読み込み直す", async () => {
+    await open(ROUTED);
+    expect(lab.state().text).toContain("トップ");
+    await lab.run({ click: "数0" });
+    await lab.run({ click: "リンク" });
+    expect(lab.state()).toMatchObject({ url: "/items/3", canGoBack: true, visits: [{ url: "/items/3", via: "link" }] });
+    expect(lab.state().text).toContain("数1");
+    expect(lab.state().text).toContain("商品3");
+    await lab.run({ click: "aタグ" });
+    expect(lab.state().url).toBe("/items/5");
+    expect(lab.state().text).toContain("数0");
+    expect(lab.state().visits.at(-1)?.via).toBe("document");
+  });
+
+  it("戻る・進むは、同じ文書の中なら状態を残す", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "数0" });
+    await lab.run({ click: "リンク" });
+    await lab.run({ back: true });
+    expect(lab.state()).toMatchObject({ url: "/", canGoForward: true });
+    expect(lab.state().text).toContain("数1");
+    await lab.run({ go: "/items/8" });
+    expect(lab.state().text).toContain("商品8");
+    await lab.run({ back: true });
+    expect(lab.state().text).toContain("数0");
+    await lab.run({ forward: true });
+    expect(lab.state().url).toBe("/items/8");
+  });
+
+  it("replaceは、いまの履歴を置き換える", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "リンク" });
+    await lab.run({ click: "商品3" });
+    expect(lab.state()).toMatchObject({ url: "/", canGoBack: true, canGoForward: false });
+  });
+
+  it("受け取らなかったフォームは、値をURLに付けて読み込み直す", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "送る" });
+    expect(lab.state().url).toBe("/?q=%E7%8C%AB");
+    expect(lab.state().visits).toHaveLength(1);
+  });
+
+  it("外のサイトへのリンクは、開かずに知らせる", async () => {
+    await open(ROUTED);
+    await lab.run({ click: "外" });
+    expect(lab.state()).toMatchObject({ url: "/", outside: "https://example.com" });
+  });
+});
+
+const FETCHING = `import { useEffect, useState } from 'react';
+
+export default function App() {
+  const [text, setText] = useState('待機');
+  useEffect(() => {
+    fetch('/api/items')
+      .then(async (res) => setText(res.ok ? (await res.json()).name : 'HTTP ' + res.status))
+      .catch((error: Error) => setText(error.message));
+  }, []);
+  return <p>{text}</p>;
+}
+`;
+
+const apis: ReactSample["apis"] = [
+  {
+    url: "/api/items",
+    label: "",
+    delay: 1000,
+    modes: [
+      { id: "ok", label: "", reply: ({ count }) => ({ json: { name: `${count}回目` } }) },
+      { id: "error", label: "", reply: () => ({ status: 500 }) },
+      { id: "offline", label: "", reply: () => ({ offline: true }) },
+    ],
+  },
+];
+
+describe("API", () => {
+  it("選んだ様子の返事が届き、途中の表示も残る", async () => {
+    await open(FETCHING, { apis });
+    expect(lab.state().seen).toEqual(["待機", "1回目"]);
+    expect(lab.state().requests).toMatchObject([{ method: "GET", url: "/api/items", status: 200 }]);
+    await lab.run({ api: "/api/items", mode: "error" });
+    expect(lab.state().text).toBe("HTTP 500");
+    await lab.run({ api: "/api/items", mode: "offline" });
+    expect(lab.state().text).toBe("Failed to fetch");
+  });
+
+  it("止まらない通信を止めて、直し方を出す", async () => {
+    await open(FETCHING.replace("}, []);", "});").replace("(await res.json()).name", "String(Math.random())"), { apis });
+    expect(lab.state().problems.map(({ code }) => code)).toContain("request-loop");
+  });
+});
+
+describe("間違いの説明", () => {
+  it("書き方の間違いは、画面を残したまま行番号を出す", async () => {
+    await open(ROUTED);
+    await lab.run({ edit: { "src/App.tsx": "export default function App() {\n  return <p>a</div>;\n}\n" } });
+    expect(lab.state().problems).toMatchObject([{ code: "jsx-close", file: "src/App.tsx", line: 2 }]);
+    expect(lab.state().text).toContain("トップ");
+  });
+
+  it("動かしたときのエラーも、ファイルと行番号を出す", async () => {
+    await open("export default function App() {\n  const items = undefined as unknown as string[];\n  return <p>{items.length}</p>;\n}\n");
+    expect(lab.state().problems).toMatchObject([{ code: "read-empty", file: "src/App.tsx", line: 3 }]);
+  });
+
+  it("入っていない部品と、keyの付け忘れを知らせる", async () => {
+    await open("import axios from 'axios';\nexport default function App() {\n  return <p>{axios}</p>;\n}\n");
+    expect(lab.state().problems[0].hint).toContain("axiosは、この枠には入っていません");
+    await lab.run({ edit: { "src/App.tsx": "export default function App() {\n  return <ul>{[1, 2].map((n) => <li>{n}</li>)}</ul>;\n}\n" } });
+    expect(lab.state().problems).toMatchObject([{ code: "missing-key", warning: true, line: 2 }]);
+    expect(lab.state().text).toBe("1 2");
+  });
+});

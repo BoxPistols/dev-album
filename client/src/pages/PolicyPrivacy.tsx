@@ -52,6 +52,11 @@ const LOCAL_STORAGE = [
       "p5.jsマニュアルで書き換えたスケッチの下書き。書き換えたスケッチごとに1件。枠の「リセット」で元のコードに戻すと消える",
   },
   {
+    key: "react-lab-file:<ファイル名>",
+    detail:
+      "Reactマニュアルのポートフォリオ①〜③の枠で書き換えた、名前と作品のデータ。3つのページで引き継ぐために使う。枠の「はじめから」で消える",
+  },
+  {
     key: "hikariuke-best / click-best / hold-best",
     detail:
       "p5.jsマニュアルのゲームのページで遊んだときの最高点。p5.jsのstoreItem()が、値の型を覚えるために同じ名前にp5TypeIDを付けたキーも一緒に書く",

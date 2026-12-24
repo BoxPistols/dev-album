@@ -4,7 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { PORTFOLIO_CONTACT, PORTFOLIO_DETAIL } from '@/features/react-lab/samples/portfolio';
 
 export default function PortfolioFinish() {
   return (
@@ -26,6 +29,14 @@ export default function PortfolioFinish() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、詳細ページを開く</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              一覧と詳細の2つの画面が、作品の<code>id</code>でつながっています。URL欄の変わり方を見ながら、詳細ページを仕上げます。
+            </p>
+            <ReactLab sample={PORTFOLIO_DETAIL} />
+          </section>
+
           {/* プロジェクト詳細ページ */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">プロジェクト詳細ページ</h2>
@@ -404,6 +415,10 @@ export default function Contact() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={PORTFOLIO_CONTACT} />
+          </section>
+
           {/* レスポンシブデザイン */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">レスポンシブ対応のポイント</h2>
@@ -464,6 +479,20 @@ export default function Contact() {
                 デバイスモードで実機に近い確認ができます。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="見出しに「text-3xl md:text-5xl」のクラスを付けて、幅390pxのスマートフォンで開きました。どの大きさで出ますか？"
+              options={[
+                { label: 'text-3xl', correct: true },
+                { label: 'text-5xl' },
+                { label: '2つの中間の大きさ' },
+                { label: '何も指定していないときの大きさ' },
+              ]}
+              explanation="何も付いていないクラスは、すべての幅で効きます。md:の付いたクラスは、幅が768px以上のときに上書きします。先にスマートフォンの見た目を書き、広い画面の分だけを足します。"
+            />
           </section>
 
           {/* 仕上げとデプロイ準備 */}

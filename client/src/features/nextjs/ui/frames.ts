@@ -2,43 +2,10 @@ import type { SessionDeps } from "../core/session";
 import browserCode from "../runtime/browser/entry.ts?iife";
 import serverCode from "../runtime/server/entry.ts?iife";
 import vendor from "../vendor.json";
+import { listenTo, makeFrame, vendorUrl } from "./frame";
 import { pageHtml, serverHtml } from "./page-html";
 
 /** サーバーのまねと画面を、このサイトの中のiframeで開く */
-
-/**
- * 学習者のコードから親のページへ届かないように、別のオリジンとして動かす（allow-same-originを付けない）。
- * /vendor/のファイルは、枠のCSPに置き場所を書いて、絶対URLで読む。
- */
-const LAB_SANDBOX = "allow-scripts allow-forms allow-modals";
-
-const vendorUrl = (file: string) => `${location.origin}/vendor/${file}`;
-
-interface FrameMessage<M> {
-  nextlab?: string;
-  message?: M;
-  /** サーバーの枠の準備ができた */
-  opened?: true;
-  /** Reactのファイルを読み込めなかった */
-  failed?: true;
-}
-
-function makeFrame(title: string, html: string): HTMLIFrameElement {
-  const frame = document.createElement("iframe");
-  frame.title = title;
-  frame.setAttribute("sandbox", LAB_SANDBOX);
-  frame.srcdoc = html;
-  return frame;
-}
-
-/** その枠から届いた知らせだけを受け取る。戻り値を呼ぶと、受け取りをやめる */
-function listenTo<M>(frame: HTMLIFrameElement, id: string, receive: (data: FrameMessage<M>) => void): () => void {
-  const onMessage = (event: MessageEvent<FrameMessage<M> | null>) => {
-    if (event.source === frame.contentWindow && event.data?.nextlab === id) receive(event.data);
-  };
-  window.addEventListener("message", onMessage);
-  return () => window.removeEventListener("message", onMessage);
-}
 
 let count = 0;
 

@@ -4,7 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { PORTFOLIO_FILTER, PORTFOLIO_HOME } from '@/features/react-lab/samples/portfolio';
 
 export default function PortfolioSections() {
   return (
@@ -26,6 +29,14 @@ export default function PortfolioSections() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、部品を並べる</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              部品ができていれば、ページづくりは並べる作業になります。1行ずつ足して、順番も入れ替えます。
+            </p>
+            <ReactLab sample={PORTFOLIO_HOME} />
+          </section>
+
           {/* ヒーローセクション */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">ヒーローセクション</h2>
@@ -322,6 +333,10 @@ export default function ProjectList() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={PORTFOLIO_FILTER} />
+          </section>
+
           {/* トップページの組み立て */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">トップページの組み立て</h2>
@@ -406,6 +421,20 @@ export default function Home() {
           >
             お問い合わせ
           </Link>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="絞り込みの画面で、useStateに持つ値はどれが向いていますか？"
+              options={[
+                { label: '選んでいるカテゴリ（active）だけ', correct: true },
+                { label: '選んでいるカテゴリと、絞り込んだ後の作品の配列' },
+                { label: 'カテゴリごとに分けた、4つの配列' },
+                { label: '画面に出ているカードの枚数' },
+              ]}
+              explanation="絞り込んだ配列や枚数は、作品のデータとactiveから計算できます。計算で出せる値を別に持つと、片方だけが古くなることがあります。"
+            />
+          </section>
         </div>
       </section>
     </div>

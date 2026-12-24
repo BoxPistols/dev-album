@@ -7,7 +7,7 @@ import { createClientParts, resolveHref, stateOf, type RouterState } from "../cl
 import { digestOf, isControlFlow, problemOf } from "../errors";
 import { inspect } from "../inspect";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
-import { asModule, Layer, type ModuleExports } from "../modules";
+import { asModule, Layer, type ModuleExports, PLAIN_AWAIT } from "../modules";
 import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage, WireBody } from "../protocol";
 import { createImages } from "./images";
 
@@ -76,13 +76,6 @@ const ORIGIN = "http://localhost:3000";
 
 /** 移し合いが続くとき、fetchがあきらめるまでの回数 */
 const MAX_REDIRECTS = 20;
-
-/** サーバーでは待ち始めたときの様子へ戻すが、ブラウザでは1つの画面しか動かないので、そのまま待つ */
-const PLAIN_AWAIT = {
-  $save: () => null,
-  $box: (value: unknown) => value,
-  $resume: (_: null, value: unknown) => value,
-};
 
 export function startBrowser(
   libs: BrowserLibs,

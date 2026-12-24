@@ -231,3 +231,10 @@ export const asModule = (exports: ModuleExports): ModuleExports => ({
   ...exports,
   __esModule: true,
 });
+
+/** サーバーでは待ち始めたときの様子へ戻すが、ブラウザでは1つの画面しか動かないので、そのまま待つ */
+export const PLAIN_AWAIT = {
+  $save: () => null,
+  $box: (value: unknown) => value,
+  $resume: (_: null, value: unknown) => value,
+};
