@@ -52,6 +52,8 @@ export interface RequestState {
   quiet: boolean;
   /** 前もって作るときに、動的な物を待たせたままにするか */
   holdDynamic: boolean;
+  /** 始まったときの、プロジェクトのバージョン。書き換える前のコードの結果を、あとの結果に混ぜないために使う */
+  generation: number;
   /** afterに渡された処理 */
   after: (() => unknown)[];
   aborted: AbortSignal;
@@ -99,6 +101,29 @@ export function track<T>(
       },
     );
   });
+}
+
+/**
+ * .thenでつないだ処理も、つないだときの様子へ戻してから動かす。
+ * 2つのリクエストが同じ約束を待つと、続きが、もう一方のリクエストの様子で動いてしまうため。awaitはここを通らない。
+ */
+export function keepScopeInThen(): void {
+  const { then } = Promise.prototype;
+  const keep = <V, R>(run: ((value: V) => R) | null | undefined) => {
+    if (typeof run !== "function") return run;
+    const scope = current;
+    return (value: V): R => {
+      current = scope;
+      return run(value);
+    };
+  };
+  Promise.prototype.then = function <T, A, B>(
+    this: Promise<T>,
+    onDone?: ((value: T) => A | PromiseLike<A>) | null,
+    onFail?: ((error: unknown) => B | PromiseLike<B>) | null,
+  ) {
+    return then.call(this, keep(onDone), keep(onFail)) as Promise<A | B>;
+  };
 }
 
 type Boxed = { value: unknown } | { error: unknown };

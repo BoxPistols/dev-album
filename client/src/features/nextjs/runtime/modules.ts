@@ -60,12 +60,22 @@ export class Layer {
     return this.modules;
   }
 
-  /** ファイルを入れ替える。変わったファイルと、それを読み込んでいるファイルだけを動かし直す */
-  update(modules: readonly CompiledModule[]): void {
+  /** ファイルの見分け。代わりの物を返しているファイルは、その形（指示とexportの名前）だけを比べる */
+  private shapeOf(module: CompiledModule | undefined): string {
+    if (!module) return "";
+    const { code, deps, directive, exports } = module;
+    return JSON.stringify(this.options.replace?.(module) ? [directive, exports] : [code, deps]);
+  }
+
+  /**
+   * ファイルを入れ替える。変わったファイルと、それを読み込んでいるファイルだけを動かし直す。
+   * これまでに動かしたファイルが変わっていればtrueを返す。
+   */
+  update(modules: readonly CompiledModule[]): boolean {
     const next = new Map(modules.map((m) => [m.path, m]));
     const changed = new Set<string>();
     for (const path of new Set([...this.modules.keys(), ...next.keys()]))
-      if (this.modules.get(path)?.code !== next.get(path)?.code)
+      if (this.shapeOf(this.modules.get(path)) !== this.shapeOf(next.get(path)))
         changed.add(path);
     for (let grew = true; grew; ) {
       grew = false;
@@ -77,9 +87,10 @@ export class Layer {
         }
       }
     }
-    for (const path of changed) this.loaded.delete(path);
+    const wasLoaded = [...changed].filter((path) => this.loaded.delete(path));
     this.modules = next;
     this.reported.clear();
+    return wasLoaded.length > 0;
   }
 
   has(path: string): boolean {

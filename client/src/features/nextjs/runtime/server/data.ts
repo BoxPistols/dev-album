@@ -6,6 +6,7 @@ import {
 } from "../../core/cache";
 import { LabError } from "../../core/problems";
 import type { CacheResult } from "../../core/types";
+import { apiResponse } from "../api-response";
 import type { FlightClient, FlightServer } from "../libs";
 import {
   currentScope,
@@ -36,6 +37,21 @@ interface SavedResponse {
   json: unknown;
 }
 
+/** 計算の結果。画面の要素も残せるように、ブラウザへ送るときと同じ形で持つ */
+interface Computed {
+  chunks: Uint8Array[];
+  life: Lifetime;
+  tags: string[];
+}
+
+/** 計算の結果を残す場所と、記録に出す名前 */
+interface Place {
+  store: CacheStore<Computed>;
+  key: string;
+  file?: string;
+  name: string;
+}
+
 export interface DataDeps {
   recorder: Recorder;
   /** 進めた時間を足した、いまの時刻（秒） */
@@ -61,16 +77,22 @@ function noteLife(scope: Scope, life: Lifetime, tags: readonly string[]): void {
   }
 }
 
-const toResponse = ({ status, json }: SavedResponse) =>
-  new Response(JSON.stringify(json), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
+/** ページが受け取るsearchParamsは、待つだけで毎回作る画面になる。本物と同じく、引数の見分けに入れない */
+function withoutSearch(arg: unknown): unknown {
+  if (typeof arg !== "object" || arg === null || !("searchParams" in arg)) return arg;
+  const { searchParams, ...rest } = arg;
+  const isPromise = typeof searchParams === "object" && searchParams !== null && "then" in searchParams;
+  return isPromise ? rest : arg;
+}
 
 export function createData(deps: DataDeps) {
   const { recorder, now } = deps;
   const responses = new CacheStore<SavedResponse>();
-  const results = new CacheStore<Uint8Array[]>();
+  /** "use cache"の結果。書き換えるたびに捨てる */
+  let results = new CacheStore<Computed>();
+  /** unstable_cacheの結果。fetchの答えと同じく、書き換えても残る */
+  const kept = new CacheStore<Computed>();
+  let generation = 0;
   const refreshing = new Set<string>();
   const listeners: ((tag: string, at: number, kind: "stale" | "expired") => void)[] = [];
 
@@ -87,12 +109,20 @@ export function createData(deps: DataDeps) {
 
   async function serverFetch(input: string | URL | Request, init: NextInit = {}): Promise<Response> {
     const scope = currentScope();
-    const url = input instanceof Request ? input.url : String(input);
-    const method = (init.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (!(input instanceof Request)) return send(String(input), init, scope);
+    // Requestの本文と見出しも引き継ぐ。2つ目の引数に書いた物が優先される
+    const request = new Request(input, init);
+    const { url, method, headers, cache } = request;
+    const hasBody = method !== "GET" && method !== "HEAD";
+    return send(url, { ...init, method, headers, cache, body: hasBody ? await request.text() : undefined }, scope);
+  }
+
+  async function send(url: string, init: NextInit, scope: Scope | null): Promise<Response> {
+    const method = (init.method ?? "GET").toUpperCase();
     if (!/^https?:\/\//.test(url)) throw new LabError("relative-fetch", url);
     if (url.startsWith(`${ORIGIN}/`))
       return track(deps.callSelf(url.slice(ORIGIN.length), { ...init, method }), scope);
-    if (!scope) return toResponse(await deps.callApi(method, url, init.body));
+    if (!scope) return apiResponse(await deps.callApi(method, url, init.body));
 
     const memoKey = `${method} ${url} ${JSON.stringify([init.cache, init.next])}`;
     const isRender = scope.phase === "render" || scope.phase === "static";
@@ -101,12 +131,12 @@ export function createData(deps: DataDeps) {
       const running = memo.get(memoKey);
       if (running) {
         recorder.here(scope, { kind: "fetch", url, method, cache: "dedupe", ms: 0 });
-        return track(running.then((saved) => toResponse(saved as SavedResponse)), scope);
+        return track(running.then((saved) => apiResponse(saved as SavedResponse)), scope);
       }
     }
     const work = loadResponse(scope, method, url, init);
     if (isRender && method === "GET") memo.set(memoKey, work);
-    return track(work.then(toResponse), scope);
+    return track(work.then(apiResponse), scope);
   }
 
   async function loadResponse(
@@ -171,44 +201,37 @@ export function createData(deps: DataDeps) {
 
   const labelOf = (id: string) => /#(.+?)\$?\d*$/.exec(id)?.[1] ?? id;
 
-  /** 引数を、残した結果を探すための文字にする。画面の要素は見分けに使わない */
-  const keyOf = (id: string, args: readonly unknown[]) =>
-    `${id}(${JSON.stringify(args, (_, value: unknown) =>
-      typeof value === "function" || (typeof value === "object" && value !== null && "$$typeof" in value)
-        ? "$element"
-        : value,
-    )})`;
+  /**
+   * 引数を、残した結果を探すための文字にする。undefinedとnull、項目の有無も見分ける。
+   * 渡した約束は、待って中身を使う。関数と画面の要素は、見分けに使わない。
+   */
+  async function keyOf(id: string, args: readonly unknown[]): Promise<string> {
+    const body = await deps.FlightClient.encodeReply(args.map(withoutSearch), { temporaryReferences: new Map() });
+    if (typeof body === "string") return `${id}(${body})`;
+    const parts = await Promise.all(
+      [...body].map(async ([name, value]) => [name, typeof value === "string" ? value : await value.text()]),
+    );
+    return `${id}(${JSON.stringify(parts)})`;
+  }
 
   /** 同じ関数を同じ引数で同時に呼んだときは、1回の計算をいっしょに待つ */
-  const inFlight = new Map<string, ReturnType<typeof computeOnce>>();
+  const inFlight = new Map<string, Promise<Computed>>();
 
-  async function compute(...args: Parameters<typeof computeOnce>): ReturnType<typeof computeOnce> {
-    const key = args[1];
-    const work = computeOnce(...args);
-    inFlight.set(key, work);
+  async function compute(place: Place, scope: Scope, run: () => unknown): Promise<Computed> {
+    const work = computeOnce(place, scope, run);
+    inFlight.set(place.key, work);
     try {
       return await work;
     } finally {
-      inFlight.delete(key);
+      inFlight.delete(place.key);
     }
   }
 
-  async function computeOnce(
-    id: string,
-    key: string,
-    scope: Scope,
-    run: () => unknown,
-  ): Promise<{ chunks: Uint8Array[]; life: Lifetime; tags: string[] }> {
+  async function computeOnce({ store, key, file, name }: Place, scope: Scope, run: () => unknown): Promise<Computed> {
     const cache: CacheScope = { memo: new Map(), tags: new Set(), life: null, inner: null };
-    const inner: Scope = {
-      ...scope,
-      cache,
-      file: id.split("#")[0],
-      name: labelOf(id),
-    };
+    const inner: Scope = { ...scope, cache, file, name };
     const value = await runIn(inner, () => Promise.resolve(run()));
     let failure: unknown;
-    // 画面の要素も残せるように、ブラウザへ送るときと同じ形に直して持つ
     const stream = deps.Flight.renderToReadableStream(value, deps.manifest, {
       onError: (error) => {
         failure = error;
@@ -222,12 +245,12 @@ export function createData(deps: DataDeps) {
     if (failure) throw failure;
     const own = cache.life ?? lifetimeOf("default");
     const life = cache.life || !cache.inner ? own : shortest(own, cache.inner);
-    const tags = [...cache.tags];
-    results.set(key, { value: chunks, storedAt: now(), life, tags });
-    return { chunks, life, tags };
+    const made = { chunks, life, tags: [...cache.tags] };
+    store.set(key, { value: made, storedAt: now(), life, tags: made.tags });
+    return made;
   }
 
-  function revive(chunks: readonly Uint8Array[]): Promise<unknown> {
+  function revive({ chunks }: Computed): Promise<unknown> {
     return deps.FlightClient.createFromReadableStream(
       new ReadableStream({
         start(controller) {
@@ -238,34 +261,62 @@ export function createData(deps: DataDeps) {
     );
   }
 
-  async function useCache(id: string, args: readonly unknown[], run: () => unknown): Promise<unknown> {
-    const scope = currentScope();
-    if (!scope) return run();
-    const key = keyOf(id, args);
-    const file = id.split("#")[0];
-    const name = labelOf(id);
-    const found = results.get(key, now(), softTags(scope));
+  /** 残してある結果があれば使い、無ければ計算して残す */
+  async function remember(place: Place, scope: Scope, run: () => unknown): Promise<unknown> {
+    const { store, key, file, name } = place;
+    const found = store.get(key, now(), softTags(scope));
     if (found && !(found.freshness === "stale" && isRebuilding(scope))) {
-      noteLife(scope, found.life, []);
-      recorder.cache(scope, found.freshness === "fresh" ? "hit" : "stale", { file, name });
-      if (found.freshness === "stale" && !refreshing.has(key)) {
+      const { value, freshness, life } = found;
+      // 結果を使っただけのページも、同じタグで捨てられるようにする
+      noteLife(scope, life, value.tags);
+      recorder.cache(scope, freshness === "fresh" ? "hit" : "stale", { file, name });
+      if (freshness === "stale" && !refreshing.has(key)) {
         refreshing.add(key);
         const end = recorder.here(scope, { kind: "cache", file, name, text: "background" });
-        compute(id, key, scope, run)
+        compute(place, scope, run)
           .then(() => end())
           .catch(() => end())
           .finally(() => refreshing.delete(key));
       }
-      return track(revive(found.value), scope);
+      return track(revive(value), scope);
     }
     const running = inFlight.get(key);
     const end = recorder.here(scope, { kind: "cache", cache: running ? "dedupe" : "miss", file, name });
-    const work = (running ?? compute(id, key, scope, run)).then(({ chunks, life, tags }) => {
-      end();
-      noteLife(scope, life, tags);
-      return revive(chunks);
+    const work = (running ?? compute(place, scope, run)).finally(() => end()).then((made) => {
+      noteLife(scope, made.life, made.tags);
+      return revive(made);
     });
     return track(work, scope);
+  }
+
+  async function useCache(id: string, args: readonly unknown[], run: () => unknown): Promise<unknown> {
+    const scope = currentScope();
+    if (!scope) return run();
+    const key = `${scope.request.generation}:${await keyOf(id, args)}`;
+    return remember({ store: results, key, file: id.split("#")[0], name: labelOf(id) }, scope, run);
+  }
+
+  /** unstable_cache。関数の文字・keyParts・引数の3つで見分ける */
+  async function keepCache(
+    fn: (...args: unknown[]) => unknown,
+    keyParts: readonly string[],
+    args: readonly unknown[],
+    life: Lifetime,
+    tags: readonly string[],
+  ): Promise<unknown> {
+    const scope = currentScope();
+    if (!scope) return fn(...args);
+    const place: Place = {
+      store: kept,
+      key: `unstable_cache:${fn}:${keyParts.join(",")}:${JSON.stringify(args)}`,
+      file: scope.file,
+      name: keyParts.join("-") || fn.name || "unstable_cache",
+    };
+    return remember(place, scope, () => {
+      cacheLife(life);
+      cacheTag(...tags);
+      return fn(...args);
+    });
   }
 
   const cacheFn =
@@ -279,22 +330,26 @@ export function createData(deps: DataDeps) {
     return cache;
   };
 
+  function cacheLife(profile: string | Partial<Lifetime>): void {
+    const cache = inCache("cacheLife");
+    const life = lifetimeOf(profile);
+    cache.life = cache.life ? shortest(cache.life, life) : life;
+  }
+
+  function cacheTag(...tags: string[]): void {
+    const cache = inCache("cacheTag");
+    for (const tag of tags) cache.tags.add(tag);
+  }
+
   return {
     fetch: serverFetch,
     useCache,
     cacheFn,
-    cacheLife(profile: string | Partial<Lifetime>) {
-      const cache = inCache("cacheLife");
-      const life = lifetimeOf(profile);
-      cache.life = cache.life ? shortest(cache.life, life) : life;
-    },
-    cacheTag(...tags: string[]) {
-      const cache = inCache("cacheTag");
-      for (const tag of tags) cache.tags.add(tag);
-    },
+    keepCache,
+    cacheLife,
+    cacheTag,
     mark(tag: string, kind: "stale" | "expired") {
-      responses.mark(tag, now(), kind);
-      results.mark(tag, now(), kind);
+      for (const store of [responses, results, kept]) store.mark(tag, now(), kind);
       for (const listener of listeners) listener(tag, now(), kind);
     },
     /** 作り置きの画面も、同じ印で捨てられるようにする */
@@ -303,6 +358,12 @@ export function createData(deps: DataDeps) {
     },
     /** いま計算している"use cache"の関数の数 */
     computing: () => inFlight.size,
+    generation: () => generation,
+    /** 書き換えたあとは、"use cache"の結果をすべて捨てる。fetchとunstable_cacheの結果は残す */
+    forget() {
+      generation++;
+      results = new CacheStore();
+    },
   };
 }
 

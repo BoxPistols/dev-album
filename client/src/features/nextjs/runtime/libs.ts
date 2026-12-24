@@ -41,7 +41,11 @@ export interface FlightClient {
     options?: { callServer?: CallServer },
   ) => Promise<T>;
   createServerReference: (id: string, callServer: CallServer) => unknown;
-  encodeReply: (value: unknown) => Promise<string | FormData>;
+  encodeReply: (
+    value: unknown,
+    /** temporaryReferencesを渡すと、送れない物（関数や画面の要素）は、エラーにせず目印だけにする */
+    options?: { temporaryReferences?: Map<string, unknown> },
+  ) => Promise<string | FormData>;
 }
 
 export type CallServer = (id: string, args: unknown[]) => Promise<unknown>;

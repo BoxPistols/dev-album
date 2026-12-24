@@ -14,6 +14,8 @@ import {
 
 /** サーバーの側で読み込む、next/headers・next/cache・next/navigation・next/server */
 
+const FOREVER = Number.POSITIVE_INFINITY;
+
 interface Deps {
   data: Data;
   recorder: Recorder;
@@ -81,8 +83,9 @@ export function createNextModules({ data, recorder, onProblem, dynamic, hasAuthI
       // Server Actionでは、Cookieを変えると画面も作り直す
       scope.request.revalidated = true;
     };
-    const store = {
-      ...cookieReader(jar),
+    // 書き込める場所で受け取る物には、本物と同じくsizeも繰り返しも無い
+    const { get, getAll, has, toString } = cookieReader(jar);
+    const store = Object.assign(isRendering(scope) ? cookieReader(jar) : { get, getAll, has, toString }, {
       set: (...args: CookieArgs) => {
         write(readCookieArgs(args));
         return store;
@@ -91,7 +94,7 @@ export function createNextModules({ data, recorder, onProblem, dynamic, hasAuthI
         write({ name: typeof name === "string" ? name : name.name, value: null });
         return store;
       },
-    };
+    });
     return exotic(
       held ?? track(Promise.resolve(store), scope),
       "cookies()",
@@ -146,26 +149,14 @@ export function createNextModules({ data, recorder, onProblem, dynamic, hasAuthI
     cacheTag: data.cacheTag,
     unstable_cacheTag: data.cacheTag,
     unstable_noStore: () => void dynamic(requireScope("noStore()"), "noStore()"),
-    unstable_cache:
-      (
-        fn: (...args: unknown[]) => unknown,
-        key: string[] = [],
-        options: { tags?: string[]; revalidate?: number | false } = {},
-      ) =>
-      (...args: unknown[]) =>
-        data.useCache(
-          `${currentScope()?.file ?? "lib"}#${key.join("-") || fn.name || "unstable_cache"}`,
-          args,
-          () => {
-            data.cacheLife({
-              stale: 0,
-              revalidate: typeof options.revalidate === "number" ? options.revalidate : Number.POSITIVE_INFINITY,
-              expire: Number.POSITIVE_INFINITY,
-            });
-            data.cacheTag(...(options.tags ?? []));
-            return fn(...args);
-          },
-        ),
+    unstable_cache: (
+      fn: (...args: unknown[]) => unknown,
+      keyParts: string[] = [],
+      { tags = [], revalidate = false }: { tags?: string[]; revalidate?: number | false } = {},
+    ) => {
+      const life = { stale: 0, revalidate: revalidate === false ? FOREVER : revalidate, expire: FOREVER };
+      return (...args: unknown[]) => data.keepCache(fn, keyParts, args, life, tags);
+    },
   });
 
   const inAction = () => currentScope()?.phase === "action";

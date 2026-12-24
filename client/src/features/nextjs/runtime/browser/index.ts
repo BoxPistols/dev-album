@@ -2,6 +2,7 @@ import type { HydrationOptions } from "react-dom/client";
 import type { ImageConfig } from "../../core/image";
 import { makeProblem } from "../../core/problems";
 import type { CompiledModule, LabAsset, Problem } from "../../core/types";
+import { apiResponse } from "../api-response";
 import { createClientParts, resolveHref, stateOf, type RouterState } from "../client-parts";
 import { digestOf, isControlFlow, problemOf } from "../errors";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
@@ -644,12 +645,7 @@ export function startBrowser(
         break;
       }
       case "reply":
-        api.get(message.id)?.resolve(
-          new Response(JSON.stringify(message.json), {
-            status: message.status,
-            headers: { "content-type": "application/json" },
-          }),
-        );
+        api.get(message.id)?.resolve(apiResponse(message));
         api.delete(message.id);
         break;
       case "failed":

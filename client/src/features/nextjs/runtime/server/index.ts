@@ -541,6 +541,7 @@ export function startServer(
       tags: new Set(),
       quiet: false,
       holdDynamic: false,
+      generation: data.generation(),
       after: [],
       aborted: new AbortController().signal,
       ...extra,
@@ -998,7 +999,8 @@ export function startServer(
     config = next;
     env = readEnv(next.modules, next.mode);
     problemsTold.clear();
-    serverLayer.update(next.modules);
+    // 開発中は、サーバーで動くファイルを書き換えたときに"use cache"の結果を捨てる。ビルドのし直しは、新しく始めるのと同じ
+    if (serverLayer.update(next.modules) || next.mode === "production") data.forget();
     pageLayer.update(next.modules);
     routing = buildRoutes(next.modules.map((m) => m.path));
     production.reset();
