@@ -6,7 +6,7 @@ import {
 } from "../../core/cache";
 import { LabError } from "../../core/problems";
 import type { CacheResult } from "../../core/types";
-import { apiResponse } from "../api-response";
+import { apiResponse, untilAborted } from "../api-response";
 import type { FlightClient, FlightServer } from "../libs";
 import {
   currentScope,
@@ -120,6 +120,13 @@ export function createData(deps: DataDeps) {
 
   async function serverFetch(input: string | URL | Request, init: NextInit = {}): Promise<Response> {
     const scope = currentScope();
+    const signal = init.signal ?? (input instanceof Request ? input.signal : null);
+    signal?.throwIfAborted();
+    const answer = startFetch(input, init, scope);
+    return signal ? track(untilAborted(answer, signal), scope) : answer;
+  }
+
+  async function startFetch(input: string | URL | Request, init: NextInit, scope: Scope | null): Promise<Response> {
     if (!(input instanceof Request)) return send(String(input), init, scope);
     // Requestの本文と見出しも引き継ぐ。2つ目の引数に書いた物が優先される
     const request = new Request(input, init);
@@ -136,9 +143,10 @@ export function createData(deps: DataDeps) {
     if (!scope) return apiResponse(await deps.callApi(method, url, init.body));
 
     const memoKey = `${method} ${url} ${JSON.stringify([init.cache, init.next])}`;
-    const isRender = scope.phase === "render" || scope.phase === "static";
+    // signalを付けたfetchは、本物と同じく、ほかの呼び出しとまとめない
+    const isShared = (scope.phase === "render" || scope.phase === "static") && method === "GET" && !init.signal;
     const { memo } = scope.cache ?? scope.request;
-    if (isRender && method === "GET") {
+    if (isShared) {
       const running = memo.get(memoKey);
       if (running) {
         recorder.here(scope, { kind: "fetch", url, method, cache: "dedupe", ms: 0 });
@@ -146,7 +154,7 @@ export function createData(deps: DataDeps) {
       }
     }
     const work = loadResponse(scope, method, url, init);
-    if (isRender && method === "GET") memo.set(memoKey, work);
+    if (isShared) memo.set(memoKey, work);
     return track(work.then(apiResponse), scope);
   }
 

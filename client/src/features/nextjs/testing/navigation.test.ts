@@ -221,6 +221,36 @@ export default function Home() {
   });
 });
 
+describe("fetchの中断", () => {
+  const code = `const read = async (stop: boolean) => {
+  const controller = new AbortController();
+  const answer = fetch("https://api.example.com/slow", { signal: controller.signal });
+  if (stop) controller.abort();
+  return answer.then((r) => r.json(), (e: Error) => e.name);
+};`;
+  it("ブラウザでは、待つのをやめてAbortErrorになる。待ち終わったあとの中断は、何も起こさない", async () => {
+    const l = await open({
+      "app/page.tsx": `"use client"; import { useState } from "react"; ${code}
+export default function Home() {
+  const [text, setText] = useState("");
+  return <><button onClick={async () => setText([await read(true), await read(false)].join(" "))}>send</button><h1>{text}</h1></>;
+}`,
+    });
+    await l.run({ click: "send" });
+    await pause(500);
+    expect(l.document().querySelector("h1")?.textContent).toMatch(/^AbortError \d$/);
+    expect(l.state().problems).toEqual([]);
+  });
+  it("サーバーの部品でも、同じように中断できる", async () => {
+    const l = await open({
+      "app/page.tsx": `import { cookies } from "next/headers"; ${code}
+export default async function Home() { const name = await read(true); return <h1>{name} {(await cookies()).size}</h1>; }`,
+    });
+    expect(shown(l)).toBe("AbortError 0");
+    expect(l.state().problems).toEqual([]);
+  });
+});
+
 describe("画像", () => {
   it("同じ絵になる2つの画像でも、見せるHTMLには、それぞれのURLを残す", async () => {
     const asset = { width: 100, height: 50, kb: 10, label: "写真" };

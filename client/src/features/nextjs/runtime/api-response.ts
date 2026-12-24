@@ -7,3 +7,14 @@ export const apiResponse = ({ status, json }: { status: number; json: unknown })
     status,
     headers: { "content-type": "application/json" },
   });
+
+/** signalで中断されたら、返事を待つのをやめる。頼んだ先の処理は、最後まで動く */
+export function untilAborted<T>(work: Promise<T>, signal: AbortSignal | null | undefined): Promise<T> {
+  if (!signal) return work;
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    if (signal.aborted) stop();
+    signal.addEventListener("abort", stop, { once: true });
+    work.then(resolve, reject);
+  });
+}

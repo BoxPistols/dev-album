@@ -2,7 +2,7 @@ import type { HydrationOptions } from "react-dom/client";
 import type { ImageConfig } from "../../core/image";
 import { makeProblem } from "../../core/problems";
 import type { CompiledModule, LabAsset, Problem } from "../../core/types";
-import { apiResponse } from "../api-response";
+import { apiResponse, untilAborted } from "../api-response";
 import { createClientParts, resolveHref, stateOf, type RouterState } from "../client-parts";
 import { digestOf, isControlFlow, problemOf } from "../errors";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
@@ -135,16 +135,19 @@ export function startBrowser(
 
   async function pageFetch(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
     const given = input instanceof Request ? input : null;
+    const signal = init.signal ?? given?.signal;
+    signal?.throwIfAborted();
     // 2つ目の引数に書いた見出しは、Requestの見出しに足すのではなく、まるごと置き換える
     const headers = new Headers(init.headers ?? given?.headers);
     const { body, type } = await readBody(init.body ?? (given?.body ? given : null));
     if (type && !headers.has("content-type")) headers.set("content-type", type);
-    return exchange({
+    const answer = exchange({
       url: resolveUrl(given ? given.url : String(input)),
       method: (init.method ?? given?.method ?? "GET").toUpperCase(),
       headers,
       body,
     });
+    return untilAborted(answer, signal);
   }
 
   async function exchange({ url, method, headers, body }: Exchange, hops = 0): Promise<Response> {
