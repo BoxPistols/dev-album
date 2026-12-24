@@ -5,6 +5,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { formFieldStage } from '@/data/reactStages';
 
 export default function FormGroup() {
   return (
@@ -846,7 +847,7 @@ function DynamicSkills() {
           {/* コーディングチャレンジ2 */}
           <section>
             <CodingChallenge
-              preview={true}
+              stage={formFieldStage}
               title="インラインエラー表示付き FormField コンポーネント"
               description="FormField の ___ を埋めてください。label と input を紐付け、エラー時の ARIA 属性を設定します。"
               initialCode={`function FormField({ label, name, type = 'text', error }) {

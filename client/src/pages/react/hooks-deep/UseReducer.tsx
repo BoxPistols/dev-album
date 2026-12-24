@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { cartStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -884,6 +885,7 @@ function goodReducer(state: State, action: Action) {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={cartStage}
               title="ショッピングカートの useReducer 実装"
               description="cartReducer の remove と updateQuantity の ___ を埋めてください。配列のイミュータブルな更新がポイントです。"
               initialCode={`interface CartItem {

@@ -1248,9 +1248,8 @@ function StatusBadge({ status }: { status: 'active' | 'inactive' | 'pending' }) 
     </nav>
   );
 }`}
-              keywords={['<nav', 'aria-current']}
+              keywords={['aria-current']}
               hints={[
-                'ナビゲーションを表すセマンティック要素は nav です',
                 '現在のページを示す ARIA 属性は aria-current です',
               ]}
             />

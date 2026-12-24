@@ -1,6 +1,7 @@
 import CodeBlock from "@/components/CodeBlock";
 import CodePreview from "@/components/CodePreview";
 import CodingChallenge from "@/components/CodingChallenge";
+import { storyStage } from "@/data/reactStages";
 import InfoBox from "@/components/InfoBox";
 import WhyNowBox from "@/components/WhyNowBox";
 import PageNavigation from "@/components/PageNavigation";
@@ -773,6 +774,7 @@ Style Dictionary:
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={storyStage}
               title="Story-first でコンポーネントの Story を定義しよう"
               description={`Figma で設計された Badge コンポーネントの Story を完成させてください。
 Figma の Variant Property は variant（info / success / warning / error）と size（sm / md）です。

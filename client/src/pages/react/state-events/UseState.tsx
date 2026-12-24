@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { todoStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -859,6 +860,7 @@ const [items, setItems] = useState(['A', 'B', 'C']);"
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={todoStage}
               title="Todo リストの基本実装: 追加・削除・完了切替"
               description="3つの関数の ___ を埋めてください。配列の state をイミュータブル（不変）に更新するのがポイントです。"
               initialCode={`const [todos, setTodos] = useState<Todo[]>([]);

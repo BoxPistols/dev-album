@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { categoryStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1140,6 +1141,7 @@ function App() {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={categoryStage}
               title="カテゴリフィルター付き商品リスト"
               description="フィルタリングロジックの ___ を埋めてください。'all' なら全商品、それ以外はカテゴリで絞り込みます。"
               initialCode={`const products = [

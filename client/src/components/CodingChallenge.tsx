@@ -24,6 +24,15 @@ import { recordActivity } from '@/hooks/useStreak';
 import { challengeId, readSolvedCode, recordSolved, useSolvedChallenges } from '@/hooks/useSolvedChallenges';
 import { showAchievementToast } from './AchievementToast';
 
+/** 書いたコードに、動かして見るための画面を足す組み立て方 */
+export interface ChallengeStage {
+  /** 書いたコードを受け取り、結果枠で動かすJSXとCSSを返す */
+  build: (code: string) => { code: string; css: string };
+  /** 足したもの・置き換えたものの説明。結果枠の下に出す */
+  note?: string;
+  libs?: PreviewLib[];
+}
+
 interface CodingChallengeProps {
   title: string;
   description: string;
@@ -40,6 +49,8 @@ interface CodingChallengeProps {
   css?: string;
   /** プレビュー iframe に読み込む外部ライブラリ（MUI は import 文から自動検出される） */
   libs?: PreviewLib[];
+  /** 関数だけ・CSSだけの問題に結果を出すための画面（data/reactStages.ts）。渡すとプレビューが付く */
+  stage?: ChallengeStage;
 }
 
 /** プレビュータイプを自動判定 */
@@ -294,11 +305,13 @@ export default function CodingChallenge({
   hints = [],
   keywords,
   validator,
-  preview = false,
+  preview: showPreview = false,
   previewType,
   css = '',
   libs,
+  stage,
 }: CodingChallengeProps) {
+  const preview = showPreview || stage !== undefined;
   const { theme } = useTheme();
   const isDark = isDarkTheme(theme);
   const [path] = useLocation();
@@ -318,10 +331,17 @@ export default function CodingChallenge({
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   // p5かどうかは元のコードで決める。編集中に括弧を1つ消しただけで判定が外れ、結果欄が別物になっていた
-  const resolvedType = resolvePreviewType(code, previewType ?? (isP5Sketch(initialCode) ? 'p5' : undefined));
+  const codeType = resolvePreviewType(code, previewType ?? (isP5Sketch(initialCode) ? 'p5' : undefined));
+  // 画面を足した問題は、CSSだけのコードでもJSXとして動かす
+  const resolvedType = stage ? 'jsx' : codeType;
   // 配列 identity での再ビルドを避けるため中身で比較する
-  const libsKey = libs?.join(',') ?? '';
+  const libsKey = (stage?.libs ?? libs)?.join(',') ?? '';
   const resolvedLibs = libsKey ? (libsKey.split(',') as PreviewLib[]) : undefined;
+
+  const buildHtml = () => {
+    const source = stage ? stage.build(code) : { code, css };
+    return buildPreviewForType(resolvedType, source.code, source.css, isDark, resolvedLibs);
+  };
 
   // プレビュー用 HTML をデバウンス生成
   useEffect(() => {
@@ -329,15 +349,15 @@ export default function CodingChallenge({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       if (resolvedType === 'p5') setP5Code(code);
-      else setPreviewHtml(buildPreviewForType(resolvedType, code, css, isDark, resolvedLibs));
+      else setPreviewHtml(buildHtml());
     }, 400);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, css, preview, isDark, resolvedType, libsKey]);
+  }, [code, css, stage, preview, isDark, resolvedType, libsKey]);
 
   // 初回プレビュー
   useEffect(() => {
-    if (preview && resolvedType !== 'p5') setPreviewHtml(buildPreviewForType(resolvedType, code, css, isDark, resolvedLibs));
+    if (preview && resolvedType !== 'p5') setPreviewHtml(buildHtml());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -356,11 +376,11 @@ export default function CodingChallenge({
   const refreshPreview = () => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (resolvedType === 'p5') setP5Code(code);
-    else setPreviewHtml(buildPreviewForType(resolvedType, code, css, isDark, resolvedLibs));
+    else setPreviewHtml(buildHtml());
   };
 
   const handleCheck = () => {
-    const next = checkChallenge({ code, answer, previewType: resolvedType, keywords, initialCode, validator });
+    const next = checkChallenge({ code, answer, previewType: codeType, keywords, initialCode, validator });
     setChecked(next);
     // 入力してすぐに押しても、いまのコードの結果で判定できるようにする
     if (preview) refreshPreview();
@@ -481,6 +501,10 @@ export default function CodingChallenge({
             onChange={handleEdit}
           />
         </div>
+      )}
+
+      {stage?.note && (
+        <p className="-mt-2 mb-4 text-xs text-muted-foreground">プレビューの枠では、{stage.note}</p>
       )}
 
       {/* 結果表示。あとから入る文を読み上げられるよう、入れ物は先に置いておく */}

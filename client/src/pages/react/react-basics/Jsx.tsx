@@ -426,11 +426,11 @@ function App() {
 
   return (
     <img
-      src={imageUrl}              {/* 属性値に変数 */}
-      alt={altText}               {/* 属性値に変数 */}
-      width={size}                {/* 属性値に数値 */}
+      src={imageUrl}              // 属性値に変数
+      alt={altText}               // 属性値に変数
+      width={size}                // 属性値に数値
       height={size}
-      style={{                    {/* 属性値にオブジェクト */}
+      style={{                    // 属性値にオブジェクト
         borderRadius: '50%',
         border: '2px solid #E5E7EB',
       }}

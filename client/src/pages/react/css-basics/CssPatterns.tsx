@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { tokenSwatchStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1024,14 +1025,15 @@ function Layout() {
           {/* コーディングチャレンジ */}
           <section>
             <CodingChallenge
+              stage={tokenSwatchStage}
               title="デザイントークンの CSS 変数定義"
               description=":root の CSS カスタムプロパティの ___ を埋めてください。--カテゴリ-名前 の命名規則で、色・スペーシング・角丸のトークンを定義します。"
               initialCode={`:root {
-  --color-___: #3b82f6; // ← ここを埋める（トークン名）
+  --color-___: #3b82f6; /* ← ここを埋める（トークン名） */
   --color-success: #10b981;
   --color-danger: #ef4444;
 
-  --___-sm: 8px; // ← ここを埋める（カテゴリ名）
+  --___-sm: 8px; /* ← ここを埋める（カテゴリ名） */
   --spacing-md: 16px;
   --spacing-lg: 24px;
 

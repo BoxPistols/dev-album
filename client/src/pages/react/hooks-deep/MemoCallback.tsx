@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { memoStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -837,6 +838,7 @@ function ProductCatalog({ products }: { products: Product[] }) {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={memoStage}
               title="重い計算のメモ化とフィルタリング"
               description="filteredNumbers と total の ___ を埋めてください。useMemo で計算結果をキャッシュし、依存値が変わらない限り再計算を防ぎます。"
               initialCode={`function NumberFilter({ numbers }: { numbers: number[] }) {

@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { keyboardStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -889,6 +890,7 @@ function App() {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={keyboardStage}
               title="クリックカウンター + キーボードショートカット"
               description="handleKeyDown の ___ を埋めてください。e.key でキーを判定し、r でリセット、上矢印でカウントアップ、下矢印でカウントダウンします。"
               initialCode={`const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

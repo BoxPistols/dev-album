@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-react-challenge-results",
+    date: "2026-12-24",
+    title: "Reactのコード問題すべてに、動く結果を付けた",
+    description:
+      "関数だけ・CSSだけを書く問題にも、書いたコードを使う小さな画面を付けた。ToDoの追加と削除、カート、キー操作、横に動く表などを、答えを書いてすぐ操作できる。",
+    category: "update",
+    link: "/react/state-events/use-state",
+  },
+  {
     id: "2026-12-24-split-portfolio",
     date: "2026-12-24",
     title: "ポートフォリオ制作を3ページに分けた",

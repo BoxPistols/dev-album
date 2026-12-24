@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { contextStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -991,6 +992,7 @@ function AddButton() {
           {/* CodingChallenge */}
           <section>
             <CodingChallenge
+              stage={contextStage}
               title="テーマ + 言語の 2 つの Context を作る"
               description="ThemeProvider と useTheme の ___ を埋めてください。Context の Provider で値を渡し、カスタム Hook で useContext を使って値を取り出すパターンです。"
               initialCode={`import { createContext, useContext, useState, ReactNode } from 'react';
@@ -1007,8 +1009,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const toggleTheme = () => setTheme((p) => (p === 'light' ? 'dark' : 'light'));
 
+  // ↓ <___.___ のところを埋める（ContextのProvider）
   return (
-    <___.___ value={{ theme, toggleTheme }}> // ← ここを埋める（Context の Provider）
+    <___.___ value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

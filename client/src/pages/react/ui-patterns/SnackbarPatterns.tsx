@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { toastStage } from '@/data/reactStages';
 
 export default function SnackbarPatterns() {
   return (
@@ -1564,6 +1565,7 @@ async function uploadFiles(files: File[]) {
           <section>
             <CodingChallenge
               preview={false}
+              stage={toastStage}
               title="Toast の型定義と Reducer を実装しよう"
               description="toastReducer の ___ を埋めてください。ADD で配列末尾に追加し、REMOVE で指定 id を除外します。"
               initialCode={`interface Toast {

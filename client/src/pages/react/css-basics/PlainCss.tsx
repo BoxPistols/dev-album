@@ -6,6 +6,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import CodingChallenge from '@/components/CodingChallenge';
+import { cssModulesStage } from '@/data/reactStages';
 import ReferenceLinks from '@/components/ReferenceLinks';
 import Faq from '@/components/Faq';
 
@@ -1280,6 +1281,7 @@ export default ProfileCard;`}
           {/* コーディングチャレンジ */}
           <section>
             <CodingChallenge
+              stage={cssModulesStage}
               title="CSS Modules でカードコンポーネントをスタイリング"
               description=".card:hover と .tag の ___ を埋めてください。ホバーで要素を上に移動し、composes で .badge を継承します。"
               initialCode={`.badge {
@@ -1299,12 +1301,12 @@ export default ProfileCard;`}
 }
 
 .card:hover {
-  transform: ___(-4px); // ← ここを埋める（CSS関数名）
+  transform: ___(-4px); /* ← ここを埋める（CSS関数名） */
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .tag {
-  ___: badge; // ← ここを埋める（CSS Modules の継承キーワード）
+  ___: badge; /* ← ここを埋める（CSS Modulesの継承キーワード） */
   background-color: #eff6ff;
   color: #3b82f6;
 }`}
