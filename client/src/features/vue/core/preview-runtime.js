@@ -98,15 +98,18 @@
   };
   var booting = true;
   var failure = null;
-  var report = function (error, fallback) {
+  var detailOf = function (error, fallback) {
     var place = placeOf(error && error.stack);
     // 読み込んだ時点の構文エラーは、スタックに場所が無い
     if (!place.file && fallback) place = placeOf(fallback);
-    var detail = {
+    return {
       message: error && error.message ? error.message : String(error),
       file: place.file,
       line: place.line,
     };
+  };
+  var report = function (error, fallback) {
+    var detail = detailOf(error, fallback);
     if (booting) {
       failure = failure || detail;
       return;
@@ -435,7 +438,7 @@
       try {
         boot();
         await settle();
-        if (failure) fail("動かしている途中で止まりました: " + failure.message);
+        if (failure) throw { checkError: failure };
         booting = false;
         for (var j = 0; j < checks[i].steps.length; j++) {
           await act(checks[i].steps[j]);
@@ -445,7 +448,10 @@
         results.push({
           name: checks[i].name,
           ok: false,
-          detail: error.checkDetail || String(error.message || error),
+          detail: error.checkDetail,
+          error: error.checkDetail
+            ? undefined
+            : error.checkError || detailOf(error),
         });
       }
       booting = false;

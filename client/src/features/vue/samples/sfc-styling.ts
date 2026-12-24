@@ -59,15 +59,17 @@ const color = ref('#d14a22')
     },
     {
       id: "deep",
-      text: "`scoped`を戻し、`.title {`を`:deep(.title) {`に変える。`scoped`のまま、子の中まで届く",
+      text: "`scoped`を戻し、`.title {`を`.title, :deep(.title) {`に変える。`scoped`のまま、子の見出しにも届く",
       done: ({ healthy, code }) =>
         healthy &&
         /<style scoped>/.test(code["App.vue"]) &&
         /:deep\(\s*\.title\s*\)/.test(code["App.vue"]),
-      solve: [{ edit: "App.vue", find: ".title {", to: ":deep(.title) {" }],
+      solve: [
+        { edit: "App.vue", find: ".title {", to: ".title, :deep(.title) {" },
+      ],
     },
   ],
-  note: "結果の「HTML」を開くと、`scoped`が付ける目印の`data-v-…`が見えます。`<style module>`のクラス名は、この枠では`_クラス名_目印`の形に変わります。ViteやNuxtで付く名前とは、形が違います。",
+  note: "`:deep(.title)`は、この部品の要素の中にある`.title`を選びます。これだけにすると、いちばん外側にある親の見出しからは色が外れます。結果の「HTML」を開くと、`scoped`が付ける目印の`data-v-…`が見えます。`<style module>`のクラス名は、この枠では`_クラス名_目印`の形に変わります。ViteやNuxtで付く名前とは、形が違います。",
 };
 
 export const sfcStylingExercise: VueExercise = {

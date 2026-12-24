@@ -17,7 +17,8 @@ import {
   incrementChallengePassCount,
 } from "@/hooks/useAchievements";
 import { useNearViewport } from "@/hooks/useNearViewport";
-import { hasBlank } from "./core/compile";
+import { reasonsOf, type Reason } from "./core/check-results";
+import { hasBlank, usesRouter } from "./core/compile";
 import { VUE_PREVIEW_SANDBOX } from "./core/preview-html";
 import type { CheckResult, VueExercise, VueFile } from "./core/types";
 import FilePane from "./ui/FilePane";
@@ -65,6 +66,37 @@ function CheckList({
   );
 }
 
+function ReasonNote({ name, detail }: Reason) {
+  return (
+    <p className="break-words text-muted-foreground">
+      <InlineCode text={name ? `${name}: ${detail}` : detail} />
+    </p>
+  );
+}
+
+/** 合わなかった理由。はじめの1つだけを出し、残りは畳んで、伸びる高さを抑える */
+function Reasons({ results }: { results: readonly CheckResult[] }) {
+  const [first, ...rest] = reasonsOf(results);
+  if (!first) return null;
+  return (
+    <>
+      <ReasonNote {...first} />
+      {rest.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer rounded-md py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            ほかの項目の様子（{rest.length}）
+          </summary>
+          <div className="space-y-1">
+            {rest.map((reason) => (
+              <ReasonNote key={reason.detail} {...reason} />
+            ))}
+          </div>
+        </details>
+      )}
+    </>
+  );
+}
+
 /** 空欄（___）を埋める問題。書いた部品を実際に動かし、押したり入力したりした結果で確かめる */
 export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -80,7 +112,11 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
     isDark: isDarkTheme(theme),
     nuxt: exercise.nuxt,
   });
+  const counted = useRef(false);
   const onPass = useCallback(() => {
+    // 解いたあとに何度押しても、正解の数は1つだけ増やす
+    if (counted.current) return;
+    counted.current = true;
     incrementChallengePassCount();
     for (const achievement of checkAchievements()) {
       showAchievementToast(achievement);
@@ -134,6 +170,7 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
             preview={preview}
             title={exercise.title}
             initialView={exercise.view}
+            routed={usesRouter(files)}
           />
         </div>
         <StatusStrip preview={preview} />
@@ -162,16 +199,18 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
               )}
               答え合わせ
             </button>
-            {opened < exercise.hints.length && (
-              <button
-                type="button"
-                onClick={() => setOpened((n) => n + 1)}
-                className={SECONDARY_BUTTON}
-              >
-                <Lightbulb size={16} aria-hidden="true" />
-                ヒント（{opened}/{exercise.hints.length}）
-              </button>
-            )}
+            <button
+              type="button"
+              // 最後のヒントを開いてもボタンを残し、フォーカスの場所を保つ
+              aria-disabled={opened === exercise.hints.length}
+              onClick={() =>
+                setOpened((n) => Math.min(n + 1, exercise.hints.length))
+              }
+              className={SECONDARY_BUTTON}
+            >
+              <Lightbulb size={16} aria-hidden="true" />
+              ヒント（{opened}/{exercise.hints.length}）
+            </button>
             <button
               type="button"
               aria-expanded={showAnswer}
@@ -184,7 +223,7 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
           {/* 合わなかった理由はボタンの下に出す。上の一覧に足すと、押したボタンが動いてしまう */}
           <div
             role="status"
-            className="min-h-20 space-y-1 text-sm leading-relaxed text-foreground"
+            className="min-h-28 space-y-1 text-sm leading-relaxed text-foreground"
           >
             <p className={results ? "font-bold" : ""}>
               {running
@@ -197,13 +236,7 @@ export default function VueChallenge({ exercise }: { exercise: VueExercise }) {
                     ? "空欄をすべて書き換えると、答え合わせができます"
                     : "書けたら「答え合わせ」を押します"}
             </p>
-            {results
-              ?.filter(({ detail }) => detail)
-              .map(({ name, detail }) => (
-                <p key={name} className="break-words text-muted-foreground">
-                  <InlineCode text={`${name}: ${detail}`} />
-                </p>
-              ))}
+            {results && <Reasons results={results} />}
           </div>
           {opened > 0 && (
             <ul className="space-y-1.5 text-sm leading-relaxed text-foreground">

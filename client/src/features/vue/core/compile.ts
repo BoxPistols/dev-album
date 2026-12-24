@@ -1,6 +1,6 @@
 import { transform } from "sucrase";
 import { addAutoImports, NUXT_MODULE } from "./auto-import";
-import { explain } from "./explain";
+import { explain, lineOfOpenQuote } from "./explain";
 import nuxtMock from "./nuxt-mock.js?raw";
 import { decodeLineMap, originalLine } from "./source-map";
 import type {
@@ -14,6 +14,8 @@ import type {
 // @vue/compiler-sfcのうち、使うところだけの型。配布物は/vendor/から読むので、パッケージは入れていない
 interface SfcBlock {
   content: string;
+  /** 中身の始まり。行は、ファイルの先頭から1で数える */
+  loc: { start: { line: number } };
   attrs: Record<string, string | true>;
   lang?: string;
 }
@@ -57,7 +59,7 @@ export interface SfcCompiler {
     filename: string;
     id: string;
     scoped: boolean;
-  }): { code: string; errors: Error[] };
+  }): { code: string; errors: CssError[] };
 }
 
 /** 枠の中で使えるパッケージ */
@@ -118,12 +120,27 @@ function missingImport(
 /** エラーに付いてくるコードの抜き書き（`3  |  const a = 1`の下に`^`が並ぶ）から、行番号を読む */
 export function lineFromCodeFrame(message: string): number | undefined {
   let line: number | undefined;
+  let length = 0;
+  let marked: number | undefined;
   for (const row of message.split("\n")) {
-    if (/^\s*\|\s*\^/.test(row)) return line;
+    const mark = row.match(/^(\s*\|\s*)(\^+)/);
+    if (mark) {
+      const [, before, carets] = mark;
+      if (marked === undefined) {
+        if (before.length < length) return line;
+        // 印が行の終わりから始まる。次の行まで続いていれば、間違いは次の行にある
+        marked = line;
+      } else if (carets.length > 1) {
+        return line;
+      }
+    }
     const numbered = row.match(/^(\d+)\s*\|/);
-    if (numbered) line = Number(numbered[1]);
+    if (numbered) {
+      line = Number(numbered[1]);
+      length = row.trimEnd().length;
+    }
   }
-  return undefined;
+  return marked;
 }
 
 interface LocatedError {
@@ -131,15 +148,44 @@ interface LocatedError {
   loc?: { line?: number; start?: { line?: number } };
 }
 
-function compileProblem(error: unknown, file: string): Problem {
+/** offsetは、ファイルの一部だけを変換したときに足す行数 */
+function compileProblem(error: unknown, file: VueFile, offset = 0): Problem {
   const { message = String(error), loc } = (error ?? {}) as LocatedError;
-  const line = lineFromCodeFrame(message) ?? loc?.start?.line ?? loc?.line;
+  const found = loc?.start?.line ?? loc?.line;
+  const line =
+    (/Unexpected EOF in tag/.test(message) && lineOfOpenQuote(file.code)) ||
+    (lineFromCodeFrame(message) ?? (found && found + offset));
   // 抜き書きは編集欄で見られるので、最初の1行だけを残す
   const summary = message
     .split("\n")[0]
     .replace(/^\[@?vue\/compiler-sfc\]\s*/, "")
     .replace(/\s*\(\d+:\d+\)$/, "");
-  return { ...explain(summary, "compile"), file, line };
+  return { ...explain(summary, "compile"), file: file.name, line };
+}
+
+/** postcssのエラー。lineは、styleの中身の先頭から数えてある */
+interface CssError {
+  message: string;
+  reason?: string;
+  line?: number;
+}
+
+function styleProblem(error: CssError, file: VueFile, style: SfcBlock) {
+  const { message, reason = message, line } = error;
+  const start = style.loc.start.line;
+  if (line) {
+    const problem = explain(reason, "compile");
+    return { ...problem, file: file.name, line: start + line - 1 };
+  }
+  // セレクタを読み取れないときは、場所が付いてこない。コメントのつもりの//か、名前の無い{を探す
+  const index = style.content
+    .split("\n")
+    .findIndex((row) => /^\s*(?:\/\/|\{)/.test(row));
+  return {
+    ...explain(`CSS selector: ${reason}`, "compile"),
+    file: file.name,
+    line: index < 0 ? undefined : start + index,
+  };
 }
 
 /** 型の注釈を外し、importとexportを`require`と`exports`に直す。行はずれない */
@@ -187,8 +233,8 @@ class CompileFailure extends Error {
 }
 
 function compileSfc(compiler: SfcCompiler, file: VueFile): CompiledFile {
-  const fail = (error: unknown): never => {
-    throw new CompileFailure(compileProblem(error, file.name));
+  const fail = (error: unknown, offset?: number): never => {
+    throw new CompileFailure(compileProblem(error, file, offset));
   };
   const { descriptor, errors } = compiler.parse(file.code, {
     filename: file.name,
@@ -228,7 +274,9 @@ function compileSfc(compiler: SfcCompiler, file: VueFile): CompiledFile {
       scoped,
       compilerOptions: { bindingMetadata: bindings },
     });
-    if (template.errors.length > 0) fail(template.errors[0]);
+    if (template.errors.length > 0) {
+      fail(template.errors[0], descriptor.template.loc.start.line - 1);
+    }
     parts.push(
       template.code.replace("export function render", "function render"),
       `${COMPONENT}.render = render;`,
@@ -244,7 +292,9 @@ function compileSfc(compiler: SfcCompiler, file: VueFile): CompiledFile {
       id: `data-v-${id}`,
       scoped: Boolean(style.scoped),
     });
-    if (result.errors.length > 0) fail(result.errors[0]);
+    if (result.errors.length > 0) {
+      throw new CompileFailure(styleProblem(result.errors[0], file, style));
+    }
     if (!style.module) {
       css.push(result.code);
       continue;
@@ -311,7 +361,7 @@ export function compileApp(
     // 変換後のコードがJavaScriptとして読めないなど、上で扱っていない失敗
     return {
       ok: false,
-      problem: compileProblem(error, files[0]?.name ?? "App.vue"),
+      problem: compileProblem(error, files[0] ?? { name: "App.vue", code: "" }),
     };
   }
   return { ok: true, app };
@@ -330,4 +380,9 @@ export function locate(
 /** 空欄（___）が残っているか */
 export function hasBlank(files: readonly VueFile[]): boolean {
   return files.some((file) => /(^|\W)___(\W|$)/.test(file.code));
+}
+
+/** ルーターを作っているコードか */
+export function usesRouter(files: readonly VueFile[]): boolean {
+  return files.some((file) => file.code.includes("createRouter("));
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import Choices from "@/features/course/ui/Choices";
@@ -46,7 +46,10 @@ export default function PageRouteLab() {
     setFiles([...files, preview.route.file]);
     setMessage(`${preview.route.file}を置きました`);
   };
+  const list = useRef<HTMLUListElement>(null);
   const remove = (file: string) => {
+    // 押したボタンごと消えるので、フォーカスの場所を一覧に移しておく
+    list.current?.focus();
     setFiles(files.filter((name) => name !== file));
     setMessage(`${file}を消しました`);
   };
@@ -112,7 +115,8 @@ export default function PageRouteLab() {
           <button
             type="button"
             onClick={add}
-            disabled={!canAdd}
+            // disabledにすると、置いた直後にフォーカスの場所が失われる
+            aria-disabled={!canAdd}
             className={SECONDARY_BUTTON}
           >
             このファイルを置く
@@ -154,7 +158,12 @@ export default function PageRouteLab() {
         <p className="mb-1 text-xs text-muted-foreground">
           app/pages/の中（{files.length}個）
         </p>
-        <ul className="min-h-60 space-y-1.5">
+        <ul
+          ref={list}
+          tabIndex={-1}
+          aria-label="app/pages/の中のファイル"
+          className="min-h-60 space-y-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
           {routes.map(({ file, path }) => {
             const used = match?.route.file === file;
             return (

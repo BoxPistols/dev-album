@@ -88,6 +88,10 @@ export function useVuePreview({
   const blank = hasBlank(files);
 
   useEffect(() => {
+    if (blank) dispatch({ type: "blank" });
+  }, [blank]);
+
+  useEffect(() => {
     if (!compiler || blank) return;
     const start = () => {
       started.current = true;

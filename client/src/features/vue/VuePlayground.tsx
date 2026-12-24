@@ -4,6 +4,7 @@ import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
 import LabFrame from "@/features/course/ui/LabFrame";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { findAutoImports, importLine } from "./core/auto-import";
+import { usesRouter } from "./core/compile";
 import { missionStateOf, newlyDone } from "./core/missions";
 import type { VueFile, VueSample } from "./core/types";
 import FilePane from "./ui/FilePane";
@@ -14,7 +15,7 @@ import StatusStrip from "./ui/StatusStrip";
 import { useVuePreview } from "./ui/useVuePreview";
 
 export const TEXT_BUTTON =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-foreground hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-foreground hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 /** Nuxtのまねをするときに、足したimportを見せる */
 function AutoImportList({
@@ -115,7 +116,8 @@ export default function VuePlayground({ sample }: { sample: VueSample }) {
               <button
                 type="button"
                 onClick={() => setFiles(sample.files)}
-                disabled={!edited}
+                // disabledにすると、押した直後にフォーカスの場所が失われる
+                aria-disabled={!edited}
                 className={TEXT_BUTTON}
               >
                 <RotateCcw size={14} aria-hidden="true" />
@@ -127,6 +129,7 @@ export default function VuePlayground({ sample }: { sample: VueSample }) {
             preview={preview}
             title={sample.title}
             initialView={sample.view}
+            routed={usesRouter(files)}
           />
         </div>
         <StatusStrip preview={preview} />

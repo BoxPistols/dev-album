@@ -62,6 +62,10 @@ describe("ファイル名からURL", () => {
     expect(matchPage(routes, url)).toMatchObject({ route: { file }, params });
   });
 
+  it("[...slug]は、何も続かないURLにも合い、名前は入らない", () => {
+    expect(matchPage([route("[...slug].vue")], "/")?.params).toEqual({});
+  });
+
   it("[[slug]]は、値があっても無くても合う", () => {
     const optional = [route("[[slug]].vue")];
     expect(matchPage(optional, "/")?.params).toEqual({});
@@ -105,6 +109,11 @@ describe("HTMLができる時点", () => {
       maker: "cache",
       regenerated: false,
     });
+  });
+
+  it("ISRで古い記事を返してから作り直したときだけ、refreshedになる", () => {
+    expect(play("isr", ["open", "edit", "wait", "open"]).refreshed).toBe(true);
+    expect(play("isr", ["edit", "wait", "open", "open"]).refreshed).toBe(false);
   });
 
   it("ISRは、期限の前なら作り直さない", () => {

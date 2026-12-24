@@ -2,6 +2,7 @@ import { locate } from "./compile";
 import { explain, lineOfName } from "./explain";
 import type {
   CompiledApp,
+  FrameError,
   FrameMessage,
   LogEntry,
   Problem,
@@ -45,6 +46,8 @@ export interface PreviewState {
 export type PreviewAction =
   | { type: "start"; frame: Frame }
   | { type: "compile-failed"; problem: Problem }
+  /** 空欄（___）のあるコードに戻った。前の結果は、いまのコードのものではないので消す */
+  | { type: "blank" }
   | { type: "message"; id: string; message: FrameMessage };
 
 const EMPTY_SNAPSHOT: Snapshot = { text: "", html: "", clicks: 0, inputs: 0 };
@@ -71,9 +74,7 @@ const MAX_PROBLEMS = 5;
 export function problemFrom(
   frame: Pick<Frame, "app" | "files">,
   kind: Problem["kind"],
-  message: string,
-  file?: string,
-  generatedLine?: number,
+  { message, file, line: generatedLine }: FrameError,
 ): Problem {
   const place = locate(frame.app, file, generatedLine);
   if (place.line) return { ...explain(message, kind), ...place };
@@ -83,6 +84,15 @@ export function problemFrom(
     if (line) return { ...explain(message, kind), file: name, line };
   }
   return { ...explain(message, kind), ...place };
+}
+
+/** URL欄に見せるパス。ブラウザと同じように、日本語をパーセント符号から戻す */
+export function readablePath(path: string): string {
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
 }
 
 function addToReport<T extends FrameReport>(
@@ -105,13 +115,10 @@ function addToReport<T extends FrameReport>(
   };
   switch (message.type) {
     case "error": {
-      const { error } = message;
-      return addProblem(
-        problemFrom(frame, "runtime", error.message, error.file, error.line),
-      );
+      return addProblem(problemFrom(frame, "runtime", message.error));
     }
     case "warning":
-      return addProblem(problemFrom(frame, "warning", message.message));
+      return addProblem(problemFrom(frame, "warning", message));
     case "log": {
       const id = (report.logs.at(-1)?.id ?? 0) + 1;
       const entry: LogEntry = { id, level: message.level, text: message.text };
@@ -139,13 +146,12 @@ function fromPending(
     };
   }
   if (message.type === "failed") {
-    const { error } = message;
     return {
       ...state,
       pending: null,
       stale: state.shown !== null,
       problems: [
-        problemFrom(frame, "runtime", error.message, error.file, error.line),
+        problemFrom(frame, "runtime", message.error),
         ...state.pendingReport.problems,
       ].slice(0, MAX_PROBLEMS),
     };
@@ -174,6 +180,8 @@ export function previewReducer(
         stale: state.shown !== null,
         problems: [action.problem],
       };
+    case "blank":
+      return state === INITIAL_PREVIEW ? state : INITIAL_PREVIEW;
     case "message": {
       const { id, message } = action;
       if (state.pending?.id === id) {

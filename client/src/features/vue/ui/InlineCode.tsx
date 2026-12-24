@@ -8,7 +8,7 @@ export default function InlineCode({ text }: { text: string }) {
         i % 2 === 1 ? (
           <code
             key={i}
-            className="rounded bg-muted px-1 py-0.5 font-mono text-[0.92em] text-foreground"
+            className="rounded bg-muted px-1 py-0.5 font-mono text-[max(0.92em,0.75rem)] text-foreground"
           >
             {part}
           </code>

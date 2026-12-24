@@ -133,6 +133,12 @@ export interface CheckResult {
   detail?: string;
 }
 
+/** 枠から届いた、答え合わせの1項目 */
+export interface CheckOutcome extends CheckResult {
+  /** 確かめる前に止まったときの、元の間違い */
+  error?: FrameError;
+}
+
 export interface VueSample {
   /** ページの中で重ならない名前 */
   id: string;
@@ -178,7 +184,7 @@ export type FrameMessage =
   | { type: "log"; level: LogEntry["level"]; text: string }
   | { type: "route"; route: RouteState }
   | { type: "link"; href: string }
-  | { type: "checked"; results: CheckResult[] };
+  | { type: "checked"; results: CheckOutcome[] };
 
 export interface FrameError {
   message: string;

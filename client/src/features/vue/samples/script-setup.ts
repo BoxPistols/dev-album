@@ -16,7 +16,7 @@ const result = computed(() => count.value * 2)
 
 <template>
   <button @click="count++">script setup: {{ count }}</button>
-  <p>2倍すると{{ result }}</p>
+  <p>計算の結果: {{ result }}</p>
 </template>`,
     },
     {
@@ -38,7 +38,7 @@ export default defineComponent({
 
 <template>
   <button @click="count++">Options API: {{ count }}</button>
-  <p>2倍すると{{ result }}</p>
+  <p>計算の結果: {{ result }}</p>
 </template>`,
     },
     {

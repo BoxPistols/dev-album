@@ -10,6 +10,7 @@ import {
 import { SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import { formatHtml } from "../core/format-html";
 import { VENDOR, VUE_PREVIEW_SANDBOX } from "../core/preview-html";
+import { readablePath } from "../core/preview-state";
 import type { ResultView } from "../core/types";
 import { TAB_BUTTON, tabStateClass, useTabKeys } from "./FilePane";
 import type { VuePreview } from "./useVuePreview";
@@ -21,14 +22,14 @@ const VIEWS: { id: ResultView; label: string }[] = [
 ];
 
 const ICON_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:opacity-40";
 
 const OUTPUT =
   "absolute inset-0 overflow-auto bg-[#1e1e2e] p-3 font-mono text-xs leading-relaxed text-[#cdd6f4] focus:outline-2 focus:-outline-offset-2 focus:outline-[#89b4fa]";
 
 /** 変換プログラムを読み込む間や、空欄が残っている間の表示 */
 function Waiting({ preview }: { preview: VuePreview }) {
-  const { status, retry, blank } = preview;
+  const { status, retry, blank, state } = preview;
   if (status === "failed") {
     return (
       <div className="space-y-3 text-center">
@@ -49,6 +50,14 @@ function Waiting({ preview }: { preview: VuePreview }) {
       </p>
     );
   }
+  if (state.problems.length > 0) {
+    return (
+      <p className="flex items-center gap-2">
+        <PenLine size={16} aria-hidden="true" className="shrink-0" />
+        下に出ている間違いを直すと、ここに結果が出ます
+      </p>
+    );
+  }
   return (
     <p className="flex items-center gap-2">
       <Loader2
@@ -56,8 +65,9 @@ function Waiting({ preview }: { preview: VuePreview }) {
         aria-hidden="true"
         className="shrink-0 motion-safe:animate-spin"
       />
-      Vueを準備しています（はじめの1回だけ、{VENDOR.compiler.gzipKb}
-      KBほど読み込みます）
+      {status === "ready"
+        ? "書いたコードを動かしています"
+        : `Vueを準備しています（はじめの1回だけ、${VENDOR.compiler.gzipKb}KBほど読み込みます）`}
     </p>
   );
 }
@@ -67,11 +77,14 @@ export default function ResultPane({
   preview,
   title,
   initialView = "screen",
+  routed = false,
 }: {
   preview: VuePreview;
   /** 読み上げで、どの枠かを伝える名前 */
   title: string;
   initialView?: ResultView;
+  /** ルーターを使うコードか。動く前からURL欄を置き、動いたときに画面を下げない */
+  routed?: boolean;
 }) {
   const [view, setView] = useState<ResultView>(initialView);
   const id = useId();
@@ -123,12 +136,13 @@ export default function ResultPane({
           <RotateCw size={16} aria-hidden="true" />
         </button>
       </div>
-      {route && (
+      {(route || routed) && (
         <div className="flex items-center border-b border-border bg-muted pr-3">
           <button
             type="button"
             onClick={() => move("back")}
-            disabled={!route.canBack}
+            // 先頭まで戻ったときに、フォーカスの場所が失われないようにする
+            aria-disabled={!route?.canBack}
             aria-label="前のページへ戻る"
             className={ICON_BUTTON}
           >
@@ -137,7 +151,7 @@ export default function ResultPane({
           <button
             type="button"
             onClick={() => move("forward")}
-            disabled={!route.canForward}
+            aria-disabled={!route?.canForward}
             aria-label="次のページへ進む"
             className={ICON_BUTTON}
           >
@@ -145,7 +159,7 @@ export default function ResultPane({
           </button>
           <p className="min-w-0 flex-1 truncate rounded-md border border-border bg-background px-3 py-1.5 font-mono text-xs text-foreground">
             <span className="sr-only">いまのURL: </span>
-            {route.path}
+            {route ? readablePath(route.path) : "—"}
           </p>
         </div>
       )}

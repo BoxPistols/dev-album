@@ -8,6 +8,13 @@ interface Rule {
   hint?: (match: RegExpMatchArray) => string;
 }
 
+/**
+ * templateの式に全角の記号が混ざると、変換は通り、変換後のコードを読み込むところで止まる。
+ * 文言はブラウザごとに違う（Chromeは前にFailed to execute 'appendChild'と付ける）
+ */
+const BROKEN_OUTPUT =
+  /(Invalid or unexpected token|missing \) after argument list|illegal character|Failed to execute 'appendChild')/;
+
 const RULES: Rule[] = [
   // ── 変換のとき ──
   {
@@ -31,6 +38,23 @@ const RULES: Rule[] = [
       /Attribute name cannot contain|Illegal '\/' in tags|Unquoted attribute value|Whitespace was expected|Attribute value was expected/,
     title: () => "タグの属性の書き方が崩れています",
     hint: () => '引用符（"）の閉じ忘れや、属性どうしの間の空白を見ます',
+  },
+  {
+    pattern: /Unexpected EOF in tag/,
+    title: () => "タグの途中で、ファイルが終わっています",
+    hint: () => '属性の引用符（"）か、タグの終わりの>が抜けていないかを見ます',
+  },
+  {
+    pattern: /At least one <template> or <script> is required/,
+    title: () => "<template>も<script>もありません",
+    hint: () =>
+      "どちらか1つは要ります。編集欄の上のボタンで、はじめのコードに戻せます",
+  },
+  {
+    pattern: /cannot contain ES module exports/,
+    title: () => "<script setup>の中に、exportがあります",
+    hint: () =>
+      "exportを消します。ここで作った変数や関数は、書くだけでtemplateから使えます",
   },
   {
     pattern: /Duplicate attribute/,
@@ -96,11 +120,50 @@ const RULES: Rule[] = [
     hint: () =>
       "1つのファイルで呼ぶのは1回だけです（defineModelは名前ごとに1回）",
   },
+  // 全角の英数字と記号。日本語の文字は、引用符の外に書かれたもの
+  {
+    pattern: /Unexpected character '([\u2018\u2019\u201c\u201d\uff01-\uff5e])'/,
+    title: (match) => `全角の${match[1]}が、コードの中にあります`,
+    hint: () => "日本語入力を切って、半角で書き直します",
+  },
   {
     pattern:
       /Unexpected keyword|Unexpected token|Missing semicolon|Unexpected reserved word|Expecting|Unexpected character/,
     title: () => "コードの書き方が崩れています",
     hint: () => "この行か、すぐ上の行の、かっこ・カンマ・引用符の対を見ます",
+  },
+  // ── <style>の変換 ──
+  {
+    pattern: /Unclosed block/,
+    title: () => "CSSの{に、対になる}がありません",
+    hint: () => "この行の{から始まる宣言の終わりに、}を書きます",
+  },
+  {
+    pattern: /^Unexpected }$/,
+    title: () => "CSSの}が、1つ多くあります",
+    hint: () => "余分な}を消します",
+  },
+  {
+    pattern: /Unclosed (comment|string|bracket)/,
+    title: (match) =>
+      ({
+        comment: "CSSのコメントが閉じていません",
+        string: "CSSの引用符が閉じていません",
+        bracket: "CSSのかっこが閉じていません",
+      })[match[1]] ?? "CSSの書き方が崩れています",
+    hint: () => "開いたものと同じ数だけ、閉じる記号を書きます",
+  },
+  {
+    pattern: /Unknown word|Missed semicolon|Double colon/,
+    title: () => "CSSの書き方が崩れています",
+    hint: () =>
+      "宣言は「color: red;」の形で書きます。:と;があるか、半角かを見ます",
+  },
+  {
+    pattern: /^CSS selector: /,
+    title: () => "CSSのセレクタ（{の前）を読み取れません",
+    hint: () =>
+      "{の前に、対象の要素やクラスの名前を書きます。コメントは/* */で囲みます",
   },
   {
     pattern: /Cannot find module '(.+?)'/,
@@ -114,6 +177,12 @@ const RULES: Rule[] = [
       "ここで読み込めるのは、vue・vue-router・piniaと、タブに並んだファイルです",
   },
   // ── 動かしているとき ──
+  {
+    pattern: BROKEN_OUTPUT,
+    title: () => "templateに書いた式を読み取れません",
+    hint: () =>
+      "{{ }}や属性の中に、全角の記号や引用符が混ざっていないかを見ます",
+  },
   {
     pattern: /___ is not defined|Property "___" was accessed/,
     title: () => "空欄（___）が残っています",
@@ -162,6 +231,12 @@ const RULES: Rule[] = [
     pattern: /(\S+) is not iterable/,
     title: (match) => `${match[1]}は、配列のように順に取り出せません`,
     hint: () => "配列かどうか、.valueが要る値かどうかを見ます",
+  },
+  {
+    pattern: /Wrong type passed as event handler to on([A-Z]\w*)/,
+    title: (match) => `on${match[1]}="…"の書き方では、関数が渡りません`,
+    hint: (match) =>
+      `Vueでは@${match[1][0].toLowerCase()}${match[1].slice(1)}="…"と書きます`,
   },
   {
     pattern: /Failed to resolve component: ([\w-]+)/,
@@ -226,10 +301,17 @@ const RULES: Rule[] = [
   },
 ];
 
+/** 変換で付いた名前（`(0 , _vue.ref)`や`exports.router`）を、書いたとおりの名前に戻す */
+const writtenNames = (message: string) =>
+  message
+    .replace(/\(0 ?, ?_\w+\.([$\w]+)\)/g, "$1")
+    .replace(/\bexports\.(?=[$\w])/g, "");
+
 /** 英語のメッセージに、何が起きたか・どこを見るかを日本語で添える */
 export function explain(message: string, kind: Problem["kind"]): Explained {
-  const text = message
+  const text = writtenNames(message)
     .replace(/^Uncaught (?:\(in promise\) )?/, "")
+    .replace(/^Failed to execute 'appendChild' on 'Node': /, "")
     .replace(/^\[Vue warn\]:?\s*/, "")
     .trim();
   for (const rule of RULES) {
@@ -255,20 +337,81 @@ export function explain(message: string, kind: Problem["kind"]): Explained {
   };
 }
 
-/** templateの中で使われた名前の行を探す。Vueの注意には、行番号が付いてこない */
+/** 全角の英数字と記号、丸い引用符 */
+const FULL_WIDTH = "\\uff01-\\uff5e\\u2018\\u2019\\u201c\\u201d";
+
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const kebabCase = (name: string) =>
+  name.replace(/\B([A-Z])/g, "-$1").toLowerCase();
+
+interface Clue {
+  message: RegExp;
+  /** 書いたコードの中で、その行にあるはずの形 */
+  written: (name: string) => string;
+  /** templateより前（scriptの中）も探す */
+  anywhere?: boolean;
+}
+
+// Vueの注意には行番号が付いてこないので、出てくる名前を手がかりに探す
+const CLUES: Clue[] = [
+  {
+    message: BROKEN_OUTPUT,
+    written: () =>
+      `\\{\\{[^'"\`}]*[${FULL_WIDTH}]|=[${FULL_WIDTH}]|\\s(?::|@|v-)[\\w:.-]+="[^"']*[${FULL_WIDTH}]`,
+  },
+  {
+    message:
+      /Property "([$\w]+)" was accessed|resolve component: ([\w-]+)|resolve directive: ([\w-]+)/,
+    written: (name) => `(?:^|[^\\w$])${escapeRegExp(name)}(?:$|[^\\w$])`,
+  },
+  {
+    message: /Invalid prop: type check failed for prop "(.+?)"/,
+    written: (name) =>
+      `[\\s:](?:${escapeRegExp(name)}|${escapeRegExp(kebabCase(name))})(?:=|[\\s/>]|$)`,
+  },
+  {
+    message: /Wrong type passed as event handler to (on[A-Z]\w*)/,
+    written: (name) => `\\s${name}=`,
+  },
+  {
+    message: /injection "(.+?)" not found/,
+    written: (name) => `inject\\b.*['"\`]${escapeRegExp(name)}['"\`]`,
+    anywhere: true,
+  },
+  {
+    message: /No match found for location with path "(.+?)"/,
+    written: (path) => `['"\`]${escapeRegExp(path)}['"\`]`,
+    anywhere: true,
+  },
+];
+
+const templateStart = (lines: readonly string[]) =>
+  Math.max(
+    lines.findIndex((line) => line.startsWith("<template")),
+    0,
+  );
+
+/** 注意に出てくる名前が、書いたコードのどの行にあるかを探す */
 export function lineOfName(code: string, message: string): number | undefined {
-  const name = message.match(
-    /Property "([$\w]+)" was accessed|resolve component: ([\w-]+)|resolve directive: ([\w-]+)/,
-  );
-  const target = name?.[1] ?? name?.[2] ?? name?.[3];
-  if (!target) return undefined;
   const lines = code.split("\n");
-  const start = lines.findIndex((line) => line.startsWith("<template"));
-  const pattern = new RegExp(
-    `(^|[^\\w$])${target.replace(/\$/g, "\\$")}($|[^\\w$])`,
-  );
+  for (const { message: pattern, written, anywhere } of CLUES) {
+    const name = message.match(pattern)?.slice(1).find(Boolean);
+    if (!name) continue;
+    const start = anywhere ? 0 : templateStart(lines);
+    const target = new RegExp(written(name));
+    const index = lines.findIndex((line, i) => i >= start && target.test(line));
+    return index < 0 ? undefined : index + 1;
+  }
+  return undefined;
+}
+
+/** 引用符の閉じていない行。閉じ忘れると、エラーの場所はファイルの終わりになる */
+export function lineOfOpenQuote(code: string): number | undefined {
+  const lines = code.split("\n");
+  const start = templateStart(lines);
   const index = lines.findIndex(
-    (line, i) => i >= Math.max(start, 0) && pattern.test(line),
+    (line, i) => i >= start && line.split('"').length % 2 === 0,
   );
   return index < 0 ? undefined : index + 1;
 }

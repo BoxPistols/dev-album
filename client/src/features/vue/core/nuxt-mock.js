@@ -133,7 +133,11 @@ async function request(url, options) {
 /** urlとqueryにrefを渡すと、値が変わるたびに取り直す */
 function useFetch(url, options) {
   var settings = options || {};
-  var data = vue.ref(settings.default ? settings.default() : undefined);
+  // 取る前と、失敗したあとの値
+  var initial = function () {
+    return settings.default ? vue.unref(settings.default()) : undefined;
+  };
+  var data = vue.ref(initial());
   var error = vue.ref(undefined);
   var status = vue.ref("idle");
   var latest = 0;
@@ -148,7 +152,7 @@ function useFetch(url, options) {
       status.value = "success";
     } catch (reason) {
       if (turn !== latest) return;
-      data.value = undefined;
+      data.value = initial();
       error.value = reason;
       status.value = "error";
     }
@@ -164,16 +168,26 @@ function useFetch(url, options) {
     execute: execute,
     clear: function () {
       latest++;
-      data.value = undefined;
+      data.value = initial();
       error.value = undefined;
       status.value = "idle";
     },
   };
   var first = settings.immediate === false ? Promise.resolve() : execute();
   if (settings.watch !== false) {
-    vue.watch(function () {
-      return JSON.stringify([vue.toValue(url), plain(settings.query)]);
-    }, execute);
+    vue.watch(
+      function () {
+        return JSON.stringify([vue.toValue(url), plain(settings.query)]);
+      },
+      function () {
+        // immediate: falseでは、1度取るまで、自動では取り直さない
+        var waiting =
+          settings.immediate === false &&
+          data.value === undefined &&
+          status.value !== "pending";
+        if (!waiting) execute();
+      },
+    );
   }
   // awaitしても、しなくても使える
   return Object.assign(

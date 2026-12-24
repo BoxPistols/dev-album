@@ -126,11 +126,7 @@ export default function RenderingLab() {
           {
             id: "isr",
             text: "「60秒進める」を押してから、2回開く。ISRは1回目が前の記事、2回目から新しい記事になる",
-            done:
-              now > 0 &&
-              isr.article > 1 &&
-              isr.visit?.maker === "cache" &&
-              isr.visit.shown === isr.article,
+            done: isr.refreshed && isr.visit?.shown === isr.article,
           },
           {
             id: "build",

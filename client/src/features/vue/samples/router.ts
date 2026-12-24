@@ -78,13 +78,13 @@ const router = useRouter()
   missions: [
     {
       id: "move",
-      text: "「佐藤さん」と「鈴木さん」を押す。URLの`:id`の部分が、`route.params.id`に入る",
+      text: "「佐藤さん」か「鈴木さん」を押す。URLの`:id`の部分が、`route.params.id`に入る",
       done: ({ path }) => path === "/users/suzuki" || path === "/users/sato",
       solve: [{ click: "佐藤さん" }],
     },
     {
       id: "back",
-      text: "URLの左の「前のページへ戻る」を押す。ページを読み直さずに、1つ前へ戻る",
+      text: "リンクを押したあとで、URLの左の「←」を押す。ページを読み直さずに、1つ前へ戻る",
       done: ({ canForward }) => canForward,
       solve: [{ click: "佐藤さん" }, { go: "back" }],
     },

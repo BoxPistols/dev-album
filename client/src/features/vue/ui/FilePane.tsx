@@ -1,5 +1,5 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { FileCode2 } from "lucide-react";
+import { CircleAlert, FileCode2 } from "lucide-react";
 import type { Problem, VueFile } from "../core/types";
 import SfcEditor, { editorHeightOf } from "./SfcEditor";
 
@@ -84,11 +84,19 @@ export default function FilePane({
                 tabIndex={i === index ? 0 : -1}
                 onClick={() => onActivate(name)}
                 onKeyDown={(event) => onKeyDown(event, i)}
-                className={`${TAB_BUTTON} font-mono ${tabStateClass(i === index)}`}
+                className={`${TAB_BUTTON} relative font-mono ${tabStateClass(i === index)}`}
               >
                 {name}
                 {problem?.file === name && problem.kind !== "warning" && (
-                  <span className="ml-1">（間違いあり）</span>
+                  <>
+                    <span className="sr-only">（間違いあり）</span>
+                    {/* 幅を変えずに角へ重ね、隣の操作が次の行へ落ちるのを防ぐ */}
+                    <CircleAlert
+                      size={12}
+                      aria-hidden="true"
+                      className="absolute right-0.5 top-1"
+                    />
+                  </>
                 )}
               </button>
             ))}

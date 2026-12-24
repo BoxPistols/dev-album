@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { describeProblem, readOutcome } from "../core/check-results";
 import { compileApp } from "../core/compile";
 import { loadCompiler } from "../core/load-compiler";
 import { buildVuePreviewHtml } from "../core/preview-html";
+import { problemFrom, type Frame } from "../core/preview-state";
 import type { Check, CheckResult, FrameMessage, VueFile } from "../core/types";
 import { nextFrameId } from "./useVuePreview";
 
@@ -15,7 +17,7 @@ export interface ChecksApi {
   running: boolean;
   results: readonly CheckResult[] | null;
   /** 答え合わせに使う、見えない枠 */
-  frame: { id: string; html: string } | null;
+  frame: Pick<Frame, "id" | "html"> | null;
   register: (iframe: HTMLIFrameElement | null) => void;
   start: () => void;
   clear: () => void;
@@ -33,7 +35,7 @@ export function useChecks({
   nuxt?: boolean;
   onPass: () => void;
 }): ChecksApi {
-  const [frame, setFrame] = useState<{ id: string; html: string } | null>(null);
+  const [frame, setFrame] = useState<Frame | null>(null);
   const [results, setResults] = useState<readonly CheckResult[] | null>(null);
   const [running, setRunning] = useState(false);
   const iframe = useRef<HTMLIFrameElement | null>(null);
@@ -57,19 +59,17 @@ export function useChecks({
         if (turn !== latest.current) return;
         const compiled = compileApp(files, compiler, { nuxt });
         if (!compiled.ok) {
-          const { file, line, title } = compiled.problem;
-          finish(
-            failAll(checks, `${file}${line ? `の${line}行目` : ""}: ${title}`),
-          );
+          finish(failAll(checks, describeProblem(compiled.problem)));
           return;
         }
         const id = nextFrameId();
-        const html = buildVuePreviewHtml(compiled.app, {
+        const { app } = compiled;
+        const html = buildVuePreviewHtml(app, {
           id,
           isDark: false,
           checks,
         });
-        setFrame({ id, html });
+        setFrame({ id, html, app, files });
       },
       () => {
         if (turn !== latest.current) return;
@@ -89,9 +89,12 @@ export function useChecks({
       if (event.source !== iframe.current?.contentWindow) return;
       const message = (event.data as { message?: FrameMessage } | null)
         ?.message;
-      if (message?.type === "checked") finish(message.results);
+      if (message?.type === "checked") {
+        finish(message.results.map((outcome) => readOutcome(frame, outcome)));
+      }
       if (message?.type === "failed") {
-        finish(failAll(checks, message.error.message));
+        const problem = problemFrom(frame, "runtime", message.error);
+        finish(failAll(checks, describeProblem(problem)));
       }
     };
     window.addEventListener("message", receive);

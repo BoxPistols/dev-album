@@ -54,6 +54,8 @@ export interface RenderState {
   /** 取ってあるHTML。SSGではビルドの成果物、ISRではキャッシュ */
   stored: { article: number; madeAt: number } | null;
   visit: Visit | null;
+  /** ISRで、古い記事を返した裏で、新しい記事に作り直したことがあるか */
+  refreshed: boolean;
 }
 
 export type RenderEvent = "open" | "edit" | "wait" | "build";
@@ -68,7 +70,14 @@ function build(state: RenderState): RenderState {
 }
 
 export function startRendering(mode: RenderMode): RenderState {
-  return build({ mode, now: 0, article: 1, stored: null, visit: null });
+  return build({
+    mode,
+    now: 0,
+    article: 1,
+    stored: null,
+    visit: null,
+    refreshed: false,
+  });
 }
 
 function open(state: RenderState): RenderState {
@@ -101,6 +110,7 @@ function open(state: RenderState): RenderState {
   return {
     ...state,
     stored: expired ? { article, madeAt: now } : stored,
+    refreshed: state.refreshed || (expired && stored.article < article),
     visit: {
       html: stored.article,
       shown: stored.article,

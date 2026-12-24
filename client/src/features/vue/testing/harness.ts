@@ -3,12 +3,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
-import { compileApp, locate, type SfcCompiler } from "../core/compile";
-import { explain, lineOfName } from "../core/explain";
+import { compileApp, type SfcCompiler } from "../core/compile";
 import { buildVuePreviewHtml, VENDOR } from "../core/preview-html";
+import { problemFrom } from "../core/preview-state";
 import type {
   Check,
-  CheckResult,
+  CheckOutcome,
   CheckStep,
   CompiledApp,
   FrameMessage,
@@ -46,7 +46,7 @@ export interface FrameRun {
   logs: string[];
   problems: Problem[];
   routes: RouteState[];
-  results: CheckResult[];
+  results: CheckOutcome[];
   links: string[];
   document: Document;
   act: (step: CheckStep) => Promise<void>;
@@ -81,7 +81,7 @@ export async function runApp(
   const logs: string[] = [];
   const problems: Problem[] = [];
   const routes: RouteState[] = [];
-  const results: CheckResult[] = [];
+  const results: CheckOutcome[] = [];
   const links: string[] = [];
   const snapshots: Snapshot[] = [];
   let mounted = false;
@@ -90,23 +90,6 @@ export async function runApp(
   const finished = new Promise<void>((done) => {
     finish = done;
   });
-  const addRuntime = (
-    message: string,
-    kind: Problem["kind"],
-    file?: string,
-    line?: number,
-  ) => {
-    const place = locate(app, file, line);
-    problems.push({
-      ...explain(message, kind),
-      ...place,
-      line:
-        place.line ??
-        files
-          .map(({ code }) => lineOfName(code, message))
-          .find((found) => found !== undefined),
-    });
-  };
   const receive = (message: FrameMessage) => {
     switch (message.type) {
       case "mounted":
@@ -119,16 +102,11 @@ export async function runApp(
         break;
       case "failed":
       case "error":
-        addRuntime(
-          message.error.message,
-          "runtime",
-          message.error.file,
-          message.error.line,
-        );
+        problems.push(problemFrom({ app, files }, "runtime", message.error));
         if (message.type === "failed") finish();
         break;
       case "warning":
-        addRuntime(message.message, "warning");
+        problems.push(problemFrom({ app, files }, "warning", message));
         break;
       case "log":
         logs.push(message.text);

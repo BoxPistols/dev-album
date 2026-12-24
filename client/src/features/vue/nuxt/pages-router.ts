@@ -64,7 +64,7 @@ export function routeOfPage(input: string): PageResult {
   for (const name of visible) {
     const parts = parseSegment(name);
     if (!parts) {
-      return { ok: false, reason: `${name}の角かっこが、対になっていません` };
+      return { ok: false, reason: `${name}の角かっこの対と、中の名前を見ます` };
     }
     segments.push(parts);
   }
@@ -99,7 +99,8 @@ function matchFrom(
   if (!parts) return values.length === 0 ? {} : null;
   const [first] = parts;
   if (parts.length === 1 && first.kind === "rest") {
-    return { [first.name]: [...values] };
+    // 何も続かないURLでは、名前ごと入らない（Vue Routerと同じ）
+    return values.length > 0 ? { [first.name]: [...values] } : {};
   }
   if (values.length > 0) {
     const found = matchSegment(parts, values[0]);

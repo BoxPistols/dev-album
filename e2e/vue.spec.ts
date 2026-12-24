@@ -83,6 +83,60 @@ test("ルーターは枠の中だけで動き、キーボードで編集欄か�
   await expect(box.getByRole("tab", { name: "画面" })).toBeFocused();
 });
 
+test("空欄の問題は、押せなくなるボタンにフォーカスが残り、戻すと前の結果が消える", async ({
+  page,
+}) => {
+  const TITLE = "在庫の数を動かす";
+  await page.goto("/vue/basics/reactivity");
+  const box = lab(page, TITLE);
+  await box.scrollIntoViewIfNeeded();
+  const hint = box.getByRole("button", { name: /^ヒント/ });
+  await hint.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Enter");
+  await expect(hint).toHaveAttribute("aria-disabled", "true");
+  await expect(hint).toBeFocused();
+
+  const editor = box.getByRole("textbox", { name: "App.vueのコード" });
+  const code = await editor.inputValue();
+  await editor.fill(code.replaceAll("___", "x"));
+  await box.getByRole("button", { name: "答え合わせ" }).click();
+  // どの項目も同じ理由で止まるので、理由は1つだけ出る
+  await expect(box.getByText(/0項目が合っている/)).toBeVisible();
+  await expect(
+    box.getByRole("status").getByText(/xが、宣言も読み込みもされていません/),
+  ).toHaveCount(2);
+
+  await editor.fill(
+    code.replace("___(3)", "ref(3)").replaceAll("stock.___", "stock.value"),
+  );
+  await expect(result(page, TITLE).getByText("在庫: 3個")).toBeVisible();
+  await box.getByRole("button", { name: "はじめに戻す" }).click();
+  await expect(box.locator("iframe")).toHaveCount(0);
+});
+
+test("Nuxtのルートの図は、ファイルを置いて開け、キーボードで消しても続けて操作できる", async ({
+  page,
+}) => {
+  await page.goto("/vue/nuxt-basics/routing-layouts");
+  const box = page
+    .locator("section.not-prose")
+    .filter({ has: page.getByLabel("開くURL") });
+  await box.getByLabel(/^置くファイル/).fill("users/[id].vue");
+  const add = box.getByRole("button", { name: "このファイルを置く" });
+  await add.press("Enter");
+  await expect(add).toBeFocused();
+  await box.getByLabel("開くURL", { exact: true }).fill("/users/42");
+  await expect(box.getByText('{"id":"42"}')).toBeVisible();
+
+  await box
+    .getByRole("button", { name: "users/[id].vueを消す" })
+    .press("Enter");
+  await expect(box.getByText('{"id":"42"}')).toHaveCount(0);
+  await expect(
+    box.getByRole("list", { name: "app/pages/の中のファイル" }),
+  ).toBeFocused();
+});
+
 test("枠の中から外部へ通信できない", async ({ page }) => {
   const TITLE = "refとreactiveを、つなげて、切ってみる";
   // requestのイベントは、CSPが止めた要求でも起きる。routeには、実際に送り出す要求だけが届く

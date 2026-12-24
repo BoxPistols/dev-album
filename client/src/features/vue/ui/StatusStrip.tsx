@@ -1,15 +1,11 @@
 import { AlertTriangle, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { describeProblem } from "../core/check-results";
 import type { Problem } from "../core/types";
 import type { VuePreview } from "./useVuePreview";
 
 function ProblemNote({ problem, stale }: { problem: Problem; stale: boolean }) {
   const warning = problem.kind === "warning";
   const Icon = warning ? AlertTriangle : XCircle;
-  const place = problem.line
-    ? `${problem.file ?? "App.vue"}の${problem.line}行目: `
-    : problem.file
-      ? `${problem.file}: `
-      : "";
   return (
     <>
       <p
@@ -20,10 +16,7 @@ function ProblemNote({ problem, stale }: { problem: Problem; stale: boolean }) {
         }`}
       >
         <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-        <span className="min-w-0 break-words">
-          {place}
-          {problem.title}
-        </span>
+        <span className="min-w-0 break-words">{describeProblem(problem)}</span>
       </p>
       {problem.hint && (
         <p className="text-sm leading-relaxed text-foreground">

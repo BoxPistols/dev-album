@@ -119,6 +119,58 @@ const message = 'a'
     run.close();
   });
 
+  it.each([
+    [
+      "onClickと書いたイベント",
+      `<script setup lang="ts">
+const n = 1
+</script>
+<template>
+  <button onClick="n">a</button>
+</template>`,
+      5,
+      "onClick",
+    ],
+    [
+      "合うprovideの無いinject",
+      `<script setup lang="ts">
+import { inject } from 'vue'
+const color = inject('color')
+</script>
+<template><p>{{ color }}</p></template>`,
+      3,
+      "color",
+    ],
+  ])("注意に、書いた行を添える: %s", async (_, code, line, title) => {
+    const run = await runFiles(app(code));
+    expect(run.problems[0]).toMatchObject({ kind: "warning", line });
+    expect(run.problems[0].title).toContain(title);
+    run.close();
+  });
+
+  it("propsの種類が違う注意には、渡している側の行を添える", async () => {
+    const run = await runFiles([
+      {
+        name: "App.vue",
+        code: `<script setup lang="ts">
+import Gauge from './Gauge.vue'
+</script>
+<template>
+  <Gauge max-value="10" />
+</template>`,
+      },
+      {
+        name: "Gauge.vue",
+        code: `<script setup lang="ts">
+defineProps<{ maxValue: number }>()
+</script>
+<template><p>{{ maxValue }}</p></template>`,
+      },
+    ]);
+    expect(run.problems[0]).toMatchObject({ file: "App.vue", line: 5 });
+    run.close();
+  });
+
   it("枠の外へのリンクは移らずに、行き先だけを知らせる", async () => {
     const run = await runFiles(
       app(`<template><a href="https://example.com/">外へ</a></template>`),
@@ -142,6 +194,55 @@ const message = 'a'
     });
     expect(run.results.map(({ ok }) => ok)).toEqual([true, true, false, false]);
     expect(run.results[2].detail).toContain("押した回数: 0");
+    run.close();
+  });
+});
+
+describe("useFetchのまね", () => {
+  const search = (options: string): VueFile[] => [
+    {
+      name: "app.vue",
+      code: `<script setup lang="ts">
+const q = ref('')
+const { data, status, refresh } = useFetch('/api/items', {
+  query: { q },
+  ${options}
+})
+</script>
+<template>
+  <input v-model="q" />
+  <button @click="refresh()">取る</button>
+  <p>{{ status }} {{ data }}</p>
+</template>`,
+    },
+    {
+      name: "server/api/items.get.ts",
+      code: `export default defineEventHandler((event) => {
+  const { q } = getQuery(event)
+  if (q === 'だめ') throw createError({ statusCode: 500 })
+  return q
+})`,
+    },
+  ];
+  const arrived = { wait: 800 };
+
+  it("immediate: falseでは、1度取るまでqueryが変わっても取りに行かない", async () => {
+    const run = await runFiles(search("immediate: false"), { nuxt: true });
+    await run.act({ type: "css=input", text: "a" });
+    expect(run.latest().text).toContain("idle");
+    await run.act({ click: "取る" });
+    await run.act(arrived);
+    expect(run.latest().text).toContain("success a");
+    await run.act({ type: "css=input", text: "b" });
+    expect(run.latest().text).toContain("pending a");
+    run.close();
+  });
+
+  it("失敗したら、dataはdefaultの値に戻る", async () => {
+    const run = await runFiles(search("default: () => 'none'"), { nuxt: true });
+    await run.act({ type: "css=input", text: "だめ" });
+    await run.act(arrived);
+    expect(run.latest().text).toContain("error none");
     run.close();
   });
 });
@@ -190,10 +291,56 @@ describe("変換の間違いの場所", () => {
       2,
       "axios",
     ],
+    [
+      "scriptの無いファイルの、templateの式",
+      `<script lang="ts">\nexport default {}\n</script>\n<template>\n  <p v-else>a</p>\n</template>`,
+      5,
+      "v-else",
+    ],
+    [
+      "属性の引用符",
+      `<template>\n  <p class="a>b</p>\n  <p>c</p>\n</template>`,
+      2,
+      "タグの途中",
+    ],
+    [
+      "全角のかっこ",
+      `<script setup lang="ts">\nimport { ref } from 'vue'\nconst a = ref（1）\n</script>\n<template><p>{{ a }}</p></template>`,
+      3,
+      "全角の（",
+    ],
+    [
+      "script setupの中のexport",
+      `<script setup lang="ts">\nconst a = 1\nexport const b = 2\n</script>\n<template><p>{{ a }}</p></template>`,
+      3,
+      "export",
+    ],
+    [
+      "閉じ忘れたCSSの{",
+      `<template><p>a</p></template>\n\n<style scoped>\np {\n  color: red;\n</style>`,
+      4,
+      "CSSの{",
+    ],
+    [
+      "CSSの:の書き忘れ",
+      `<template><p>a</p></template>\n\n<style scoped>\np {\n  color red;\n}\n</style>`,
+      5,
+      "CSSの書き方",
+    ],
+    [
+      "CSSに書いた//のコメント",
+      `<template><p>a</p></template>\n\n<style scoped>\n// 色\np { color: red; }\n</style>`,
+      4,
+      "CSSのセレクタ",
+    ],
   ])("%s", (_, code, line, title) => {
     const problem = compileProblemOf(app(code));
     expect(problem).toMatchObject({ kind: "compile", file: "App.vue", line });
     expect(problem.title).toContain(title);
+  });
+
+  it("空のファイルには、戻し方を添える", () => {
+    expect(compileProblemOf(app("")).hint).toContain("戻せます");
   });
 
   it(".tsの構文の間違いも、行を示す", () => {
