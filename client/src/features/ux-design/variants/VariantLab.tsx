@@ -35,7 +35,7 @@ export default function VariantLab() {
             picked.state === "Disabled",
         },
         {
-          text: "種類にDangerを足して、宣言は1つ、組み合わせは9つ増えるのを見る",
+          text: "種類にDangerを足して、宣言が1つ増えると、組み合わせがいくつ増えるかを見る",
           met: danger,
         },
         {

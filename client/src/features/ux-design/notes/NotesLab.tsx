@@ -5,6 +5,7 @@ import Verdict from "@/features/course/ui/Verdict";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import CheckField from "../ui/CheckField";
 import UxLab from "../ui/UxLab";
+import { useFocusAfterSwap } from "../ui/useFocusAfterSwap";
 import {
   CLAIMS,
   KIND_LABEL,
@@ -113,6 +114,8 @@ export default function NotesLab() {
   const [supported, setSupported] = useState(false);
   const memo = MEMOS.at(step);
   const answered = step + (answer ? 1 : 0);
+  // メモと結果が入れ替わるとボタンも消えるので、新しく出た文へ移す
+  const opening = useFocusAfterSwap<HTMLParagraphElement>(memo === undefined);
 
   const reply = (kind: Kind) => {
     if (!memo || answer) return;
@@ -142,7 +145,11 @@ export default function NotesLab() {
             <p className="text-xs text-muted-foreground">
               メモ {step + 1} / {MEMOS.length}
             </p>
-            <p className="mt-1 min-h-14 text-lg font-bold leading-snug text-foreground">
+            <p
+              ref={opening}
+              tabIndex={-1}
+              className="mt-1 min-h-14 text-lg font-bold leading-snug text-foreground focus:outline-none"
+            >
               {memo.text}
             </p>
             <div className="mt-3 flex gap-2">
@@ -186,7 +193,11 @@ export default function NotesLab() {
           </>
         ) : (
           <>
-            <p className="text-lg font-bold text-foreground">
+            <p
+              ref={opening}
+              tabIndex={-1}
+              className="text-lg font-bold text-foreground focus:outline-none"
+            >
               8枚のうち{correct}枚を、最初の判断で分けられました。
             </p>
             <p className="mt-1 text-sm leading-relaxed text-foreground">

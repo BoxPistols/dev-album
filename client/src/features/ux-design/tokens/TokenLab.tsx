@@ -210,9 +210,11 @@ export default function TokenLab() {
       missions={[
         {
           text: "blue/600の色を変えて、3つの部品が同時に変わるのを見る",
+          // ダークではblue/600を使う部品が無く、色を変えても画面は変わらない
           met:
             tokens.primitives["blue/600"] !==
-            INITIAL_TOKENS.primitives["blue/600"],
+              INITIAL_TOKENS.primitives["blue/600"] &&
+            affectedComponents(tokens, theme, "blue/600").length >= 3,
         },
         {
           text: "ダークに切り替え、color/actionが指す原液が変わるのを見る",

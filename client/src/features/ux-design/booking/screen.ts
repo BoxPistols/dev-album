@@ -14,8 +14,8 @@ export interface Booking {
   people: number;
   /** 送信中か。直す前の画面では、見た目に出ない */
   sending: boolean;
-  /** 受け付けた予約の件数。送信中にもう一度押すと増える */
-  bookings: number;
+  /** 受け付けた予約ごとの人数。送信中にもう一度押すと増える */
+  bookings: readonly number[];
   submits: number;
   errors: number;
   resets: number;
@@ -29,7 +29,7 @@ export const NEW_BOOKING: Booking = {
   date: "",
   people: 1,
   sending: false,
-  bookings: 0,
+  bookings: [],
   submits: 0,
   errors: 0,
   resets: 0,
@@ -84,16 +84,8 @@ export function step(state: Booking, action: Action, fixes: Fixes): Booking {
         resets: state.resets + 1,
       };
     case "submit": {
-      if (state.sending) {
-        // 直した画面は、送信中のボタンを受け付けない
-        return fixes.silent
-          ? state
-          : {
-              ...state,
-              submits: state.submits + 1,
-              bookings: state.bookings + 1,
-            };
-      }
+      // 直した画面は、送信中のボタンを受け付けない
+      if (state.sending && fixes.silent) return state;
       const tried = {
         ...state,
         submits: state.submits + 1,
@@ -108,7 +100,13 @@ export function step(state: Booking, action: Action, fixes: Fixes): Booking {
             : "入力エラー",
         };
       }
-      return { ...tried, message: "", sending: true, bookings: 1 };
+      // 受け付けたときの人数を残す。このあと欄を変えても、予約は変わらない
+      return {
+        ...tried,
+        message: "",
+        sending: true,
+        bookings: [...state.bookings, state.people],
+      };
     }
     case "finish":
       return state.sending

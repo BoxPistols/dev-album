@@ -259,9 +259,7 @@ export default function TransitionLab() {
               {
                 label: "1回の切り替え",
                 value: `${time}ms`,
-                sub: less
-                  ? "動きを減らしています"
-                  : `Figmaでは: ${current?.figma}`,
+                sub: less ? "動きを減らしています" : current?.note,
               },
               {
                 label: "20往復で動きを待つ時間",

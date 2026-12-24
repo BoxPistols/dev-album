@@ -126,7 +126,7 @@ export default function CardSortLab({
               onClick={() => move(box)}
               className={`${SECONDARY_BUTTON} min-w-0 !px-2`}
             >
-              <span className="min-w-0 break-words">
+              <span className="line-clamp-2 min-w-0 break-words">
                 {names[box].trim() || `箱${box + 1}`}
               </span>
             </button>

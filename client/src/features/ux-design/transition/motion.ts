@@ -4,13 +4,17 @@ export const STAGE = { width: 220, height: 300 } as const;
 export const THUMB = { left: 12, top: 56, width: 56, height: 56 } as const;
 export const HERO = { left: 0, top: 0, width: 220, height: 132 } as const;
 
-/** figmaは、Figmaの遷移の種類の名前 */
+/** noteは、時間の下に出す補足。動きのある種類は、Figmaでの名前を書く */
 export const KINDS = [
-  { value: "instant", label: "即時", figma: "遷移なし" },
-  { value: "dissolve", label: "ディゾルブ", figma: "Dissolve" },
-  { value: "moveIn", label: "ムーブイン", figma: "Move In" },
-  { value: "push", label: "プッシュ", figma: "Push" },
-  { value: "smart", label: "スマートアニメート", figma: "Smart Animate" },
+  { value: "instant", label: "即時", note: "動きを付けずに切り替わる" },
+  { value: "dissolve", label: "ディゾルブ", note: "Figmaでは: Dissolve" },
+  { value: "moveIn", label: "ムーブイン", note: "Figmaでは: Move In" },
+  { value: "push", label: "プッシュ", note: "Figmaでは: Push" },
+  {
+    value: "smart",
+    label: "スマートアニメート",
+    note: "Figmaでは: Smart Animate",
+  },
 ] as const;
 export type Kind = (typeof KINDS)[number]["value"];
 

@@ -7,12 +7,23 @@ export interface Mission {
   met: boolean;
 }
 
+interface Achieved {
+  all: ReadonlySet<string>;
+  /** 直前の操作で満たした条件。1回の操作で2つ満たすこともある */
+  latest: readonly string[];
+}
+
 /** 一度満たした条件は、操作を戻しても達成のままにする */
-function useAchieved(missions: readonly Mission[]): ReadonlySet<string> {
-  const [achieved, setAchieved] = useState<ReadonlySet<string>>(new Set());
-  const fresh = missions.filter((m) => m.met && !achieved.has(m.text));
+function useAchieved(missions: readonly Mission[]): Achieved {
+  const [achieved, setAchieved] = useState<Achieved>({
+    all: new Set(),
+    latest: [],
+  });
+  const fresh = missions
+    .filter(({ met, text }) => met && !achieved.all.has(text))
+    .map(({ text }) => text);
   if (fresh.length > 0) {
-    setAchieved(new Set([...achieved, ...fresh.map((m) => m.text)]));
+    setAchieved({ all: new Set([...achieved.all, ...fresh]), latest: fresh });
   }
   return achieved;
 }
@@ -23,8 +34,7 @@ export default function Missions({
 }: {
   missions: readonly Mission[];
 }) {
-  const achieved = useAchieved(missions);
-  const latest = [...achieved].at(-1);
+  const { all: achieved, latest } = useAchieved(missions);
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <p className="flex flex-wrap justify-between gap-x-3 text-xs font-medium text-muted-foreground">
@@ -66,7 +76,7 @@ export default function Missions({
         })}
       </ul>
       <p role="status" className="sr-only">
-        {latest && `達成: ${latest}`}
+        {latest.length > 0 && `達成: ${latest.join("、")}`}
       </p>
     </div>
   );

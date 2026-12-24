@@ -7,6 +7,7 @@ import {
   allRight,
   changeToken,
   fixOne,
+  needsHand,
   replaceAll,
   stateOf,
 } from "./parts";
@@ -25,6 +26,12 @@ it("一括置換は、書き方の違う2か所を残し、関係のない1か�
     badge: "left",
     chart: "spilled",
   });
+  // 1か所ずつ直すボタンを出す部品と、うまくいかなかった部品が合う
+  expect(PARTS.filter(needsHand).map(({ id }) => id)).toEqual([
+    "tab",
+    "badge",
+    "chart",
+  ]);
 });
 
 it("直書きは4回、トークンは1回で、全部が正しい色になる", () => {

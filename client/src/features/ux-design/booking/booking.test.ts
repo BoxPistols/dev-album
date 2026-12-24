@@ -63,7 +63,23 @@ describe("予約の画面", () => {
       ],
       NO_FIX,
     );
-    expect(state).toMatchObject({ bookings: 2, submits: 2, seconds: 5 });
+    expect(state).toMatchObject({ bookings: [1, 1], submits: 2, seconds: 5 });
+  });
+
+  it("反応を待つあいだにクリアしても、送信した人数は変わらない", () => {
+    const state = play(
+      [
+        date("2027/01/09"),
+        { type: "people", value: 2 },
+        submit(),
+        { type: "reset" },
+        // 日付が空なので、もう一度押しても予約は増えない
+        submit(),
+        { type: "finish", now: 0 },
+      ],
+      NO_FIX,
+    );
+    expect(state).toMatchObject({ bookings: [2], errors: 1, seconds: 0 });
   });
 
   it("直した画面は、続けて押しても1件のまま", () => {
@@ -71,7 +87,7 @@ describe("予約の画面", () => {
       [date("1/9"), submit(), submit(), { type: "finish", now: 0 }],
       ALL_FIXED,
     );
-    expect(state).toMatchObject({ bookings: 1, submits: 1, seconds: 0 });
+    expect(state).toMatchObject({ bookings: [1], submits: 1, seconds: 0 });
   });
 
   it("クリアは入力だけを消し、記録は残す", () => {

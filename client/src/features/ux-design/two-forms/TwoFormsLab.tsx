@@ -105,6 +105,16 @@ export default function TwoFormsLab() {
         className="space-y-1 rounded-lg border border-border bg-background p-4"
       >
         <div role="alert" className="min-h-12 text-sm text-foreground">
+          {done && (
+            <p className="flex items-start gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2
+                size={16}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0"
+              />
+              予約できました（{result(attempt)}）
+            </p>
+          )}
           {failed && (
             <p className="flex items-start gap-1.5 font-bold text-red-700 dark:text-red-300">
               <AlertCircle
@@ -146,7 +156,7 @@ export default function TwoFormsLab() {
                 />
                 <p
                   id={`two-forms-${id}-help`}
-                  className="min-h-10 py-1 text-xs leading-relaxed text-red-700 dark:text-red-300"
+                  className="min-h-12 py-1 text-xs leading-relaxed text-red-700 dark:text-red-300"
                 >
                   {shown && help}
                 </p>
@@ -155,16 +165,10 @@ export default function TwoFormsLab() {
           })}
         </div>
         <div className="flex min-h-11 flex-wrap items-center gap-3">
-          {done ? (
-            <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
-              <CheckCircle2 size={16} aria-hidden="true" />
-              予約できました（{result(attempt)}）
-            </p>
-          ) : (
-            <button type="submit" className={PRIMARY_BUTTON}>
-              予約する
-            </button>
-          )}
+          {/* 終わってもボタンを残す。消すと、キーボードの焦点も消える */}
+          <button type="submit" aria-disabled={done} className={PRIMARY_BUTTON}>
+            予約する
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -192,7 +196,7 @@ export default function TwoFormsLab() {
       </details>
       <div
         role="status"
-        className="min-h-24 rounded-lg border border-border bg-card p-3 text-sm leading-relaxed text-foreground"
+        className="min-h-36 rounded-lg border border-border bg-card p-3 text-sm leading-relaxed text-foreground @lg:min-h-28"
       >
         <p>
           画面A: <strong>{result(attempts.A)}</strong>

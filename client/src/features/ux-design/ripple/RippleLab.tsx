@@ -17,6 +17,7 @@ import {
   allRight,
   changeToken,
   fixOne,
+  needsHand,
   replaceAll,
   stateOf,
   type Paint,
@@ -193,7 +194,7 @@ export default function RippleLab() {
             return (
               <li
                 key={part.id}
-                className="flex min-h-14 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground"
+                className="flex min-h-19 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground"
               >
                 <span
                   aria-hidden="true"
@@ -209,37 +210,37 @@ export default function RippleLab() {
                         ? "{color.action}"
                         : "{color.chart-wed}"}
                   </code>
-                </span>
-                {broken ? (
-                  <button
-                    type="button"
-                    onClick={() => apply(fixOne(paint, part.id, next))}
-                    className={SECONDARY_BUTTON}
-                  >
+                  <span className="mt-0.5 flex items-center gap-1 text-xs">
                     <Icon
                       size={16}
                       aria-hidden="true"
-                      className="shrink-0 text-amber-700 dark:text-amber-300"
-                    />
-                    <span className="text-left">
-                      <span className="block text-xs">{label}</span>
-                      <span className="sr-only">{part.label}を</span>直す
-                    </span>
-                  </button>
-                ) : (
-                  <span className="flex shrink-0 items-center gap-1 text-xs">
-                    <Icon
-                      size={16}
-                      aria-hidden="true"
-                      className={
-                        state === "right"
-                          ? "text-emerald-700 dark:text-emerald-300"
-                          : "text-muted-foreground"
-                      }
+                      className={`shrink-0 ${
+                        broken
+                          ? "text-amber-700 dark:text-amber-300"
+                          : state === "right"
+                            ? "text-emerald-700 dark:text-emerald-300"
+                            : "text-muted-foreground"
+                      }`}
                     />
                     {label}
                   </span>
-                )}
+                </span>
+                {/* 直したあともボタンを残す。消すと、キーボードの焦点も消える */}
+                {way === "direct" &&
+                  paint.operations > 0 &&
+                  needsHand(part) && (
+                    <button
+                      type="button"
+                      aria-disabled={!broken}
+                      onClick={() =>
+                        broken && apply(fixOne(paint, part.id, next))
+                      }
+                      className={`${SECONDARY_BUTTON} shrink-0`}
+                    >
+                      <span className="sr-only">{part.label}を</span>
+                      {broken ? "直す" : "直した"}
+                    </button>
+                  )}
               </li>
             );
           })}

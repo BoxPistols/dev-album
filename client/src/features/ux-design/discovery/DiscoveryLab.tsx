@@ -61,8 +61,8 @@ export default function DiscoveryLab() {
               {percent(found)}
             </strong>
             です。1人増やすと、あと
-            {percent(foundRate(people + 1, rate / 100) - found)}
-            増えます。80%を超えるには、{needed}人が要ります。
+            {Math.round(foundRate(people + 1, rate / 100) * 100) - filled}
+            ポイント増えます。80%を超えるには、{needed}人が要ります。
           </p>
         </div>
         <div

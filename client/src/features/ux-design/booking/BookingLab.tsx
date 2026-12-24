@@ -38,7 +38,7 @@ const isReal = (text: string) => ISSUES.some((issue) => issue.text === text);
 
 function summaryOf(run: Booking | null): string {
   if (!run) return "まだ";
-  return `送信${run.submits}回、エラー${run.errors}回、予約${run.bookings}件、${(run.seconds ?? 0).toFixed(1)}秒`;
+  return `送信${run.submits}回、エラー${run.errors}回、予約${run.bookings.length}件、${(run.seconds ?? 0).toFixed(1)}秒`;
 }
 
 /** 見つけた問題に、影響と頻度を付ける */
@@ -146,6 +146,10 @@ export default function BookingLab() {
             お願い: 1月9日（土）の陶芸の体験教室を、2人で予約してください。
           </p>
           <BookingScreen state={state} fixes={fixes} dispatch={dispatch} />
+          <p role="status" className="sr-only">
+            {state.seconds !== null &&
+              `予約を${state.bookings.length}件受け付けました`}
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -236,7 +240,7 @@ export default function BookingLab() {
       )}
       <fieldset
         disabled={before === null}
-        className="grid gap-2 @2xl:grid-cols-3"
+        className="grid gap-2 @2xl:grid-cols-3 disabled:[&_label]:cursor-not-allowed disabled:[&_label]:border-dashed"
       >
         <legend className="mb-1 text-sm font-bold text-foreground">
           {before

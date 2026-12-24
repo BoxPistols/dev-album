@@ -3,6 +3,7 @@ import { FileText, Folder, FolderOpen, RotateCcw } from "lucide-react";
 import Choices from "@/features/course/ui/Choices";
 import { SECONDARY_BUTTON } from "@/features/course/ui/buttons";
 import UxLab from "../ui/UxLab";
+import { useFocusAfterSwap } from "../ui/useFocusAfterSwap";
 import { CARDS, type Sorting } from "../card-sort/cards";
 import {
   NEW_RUN,
@@ -33,6 +34,8 @@ export default function TreeTestLab({ sorting }: { sorting: Sorting }) {
   const finished = isFinished(run);
   const task = TASKS.at(run.finished.length);
   const wrong = CARDS.find((card) => card.id === run.wrong);
+  // 正しい項目を選ぶと一覧が閉じるので、次の課題で最初に押せる箱へ移す
+  const firstBox = useFocusAfterSwap<HTMLButtonElement>(run.finished.length);
 
   const change = (next: Run) => {
     setRun(next);
@@ -91,6 +94,7 @@ export default function TreeTestLab({ sorting }: { sorting: Sorting }) {
                 return (
                   <button
                     key={box}
+                    ref={box === 0 ? firstBox : undefined}
                     type="button"
                     aria-expanded={open}
                     aria-disabled={finished}
@@ -98,7 +102,7 @@ export default function TreeTestLab({ sorting }: { sorting: Sorting }) {
                     className={`${SECONDARY_BUTTON} min-w-0 !justify-start aria-expanded:border-primary aria-expanded:font-bold`}
                   >
                     <Icon size={16} aria-hidden="true" className="shrink-0" />
-                    <span className="min-w-0 break-words text-left">
+                    <span className="line-clamp-2 min-w-0 break-words text-left">
                       {name}
                     </span>
                   </button>

@@ -13,7 +13,7 @@ export const FIELDS: readonly Field[] = [
   {
     id: "kana",
     label: "ふりがな",
-    accepts: /^[ぁ-んー\s]+$/,
+    accepts: /^[ぁ-ゖー\s]+$/,
     help: "ひらがなで書きます。例: やまだ はなこ",
   },
   {

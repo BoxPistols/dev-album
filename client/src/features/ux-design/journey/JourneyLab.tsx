@@ -214,7 +214,7 @@ export default function JourneyLab() {
         {before.lowest < 0 &&
           fix &&
           (after.lowest > before.lowest
-            ? `打ち手のあと、いちばん低いのは${after.lowestPhases.join("と")}に変わります。`
+            ? `打ち手のあと、いちばん低いのは${after.lowestPhases.join("と")}の${signed(after.lowest)}です。`
             : "この打ち手では、いちばん低い場面は変わりません。")}
       </p>
     </UxLab>

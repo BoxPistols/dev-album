@@ -70,6 +70,10 @@ export function replaceAll(paint: Paint, next: string): Paint {
   };
 }
 
+/** 一括の置き換えでは、あるべき色にならない部品 */
+export const needsHand = ({ written, brand }: Part) =>
+  written !== OLD || !brand;
+
 /** 1か所だけを、あるべき色に直す */
 export function fixOne(paint: Paint, id: string, next: string): Paint {
   return {

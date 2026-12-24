@@ -69,11 +69,11 @@ function Phone({ rows, screen }: { rows: readonly Row[]; screen: number }) {
       className="relative mx-auto w-44"
       style={{ height: FULL + 24 }}
     >
-      <div className="overflow-hidden rounded-lg border border-border bg-background">
+      <div className="overflow-hidden rounded-lg border border-muted-foreground/50 bg-background">
         {rows.map(({ id, height, inView }) => (
           <div
             key={id}
-            className={`flex flex-col justify-center overflow-hidden border-b border-border ${inView ? "bg-card" : "bg-muted"}`}
+            className={`flex flex-col justify-center overflow-hidden border-b border-muted-foreground/50 ${inView ? "bg-card" : "bg-muted"}`}
             style={{ height: height * SCALE }}
           >
             <Sketch id={id} />

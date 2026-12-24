@@ -434,7 +434,7 @@ export default function InformationArchitecture() {
             </p>
 
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              分けた構造と名前は、見た目を作る前に確かめられます。名前だけの木を渡して、目的の項目を探してもらう、木構造テストという方法です。
+              分けた構造と名前は、見た目を作る前に確かめられます。名前だけの木を渡して、目的の項目を探してもらう、木構造テスト（ツリーテスト）という方法です。
             </p>
             <div className="mb-6">
               <TreeTestLab sorting={sorting} />

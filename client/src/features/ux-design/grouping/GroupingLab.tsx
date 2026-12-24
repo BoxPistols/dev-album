@@ -34,8 +34,9 @@ export default function GroupingLab() {
           met: grouping === "reversed",
         },
         {
-          text: "行間を2.0倍まで広げて、比が下がるのを見る",
-          met: spacing.leading >= 2,
+          text: "項目の間を中より広くしたまま、行間を2.0倍まで広げて、比が下がるのを見る",
+          // 項目の間と中が同じ広さなら、行間を広げても比は変わらない
+          met: spacing.leading >= 2 && spacing.outer > spacing.inner,
         },
       ]}
       note="はっきり分かれる2倍という線は、この教材の目安です。文字の太さや色を変えても、まとまりの見え方は変わります。"

@@ -193,8 +193,8 @@ const LABS: { name: string; Lab: ComponentType; play: () => void }[] = [
     play: () => {
       slide("項目の間の余白", 32);
       slide(/項目の中の余白/, 4);
-      slide("項目の間の余白", 0);
       slide("行間", 2);
+      slide("項目の間の余白", 0);
       slide(/項目の中の余白/, 20);
     },
   },
@@ -378,6 +378,65 @@ describe("見本のミッション", () => {
   });
 });
 
+describe("押したあとの焦点", () => {
+  /** キーボードと同じように、焦点を当ててから押す */
+  const pressWithFocus = (el: HTMLElement) => {
+    el.focus();
+    fireEvent.click(el);
+  };
+
+  it("最後のメモを分けると、結果の文へ移る", () => {
+    render(<NotesLab />);
+    MEMOS.forEach(({ kind }, i) => {
+      press(KIND_LABEL[kind]);
+      pressWithFocus(button(i + 1 < MEMOS.length ? "次のメモ" : "結果を見る"));
+    });
+    expect(screen.getByText(/8枚のうち8枚/)).toHaveFocus();
+    pressWithFocus(button("もう一度分ける"));
+    expect(screen.getByText(MEMOS[0].text)).toHaveFocus();
+  });
+
+  it("木で正しい項目を選ぶと、次の課題の最初の箱へ移る", () => {
+    render(<TreeTestLab sorting={START} />);
+    press("総務");
+    pressWithFocus(button("入園料"));
+    expect(button("総務")).toHaveFocus();
+  });
+
+  it("1か所ずつ直しても、終わるまで送信を続けても、焦点が残る", () => {
+    render(<RippleLab />);
+    press(/一括で置き換える/);
+    pressWithFocus(button("タブの印を直す"));
+    expect(button("タブの印を直した")).toHaveFocus();
+    cleanup();
+
+    render(<TwoFormsLab />);
+    type("ふりがな", "やまだ はなこ");
+    type("電話番号", "09000000000");
+    pressWithFocus(button("予約する"));
+    expect(screen.getByText(/^予約できました/)).toBeInTheDocument();
+    expect(button("予約する")).toHaveFocus();
+  });
+
+  it("予約の結果に変わると、結果の1行目へ移る。ほかを操作していれば動かさない", () => {
+    render(<BookingLab />);
+    const book = () => {
+      type("希望日", "2027/01/09");
+      pressWithFocus(button("送信"));
+    };
+    book();
+    act(() => vi.advanceTimersByTime(DELAY));
+    expect(screen.getByText("予約を受け付けました")).toHaveFocus();
+
+    press("予約をやり直す");
+    book();
+    const box = screen.getByRole("checkbox", { name: ISSUES[0].text });
+    box.focus();
+    act(() => vi.advanceTimersByTime(DELAY));
+    expect(box).toHaveFocus();
+  });
+});
+
 describe("状態の扱い", () => {
   it("達成の印は、操作を戻しても消えない", () => {
     render(<VariantLab />);
@@ -403,6 +462,38 @@ describe("状態の扱い", () => {
     fireEvent.change(field, { target: { value: "#00000" } });
     expect(screen.getByText("21.00:1")).toBeInTheDocument();
     expect(field).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("行間を広げても比が変わらないうちは、比が下がった印を付けない", () => {
+    render(<GroupingLab />);
+    slide("行間", 2);
+    expect(progress()).toHaveTextContent("0 / 3");
+  });
+
+  it("色を変えても画面の部品が変わらないテーマでは、印を付けない", () => {
+    render(<TokenLab />);
+    press("ダーク");
+    slide("明るさ", 30);
+    expect(progress()).toHaveTextContent("0 / 4");
+  });
+
+  it("打ち手のあとも同じ場面がいちばん低いときは、上がった点を伝える", () => {
+    render(<JourneyLab />);
+    press(/^検討/);
+    slide("検討の気持ち", -2);
+    press("ほかの商品との比較表を置く");
+    expect(
+      screen.getByText(/打ち手のあと、いちばん低いのは検討の-1です/),
+    ).toBeInTheDocument();
+  });
+
+  it("1回の操作で2つ達成したら、2つとも読み上げる", () => {
+    render(<TypeScaleLab />);
+    check(/ぼかして見る/);
+    press("1.333倍");
+    expect(screen.getByText(/^達成: /).textContent).toMatch(
+      /ぼかしても.+8文字以上/,
+    );
   });
 
   it("くり返しは、同じボタンで止まる", () => {
