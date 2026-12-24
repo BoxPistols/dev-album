@@ -61,7 +61,8 @@ const EXTRA: Record<CartButton, readonly Import[]> = {
 /** 「カートに入れる」の作り方によって、importが1本変わる */
 export const importsOf = (cartButton: CartButton): Import[] => [...BASE_IMPORTS, ...EXTRA[cartButton]];
 
-const levelOf = (place: PlaceId) => (place === "app" ? 2 : place === "shared" ? 0 : 1);
+/** app=2、機能=1、shared=0。大きい方から小さい方だけを読み込める */
+export const levelOf = (place: PlaceId) => (place === "app" ? 2 : place === "shared" ? 0 : 1);
 
 /** その向きに読み込んではいけない理由。よければnull */
 export function reasonAgainst(from: PlaceId, to: PlaceId): string | null {
@@ -104,7 +105,7 @@ export const MISSIONS: readonly { id: MissionId; text: string; note?: string }[]
   },
   {
     id: "shared",
-    text: "`CartSummary`を`shared`へ移してみる。`shared`から機能への線が、違反になる",
+    text: "`CartSummary`を`shared`へ移す。`shared`から機能への線が、違反になる",
     note: "名前が一般的でも、カートを知っている部品は共通の部品にはなりません。",
   },
   {
@@ -123,58 +124,4 @@ export function metMissions(layout: Layout, cartButton: CartButton, sawDirect: b
   if (violations.some(({ from }) => from === "CartSummary" && layout.CartSummary === "shared")) met.push("shared");
   if (sawDirect && cartButton === "via-app" && !violations.some(({ to }) => to === "useCart")) met.push("cart");
   return met;
-}
-
-export interface Box {
-  /** 横の位置と幅（%） */
-  x: number;
-  width: number;
-  /** 縦の位置と高さ（px） */
-  y: number;
-  height: number;
-}
-
-export const CHIP_HEIGHT = 36;
-const CHIP_STEP = 44;
-const HEADER = 28;
-const GAP = 28;
-const COLUMN = 100 / 3;
-
-/** 1つの段の中に並べる位置。appとsharedは横に3つずつ、機能は縦に並べる */
-function rowsIn(place: PlaceId, count: number): number {
-  return levelOf(place) === 1 ? count : Math.ceil(count / 3);
-}
-
-/** 段とファイルの、図の中の位置。いつもの数なら、移しても図の高さは変わらない */
-export function drawingOf(layout: Layout): { height: number; places: Record<PlaceId, Box>; files: Record<FileId, Box> } {
-  const inside = (place: PlaceId) => FILES.filter(({ id }) => layout[id] === place).map(({ id }) => id);
-  const heightOf = (place: PlaceId, minimum: number) => HEADER + Math.max(minimum, rowsIn(place, inside(place).length)) * CHIP_STEP;
-  const features: PlaceId[] = ["auth", "products", "cart"];
-  const top = heightOf("app", 1);
-  const middle = Math.max(...features.map((place) => heightOf(place, 3)));
-  const bottom = heightOf("shared", 1);
-  const places: Record<PlaceId, Box> = {
-    app: { x: 0, width: 100, y: 0, height: top },
-    auth: { x: 0, width: COLUMN, y: top + GAP, height: middle },
-    products: { x: COLUMN, width: COLUMN, y: top + GAP, height: middle },
-    cart: { x: COLUMN * 2, width: COLUMN, y: top + GAP, height: middle },
-    shared: { x: 0, width: 100, y: top + middle + GAP * 2, height: bottom },
-  };
-  const files = Object.fromEntries(
-    PLACES.flatMap(({ id: place }) =>
-      inside(place).map((file, i): [FileId, Box] => {
-        const isColumn = levelOf(place) === 1;
-        return [
-          file,
-          {
-            x: places[place].x + (isColumn ? 0 : (i % 3) * COLUMN),
-            width: COLUMN,
-            y: places[place].y + HEADER + (isColumn ? i : Math.floor(i / 3)) * CHIP_STEP,
-            height: CHIP_HEIGHT,
-          },
-        ];
-      }),
-    ),
-  ) as Record<FileId, Box>;
-  return { height: top + middle + bottom + GAP * 2, places, files };
 }

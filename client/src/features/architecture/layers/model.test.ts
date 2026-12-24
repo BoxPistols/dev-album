@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  drawingOf,
-  FILES,
   FIRST_LAYOUT,
   importsOf,
   loneShared,
@@ -59,14 +57,5 @@ describe("ミッション", () => {
     expect(metMissions(TIDY, "direct", true)).toEqual(["button"]);
     expect(metMissions(TIDY, "via-app", true)).toEqual(["button", "clear", "cart"]);
     expect(metMissions(TIDY, "via-app", false)).not.toContain("cart");
-  });
-});
-
-describe("図", () => {
-  it("すべてのファイルに位置があり、ふつうの置き換えでは高さが変わらない", () => {
-    const drawing = drawingOf(FIRST_LAYOUT);
-    expect(Object.keys(drawing.files).sort()).toEqual(FILES.map(({ id }) => id).sort());
-    expect(drawingOf(TIDY).height).toBe(drawing.height);
-    expect(drawingOf({ ...TIDY, CartSummary: "shared" }).height).toBe(drawing.height);
   });
 });

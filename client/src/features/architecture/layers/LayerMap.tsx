@@ -1,13 +1,23 @@
-import { useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, RotateCcw, XCircle } from "lucide-react";
+import { Fragment, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  RotateCcw,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import Choices from "@/features/course/ui/Choices";
 import LabFrame from "@/features/course/ui/LabFrame";
 import InlineCode from "@/features/nextjs/ui/InlineCode";
 import Missions from "@/features/nextjs/ui/Missions";
 import { TEXT_BUTTON } from "@/features/nextjs/ui/styles";
 import { useAchieved } from "@/features/nextjs/ui/useAchieved";
+import { drawingOf, type Box, type Line } from "./drawing";
 import {
-  drawingOf,
   FILES,
   FIRST_LAYOUT,
   importsOf,
@@ -17,10 +27,8 @@ import {
   MISSIONS,
   PLACES,
   violationsOf,
-  type Box,
   type CartButton,
   type FileId,
-  type Import,
   type Layout,
 } from "./model";
 
@@ -31,76 +39,41 @@ const CART_BUTTONS: readonly { label: string; value: CartButton }[] = [
 ];
 
 const areaStyle = ({ x, width, y, height }: Box) => ({ left: `${x}%`, width: `${width}%`, top: y, height });
-const keyOf = ({ from, to }: Import) => `${from}-${to}`;
 
-interface Line extends Import {
-  /** 横の位置は%、縦はpx */
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  /** 着く側へ向かう向き。同じ高さなら、下を回って下から入る */
-  isDown: boolean;
-  isLevel: boolean;
-  isWrong: boolean;
-}
-
-/** 読み込む側から、読み込まれる側へ引く線。違反の線は、上に重ねて描く */
-function linesOf(layout: Layout, imports: readonly Import[]): Line[] {
-  const { files } = drawingOf(layout);
-  const wrong = new Set(violationsOf(layout, imports).map(keyOf));
-  return imports
-    .map((item): Line => {
-      const [a, b] = [files[item.from], files[item.to]];
-      const isDown = b.y > a.y;
-      const isLevel = b.y === a.y;
-      return {
-        ...item,
-        x1: a.x + a.width / 2,
-        x2: b.x + b.width / 2,
-        y1: isDown || isLevel ? a.y + a.height : a.y,
-        y2: isDown ? b.y : b.y + b.height,
-        isDown,
-        isLevel,
-        isWrong: wrong.has(keyOf(item)),
-      };
-    })
-    .sort((a, b) => Number(a.isWrong) - Number(b.isWrong));
-}
-
-const pathOf = ({ x1, y1, x2, y2, isLevel }: Line) => {
-  const bend = isLevel ? 24 : (y2 - y1) / 2;
-  return `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${isLevel ? y2 + bend : y2 - bend}, ${x2} ${y2}`;
+/** 矢印の形と、先をファイルの端に合わせるためのずれ */
+const HEADS: Record<Line["head"]["to"], { Icon: LucideIcon; shift: string }> = {
+  up: { Icon: ChevronUp, shift: "-translate-x-1/2 -translate-y-[5px]" },
+  down: { Icon: ChevronDown, shift: "-translate-x-1/2 -translate-y-[11px]" },
+  left: { Icon: ChevronLeft, shift: "-translate-x-[5px] -translate-y-1/2" },
+  right: { Icon: ChevronRight, shift: "-translate-x-[11px] -translate-y-1/2" },
 };
 
 function Lines({ lines, height }: { lines: readonly Line[]; height: number }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        {lines.map((line) => (
+        {lines.map(({ from, to, path, isWrong }) => (
           <path
-            key={keyOf(line)}
-            d={pathOf(line)}
+            key={`${from}-${to}`}
+            d={path}
             fill="none"
             vectorEffect="non-scaling-stroke"
-            strokeWidth={line.isWrong ? 2.5 : 1.5}
-            strokeDasharray={line.isWrong ? "6 4" : undefined}
-            className={line.isWrong ? "stroke-red-700 dark:stroke-red-300" : "stroke-muted-foreground"}
+            strokeWidth={isWrong ? 2.5 : 1.5}
+            strokeDasharray={isWrong ? "6 4" : undefined}
+            className={isWrong ? "stroke-red-700 dark:stroke-red-300" : "stroke-muted-foreground"}
           />
         ))}
       </svg>
       {/* 図は横に伸び縮みするので、矢印の先は、形がゆがまないように別に置く */}
-      {lines.map((line) => {
-        const Head = line.isDown ? ChevronDown : ChevronUp;
+      {lines.map(({ from, to, head, isWrong }) => {
+        const { Icon, shift } = HEADS[head.to];
         return (
-          <Head
-            key={keyOf(line)}
+          <Icon
+            key={`${from}-${to}`}
             size={16}
             strokeWidth={3}
-            className={`absolute -translate-x-1/2 ${line.isDown ? "-translate-y-3" : "-translate-y-1"} ${
-              line.isWrong ? "text-red-700 dark:text-red-300" : "text-muted-foreground"
-            }`}
-            style={{ left: `${line.x2}%`, top: line.y2 }}
+            className={`absolute ${shift} ${isWrong ? "text-red-700 dark:text-red-300" : "text-muted-foreground"}`}
+            style={{ left: `${head.x}%`, top: head.y }}
           />
         );
       })}
@@ -118,7 +91,7 @@ export default function LayerMap() {
   const violations = violationsOf(layout, imports);
   const lone = loneShared(layout, imports);
   const achieved = useAchieved(metMissions(layout, cartButton, sawDirect));
-  const drawing = drawingOf(layout);
+  const drawing = drawingOf(layout, imports);
   const wrongFiles = new Set(violations.flatMap(({ from, to }) => [from, to]));
   const file = FILES.find(({ id }) => id === picked) ?? FILES[0];
   const targets = imports.filter(({ from }) => from === picked).map(({ to }) => to);
@@ -142,35 +115,44 @@ export default function LayerMap() {
       <div className="grid gap-3 lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0 rounded-xl border border-border bg-card p-2">
           <div className="relative" style={{ height: drawing.height }}>
-            {PLACES.map(({ id, label }) => (
+            {PLACES.map(({ id }) => (
               <div key={id} className="absolute px-0.5" style={areaStyle(drawing.places[id])}>
                 <div className="h-full rounded-lg border border-border bg-background" />
               </div>
             ))}
-            <Lines lines={linesOf(layout, imports)} height={drawing.height} />
+            <Lines lines={drawing.lines} height={drawing.height} />
             {PLACES.map(({ id, label }) => (
               <p
                 key={id}
-                className="absolute ml-1.5 mt-1 rounded bg-background px-1 font-mono text-xs font-bold text-foreground"
+                className="absolute ml-1 mt-1.5 font-mono text-xs font-bold leading-4 text-foreground sm:ml-1.5"
                 style={{ left: `${drawing.places[id].x}%`, top: drawing.places[id].y }}
               >
-                {/* 狭い画面でも切れないように、機能の名前は後ろだけを見せる */}
-                <span className="sm:hidden">{label.replace("features/", "")}</span>
-                <span className="hidden sm:inline">{label}</span>
+                {/* 線の通る所を空けるため、機能の名前は2行に分ける */}
+                {label.split(/(?<=\/)/).map((part) => (
+                  <span key={part} className="block tracking-tighter sm:tracking-normal">
+                    {part}
+                  </span>
+                ))}
               </p>
             ))}
             {FILES.map(({ id }) => (
-              <div key={id} className="absolute px-1 sm:px-1.5" style={areaStyle(drawing.files[id])}>
+              <div key={id} className="absolute" style={areaStyle(drawing.files[id])}>
                 <button
                   type="button"
                   aria-pressed={id === picked}
                   aria-label={`${id}（${labelOf(layout[id])}）${wrongFiles.has(id) ? "違反の線あり" : ""}`}
                   onClick={() => setPicked(id)}
-                  className={`h-full w-full truncate rounded-md border font-mono text-xs tracking-tight text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:tracking-normal ${
+                  className={`h-full w-full rounded-md border font-mono text-xs leading-[14px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     id === picked ? "border-primary bg-muted font-bold" : "border-border bg-card hover:bg-muted"
                   }`}
                 >
-                  {id}
+                  {/* 狭い画面では、名前を大文字の前で2行に分ける */}
+                  {id.split(/(?=[A-Z])/).map((part) => (
+                    <Fragment key={part}>
+                      <wbr />
+                      {part}
+                    </Fragment>
+                  ))}
                 </button>
               </div>
             ))}
@@ -211,7 +193,7 @@ export default function LayerMap() {
               </p>
               <ul className="space-y-1">
                 {violations.map((violation) => (
-                  <li key={keyOf(violation)} className="leading-relaxed text-foreground">
+                  <li key={`${violation.from}-${violation.to}`} className="leading-relaxed text-foreground">
                     <InlineCode text={`\`${violation.from}\`が\`${violation.to}\`を読み込んでいる: ${violation.reason}`} />
                   </li>
                 ))}

@@ -87,7 +87,7 @@ export default function ReleaseDesk() {
         </div>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        番号の決め方はSemantic Versioningの1.0.0以降の決まりです。0.x.yの間は、まだ何が変わってもよい時期として扱われます。
+        番号の決め方はSemantic Versioningにならっています。この決まりが当てはまるのは、番号が1.0.0になってからです。0.x.yの間は、いつ何が変わってもよい時期として扱われます。
       </p>
     </LabFrame>
   );
