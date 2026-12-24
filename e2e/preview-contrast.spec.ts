@@ -14,6 +14,9 @@ import { test, expect, type Page, type Frame } from "@playwright/test";
 // 3:1 にすると教材サンプルが意図して使う gray-400 の補助文字（白地で 2.54:1）まで拾う。
 // ============================================================
 
+// 1件ずつ自分のページを開くので、順番には頼らない。並べて走らせ、CIの組にも1件ずつ分けられるようにする
+test.describe.configure({ mode: "parallel" });
+
 // プレビューが多いページを代表として抜き取る（全ページ走査は時間が見合わない）。
 const PAGES = [
   "/training",

@@ -149,7 +149,7 @@ next dev --turbopack
             <h3 className="text-lg font-semibold text-foreground mb-3 mt-6">paramsの変更</h3>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
-              <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
+              <div className="min-w-0 rounded-lg border border-red-500/30 bg-red-500/5 p-4">
                 <h4 className="font-semibold text-red-700 dark:text-red-300 text-sm mb-2">Before（Next.js 14）</h4>
                 <CodeBlock
                   code={`// app/blog/[slug]/page.tsx
@@ -166,7 +166,7 @@ export default function Page({
                   language="tsx"
                 />
               </div>
-              <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4">
+              <div className="min-w-0 rounded-lg border border-green-500/30 bg-green-500/5 p-4">
                 <h4 className="font-semibold text-green-700 dark:text-green-400 text-sm mb-2">After（Next.js 15）</h4>
                 <CodeBlock
                   code={`// app/blog/[slug]/page.tsx
@@ -275,7 +275,7 @@ export async function setTheme(formData: FormData) {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
-              <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
+              <div className="min-w-0 rounded-lg border border-red-500/30 bg-red-500/5 p-4">
                 <h4 className="font-semibold text-red-700 dark:text-red-300 text-sm mb-2">Next.js 14のデフォルト</h4>
                 <CodeBlock
                   code={`// デフォルトで force-cache
@@ -291,7 +291,7 @@ const data = await fetch(
                   language="tsx"
                 />
               </div>
-              <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4">
+              <div className="min-w-0 rounded-lg border border-green-500/30 bg-green-500/5 p-4">
                 <h4 className="font-semibold text-green-700 dark:text-green-400 text-sm mb-2">Next.js 15のデフォルト</h4>
                 <CodeBlock
                   code={`// デフォルトではキャッシュされない

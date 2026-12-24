@@ -4,7 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import StepLink from '@/components/StepLink';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { BUTTON_API, TOKENS_SPREAD } from '@/features/react-lab/samples/design-system';
 
 export default function DesignSystem() {
   return (
@@ -32,6 +35,14 @@ export default function DesignSystem() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、1行で全体の色を変える</h2>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              小さなデザインシステムを用意しました。色の名前が指す先を1行変えると、どの部品が付いてきて、どの部品が取り残されるかが見えます。
+            </p>
+            <ReactLab sample={TOKENS_SPREAD} />
+          </section>
+
           {/* セクション 1: デザインシステムとは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">デザインシステムとは</h2>
@@ -644,6 +655,10 @@ function LoginForm() {
             </InfoBox>
           </section>
 
+          <section>
+            <ReactLab sample={BUTTON_API} />
+          </section>
+
           {/* セクション 5: 独自デザインシステム構築のスターターキット */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">独自デザインシステム構築のスターターキット</h2>
@@ -1120,6 +1135,20 @@ describe('Button', () => {
                 MCP サーバー + Harness がトークン検索・ルール検証・drift 検出を自動実行する。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="エラーの文の色を、フォーム・お知らせ・ボタンでそろえたいです。部品のCSSには、どう書きますか？"
+              options={[
+                { label: 'color: var(--color-error)', correct: true },
+                { label: 'color: #b91c1c' },
+                { label: 'color: var(--red-700)' },
+                { label: 'color: red' },
+              ]}
+              explanation="用途の名前（--color-error）を使うと、色を変えるときも、暗い画面に対応するときも、名前が指す先だけを直せます。--red-700のような値の名前を部品に直接書くと、部品を1つずつ直すことになります。"
+            />
           </section>
 
           {/* セクション 8: まとめ */}

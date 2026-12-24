@@ -14,6 +14,7 @@ import { API_SOURCES } from "./sources-api";
 import { GIT_SOURCES } from "./sources-git";
 import { GO_SOURCES } from "./sources-go";
 import { NEXTJS_SOURCES } from "./sources-nextjs";
+import { REACT_PRACTICE_SOURCES } from "./sources-react-practice";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
 import { SECURITY_SOURCES } from "./sources-security";
@@ -53,6 +54,7 @@ function buildPageSources(): PageSourceData {
     ...SECURITY_SOURCES,
     ...STACK_SOURCES,
     ...NEXTJS_SOURCES,
+    ...REACT_PRACTICE_SOURCES,
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...API_SOURCES,

@@ -13,12 +13,12 @@ import type { Files } from "./useLab";
 const EDITOR_HEIGHT = 400;
 
 interface FilePaneProps {
-  sample: NextSample;
+  sample: Pick<NextSample, "files" | "answer" | "manageFiles" | "templates">;
   files: Files;
   onFiles: (files: Files) => void;
   active: string;
   onActivate: (path: string) => void;
-  state: LabState;
+  state: Pick<LabState, "places" | "problems">;
 }
 
 /** 仮想のプロジェクト。上に木、下に編集欄 */

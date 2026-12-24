@@ -282,6 +282,8 @@ describe("答えのコードを、ほかの場面で動かす", () => {
     expect(lab.state().text).toContain("開いた回数: 2");
   });
 });
+/** 見本のAPIの待ち時間を、そのままの長さで待つ。ビルドと操作の回数だけ重なるので、既定の5秒より長く取る */
+const ANSWER_TIMEOUT = 20_000;
 
 describe("見本を動かす", () => {
   it.each(samples.map((sample) => [sample.id, sample] as const))("%s: はじめは、どのミッションも達成していない", async (_, sample) => {
@@ -297,7 +299,7 @@ describe("見本を動かす", () => {
       for (const step of steps) await lab.run(step);
       expect([...lab.achieved()], `${id}: ${lab.state().url} ${lab.state().text}`).toContain(id);
     }
-  });
+  }, ANSWER_TIMEOUT);
 });
 
 describe("答えと違う、正しい書き方", () => {

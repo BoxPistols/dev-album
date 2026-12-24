@@ -169,7 +169,7 @@ client/src/
 | `/* コメント */` in CodingChallenge initialCode | Sucrase が正規表現と誤認 | `// コメント` を使用 |
 | p5.jsのスケッチで`preload()`・外部URLの`loadImage()`・p5.sound | 2.x系に`preload()`は無く、プレビューのCSPが外部通信を遮断する | `async setup()`と`await`、`createGraphics`・`createFileInput`・カメラ、Web Audio API |
 | プレビューに React 19 / Three.js 0.161+ を指定 | UMD ビルド未配布のためセルフホストできない | React 18.3.1 / Three.js 0.160.1 |
-| プレビューiframeに`sandbox="allow-scripts"` のみ | 同一オリジンの `/vendor/` UMDを解決できない。フォームの`onSubmit`と`alert()`も動かない | `PREVIEW_SANDBOX`（`lib/preview.ts`）を使う。Next.jsの枠だけは、`/vendor/`を絶対URLで読むので、親のページと切り離した`LAB_SANDBOX`（`features/nextjs/ui/frames.ts`）を使う |
+| プレビューiframeに`sandbox="allow-scripts"` のみ | 同一オリジンの `/vendor/` UMDを解決できない。フォームの`onSubmit`と`alert()`も動かない | `PREVIEW_SANDBOX`（`lib/preview.ts`）を使う。Next.jsの枠とReactの練習の枠だけは、`/vendor/`を絶対URLで読むので、親のページと切り離した`LAB_SANDBOX`（`features/nextjs/ui/frame.ts`）を使う |
 | エモーショナルなコピー（「劇的に」「飛躍的に」） | 教材のトーンに合わない | フラットで実用的な表現 |
 
 ## プレビューシステム

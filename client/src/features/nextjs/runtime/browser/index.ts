@@ -7,9 +7,10 @@ import { createClientParts, resolveHref, stateOf, type RouterState } from "../cl
 import { digestOf, isControlFlow, problemOf } from "../errors";
 import { inspect } from "../inspect";
 import { toWire, type BrowserLibs, type CallServer } from "../libs";
-import { asModule, Layer, type ModuleExports } from "../modules";
+import { asModule, Layer, type ModuleExports, PLAIN_AWAIT } from "../modules";
 import type { ActionPayload, Fallback, FromPage, ResponseHead, RoutePayload, ToPage, WireBody } from "../protocol";
 import { createImages } from "./images";
+import { createOuter } from "./outer";
 
 /** 画面のiframeの中で動く。届いたHTMLを表示し、'use client'の部品を動かす */
 
@@ -76,13 +77,6 @@ const ORIGIN = "http://localhost:3000";
 
 /** 移し合いが続くとき、fetchがあきらめるまでの回数 */
 const MAX_REDIRECTS = 20;
-
-/** サーバーでは待ち始めたときの様子へ戻すが、ブラウザでは1つの画面しか動かないので、そのまま待つ */
-const PLAIN_AWAIT = {
-  $save: () => null,
-  $box: (value: unknown) => value,
-  $resume: (_: null, value: unknown) => value,
-};
 
 export function startBrowser(
   libs: BrowserLibs,
@@ -333,64 +327,15 @@ export function startBrowser(
     componentOf: (component) => layer.componentOf(component),
   });
 
-  const fakeLocation = {
-    get href() {
-      return `${ORIGIN}${currentUrl()}`;
+  const outer = createOuter(
+    {
+      origin: ORIGIN,
+      url: currentUrl,
+      open: (href, replace) => post({ type: "load", url: resolveUrl(href), ...(replace && { replace }) }),
+      reload: () => post({ type: "load", url: currentUrl(), replace: true }),
     },
-    set href(url: string) {
-      post({ type: "load", url: resolveUrl(url) });
-    },
-    get pathname() {
-      return new URL(this.href).pathname;
-    },
-    get search() {
-      return new URL(this.href).search;
-    },
-    get hash() {
-      return new URL(this.href).hash;
-    },
-    origin: ORIGIN,
-    host: "localhost:3000",
-    hostname: "localhost",
-    protocol: "http:",
-    assign: (url: string) => post({ type: "load", url: resolveUrl(url) }),
-    replace: (url: string) => post({ type: "load", url: resolveUrl(url), replace: true }),
-    reload: () => post({ type: "load", url: currentUrl(), replace: true }),
-    toString() {
-      return this.href;
-    },
-  };
-  const bound = new Map<PropertyKey, unknown>();
-  /**
-   * windowの代わり。location.hrefを書き換えても、サイトのページはiframeの中で開かない。
-   * 親のページは同じオリジンなので、そのfetchを呼ぶと枠のCSPが効かない。親へ届く名前は、どれもこの物に見せる。
-   */
-  const fakeWindow: object = new Proxy(window, {
-    get(target, key) {
-      if (Object.hasOwn(outer, key)) return outer[String(key)];
-      const value: unknown = Reflect.get(target, key, target);
-      // addEventListenerなどは、本物のwindowに対して呼ぶ
-      if (typeof value !== "function" || value.prototype) return value;
-      if (!bound.has(key)) bound.set(key, value.bind(target));
-      return bound.get(key);
-    },
-    set(target, key, value) {
-      if (key === "location") fakeLocation.href = String(value);
-      else Reflect.set(target, key, value, target);
-      return true;
-    },
-  });
-
-  /** 枠の外の物の代わりに見せる物。windowからたどっても、そのままの名前で書いても、同じ物になる */
-  const outer: Record<string, unknown> = {
-    ...Object.fromEntries(["window", "self", "globalThis", "frames", "parent", "top"].map((name) => [name, fakeWindow])),
-    opener: null,
-    frameElement: null,
-    location: fakeLocation,
-    fetch: pageFetch,
-    Request: LabRequest,
-  };
-  Object.defineProperty(document, "defaultView", { configurable: true, get: () => fakeWindow });
+    { fetch: pageFetch, Request: LabRequest },
+  );
 
   const externals: Record<string, ModuleExports> = {
     react: asModule({ ...React, default: React }),

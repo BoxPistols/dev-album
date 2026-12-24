@@ -12,7 +12,7 @@ const PHASE: Record<Problem["phase"], string> = {
 
 const ROW = "flex items-start gap-1.5 text-sm";
 
-function ProblemNote({ problem, more, shown, onOpen }: { problem: Problem; more: number; shown: boolean; onOpen: (file: string) => void }) {
+export function ProblemNote({ problem, more, shown, onOpen }: { problem: Problem; more: number; shown: boolean; onOpen: (file: string) => void }) {
   const { file, line, warning, phase, hint, message } = problem;
   const Icon = warning ? AlertTriangle : XCircle;
   const place = file && `${file}${line ? `の${line}行目` : ""}`;

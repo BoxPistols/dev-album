@@ -3,7 +3,10 @@ import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
+import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ReactLab from '@/features/react-lab/ReactLab';
+import { API_POST, API_RETRY, API_STATES } from '@/features/react-lab/samples/api';
 
 export default function Api() {
   return (
@@ -27,6 +30,14 @@ export default function Api() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">はじめに、返事ごとの画面を見る</h2>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              APIの返事は、いつも同じとは限りません。返事を切り替えると、成功だけを考えたコードがどう見えるかが分かります。
+            </p>
+            <ReactLab sample={API_STATES} />
+          </section>
+
           {/* セクション1: fetch API の基本 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">fetch API の基本</h2>
@@ -295,6 +306,10 @@ function UserList() {
             />
           </section>
 
+          <section>
+            <ReactLab sample={API_RETRY} />
+          </section>
+
           {/* セクション5: axios の紹介 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">axios の紹介</h2>
@@ -463,6 +478,7 @@ export default function TodoApp() {
           }),
         }
       );
+      if (!response.ok) throw new Error('追加失敗');
       const newTodo: Todo = await response.json();
 
       // ローカルの state に追加（APIは仮のIDを返す）
@@ -579,6 +595,24 @@ export default function TodoApp() {
                 この基本パターンはほとんどの React アプリで使えます。
               </p>
             </InfoBox>
+          </section>
+
+          <section>
+            <ReactLab sample={API_POST} />
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる</h2>
+            <Quiz
+              question="サーバーが500を返したとき、await fetch(url)はどうなりますか？"
+              options={[
+                { label: '例外を投げ、すぐにcatchへ進む' },
+                { label: '返事が届いたものとして、次の行へ進む。response.okがfalseになる', correct: true },
+                { label: '成功するまで、自動でもう一度送る' },
+                { label: 'nullが返り、画面には何も出ない' },
+              ]}
+              explanation="fetchが失敗として扱うのは、通信が切れているなど返事が届かないときです。404や500は返事が届いているので、response.okを見て自分で失敗として扱います。"
+            />
           </section>
         </div>
 
