@@ -106,23 +106,26 @@ export default function Home() {
 | `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
 | `currentLinks(state)` | `aria-current`に`page`か`true`を付けたリンクの文字の並び |
 | `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
-| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
+| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う。書き換えてから新しい画面が出るまでは、空になる（`ran`は`false`） |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
 | `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
 | `firstShown(state)` | 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身も隠れた形で届くので、届いたHTMLをそのまま調べない |
-| `comesFirst(state, "早い文字", "遅い文字")` | あとから届く中身のうち、1つ目が先に画面へ入った。同じ`Suspense`の中で待ったときは、`false`になる |
+| `comesFirst(state, /早い文字/, /遅い文字/)` | あとから届く中身のうち、1つ目が先に画面へ入った。見出しは境界の外に書くこともあるので、APIの返事の値で見る。同じ`Suspense`の中で待ったときは、`false`になる |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
 
 `state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
 
-文のとおりに操作する前に達成しないように、次の3つを確かめる。
+文のとおりに操作する前に達成しないように、次の4つを確かめる。
 
 - ファイルを書き換えると、いまのURLが読み込み直される。「書き換えてから、リンクを押す」ミッションでは、`state.visits.at(-1)?.via`も見る
 - `clicked` `opened` `logged`は、それまでの記録をすべて見る。前のミッションで押したボタンや、直す前のコードで押したボタンでも満たす。押した結果の文字か、`state.clicks.at(-1)`と`lastRequest`で見分ける
+- 404とエラーの画面にも、見出しと題がある。書き換えた見出しを見るときは、`state.url`と`state.status`も見る
 - 押した知らせは、サーバーの返事より先に届く。「〜が出ていない」だけを条件にすると、返事を待つ間に達成する。返事が来てから出る文字を条件にする
+
+正しく書いたのに達成しないことが無いように、ミッションの文で決めていない文言は条件にしない。`loading.tsx`や`not-found.tsx`の文は、書く人が決める。元からある文字が消えたことや、そのファイルが動いたこと（ブラウザで動く`error.tsx`は`state.delivered.browserRuns`）で見る。`not-found.tsx`は、どのページを開いても先に作られるので、`ran`だけでは、画面に出たかを見分けられない。
 
 `steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
 

@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-nextjs-lab-missions",
+    date: "2026-12-24",
+    title: "Next.jsの枠のミッションで、自分で決めた文や別の書き方でも印が付くようにした",
+    description:
+      "「Next.jsを書き換えて動かす枠」で、待つ画面や404の画面の文、見出しの囲み方、Suspenseの分け方を自分で決めても、達成の印が付くようにした。書き換えただけで画面を見る前に印が付く動きも直した。",
+    category: "fix",
+    link: "/react/nextjs-server/loading-error",
+  },
+  {
     id: "2026-12-24-nextjs-lab-server-stop",
     date: "2026-12-24",
     title: "Next.jsの枠で、サーバーが途中で止まったときに待ち続けないようにした",

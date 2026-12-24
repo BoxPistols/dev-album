@@ -1,4 +1,5 @@
 import type { NextSample } from "../core/types";
+import { textInHtml } from "../core/html-text";
 import type { BandSample } from "../timeline/types";
 import { clicked, lastRequest, logged, opened, said } from "./judge";
 import { RENDER_TIMING } from "./timing";
@@ -317,14 +318,18 @@ export const SETUP_FIRST_PAGE: NextSample = {
       id: "heading",
       text: "`app/page.tsx`の見出しを、自分のサイトの名前に書き換える",
       note: "保存すると、`npm run dev`の開発サーバーでも、同じように画面が変わります。",
-      done: (state) => opened(state, "/") && /<h1[^>]*>\s*[^\s<]/.test(state.html) && !said(state, "To get started"),
+      done: (state) => {
+        const [, heading = ""] = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(state.html) ?? [];
+        return state.url === "/" && state.status === 200 && textInHtml(heading).trim() !== "" && !said(state, "To get started");
+      },
       steps: [{ go: "/" }],
     },
     {
       id: "title",
       text: "`app/layout.tsx`の`title`を書き換え、タブの題を変える",
       note: "`metadata`は、画面には出ない題や説明を決めます。検索の結果や、リンクを送ったときの見出しにも使われます。",
-      done: ({ title }) => title !== "" && title !== "Create Next App",
+      // 404とエラーの画面には、Next.jsの付けた題が出る
+      done: ({ status, title }) => status === 200 && title !== "" && title !== "Create Next App",
       steps: [{ go: "/" }],
     },
     {

@@ -18,13 +18,30 @@ export const runsOn = ({ places, problems }: LabState, file: string, side: FileP
 export const firstShown = ({ delivered }: LabState): string =>
   (delivered.html[0]?.text ?? "").replace(/<div hidden id="S:[\s\S]*/, "").replace(/<!-- -->/g, "");
 
+/**
+ * 文字が、届いたHTMLの何番目の区切りで画面に入ったか。入っていなければInfinity。
+ * あとから届く中身は`<div hidden id="S:番号">`に隠れていて、同じ区切りか後の区切りのスクリプトが、`<template>`の場所へ移す
+ */
+function shownAt({ delivered }: LabState, text: RegExp): number {
+  const parts = delivered.html.flatMap((chunk, at) => chunk.text.split(/(?=<div hidden id="S:)/).map((html) => ({ at, html })));
+  const enter = (part?: (typeof parts)[number]): number => {
+    if (!part) return Number.POSITIVE_INFINITY;
+    const id = /^<div hidden id="(S:\d+)"/.exec(part.html)?.[1];
+    if (!id) return part.at;
+    // $RCは、待っていたSuspenseを開く。$RSは、隠れたままの中身どうしをつなぐ
+    const moves = new RegExp(`\\$RC\\("(B:\\d+)","${id}"|\\$RS\\("${id}","(P:\\d+)"`);
+    const mover = parts.find(({ html }) => moves.test(html));
+    const [, boundary, placeholder] = moves.exec(mover?.html ?? "") ?? [];
+    const place = parts.find(({ html }) => html.includes(`<template id="${boundary ?? placeholder}"`));
+    return Math.max(part.at, mover?.at ?? 0, enter(place));
+  };
+  return enter(parts.find(({ html }) => text.test(html)));
+}
+
 /** あとから届く中身のうち、earlyが先に画面へ入ったか。1つの`Suspense`の中では、早く届いた物も、遅い物を隠れたまま待つ */
-export function comesFirst(state: LabState, early: string, late: string): boolean {
-  const rest = state.delivered.html.slice(1).map(({ text }) => text);
-  const [from, until] = [early, late].map((text) => rest.findIndex((part) => part.includes(text)));
-  if (from < 0 || until <= from) return false;
-  const waiting = [...firstShown(state).matchAll(/<template id="(B:\d+)"/g)].map(([, id]) => id);
-  return rest.slice(from, until).some((part) => waiting.some((id) => part.includes(`$RC("${id}"`)));
+export function comesFirst(state: LabState, early: RegExp, late: RegExp): boolean {
+  const [from, until] = [early, late].map((text) => shownAt(state, text));
+  return from > 0 && from < until && until < Number.POSITIVE_INFINITY;
 }
 
 /** `aria-current`に`page`か`true`を付けたリンクの文字。中をspanなどで囲んでいても読み取る */
@@ -33,8 +50,9 @@ export const currentLinks = ({ html }: LabState): string[] =>
     .filter(([, attributes]) => / aria-current="(page|true)"/.test(attributes))
     .map(([, , inner]) => textInHtml(inner));
 
-/** 記録の中で、いちばん新しいリクエストの行。prefetchは除く */
+/** 記録の中で、いちばん新しいリクエストの行。prefetchは除く。書き換えたあと、新しい画面が出るまでは、前のコードの記録なので空にする */
 export function lastRequest(state: LabState): LogEntry[] {
+  if (state.stale) return [];
   const head = state.log.findLast((entry) => entry.kind === "request" && entry.via !== "prefetch" && entry.via !== "build");
   return head ? state.log.filter((entry) => entry.id === head.id || entry.request === head.id) : [];
 }

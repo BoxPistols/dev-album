@@ -239,7 +239,7 @@ export const FETCH_STREAM: NextSample = {
       id: "apart",
       text: "`<Reviews />`と`<Related />`を、別々の`<Suspense>`で囲み、近い本が先に出ることを見る",
       note: "コードの順番ではなく、データがそろった順に画面へ入りました。",
-      done: (state) => comesFirst(state, "近い本: ", "眠る前に"),
+      done: (state) => comesFirst(state, /海辺の時刻表/, /眠る前に/),
       steps: [{ edit: { "app/page.tsx": BOTH_APART } }],
     },
   ],

@@ -1,6 +1,6 @@
 import type { LabState, NextSample } from "../core/types";
 import { navLayout, swap } from "./bookshop";
-import { clicked, lastRequest, opened, said } from "./judge";
+import { clicked, lastRequest, said } from "./judge";
 
 const LAYOUT = navLayout([
   ["/", "トップ"],
@@ -40,7 +40,6 @@ const LOADING_CODE = `export default function BooksLoading() {
   );
 }
 `;
-const WAITING = "本を棚から出しています";
 
 /** loading.tsxを足すと、待っている間の画面が先に出る */
 export const LOADING_SKELETON: NextSample = {
@@ -57,14 +56,15 @@ export const LOADING_SKELETON: NextSample = {
       id: "before",
       text: "「本の一覧」を押し、画面が切り替わるまで待つ",
       note: "データがそろうまで、前のページが出たままでした。押せたのかどうかが、画面から分かりません。",
-      done: (state) => !(LOADING in state.files) && opened(state, "/books", "navigation") && said(state, BOOKS[0]),
+      done: (state) => !(LOADING in state.files) && byLink(state) && said(state, BOOKS[0]),
       steps: [{ edit: { [LOADING]: null } }, { go: "/" }, { click: "本の一覧" }],
     },
     {
       id: "after",
       text: `\`${LOADING}\`を足し、「トップ」に戻ってから、もう一度「本の一覧」を押す`,
       note: "押すとすぐに画面が切り替わり、本が届いたところで中身が入れ替わりました。上のリンクは、待っている間も使えます。",
-      done: (state) => state.url === "/books" && state.visits.at(-1)?.via === "navigation" && said(state, WAITING),
+      // 待つ画面の文は、自分で決めてよい。本が出る前に、画面が切り替わったことを見る
+      done: (state) => byLink(state) && waitedByLink(state) && !state.stale && !said(state, BOOKS[0]) && state.problems.length === 0,
       steps: [{ edit: { [LOADING]: LOADING_CODE } }, { click: "トップ" }, { click: "本の一覧" }],
     },
     {
@@ -72,10 +72,11 @@ export const LOADING_SKELETON: NextSample = {
       text: "`/books`のまま読み込み直し、「ブラウザに届いた物」で、HTMLが2回に分かれて届いたことを見る",
       note: "`loading.tsx`は、`page.tsx`を`<Suspense>`で囲む書き方の省略です。はじめに開いたときも、先に送れます。",
       done: (state) =>
+        LOADING in state.files &&
         waitedByLink(state) &&
         state.visits.at(-1)?.via === "document" &&
-        chunkOf(state, WAITING) >= 0 &&
-        chunkOf(state, BOOKS[0]) > chunkOf(state, WAITING),
+        // はじめの区切りは、待つ画面。本は、あとの区切りで届く
+        state.delivered.html.findIndex(({ text }) => text.includes(BOOKS[0])) > 0,
       steps: [{ go: "/books" }],
     },
   ],
@@ -87,7 +88,8 @@ export const LOADING_SKELETON: NextSample = {
 const waitedByLink = ({ log }: LabState) =>
   log.some(({ file, request }) => file === LOADING && log.some(({ id, via }) => id === request && via === "navigation"));
 
-const chunkOf = ({ delivered }: LabState, text: string) => delivered.html.findIndex((chunk) => chunk.text.includes(text));
+/** いまの`/books`を、画面の中のリンクで開いたか */
+const byLink = ({ url, visits }: LabState) => url === "/books" && visits.at(-1)?.via === "navigation";
 
 const ERROR = "app/books/error.tsx";
 const ERROR_CODE = `"use client";
@@ -103,7 +105,9 @@ export default function BooksError({ error, retry, reset }) {
   );
 }
 `;
-const ERROR_TITLE = "本の一覧を出せませんでした";
+/** 自分で書いたerror.tsxの画面が、layout.tsxの中に出ているか。文は自分で決めてよいので、そのファイルがブラウザで動いたことを見る */
+const caught = (state: LabState): boolean =>
+  state.url === "/books" && (state.delivered.browserRuns[ERROR] ?? 0) > 0 && said(state, "トップ") && !said(state, BOOKS[0]);
 
 /** わざと失敗させ、error.tsxで受け止めて、元に戻す */
 export const ERROR_RETRY: NextSample = {
@@ -127,7 +131,7 @@ export const ERROR_RETRY: NextSample = {
       id: "catch",
       text: `\`${ERROR}\`を足し、失敗したまま\`/books\`を開く`,
       note: "`error.tsx`の画面は、`layout.tsx`の中に出ます。上のリンクが残り、ほかのページへ移れます。",
-      done: (state) => state.url === "/books" && said(state, ERROR_TITLE, "トップ"),
+      done: caught,
       steps: [{ edit: { [ERROR]: ERROR_CODE } }, { go: "/books" }],
     },
     {
@@ -139,15 +143,14 @@ export const ERROR_RETRY: NextSample = {
         state.clicks.at(-1)?.text.includes("もう一度試す") === true &&
         lastRequest(state)[0]?.via === "navigation" &&
         state.url === "/books" &&
-        said(state, BOOKS[0]) &&
-        !said(state, ERROR_TITLE),
+        said(state, BOOKS[0]),
       steps: [{ api: BOOKS_API, fail: false }, { click: "もう一度試す" }],
     },
     {
       id: "reset",
       text: "印を付けて読み込み直し、もう一度失敗させる。印を外してから、今度は「描き直す」を押す",
       note: "`reset`は、手もとの画面だけを描き直します。サーバーには聞きに行かないので、同じエラーがまた出ました。",
-      done: (state) => clicked(state, "描き直す") && said(state, ERROR_TITLE),
+      done: (state) => clicked(state, "描き直す") && caught(state),
       steps: [{ api: BOOKS_API, fail: true }, { go: "/books" }, { api: BOOKS_API, fail: false }, { click: "描き直す" }],
     },
   ],
@@ -217,7 +220,13 @@ export const NOT_FOUND_SCOPE: NextSample = {
       id: "near",
       text: `\`${BLOG_404}\`を足して、もう一度「消した記事」を開く`,
       note: "`app/not-found.tsx`より近い、`app/blog/`の中の画面が選ばれました。",
-      done: (state) => state.url === "/blog/old" && said(state, "この記事は見つかりませんでした"),
+      // 画面の文は、自分で決めてよい。notFound()を呼んでいて、もう一方の画面でなければ、足した方が出ている
+      done: (state) =>
+        state.url === "/blog/old" &&
+        state.text !== "" &&
+        BLOG_404 in state.files &&
+        state.files["app/blog/[slug]/page.tsx"]?.includes("notFound()") &&
+        !said(state, "ページが見つかりません"),
       steps: [{ edit: { [BLOG_404]: BLOG_404_CODE } }, { go: "/blog/old" }],
     },
     {

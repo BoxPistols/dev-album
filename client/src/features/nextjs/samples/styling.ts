@@ -50,7 +50,7 @@ const BRAND_CSS = `@import "tailwindcss";
 }
 `;
 
-const brandOf = (css = ""): string => /--color-brand:\s*([^;\s][^;]*);/.exec(css)?.[1].trim().toLowerCase() ?? "";
+const brandOf = (css = ""): string => /--color-brand:\s*([^;}\s][^;}]*)/.exec(css)?.[1].trim().toLowerCase() ?? "";
 
 /** テーマの色と、クラスだけで変える見た目 */
 export const TAILWIND_THEME: NextSample = {
@@ -70,9 +70,9 @@ export const TAILWIND_THEME: NextSample = {
       note: "`@theme`に`--color-brand`と書いたので、`text-brand`や`bg-brand`が使えます。1か所を変えると、文字とボタンの両方が変わりました。",
       done: ({ files, text }) => {
         const color = brandOf(files["app/globals.css"]);
-        // 書き換えた色で画面が出るまで、textは空。#の色は、桁が足りないと効かない
-        const isColor = !color.startsWith("#") || /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.test(color);
-        return text !== "" && color !== "" && isColor && color !== "#0f766e";
+        // 書き換えた色で画面が出るまで、textは空。#を忘れたり、桁が足りなかったりすると、色は効かない
+        const isColor = /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(color);
+        return text !== "" && isColor && color !== "#0f766e";
       },
       steps: [{ go: "/" }],
     },
@@ -80,7 +80,7 @@ export const TAILWIND_THEME: NextSample = {
       id: "grid",
       text: "`<ul>`に`grid-cols-2`を足し、2枚のカードを横に並べる",
       note: "`sm:grid-cols-2`と書くと、画面の幅が640px以上のときだけ横に並びます。",
-      done: ({ html }) => /<ul[^>]*class="[^"]*grid-cols-\d/.test(html),
+      done: ({ html }) => /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[)/.test(html),
       steps: [{ go: "/" }],
     },
     {

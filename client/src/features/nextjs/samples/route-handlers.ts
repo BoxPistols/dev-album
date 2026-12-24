@@ -161,7 +161,7 @@ export const reviews: string[] = ["絵がきれいでした"];
       id: "created",
       text: "感想を書いて「POST」を押し、そのあと「GET」で一覧に入ったことを見る",
       note: "同じURLでも、メソッドごとに別の関数が動きます。`201`は「新しく作った」の番号です。",
-      done: (state) => answered(state, "POST", 201) && /返事: 200 .+,.+/.test(state.text),
+      done: (state) => answered(state, "POST", 201) && /返事: 200 .+,(?!"").+/.test(state.text),
       steps: [{ fill: "感想", value: "眠る前に読みました" }, { click: "POST" }, { click: "GET" }],
     },
     {

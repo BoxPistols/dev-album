@@ -149,7 +149,10 @@ export const PPR_BOUNDARY: NextSample = {
       text: "`<h1>`と説明の`<p>`を`Suspense`の外へ出してビルドし、「ブラウザに届いた物」で、はじめのHTMLを見る",
       note: "見出しと説明が、ビルドのときに作った殻に入りました。待つのは在庫の1行だけです。",
       done: (state) =>
-        kindOfTop(state) === "partial" && firstShown(state).includes("土鍋") && !hasStock(state) && said(state, "在庫: あと"),
+        kindOfTop(state) === "partial" &&
+        ["土鍋", "3合炊けます"].every((text) => firstShown(state).includes(text)) &&
+        !hasStock(state) &&
+        said(state, "在庫: あと"),
       steps: [{ build: true }, { go: "/" }],
     },
     {
@@ -176,6 +179,9 @@ export const PPR_BOUNDARY: NextSample = {
 
 const SALES = "https://api.example.com/sales";
 const ORDERS = "https://api.example.com/orders";
+/** APIの返事。「売上: 」などの見出しは境界の外に書くこともあるので、届いた値で順番を見る */
+const TOTAL = /48,?200/;
+const LATEST = /土鍋（1点）/;
 
 const dashboard = (body: string) => `import { Suspense } from "react";
 
@@ -230,14 +236,14 @@ export const PPR_APART: NextSample = {
       id: "apart",
       text: "`<Sales />`と`<Orders />`を、別々の`Suspense`で包んでビルドし、注文が先に出るのを見る",
       note: "2つは同時に調べ始めていて、分かった方から順に画面へ入ります。「ブラウザに届いた物」で、届いた時刻の差も見られます。",
-      done: (state) => comesFirst(state, "最新の注文: ", "売上: "),
+      done: (state) => comesFirst(state, LATEST, TOTAL),
       steps: [{ build: true }, { go: "/" }],
     },
     {
       id: "slower",
       text: "「注文のAPI」の待ち時間を売上より長くして再読み込みし、順番が入れ替わるのを見る",
       note: "コードに書いた順ではなく、答えが届いた順に入ります。画面の場所は、書いた順のままです。",
-      done: (state) => comesFirst(state, "売上: ", "最新の注文: "),
+      done: (state) => comesFirst(state, TOTAL, LATEST),
       steps: [{ api: ORDERS, delay: 3000 }, { reload: true }],
     },
   ],

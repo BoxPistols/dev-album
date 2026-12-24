@@ -65,7 +65,10 @@ export const LAYOUT_SHARED: NextSample = {
       id: "header",
       text: "`<header>`の中の「まちの本屋」を別の名前に変え、`/about`でも変わったことを見る",
       note: "`app/about/page.tsx`は書き換えていません。共通の部分は、`layout.tsx`の1か所にあります。",
-      done: (state) => onAbout(state) && !said(state, "まちの本屋"),
+      done: (state) => {
+        const [header] = /<header[\s>][\s\S]*?<\/header>/.exec(state.html) ?? [];
+        return onAbout(state) && header !== undefined && !header.includes("まちの本屋");
+      },
       steps: [{ click: "お店について" }],
     },
     {
@@ -310,7 +313,7 @@ export default function BlogPage() {
         opened(state, "/about") &&
         state.url === "/about" &&
         // はじめのコードでも/aboutの印は合うので、比べ方を変えたことも見る
-        /startsWith|segment|includes|indexOf|split|slice|match|test\(/i.test(state.files["components/nav.tsx"] ?? "") &&
+        !state.files["components/nav.tsx"]?.includes("const isActive = pathname === href;") &&
         currentLinks(state).join() === "このサイトについて",
       steps: [{ go: "/about" }],
     },
