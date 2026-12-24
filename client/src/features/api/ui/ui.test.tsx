@@ -201,6 +201,7 @@ describe("そのほかの図", () => {
     click("42番");
     click("返事を届ける（#2）");
     click("返事を届ける（#1）");
+    expect(document.activeElement?.textContent).toContain("#1 GET");
     expect(screen.getByText(/見出しは42番なのに/)).toBeTruthy();
     expect(achieved()).toBe(1);
     expect(screen.getByText(/ミッション達成: 42番に切り替え/)).toBeTruthy();

@@ -30,6 +30,14 @@ const build = (change?: Partial<RequestDraft>) => {
 };
 
 describe("buildRequest", () => {
+  it("日本語が入ったヘッダーの値は、行番号を付けて断る", () => {
+    const parsed = parseHeaderLines("Accept: */*\nX-Name: 青木");
+    expect(parsed).toEqual({
+      ok: false,
+      error: expect.stringContaining("2行目の値"),
+    });
+  });
+
   it("Hostを足し、生のメッセージの形に並べる", () => {
     const request = build({
       method: "POST",

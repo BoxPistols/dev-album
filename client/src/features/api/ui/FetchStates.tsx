@@ -165,6 +165,7 @@ export default function FetchStates() {
           {state.requests.toReversed().map((r) => (
             <li
               key={r.id}
+              tabIndex={-1}
               className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground"
             >
               <span className="font-mono">
@@ -174,7 +175,11 @@ export default function FetchStates() {
                 <button
                   type="button"
                   aria-label={`返事を届ける（#${r.id}）`}
-                  onClick={() => commit(deliver(state, r.id, outcome))}
+                  onClick={(e) => {
+                    // 押すとボタンが消えるので、焦点を同じ行に残す
+                    e.currentTarget.closest("li")?.focus();
+                    commit(deliver(state, r.id, outcome));
+                  }}
                   className={SECONDARY_BUTTON}
                 >
                   返事を届ける

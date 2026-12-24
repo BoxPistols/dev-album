@@ -20,6 +20,51 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-api-console",
+    date: "2026-12-24",
+    title: "API設計に、リクエストを送って返事を見る画面を足した",
+    description:
+      "HTTPの基礎やREST設計のページで、メソッド・ヘッダー・本文を書き換えて送り、生のレスポンスとサーバー側のデータの変化をその場で見られる。通信はページの中だけで終わる。",
+    category: "update",
+    link: "/api/basics/http",
+  },
+  {
+    id: "2026-12-24-api-idempotency-caching",
+    date: "2026-12-24",
+    title: "同じ注文を2回送る場面と、304の返事を試せるようにした",
+    description:
+      "冪等性のページでは、Idempotency-Keyの有無で注文が何件できるかを見比べる。キャッシュのページでは、ETagを付けて304を受け取り、Cache-Controlの値ごとに控えの使われ方を見る。",
+    category: "update",
+    link: "/api/rest-design/idempotency",
+  },
+  {
+    id: "2026-12-24-api-openapi-lab",
+    date: "2026-12-24",
+    title: "OpenAPIのページに、直すとすぐ検証される欄を足した",
+    description:
+      "誤りの入った仕様書を直すと、行番号つきの指摘と操作の一覧がその場で変わる。スキーマとデータの突き合わせと、仕様書から作った画面での実行も試せる。",
+    category: "update",
+    link: "/api/openapi/document-structure",
+  },
+  {
+    id: "2026-12-24-api-react-states",
+    date: "2026-12-24",
+    title: "React連携のページで、待機・成功・0件・失敗を切り替えられるようにした",
+    description:
+      "返事を届ける順番と中身を選び、loading・error・dataと画面の対応を見られる。中断したリクエストが待機中の表示を消さないように、コード例も直した。",
+    category: "update",
+    link: "/api/practice/react",
+  },
+  {
+    id: "2026-12-24-api-debugging-quiz",
+    date: "2026-12-24",
+    title: "壊れたリクエストの原因を当てる演習を足した",
+    description:
+      "デバッグのページで、4つの症状についてリクエストを送って返事を読み、URL・ヘッダー・本文などのどこに原因があるかを選んで確かめる。",
+    category: "update",
+    link: "/api/quality/debugging-tools",
+  },
+  {
     id: "2026-12-24-preview-links",
     date: "2026-12-24",
     title: "結果の枠の中のリンクを押すと、行き先が出るようにした",

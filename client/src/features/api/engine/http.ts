@@ -115,6 +115,13 @@ export function parseHeaderLines(
           : `ヘッダーの${i + 1}行目を「名前: 値」の形にします`,
       };
     }
+    // fetchも、U+00FFより先の文字が入った値を受け付けない
+    if (/[^\x00-\xff]/.test(match[2])) {
+      return {
+        ok: false,
+        error: `ヘッダーの${i + 1}行目の値を、半角の英数字と記号だけにします`,
+      };
+    }
     headers.push({ name: match[1], value: match[2].trim() });
   }
   return { ok: true, headers };
