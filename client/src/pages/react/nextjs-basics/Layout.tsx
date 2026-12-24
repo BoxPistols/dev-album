@@ -4,6 +4,9 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from '@/features/nextjs/samples/layout';
 
 export default function Layout() {
   return (
@@ -26,7 +29,15 @@ export default function Layout() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">1か所を直して、全部のページを変える</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            共通の枠は<code className="text-sm bg-muted px-1.5 py-0.5 rounded">app/layout.tsx</code>の1か所に書きます。先に書き換えて、どのページが変わるかを見ます。
+          </p>
+          <NextPlayground sample={LAYOUT_SHARED} />
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: ルートレイアウト */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">ルートレイアウト</h2>
@@ -174,7 +185,13 @@ export default function DashboardLayout({
             <p className="text-foreground/80 mb-4 leading-relaxed">
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">template.tsx</code> は layout.tsx とほぼ同じですが、
               ページ遷移ごとにコンポーネントが再マウントされるという違いがあります。
+              再マウントされるのは、そのファイルのすぐ下の区切りが変わったときです。<code className="text-sm bg-muted px-1.5 py-0.5 rounded">app/template.tsx</code>は、
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">/blog</code>の記事どうしの移動ではそのまま残ります。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={LAYOUT_TEMPLATE} />
+            </div>
 
             <CodeBlock
               code={`// app/blog/template.tsx
@@ -223,12 +240,12 @@ export default function BlogTemplate({
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4">ページ遷移時</td>
                     <td className="py-3 px-4">状態を保持（再レンダリングなし）</td>
-                    <td className="py-3 px-4">毎回再マウント</td>
+                    <td className="py-3 px-4">すぐ下の区切りが変わるたびに再マウント</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4">useEffect</td>
                     <td className="py-3 px-4">初回のみ実行</td>
-                    <td className="py-3 px-4">遷移ごとに実行</td>
+                    <td className="py-3 px-4">再マウントのたびに実行</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-4">用途</td>
@@ -310,6 +327,10 @@ export default function Header() {
                 親リンク（/blog）をアクティブにできます。
               </p>
             </InfoBox>
+
+            <div className="mt-6">
+              <NextPlayground sample={LAYOUT_ACTIVE} />
+            </div>
           </section>
 
           {/* セクション 5: Metadata API */}
@@ -471,6 +492,33 @@ const myFont = localFont({
                 デザイナーが大切にするタイポグラフィを、パフォーマンスを犠牲にせず実現できます。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="app/blog/template.tsxに、入力欄を置きました。文字を書いてから、/blog/springから/blog/summerへLinkで移ると、どうなりますか？"
+                options={[
+                  { label: '空に戻る', correct: true },
+                  { label: '書いた文字が残る' },
+                  { label: 'エラーになる' },
+                  { label: '入力欄が2つに増える' },
+                ]}
+                explanation="template.tsxは、すぐ下の区切りが変わると作り直されます。app/blog/のすぐ下は[slug]なので、記事を移ると入力は空に戻ります。残したいときは、app/blog/layout.tsxに置きます。"
+              />
+              <Quiz
+                question="app/layout.tsxのtitleは、defaultが「まちの本屋」、templateが「%s | まちの本屋」です。app/about/page.tsxにtitle「お店について」を書くと、タブの題はどうなりますか？"
+                options={[
+                  { label: 'お店について | まちの本屋', correct: true },
+                  { label: 'お店について' },
+                  { label: 'まちの本屋' },
+                  { label: '%s | お店について' },
+                ]}
+                explanation="子のページのtitleが、templateの%sに入ります。titleを書いていないページには、defaultの「まちの本屋」が出ます。"
+              />
+            </div>
           </section>
         </div>
 

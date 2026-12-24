@@ -4,6 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { CSS_MODULES_SCOPE } from '@/features/nextjs/samples/styling';
+import StylingLab from '@/features/nextjs/styling/StylingLab';
 
 export default function CssModulesSc() {
   return (
@@ -29,7 +33,15 @@ export default function CssModulesSc() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">クラスの名前がぶつかる所を直す</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            2つの部品に、同じ<code className="text-sm bg-muted px-1.5 py-0.5 rounded">.title</code>というクラスがあります。CSS Modulesに書き換え、それぞれの色に戻します。
+          </p>
+          <NextPlayground sample={CSS_MODULES_SCOPE} />
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: CSS Modules */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">CSS Modules</h2>
@@ -119,11 +131,11 @@ export function Button({
   );
 }
 
-// 実際に生成される HTML:
-// <button class="Button_button__x7f2k Button_primary__a3b1c">
+// 生成されるHTMLの例（開発サーバー）:
+// <button class="Button-module__cKrQxq__button Button-module__cKrQxq__primary">
 //   送信する
 // </button>
-// → クラス名がハッシュ付きになり、衝突しない`}
+// → ファイルごとに別の名前になり、衝突しない。本番ではさらに短い名前になる`}
               language="tsx"
               title="CSS Modules を使ったコンポーネント"
             />
@@ -279,8 +291,12 @@ export function Card({ title, description, image, featured }: CardProps) {
             <p className="text-foreground/80 mb-4 leading-relaxed">
               styled-components は CSS-in-JS ライブラリの代表格です。
               JavaScript 内で CSS を記述し、スタイル付きのコンポーネントを作成します。
-              Next.js App Routerでは、v6.2以前はSSR用のレジストリが必要でした。v6.3〜v6.7はゼロ設定でRSCに対応します（v7の扱いを含め、詳細は下のInfoBox）。
+              Next.js App Routerでは、書く場所とバージョンで、要る設定が変わります。v6.3〜v6.7は、Server Componentに書くなら設定が要りません。<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>のファイルに書くときは、最初のHTMLにスタイルを入れるために、SSR用のレジストリを使います（v7の扱いを含め、詳細は下のInfoBox）。
             </p>
+
+            <div className="mb-6">
+              <StylingLab />
+            </div>
 
             <CodeBlock
               code={`# インストール（v6 以降は型定義を同梱しているので @types は不要）
@@ -352,14 +368,14 @@ export default function StyledComponentsRegistry({
 //   );
 // }`}
               language="tsx"
-              title="SSR 対応レジストリ（styled-components v6.0〜v6.2 向け）"
+              title="SSR対応レジストリ（'use client'のファイルで使う場合）"
               showLineNumbers
             />
 
             <CodeBlock
               code={`// styled-components の使用例
 // v6.3.0 以降は 'use client' なしでも動く。イベントハンドラや state を
-// 使うコンポーネントでは従来どおり 'use client' が必要
+// 使うコンポーネントでは 'use client' を付け、上のレジストリも置く
 'use client';
 
 import styled from 'styled-components';
@@ -415,7 +431,7 @@ export function StyledPage() {
             <InfoBox type="info" title="Server Component での styled-components">
               <p>
                 styled-componentsはv6.3.0以降、React Server Componentsをサポートします。
-                v6.3〜v6.7では<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>もレジストリも不要で、
+                v6.3〜v6.7をServer Componentで使うときは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>もレジストリも不要で、
                 CSS はインラインの <code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code> タグとして注入されます。
                 ただし RSC ではコンテキストが使えないため
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">ThemeProvider</code> は pass-through になり、
@@ -423,7 +439,8 @@ export function StyledPage() {
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code> タグが兄弟要素として入るので、
                 子要素の選択には <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-child()</code> ではなく
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">:nth-of-type()</code> を使います。
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code> とレジストリが必要だったのは v6.0〜v6.2 です。
+                v6.0〜v6.2では、Server Componentに書けず、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>とレジストリの両方が要りました。
+                v6.7でも、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>のファイルに書いてレジストリを置かないと、最初のHTMLにスタイルが入りません（6.7.0で確かめました）。
                 v7（2026年12月時点でアルファ）は<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use client'</code>が不要なまま、インラインの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<style>'}</code>をやめ、ルートレイアウトで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'<html>'}</code>を包むレジストリ経由でスタイルを出す方式になります。
               </p>
             </InfoBox>
@@ -518,14 +535,14 @@ export function EmotionExample() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">styled-components</td>
-                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0以降）</td>
-                    <td className="p-3 text-foreground/80">v6.3〜v6.7は不要、v7は必要</td>
+                    <td className="p-3 text-green-700 font-medium dark:text-green-400">対応（v6.3.0 以降）</td>
+                    <td className="p-3 text-foreground/80">Server Componentなら不要（v6.3〜v6.7）、'use client'ならRegistryが要る。v7は必要</td>
                     <td className="p-3 text-foreground/80">やや大きい</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-medium text-foreground">Emotion</td>
                     <td className="p-3 text-red-700 font-medium dark:text-red-300">非対応</td>
-                    <td className="p-3 text-foreground/80">Registry 必要</td>
+                    <td className="p-3 text-foreground/80">'use client'が要る。Registryは無くても最初から色が付く</td>
                     <td className="p-3 text-foreground/80">やや大きい</td>
                   </tr>
                   <tr className="border-b border-border">
@@ -582,6 +599,33 @@ export function EmotionExample() {
                   → No（ユーティリティクラス派）: Tailwind CSS
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="'use client'のファイルに、styled-components 6.7で見出しを作りました。開いた直後だけ、色の無い見出しが見えます。どう直しますか？"
+                options={[
+                  { label: 'app/layout.tsxに、レジストリの部品を置く', correct: true },
+                  { label: 'useEffectの中で色を付ける' },
+                  { label: 'app/globals.cssに@import "styled-components"を書く' },
+                  { label: '見出しにloading="eager"を付ける' },
+                ]}
+                explanation="最初のHTMLに、色のCSSが入っていません。レジストリはuseServerInsertedHTMLで、サーバーで作ったスタイルを最初のHTMLに入れます。押す処理などが無い見出しなら、'use client'を外してサーバーの部品にする方法もあります。"
+              />
+              <Quiz
+                question="card.module.cssに.cardTitleを書き、部品のclassNameにはstyles.cardtitleを渡しました。画面はどうなりますか？"
+                options={[
+                  { label: 'エラーは出ず、見出しにスタイルが付かない', correct: true },
+                  { label: '開くと500のエラーになる' },
+                  { label: '大文字と小文字は区別されないので、正しく付く' },
+                  { label: 'すべての見出しにスタイルが付く' },
+                ]}
+                explanation="styles.cardtitleはundefinedなので、classが付きません。色が付かないときは、「ブラウザに届いたHTML」にclassがあるかを先に見ます。"
+              />
             </div>
           </section>
         </div>

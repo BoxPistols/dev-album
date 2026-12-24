@@ -2,7 +2,12 @@ import { expect, test, type FrameLocator, type Locator, type Page } from "@playw
 import AxeBuilder from "@axe-core/playwright";
 import { clockLabel } from "../client/src/features/nextjs/core/controls";
 import type { NextSample, Step } from "../client/src/features/nextjs/core/types";
+import { ENV_PUBLIC } from "../client/src/features/nextjs/samples/deploy";
+import { FIRST_BUILD, FIRST_EDIT, SETUP_FIRST_PAGE } from "../client/src/features/nextjs/samples/first";
+import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from "../client/src/features/nextjs/samples/layout";
+import { FINAL_REPAIR } from "../client/src/features/nextjs/samples/repair";
 import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
+import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/src/features/nextjs/samples/styling";
 
 // ============================================================
 // Next.jsの模擬環境（features/nextjs）
@@ -15,6 +20,13 @@ const ROUTING = "/react/nextjs-basics/routing";
 
 const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: ROUTING, samples: [ROUTING_FOLDERS, ROUTING_SLUG, ROUTING_LAYOUT, ROUTING_HOOKS] },
+  { path: "/react/nextjs-basics/what-is-nextjs", samples: [FIRST_EDIT, FIRST_BUILD] },
+  { path: "/react/nextjs-basics/project-setup", samples: [SETUP_FIRST_PAGE] },
+  { path: "/react/nextjs-basics/layout", samples: [LAYOUT_SHARED, LAYOUT_TEMPLATE, LAYOUT_ACTIVE] },
+  { path: "/react/nextjs-css/tailwind-mui", samples: [TAILWIND_THEME, LIBRARY_BOUNDARY] },
+  { path: "/react/nextjs-css/css-modules-sc", samples: [CSS_MODULES_SCOPE] },
+  { path: "/react/deploy/vercel", samples: [ENV_PUBLIC] },
+  { path: "/react/deploy/summary", samples: [FINAL_REPAIR] },
 ];
 
 interface Lab {

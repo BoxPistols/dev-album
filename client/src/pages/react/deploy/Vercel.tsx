@@ -4,6 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import ReleaseLab from '@/features/nextjs/deploy/ReleaseLab';
+import { ENV_PUBLIC } from '@/features/nextjs/samples/deploy';
 
 export default function Vercel() {
   return (
@@ -28,7 +32,15 @@ export default function Vercel() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">pushすると、どの画面が変わるか</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            ブランチへpushした変更はプレビューに、mainへマージした変更は本番に出ます。アカウントを作る前に、流れをひととおり動かして見ます。
+          </p>
+          <ReleaseLab />
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: Vercel とは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">Vercel とは</h2>
@@ -236,6 +248,17 @@ export default env;`}
                 API キー、パスワード、トークンなどの機密情報には絶対にこのプレフィックスを付けないでください。
               </p>
             </InfoBox>
+
+            <div className="mt-6">
+              <NextPlayground sample={ENV_PUBLIC} />
+            </div>
+
+            <h3 className="text-xl font-bold text-foreground mt-8 mb-3">値を変えたら、デプロイし直す</h3>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              Vercelで環境変数を変えても、できているデプロイの値は変わりません。サーバーで読む変数も同じです。変えたあとに、もう一度デプロイします。
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">NEXT_PUBLIC_</code>の付いた変数は、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next build</code>のときにブラウザ用のコードへ値が書き込まれます。
+              自分のサーバーで<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next start</code>を使う場合も、起動し直すだけでは変わらず、ビルドからやり直します。
+            </p>
           </section>
 
           {/* セクション 4: プレビューデプロイ */}
@@ -244,6 +267,7 @@ export default env;`}
             <p className="text-foreground/80 mb-4 leading-relaxed">
               Vercel の最も便利な機能の一つが、プルリクエストごとのプレビューデプロイです。
               コードの変更を実際の環境で確認してからマージできます。
+              プレビューは、プルリクエストを作る前でも、本番以外のブランチへpushするたびに作られます。
             </p>
 
             <CodeBlock
@@ -530,10 +554,38 @@ export default nextConfig;`}
             <InfoBox type="info" title="ビルドエラーの確認">
               <p>
                 デプロイ前に必ず <code className="text-sm bg-muted px-1.5 py-0.5 rounded">pnpm build</code> をローカルで実行してください。
-                TypeScript のエラーや ESLint の警告がビルドを止めることがあります。
+                TypeScriptのエラーは、ビルドを止めます。
+                Next.js 16からは、ビルドでESLintが動きません。<code className="text-sm bg-muted px-1.5 py-0.5 rounded">pnpm lint</code>も別に実行してください。
                 Vercel でのビルドログはダッシュボードの Deployments タブから確認できます。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="Vercelの設定で、本番のDATABASE_URLを新しい値に変えました。サーバーの部品だけが読む変数です。公開中のサイトは、いつから新しい値を使いますか？"
+                options={[
+                  { label: '本番をデプロイし直したあと', correct: true },
+                  { label: '設定を保存した直後' },
+                  { label: '次にだれかがページを開いたとき' },
+                  { label: 'NEXT_PUBLIC_を付けたとき' },
+                ]}
+                explanation="Vercelでは、デプロイごとに、作ったときの環境変数が決まっています。サーバーで実行のときに読む変数でも、できているデプロイの値は変わりません。いちばん上の枠で、設定だけを変えたときと再デプロイしたあとを見比べられます。"
+              />
+              <Quiz
+                question="ブランチfeature/priceへpushしたら、プレビューは正しく出ました。本番には変更が出ていません。次に何をしますか？"
+                options={[
+                  { label: 'プルリクエストをmainへマージする', correct: true },
+                  { label: 'feature/priceへもう一度pushする' },
+                  { label: 'プレビューのURLを、お客さんに送る' },
+                  { label: '本番の環境変数を消す' },
+                ]}
+                explanation="本番になるのは、本番用に決めたブランチ（既定ではmain）の変更です。ほかのブランチへ何度pushしても、変わるのはプレビューだけです。"
+              />
+            </div>
           </section>
         </div>
 

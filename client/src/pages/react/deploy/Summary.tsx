@@ -4,6 +4,70 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import CodingChallenge from '@/components/CodingChallenge';
+import Quiz from '@/components/Quiz';
+import StepLink from '@/components/StepLink';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { FINAL_REPAIR } from '@/features/nextjs/samples/repair';
+
+/** 学んだ題材を混ぜた問題と、復習に戻るページ */
+const CHECKS = [
+  {
+    question: 'countが0のとき、() => { setCount(count + 1); setCount(count + 1); }を動かすボタンを1回押しました。countはいくつになりますか？',
+    options: [{ label: '1', correct: true }, { label: '2' }, { label: '0' }, { label: 'エラーになる' }],
+    explanation:
+      '1回の描画の間、countは0のままです。どちらの行も「1にする」という予約になります。2つ増やしたいときは、setCount((current) => current + 1)のように、いまの値を受け取る書き方を使います。',
+    review: '/react/state-events/use-state',
+  },
+  {
+    question: '検索の言葉queryを変えても、結果が変わりません。useEffect(() => { search(query).then(setResults); }, [])と書いてあります。どこを直しますか？',
+    options: [
+      { label: '最後の[]を[query]にする', correct: true },
+      { label: '最後の[]を消す' },
+      { label: 'setResultsをuseStateの外に出す' },
+      { label: 'queryを大文字にする' },
+    ],
+    explanation:
+      '[]は「はじめの1回だけ」の意味です。中で使っているqueryを入れると、queryが変わるたびに動きます。[]を消すと、結果を入れた描画のあとにも動き、検索をくり返します。',
+    review: '/react/hooks-deep/use-effect',
+  },
+  {
+    question: 'app/items/page.tsxは、データの準備に3秒かかります。リンクを押したら、すぐに「読み込み中」を出したいです。何を足しますか？',
+    options: [
+      { label: 'app/items/loading.tsx', correct: true },
+      { label: 'app/items/error.tsx' },
+      { label: 'components/loading.tsx' },
+      { label: 'app/items/template.tsx' },
+    ],
+    explanation:
+      'loading.tsxは、同じフォルダのpage.tsxを待つ間に出ます。componentsに置いた部品は、自分で呼び出すまで出ません。',
+    review: '/react/nextjs-server/loading-error',
+  },
+  {
+    question: '前もって作ったページ/itemsに、Server Actionで商品を1つ足しました。データベースには入ったのに、/itemsの一覧には出ません。Server Actionに何を足しますか？',
+    options: [
+      { label: "保存したあとに、revalidatePath('/items')を呼ぶ", correct: true },
+      { label: '保存したあとに、3秒待つ' },
+      { label: "ファイルの1行目を'use client'に変える" },
+      { label: 'location.reload()を呼ぶ' },
+    ],
+    explanation:
+      '前もって作ったページは、作り直すまで古いままです。revalidatePathで、そのページを作り直すように伝えます。Server Actionはサーバーで動くので、ブラウザのlocationは使えません。',
+    review: '/react/nextjs-practice/server-actions',
+  },
+  {
+    question: '秘密の鍵が要る天気のAPIから値を読み、画面に出します。鍵は環境変数に入れました。鍵をブラウザに渡さない書き方はどれですか？',
+    options: [
+      { label: 'サーバーの部品でWEATHER_KEYを読み、APIを呼ぶ', correct: true },
+      { label: 'ブラウザの部品でNEXT_PUBLIC_WEATHER_KEYを読み、APIを呼ぶ' },
+      { label: 'サーバーの部品で鍵を読み、ブラウザの部品へpropsで渡す' },
+      { label: '鍵をHTMLのdata属性に入れておく' },
+    ],
+    explanation:
+      'NEXT_PUBLIC_の付いた値も、ブラウザの部品へ渡したpropsも、ブラウザに届きます。サーバーの中でAPIを呼び、受け取った天気だけを画面に渡します。',
+    review: '/react/deploy/vercel',
+  },
+];
 
 export default function Summary() {
   return (
@@ -27,7 +91,18 @@ export default function Summary() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">腕試し: 小さなお店を直す</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            部品の動く場所、動的なページ、ファイルの名前の決まりを、1つのアプリの中で使います。どこから直しても構いません。
+          </p>
+          <NextPlayground sample={FINAL_REPAIR} />
+          <p className="mt-4 text-sm text-foreground/80 leading-relaxed">
+            手がかりが要るときは、<StepLink to="/react/nextjs-server/client" />、<StepLink to="/react/nextjs-basics/routing" />に戻って確かめられます。
+          </p>
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: 学習の振り返り */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">学習の振り返り</h2>
@@ -179,6 +254,111 @@ export default function Summary() {
                 </ul>
               </div>
             </div>
+          </section>
+
+          {/* 混ぜた問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">題材を混ぜた問題</h2>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              ReactとNext.jsの題材を混ぜてあります。迷った問題は、下のリンクから元のページに戻れます。
+            </p>
+            <CodingChallenge
+              preview
+              title="買い物メモを完成させる"
+              description="3つの___を埋めます。商品を足す、買ったら消す、ぜんぶ買ったら知らせる、の3つが動くようにします。"
+              initialCode={`function App() {
+  const [items, setItems] = React.useState([
+    { id: 1, name: 'りんご' },
+    { id: 2, name: '牛乳' },
+  ]);
+  const [name, setName] = React.useState('');
+
+  function add(event) {
+    event.preventDefault();
+    if (name === '') return;
+    // いまの一覧の後ろに、新しい商品を足す
+    setItems([...___, { id: Date.now(), name }]);
+    setName('');
+  }
+
+  return (
+    <div>
+      <form onSubmit={add}>
+        <label>
+          買う物 <input value={name} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <button>足す</button>
+      </form>
+      {items.length === 0 ? (
+        <p>ぜんぶ買いました</p>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            // keyは1件ごとの目印。ボタンは、押した商品だけを除いた一覧に変える
+            <li key={___}>
+              {item.name}
+              <button onClick={() => setItems(items.___((other) => other.id !== item.id))}>買った</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}`}
+              answer={`function App() {
+  const [items, setItems] = React.useState([
+    { id: 1, name: 'りんご' },
+    { id: 2, name: '牛乳' },
+  ]);
+  const [name, setName] = React.useState('');
+
+  function add(event) {
+    event.preventDefault();
+    if (name === '') return;
+    // いまの一覧の後ろに、新しい商品を足す
+    setItems([...items, { id: Date.now(), name }]);
+    setName('');
+  }
+
+  return (
+    <div>
+      <form onSubmit={add}>
+        <label>
+          買う物 <input value={name} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <button>足す</button>
+      </form>
+      {items.length === 0 ? (
+        <p>ぜんぶ買いました</p>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            // keyは1件ごとの目印。ボタンは、押した商品だけを除いた一覧に変える
+            <li key={item.id}>
+              {item.name}
+              <button onClick={() => setItems(items.filter((other) => other.id !== item.id))}>買った</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}`}
+              keywords={['[...items', 'key={item.id}', 'items.filter(']}
+              hints={[
+                '一覧の状態の名前はitemsです。...で中身を写すと、元の一覧を書き換えずに足せます',
+                'keyには、並び順が変わっても同じ商品を指す値を使います。商品にはidがあります',
+                '条件に合う物だけを残した新しい配列を作るメソッドは、filterです',
+              ]}
+            />
+            {CHECKS.map(({ review, ...quiz }) => (
+              <div key={review}>
+                <Quiz {...quiz} />
+                <p className="-mt-3 text-sm text-foreground/80">
+                  復習するページ: <StepLink to={review} />
+                </p>
+              </div>
+            ))}
           </section>
 
           {/* セクション 3: 次に学ぶべきこと */}

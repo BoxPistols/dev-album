@@ -4,6 +4,10 @@ import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
 import StepBadge from "@/components/StepBadge";
 import ReferenceLinks from '@/components/ReferenceLinks';
+import Quiz from '@/components/Quiz';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { SETUP_FIRST_PAGE } from '@/features/nextjs/samples/first';
+import SetupLab from '@/features/nextjs/setup/SetupLab';
 
 export default function ProjectSetup() {
   return (
@@ -25,7 +29,15 @@ export default function ProjectSetup() {
           </p>
         </WhyNowBox>
 
-        <div className="space-y-12 mt-8">
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">質問に答えると、何ができるか</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            コマンドを動かす前に、答えごとにできるファイルを見ておきます。ファイルを選ぶと、役割と中身が出ます。
+          </p>
+          <SetupLab />
+        </section>
+
+        <div className="space-y-12 mt-12">
           {/* セクション 1: create-next-app */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">create-next-app でプロジェクト作成</h2>
@@ -47,7 +59,6 @@ npx create-next-app@latest my-next-app
 # Would you like to use React Compiler? → No
 # Would you like to use Tailwind CSS? → Yes
 # Would you like your code inside a \`src/\` directory? → Yes
-# Would you like to use App Router? (recommended) → Yes
 # Would you like to use Cache Components? → No（理由は下の注記）
 # Would you like to customize the import alias (\`@/*\` by default)? → No
 # Would you like to include AGENTS.md to guide coding agents to write up-to-date Next.js code? → Yes
@@ -61,6 +72,10 @@ npx create-next-app@latest my-next-app --yes --no-cache-components`}
               language="bash"
               title="プロジェクト作成コマンド"
             />
+
+            <p className="text-foreground/80 mt-4 mb-4 leading-relaxed">
+              質問の並びは16.5.3のものです。16.4では、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">src/</code>の次に「Would you like to use App Router? (recommended)」も聞かれました（16.4.6と16.5.0の配布物を見比べて確かめました）。聞かれたときはYesを選びます。
+            </p>
 
             <InfoBox type="info" title="推奨設定の理由">
               <p>
@@ -455,6 +470,12 @@ export default function Layout({ children }: LayoutProps) {
               デフォルトのウェルカムページを、自分のページに書き換えてみましょう。
             </p>
 
+            <NextPlayground sample={SETUP_FIRST_PAGE} />
+
+            <p className="text-foreground/80 mt-6 mb-4 leading-relaxed">
+              手元のプロジェクトでは、次のコードに置き換えても試せます。
+            </p>
+
             <CodeBlock
               code={`// src/app/page.tsx を以下に置き換え
 export default function Home() {
@@ -498,6 +519,33 @@ export default function Home() {
                 ファイルを追加するだけでページが増えていく、直感的な開発体験を楽しみましょう。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question="公開する前に、手元で本番と同じ動きを確かめます。どの順に打ちますか？"
+                options={[
+                  { label: 'npm run build、次にnpm run start', correct: true },
+                  { label: 'npm run devだけ' },
+                  { label: 'npm run start、次にnpm run build' },
+                  { label: 'npm run lintだけ' },
+                ]}
+                explanation="npm run startは、npm run buildで作った結果を動かします。先にビルドが要ります。npm run devは、書きながら確かめるためのサーバーです。"
+              />
+              <Quiz
+                question="すべてのページのタブに出る題を変えます。どのファイルを書き換えますか？"
+                options={[
+                  { label: 'app/layout.tsx', correct: true },
+                  { label: 'app/page.tsx' },
+                  { label: 'package.json' },
+                  { label: 'public/index.html' },
+                ]}
+                explanation="app/layout.tsxのmetadataに書いた題が、すべてのページの既定になります。app/page.tsxに書くと、トップだけが変わります。index.htmlは、Next.jsのプロジェクトにはありません。"
+              />
+            </div>
           </section>
         </div>
 
