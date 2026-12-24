@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { Copy, Check, Eye, Code2, Maximize2, Minimize2, RotateCcw, GripVertical } from 'lucide-react';
+import { Copy, Check, Eye, Code2, Maximize2, Minimize2, RotateCcw, GripVertical, X } from 'lucide-react';
 import { Highlight, type Language } from 'prism-react-renderer';
 import { CODE_THEME } from '@/lib/codeTheme';
 import {
@@ -11,6 +11,7 @@ import {
   PREVIEW_SANDBOX,
 } from '@/lib/preview';
 import { useTheme, isDarkTheme } from '@/contexts/ThemeContext';
+import { COPY_FAILED, useCopy } from '@/hooks/useCopy';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useNearViewport } from '@/hooks/useNearViewport';
 import { useSketchDraft } from '@/hooks/useSketchDraft';
@@ -76,7 +77,7 @@ export default function CodePreview({
     title,
     enabled: !previewOnly && isP5Sketch(code),
   });
-  const [copied, setCopied] = useState(false);
+  const { status: copyStatus, copy } = useCopy();
   const [isExpanded, setIsExpanded] = useState(true);
   const [viewMode, setViewMode] = useState<'both' | 'code' | 'preview'>(previewOnly ? 'preview' : 'both');
   const [splitRatio, setSplitRatio] = useState(50);
@@ -128,12 +129,6 @@ export default function CodePreview({
   }, [isP5, canvasCode, markRunning]);
   const threePreviewHtml = near ? buildThreePreviewHtml(canvasCode, isDark) : '';
   const previewHtml = isP5 ? '' : isThree ? threePreviewHtml : jsxPreviewHtml;
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(editableCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const handleScroll = () => {
     if (highlightRef.current && textareaRef.current) {
@@ -383,11 +378,11 @@ export default function CodePreview({
               </button>
             )}
             <button
-              onClick={handleCopy}
+              onClick={() => void copy(editableCode)}
               className="p-1.5 rounded cursor-pointer hover:bg-[#313244] transition-colors"
-              title="コピー"
+              title={copyStatus === 'failed' ? COPY_FAILED : 'コピー'}
             >
-              {copied ? <Check size={16} className="text-[#a6e3a1]" /> : <Copy size={16} className="text-[#cdd6f4]/40" />}
+              {copyStatus === 'copied' ? <Check size={16} className="text-[#a6e3a1]" /> : copyStatus === 'failed' ? <X size={16} className="text-[#f38ba8]" /> : <Copy size={16} className="text-[#cdd6f4]/40" />}
             </button>
             {canPreview && (
               <button

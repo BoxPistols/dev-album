@@ -531,7 +531,6 @@ describe("文字だけに付けた色", () => {
   const pages = getAllTsxFiles(SRC_DIR).filter(
     (file) =>
       /\/(pages|components|features)\//.test(file) &&
-      !/\/(threejs|p5js|p5)\//.test(file) &&
       !/\.(test|stories)\./.test(file),
   );
   const classLists = pages.flatMap((file) =>

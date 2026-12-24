@@ -14,12 +14,3 @@ export function modKey(isMac?: boolean): string {
   const mac = isMac ?? getIsMac();
   return mac ? '⌘' : 'Ctrl';
 }
-
-export function ctrlKey(isMac?: boolean): string {
-  const mac = isMac ?? getIsMac();
-  return mac ? '⌃' : 'Ctrl';
-}
-
-export function navModKey(isMac?: boolean): string {
-  return ctrlKey(isMac);
-}

@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-copy-button",
+    date: "2026-12-24",
+    title: "コードのコピーが失敗したときに、そう知らせるようにした",
+    description:
+      "クリップボードを使えないブラウザでも「コピーしました」と出ていたのを直した。コピーできなかったときは×の印と案内を出す。",
+    category: "fix",
+    link: "/react/accessibility/semantic-aria",
+  },
+  {
+    id: "2026-12-24-shortcut-table",
+    date: "2026-12-24",
+    title: "ReactとThree.jsのトップの、キー操作の表を直した",
+    description:
+      "矢印キーの組み合わせなど、押しても動かないキーが書いてあった。実際に使えるキーに書き直した。",
+    category: "fix",
+    link: "/threejs",
+  },
+  {
     id: "2026-12-24-challenge-lines",
     date: "2026-12-24",
     title: "コード問題で、書き換える行と、まだ済んでいない行を示すようにした",

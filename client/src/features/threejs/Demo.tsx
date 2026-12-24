@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { isDarkTheme, useTheme } from "@/contexts/ThemeContext";
+import { COPY_FAILED, useCopy } from "@/hooks/useCopy";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { buildThreePreviewHtml, PREVIEW_SANDBOX } from "@/lib/preview";
 import CodeFold from "./CodeFold";
@@ -102,24 +103,17 @@ export default function Demo({ title, code, height = 300, controls, params, paus
   );
 }
 
-const COPIED_MS = 2000;
-
 /** 分けて載せた部品を、つないだ1本のコードとしてコピーするボタン */
 function CopyAll({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), COPIED_MS);
-  };
+  const { status, copy } = useCopy();
   return (
     <button
       type="button"
-      onClick={() => void copy()}
+      onClick={() => void copy(code)}
       className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
     >
-      {copied ? <Check size={12} className="text-primary" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-      <span aria-live="polite">{copied ? "コピーしました" : "全部をつないでコピー"}</span>
+      {status === "copied" ? <Check size={12} className="text-primary" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+      <span aria-live="polite">{status === "copied" ? "コピーしました" : status === "failed" ? COPY_FAILED : "全部をつないでコピー"}</span>
     </button>
   );
 }

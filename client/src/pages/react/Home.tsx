@@ -436,13 +436,12 @@ export default function Home() {
               <h3 className="text-base font-bold text-foreground mb-3">ページナビゲーション</h3>
               <div className="space-y-2 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">&larr;</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">&rarr;</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">{modKey()}+&larr;&rarr;</kbd>
                   <span>前後のページ</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">Shift+&larr;&rarr;</kbd>
-                  <span>前後のセクション</span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">{modKey()}+Shift+D</kbd>
+                  <span>テーマの切り替え</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <kbd className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono border border-border shrink-0">{modKey()}+K</kbd>
