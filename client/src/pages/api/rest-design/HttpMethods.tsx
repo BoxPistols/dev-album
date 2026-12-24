@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { methodsLab } from "@/features/api/labs/methods";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const methods = [
   {
@@ -83,6 +85,17 @@ export default function HttpMethods() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              2回送って、違いを見る
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              通信が不安定なときは、同じリクエストが2回届くことがあります。このページの中だけで動く練習用のサーバーに、同じものを2回ずつ送り、データが何行変わるかをメソッドごとに見比べます。
+            </p>
+            <ApiConsole lab={methodsLab} />
+          </section>
+
           {/* 安全と冪等の定義 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -137,7 +150,12 @@ export default function HttpMethods() {
               リクエストを冪等に構成することはできます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="メソッドごとの安全性と冪等性の一覧（横スクロールできます）"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">

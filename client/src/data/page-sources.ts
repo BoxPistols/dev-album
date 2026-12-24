@@ -10,6 +10,7 @@ import {
   getGeneratedSourcesForPage,
   type Source,
 } from "./sources";
+import { API_SOURCES } from "./sources-api";
 import { GO_SOURCES } from "./sources-go";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
@@ -49,6 +50,7 @@ function buildPageSources(): PageSourceData {
     ...STACK_SOURCES,
     ...RUST_SOURCES,
     ...GO_SOURCES,
+    ...API_SOURCES,
     ...THREEJS_SOURCES,
   ].flatMap((source) =>
     source.usedBy?.length

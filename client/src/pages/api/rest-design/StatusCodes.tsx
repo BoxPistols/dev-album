@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { statusCodesLab } from "@/features/api/labs/statusCodes";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // カテゴリの概要（1xx 情報応答は実務での使用が稀なため省略し、2xx〜5xx を扱う）
 const categories = [
@@ -141,6 +143,17 @@ export default function StatusCodes() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              リクエストを崩して、コードを集める
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              ステータスコードは、自分の手で出してみると違いが分かります。このページの中だけで動く練習用のサーバーに、少しずつ崩したリクエストを送り、返ってきたコードを集めます。
+            </p>
+            <ApiConsole lab={statusCodesLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ステータスコードの分岐

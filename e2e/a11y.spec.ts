@@ -48,6 +48,10 @@ const PAGES = [
   { path: "/ai-ml/jev/jev-dashboard-app", name: "Jev（計測パネル）" },
   { path: "/ai-ml/jev/jev-design-search-app", name: "Jev（重みのスライダー）" },
   { path: "/api/quickstart", name: "API 設計（ブランド色）" },
+  { path: "/api/rest-design/caching", name: "API設計（送信画面・控えの図）" },
+  { path: "/api/openapi/document-structure", name: "API設計（仕様書の検証）" },
+  { path: "/api/openapi/swagger-ui", name: "API設計（仕様書から作った画面）" },
+  { path: "/api/practice/react", name: "API設計（返事を届ける図）" },
   { path: "/vue", name: "Vue Home（使い分けの表・グラフ）" },
   { path: "/vue/basics/setup", name: "Vue / Nuxt（ブランド色）" },
   // Goマニュアル。ブランド色・図・演習・WebAssemblyのアプリを含む

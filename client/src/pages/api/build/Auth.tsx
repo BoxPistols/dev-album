@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { authLab } from "@/features/api/labs/auth";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const authMethods = [
   {
@@ -74,6 +76,17 @@ export default function Auth() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              ログインして、トークンを付けて送る
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              トークンが無いとき・期限が切れたとき・権限が足りないときで、返事は変わります。このページの中だけで動く練習用のサーバーに、架空の2人でログインして確かめます。
+            </p>
+            <ApiConsole lab={authLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               Bearer トークン認証のフロー
@@ -302,7 +315,12 @@ curl https://api.example.com/v1/me \\
               なら「権限がない」と伝えるのが自然な対応だからです。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 overflow-x-auto">
+            <div
+              className="rounded-xl border border-border bg-card p-5 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="401と403の違い（横スクロールできます）"
+            >
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border">

@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { paginationLab } from "@/features/api/labs/pagination";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // 一覧取得で扱う 3 つの操作軸。それぞれ独立したクエリパラメータとして設計する
 const listControls = [
@@ -104,6 +106,17 @@ export default function Pagination() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              ページをめくる途中で、データを動かしてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              一覧を見ているあいだにも、新しい人は登録します。このページの中だけで動く練習用のサーバーで、1ページ目と2ページ目のあいだに人を増減させ、オフセットとカーソルで画面に並ぶ人がどう変わるかを見比べます。
+            </p>
+            <ApiConsole lab={paginationLab} />
+          </section>
+
           {/* なぜ必要か */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">

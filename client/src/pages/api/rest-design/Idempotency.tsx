@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { idempotencyLab } from "@/features/api/labs/idempotency";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 // メソッド別の冪等性まとめ（前章「HTTP メソッド」と地続き）
 const methods = [
@@ -74,6 +76,17 @@ export default function Idempotency() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              返事が届かない場面を、起こしてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              サーバーが処理を終えたあとで返事だけが失われると、送った側からは失敗に見えます。このページの中だけで動く練習用のサーバーでその場面を作り、再送したときの注文の数を、キーの有無で比べます。
+            </p>
+            <ApiConsole lab={idempotencyLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               べき等キーによる二重作成防止
@@ -154,7 +167,12 @@ export default function Idempotency() {
               下の表で、どのメソッドにべき等キーが要るかを整理します。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="メソッドごとの冪等性（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

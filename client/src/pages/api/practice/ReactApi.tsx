@@ -8,6 +8,7 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import FetchStates from "@/features/api/ui/FetchStates";
 
 const uiStates = [
   {
@@ -76,6 +77,17 @@ export default function ReactApi() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 動かしてみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              待機・成功・0件・失敗を、切り替えてみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              APIを呼ぶ画面には、少なくとも4つの見え方があります。返事を届けるタイミングと中身を自分で選び、loading・error・dataの値と画面がどう対応するかを見ます。返事の順番を入れ替えて、別の人の注文が出てしまう場面も作れます。
+            </p>
+            <FetchStates />
+          </section>
+
           {/* サーバ状態とは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -144,7 +156,7 @@ export default function ReactApi() {
               <strong>後始末（クリーンアップ）</strong>が要です。
               ユーザーが素早く操作して複数のリクエストが飛ぶと、
               <strong>
-                遅く出発したリクエストが先に出発したものより後に返る
+                先に送ったリクエストの返事が、後から送ったものより遅れて届く
               </strong>
               ことがあり、 古い結果が新しい結果を上書きしてしまいます。これが
               レースコンディションです。<code>AbortController</code>
@@ -180,7 +192,10 @@ function useUser(userId: number) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setError(err instanceof Error ? err : new Error("unknown"));
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        // 中断した古いリクエストが、新しい待機中の表示を消さないようにする
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
     // userId が変わった時 / アンマウント時に前リクエストを中断
     return () => controller.abort();
@@ -450,7 +465,12 @@ if (error) {
               状態を別々に描き分けます（デザイン章の状態設計と同じ考え方です）。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="4つの状態と画面（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

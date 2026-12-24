@@ -8,6 +8,8 @@ import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
+import { rateLimitLab } from "@/features/api/labs/rateLimit";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const algorithms = [
   {
@@ -100,6 +102,17 @@ export default function RateLimiting() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              上限に当たるまで送ってみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              上限を超えると429が返り、どれだけ待てばよいかがヘッダーに書かれます。このページの中だけで動く練習用のサーバーで、上限に当たるところから、待って送り直すところまでを試します。
+            </p>
+            <ApiConsole lab={rateLimitLab} />
+          </section>
+
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               レート制限の判定フロー
@@ -294,7 +307,12 @@ X-RateLimit-Reset: 1782547680
               代表的な4方式を比較します。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="数え方の4方式の比較（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">
@@ -351,7 +369,12 @@ X-RateLimit-Reset: 1782547680
               用途に応じて単位を選び、組み合わせることもあります。
             </p>
 
-            <div className="overflow-x-auto mb-6">
+            <div
+              className="overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="制限をかける単位の比較（横スクロールできます）"
+            >
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border">

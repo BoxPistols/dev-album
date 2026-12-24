@@ -7,6 +7,8 @@ import BookmarkButton from "@/components/BookmarkButton";
 import StepIndicator from "@/components/StepIndicator";
 import SectionBadge from "@/components/SectionBadge";
 import CodeBlock from "@/components/CodeBlock";
+import { versioningLab } from "@/features/api/labs/versioning";
+import ApiConsole from "@/features/api/ui/ApiConsole";
 
 const changeKinds = [
   {
@@ -99,6 +101,17 @@ export default function Versioning() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 送ってみる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              v1用の画面に、v2の返事を渡してみる
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              APIの形を変えると、前の形を前提にした画面が影響を受けます。このページの中だけで動く練習用のサーバーで、v1とv2の返事を同じ画面のコードに渡し、古いバージョンを止める日の動きも見ます。
+            </p>
+            <ApiConsole lab={versioningLab} />
+          </section>
+
           {/* なぜバージョニングか */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
