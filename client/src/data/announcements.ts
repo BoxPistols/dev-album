@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-nextjs-lab-server-stop",
+    date: "2026-12-24",
+    title: "Next.jsの枠で、サーバーが途中で止まったときに待ち続けないようにした",
+    description:
+      "「Next.jsを書き換えて動かす枠」で、書いたコードが止まらないとき、待っている送信や画面の移動が失敗として終わり、エラーの画面に進むようにした。ビルドを続けて押したときは、最後に押した分の画面が開く。",
+    category: "fix",
+    link: "/react/nextjs-practice/route-handlers",
+  },
+  {
     id: "2026-12-24-cloud-hash-credit",
     date: "2026-12-24",
     title: "雲の部品の乱数に、元のコードの作者とライセンスを載せた",
