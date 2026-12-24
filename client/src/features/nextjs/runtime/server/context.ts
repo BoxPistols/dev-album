@@ -29,7 +29,9 @@ export interface RequestState {
   log: number;
   /** ページのURLの形（例: /blog/[slug]） */
   route: string;
+  /** 画面を選ぶ道と、その?より後ろ。proxyが書き換えたら、sourceのURLとは別の物になる */
   pathname: string;
+  search: string;
   startedAt: number;
   cookies: Map<string, string>;
   cookieChanges: CookieChange[];

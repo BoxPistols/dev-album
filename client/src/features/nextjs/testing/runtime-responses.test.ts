@@ -61,6 +61,121 @@ afterEach(() => {
   closeServer();
 });
 
+describe("route.tsの返事", () => {
+  const files = {
+    "app/api/get/route.ts": `import { cookies } from "next/headers";
+export async function GET() { (await cookies()).set("seen", "1"); return new Response("本文", { headers: { "x-from": "get" } }); }`,
+    "app/api/both/route.ts": `export async function POST() { return new Response("p"); }
+export async function HEAD() { return new Response(null, { headers: { "x-from": "head" } }); }
+export async function GET() { return new Response("g"); }`,
+    "app/api/form/route.ts": `export async function POST(request: Request) {
+  const copy = request.clone();
+  const form = await request.formData();
+  return Response.json({ name: form.get("name"), type: copy.headers.get("content-type") });
+}`,
+  };
+
+  it("OPTIONSには使える方法を並べて返し、HEADはGETがあれば含める", async () => {
+    const s = serve(files);
+    s.ask({ url: "/api/get", via: "fetch", method: "OPTIONS" });
+    expect((await s.answer()).head).toMatchObject({ status: 204, headers: { allow: "GET, HEAD, OPTIONS" } });
+    s.ask({ id: "r2", url: "/api/both", via: "fetch", method: "OPTIONS" });
+    expect((await s.answer("r2")).head).toMatchObject({ status: 204, headers: { allow: "GET, HEAD, OPTIONS, POST" } });
+  });
+
+  it("書いていない方法には、見出しを付けずに405を返す", async () => {
+    const s = serve(files);
+    s.ask({ url: "/api/get", via: "fetch", method: "PUT" });
+    const { head } = await s.answer();
+    expect([head.status, head.headers]).toEqual([405, {}]);
+  });
+
+  it("HEADでは、GETの見出しとCookieだけを返し、本文は送らない", async () => {
+    const s = serve(files);
+    s.ask({ url: "/api/get", via: "fetch", method: "HEAD" });
+    const { head, body } = await s.answer();
+    expect(head).toMatchObject({ status: 200, headers: { "x-from": "get" }, cookies: [{ name: "seen", value: "1" }] });
+    expect(body).toBe("");
+    s.ask({ id: "r2", url: "/api/get", via: "fetch" });
+    expect((await s.answer("r2")).body).toBe("本文");
+  });
+
+  it("サーバーの部品からのHEADでも、本文は空になる", async () => {
+    const l = await open({
+      ...files,
+      "app/a/page.tsx": `export default async function A() {
+  const r = await fetch("http://localhost:3000/api/get", { method: "HEAD" });
+  return <p>{r.headers.get("x-from")}[{await r.text()}]</p>;
+}`,
+    });
+    await l.run({ go: "/a" });
+    expect(l.state().text).toContain("get[]");
+  });
+
+  it("application/x-www-form-urlencodedの本文を、formData()で読める", async () => {
+    const s = serve(files);
+    const type = "application/x-www-form-urlencoded";
+    s.ask({ url: "/api/form", via: "fetch", method: "POST", headers: { "content-type": type }, body: "name=%E8%8A%B1+%E5%AD%90" });
+    expect(JSON.parse((await s.answer()).body)).toEqual({ name: "花 子", type });
+  });
+
+  it("FormDataの本文も、formData()で読める", async () => {
+    const s = serve(files);
+    s.ask({ url: "/api/form", via: "fetch", method: "POST", body: { entries: [["name", "花"]] } });
+    expect(JSON.parse((await s.answer()).body).name).toBe("花");
+  });
+});
+
+describe("Cookieの期限", () => {
+  it("maxAgeが0以下か、expiresが過ぎているCookieは消える。両方あるときはmaxAgeで決まる", async () => {
+    const s = serve({
+      "app/api/set/route.ts": `import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+export async function GET() {
+  (await cookies()).set("a", "x", { maxAge: -1 });
+  const response = NextResponse.json({}, { headers: { "Set-Cookie": "raw=x; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT" } });
+  response.cookies.set("negative", "x", { maxAge: -1 });
+  response.cookies.set("zero", "x", { maxAge: 0 });
+  response.cookies.set("past", "x", { expires: new Date(0) });
+  response.cookies.set("both", "x", { maxAge: 60, expires: new Date(0) });
+  response.cookies.set("plain", "x");
+  return response;
+}`,
+    });
+    s.ask({ url: "/api/set" });
+    const { head } = await s.answer();
+    expect(Object.fromEntries(head.cookies.map(({ name, value }) => [name, value]))).toEqual({
+      a: null, raw: null, negative: null, zero: null, past: null, both: "x", plain: "x",
+    });
+  });
+});
+
+describe("proxyでの書き換え", () => {
+  const files = {
+    "proxy.ts": `import { NextResponse, type NextRequest } from "next/server";
+export function proxy(request: NextRequest) {
+  return NextResponse.rewrite(new URL(request.nextUrl.pathname === "/old" ? "/new?q=new" : "/api/echo?q=new", request.url));
+}
+export const config = { matcher: ["/old", "/oldapi"] };`,
+    "app/new/page.tsx": `import Shown from "./shown";
+export default async function New({ searchParams }: { searchParams: Promise<{ q?: string }> }) { return <p>page={(await searchParams).q} <Shown /></p>; }`,
+    "app/new/shown.tsx": `"use client";
+import { usePathname, useSearchParams } from "next/navigation";
+export default function Shown() { return <i>browser={usePathname()}?q={useSearchParams().get("q")}</i>; }`,
+    "app/api/echo/route.ts": `import type { NextRequest } from "next/server";
+export async function GET(request: NextRequest) { return Response.json([request.url, request.nextUrl.search]); }`,
+  };
+
+  it("ページのsearchParamsは書き換え先、ブラウザの部品とroute.tsが見るURLは元のまま", async () => {
+    const l = await open(files);
+    await l.run({ go: "/old?q=old" });
+    expect(l.state().url).toBe("/old?q=old");
+    expect(l.state().text).toContain("page=new browser=/old?q=old");
+    await l.run({ go: "/oldapi?q=old" });
+    expect(l.state().text).toBe(`["http://localhost:3000/oldapi?q=old","?q=old"]`);
+  });
+});
+
 describe("サーバーの記録", () => {
   it("console.logは、文字にしにくい値でも画面を止めない", async () => {
     const l = await open({

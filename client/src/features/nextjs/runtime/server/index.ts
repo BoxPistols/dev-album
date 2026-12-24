@@ -469,10 +469,10 @@ export function startServer(
       );
     },
     searchParams: (scope) => {
-      const url = new URL(scope.request.source.url, "http://localhost:3000");
+      const query = new URLSearchParams(scope.request.search);
       const values: Params = {};
-      for (const key of new Set(url.searchParams.keys())) {
-        const all = url.searchParams.getAll(key);
+      for (const key of new Set(query.keys())) {
+        const all = query.getAll(key);
         values[key] = all.length > 1 ? all : all[0];
       }
       // 読んだときに初めて、動的な物を使ったことにする
@@ -504,6 +504,7 @@ export function startServer(
       log: 0,
       route: url.pathname,
       pathname: url.pathname,
+      search: url.search,
       startedAt: performance.now(),
       cookies: new Map(Object.entries(source.cookies)),
       cookieChanges: [],
@@ -608,6 +609,19 @@ export function startServer(
         .finally(() => end());
     }
   }
+
+  /** route.tsかproxyが返した物を、そのまま送る */
+  async function sendResponse(request: RequestState, response: Response): Promise<void> {
+    const { body, status, headers } = withoutBody(request, response);
+    const contentType = headers.get("content-type") ?? "text/plain";
+    post({ type: "head", head: { ...baseHead(request, status, contentType), headers: Object.fromEntries(headers) } });
+    if (body) await eachText(body, (text) => post({ type: "html", id: request.source.id, text }));
+    finish(request, status);
+  }
+
+  /** HEADには、GETの本文を除いて、見出しだけを返す */
+  const withoutBody = (request: RequestState, response: Response): Response =>
+    request.source.method === "HEAD" ? new Response(null, response) : response;
 
   function sendRedirect(request: RequestState, url: string, status: number): void {
     const target = url.replace("http://localhost:3000", "") || "/";
@@ -775,7 +789,7 @@ export function startServer(
         return;
       }
       request.source = { ...source, url: target };
-      request.pathname = target.split(/[?#]/)[0];
+      ({ pathname: request.pathname, search: request.search } = new URL(target, "http://localhost:3000"));
       match = resolveRoute(request);
       request.revalidated = true;
     }
@@ -805,13 +819,7 @@ export function startServer(
       sendRedirect(request, location, response.status);
       return;
     }
-    const contentType = response.headers.get("content-type") ?? "text/plain";
-    post({
-      type: "head",
-      head: { ...baseHead(request, response.status, contentType), headers: Object.fromEntries(response.headers) },
-    });
-    if (response.body) await eachText(response.body, (text) => post({ type: "html", id: request.source.id, text }));
-    finish(request, response.status);
+    await sendResponse(request, response);
   }
 
   async function callHandler(match: RouteMatch, scope: Scope): Promise<Response> {
@@ -850,7 +858,8 @@ export function startServer(
         ? await callHandler(match, { ...scopeOf(request, "handler"), file: match.route.file })
         : new Response("Not Found", { status: 404 });
     recorder.patch(request.log, { ms: Math.round(performance.now() - request.startedAt), status: response.status });
-    return response;
+    runAfter(request);
+    return withoutBody(request, response);
   }
 
   // ---- 受け付け ----
@@ -878,10 +887,7 @@ export function startServer(
         return;
       }
       if (redirected?.type === "response") {
-        const { response } = redirected;
-        post({ type: "head", head: { ...baseHead(request, response.status, response.headers.get("content-type") ?? "text/plain"), headers: Object.fromEntries(response.headers) } });
-        if (response.body) await eachText(response.body, (text) => post({ type: "html", id: source.id, text }));
-        finish(request, response.status);
+        await sendResponse(request, redirected.response);
         return;
       }
       const match = resolveRoute(request);

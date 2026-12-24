@@ -14,8 +14,11 @@ export type CookieArgs =
   | [name: string, value: string, options?: CookieOptions]
   | [cookie: { name: string; value: string } & CookieOptions];
 
-const isExpired = ({ maxAge, expires }: CookieOptions) =>
-  maxAge === 0 || (expires !== undefined && new Date(expires).getTime() <= Date.now());
+/** 両方あるときは、maxAgeで決まる */
+const isExpired = ({ maxAge, expires }: Pick<CookieOptions, "maxAge" | "expires">) =>
+  typeof maxAge === "number"
+    ? maxAge <= 0
+    : expires !== undefined && new Date(expires).getTime() <= Date.now();
 
 export function readCookieArgs(args: CookieArgs): CookieChange {
   const { name, value, ...options } =
@@ -50,13 +53,14 @@ export const cookieReader = (jar: Map<string, string>) => ({
 function parseSetCookie(text: string): CookieChange {
   const [pair, ...rest] = text.split(";").map((part) => part.trim());
   const at = pair.indexOf("=");
-  const maxAge = rest
-    .map((part) => /^max-age=(-?\d+)$/i.exec(part)?.[1])
-    .find(Boolean);
-  return {
-    name: pair.slice(0, at),
-    value: maxAge !== undefined && Number(maxAge) <= 0 ? null : decodeURIComponent(pair.slice(at + 1)),
-  };
+  const read = (pattern: RegExp) => rest.map((part) => pattern.exec(part)?.[1]).find(Boolean);
+  const maxAge = read(/^max-age=(-?\d+)$/i);
+  const expires = read(/^expires=(.+)$/i);
+  const isGone = isExpired({
+    maxAge: maxAge === undefined ? undefined : Number(maxAge),
+    expires: expires === undefined ? undefined : new Date(expires),
+  });
+  return { name: pair.slice(0, at), value: isGone ? null : decodeURIComponent(pair.slice(at + 1)) };
 }
 
 /** ブラウザのResponseはSet-Cookieを捨てるので、別に取っておく */
@@ -172,7 +176,8 @@ export class NextRequest extends Request {
   constructor({ url, method, headers, cookies, body }: RequestInput) {
     const full = new URL(url, ORIGIN);
     const hasBody = body !== undefined && body !== "" && !/^(GET|HEAD)$/.test(method);
-    super(full, { method, body: hasBody ? body : undefined });
+    // formData()とclone()は、もとのRequestが持つ見出しを見る
+    super(full, { method, headers, body: hasBody ? body : undefined });
     this.nextUrl = new NextUrl(full.href);
     this.cookies = cookieReader(cookies);
     this.given = headers;

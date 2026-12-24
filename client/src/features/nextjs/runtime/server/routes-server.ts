@@ -18,6 +18,7 @@ interface Deps {
 
 const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
 
+// 書き換えたあとのroute.tsにも、本物と同じく、開かれたときのURLを渡す
 const requestOf = ({ source, headers, cookies }: RequestState) =>
   new NextRequest({
     url: source.url,
@@ -40,10 +41,10 @@ export async function runHandler(
   if (typeof fn !== "function") {
     if (allowed.length === 0 && exports.default)
       onProblem(makeProblem("handler-default", route.file, { file: route.file }));
-    const allow = { Allow: [...new Set([...allowed, "OPTIONS"])].join(", ") };
-    return method === "OPTIONS" && allowed.length > 0
-      ? new LabResponse(null, { status: 204, headers: allow })
-      : new LabResponse(null, { status: 405, headers: allow });
+    if (method !== "OPTIONS") return new LabResponse(null, { status: 405 });
+    // GETがあれば、HEADも自動で使える
+    const usable = new Set([...allowed, "OPTIONS", ...(allowed.includes("GET") ? ["HEAD"] : [])]);
+    return new LabResponse(null, { status: 204, headers: { Allow: [...usable].sort().join(", ") } });
   }
   const named: Scope = { ...scope, name: method };
   const end = recorder.here(named, { kind: "handler", method, url: scope.request.source.url });
@@ -116,6 +117,7 @@ export async function runProxy(
     if (proxy.type === "rewrite" && proxy.url) {
       const url = new URL(proxy.url);
       request.pathname = url.pathname;
+      request.search = url.search;
       request.route = url.pathname;
       end({ text: "rewrite", url: `${url.pathname}${url.search}` });
     } else end({ text: "next" });
