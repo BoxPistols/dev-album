@@ -134,7 +134,8 @@ resolvePreviewType() で自動判定
   ├── config   → JSON バリデーション + ハイライト
   └── markdown → Markdown パーサーで HTML 変換
   ↓
-srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
+srcDoc iframe（sandbox="allow-scripts allow-same-origin allow-forms allow-modals" + CSP）で表示
+（p5.jsのスケッチの枠は別の設定。下の説明を参照）
 ```
 
 - プレビューが読むUMD（React / ReactDOM / Three / MUI / Tailwind / styled-components / Emotionの計9本とp5.js、Three.jsの追加の部品、React Three Fiber）は`client/public/vendor/`に**セルフホスト**する。CDNを単一障害点にせず、オフライン・社内網でも動かすため。
@@ -142,7 +143,7 @@ srcDoc iframe（sandbox="allow-scripts allow-same-origin" + CSP）で表示
 - iframe 内の CSP は `default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'` を軸に組む（正本は `client/src/lib/preview.ts` の `PREVIEW_CSP`）。`'unsafe-inline'` はトランスパイル済みの学習者コードをインラインで実行するために要り、外部ホストのスクリプト読み込みと fetch / XHR / WebSocket による外部送信は `'self'` / `'none'` で構造的に封じる（`img-src https:` を許しているため画像リクエスト経由の外部 GET は残る）。
 - `sandbox`に`allow-scripts`と`allow-same-origin`を併せて付けているため、プレビュー内のコードは親ページと同じオリジンで動き、sandboxによる隔離は効かない（Chromeもコンソールでそう警告する）。プレビューが実行するのは教材のコードと学習者が自分で書いたコードに限られる。
 - `allow-same-origin`を外さないのは`localStorage`を使う教材のため。外すとiframeが不透明オリジンになり、`localStorage`が`SecurityError`を投げる。例: `/react/hooks-deep/custom-hooks`のuseLocalStorageデモは、外すとリロード後に値が残らない（Chromiumで確認）。`/vendor/`のUMD読み込みは外しても動く。
-- p5.jsのスケッチ（`setup()`と`createCanvas()`を含むコード）は`buildP5PreviewHtml`が組み立てる。iframeは`allow-downloads`（PNG保存）を足し、カメラ・マイクは使うスケッチの枠にだけ許す。CSPは`P5_PREVIEW_CSP`を使い、枠の中からの外部ホストへの通信は遮断したまま、データURLと利用者が選んだファイル（`blob:`）だけを通す（親ページを経由した通信はJSXプレビューと同じく止められない）。枠は画面に近づいてからマウントする（`P5Frame`。srcdocのiframeには`loading="lazy"`が効かない）。動き続ける表示は一時停止でき、画面外では自動で止まる
+- p5.jsのスケッチ（`setup()`と`createCanvas()`を含むコード）は`buildP5PreviewHtml`が組み立てる。iframeの`sandbox`は`allow-scripts allow-same-origin allow-downloads`（PNG保存のため）で、`allow-forms`と`allow-modals`は付けない。カメラ・マイクは使うスケッチの枠にだけ許す。CSPは`P5_PREVIEW_CSP`を使い、枠の中からの外部ホストへの通信は遮断したまま、データURLと利用者が選んだファイル（`blob:`）だけを通す（親ページを経由した通信はJSXプレビューと同じく止められない）。枠は画面に近づいてからマウントする（`P5Frame`。srcdocのiframeには`loading="lazy"`が効かない）。動き続ける表示は一時停止でき、画面外では自動で止まる
 - p5.jsのスケッチは`pnpm check:p5`で実ブラウザに通す（`scripts/check-p5-sketches.mjs`）。教材ページから全スケッチを取り出して数フレーム回し、描画時のエラーを検出する
 - Rustのコード例とターミナルの結果は、`pnpm check:rust`で手元のrustcとcargoに通して記録と比べる（`scripts/check-rust-records.mjs`）。ページの図が使う明細アプリのwasmは`pnpm build:rust`で作り直す
 - Goのコード例とターミナルの結果は、`pnpm check:go`で手元のgoに通して記録と比べる（`scripts/check-go-records.mjs`）。最初のページで動く更新チェッカーのwasmは`pnpm build:go`で作り直す

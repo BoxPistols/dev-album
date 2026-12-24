@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
+  PREVIEW_SANDBOX,
   buildPreviewHtml,
   buildThreePreviewHtml,
   canRunThree,
@@ -28,6 +29,17 @@ const bundleOf = (name: string) => readdirSync(VENDOR).filter((file) => file.sta
 // ============================================================
 // buildPreviewHtml (JSX/TSX)
 // ============================================================
+describe("プレビューの枠の許可", () => {
+  it("submitイベントとalert()を起こせる", () => {
+    expect(PREVIEW_SANDBOX.split(" ")).toEqual(expect.arrayContaining(["allow-forms", "allow-modals"]));
+  });
+
+  it("フォームの送信先へは、ページを移動させない", () => {
+    const csp = buildPreviewHtml("function App() { return null; }", "").match(/Content-Security-Policy" content="([^"]+)"/)?.[1];
+    expect(csp).toContain("form-action 'none'");
+  });
+});
+
 describe("buildPreviewHtml (JSX/TSX)", () => {
   it("有効な JSX コードで HTML を生成", () => {
     const html = buildPreviewHtml(

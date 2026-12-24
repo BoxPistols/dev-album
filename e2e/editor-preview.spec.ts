@@ -34,6 +34,24 @@ test.describe('CodingChallenge プレビュー', () => {
     expect(count).toBeGreaterThanOrEqual(1);
   });
 
+  test('フォーム: 結果の枠の中で送信すると、onSubmitの処理が動く', async ({ page }) => {
+    const messages: string[] = [];
+    page.on('dialog', (dialog) => {
+      messages.push(dialog.message());
+      void dialog.accept();
+    });
+    await page.goto('/react/state-events/forms');
+    const frame = page.frameLocator('iframe[srcdoc*="function SignupForm"]').first();
+    const inputs = frame.locator('input');
+    await expect(inputs).toHaveCount(4, { timeout: 10_000 });
+    await inputs.nth(0).fill('user');
+    await inputs.nth(1).fill('user@example.com');
+    await inputs.nth(2).fill('password123');
+    await inputs.nth(3).fill('different123');
+    await frame.getByRole('button', { name: 'アカウントを作成' }).click();
+    await expect.poll(() => messages).toEqual(['パスワードが一致しません']);
+  });
+
   test('Three.js Scene: 書き換えられるコードの枠に、3Dのキャンバスが表示される', async ({ page }) => {
     await page.goto('/threejs/basics/scene');
     // 3Dは、ページではなくプレビューの枠の中に描かれる

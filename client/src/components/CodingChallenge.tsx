@@ -13,6 +13,7 @@ import {
   buildP5PreviewHtml,
   isP5Sketch,
   type PreviewLib,
+  PREVIEW_SANDBOX,
 } from '@/lib/preview';
 import { checkChallenge, type ChallengeKeyword, type ChallengeResult } from '@/lib/challenge-check';
 import { readPreviewError } from '@/lib/preview-error';
@@ -463,7 +464,7 @@ export default function CodingChallenge({
                 srcDoc={previewHtml}
                 className={`w-full h-full border-0 ${isThree ? 'block' : ''}`}
                 style={isThree ? undefined : { minHeight: PREVIEW_MIN_HEIGHT }}
-                sandbox="allow-scripts allow-same-origin"
+                sandbox={PREVIEW_SANDBOX}
                 title="プレビュー"
               />
             )}

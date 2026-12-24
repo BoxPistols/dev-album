@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-preview-form-submit",
+    date: "2026-12-24",
+    title: "結果の枠の中で、フォームの送信とalert()が動くようにした",
+    description:
+      "枠の設定で止められていて、送信ボタンを押しても何も起きない見本があった。入力の誤りの表示や、送信した後の結果まで確かめられる。",
+    category: "fix",
+    link: "/react/state-events/forms",
+  },
+  {
     id: "2026-12-24-fold-long-code",
     date: "2026-12-24",
     title: "長いコードを畳んで出すようにした",
