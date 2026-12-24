@@ -309,12 +309,14 @@ export const searchIndex: Record<string, string[]> = {
     'git log：変更履歴を確認', 'git diff：変更内容を確認',
     'GitHub Web UI で確認', 'セルフレビューの重要性',
     'git log', 'git diff', '差分', '履歴', 'コミット履歴',
+    '変更を取り消す', 'git restore', 'git reset', 'git revert',
   ],
   '/git/workflow/branch': [
     'ブランチの基本', 'ブランチとは', 'ブランチを作成・切り替え',
     'ブランチで変更を加える', 'ブランチをマージ',
     'git branch', 'git checkout', 'git switch', 'git merge',
     'feature', 'main', '並行開発', 'マージ',
+    'コンフリクト（競合）を直す', '競合', 'git merge --abort',
   ],
   '/git/react/setup': [
     'React 開発環境セットアップ', 'React とは', 'React プロジェクトを作成',

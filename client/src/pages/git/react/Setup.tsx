@@ -137,7 +137,9 @@ export default function ReactSetup() {
                   2
                 </div>
                 <h3 className="text-2xl font-semibold text-foreground self-center">
-                  プロジェクトフォルダに移動
+                  プロジェクト
+                  <wbr />
+                  フォルダに移動
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">

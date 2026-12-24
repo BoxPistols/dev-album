@@ -1,5 +1,4 @@
 import { useOS } from '@/contexts/OSContext';
-import StepIndicator from '@/components/StepIndicator';
 import OSToggle from '@/components/OSToggle';
 import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
@@ -308,26 +307,41 @@ git config --global core.sshCommand "ssh -i ~/.ssh/id_ed25519"`}
               title="Mac ユーザーへのお知らせ"
             >
               このセクションは Windows + WSL2 ユーザー向けです。Mac ユーザーは、すでに前のセクション (GitHub 基礎 - Git ローカル設定) で SSH キーの設定が完了しています。そのままご利用ください。
-            </InfoBox>          </div>
+            </InfoBox>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                onClick={() => navigate('/git/advanced/github-cli')}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                GitHub CLIの導入へ進む
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+              <Button variant="outline" onClick={() => navigate('/git/github/setup')}>
+                Gitのローカル設定を見直す
+              </Button>
+            </div>
+          </div>
         )}
 
-        <div className="flex gap-4 mt-16 pt-8 border-t border-border">
-          <Button
-            variant="outline"
-            onClick={() => navigate('/git/advanced/wsl2')}
-            className="flex items-center gap-2"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            前へ
-          </Button>
-          <Button
-            onClick={() => navigate('/git/advanced/github-cli')}
-            className="ml-auto flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
-          >
-            次へ
-            <ChevronRight className="w-4 h-4" />
-          </Button>
-        </div>
+        {selectedOS === 'windows' && (
+          <div className="flex gap-4 mt-16 pt-8 border-t border-border">
+            <Button
+              variant="outline"
+              onClick={() => navigate('/git/advanced/wsl2')}
+              className="flex items-center gap-2"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              前へ
+            </Button>
+            <Button
+              onClick={() => navigate('/git/advanced/github-cli')}
+              className="ml-auto flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              次へ
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

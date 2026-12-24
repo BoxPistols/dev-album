@@ -262,15 +262,20 @@ wsl --install -d Ubuntu`}
                   次のステップ
                 </h2>
                 <p className="text-lg text-muted-foreground mb-6">
-                  WSL2 のセットアップが完了しました。次は Linux/Ubuntu の基本コマンドを学びましょう。
+                  WSL2のセットアップが完了しました。次は、WSL2の中からGitHubに接続するためのSSHキーを用意します。
                 </p>
-                <Button
-                  onClick={() => navigate('/git/advanced/linux-basics')}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                >
-                  Linux/Ubuntu 基礎へ進む
-                  <ArrowRight className="ml-2" size={20} />
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    onClick={() => navigate('/git/advanced/wsl2-ssh')}
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                  >
+                    WSL2でのSSHキー接続へ進む
+                    <ArrowRight className="ml-2" size={20} />
+                  </Button>
+                  <Button variant="outline" onClick={() => navigate('/git/advanced/linux-basics')}>
+                    先にLinux/Ubuntuの基礎を見る
+                  </Button>
+                </div>
               </div>
             </section>
           </>
@@ -288,13 +293,21 @@ wsl --install -d Ubuntu`}
                 <p className="text-lg text-muted-foreground leading-relaxed mt-4">
                   Mac で Linux 環境が必要な場合は、Docker や Homebrew を使用することをお勧めします。
                 </p>
-                <Button
-                  onClick={() => navigate('/git/advanced/linux-basics')}
-                  className="mt-6 bg-primary hover:bg-primary/90 text-primary-foreground"
-                >
-                  Linux/Ubuntu 基礎へ進む
-                  <ArrowRight className="ml-2" size={20} />
-                </Button>
+                <p className="text-lg text-muted-foreground leading-relaxed mt-4">
+                  次の「WSL2でのSSHキー接続」もWindows向けです。Macでは2ページとも飛ばして、GitHub CLIのページに進みます。
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Button
+                    onClick={() => navigate('/git/advanced/github-cli')}
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                  >
+                    GitHub CLIの導入へ進む
+                    <ArrowRight className="ml-2" size={20} />
+                  </Button>
+                  <Button variant="outline" onClick={() => navigate('/git/react/modify')}>
+                    ひとつ前のReact実践へ戻る
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import CodingChallenge from '@/components/CodingChallenge';
 import StepBadge from '@/components/StepBadge';
+import { useLocation } from 'wouter';
 
 /**
  * 実践的な環境構築 - 開発環境の統合確認
@@ -14,6 +15,8 @@ import StepBadge from '@/components/StepBadge';
  */
 
 export default function Integration() {
+  const [, navigate] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -363,15 +366,15 @@ git commit -m "Initial commit: Add README"`}
 
         {/* Completion */}
         <section className="mb-12">
-          <div className="bg-primary/5 border border-primary/20 rounded-lg p-8">
-            <div className="flex items-start gap-4">
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-5 sm:p-8">
+            <div className="flex flex-col items-start gap-4 sm:flex-row">
               <CheckCircle className="text-primary flex-shrink-0 mt-1" size={32} />
               <div>
-                <h2 className="text-3xl font-sans font-bold text-foreground mb-4">
+                <h2 className="text-2xl sm:text-3xl font-sans font-bold text-foreground mb-4">
                   おめでとうございます！
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                  これで、はじめての GitHub・React 環境構築マニュアルのすべてのステップが完了しました。
+                  これで、環境構築とGit・GitHubの基本操作のステップが完了しました。
                 </p>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-6">
                   あなたは以下のスキルを習得しました：
@@ -405,6 +408,16 @@ git commit -m "Initial commit: Add README"`}
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   これからは、自信を持って開発に参加できます。新しいプロジェクトに挑戦してみてください。頑張ってください！
                 </p>
+                <p className="text-lg text-muted-foreground leading-relaxed mt-6 mb-4">
+                  このあとは、AIエージェントと一緒に開発する環境のセクションが続きます。
+                </p>
+                <Button
+                  onClick={() => navigate('/git/ai-agent/overview')}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                >
+                  次へ：AIコーディング環境の全体像
+                  <ArrowRight className="ml-2" size={20} />
+                </Button>
               </div>
             </div>
           </div>

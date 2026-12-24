@@ -7,6 +7,7 @@ import OSToggle from '@/components/OSToggle';
 import { useOS } from '@/contexts/OSContext';
 import { useLocation } from 'wouter';
 import StepBadge from '@/components/StepBadge';
+import GitTerminal from '@/features/git/ui/GitTerminal';
 
 
 /**
@@ -45,6 +46,13 @@ export default function ModifyReact() {
         <div className="mb-12 flex justify-center">
           <OSToggle />
         </div>
+
+        <section className="mb-12">
+          <h2 className="text-3xl font-sans font-bold text-foreground mb-6">
+            このページで試す
+          </h2>
+          <GitTerminal id="react-modify" />
+        </section>
 
         {/* Purpose of This Section */}
         <section className="mb-12">
@@ -248,6 +256,9 @@ export default function ModifyReact() {
 
               <p className="text-muted-foreground mt-4">
                 「modified: src/App.jsx」のように、変更されたファイルが表示されます。
+              </p>
+              <p className="text-muted-foreground mt-4">
+                「git init」をしたばかりのときは、まだ何も記録していないので、すべてのファイルが「Untracked files」に並びます。先に「git add .」と「git commit -m "Initial commit"」で最初の状態を記録しておくと、次の編集から変更として表示されます。
               </p>
             </div>
 
@@ -455,18 +466,25 @@ export default function ModifyReact() {
 
         {/* Completion */}
         <section className="mb-12">
-          <InfoBox type="success" title="マニュアル完了！">
-            はじめての GitHub・React 導入マニュアルを完了しました。Git での開発体験を通じて、自信を持って開発に取り組めるようになりました。おめでとうございます！
+          <InfoBox type="success" title="React実践が完了！">
+            Reactの画面を書き換えて、Gitで記録し、GitHubに送るまでを一通り体験しました。このあとは、実践的な環境構築に続きます。{selectedOS === 'mac' && '次の2ページ（WSL2）はWindows向けなので、MacではGitHub CLIから続けます。'}
           </InfoBox>
         </section>
 
         {/* Navigation */}
         <div className="flex justify-between items-center pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/react/setup')}>戻る</Button>
-          <Button className="gap-2" onClick={() => navigate('/git')}>
-            トップページに戻る
-            <ArrowRight size={20} />
-          </Button>
+          {selectedOS === 'mac' ? (
+            <Button className="gap-2" onClick={() => navigate('/git/advanced/github-cli')}>
+              次へ：GitHub CLIの導入
+              <ArrowRight size={20} />
+            </Button>
+          ) : (
+            <Button className="gap-2" onClick={() => navigate('/git/advanced/wsl2')}>
+              次へ：WSL2の導入
+              <ArrowRight size={20} />
+            </Button>
+          )}
         </div>
       </div>
     </div>

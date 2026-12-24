@@ -349,13 +349,13 @@ index.html の内容を確認して`}
         <PageSourcesSection path="/git/ai-agent/cursor-cline" />
 
         {/* ナビゲーション */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/ai-agent/claude-code-basics')}>
             <ChevronLeft size={20} />
             前へ
           </Button>
-          <Button className="gap-2" onClick={() => navigate('/git/ai-agent/sub-tools')}>
-            次へ：予備ツール
+          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/ai-agent/sub-tools')}>
+            次へ：予備ツール（Gemini CLI / Warp / Antigravity）
             <ArrowRight size={20} />
           </Button>
         </div>

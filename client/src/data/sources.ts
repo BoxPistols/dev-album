@@ -52,6 +52,7 @@ const SSOT = "/claude-code/multi-ai/single-source-of-truth";
 import { resolvePagePathFromFile } from "../lib/source-paths";
 import { GENERATED_SOURCES } from "./sources.generated";
 import { API_SOURCES } from "./sources-api";
+import { GIT_SOURCES } from "./sources-git";
 import { GO_SOURCES } from "./sources-go";
 import { P5JS_SOURCES } from "./sources-p5js";
 import { RUST_SOURCES } from "./sources-rust";
@@ -961,6 +962,7 @@ export const SOURCES: Source[] = [
   ...RUST_SOURCES,
   ...GO_SOURCES,
   ...API_SOURCES,
+  ...GIT_SOURCES,
   ...THREEJS_SOURCES,
   ...UX_DESIGN_SOURCES,
   ...VUE_SOURCES,
@@ -976,6 +978,7 @@ export function getSourcesForPage(path: string): Source[] {
     ...RUST_SOURCES,
     ...GO_SOURCES,
     ...API_SOURCES,
+    ...GIT_SOURCES,
     ...THREEJS_SOURCES,
     ...UX_DESIGN_SOURCES,
     ...VUE_SOURCES,
