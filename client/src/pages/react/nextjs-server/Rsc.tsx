@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { RSC_FETCH, RSC_PLACE, RSC_SECRET } from '@/features/nextjs/samples/rsc';
 
 export default function Rsc() {
   return (
@@ -25,6 +28,15 @@ export default function Rsc() {
             理解すればより効率的でパフォーマンスの高いアプリケーションを構築できます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">サーバーに残る部品と、ブラウザに届く部品</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            同じ見た目の画面でも、部品を動かす場所で、ブラウザに届くコードの量が変わります。
+            <code className="text-sm bg-muted px-1.5 py-0.5 rounded">"use client"</code>の1行を消したり戻したりして、届く物の一覧を見比べます。
+          </p>
+          <NextPlayground sample={RSC_PLACE} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: Server Components とは */}
@@ -166,6 +178,11 @@ export default async function ProductList() {
                 </p>
               </div>
             </div>
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              ただし、鍵を書いたファイルを<code className="text-sm bg-muted px-1.5 py-0.5 rounded">"use client"</code>の部品から読み込むと、鍵もいっしょにブラウザへ届きます。
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">server-only</code>を書いておくと、そうなる前に組み立てが止まります。下の枠で、守る前と後を確かめます。
+            </p>
+            <NextPlayground sample={RSC_SECRET} />
           </section>
 
           {/* セクション 3: async コンポーネント */}
@@ -176,6 +193,10 @@ export default async function ProductList() {
               これにより、コンポーネント内で直接 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">await</code> を使ってデータを取得できます。
               従来の React では useEffect + useState パターンが必要でしたが、はるかにシンプルになります。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={RSC_FETCH} />
+            </div>
 
             <CodeBlock
               code={`// 従来の React（Client Component）でのデータ取得
@@ -369,6 +390,33 @@ export function AddToCartButton({ productId }: { productId: string }) {
                 必要な部分だけを小さな Client Component として切り出すのがベストプラクティスです。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={"サーバーの部品のpage.tsxから、'use client'を書いたLikeButtonを読み込みました。page.tsxはどこで動きますか？"}
+                options={[
+                  { label: 'サーバーだけで動く', correct: true },
+                  { label: 'ブラウザだけで動く' },
+                  { label: 'サーバーとブラウザの両方で動く' },
+                  { label: 'LikeButtonといっしょに、ブラウザへ移る' },
+                ]}
+                explanation={"'use client'の効き目は、書いたファイルから先（そのファイルが読み込む部品）へ伸びます。読み込んだ側のpage.tsxは、サーバーの部品のままです。"}
+              />
+              <Quiz
+                question={"'use client'を書いたchart.tsxが、lib/format.tsを読み込んでいます。lib/format.tsには'use client'がありません。このファイルのコードはブラウザに届きますか？"}
+                options={[
+                  { label: '届く。chart.tsxが動くのに要るため', correct: true },
+                  { label: "届かない。'use client'が無いため" },
+                  { label: '届かない。lib/の中は、いつもサーバーに残るため' },
+                  { label: '開発中だけ届く' },
+                ]}
+                explanation={"'use client'のファイルが読み込む物は、すべてブラウザ用のコードに入ります。サーバーに残したいファイルには、server-onlyを読み込む1行を書いておくと、まちがって届く前に止まります。"}
+              />
+            </div>
           </section>
         </div>
 

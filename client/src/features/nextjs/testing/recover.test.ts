@@ -56,6 +56,27 @@ describe("error.tsxからの復旧", () => {
     expect(l.state().problems).toEqual([]);
   });
 
+  it("retryの無いバージョンの書き方（router.refresh()とresetを続けて呼ぶ）でも戻れる", async () => {
+    const l = (lab = await openLab({
+      ...sample,
+      files: {
+        ...sample.files,
+        "app/error.tsx": `"use client";
+import { startTransition } from "react";
+import { useRouter } from "next/navigation";
+export default function ErrorView({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  return <button onClick={() => startTransition(() => { router.refresh(); reset(); })}>again</button>;
+}`,
+      },
+    }));
+    await l.run({ api: STOCK, fail: true });
+    await l.run({ go: "/a" });
+    await l.run({ api: STOCK, fail: false });
+    await l.run({ click: "again" });
+    expect(l.state().text).toContain("在庫あり");
+  });
+
   it("失敗した画面から別のページへ移ると、前の画面の間違いは残らない", async () => {
     const l = (lab = await openLab(sample));
     await l.run({ api: STOCK, fail: true });

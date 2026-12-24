@@ -162,14 +162,14 @@ export const reviews: string[] = ["絵がきれいでした"];
       text: "感想を書いて「POST」を押し、そのあと「GET」で一覧に入ったことを見る",
       note: "同じURLでも、メソッドごとに別の関数が動きます。`201`は「新しく作った」の番号です。",
       done: (state) => answered(state, "POST", 201) && /返事: 200 .+,.+/.test(state.text),
-      steps: [{ fill: "input", value: "眠る前に読みました" }, { click: "POST" }, { click: "GET" }],
+      steps: [{ fill: "感想", value: "眠る前に読みました" }, { click: "POST" }, { click: "GET" }],
     },
     {
       id: "empty",
       text: "感想を空にして送ると、空のまま入る。`text`が空なら`400`を返す処理を`POST`に足し、もう一度送る",
       note: "ブラウザの側で空欄を止めていても、APIには直接送れます。確かめる処理は、受け取る側に置きます。",
       done: (state) => answered(state, "POST", 400),
-      steps: [{ edit: { [REVIEWS_ROUTE]: REVIEWS_CHECKED } }, { click: "POST" }],
+      steps: [{ edit: { [REVIEWS_ROUTE]: REVIEWS_CHECKED } }, { fill: "感想", value: "" }, { click: "POST" }],
     },
     {
       id: "not-allowed",
@@ -262,7 +262,7 @@ export const ROUTE_CONTACT: NextSample = {
       text: "メールに「aoki」とだけ書いて「送る」を押し、画面に出る文と、「サーバーの記録」の番号を見る",
       note: "`400`が返りました。`fetch`は、番号が400や500でも例外を投げません。`res.ok`で見分けます。",
       done: (state) => answered(state, "POST", 400) && said(state, "送れませんでした"),
-      steps: [{ fill: "input[name=email]", value: "aoki" }, { click: "送る" }],
+      steps: [{ fill: "メール", value: "aoki" }, { click: "送る" }],
     },
     {
       id: "detail",
@@ -277,8 +277,8 @@ export const ROUTE_CONTACT: NextSample = {
       note: "`console.log`の内容は、「サーバーの記録」に出ます。",
       done: (state) => answered(state, "POST", 200) && said(state, "受け付けました"),
       steps: [
-        { fill: "input[name=email]", value: "aoki@example.com" },
-        { fill: "input[name=message]", value: "取り置きをお願いします" },
+        { fill: "メール", value: "aoki@example.com" },
+        { fill: "内容", value: "取り置きをお願いします" },
         { click: "送る" },
       ],
     },

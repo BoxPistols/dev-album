@@ -8,6 +8,14 @@ import { LAYOUT_ACTIVE, LAYOUT_SHARED, LAYOUT_TEMPLATE } from "../client/src/fea
 import { FINAL_REPAIR } from "../client/src/features/nextjs/samples/repair";
 import { ROUTING_FOLDERS, ROUTING_HOOKS, ROUTING_LAYOUT, ROUTING_SLUG } from "../client/src/features/nextjs/samples/routing";
 import { CSS_MODULES_SCOPE, LIBRARY_BOUNDARY, TAILWIND_THEME } from "../client/src/features/nextjs/samples/styling";
+import { CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS } from "../client/src/features/nextjs/samples/client-components";
+import { FETCH_CACHE, FETCH_PARALLEL, FETCH_STREAM } from "../client/src/features/nextjs/samples/data-fetching";
+import { ERROR_RETRY, LOADING_SKELETON, NOT_FOUND_SCOPE } from "../client/src/features/nextjs/samples/loading-error";
+import { IMAGE_HOST, IMAGE_SIZES, META_CARD } from "../client/src/features/nextjs/samples/optimization";
+import { PROXY_GUARD, PROXY_HEADER, PROXY_REWRITE } from "../client/src/features/nextjs/samples/proxy";
+import { ROUTE_CONTACT, ROUTE_GET, ROUTE_POST } from "../client/src/features/nextjs/samples/route-handlers";
+import { RSC_FETCH, RSC_PLACE, RSC_SECRET } from "../client/src/features/nextjs/samples/rsc";
+import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from "../client/src/features/nextjs/samples/server-actions";
 
 // ============================================================
 // Next.jsの模擬環境（features/nextjs）
@@ -27,6 +35,14 @@ const PAGES: { path: string; samples: NextSample[] }[] = [
   { path: "/react/nextjs-css/css-modules-sc", samples: [CSS_MODULES_SCOPE] },
   { path: "/react/deploy/vercel", samples: [ENV_PUBLIC] },
   { path: "/react/deploy/summary", samples: [FINAL_REPAIR] },
+  { path: "/react/nextjs-server/rsc", samples: [RSC_PLACE, RSC_SECRET, RSC_FETCH] },
+  { path: "/react/nextjs-server/client", samples: [CLIENT_BUTTON, CLIENT_CHILDREN, CLIENT_PROPS] },
+  { path: "/react/nextjs-server/data-fetching", samples: [FETCH_PARALLEL, FETCH_CACHE, FETCH_STREAM] },
+  { path: "/react/nextjs-server/loading-error", samples: [LOADING_SKELETON, ERROR_RETRY, NOT_FOUND_SCOPE] },
+  { path: "/react/nextjs-practice/route-handlers", samples: [ROUTE_GET, ROUTE_POST, ROUTE_CONTACT] },
+  { path: "/react/nextjs-practice/server-actions", samples: [ACTION_TODO, ACTION_STATE, ACTION_TRUST] },
+  { path: "/react/nextjs-practice/middleware", samples: [PROXY_GUARD, PROXY_REWRITE, PROXY_HEADER] },
+  { path: "/react/nextjs-practice/optimization", samples: [IMAGE_SIZES, IMAGE_HOST, META_CARD] },
 ];
 
 interface Lab {

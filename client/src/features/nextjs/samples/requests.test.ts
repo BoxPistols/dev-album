@@ -11,8 +11,9 @@ describe("問い合わせの並び", () => {
     expect(sideBySide(rows)).toBe(false);
   });
 
-  it("丸めで1ミリ秒重なって見えても、順番に待っていると数える", () => {
-    expect(oneByOne([row(0, 1000), row(999, 1000)])).toBe(true);
+  it("前の行の時刻だけが遅れて付いても、順番に待っていると数える", () => {
+    expect(oneByOne([row(60, 1000), row(1001, 1000)])).toBe(true);
+    expect(oneByOne([row(60, 1000), row(500, 1000)])).toBe(false);
   });
 
   it("どれも最初の返事より前に始まっていれば、並べて待っている", () => {

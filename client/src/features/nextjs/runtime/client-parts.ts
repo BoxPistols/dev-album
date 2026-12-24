@@ -62,6 +62,8 @@ export interface ClientEnv {
   fallback: () => Fallback | null;
   /** 状態を外から変える手段を受け取る。サーバーでは呼ばれない */
   onRouter?: (set: (next: RouterState) => void) => void;
+  /** refreshで取り直している途中なら、新しい木を画面に渡し終えるまでの約束。サーバーでは呼ばれない */
+  refreshing?: () => Promise<void> | null;
   onProblem: (problem: Problem) => void;
   /** 画面に入ったリンクの先を、前もって取りに行くか */
   prefetchLinks: () => boolean;
@@ -210,9 +212,14 @@ export function createClientParts(env: ClientEnv) {
       return { caught: reviveError(error) };
     }
     componentDidCatch(_error: Error, _info: ErrorInfo) {}
-    reset = () => this.setState({ caught: null });
-    // 先に忘れると、まだ届いていない間の古い画面が、同じエラーをもう一度投げる
-    retry = () => env.retry?.(this.reset);
+    forget = () => this.setState({ caught: null });
+    /** 取り直している途中なら、届くまでエラーの画面のまま待つ。先に忘れると、古い画面が同じエラーをもう一度投げる */
+    reset = () => {
+      const refreshing = env.refreshing?.();
+      if (refreshing) void refreshing.then(() => React.startTransition(this.forget));
+      else this.forget();
+    };
+    retry = () => env.retry?.(this.forget);
     render() {
       const { caught } = this.state;
       if (!caught) return this.props.children;

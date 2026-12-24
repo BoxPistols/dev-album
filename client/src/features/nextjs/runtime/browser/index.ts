@@ -259,11 +259,16 @@ export function startBrowser(
     else void visit(url, move, true);
   }
 
+  let refreshing: Promise<void> | null = null;
+
   /** 移動の途中なら、移る先のほうを取り直す */
   function refresh(also?: () => void): void {
     const { url, move } = heading ?? { url: currentUrl(), move: null };
     prefetched.clear();
-    void visit(url, move, false, also);
+    const task: Promise<void> = visit(url, move, false, also).finally(() => {
+      if (refreshing === task) refreshing = null;
+    });
+    refreshing = task;
   }
 
   const router = {
@@ -320,6 +325,7 @@ export function startBrowser(
     imageConfig: () => config.images,
     fallback: () => fallback,
     onRouter: (set) => (setRouter = set),
+    refreshing: () => refreshing,
     onProblem: tell,
     prefetchLinks: () => config.prefetch,
     componentOf: (component) => layer.componentOf(component),

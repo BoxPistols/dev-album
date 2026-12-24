@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { ERROR_RETRY, LOADING_SKELETON, NOT_FOUND_SCOPE } from '@/features/nextjs/samples/loading-error';
 
 export default function LoadingError() {
   return (
@@ -25,6 +28,15 @@ export default function LoadingError() {
             デザイナーとして、これらの状態を美しくデザインすることが UX 向上の鍵です。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">loading.tsxを足すと、先に画面が切り替わる</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            返事に3秒かかるページを、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">loading.tsx</code>が無いときと、あるときで開き比べます。
+            リンクを押した直後に、何が見えるかが変わります。
+          </p>
+          <NextPlayground sample={LOADING_SKELETON} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: loading.tsx */}
@@ -178,6 +190,10 @@ export default function DashboardPage() {
               重要: error.tsx は必ず Client Component にする必要があります。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={ERROR_RETRY} />
+            </div>
+
             <CodeBlock
               code={`// app/dashboard/error.tsx
 'use client'; // 必須！
@@ -186,10 +202,10 @@ import { useEffect } from 'react';
 
 export default function DashboardError({
   error,
-  reset,
+  retry, // 16.3 より前は reset と router.refresh() を組み合わせる
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     // エラーをログサービスに送信
@@ -223,7 +239,7 @@ export default function DashboardError({
         </p>
 
         <button
-          onClick={reset}
+          onClick={() => retry()}
           className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           もう一度試す
@@ -237,11 +253,15 @@ export default function DashboardError({
               showLineNumbers
             />
 
-            <InfoBox type="info" title="reset 関数">
+            <InfoBox type="info" title="retryとreset">
               <p>
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">reset</code> 関数を呼ぶと、
-                エラー境界内のコンポーネントを再レンダリングして復旧を試みます。
-                一時的なネットワークエラーなどの場合、ユーザーが「もう一度試す」ボタンを押すだけで復旧できます。
+                どちらもエラーの画面を消して、中の部品を描き直す関数です。違うのは、サーバーに聞き直すかどうかです。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">retry</code>は、データを取り直してから描き直します。APIの一時的な失敗から戻るときは、こちらを使います。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">reset</code>は、手もとに届いている物だけで描き直すので、サーバーの部品で起きたエラーは、もう一度出ます。
+              </p>
+              <p>
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">retry</code>は、Next.js 16.3で安定しました。それより前は、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">useRouter</code>の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">refresh()</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">reset()</code>を、
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">startTransition</code>の中で続けて呼びます。
               </p>
             </InfoBox>
           </section>
@@ -254,6 +274,10 @@ export default function DashboardError({
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">notFound()</code> 関数を使って、
               プログラム的に 404 を返すこともできます。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={NOT_FOUND_SCOPE} />
+            </div>
 
             <CodeBlock
               code={`// app/not-found.tsx - グローバル 404 ページ
@@ -351,10 +375,10 @@ export default function BlogNotFound() {
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="ja">
@@ -367,7 +391,7 @@ export default function GlobalError({
             アプリケーションに重大な問題が発生しました。
           </p>
           <button
-            onClick={reset}
+            onClick={() => retry()}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg"
           >
             アプリを再読み込み
@@ -434,6 +458,33 @@ export default function GlobalError({
                 近いフォルダのファイルが優先されます。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'app/dashboard/layout.tsxの中でエラーが起きました。どのファイルが受け止めますか？'}
+                options={[
+                  { label: 'app/error.tsx', correct: true },
+                  { label: 'app/dashboard/error.tsx' },
+                  { label: 'app/dashboard/loading.tsx' },
+                  { label: 'app/dashboard/not-found.tsx' },
+                ]}
+                explanation={'error.tsxは、同じフォルダのlayout.tsxの内側に入ります。外側にあるlayout.tsxのエラーは受け止められないので、1つ上のapp/error.tsxまで上がります。'}
+              />
+              <Quiz
+                question={'サーバーの部品が使うAPIが、一時的に失敗しました。error.tsxの「もう一度試す」ボタンで、データを取り直して元の画面に戻します。何を呼びますか？'}
+                options={[
+                  { label: 'retry()', correct: true },
+                  { label: 'reset()' },
+                  { label: 'notFound()' },
+                  { label: 'throw error' },
+                ]}
+                explanation={'retry()は、サーバーに聞き直してから画面を作り直します。reset()は、手もとに届いている物で描き直すだけなので、同じエラーがまた出ます。'}
+              />
+            </div>
           </section>
         </div>
 

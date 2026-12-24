@@ -14,11 +14,14 @@ export const finishedFetches = (state: LabState): Required<Pick<LogEntry, "at" |
 
 /** どの問い合わせも、前の返事を受け取ってから始まっているか。2つ以上あるときだけtrue */
 export const oneByOne = (fetches: readonly { at: number; ms: number }[]): boolean =>
-  fetches.length > 1 && fetches.slice(1).every(({ at }, i) => at >= fetches[i].at + fetches[i].ms - TOLERANCE);
+  fetches.length > 1 && fetches.slice(1).every(({ at }, i) => at >= fetches[i].at + fetches[i].ms * (1 - LATE));
 
 /** 最初の返事が届く前に、すべての問い合わせが始まっているか。2つ以上あるときだけtrue */
 export const sideBySide = (fetches: readonly { at: number; ms: number }[]): boolean =>
   fetches.length > 1 && fetches.every(({ at }) => at < Math.min(...fetches.map((entry) => entry.at + entry.ms)));
 
-/** 時刻は整数に丸めて記録されるので、その分のずれを許す */
-const TOLERANCE = 2;
+/**
+ * 始まった時刻は、記録の行が画面に届いたときに付く。画面が忙しいと、前の行だけ遅れて付き、
+ * 次の行と重なって見える。並べたときは差がほぼ0なので、返事までの時間の2割までの遅れを許す
+ */
+const LATE = 0.2;

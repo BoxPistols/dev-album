@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { IMAGE_HOST, IMAGE_SIZES, META_CARD } from '@/features/nextjs/samples/optimization';
 
 export default function Optimization() {
   return (
@@ -26,6 +29,14 @@ export default function Optimization() {
             デザイナーにとって、見た目だけでなくパフォーマンスと共有時の見え方まで考慮することは重要です。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">画像を、出す幅に合わせて届ける</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            2枚の表紙が並ぶページです。<code className="text-sm bg-muted px-1.5 py-0.5 rounded">&lt;img&gt;</code>を<code className="text-sm bg-muted px-1.5 py-0.5 rounded">&lt;Image&gt;</code>に替え、出す幅を伝えると、届く画像の大きさが変わります。
+          </p>
+          <NextPlayground sample={IMAGE_SIZES} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: next/image の基本 */}
@@ -78,7 +89,7 @@ export default function Hero() {
       alt="ヒーローイメージ"
       // width と height は自動で設定される
       placeholder="blur"  // ぼかしプレースホルダー（自動生成）
-      priority            // LCP の画像は priority を指定
+      preload             // LCP の画像は先に読み込む（15 までは priority）
     />
   );
 }
@@ -131,7 +142,7 @@ export function HeroBanner() {
         fill                          // 親要素を埋める
         style={{ objectFit: 'cover' }} // 比率を保ってトリミング
         sizes="100vw"                 // ビューポート幅いっぱい
-        priority                       // ファーストビューの画像
+        preload                        // ファーストビューの画像（15 までは priority）
       />
       {/* 画像の上にテキストを重ねる */}
       <div className="relative z-10 flex items-center justify-center h-full">
@@ -204,6 +215,10 @@ export function ProductGrid() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code> で行います。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={IMAGE_HOST} />
+            </div>
+
             <CodeBlock
               code={`// next.config.ts
 import type { NextConfig } from 'next';
@@ -261,6 +276,10 @@ export default nextConfig;`}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">&lt;meta&gt;</code> タグを
               型安全に設定できます。SEO と SNS シェア対策の基本です。
             </p>
+
+            <div className="mb-6">
+              <NextPlayground sample={META_CARD} />
+            </div>
 
             <CodeBlock
               code={`// app/layout.tsx - グローバルメタデータ
@@ -415,13 +434,11 @@ export default async function BlogPost({ params }: Props) {
 
             <InfoBox type="success" title="同じ fetch を 2 回書くときの扱い">
               <p>
-                Next.js 15 以降、fetch はデフォルトではキャッシュされません。
-                generateMetadata とページコンポーネントで同じデータを取るときは、
-                上の例のように <code>cache: 'force-cache'</code> を明示して Data Cache に載せるか、
-                セグメント設定の <code>export const fetchCache = 'default-cache'</code> を使います。
-                同一レンダリングパス内で同じ URL・同じオプションの GET fetch をまとめる
-                Request Memoization もありますが、公式リファレンスが対象として挙げているのは
-                Server Components、layout、page、generateStaticParams、generateViewport です。
+                同じURL・同じ書き方の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">fetch</code>は、1回の表示の中で自動的に1回にまとまります。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">generateMetadata</code>とページの両方に書いても、APIへ聞きに行くのは1回です。
+                ただし、まとまるのは1回の表示の中だけです。Next.js 15以降の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">fetch</code>は、返事を次の人のために残しません。
+                上の例のように<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cache: 'force-cache'</code>を書くと、次に開いた人にも同じ返事を使います。
+                データベースを直接読む関数には、Reactの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cache</code>を使うと、同じように1回にまとまります。
               </p>
             </InfoBox>
           </section>
@@ -566,6 +583,33 @@ export default function RootLayout({
                 CSS 変数として使えるため、Tailwind CSS との相性も抜群です。
               </p>
             </InfoBox>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'記事のカードが、幅768px以下では1列、それより広いと3列に並びます。カードの画像に書くsizesはどれですか？'}
+                options={[
+                  { label: '(max-width: 768px) 100vw, 33vw', correct: true },
+                  { label: '100vw' },
+                  { label: '33vw' },
+                  { label: '(max-width: 768px) 33vw, 100vw' },
+                ]}
+                explanation={'前から順に条件を見て、合ったところの幅が使われます。最後の33vwは、どの条件にも合わないときの幅です。33vwだけを書くと、1列のときに小さすぎる画像が選ばれます。'}
+              />
+              <Quiz
+                question={"app/layout.tsxのopenGraphに、siteNameとimagesを書いてあります。app/about/page.tsxでopenGraph: { title: '会社案内' }と書くと、/aboutのカードの画像はどうなりますか？"}
+                options={[
+                  { label: '画像の指定が無くなる', correct: true },
+                  { label: 'layout.tsxの画像がそのまま使われる' },
+                  { label: '2つのopenGraphが中まで混ざり、題だけが変わる' },
+                  { label: '組み立てるところで止まる' },
+                ]}
+                explanation={'openGraphは、中まで混ぜずに、丸ごと置き換わります。共通の画像を残すには、共通の部分を変数に分けて、両方のファイルで...sharedのように広げて書きます。'}
+              />
+            </div>
           </section>
         </div>
 

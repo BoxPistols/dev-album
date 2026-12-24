@@ -2,8 +2,11 @@ import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
 import WhyNowBox from '@/components/WhyNowBox';
 import PageNavigation from '@/components/PageNavigation';
+import Quiz from '@/components/Quiz';
 import StepBadge from '@/components/StepBadge';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import NextPlayground from '@/features/nextjs/NextPlayground';
+import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from '@/features/nextjs/samples/server-actions';
 
 export default function ServerActions() {
   return (
@@ -25,6 +28,15 @@ export default function ServerActions() {
             JavaScript が無効な環境でも動作するプログレッシブエンハンスメントも自動的にサポートされます。
           </p>
         </WhyNowBox>
+
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-foreground mb-4">フォームを送ると、サーバーの関数が動く</h2>
+          <p className="text-foreground/80 mb-4 leading-relaxed">
+            仕事を1つ足すフォームです。送った中身はサーバーに届いていますが、画面の一覧は変わりません。
+            画面を作り直す合図を1行足して、すぐに出るようにします。
+          </p>
+          <NextPlayground sample={ACTION_TODO} />
+        </section>
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: Server Actions とは */}
@@ -232,6 +244,10 @@ export default function ContactPage() {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">useActionState</code> を使います。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={ACTION_STATE} />
+            </div>
+
             <CodeBlock
               code={`// app/contact/SubmitButton.tsx
 'use client';
@@ -387,6 +403,7 @@ export async function updateTheme(formData: FormData) {
                 <strong>revalidatePath</strong>: 特定のパスのキャッシュを無効化します。そのページが次にアクセスされたとき再生成されます。<br />
                 <strong>revalidateTag</strong>: タグで関連するキャッシュをまとめて無効化します。fetch にタグを付けておくと便利です。<br />
                 どちらも Server Action 内と Route Handler 内で使えます。
+                Server Actionの中で、いま見ているページを<code className="text-sm bg-muted px-1.5 py-0.5 rounded">revalidatePath</code>に渡すと、返事といっしょに新しい画面が届きます。
               </p>
             </InfoBox>
           </section>
@@ -548,6 +565,10 @@ export function TodoItem({ todo }: { todo: Todo }) {
               認証チェックやバリデーションを必ず行いましょう。
             </p>
 
+            <div className="mb-6">
+              <NextPlayground sample={ACTION_TRUST} />
+            </div>
+
             <CodeBlock
               code={`// app/actions.ts
 'use server';
@@ -654,6 +675,33 @@ export async function createPost(formData: FormData) {
                   </li>
                 </ul>
               </div>
+            </div>
+          </section>
+
+          {/* 確かめる問題 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">確かめる問題</h2>
+            <div className="space-y-6">
+              <Quiz
+                question={'「消す」ボタンは、管理者だけに出しています。ボタンから呼ぶServer Actionの中でも、管理者かどうかを確かめますか？'}
+                options={[
+                  { label: '確かめる。ボタンを出していなくても、関数は呼べる', correct: true },
+                  { label: '要らない。ボタンが無ければ、呼ぶ手段が無い' },
+                  { label: '要らない。Next.jsが、ボタンを出した人かどうかを確かめる' },
+                  { label: "'use client'の部品から呼ぶときだけ確かめる" },
+                ]}
+                explanation={'Server Actionは、POSTのリクエストを受け付ける入口です。画面を通らずに送ることもできるので、ボタンを隠すことと、関数の中で確かめることの両方が要ります。'}
+              />
+              <Quiz
+                question={"Server Actionで値段を書き換えました。/booksの一覧と、/books/12のページで使うfetchには、どちらも'books'というタグが付いています。両方を1回で古くするのはどれですか？"}
+                options={[
+                  { label: "revalidateTag('books', 'max')", correct: true },
+                  { label: "revalidatePath('/books')" },
+                  { label: "redirect('/books')" },
+                  { label: 'router.refresh()' },
+                ]}
+                explanation={"タグは、同じ印の付いたデータをまとめて古くします。'max'は、残してある内容を見せながら、うしろで取り直す指定です。書いた本人の画面にすぐ出したいときは、Server Actionの中だけで使えるupdateTag('books')があります。"}
+              />
             </div>
           </section>
         </div>
