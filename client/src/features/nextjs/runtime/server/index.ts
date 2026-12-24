@@ -17,6 +17,7 @@ import {
   problemOf,
   readHttpStatus,
   readRedirect,
+  SEARCH_BAILOUT,
   serverDigest,
 } from "../errors";
 import { inspect } from "../inspect";
@@ -486,7 +487,7 @@ export function startServer(
     },
     params: (scope, params) => {
       const names = Object.keys(params);
-      const held = scope.request.holdDynamic && names.length > 0 ? dynamic(scope, "params") : null;
+      const held = names.some((name) => scope.request.openParams.includes(name)) ? dynamic(scope, "params") : null;
       return runIn(scope, () =>
         exotic(held ?? track(Promise.resolve(params), scope), "params", (key) => names.includes(key), (p) => tell(p, scope)),
       );
@@ -541,6 +542,7 @@ export function startServer(
       tags: new Set(),
       quiet: false,
       holdDynamic: false,
+      openParams: [],
       generation: data.generation(),
       after: [],
       aborted: new AbortController().signal,
@@ -654,8 +656,8 @@ export function startServer(
     finish(request, status);
   }
 
-  function rootElement(payload: RoutePayload, prev?: RoutePayload) {
-    return ssr.JsxRuntime.jsx(clientParts.Router, { initial: stateOf(payload, prev && stateOf(prev)) });
+  function rootElement(payload: RoutePayload, { phase }: Scope) {
+    return ssr.JsxRuntime.jsx(clientParts.Router, { initial: { ...stateOf(payload), isPrerender: phase === "static" } });
   }
 
   /** はじめのHTML。枠（Suspenseの外側）ができた時点で送り始め、待っている所はあとから送る */
@@ -672,7 +674,7 @@ export function startServer(
         fallback = use;
         ssrScope = scope;
         ssrSeen = seen;
-        return rootElement(payload);
+        return rootElement(payload, scope);
       };
       return ssr.Fizz.renderToReadableStream(ssr.JsxRuntime.jsx(App, {}), {
         signal: scope.request.aborted,
@@ -688,6 +690,7 @@ export function startServer(
     try {
       return { html: await attempt(null), fallback: null, status: payload.s };
     } catch (error) {
+      if (digestOf(error) === SEARCH_BAILOUT) throw error;
       // 目印の無いエラーは、'use client'の部品が、はじめのHTMLの途中で投げた物。ブラウザで作り直せば出ることがある
       const inServer = digestOf(error) !== "";
       const digest = digestOf(error) || serverDigest(error, config.mode === "dev");
@@ -950,6 +953,7 @@ export function startServer(
     newRequest,
     scopeOf,
     renderFlight,
+    reportFailure,
     manifestFor,
     eachText,
     renderHtml,
@@ -960,8 +964,8 @@ export function startServer(
       fallback = null;
     },
     finish,
+    runAfter,
     baseHead,
-    sendDocument,
     pathTag,
   });
 

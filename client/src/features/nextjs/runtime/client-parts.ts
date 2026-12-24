@@ -17,6 +17,7 @@ import {
   readRedirect,
   redirectError,
   reviveError,
+  searchBailout,
 } from "./errors";
 import type { JsxRuntime, ReactLib } from "./libs";
 import { asModule, type ModuleExports } from "./modules";
@@ -31,6 +32,8 @@ export interface RouterState {
   url: string;
   params: Params;
   segs: PayloadSegment[];
+  /** 前もって作っている画面か。URLの?より後ろは、開かれるまで決まらない */
+  isPrerender?: boolean;
 }
 
 export const stateOf = (payload: RoutePayload, prev?: RouterState): RouterState => ({
@@ -422,7 +425,8 @@ export function createClientParts(env: ClientEnv) {
     },
     usePathname: () => pathOf(useRouterState().url),
     useSearchParams: () => {
-      const { url } = useRouterState();
+      const { url, isPrerender } = useRouterState();
+      if (isPrerender) throw searchBailout();
       return React.useMemo(() => new URLSearchParams(searchOf(url)), [url]);
     },
     useParams: () => useRouterState().params,

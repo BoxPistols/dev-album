@@ -308,10 +308,29 @@ export const PROBLEMS = {
   ),
   "static-params": entry(
     "server",
-    (route) =>
-      `A required parameter was not provided as a string in generateStaticParams for ${route}`,
+    (detail) => `A required parameter ${detail}`,
     () =>
       'generateStaticParamsは、[{ slug: "hello" }]のように、フォルダの[…]と同じ名前を持つオブジェクトの配列を返します。',
+  ),
+  "empty-static-params": entry(
+    "server",
+    () =>
+      "When using Cache Components, all `generateStaticParams` functions must return at least one result.",
+    () =>
+      "Cache Componentsを使うときは、generateStaticParamsが空の配列を返せません。代表のURLを1つ以上返します。",
+  ),
+  "static-to-dynamic": entry(
+    "server",
+    (detail) => `Page changed from static to dynamic at runtime ${detail}`,
+    () =>
+      'generateStaticParamsを書いたページは、作り置きの画面として扱われます。cookies()のような毎回変わる物を使うなら、generateStaticParamsを外すか、export const dynamic = "force-dynamic"を書きます。',
+  ),
+  "search-suspense": entry(
+    "server",
+    (route) =>
+      `useSearchParams() should be wrapped in a suspense boundary at page "${route}".`,
+    () =>
+      "URLの?より後ろは、開かれるまで決まりません。useSearchParamsを使う部品を<Suspense fallback={…}>で囲むと、そこだけをブラウザで作ります。",
   ),
   // ---- ブラウザで動かしたとき ----
   "async-client": entry(

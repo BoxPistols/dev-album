@@ -221,7 +221,9 @@ export function startBrowser(
       if (isOutside(target) || hops === MAX_REDIRECTS) return { payload: null, url: target };
       return load(target, via, keep, hops + 1);
     }
-    return { payload: contentType === "text/x-component" ? await readTree(stream.flight) : null, url };
+    const payload = contentType === "text/x-component" ? await readTree(stream.flight) : null;
+    // 作り置きの画面に入っているのは、作ったときのURL。?より後ろは、いま開いたURLにしか無い
+    return { payload: payload && { ...payload, u: url }, url };
   }
 
   const isOutside = (url: string) => /^[a-z]+:/i.test(url);
@@ -575,7 +577,7 @@ export function startBrowser(
     // 返ってくる物のthenは次の約束を返さないので、つなげずにawaitで受け取る
     const payload = await readTree(page.flight);
     if (!payload) return;
-    state = stateOf(payload);
+    state = { ...stateOf(payload), url: config.url };
     history.set(entry, { state, status: documentStatus });
     const initial = state;
     const Root = () => {

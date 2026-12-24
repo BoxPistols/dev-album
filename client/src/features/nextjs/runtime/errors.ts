@@ -26,6 +26,12 @@ export const httpError = (status: 401 | 403 | 404) =>
     `NEXT_HTTP_ERROR_FALLBACK;${status}`,
   );
 
+/** 前もって作る画面で、useSearchParamsを使った所に付ける目印。そこだけをブラウザで作る */
+export const SEARCH_BAILOUT = "BAILOUT_TO_CLIENT_SIDE_RENDERING";
+
+export const searchBailout = () =>
+  withDigest("Bail out to client-side rendering: useSearchParams()", SEARCH_BAILOUT);
+
 export function readRedirect(
   digest: string,
 ): { type: RedirectType; url: string; status: number } | null {

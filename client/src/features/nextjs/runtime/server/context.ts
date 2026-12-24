@@ -52,6 +52,8 @@ export interface RequestState {
   quiet: boolean;
   /** 前もって作るときに、動的な物を待たせたままにするか */
   holdDynamic: boolean;
+  /** 前もって作るときに、まだ値の決まらない動的な区切りの名前 */
+  openParams: readonly string[];
   /** 始まったときの、プロジェクトのバージョン。書き換える前のコードの結果を、あとの結果に混ぜないために使う */
   generation: number;
   /** afterに渡された処理 */
