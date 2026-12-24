@@ -237,8 +237,9 @@ export function startBrowser(
   function commit(payload: RoutePayload, move: Move, also?: () => void): void {
     const status = payload.s;
     if (move) {
+      const from = entry;
       entry = nextId();
-      post({ type: "moved", url: payload.u, replace: move === "replace", entry, status });
+      post({ type: "moved", url: payload.u, replace: move === "replace", from, entry, status });
     } else post({ type: "status", status });
     // 移動を始めたときに注意が消えているので、次の画面でもう一度知らせる
     layer.forgetReported();

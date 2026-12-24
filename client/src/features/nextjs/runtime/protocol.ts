@@ -100,7 +100,7 @@ export type FromPage =
   /** ページを丸ごと読み込み直す */
   | { type: "load"; url: string; replace?: boolean }
   /** 画面を読み込み直さずにURLが変わった */
-  | { type: "moved"; url: string; replace: boolean; entry: string; status: number }
+  | { type: "moved"; url: string; replace: boolean; from: string; entry: string; status: number }
   | { type: "history"; delta: number }
   | { type: "status"; status: number }
   | { type: "hydrated" }

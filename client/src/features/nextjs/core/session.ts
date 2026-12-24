@@ -132,6 +132,8 @@ export class LabSession {
   private waiting: (() => void) | null = null;
   /** サーバーへ送って、まだ設定の知らせが届いていないコードの数 */
   private configuring = 0;
+  /** いまのサーバーへ送ったコードの数 */
+  private projects = 0;
   /** ビルドしているファイルと、その番号。ビルドしていなければnull */
   private building: { id: number; files: LabState["files"] } | null = null;
   private history: HistoryEntry[] = [];
@@ -193,6 +195,11 @@ export class LabSession {
     if (!same) this.set({ problems: [...problems, problem] });
   }
 
+  /** 動かして見つかった間違いを足す。組み立てられないコードの間は、前のコードが動いているので、いまのコードの間違いに混ぜない */
+  private addRuntimeProblem(problem: Problem): void {
+    if (this.running === this.app) this.addProblem(problem);
+  }
+
   /** 画面を作り直すリクエストを送るときと、履歴で戻る・進むとき、前の画面で起きた間違いを片付ける。作り直した画面でも起きれば、返事といっしょにまた届く */
   private forgetProblems(via: RequestVia): void {
     if (via !== "navigation" && via !== "action") return;
@@ -227,8 +234,8 @@ export class LabSession {
   private compile(files: Readonly<Record<string, string>>): boolean {
     this.app = compileProject(withAssets(files, this.sample));
     const { modules, problems } = this.app;
-    // 読み取れないファイルがあると、どちらで動くかを決められない。画面は前のコードで動くので、印も前のままにする
-    const unread = problems.some(({ code }) => code === "syntax" || code === "jsx-close");
+    // 読み取れないファイルや、見つからないimportがあると、どちらで動くかを決められない。画面は前のコードで動くので、印も前のままにする
+    const unread = problems.some(({ code }) => code === "syntax" || code === "jsx-close" || code === "module-not-found");
     this.set({ problems, stale: true, ...(!unread && { places: placesOf(this.app) }) });
     if (modules.length === 0 || problems.some((problem) => !problem.warning)) return false;
     this.running = this.app;
@@ -245,6 +252,7 @@ export class LabSession {
     };
     this.config = null;
     this.configuring++;
+    this.projects++;
     this.send({ type: "project", config });
   }
 
@@ -275,6 +283,7 @@ export class LabSession {
   // ---- サーバー ----
   private openServer(): void {
     this.server = this.deps.openServer((message) => this.fromServer(message));
+    this.projects = 0;
     this.lastPong = performance.now();
     this.timer = setInterval(() => this.watch(), PING_EVERY);
     // 新しいサーバーの時計は進んでいないので、表示している分をはじめに渡す
@@ -288,28 +297,43 @@ export class LabSession {
 
   /** 終わらない処理で返事が無くなったら、サーバーを作り直す */
   private watch(): void {
-    if (this.pending.size === 0 && !this.waiting && !this.building) {
+    if (this.pending.size === 0 && !this.waiting && !this.building && this.configuring === 0) {
       this.lastPong = performance.now();
       return;
     }
     this.send({ type: "ping", id: ++this.count });
-    if (performance.now() - this.lastPong >= HANG_AFTER) this.crash("server-hang");
+    if (performance.now() - this.lastPong < HANG_AFTER) return;
+    // まだ読まれていない書き換えがあれば、止まったのは前のコード。新しいサーバーで、書き換えたコードを動かす
+    if (this.configuring > 0 && this.projects > 1) this.restart();
+    else this.crash("server-hang");
   }
 
-  /** サーバーを止める。次に書き換えるか、開き直したときに、新しく始める */
-  private crash(code: ProblemCode): void {
+  private closeServer(): void {
     this.server?.close();
     clearInterval(this.timer);
     this.server = null;
     this.configuring = 0;
     const cut = [...this.pending.keys()];
     this.pending.clear();
-    this.waiting = null;
-    this.building = null;
-    this.set({ loading: false });
-    this.addProblem(makeProblem(code));
     // もう返事は届かないので、画面で待っているfetchやServer Actionを終わらせる
     for (const id of cut) this.toPage({ type: "failed", id });
+  }
+
+  /** サーバーを止める。次に書き換えるか、開き直したときに、新しく始める */
+  private crash(code: ProblemCode): void {
+    this.waiting = null;
+    this.building = null;
+    this.addProblem(makeProblem(code));
+    this.closeServer();
+    this.set({ loading: false });
+  }
+
+  /** サーバーを作り直し、待っているページの読み込みとビルドを続ける */
+  private restart(): void {
+    this.closeServer();
+    this.push();
+    if (this.building) this.send({ type: "build", id: this.building.id });
+    this.set({ loading: this.isWaiting });
   }
 
   /** 開き直す前のページや、始め直す前のビルドの返事か。ブラウザは、やめたリクエストのCookieも中身も使わない */
@@ -362,8 +386,7 @@ export class LabSession {
         });
         break;
       case "problem":
-        // 組み立てられないコードの間は、前のコードで起きた間違いを、いまのコードの間違いに混ぜない
-        if (this.running === this.app) this.addProblem(message.problem);
+        this.addRuntimeProblem(message.problem);
         break;
       case "api": {
         // 返事を待つ間にサーバーを作り直しても、番号は同じ所から始まる。頼んだサーバーにだけ返す
@@ -597,6 +620,8 @@ export class LabSession {
         else this.load(message.url, { replace: message.replace });
         break;
       case "moved": {
+        // 「戻る」を押したのと同時に、画面が移り終えていた分。画面も、このあとで戻る
+        if (message.from !== this.history[this.at]?.id) break;
         const entry: HistoryEntry = { id: message.entry, url: message.url, document: this.document };
         if (message.replace) this.history[this.at] = entry;
         else {
@@ -645,7 +670,7 @@ export class LabSession {
         this.set({ clicks: [...state.clicks, { text: message.text, hydrated: message.hydrated }].slice(-100) });
         break;
       case "problem":
-        this.addProblem(message.problem);
+        this.addRuntimeProblem(message.problem);
         break;
       case "console":
         this.note("console", message.text);

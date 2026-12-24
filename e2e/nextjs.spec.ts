@@ -188,6 +188,25 @@ test("間違いは、ファイルと行番号・直し方・英語の原文で�
   await expect(box.getByText("/ を開きました（200）")).toBeVisible();
 });
 
+test("終わらない処理は、止まるのを待つ間に直しても、直したコードの画面が開く", async ({ page }) => {
+  const lab = await openLab(page, ROUTING, ROUTING_FOLDERS);
+  const { box, frame } = lab;
+  const heading = (name: string) => frame.getByRole("heading", { name });
+  const code = (step: string, title: string) =>
+    `export default function Home() {\n  let i = 0;\n  while (i < 3) {${step}}\n  return <h1>${title}</h1>;\n}\n`;
+  await expect(heading("まちの本屋")).toBeVisible();
+  await editor(lab).fill(code("", "止まる"));
+  await page.waitForTimeout(2000);
+  await editor(lab).fill(code(" i++; ", "直した"));
+  await expect(heading("直した")).toBeVisible({ timeout: 10_000 });
+  await expect(box.getByText("The server did not respond.")).toHaveCount(0);
+  // 直さなければ、止めて知らせる
+  await editor(lab).fill(code("", "止まる"));
+  await expect(box.getByText("The server did not respond.")).toBeVisible({ timeout: 10_000 });
+  await editor(lab).fill(code(" i++; ", "もう一度直した"));
+  await expect(heading("もう一度直した")).toBeVisible();
+});
+
 test("Tailwindの}の閉じ忘れを、ファイルと行番号で知らせ、直すと消える", async ({ page }) => {
   const lab = await openLab(page, "/react/nextjs-css/tailwind-mui", TAILWIND_THEME);
   const { box, frame } = lab;
