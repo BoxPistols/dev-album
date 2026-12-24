@@ -17,10 +17,13 @@ body{padding:36px 20px 20px;}
 .stage-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);}
 `;
 
-/** 白い背景を前提に書かれたCSSの問題で、暗いテーマのときも文字が読めるようにする */
+/**
+ * 白い背景を前提に書かれたCSSの問題で、暗いテーマのときも文字が読めるようにする。
+ * 枠の地はテーマに合わせたまま、見本だけを明るい台紙に載せる
+ */
 const LIGHT_CSS = `${BASE_CSS}
-:root{--text:#1f2937;--text-muted:#4b5563;--border:#d1d5db;--bg:#fff;--bg-muted:#f3f4f6;}
-body{background:#f8fafc;color:#1f2937;}
+#root,.stage-light body{--text:#1f2937;--text-muted:#4b5563;--border:#d1d5db;--bg:#fff;--bg-muted:#f3f4f6;background:#f8fafc;color:#1f2937;}
+#root{padding:16px;border-radius:8px;}
 `;
 
 /**
@@ -34,11 +37,12 @@ function WidthFrame({ width, height, children }) {
   const [scale, setScale] = React.useState(1);
   React.useEffect(() => {
     const doc = ref.current.contentDocument;
+    doc.documentElement.className = 'stage-light';
     const box = doc.createElement('div');
     doc.body.appendChild(box);
     setRoot(box);
     // 縮めすぎると文字が読めないので、6割までにして、はみ出す分は横にスクロールさせる
-    const fit = () => setScale(Math.max(0.6, Math.min(1, (document.body.clientWidth - 42) / width)));
+    const fit = () => setScale(Math.max(0.6, Math.min(1, (ref.current.closest('figure').clientWidth - 2) / width)));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
