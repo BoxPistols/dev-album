@@ -628,7 +628,7 @@ if (import.meta.env.DEV) {
                 </thead>
                 <tbody className="text-muted-foreground">
                   <tr className="border-b border-border/50">
-                    <td className="py-2 px-4"><code className="text-blue-700 dark:text-blue-400 font-bold">GET</code></td>
+                    <td className="py-2 px-4"><code className="text-blue-700 dark:text-blue-300 font-bold">GET</code></td>
                     <td className="py-2 px-4"><code>/users</code></td>
                     <td className="py-2 px-4">一覧取得</td>
                   </tr>
@@ -638,7 +638,7 @@ if (import.meta.env.DEV) {
                     <td className="py-2 px-4">新規作成</td>
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="py-2 px-4"><code className="text-blue-700 dark:text-blue-400 font-bold">GET</code></td>
+                    <td className="py-2 px-4"><code className="text-blue-700 dark:text-blue-300 font-bold">GET</code></td>
                     <td className="py-2 px-4"><code>/users/&#123;id&#125;</code></td>
                     <td className="py-2 px-4">個別取得</td>
                   </tr>
@@ -653,7 +653,7 @@ if (import.meta.env.DEV) {
                     <td className="py-2 px-4">部分更新（名前だけ変更など）</td>
                   </tr>
                   <tr>
-                    <td className="py-2 px-4"><code className="text-red-700 dark:text-red-400 font-bold">DELETE</code></td>
+                    <td className="py-2 px-4"><code className="text-red-700 dark:text-red-300 font-bold">DELETE</code></td>
                     <td className="py-2 px-4"><code>/users/&#123;id&#125;</code></td>
                     <td className="py-2 px-4">削除</td>
                   </tr>

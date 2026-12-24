@@ -59,7 +59,7 @@ export default function DesignCodeSync() {
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
                     F
                   </div>
                   <span className="text-lg font-bold text-foreground">
@@ -79,15 +79,15 @@ export default function DesignCodeSync() {
                 </p>
                 <div className="space-y-1.5 text-sm text-foreground/80">
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-300">&#9679;</span>
                     <span>デザインシステムが先にある場合</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-300">&#9679;</span>
                     <span>ブランドカラーやタイポグラフィの一括管理</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-700 dark:text-blue-400">&#9679;</span>
+                    <span className="text-blue-700 dark:text-blue-300">&#9679;</span>
                     <span>複数プロジェクトへのトークン配布</span>
                   </div>
                 </div>
@@ -101,7 +101,7 @@ export default function DesignCodeSync() {
                   <span className="text-lg font-bold text-foreground">
                     &#8594;
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
                     F
                   </div>
                 </div>
@@ -1068,7 +1068,7 @@ jobs:
                   <tbody className="text-foreground/80">
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">色コードの手動コピー</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         タイプミスで微妙な色ズレが発生
                       </td>
                       <td className="py-3 px-4">
@@ -1077,14 +1077,14 @@ jobs:
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">フォントサイズの目視確認</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         14px と 16px の差に気付かない
                       </td>
                       <td className="py-3 px-4">Design Tokens + CSS 変数</td>
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">スペーシングの計算</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         余白の不一致が蓄積する
                       </td>
                       <td className="py-3 px-4">
@@ -1093,14 +1093,14 @@ jobs:
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">スクリーンショットの共有</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         古い画像が参照される
                       </td>
                       <td className="py-3 px-4">generate_figma_design</td>
                     </tr>
                     <tr className="border-b border-border/50">
                       <td className="py-3 px-4">UI 差分の目視レビュー</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         見落としが発生する
                       </td>
                       <td className="py-3 px-4">
@@ -1109,7 +1109,7 @@ jobs:
                     </tr>
                     <tr>
                       <td className="py-3 px-4">ダークモード対応の手動確認</td>
-                      <td className="py-3 px-4 text-red-700 dark:text-red-400">
+                      <td className="py-3 px-4 text-red-700 dark:text-red-300">
                         Light だけ確認して Dark が壊れる
                       </td>
                       <td className="py-3 px-4">

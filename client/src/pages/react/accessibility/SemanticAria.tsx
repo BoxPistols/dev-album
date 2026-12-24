@@ -692,7 +692,7 @@ function SearchResults({ results }: { results: Item[] }) {
                   <tr className="border-b border-border">
                     <td className="p-3"><code className="bg-muted px-1.5 py-0.5 rounded">tabindex="1+"</code></td>
                     <td className="p-3">指定した数値の順番でフォーカスが移動</td>
-                    <td className="p-3 font-semibold text-red-700 dark:text-red-400">使用禁止。DOM の自然な順序が壊れ、混乱を招く</td>
+                    <td className="p-3 font-semibold text-red-700 dark:text-red-300">使用禁止。DOM の自然な順序が壊れ、混乱を招く</td>
                   </tr>
                 </tbody>
               </table>

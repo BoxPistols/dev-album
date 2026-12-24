@@ -411,12 +411,12 @@ export default function Page() {
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-3 px-4 font-mono">Function</td>
-                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-400">NG</td>
+                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-300">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`onClick={() => {}}`}</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-4 font-mono">Class インスタンス</td>
-                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-400">NG</td>
+                    <td className="py-3 px-4 text-red-700 font-semibold dark:text-red-300">NG</td>
                     <td className="py-3 px-4 font-mono text-xs">{`user={new User()}`}</td>
                   </tr>
                 </tbody>

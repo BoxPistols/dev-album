@@ -568,6 +568,21 @@ describe("文字だけに付けた色", () => {
     });
     expect([...new Set(found)]).toEqual([]);
   });
+
+  it("暗いテーマの文字色が、いちばん明るい地（Draculaのカード）でも4.5:1に届く", () => {
+    const card = parseHex(tokensFor("dracula", null).card);
+    const found = classLists.flatMap(({ file, classes }) => {
+      if (classes.some((name) => name.startsWith("dark:bg-"))) return [];
+      return classes.flatMap((name) => {
+        const [, shade] = /^dark:text-([a-z]+-[1-9]00)$/.exec(name) ?? [];
+        const rgb = shade && TAILWIND_PALETTE_RGB[shade];
+        return rgb && contrast(rgb, card) < AA_MIN
+          ? [`${name}  ${file.replace(/.*client\//, "client/")}`]
+          : [];
+      });
+    });
+    expect([...new Set(found)]).toEqual([]);
+  });
 });
 
 // ManualGlyph のバッジ地色

@@ -95,7 +95,7 @@ export default function Components() {
             <div className="space-y-3 mb-6">
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-blue-700 dark:text-blue-400 font-bold text-xs">Atom</span>
+                  <span className="text-blue-700 dark:text-blue-300 font-bold text-xs">Atom</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">最小単位（Atoms）</h4>
@@ -111,7 +111,7 @@ export default function Components() {
               </div>
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-indigo-700 dark:text-indigo-400 font-bold text-xs">Mol</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 font-bold text-xs">Mol</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">組み合わせ（Molecules）</h4>
@@ -126,7 +126,7 @@ export default function Components() {
               </div>
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-violet-700 dark:text-violet-400 font-bold text-xs">Org</span>
+                  <span className="text-violet-700 dark:text-violet-300 font-bold text-xs">Org</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">セクション（Organisms）</h4>
@@ -401,7 +401,7 @@ function App() {
             <div className="space-y-4 mb-6">
               <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card">
                 <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-blue-700 dark:text-blue-400 text-xs font-bold">1</span>
+                  <span className="text-blue-700 dark:text-blue-300 text-xs font-bold">1</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">1ファイル1コンポーネント</h4>
@@ -413,7 +413,7 @@ function App() {
               </div>
               <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card">
                 <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-indigo-700 dark:text-indigo-400 text-xs font-bold">2</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 text-xs font-bold">2</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">PascalCase（パスカルケース）で命名</h4>
@@ -426,7 +426,7 @@ function App() {
               </div>
               <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card">
                 <div className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-violet-700 dark:text-violet-400 text-xs font-bold">3</span>
+                  <span className="text-violet-700 dark:text-violet-300 text-xs font-bold">3</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">components フォルダにまとめる</h4>

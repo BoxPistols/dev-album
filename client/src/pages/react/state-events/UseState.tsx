@@ -270,7 +270,7 @@ function App() {
                       <p>arr.push(4)</p>
                       <p>setItems(arr)</p>
                     </div>
-                    <p className="text-xs text-red-700 dark:text-red-400 mt-2">
+                    <p className="text-xs text-red-700 dark:text-red-300 mt-2">
                       同じ参照 → React は「変更なし」と判断 → 再描画されない
                     </p>
                   </div>
@@ -406,7 +406,7 @@ function TodoApp() {
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left p-3 text-foreground font-bold">操作</th>
-                    <th className="text-left p-3 text-red-700 dark:text-red-400 font-bold">NG（直接変更）</th>
+                    <th className="text-left p-3 text-red-700 dark:text-red-300 font-bold">NG（直接変更）</th>
                     <th className="text-left p-3 text-green-700 dark:text-green-400 font-bold">OK（新しい配列）</th>
                   </tr>
                 </thead>

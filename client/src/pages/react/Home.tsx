@@ -584,7 +584,7 @@ export default function Home() {
           <CurriculumPart
             partLabel="第3部"
             partTitle="Storybook（STEP 57-62）"
-            partColor="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400"
+            partColor="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300"
             items={curriculumPart3}
           />
 

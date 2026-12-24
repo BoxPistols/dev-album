@@ -103,7 +103,7 @@ function Greeting({ name }: { name: string }) {
 
                 {/* 注意 */}
                 <div className="flex justify-center mt-2">
-                  <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
+                  <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
                     <span className="text-2xl">✕</span>
                     <span className="text-sm font-semibold">子から親へは直接渡せない</span>
                     <span className="text-2xl">↑</span>

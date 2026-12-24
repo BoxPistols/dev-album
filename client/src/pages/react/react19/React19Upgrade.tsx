@@ -300,7 +300,7 @@ class NewFormClass extends React.Component {
                 <tbody className="text-muted-foreground">
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">PropTypes</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2">TypeScript の型定義</td>
                   </tr>
                   <tr>
@@ -310,37 +310,37 @@ class NewFormClass extends React.Component {
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">Legacy Context</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">createContext</code> + <code className="text-sm">useContext</code></td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">String Refs</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">useRef</code> / <code className="text-sm">createRef</code></td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">findDOMNode</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2">ref を使用</td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">ReactDOM.render</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">createRoot().render()</code></td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">ReactDOM.hydrate</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">hydrateRoot()</code></td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">unmountComponentAtNode</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">root.unmount()</code></td>
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">react-dom/test-utils</code></td>
-                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-400">削除</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2"><code className="text-sm">act</code> は react から import</td>
                   </tr>
                   <tr>

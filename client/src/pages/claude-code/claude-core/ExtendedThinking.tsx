@@ -41,7 +41,7 @@ export default function ExtendedThinking() {
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-3 h-3 rounded-full bg-[var(--claude-primary)]" />
                   <h4 className="font-bold">Opus</h4>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">高性能</span>
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">高性能</span>
                 </div>
                 <p className="text-sm text-muted-foreground mb-2">
                   高い推論能力。複雑なアーキテクチャ設計、大規模リファクタリング、難解なバグの調査に適する。Pro / Max / Ultra / Team・APIでは既定モデル（2026年12月時点でOpus 5.6）。Enterpriseの既定はOpus 5.5で、Opus 5.6を選ぶには組織の許可が必要。
@@ -52,7 +52,7 @@ export default function ExtendedThinking() {
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-3 h-3 rounded-full bg-blue-500" />
                   <h4 className="font-bold">Sonnet</h4>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">バランス型</span>
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">バランス型</span>
                 </div>
                 <p className="text-sm text-muted-foreground mb-2">
                   速度とコストのバランスに優れる。日常的なコーディング、機能追加、テスト作成に最適。
@@ -93,8 +93,8 @@ export default function ExtendedThinking() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
                 { level: 'low', desc: '最小限の推論。短く影響範囲が限定されたタスク向き。', box: 'border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/20', name: 'text-emerald-700 dark:text-emerald-400' },
-                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', box: 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/20', name: 'text-blue-700 dark:text-blue-400' },
-                { level: 'high', desc: '多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', box: 'border-purple-200 dark:border-purple-900 bg-purple-50 dark:bg-purple-950/20', name: 'text-purple-700 dark:text-purple-400' },
+                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。既定がより高いモデルではトークンを抑える用途。', box: 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/20', name: 'text-blue-700 dark:text-blue-300' },
+                { level: 'high', desc: '多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。トークン消費と知能のバランス。', box: 'border-purple-200 dark:border-purple-900 bg-purple-50 dark:bg-purple-950/20', name: 'text-purple-700 dark:text-purple-300' },
               ].map(item => (
                 <div key={item.level} className={`p-4 rounded-xl border ${item.box}`}>
                   <div className="flex items-center gap-2 mb-2">

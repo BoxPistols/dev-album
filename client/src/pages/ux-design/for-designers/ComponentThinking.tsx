@@ -64,7 +64,7 @@ export default function ComponentThinking() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">
-                <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-3">
+                <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                   コピー運用 — 5 画面 × 1 個ずつ修正
                 </p>
                 <div className="space-y-2 mb-3">
@@ -339,7 +339,7 @@ export default function ComponentThinking() {
             </div>
 
             <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5 mb-6">
-              <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-3">
+              <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                 軸を混ぜると破綻する
               </p>
               <p className="text-sm text-foreground/80 leading-relaxed mb-3">

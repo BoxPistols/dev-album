@@ -315,7 +315,7 @@ export default function UsabilityTesting() {
               <div className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                    <span className="text-red-700 dark:text-red-400 font-bold text-sm">ER</span>
+                    <span className="text-red-700 dark:text-red-300 font-bold text-sm">ER</span>
                   </div>
                   <h3 className="font-semibold text-foreground text-sm">エラー率</h3>
                 </div>
@@ -328,7 +328,7 @@ export default function UsabilityTesting() {
               <div className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <span className="text-blue-700 dark:text-blue-400 font-bold text-sm">TT</span>
+                    <span className="text-blue-700 dark:text-blue-300 font-bold text-sm">TT</span>
                   </div>
                   <h3 className="font-semibold text-foreground text-sm">所要時間</h3>
                 </div>
@@ -341,7 +341,7 @@ export default function UsabilityTesting() {
               <div className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                    <span className="text-purple-700 dark:text-purple-400 font-bold text-sm">NPS</span>
+                    <span className="text-purple-700 dark:text-purple-300 font-bold text-sm">NPS</span>
                   </div>
                   <h3 className="font-semibold text-foreground text-sm">NPS（推奨度）</h3>
                 </div>

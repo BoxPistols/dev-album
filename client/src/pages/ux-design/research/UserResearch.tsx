@@ -254,7 +254,7 @@ export default function UserResearch() {
                         className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${
                           method.category === '定性'
                             ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                            : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
                         }`}
                       >
                         {method.category}
@@ -308,7 +308,7 @@ export default function UserResearch() {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <XCircle size={14} className="text-red-500" />
-                            <span className="text-xs font-bold text-red-700 dark:text-red-400">NG</span>
+                            <span className="text-xs font-bold text-red-700 dark:text-red-300">NG</span>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-muted-foreground">{item.bad}</td>

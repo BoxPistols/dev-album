@@ -266,7 +266,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
             </p>
             <div className="space-y-4">
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">Kitchen Sink セッション</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">Kitchen Sink セッション</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   1つのセッションに無関係な複数のタスクを詰め込むこと。コンテキストが混在し、精度が低下します。
                 </p>
@@ -275,7 +275,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">過剰修正（Over-correcting）</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">過剰修正（Over-correcting）</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   Claudeの出力が不満な場合に、細かい修正指示を何度も繰り返すこと。コンテキストを浪費し、結果的に品質も劣化します。
                 </p>
@@ -284,7 +284,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">膨張した CLAUDE.md</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">膨張した CLAUDE.md</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   CLAUDE.md にあらゆる情報を詰め込むこと。毎回のプロンプトに含まれるため、トークンコストが増加し、重要な指示が埋もれます。
                 </p>
@@ -293,7 +293,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">曖昧な指示</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">曖昧な指示</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   「いい感じにして」「きれいにして」のような抽象的な指示。Claude Code は具体的な基準がないと独自の判断で広範な変更を行う可能性があります。
                 </p>

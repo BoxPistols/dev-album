@@ -64,7 +64,7 @@ export default function SpecDrivenDev() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <h4 className="font-bold text-sm mb-3 text-red-700 dark:text-red-400">TDD（テスト駆動開発）</h4>
+                <h4 className="font-bold text-sm mb-3 text-red-700 dark:text-red-300">TDD（テスト駆動開発）</h4>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li>1. テストコードを書く</li>
                   <li>2. テストが失敗することを確認</li>

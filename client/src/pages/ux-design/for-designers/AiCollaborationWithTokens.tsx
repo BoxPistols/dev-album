@@ -63,7 +63,7 @@ export default function AiCollaborationWithTokens() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">
-                <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-3">
+                <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                   「青っぽくしてください」— 4 回頼んだ結果
                 </p>
                 <div className="flex items-center gap-3 mb-3">
@@ -162,7 +162,7 @@ export default function AiCollaborationWithTokens() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
                   <div className="p-4">
-                    <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-2">
+                    <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-2">
                       Before
                     </p>
                     <p className="text-sm text-foreground/80 leading-relaxed">
@@ -190,7 +190,7 @@ export default function AiCollaborationWithTokens() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
                   <div className="p-4">
-                    <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-2">
+                    <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-2">
                       Before
                     </p>
                     <p className="text-sm text-foreground/80 leading-relaxed">
@@ -217,7 +217,7 @@ export default function AiCollaborationWithTokens() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
                   <div className="p-4">
-                    <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-2">
+                    <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-2">
                       Before
                     </p>
                     <p className="text-sm text-foreground/80 leading-relaxed">
@@ -269,25 +269,25 @@ export default function AiCollaborationWithTokens() {
                   </p>
                   <ul className="space-y-2 text-sm text-foreground/80">
                     <li className="flex items-start gap-2">
-                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-400">
+                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-300">
                         &#8226;
                       </span>
                       <span>「青っぽい」はどの色コードか（無数の候補）</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-400">
+                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-300">
                         &#8226;
                       </span>
                       <span>ボタンの角丸・余白・文字サイズはいくつか</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-400">
+                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-300">
                         &#8226;
                       </span>
                       <span>既存の部品を使うべきか、新しく作るべきか</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-400">
+                      <span className="text-red-700 mt-1 flex-shrink-0 dark:text-red-300">
                         &#8226;
                       </span>
                       <span>ダークモードのときにどうするか</span>

@@ -1002,23 +1002,23 @@ function Card({ children }) {
                 <h3 className="text-lg font-semibold text-foreground mb-3">他のアプローチが良い場合</h3>
                 <ul className="space-y-2 text-foreground/80 text-sm">
                   <li className="flex items-start gap-2">
-                    <span className="text-red-700 mt-0.5 dark:text-red-400">&#10007;</span>
+                    <span className="text-red-700 mt-0.5 dark:text-red-300">&#10007;</span>
                     <span>パフォーマンスが最優先</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-700 mt-0.5 dark:text-red-400">&#10007;</span>
+                    <span className="text-red-700 mt-0.5 dark:text-red-300">&#10007;</span>
                     <span>Next.js App Router（Server Components）がメイン</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-700 mt-0.5 dark:text-red-400">&#10007;</span>
+                    <span className="text-red-700 mt-0.5 dark:text-red-300">&#10007;</span>
                     <span>バンドルサイズを極力抑えたい</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-700 mt-0.5 dark:text-red-400">&#10007;</span>
+                    <span className="text-red-700 mt-0.5 dark:text-red-300">&#10007;</span>
                     <span>デザイナーが直接 CSS を編集する体制</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-700 mt-0.5 dark:text-red-400">&#10007;</span>
+                    <span className="text-red-700 mt-0.5 dark:text-red-300">&#10007;</span>
                     <span>スタイルが静的でほとんど変化しない</span>
                   </li>
                 </ul>

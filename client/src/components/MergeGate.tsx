@@ -62,7 +62,7 @@ export default function MergeGate({ conditions, caption }: MergeGateProps) {
                 className={`ml-auto text-xs font-bold ${
                   c.met
                     ? "text-emerald-700 dark:text-emerald-400"
-                    : "text-red-700 dark:text-red-400"
+                    : "text-red-700 dark:text-red-300"
                 }`}
               >
                 {c.met ? "満たす" : "未達"}

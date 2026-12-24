@@ -126,7 +126,7 @@ $('#notification-list').append('<li>' + message + '</li>');
             <div className="grid md:grid-cols-3 gap-4 mb-6">
               <div className="rounded-xl border border-border bg-card p-5">
                 <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center mb-3">
-                  <span className="text-blue-700 dark:text-blue-400 text-lg font-bold">1</span>
+                  <span className="text-blue-700 dark:text-blue-300 text-lg font-bold">1</span>
                 </div>
                 <h4 className="font-bold text-foreground mb-2 text-sm">コンポーネント指向</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -137,7 +137,7 @@ $('#notification-list').append('<li>' + message + '</li>');
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <div className="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center mb-3">
-                  <span className="text-indigo-700 dark:text-indigo-400 text-lg font-bold">2</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 text-lg font-bold">2</span>
                 </div>
                 <h4 className="font-bold text-foreground mb-2 text-sm">宣言的</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -148,7 +148,7 @@ $('#notification-list').append('<li>' + message + '</li>');
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <div className="w-10 h-10 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center mb-3">
-                  <span className="text-violet-700 dark:text-violet-400 text-lg font-bold">3</span>
+                  <span className="text-violet-700 dark:text-violet-300 text-lg font-bold">3</span>
                 </div>
                 <h4 className="font-bold text-foreground mb-2 text-sm">仮想 DOM</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -183,7 +183,7 @@ $('#notification-list').append('<li>' + message + '</li>');
                   <p>1. データが変わる</p>
                   <p>2. ページ全体、もしくは手動で指定した要素を更新</p>
                   <p>3. 不要な再描画が発生し、パフォーマンスが低下</p>
-                  <p className="mt-2 font-medium text-red-700 dark:text-red-400">
+                  <p className="mt-2 font-medium text-red-700 dark:text-red-300">
                     例えるなら: 1文字の誤字を直すために、原稿全体を印刷し直すようなもの
                   </p>
                 </div>
@@ -464,7 +464,7 @@ export default App`}
             <div className="space-y-4">
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-blue-700 dark:text-blue-400 font-bold text-sm">1</span>
+                  <span className="text-blue-700 dark:text-blue-300 font-bold text-sm">1</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">ブラウザが index.html を読み込む</h4>
@@ -478,7 +478,7 @@ export default App`}
               </div>
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-indigo-700 dark:text-indigo-400 font-bold text-sm">2</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 font-bold text-sm">2</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">main.tsx が実行される</h4>
@@ -492,7 +492,7 @@ export default App`}
               </div>
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-violet-700 dark:text-violet-400 font-bold text-sm">3</span>
+                  <span className="text-violet-700 dark:text-violet-300 font-bold text-sm">3</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">React が仮想 DOM を構築</h4>
@@ -506,7 +506,7 @@ export default App`}
               </div>
               <div className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center flex-shrink-0">
-                  <span className="text-purple-700 dark:text-purple-400 font-bold text-sm">4</span>
+                  <span className="text-purple-700 dark:text-purple-300 font-bold text-sm">4</span>
                 </div>
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">実際の DOM に反映</h4>

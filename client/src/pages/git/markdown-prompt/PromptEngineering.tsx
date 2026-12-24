@@ -233,7 +233,7 @@ export default function PromptEngineering() {
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-xs font-semibold text-destructive mb-3">× 曖昧な指示</p>
+                  <p className="text-xs font-semibold text-red-700 dark:text-red-300 mb-3">× 曖昧な指示</p>
                   <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4">
                     <p className="text-sm text-foreground font-mono">git push したらエラーが出ました。直してください。</p>
                   </div>
@@ -260,7 +260,7 @@ export default function PromptEngineering() {
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-xs font-semibold text-destructive mb-3">× 曖昧な指示</p>
+                  <p className="text-xs font-semibold text-red-700 dark:text-red-300 mb-3">× 曖昧な指示</p>
                   <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4">
                     <p className="text-sm text-foreground font-mono">README を書いてください。</p>
                   </div>
@@ -287,7 +287,7 @@ export default function PromptEngineering() {
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-xs font-semibold text-destructive mb-3">× 曖昧な指示</p>
+                  <p className="text-xs font-semibold text-red-700 dark:text-red-300 mb-3">× 曖昧な指示</p>
                   <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4">
                     <p className="text-sm text-foreground font-mono">コミットメッセージを考えてください。</p>
                   </div>

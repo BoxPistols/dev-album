@@ -200,7 +200,7 @@ export default function DevTestResults() {
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
               Failed
             </p>
-            <p className="text-3xl font-bold text-red-700 dark:text-red-400">
+            <p className="text-3xl font-bold text-red-700 dark:text-red-300">
               {failed}
             </p>
           </div>
@@ -214,7 +214,7 @@ export default function DevTestResults() {
                   ? "text-green-700 dark:text-green-400"
                   : parseFloat(passRate) >= 90
                     ? "text-amber-700 dark:text-amber-400"
-                    : "text-red-700 dark:text-red-400"
+                    : "text-red-700 dark:text-red-300"
               }`}
             >
               {passRate}%

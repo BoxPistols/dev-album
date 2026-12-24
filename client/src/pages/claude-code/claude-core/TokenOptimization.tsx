@@ -105,10 +105,10 @@ $ export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50`} language="bash" />
             <div className="space-y-3">
               {[
                 { level: 'low', desc: 'リネーム、typo修正など単純なタスク。高速・低コスト。', color: 'text-emerald-700 dark:text-emerald-400' },
-                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。', color: 'text-blue-700 dark:text-blue-400' },
-                { level: 'high', desc: 'トークン消費と知能のバランス。多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。', color: 'text-purple-700 dark:text-purple-400' },
+                { level: 'medium', desc: '範囲の明確な日常の実装向き。Fable 5.2 / Opus 5.5以降 / Sonnet 5.5以降 / Haiku 5.5の既定値。', color: 'text-blue-700 dark:text-blue-300' },
+                { level: 'high', desc: 'トークン消費と知能のバランス。多くのモデルの既定値（Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5はmediumが既定）。', color: 'text-purple-700 dark:text-purple-300' },
                 { level: 'xhigh', desc: 'より深い推論。Fable / Opus 4.7以降などで利用可能（Opus 4.6・Sonnet 4.6は非対応）。', color: 'text-amber-700 dark:text-amber-400' },
-                { level: 'max', desc: '最深推論（セッション限定）。過剰思考になりやすいため検証してから採用。', color: 'text-red-700 dark:text-red-400' },
+                { level: 'max', desc: '最深推論（セッション限定）。過剰思考になりやすいため検証してから採用。', color: 'text-red-700 dark:text-red-300' },
               ].map(item => (
                 <div key={item.level} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <code className={`font-bold text-sm min-w-[160px] ${item.color}`}>{item.level}</code>

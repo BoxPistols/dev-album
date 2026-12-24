@@ -330,7 +330,7 @@ export default function InformationArchitecture() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-0.5">
+                          <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-0.5">
                             Demerit
                           </p>
                           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -460,7 +460,7 @@ export default function InformationArchitecture() {
                       <p className="text-sm text-foreground">{principle.good}</p>
                     </div>
                     <div className="rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 px-3 py-2">
-                      <p className="text-xs font-bold text-red-700 dark:text-red-400 mb-0.5">
+                      <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-0.5">
                         Bad
                       </p>
                       <p className="text-sm text-foreground">{principle.bad}</p>
