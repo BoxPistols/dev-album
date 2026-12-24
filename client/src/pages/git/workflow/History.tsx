@@ -453,19 +453,19 @@ export default function HistoryWorkflow() {
 
             <div className="space-y-3">
               <div className="flex gap-3">
-                <span className="text-secondary font-bold">✓</span>
+                <span className="text-primary font-bold">✓</span>
                 <span className="text-muted-foreground">意図した変更が含まれているか</span>
               </div>
               <div className="flex gap-3">
-                <span className="text-secondary font-bold">✓</span>
+                <span className="text-primary font-bold">✓</span>
                 <span className="text-muted-foreground">不要な変更が含まれていないか</span>
               </div>
               <div className="flex gap-3">
-                <span className="text-secondary font-bold">✓</span>
+                <span className="text-primary font-bold">✓</span>
                 <span className="text-muted-foreground">コミットメッセージが適切か</span>
               </div>
               <div className="flex gap-3">
-                <span className="text-secondary font-bold">✓</span>
+                <span className="text-primary font-bold">✓</span>
                 <span className="text-muted-foreground">コードの品質は大丈夫か</span>
               </div>
             </div>

@@ -195,7 +195,7 @@ CMD ["claude", "-p", "--dangerously-skip-permissions", "コードを分析して
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">ネットワーク制限</h3>
                 <p className="text-sm text-muted-foreground">
-                  CI/CD 環境では必要に応じてネットワークアクセスを制限できます。Claude Code の API 通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs">api.anthropic.com</code>）のみを許可し、外部への意図しない通信を防止します。
+                  CI/CD環境では必要に応じてネットワークアクセスを制限できます。Claude CodeのAPI通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">api.anthropic.com</code>）のみを許可し、外部への意図しない通信を防止します。
                 </p>
               </div>
             </div>
@@ -208,7 +208,7 @@ CMD ["claude", "-p", "--dangerously-skip-permissions", "コードを分析して
               SDK によるプログラム的な利用
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Claude Agent SDK（TypeScript は <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs">@anthropic-ai/claude-agent-sdk</code>）を使うと、TypeScript / Python からプログラム的に Claude Code を呼び出せます。カスタムツールの定義やワークフローの構築が可能です。
+              Claude Agent SDK（TypeScriptは <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">@anthropic-ai/claude-agent-sdk</code>）を使うと、TypeScript / Pythonからプログラム的にClaude Codeを呼び出せます。カスタムツールの定義やワークフローの構築が可能です。
             </p>
 
             <div className="space-y-6">

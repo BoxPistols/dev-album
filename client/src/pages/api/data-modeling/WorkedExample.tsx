@@ -227,7 +227,7 @@ export default function WorkedExample() {
                     <li>name</li>
                   </ul>
                 </div>
-                <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 md:col-span-2">
+                <div className="rounded-xl border border-primary/30 bg-card p-5 md:col-span-2">
                   <p className="font-bold text-primary mb-2">
                     POST_TAGS（中間テーブル）
                   </p>

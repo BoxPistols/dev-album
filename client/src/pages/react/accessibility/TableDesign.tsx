@@ -211,7 +211,7 @@ export default function TableDesign() {
 
             <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-4">
               <h4 className="font-semibold text-red-800 dark:text-red-300 mb-3">ellipsis の問題点</h4>
-              <ul className="space-y-2 text-sm text-red-700 dark:text-red-400">
+              <ul className="space-y-2 text-sm text-red-700 dark:text-red-300">
                 <li><strong>情報の損失:</strong> ユーザーは切り詰められた部分を読むことができない。「東京都港区...」の先が住所の重要な部分かもしれない</li>
                 <li><strong>識別不能:</strong> 類似したデータが同じ切り詰め位置で切れると、どれがどれか区別できなくなる</li>
                 <li><strong>アクセシビリティ:</strong> スクリーンリーダーは CSS の ellipsis を無視し全文を読み上げるが、視覚的なユーザーは全文を確認できない</li>
@@ -981,7 +981,7 @@ export default function TableDesign() {
 
             <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-4">
               <h4 className="font-semibold text-red-800 dark:text-red-300 mb-3">入れ子テーブルが問題である理由</h4>
-              <ul className="space-y-2 text-sm text-red-700 dark:text-red-400">
+              <ul className="space-y-2 text-sm text-red-700 dark:text-red-300">
                 <li><strong>アクセシビリティの崩壊:</strong> スクリーンリーダーは入れ子テーブルの「どのヘッダーがどのデータに対応するか」を正しく伝えられない。ユーザーは構造を理解できず迷子になる</li>
                 <li><strong>認知負荷:</strong> 視覚的にも「テーブルの中のテーブル」は情報の階層を把握しにくい。特に入れ子が 2 段以上になると壊滅的</li>
                 <li><strong>レスポンシブ不可:</strong> 入れ子テーブルはどのレスポンシブ戦略（カード化、優先カラム、横スクロール）とも相性が悪い</li>

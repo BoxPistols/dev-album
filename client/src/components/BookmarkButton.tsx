@@ -15,7 +15,7 @@ export default function BookmarkButton() {
       onClick={() => toggle(location)}
       className={`rounded-full p-2 transition-colors ${
         active
-          ? 'text-amber-500 hover:text-amber-600'
+          ? 'text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300'
           : 'text-muted-foreground hover:text-foreground'
       }`}
       title={active ? 'ブックマークを解除' : 'このページをブックマーク'}

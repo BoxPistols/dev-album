@@ -141,9 +141,9 @@ export default function VisualDesign() {
                   <div className="rounded-lg bg-muted/50 p-3 border border-border">
                     <p className="text-xs font-bold text-muted-foreground mb-2">Before</p>
                     <div className="space-y-1.5 text-xs">
-                      <div className="bg-red-200 dark:bg-red-900/40 rounded px-2 py-1 text-foreground/80">項目 A</div>
-                      <div className="bg-blue-200 dark:bg-blue-900/40 rounded px-2 py-1 text-foreground/80 font-bold">項目 B</div>
-                      <div className="bg-green-200 dark:bg-green-900/40 rounded px-2 py-1 text-foreground/80 italic">項目 C</div>
+                      <div className="bg-red-200 dark:bg-red-900/40 rounded px-2 py-1 text-foreground">項目A</div>
+                      <div className="bg-blue-200 dark:bg-blue-900/40 rounded px-2 py-1 text-foreground font-bold">項目B</div>
+                      <div className="bg-green-200 dark:bg-green-900/40 rounded px-2 py-1 text-foreground italic">項目C</div>
                     </div>
                     <p className="text-[12px] text-muted-foreground mt-2">毎回異なるスタイル</p>
                   </div>

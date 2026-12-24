@@ -94,7 +94,7 @@ export default function PageNavigation() {
                   size={24}
                   className="text-emerald-500 completion-check"
                 />
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 completion-text whitespace-nowrap mt-0.5">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 completion-text whitespace-nowrap mt-0.5">
                   完了!
                 </span>
               </div>

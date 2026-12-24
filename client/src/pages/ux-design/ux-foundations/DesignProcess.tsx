@@ -256,11 +256,11 @@ export default function DesignProcess() {
                     要件が安定しているプロジェクト向き
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0 font-bold" style={{ fontSize: '13px' }}>-</span>
+                    <span className="text-red-700 flex-shrink-0 font-bold dark:text-red-300" style={{ fontSize: '13px' }}>-</span>
                     フィードバックが遅れやすい
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0 font-bold" style={{ fontSize: '13px' }}>-</span>
+                    <span className="text-red-700 flex-shrink-0 font-bold dark:text-red-300" style={{ fontSize: '13px' }}>-</span>
                     手戻りコストが大きい
                   </li>
                 </ul>
@@ -287,11 +287,11 @@ export default function DesignProcess() {
                     変化する要件に対応しやすい
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0 font-bold" style={{ fontSize: '13px' }}>-</span>
+                    <span className="text-red-700 flex-shrink-0 font-bold dark:text-red-300" style={{ fontSize: '13px' }}>-</span>
                     デザインが開発の先行を維持する必要あり
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0 font-bold" style={{ fontSize: '13px' }}>-</span>
+                    <span className="text-red-700 flex-shrink-0 font-bold dark:text-red-300" style={{ fontSize: '13px' }}>-</span>
                     全体の一貫性を保つ工夫が必要
                   </li>
                 </ul>

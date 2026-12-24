@@ -77,23 +77,23 @@ export default function ClaudeCodeIntro() {
                 <div className="space-y-3 font-mono text-xs">
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude</span>
-                    <p className="text-slate-500 mt-1"># インタラクティブREPLを開始します。</p>
+                    <p className="text-slate-400 mt-1"># インタラクティブREPLを開始します。</p>
                   </div>
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude "src/auth のテストを修正して"</span>
-                    <p className="text-slate-500 mt-1"># 初期プロンプト付きでREPLを開始します。</p>
+                    <p className="text-slate-400 mt-1"># 初期プロンプト付きでREPLを開始します。</p>
                   </div>
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude -p "このコードを説明して" &lt; src/main.ts</span>
-                    <p className="text-slate-500 mt-1"># 非インタラクティブモード（-p / --print）。結果を出力して終了します。パイプ入力にも対応。</p>
+                    <p className="text-slate-400 mt-1"># 非インタラクティブモード（-p / --print）。結果を出力して終了します。パイプ入力にも対応。</p>
                   </div>
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude -c</span>
-                    <p className="text-slate-500 mt-1"># 直前の会話を継続します（--continue）。</p>
+                    <p className="text-slate-400 mt-1"># 直前の会話を継続します（--continue）。</p>
                   </div>
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude --model sonnet</span>
-                    <p className="text-slate-500 mt-1"># 使用モデルを指定して起動します。エイリアス（sonnet, opus, haiku, fable）または完全名（claude-sonnet-5 等）が使用可能。</p>
+                    <p className="text-slate-400 mt-1"># 使用モデルを指定して起動します。エイリアス（sonnet, opus, haiku, fable）または完全名（claude-sonnet-5等）が使用可能。</p>
                   </div>
                 </div>
               </div>

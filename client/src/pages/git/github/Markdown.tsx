@@ -92,19 +92,19 @@ export default function MarkdownGuide() {
               <h3 className="font-semibold text-foreground mb-3">Markdown を覚えるメリット</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">AI との対話がスムーズになる</strong> ─ ChatGPT や Claude は Markdown で回答します。あなたも Markdown で指示を出すと、正確に意図が伝わります</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">GitHub で必須</strong> ─ README、Issue、Pull Request、コメントすべてが Markdown で書かれています</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">覚えることが少ない</strong> ─ 見出し・リスト・リンク・コードブロックを覚えれば書き始められます</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span><strong className="text-foreground">どこでも使える</strong> ─ Notion、Slack、Qiita、Zenn、技術ブログなど、多くのサービスが対応しています</span>
                 </li>
               </ul>

@@ -130,7 +130,7 @@ export default function Landscape() {
 
               <div className="rounded-lg border-2 border-blue-400/30 bg-blue-50 dark:bg-blue-950/20 p-4 ml-4 mb-2">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+                  <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
                     ML
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export default function Landscape() {
 
                 <div className="rounded-lg border-2 border-violet-400/30 bg-violet-50 dark:bg-violet-950/20 p-4 ml-4 mb-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-sm font-bold text-violet-600 dark:text-violet-400">
+                    <span className="text-sm font-bold text-violet-700 dark:text-violet-300">
                       DL
                     </span>
                     <span className="text-xs text-muted-foreground">

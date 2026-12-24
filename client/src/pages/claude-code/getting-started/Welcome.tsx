@@ -71,7 +71,7 @@ export default function Welcome() {
                 return (
                   <div key={section.id} className="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <p className="font-semibold text-foreground mb-1">
-                      <span className={isClaude ? 'text-[var(--claude-primary)]' : 'text-emerald-600 dark:text-emerald-400'}>{i + 1}.</span> {section.title}
+                      <span className={isClaude ? 'text-[var(--claude-primary)]' : 'text-emerald-700 dark:text-emerald-400'}>{i + 1}.</span> {section.title}
                     </p>
                     <p className="text-sm text-muted-foreground">{section.description}</p>
                   </div>

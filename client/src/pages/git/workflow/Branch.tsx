@@ -87,19 +87,19 @@ export default function BranchWorkflow() {
               <h3 className="font-semibold text-foreground mb-3">ブランチのメリット</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>複数の機能を並行開発できる</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>メインの開発に影響を与えない</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>機能ごとに整理できる</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>失敗した開発を簡単に破棄できる</span>
                 </li>
               </ul>

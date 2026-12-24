@@ -519,19 +519,19 @@ export default function Home() {
               <h3 className="text-lg font-bold text-foreground mb-3">学べること</h3>
               <ul className="text-sm text-muted-foreground space-y-2.5 leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary mt-0.5">-</span>
+                  <span className="text-primary mt-0.5">-</span>
                   React + TypeScript の基礎から実践まで
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary mt-0.5">-</span>
+                  <span className="text-primary mt-0.5">-</span>
                   5種類以上の CSS スタイリング手法
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary mt-0.5">-</span>
+                  <span className="text-primary mt-0.5">-</span>
                   shadcn/ui、MUI などのコンポーネントライブラリ
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary mt-0.5">-</span>
+                  <span className="text-primary mt-0.5">-</span>
                   Next.js + Storybook + デザインシステム
                 </li>
               </ul>
@@ -584,7 +584,7 @@ export default function Home() {
           <CurriculumPart
             partLabel="第3部"
             partTitle="Storybook（STEP 57-62）"
-            partColor="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400"
+            partColor="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300"
             items={curriculumPart3}
           />
 

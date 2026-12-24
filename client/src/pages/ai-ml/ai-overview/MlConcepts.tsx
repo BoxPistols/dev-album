@@ -43,7 +43,7 @@ export default function MlConcepts() {
               {/* 教師あり学習 */}
               <div className="rounded-xl border border-border bg-card p-5 hover:shadow-sm transition-shadow">
                 <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center mb-3">
-                  <span className="text-blue-600 dark:text-blue-400 text-lg font-bold">1</span>
+                  <span className="text-blue-700 dark:text-blue-300 text-lg font-bold">1</span>
                 </div>
                 <h3 className="font-bold text-foreground mb-2" style={{ fontSize: '15px' }}>
                   教師あり学習
@@ -66,7 +66,7 @@ export default function MlConcepts() {
               {/* 教師なし学習 */}
               <div className="rounded-xl border border-border bg-card p-5 hover:shadow-sm transition-shadow">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center mb-3">
-                  <span className="text-emerald-600 dark:text-emerald-400 text-lg font-bold">2</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 text-lg font-bold">2</span>
                 </div>
                 <h3 className="font-bold text-foreground mb-2" style={{ fontSize: '15px' }}>
                   教師なし学習

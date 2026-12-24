@@ -1006,23 +1006,23 @@ describe('Button', () => {
                 </p>
                 <div className="space-y-2 text-sm text-foreground/80">
                   <div className="flex gap-2">
-                    <span className="flex-shrink-0 text-green-600 font-bold">1.</span>
+                    <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">1.</span>
                     <p><strong>コンポーネントの概念</strong> ― 再利用可能な UI パーツ。Figma のコンポーネントと同じ考え方</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="flex-shrink-0 text-green-600 font-bold">2.</span>
+                    <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">2.</span>
                     <p><strong>Props</strong> ― コンポーネントの設定値。Figma の Properties に対応</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="flex-shrink-0 text-green-600 font-bold">3.</span>
+                    <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">3.</span>
                     <p><strong>CSS の Flexbox / Grid</strong> ― Figma の Auto Layout に対応する概念</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="flex-shrink-0 text-green-600 font-bold">4.</span>
+                    <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">4.</span>
                     <p><strong>レスポンシブの仕組み</strong> ― ブレイクポイントとメディアクエリの基本</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="flex-shrink-0 text-green-600 font-bold">5.</span>
+                    <span className="flex-shrink-0 text-green-700 font-bold dark:text-green-400">5.</span>
                     <p><strong>Git の基本</strong> ― ブランチ、コミット、PR の概念（操作は不要、概念だけ）</p>
                   </div>
                 </div>

@@ -59,15 +59,15 @@ export default function NodejsInstall() {
               <h3 className="font-semibold text-foreground mb-3">Node.js に含まれるもの</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>Node.js - JavaScript の実行環境</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>npm - パッケージマネージャー（ライブラリ管理ツール）</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">✓</span>
+                  <span className="text-primary font-bold">✓</span>
                   <span>npx - パッケージの一時実行ツール</span>
                 </li>
               </ul>

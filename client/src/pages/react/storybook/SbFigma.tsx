@@ -41,7 +41,7 @@ export default function SbFigma() {
 
             <div className="grid gap-4 md:grid-cols-3 mb-6">
               <div className="rounded-lg border border-border p-5">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-sm mb-3">1</div>
+                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm mb-3">1</div>
                 <h3 className="font-bold text-foreground mb-2">デザイン埋め込み</h3>
                 <p className="text-sm text-foreground/80 leading-relaxed">
                   Storybook のパネルに Figma のフレームを表示。
@@ -49,7 +49,7 @@ export default function SbFigma() {
                 </p>
               </div>
               <div className="rounded-lg border border-border p-5">
-                <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center font-bold text-sm mb-3">2</div>
+                <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-800 dark:text-violet-300 flex items-center justify-center font-bold text-sm mb-3">2</div>
                 <h3 className="font-bold text-foreground mb-2">Design Tokens 共有</h3>
                 <p className="text-sm text-foreground/80 leading-relaxed">
                   Figma で定義した色・フォント・スペーシングなどの Design Tokens を
@@ -785,7 +785,7 @@ jobs:
                   'リリース後にユーザーから「画面が変わった」と報告を受けて初めて発覚',
                 ].map((problem, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <span className="text-red-500 flex-shrink-0 mt-0.5">-</span>
+                    <span className="text-red-700 flex-shrink-0 mt-0.5 dark:text-red-300">-</span>
                     <p className="text-sm text-foreground/80">{problem}</p>
                   </div>
                 ))}
@@ -802,7 +802,7 @@ jobs:
                   'リリース前に問題を発見でき、ユーザーに影響する前に修正できる',
                 ].map((benefit, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <span className="text-green-500 flex-shrink-0 mt-0.5">+</span>
+                    <span className="text-green-700 flex-shrink-0 mt-0.5 dark:text-green-400">+</span>
                     <p className="text-sm text-foreground/80">{benefit}</p>
                   </div>
                 ))}
@@ -1149,7 +1149,7 @@ jobs:
             <div className="space-y-4">
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-sm">1</span>
+                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">1</span>
                   <div>
                     <h3 className="font-bold text-foreground mb-1">まず: Storybook を公開する</h3>
                     <p className="text-sm text-foreground/80 leading-relaxed">
@@ -1161,7 +1161,7 @@ jobs:
               </div>
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center font-bold text-sm">2</span>
+                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-800 dark:text-violet-300 flex items-center justify-center font-bold text-sm">2</span>
                   <div>
                     <h3 className="font-bold text-foreground mb-1">次に: addon-designs で Figma を埋め込む</h3>
                     <p className="text-sm text-foreground/80 leading-relaxed">

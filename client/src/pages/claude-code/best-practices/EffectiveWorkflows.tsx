@@ -83,28 +83,28 @@ export default function EffectiveWorkflows() {
             <div className="space-y-4">
               <div className="p-5 rounded-r-xl border-l-4 border-blue-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-blue-500 rounded px-2 py-0.5">Phase 1</span>
+                  <span className="text-xs font-bold text-white bg-blue-700 rounded px-2 py-0.5">Phase 1</span>
                   <h4 className="font-bold">Explore（探索）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">コードベースの理解を深める。関連ファイルの特定、既存パターンの把握、依存関係の確認を行う。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-purple-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-purple-500 rounded px-2 py-0.5">Phase 2</span>
+                  <span className="text-xs font-bold text-white bg-purple-700 rounded px-2 py-0.5">Phase 2</span>
                   <h4 className="font-bold">Plan（計画）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">実装方針を策定する。Plan Mode（Shift+Tab）に切り替え、変更対象のファイルと手順を明確にする。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-emerald-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-emerald-500 rounded px-2 py-0.5">Phase 3</span>
+                  <span className="text-xs font-bold text-white bg-emerald-700 rounded px-2 py-0.5">Phase 3</span>
                   <h4 className="font-bold">Implement（実装）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">計画に基づいてコードを変更する。テスト実行やリンターでの検証を含めて指示する。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-amber-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-xs font-bold text-white bg-amber-500 rounded px-2 py-0.5">Phase 4</span>
+                  <span className="text-xs font-bold text-white bg-amber-700 rounded px-2 py-0.5">Phase 4</span>
                   <h4 className="font-bold">Commit（記録）</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">変更内容を適切な粒度でコミットする。Claude Code にコミットメッセージの生成も任せられる。</p>
@@ -266,7 +266,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
             </p>
             <div className="space-y-4">
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">Kitchen Sink セッション</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">Kitchen Sinkセッション</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   1つのセッションに無関係な複数のタスクを詰め込むこと。コンテキストが混在し、精度が低下します。
                 </p>
@@ -275,7 +275,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">過剰修正（Over-correcting）</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">過剰修正（Over-correcting）</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   Claudeの出力が不満な場合に、細かい修正指示を何度も繰り返すこと。コンテキストを浪費し、結果的に品質も劣化します。
                 </p>
@@ -284,7 +284,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">膨張した CLAUDE.md</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">膨張したCLAUDE.md</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   CLAUDE.md にあらゆる情報を詰め込むこと。毎回のプロンプトに含まれるため、トークンコストが増加し、重要な指示が埋もれます。
                 </p>
@@ -293,7 +293,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
-                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-400">曖昧な指示</h4>
+                <h4 className="font-bold text-sm mb-2 text-red-700 dark:text-red-300">曖昧な指示</h4>
                 <p className="text-xs text-muted-foreground mb-2">
                   「いい感じにして」「きれいにして」のような抽象的な指示。Claude Code は具体的な基準がないと独自の判断で広範な変更を行う可能性があります。
                 </p>

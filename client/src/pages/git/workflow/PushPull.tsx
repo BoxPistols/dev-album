@@ -102,11 +102,11 @@ export default function PushPull() {
               <h3 className="font-semibold text-foreground mb-3">Push と Pull</h3>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">📤</span>
+                  <span className="text-primary font-bold">📤</span>
                   <span><strong>Push</strong> - ローカルの Commit をリモート（GitHub）にアップロード</span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="text-secondary font-bold">📥</span>
+                  <span className="text-primary font-bold">📥</span>
                   <span><strong>Pull</strong> - リモート（GitHub）の最新をローカルに取得</span>
                 </li>
               </ul>

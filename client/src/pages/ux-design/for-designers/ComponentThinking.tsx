@@ -64,7 +64,7 @@ export default function ComponentThinking() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-3">
+                <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                   コピー運用 — 5 画面 × 1 個ずつ修正
                 </p>
                 <div className="space-y-2 mb-3">
@@ -78,7 +78,7 @@ export default function ComponentThinking() {
                           {page}画面
                         </span>
                         <span
-                          className="px-2 py-0.5 rounded bg-primary/80 text-xs"
+                          className="px-2 py-0.5 rounded bg-primary text-xs"
                           style={{ color: "var(--background)" }}
                         >
                           個別に修正
@@ -93,7 +93,7 @@ export default function ComponentThinking() {
                 </p>
               </div>
               <div className="rounded-xl border border-green-200 dark:border-green-800 bg-card p-5">
-                <p className="text-xs font-bold text-green-600 dark:text-green-400 mb-3">
+                <p className="text-xs font-bold text-green-700 dark:text-green-400 mb-3">
                   部品運用 — 大元を 1 回修正
                 </p>
                 <div className="rounded-lg bg-primary/10 border border-primary/30 px-3 py-2 mb-2 flex items-center justify-between">
@@ -339,7 +339,7 @@ export default function ComponentThinking() {
             </div>
 
             <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5 mb-6">
-              <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-3">
+              <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                 軸を混ぜると破綻する
               </p>
               <p className="text-sm text-foreground/80 leading-relaxed mb-3">

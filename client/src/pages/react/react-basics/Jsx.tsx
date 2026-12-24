@@ -956,32 +956,32 @@ export default MemberList`}
             <div className="rounded-xl border border-border bg-card p-6">
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>JSX は <strong>HTML ではなく JavaScript の拡張構文</strong>であり、React.createElement に変換される</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span><code className="bg-muted px-1 py-0.5 rounded">class</code> → <code className="bg-muted px-1 py-0.5 rounded">className</code>、
                   自己閉じタグ必須など、HTML との違いを理解した</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>波括弧 <code className="bg-muted px-1 py-0.5 rounded">{'{ }'}</code> で JavaScript の式を埋め込める（テキスト・属性値の両方）</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>条件分岐は<strong>三項演算子</strong>、<strong>{'&&'} 演算子</strong>、<strong>早期 return</strong> で行う</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>リスト表示は <code className="bg-muted px-1 py-0.5 rounded">map()</code> を使い、<code className="bg-muted px-1 py-0.5 rounded">key</code> 属性を忘れない</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>フラグメント <code className="bg-muted px-1 py-0.5 rounded">&lt;&gt; &lt;/&gt;</code> で余計な DOM 要素を減らせる</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-secondary font-bold mt-0.5">&#10003;</span>
+                  <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>よくあるエラー（隣接要素、if 文、オブジェクト表示）の対処法を知った</span>
                 </li>
               </ul>
