@@ -62,6 +62,15 @@ interface FrameWindow extends Window {
 const pause = (ms: number) =>
   new Promise<void>((done) => void setTimeout(done, ms));
 
+/**
+ * 画面の様子が届くのを待つ。枠は、変わってから30ミリ秒後に送り、届くのはその次の番になる。
+ * 処理が詰まると1回の待ち時間では届く前に進むので、送る番と届く番の後ろに、1回ずつ並ぶ。
+ */
+const arrived = async () => {
+  await pause(50);
+  await pause(10);
+};
+
 const EMPTY: Snapshot = { text: "", html: "", clicks: 0, inputs: 0 };
 
 export async function runApp(
@@ -151,12 +160,11 @@ export async function runApp(
     document: dom.window.document,
     act: async (step) => {
       await frame.__vuePreviewAct(step);
-      // 画面の様子は、変わってから少し待って届く
-      await pause(50);
+      await arrived();
     },
     go: async (direction) => {
       frame.__vuePreviewGo(direction);
-      await pause(50);
+      await arrived();
     },
     close: () => dom.window.close(),
   };
