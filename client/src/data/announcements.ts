@@ -20,6 +20,60 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-git-terminal",
+    date: "2026-12-24",
+    title: "Gitのコマンドを打てる練習用の端末を足した",
+    description:
+      "コミットのページなどに、Gitのコマンドを打つと本物と同じ形の結果が返る端末を置いた。作業ツリー・ステージ・コミットの履歴の図が、1行ごとに変わる。",
+    category: "feature",
+    link: "/git/workflow/commit",
+  },
+  {
+    id: "2026-12-24-git-push-pull",
+    date: "2026-12-24",
+    title: "PushとPullを、画面の中で試せるようにした",
+    description:
+      "PushとPullのページで、手元とGitHubのどちらに新しいコミットがあるかを図で見ながら、送る・取り込む操作を試せる。",
+    category: "update",
+    link: "/git/workflow/push-pull",
+  },
+  {
+    id: "2026-12-24-git-undo",
+    date: "2026-12-24",
+    title: "変更を取り消す手順を足した",
+    description:
+      "差分・履歴確認のページに、git restore・git reset・git revertの使い分けの表と、実際に取り消してみる端末を置いた。",
+    category: "update",
+    link: "/git/workflow/history",
+  },
+  {
+    id: "2026-12-24-git-conflict",
+    date: "2026-12-24",
+    title: "コンフリクトを直す練習を足した",
+    description:
+      "ブランチの基本のページに、コンフリクトの印の読み方と、マージを最後まで仕上げる端末を置いた。",
+    category: "update",
+    link: "/git/workflow/branch",
+  },
+  {
+    id: "2026-12-24-git-entrance",
+    date: "2026-12-24",
+    title: "Gitマニュアルの入口を整理した",
+    description:
+      "トップに小さな端末を置き、所要時間と画面の説明を実物に合わせた。Macの表示では、WSL2のページからGitHub CLIのページへ直接進める。",
+    category: "update",
+    link: "/git",
+  },
+  {
+    id: "2026-12-24-git-markdown",
+    date: "2026-12-24",
+    title: "Markdown入門を、書くところから始められるようにした",
+    description:
+      "書く問題をページの先頭側へ移した。記号を入れると、プレビューがすぐ変わる。",
+    category: "update",
+    link: "/git/github/markdown",
+  },
+  {
     id: "2026-12-24-vue-playground",
     date: "2026-12-24",
     title: "Vueマニュアルで、.vueを書き換えて結果をすぐ見られるようにした",

@@ -227,6 +227,7 @@ client/src/
 - p5.jsのスケッチ: 構文と書き方は`p5-sketches.test.ts`、実ブラウザでの実行は`pnpm check:p5`（描画時のエラーは後者でしか分からない。既定のブラウザが無い環境では`CHROMIUM_PATH`で実行ファイルを指す）
 - Rustのコード例とターミナルの結果: `pnpm check:rust`（手元のrustcとcargoで動かし、画面に出す記録と比べる。コードを変えたら`--write`で取り直す）。明細アプリのRustを変えたら`pnpm build:rust`でwasmを作り直す（wasm-packが要る）
 - Goのコード例とターミナルの結果: `pnpm check:go`（手元のgoで動かして記録と比べる。コードを変えたら`--write`で取り直す）。更新チェッカーか練習用のサイトのGoを変えたら`pnpm build:go`でwasmを作り直す
+- Gitの練習用の端末: `pnpm check:git`（手元のgitで同じ手順を動かし、出力の記録と1文字ずつ比べる。端末の仕様は`specs/git-terminal.md`）。`GitTerminal`に渡す筋書きは`features/git/`に置く
 - Vueの見本と問題: `pnpm test client/src/features/vue`（全部の見本と問題を動かす）。VueやPiniaのバージョンを上げるときは、`scripts/build-vue-vendor.mjs`を直して`pnpm build:vue`で`/vendor/`のファイルを作り直す
 
 ## Git ワークフロー
