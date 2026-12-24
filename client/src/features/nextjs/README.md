@@ -109,11 +109,13 @@ export default function Home() {
 | `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
+| `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
+| `isApart(state)` | あとから入れ替わる場所（`Suspense`）が、2つ以上に分かれている |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
 
-`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
 
 文のとおりに操作する前に達成しないように、次の3つを確かめる。
 

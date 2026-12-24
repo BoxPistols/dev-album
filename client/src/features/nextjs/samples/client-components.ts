@@ -1,6 +1,6 @@
 import type { NextSample } from "../core/types";
 import { ROOT_LAYOUT, swap } from "./bookshop";
-import { clicked, failed, said } from "./judge";
+import { clicked, failed, runsOn, said } from "./judge";
 
 const PRODUCT_PAGE = `import { getProduct } from "@/lib/products";
 
@@ -62,7 +62,7 @@ export async function getProduct() {
       done: (state) =>
         said(state, "夜の動物園") &&
         /カートに入れる\D{0,2}[1-9]/.test(state.text) &&
-        state.places["app/page.tsx"] === "server" &&
+        runsOn(state, "app/page.tsx", "server") &&
         Object.values(state.places).includes("browser"),
       steps: [
         { edit: { "app/page.tsx": withCartButton(PRODUCT_PAGE) } },
@@ -165,7 +165,7 @@ export function StockList() {
       id: "children",
       text: "`Panel`が`children`を受け取る形にし、`app/page.tsx`で`<Panel>`の中に`<StockList />`を書く",
       note: "`stock-list.tsx`と`lib/stock.ts`が、サーバーだけで動くようになりました。開け閉めは、前と同じようにできます。",
-      done: (state) => state.places["components/stock-list.tsx"] === "server" && said(state, "夜の動物園: 4冊"),
+      done: (state) => runsOn(state, "components/stock-list.tsx", "server") && said(state, "夜の動物園: 4冊"),
       steps: [{ reload: true }],
     },
   ],
@@ -250,7 +250,7 @@ export function BuyBox({ price, releasedAt }) {
       id: "value",
       text: "`price={new Money(1500).format()}`に変えて、「1,500円」と出す",
       note: "サーバーで文字まで作り、できた文字だけを渡しました。`lib/money.ts`は、ブラウザには届きません。",
-      done: (state) => said(state, "値段: 1,500円") && state.places["lib/money.ts"] === "server",
+      done: (state) => said(state, "値段: 1,500円") && runsOn(state, "lib/money.ts", "server"),
       steps: [{ edit: { "app/page.tsx": swap(PRICE_PAGE, ["{1500}", "{new Money(1500).format()}"]) } }],
     },
   ],

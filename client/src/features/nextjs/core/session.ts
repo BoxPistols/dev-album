@@ -122,6 +122,8 @@ export class LabSession {
   private pageReady = false;
   private held: ToPage[] = [];
   private app: CompiledApp = { modules: [], problems: [] };
+  /** 画面とサーバーを動かしているコード。書き換えて組み立てられなくなっても、直すまではこれで動く */
+  private running: CompiledApp = this.app;
   private config: Extract<FromServer, { type: "configured" }> | null = null;
   /** 設定が決まるのを待っている、ページの読み込み */
   private waiting: (() => void) | null = null;
@@ -219,20 +221,19 @@ export class LabSession {
   /** 変換して、組み立ての誤りが無ければtrue */
   private compile(files: Readonly<Record<string, string>>): boolean {
     this.app = compileProject(withAssets(files, this.sample));
-    this.set({ problems: this.app.problems, places: placesOf(this.app) });
-    return this.isRunnable;
-  }
-
-  private get isRunnable(): boolean {
     const { modules, problems } = this.app;
-    return modules.length > 0 && !problems.some((problem) => !problem.warning);
+    // 前の画面の文字を残すと、新しい画面が出る前に、ミッションの達成になることがある
+    this.set({ problems, places: placesOf(this.app), text: "" });
+    if (modules.length === 0 || problems.some((problem) => !problem.warning)) return false;
+    this.running = this.app;
+    return true;
   }
 
   /** いまのファイルをサーバーへ送る */
   private push(): void {
     if (!this.server) this.openServer();
     const config: ProjectConfig = {
-      modules: this.app.modules,
+      modules: this.running.modules,
       mode: this.sample.mode ?? "dev",
       assets: this.sample.assets ?? {},
     };
@@ -361,7 +362,7 @@ export class LabSession {
         break;
       case "delivered": {
         const { delivered } = this.state;
-        const clientFiles = [...new Set([...delivered.clientFiles, ...sentFiles(this.app, message.files)])];
+        const clientFiles = [...new Set([...delivered.clientFiles, ...sentFiles(this.running, message.files)])];
         if (clientFiles.length !== delivered.clientFiles.length) this.set({ delivered: { ...delivered, clientFiles } });
         break;
       }
@@ -481,7 +482,7 @@ export class LabSession {
   private load(url: string, options: { replace?: boolean; index?: number; redirected?: boolean } = {}): void {
     if (!this.config) {
       // 設定を読み終えた知らせ（configured）が届いてから開く。読み終える前に止まっていたら、始め直す
-      if (!this.server && this.isRunnable) this.push();
+      if (!this.server && this.running.modules.length > 0) this.push();
       this.waiting = () => this.load(url, options);
       this.set({ url, loading: true });
       return;
@@ -510,6 +511,7 @@ export class LabSession {
       loading: true,
       delivered: EMPTY_DELIVERED,
       problems: this.app.problems,
+      text: "",
       ...this.arrows(),
     });
     const page = this.deps.openPage(
@@ -517,13 +519,13 @@ export class LabSession {
         document: id,
         entry: id,
         url,
-        modules: modulesForBrowser(this.app),
+        modules: modulesForBrowser(this.running),
         env: this.config.env,
         images: this.config.images,
         assets: this.sample.assets ?? {},
         prefetch: this.sample.mode === "production",
         baseCss: this.baseCss,
-        tailwind: tailwindOf(this.app),
+        tailwind: tailwindOf(this.running),
       },
       (message) => {
         if (this.page === page) this.fromPage(message);

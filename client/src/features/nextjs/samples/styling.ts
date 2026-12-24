@@ -1,5 +1,5 @@
 import type { NextSample } from "../core/types";
-import { clicked, failed, opened, said } from "./judge";
+import { clicked, failed, opened, runsOn, said } from "./judge";
 
 /** 「Tailwind / MUI」と「CSS Modules / styled-components」に置く見本 */
 
@@ -193,7 +193,7 @@ export function Button({ variant = "text", onClick, children }: ButtonProps) {
       text: "`components/report-button.tsx`を足して`app/page.tsx`から使い、押すと「レポートを開きました」と出るようにする",
       note: "押したときの処理を持つ小さな部品だけを分けました。`app/page.tsx`は、サーバーの部品のままです。",
       done: (state) =>
-        clicked(state, "レポートを開く") && said(state, "レポートを開きました") && state.places["app/page.tsx"] === "server",
+        clicked(state, "レポートを開く") && said(state, "レポートを開きました") && runsOn(state, "app/page.tsx", "server"),
       steps: [
         {
           edit: {

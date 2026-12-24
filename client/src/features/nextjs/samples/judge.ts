@@ -1,5 +1,5 @@
 import { textInHtml } from "../core/html-text";
-import type { LabState, LogEntry, Visit } from "../core/types";
+import type { FilePlace, LabState, LogEntry, Visit } from "../core/types";
 
 /** ミッションの判定でよく使う、短い問い合わせ */
 
@@ -9,6 +9,13 @@ export const opened = (state: LabState, url: string, via?: Visit["via"]): boolea
 
 /** いまの画面に、その文字がすべて出ているか */
 export const said = (state: LabState, ...texts: string[]): boolean => texts.every((text) => state.text.includes(text));
+
+/** そのファイルが、その側で動いているか。組み立てられないコードの間は、前のコードの画面が残っているので、数えない */
+export const runsOn = ({ places, problems }: LabState, file: string, side: FilePlace): boolean =>
+  places[file] === side && !problems.some(({ phase, warning }) => phase === "build" && !warning);
+
+/** 最初に届いたHTMLに、あとから入れ替わる場所が2つ以上あるか。1つの`Suspense`の中では、早く届いた物も隠れたまま待つ */
+export const isApart = ({ delivered }: LabState): boolean => (delivered.html[0]?.text.match(/<template id="B:/g) ?? []).length >= 2;
 
 /** `aria-current`に`page`か`true`を付けたリンクの文字。中をspanなどで囲んでいても読み取る */
 export const currentLinks = ({ html }: LabState): string[] =>

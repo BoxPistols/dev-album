@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LabSession } from "../core/session";
 import type { NextSample } from "../core/types";
+import type { PageConfig } from "../runtime/browser";
 import type { FromPage, FromServer, ToPage, ToServer } from "../runtime/protocol";
 
 /** 進行役だけを、手で返事をするサーバーと画面につないで動かす。作り直したサーバーや、届くのが遅れた返事を試す */
@@ -24,6 +25,7 @@ interface Page {
 function start(rest: Partial<NextSample> = {}) {
   const servers: Server[] = [];
   const pages: Page[] = [];
+  const opened: PageConfig[] = [];
   const session = new LabSession(
     { id: "test", title: "", lead: "", files, missions: [], answer: {}, ...rest },
     {
@@ -33,7 +35,8 @@ function start(rest: Partial<NextSample> = {}) {
         servers.push(server);
         return { send: (message) => server.sent.push(message), close: () => (server.closed = true) };
       },
-      openPage: (_, receive) => {
+      openPage: (config, receive) => {
+        opened.push(config);
         const page: Page = { sent: [], receive };
         pages.push(page);
         return { send: (message) => page.sent.push(message), close: () => {} };
@@ -41,7 +44,7 @@ function start(rest: Partial<NextSample> = {}) {
     },
   );
   session.start();
-  return { session, servers, pages, state: session.getState };
+  return { session, servers, pages, opened, state: session.getState };
 }
 
 const CONFIGURED: FromServer = { type: "configured", images: { remotePatterns: [] }, env: {} };
@@ -109,6 +112,41 @@ describe("サーバーを作り直したとき", () => {
     expect(state().clock).toBe(120);
     expect(servers[1].sent[0]).toEqual({ type: "clock", seconds: 120 });
     expect(kinds(servers[1])).toEqual(["clock", "project", "request"]);
+  });
+});
+
+describe("組み立てられないファイルに書き換えたとき", () => {
+  const BUTTON = "components/button.tsx";
+  const client = {
+    "app/layout.tsx": files["app/layout.tsx"],
+    "app/page.tsx": `import { Button } from "@/components/button";\nexport default function Home() { return <Button />; }`,
+    [BUTTON]: `"use client";\nimport { label } from "@/lib/label";\nexport function Button() { return <button>{label}</button>; }`,
+    "lib/label.ts": `export const label = "押す";`,
+  };
+  const broken = { ...client, [BUTTON]: `"use client";\nexport function Button() { return <button>押す; }` };
+
+  it("届いたファイルの一覧は、画面を動かしているコードで調べる", () => {
+    const { session, servers, state } = start({ files: client });
+    servers[0].receive(CONFIGURED);
+    const [{ id }] = requests(servers[0]);
+    session.setFiles(broken);
+    servers[0].receive({ type: "delivered", id, files: [BUTTON] });
+    expect(state().delivered.clientFiles).toEqual([BUTTON, "lib/label.ts"]);
+  });
+
+  it("開き直しても、画面とサーバーは前のコードで動き、間違いは出したままにする", () => {
+    const { session, servers, opened, state } = start({ files: client });
+    servers[0].receive(CONFIGURED);
+    session.setFiles(broken);
+    session.reload();
+    expect(opened).toHaveLength(2);
+    expect(opened[1].modules).toEqual(opened[0].modules);
+    expect(state().problems.some(({ file, warning }) => file === BUTTON && !warning)).toBe(true);
+    // サーバーが止まったあとでも、前のコードで始め直せる
+    hang();
+    session.reload();
+    const [project] = servers[1].sent;
+    expect(project).toEqual(servers[0].sent[0]);
   });
 });
 

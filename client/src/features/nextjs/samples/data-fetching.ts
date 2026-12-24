@@ -1,6 +1,6 @@
 import type { LabState, MockApi, NextSample } from "../core/types";
 import { navLayout, ROOT_LAYOUT, swap } from "./bookshop";
-import { lastRequest, logged, said } from "./judge";
+import { isApart, lastRequest, logged, said } from "./judge";
 import { finishedFetches, oneByOne, sideBySide } from "./requests";
 
 const api = (path: string, label: string, delay: number, reply: MockApi["reply"]): MockApi => ({
@@ -245,8 +245,7 @@ export const FETCH_STREAM: NextSample = {
       done: (state) => {
         const related = chunkOf(state, "近い本: ");
         // 1つのSuspenseでも、HTMLの続きは分かれて届く。画面に別々に出るのは、囲みを分けたときだけ
-        const wraps = Object.values(state.files).join("\n").match(/<Suspense\b/g) ?? [];
-        return wraps.length >= 2 && related >= 0 && chunkOf(state, "眠る前に") > related;
+        return isApart(state) && related >= 0 && chunkOf(state, "眠る前に") > related;
       },
       steps: [{ edit: { "app/page.tsx": BOTH_APART } }],
     },

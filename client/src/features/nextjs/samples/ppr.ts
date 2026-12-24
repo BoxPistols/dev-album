@@ -1,6 +1,6 @@
 import type { BandSample } from "../timeline/types";
 import type { LabState, NextSample } from "../core/types";
-import { failed, opened, said } from "./judge";
+import { failed, isApart, opened, said } from "./judge";
 
 /** 静的な殻と、後から届く部分を見る見本 */
 
@@ -214,8 +214,6 @@ const APART = dashboard(`      <Suspense fallback={<p>売上を集計してい�
 
 /** その文字が入ったHTMLが、開いてから何ミリ秒後に届いたか */
 const arrivedAt = ({ delivered }: LabState, text: string) => delivered.html.find((part) => part.text.includes(text))?.at;
-/** 殻の中に、あとから入れ替わる場所が2つ以上あるか。1つの境界の中では、早く届いた物も隠れたまま待つ */
-const isApart = ({ delivered }: LabState) => (delivered.html[0]?.text.match(/<template id="B:/g) ?? []).length >= 2;
 
 /** 境界が分かれていて、firstの方がsecondより先に届いたか */
 function cameFirst(state: LabState, first: string, second: string): boolean {

@@ -6,7 +6,7 @@ import type { NextSample, Step } from "../core/types";
 import { openLab, type Lab } from "../testing/harness";
 import { checkBand } from "../timeline/core";
 import type { BandSample } from "../timeline/types";
-import { CLIENT_BUTTON } from "./client-components";
+import { CLIENT_BUTTON, CLIENT_CHILDREN } from "./client-components";
 import { SETUP_FIRST_PAGE } from "./first";
 import { LAYOUT_ACTIVE } from "./layout";
 import { FETCH_CACHE, FETCH_STREAM } from "./data-fetching";
@@ -18,7 +18,7 @@ import { PPR_TIMING } from "./ppr";
 import { PROXY_HEADER } from "./proxy";
 import { ROUTE_CONTACT } from "./route-handlers";
 import { RSC_SECRET } from "./rsc";
-import { ACTION_STATE, ACTION_TRUST } from "./server-actions";
+import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from "./server-actions";
 
 /**
  * すべての見本を、画面と同じ仕組みで動かして確かめる。
@@ -234,6 +234,40 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     ]);
     // 描き直してもエラーのまま。取り直すと、本の一覧に戻る
     expect(lab?.state().text).toContain("夜の動物園");
+  });
+
+  it("\"use client\"を消して組み立てられなくなっただけでは、サーバーで動くようにしたことにしない", async () => {
+    const path = "components/panel.tsx";
+    const code = CLIENT_CHILDREN.files[path].replace('"use client";', "");
+    expect(await doneAfter(CLIENT_CHILDREN, [{ edit: { [path]: code } }, { reload: true }])).toEqual(["", ""]);
+    lab?.close();
+    const sales = "components/sales-panel.tsx";
+    const plain = RSC_SECRET.files[sales].replace('"use client";', "");
+    expect(await doneAfter(RSC_SECRET, [{ edit: { [sales]: plain } }, { reload: true }])).toEqual(["", ""]);
+  });
+
+  it("サーバーで動くようにしても、画面に出さなければ、出したことにしない", async () => {
+    const page = CLIENT_CHILDREN.answer["app/page.tsx"];
+    const panel = CLIENT_CHILDREN.answer["components/panel.tsx"].replace("&& children", "&& null");
+    expect(await doneAfter(CLIENT_CHILDREN, [{ edit: { "app/page.tsx": page, "components/panel.tsx": panel } }])).toEqual([""]);
+  });
+
+  it("先にrevalidatePathを試していても、書かずに足して読み込み直せば、古い画面を見たことになる", async () => {
+    const [stale, fresh] = ACTION_TODO.missions;
+    const steps = [...fresh.steps, ...stale.steps];
+    expect((await doneAfter(ACTION_TODO, steps)).slice(fresh.steps.length - 1)).toEqual(["fresh", "fresh", "fresh", "fresh", "fresh stale"]);
+  });
+
+  it("Suspenseを、React.Suspenseや別の名前で書いても、囲みを分けたことになる", async () => {
+    const path = "app/page.tsx";
+    const code = FETCH_STREAM.answer[path];
+    const line = 'import { Suspense } from "react";';
+    expect(code).toContain(line);
+    const wrap = (from: string, name: string) => code.replace(line, from).replaceAll("<Suspense", `<${name}`).replaceAll("</Suspense", `</${name}`);
+    for (const written of [wrap('import * as React from "react";', "React.Suspense"), wrap('import { Suspense as Wait } from "react";', "Wait")]) {
+      lab?.close();
+      expect((await doneAfter(FETCH_STREAM, [{ edit: { [path]: written } }]))[0]).toContain("apart");
+    }
   });
 
   it("切り出す前のボタンを押していても、切り出したボタンを押すまでは達成にしない", async () => {

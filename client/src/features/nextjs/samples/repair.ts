@@ -1,5 +1,5 @@
 import type { LabState, NextSample } from "../core/types";
-import { clicked, opened, said } from "./judge";
+import { clicked, opened, runsOn, said } from "./judge";
 
 /** 「総まとめ」に置く腕試し。3つの間違いを直す */
 
@@ -101,7 +101,7 @@ export default function Home() {
       id: "client",
       text: "1つ目: `useState`を使う部品が、動く場所の印を忘れている",
       note: "状態や`onClick`を使う部品は、1行目に`\"use client\"`を書いて、ブラウザにも届けます。",
-      done: (state) => state.places["components/add-button.tsx"] === "browser" && works(state, "/") && said(state, "みなと雑貨店"),
+      done: (state) => runsOn(state, "components/add-button.tsx", "browser") && works(state, "/") && said(state, "みなと雑貨店"),
       steps: [{ go: "/" }],
     },
     {
