@@ -19,6 +19,7 @@ import {
   XCircle,
   ArrowRight,
 } from "lucide-react";
+import WireLab from "@/features/ux-design/wireframe/WireLab";
 
 const wireframeLevels = [
   {
@@ -148,6 +149,17 @@ export default function Wireframe() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 部品を並べる */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              灰色の部品だけで、並び順を決める
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              色も写真も無い段階で決めるのは、何を、どの順番で見せるかです。
+            </p>
+            <WireLab />
+          </section>
+
           {/* 3段階のワイヤーフレーム */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">

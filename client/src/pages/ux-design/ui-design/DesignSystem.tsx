@@ -4,6 +4,7 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import RippleLab from '@/features/ux-design/ripple/RippleLab';
 
 export default function DesignSystem() {
   return (
@@ -37,6 +38,13 @@ export default function DesignSystem() {
               デザインシステムは、単なるスタイルガイドやコンポーネント集ではなく、
               3 つの要素で構成される包括的な仕組みです。
             </p>
+
+            <p className="text-foreground/80 mb-6 leading-relaxed">
+              仕組みがあると何が変わるかを、色の変更で確かめます。
+            </p>
+            <div className="mb-6">
+              <RippleLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="rounded-xl border border-border bg-card p-5 hover:shadow-sm transition-shadow">
@@ -229,7 +237,7 @@ export default function DesignSystem() {
                   <div className="text-xl font-medium text-primary w-8 text-center shrink-0">
                     1
                   </div>
-                  <div className="flex-1 rounded-lg bg-muted/30 border border-border p-4">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-bold text-foreground">Atoms（原子）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">最小単位</span>
@@ -253,7 +261,7 @@ export default function DesignSystem() {
                   <div className="text-xl font-medium text-primary w-8 text-center shrink-0">
                     2
                   </div>
-                  <div className="flex-1 rounded-lg bg-muted/30 border border-border p-4">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-bold text-foreground">Molecules（分子）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Atoms の組み合わせ</span>
@@ -273,7 +281,7 @@ export default function DesignSystem() {
                   <div className="text-xl font-medium text-primary w-8 text-center shrink-0">
                     3
                   </div>
-                  <div className="flex-1 rounded-lg bg-muted/30 border border-border p-4">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-bold text-foreground">Organisms（有機体）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Molecules の組み合わせ</span>
@@ -303,7 +311,7 @@ export default function DesignSystem() {
                   <div className="text-xl font-medium text-primary w-8 text-center shrink-0">
                     4
                   </div>
-                  <div className="flex-1 rounded-lg bg-muted/30 border border-border p-4">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-bold text-foreground">Templates（テンプレート）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">レイアウト構造</span>
@@ -319,7 +327,7 @@ export default function DesignSystem() {
                   <div className="text-xl font-medium text-primary w-8 text-center shrink-0">
                     5
                   </div>
-                  <div className="flex-1 rounded-lg bg-muted/30 border border-border p-4">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-bold text-foreground">Pages（ページ）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">実データ適用</span>

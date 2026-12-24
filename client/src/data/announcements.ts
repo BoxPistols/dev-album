@@ -20,6 +20,69 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-24-ux-labs",
+    date: "2026-12-24",
+    title: "UXデザインの全ページに、触って確かめる見本を足した",
+    description:
+      "つまみや切り替えで結果がすぐ変わる見本を、全ページに置いた。トップでは、余白・文字の大きさ・色の濃さの3つのスイッチで、同じ案内の読む順番が変わる。",
+    category: "update",
+    link: "/ux-design",
+  },
+  {
+    id: "2026-12-24-ux-visual-labs",
+    date: "2026-12-24",
+    title: "余白・コントラスト・色の見え方・文字の階層を、動かして確かめられるようにした",
+    description:
+      "ビジュアルデザインの原則のページで、余白の比とまとまり、コントラスト比とAA・AAAの判定、色の見え方の違い、文字の倍率を自分で動かせる。",
+    category: "update",
+    link: "/ux-design/ui-design/visual-design",
+  },
+  {
+    id: "2026-12-24-ux-token-lab",
+    date: "2026-12-24",
+    title: "デザイントークンの参照をたどる見本を足した",
+    description:
+      "1つの色を変えると複数の部品が同時に変わる様子を、原液・用途名・部品専用のつながりと一緒に見られる。できた値はDTCG形式で写せる。",
+    category: "update",
+    link: "/ux-design/for-designers/design-tokens-for-designers",
+  },
+  {
+    id: "2026-12-24-ux-card-sort",
+    date: "2026-12-24",
+    title: "カードソートと木構造テストを、ページの中で体験できるようにした",
+    description:
+      "情報アーキテクチャのページで、8枚のカードを3つの箱に分け、その箱の名前だけを頼りに目的の項目へ着けるかを試せる。クリックとキーボードだけでも操作できる。",
+    category: "update",
+    link: "/ux-design/ia-wireframe/information-architecture",
+  },
+  {
+    id: "2026-12-24-ux-usability-lab",
+    date: "2026-12-24",
+    title: "使いにくい画面で予約し、つまずきを記録する体験を足した",
+    description:
+      "ユーザビリティテストのページで、参加者として予約の画面を操作し、見つけた問題に影響と頻度を付けて、直した画面と比べられる。",
+    category: "update",
+    link: "/ux-design/evaluation/usability-testing",
+  },
+  {
+    id: "2026-12-24-ux-research-lab",
+    date: "2026-12-24",
+    title: "観察メモの仕分けと、質問の選び方を練習できるようにした",
+    description:
+      "ユーザーリサーチのページで、メモを事実と解釈に分けて、解釈を事実で支える練習ができる。返事に出来事が入る聞き方も比べられる。",
+    category: "update",
+    link: "/ux-design/research/user-research",
+  },
+  {
+    id: "2026-12-24-ux-motion-lab",
+    date: "2026-12-24",
+    title: "画面の遷移の種類と時間を比べる見本を足した",
+    description:
+      "Figmaプロトタイピングのページで、ディゾルブ・プッシュ・スマートアニメートなどの動きを、時間と調子を変えて比べられる。端末で動きを減らす設定にしていると、止まった状態で始まる。",
+    category: "update",
+    link: "/ux-design/prototyping/figma-prototype",
+  },
+  {
     id: "2026-12-24-api-console",
     date: "2026-12-24",
     title: "API設計に、リクエストを送って返事を見る画面を足した",

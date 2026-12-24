@@ -4,6 +4,10 @@ import PageNavigation from '@/components/PageNavigation';
 import StepBadge from '@/components/StepBadge';
 import Quiz from '@/components/Quiz';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import ColorVisionLab from '@/features/ux-design/color-vision/ColorVisionLab';
+import ContrastLab from '@/features/ux-design/contrast/ContrastLab';
+import GroupingLab from '@/features/ux-design/grouping/GroupingLab';
+import TypeScaleLab from '@/features/ux-design/type-scale/TypeScaleLab';
 
 export default function VisualDesign() {
   return (
@@ -37,6 +41,10 @@ export default function VisualDesign() {
               あらゆるビジュアルデザインの基礎になります。
               それぞれの原則を Before / After の観点で理解しましょう。
             </p>
+
+            <div className="mb-6">
+              <GroupingLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {/* 近接 */}
@@ -348,12 +356,20 @@ export default function VisualDesign() {
               </div>
             </div>
 
+            <div className="mb-6">
+              <ContrastLab />
+            </div>
+
             <InfoBox type="warning" title="色だけで情報を伝えない">
               <p>
                 エラー表示を赤色だけで示すと、色覚に多様性のあるユーザーには伝わりません。
                 アイコンやテキストを必ず併用し、色以外の手段でも情報が伝わるようにしましょう。
               </p>
             </InfoBox>
+
+            <div className="mt-6">
+              <ColorVisionLab />
+            </div>
           </section>
 
           {/* セクション3: タイポグラフィの基礎 */}
@@ -434,6 +450,10 @@ export default function VisualDesign() {
                   <span className="text-xs text-muted-foreground">キャプション</span>
                 </div>
               </div>
+            </div>
+
+            <div className="mb-6">
+              <TypeScaleLab />
             </div>
 
             {/* 行間・字間の推奨値 */}

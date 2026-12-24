@@ -5,6 +5,7 @@ import PageNavigation from "@/components/PageNavigation";
 import StepBadge from "@/components/StepBadge";
 import Quiz from "@/components/Quiz";
 import ReferenceLinks from "@/components/ReferenceLinks";
+import TokenLab from "@/features/ux-design/tokens/TokenLab";
 
 export default function DesignTokensForDesigners() {
   return (
@@ -53,6 +54,10 @@ export default function DesignTokensForDesigners() {
               その決め事ひとつひとつに名前をつけて、一覧表にしたものがデザイントークンです。
               新しい技術ではなく、頭の中のルールを名前つきで外に出す作業だと考えてください。
             </p>
+
+            <div className="mb-6">
+              <TokenLab />
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {/* 色の決め事 */}

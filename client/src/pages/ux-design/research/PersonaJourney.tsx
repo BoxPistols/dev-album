@@ -18,6 +18,7 @@ import {
   Ear,
   Eye,
 } from "lucide-react";
+import JourneyLab from "@/features/ux-design/journey/JourneyLab";
 
 const personaData = {
   name: "田中 美咲（32歳）",
@@ -200,6 +201,18 @@ export default function PersonaJourney() {
         </WhyNowBox>
 
         <div className="space-y-12 mt-8">
+          {/* 感情の曲線 */}
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4">
+              気持ちの上がり下がりを、1本の線にする
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              ジャーニーマップの中心になるのが、場面ごとの気持ちをつないだ感情の曲線です。
+              全体の組み立て方は、下の「カスタマージャーニーマップ」で扱います。
+            </p>
+            <JourneyLab />
+          </section>
+
           {/* ペルソナとは */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
