@@ -223,7 +223,7 @@ export function middleware(request: NextRequest) {
                 <p className="text-sm text-foreground/80 leading-relaxed">
                   ブラウザのアドレスバーの URL が変わります。
                   ユーザーが古い URL にアクセスしたとき、新しい URL に案内する場合に使います。
-                  SEO 的にも 301/302 リダイレクトとして正しく処理されます。
+                  状態コードは、何も指定しなければ307（一時的な移動）です。URLをずっと変えるときは、2つめの引数に308を渡します。
                 </p>
               </div>
               <div className="rounded-lg border border-border p-5">

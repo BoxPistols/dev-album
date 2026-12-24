@@ -302,10 +302,13 @@ export default async function DashboardLayout({
   const navItems = await getNavItems();
 
   return (
-    <Sidebar>
-      {/* NavigationLinks は Server Component のまま */}
-      <NavigationLinks items={navItems} />
-    </Sidebar>
+    <div className="flex">
+      <Sidebar>
+        {/* NavigationLinksはServer Componentのまま */}
+        <NavigationLinks items={navItems} />
+      </Sidebar>
+      <main>{children}</main>
+    </div>
   );
 }`}
               language="tsx"

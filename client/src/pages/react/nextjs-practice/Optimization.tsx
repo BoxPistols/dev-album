@@ -52,7 +52,7 @@ export default function Optimization() {
               <div className="rounded-lg border border-border p-4">
                 <h3 className="font-bold text-foreground mb-1">フォーマット変換</h3>
                 <p className="text-sm text-foreground/80">
-                  ブラウザが対応していれば WebP や AVIF に自動変換。ファイルサイズが大幅に削減されます。
+                  ブラウザが対応していればWebPに自動変換。AVIFも、設定に書けば使えます。元の形式よりファイルサイズが小さくなります。
                 </p>
               </div>
               <div className="rounded-lg border border-border p-4">
@@ -233,7 +233,9 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '*.amazonaws.com',  // ワイルドカード対応
+        // *.amazonaws.comと書くと、ほかの人の置き場所の画像まで許可する
+        hostname: 'my-shop.s3.ap-northeast-1.amazonaws.com',
+        pathname: '/covers/**',
       },
       {
         protocol: 'https',

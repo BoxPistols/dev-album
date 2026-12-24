@@ -277,31 +277,52 @@ export function SubmitButton() {
               title="useFormStatus で送信中の状態を表示"
             />
 
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              入力の誤りのように、起きると分かっている失敗は、投げずに戻り値で返します。
+              サーバーで投げた<code className="text-sm bg-muted px-1.5 py-0.5 rounded">Error</code>の文は、公開したサイトではブラウザに届きません。
+            </p>
+
+            <CodeBlock
+              code={`// app/contact/actions.ts（結果を返す形に変える）
+'use server';
+
+// Server Action の戻り値を型定義
+export type ActionState = {
+  success?: boolean;
+  error?: string;
+};
+
+export async function submitContact(
+  _prevState: ActionState, // useActionStateに渡すActionは、1つめに前の状態を受け取る
+  formData: FormData,
+): Promise<ActionState> {
+  const name = formData.get('name') as string;
+  const email = formData.get('email') as string;
+  const message = formData.get('message') as string;
+
+  if (!name || !email || !message) {
+    return { error: 'すべての項目を入力してください' };
+  }
+
+  await db.contact.create({ data: { name, email, message } });
+  return { success: true };
+}`}
+              language="tsx"
+              title="結果を戻り値で返すServer Action"
+            />
+
             <CodeBlock
               code={`// app/contact/ContactForm.tsx
 'use client';
 
 import { useActionState } from 'react';
-import { submitContact } from './actions';
+import { submitContact, type ActionState } from './actions';
 import { SubmitButton } from './SubmitButton';
-
-// Server Action の戻り値を型定義
-type ActionState = {
-  success?: boolean;
-  error?: string;
-};
 
 export function ContactForm() {
   // useActionState: Action の結果を状態として管理
   const [state, formAction] = useActionState<ActionState, FormData>(
-    async (_prevState, formData) => {
-      try {
-        await submitContact(formData);
-        return { success: true };
-      } catch (error) {
-        return { error: (error as Error).message };
-      }
-    },
+    submitContact,
     {} // 初期状態
   );
 

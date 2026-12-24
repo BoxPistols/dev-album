@@ -90,6 +90,13 @@ export const NEXTJS_SERVER_SOURCES: Source[] = [
     [ACTIONS],
   ),
   docs(
+    "error-handling",
+    "Error Handling",
+    "getting-started/error-handling",
+    ["For these errors, avoid using `try`/`catch` blocks and throw errors. Instead, model expected errors as return values."],
+    [ACTIONS],
+  ),
+  docs(
     "server-actions-guide",
     "Server Actions and Mutations",
     "guides/server-actions",
@@ -113,6 +120,15 @@ export const NEXTJS_SERVER_SOURCES: Source[] = [
     ],
     [PROXY],
   ),
+  {
+    id: "nextjs-repo-next-response",
+    title: "vercel/next.js: server/web/spec-extension/response.ts（v16.5.3）",
+    url: "https://raw.githubusercontent.com/vercel/next.js/v16.5.3/packages/next/src/server/web/spec-extension/response.ts",
+    kind: "official-repo",
+    verifiedAt: VERIFIED,
+    quotes: ["const status = typeof init === 'number' ? init : (init?.status ?? 307)"],
+    usedBy: [PROXY],
+  },
   docs(
     "use-pathname",
     "usePathname",

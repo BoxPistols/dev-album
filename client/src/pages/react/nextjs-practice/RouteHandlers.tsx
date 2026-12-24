@@ -235,12 +235,12 @@ export async function DELETE(request: NextRequest, { params }: Params) {
 export async function POST(request: NextRequest) {
   // --- リクエストの読み取り ---
 
-  // JSON ボディ
+  // JSONのボディ（本文を読めるのは1回だけ。下のformDataとは、どちらか片方を使う）
   const json = await request.json();
 
-  // フォームデータ
-  const formData = await request.formData();
-  const name = formData.get('name');
+  // フォームデータの場合
+  // const formData = await request.formData();
+  // const name = formData.get('name');
 
   // ヘッダー
   const authHeader = request.headers.get('authorization');
