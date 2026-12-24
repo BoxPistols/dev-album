@@ -10,6 +10,13 @@ export const opened = (state: LabState, url: string, via?: Visit["via"]): boolea
 /** いまの画面に、その文字がすべて出ているか */
 export const said = (state: LabState, ...texts: string[]): boolean => texts.every((text) => state.text.includes(text));
 
+/** HTMLに書いてある文字を、続けて読める形にする。途中を`<strong>`などで囲んでも読めるように、空白は外す */
+export const wordsIn = (html: string): string => textInHtml(html).replace(/\s/g, "");
+
+/** 直すまで動かない間違いか、既定のエラーの画面が出ているか。keyの付け忘れなどの注意は数えない */
+export const broken = (state: LabState): boolean =>
+  state.problems.some(({ warning }) => !warning) || said(state, "This page couldn’t load");
+
 /** そのファイルが、その側で動いているか。組み立てられないコードの間は、前のコードの画面が残っているので、数えない */
 export const runsOn = ({ places, problems }: LabState, file: string, side: FilePlace): boolean =>
   places[file] === side && !problems.some(({ phase, warning }) => phase === "build" && !warning);
@@ -35,10 +42,10 @@ function shownAt({ delivered }: LabState, text: RegExp): number {
     const place = parts.find(({ html }) => html.includes(`<template id="${boundary ?? placeholder}"`));
     return Math.max(part.at, mover?.at ?? 0, enter(place));
   };
-  return enter(parts.find(({ html }) => text.test(html)));
+  return enter(parts.find(({ html }) => text.test(wordsIn(html))));
 }
 
-/** あとから届く中身のうち、earlyが先に画面へ入ったか。1つの`Suspense`の中では、早く届いた物も、遅い物を隠れたまま待つ */
+/** あとから届く中身のうち、earlyが先に画面へ入ったか。文字は、空白を外して比べる。1つの`Suspense`の中では、早く届いた物も、遅い物を隠れたまま待つ */
 export function comesFirst(state: LabState, early: RegExp, late: RegExp): boolean {
   const [from, until] = [early, late].map((text) => shownAt(state, text));
   return from > 0 && from < until && until < Number.POSITIVE_INFINITY;

@@ -88,6 +88,13 @@ describe("サーバーが落ちたとき", () => {
     await vi.waitFor(() => expect(output(l)).toBe("届いた:見出し200"));
   });
 
+  it("途中で切れた中身も、読んだ後は、読み終えた物として扱う", async () => {
+    const retry = 'return res.text().catch(() => [res.bodyUsed, "/"]).then((r) => res.text().catch((e) => r.join("") + e.name + /already|unusable/i.test(e.message)));';
+    const l = await open({ "components/caller.tsx": CALLER.replace("return res.text();", retry) });
+    await crashAfter(l, "half", ran(l, "handler"));
+    await vi.waitFor(() => expect(output(l)).toBe("届いた:true/TypeErrortrue"));
+  });
+
   it.each([
     ["fetch", "uncaught", "handler"],
     ["フォームのServer Action", "form", "action"],

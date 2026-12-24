@@ -340,8 +340,9 @@ describe("文のとおりに操作する前は、達成にしない", () => {
 
   it("色の#を付け忘れたときと、1列のままのときは、見た目を変えたことにしない", async () => {
     const css = TAILWIND_THEME.files["app/globals.css"].replace("#0f766e", "9d174d");
-    const page = TAILWIND_THEME.files[PAGE].replace("mt-4 grid", "mt-4 grid grid-cols-1");
-    expect(await doneAfter(TAILWIND_THEME, [write("app/globals.css", css), write(PAGE, page)])).toEqual(["", ""]);
+    const columns = (name: string) => write(PAGE, TAILWIND_THEME.files[PAGE].replace("mt-4 grid", `mt-4 grid grid-cols-${name}`));
+    const steps = [write("app/globals.css", css), columns("1"), columns("[1fr]"), columns("[minmax(0,1fr)]"), columns("[repeat(1,1fr)]"), columns("[1fr_2fr]")];
+    expect(await doneAfter(TAILWIND_THEME, steps)).toEqual(["", "", "", "", "", "grid"]);
   });
 
   it("無いURLやエラーの画面を見ただけでは、見出しや題を書き換えたことにしない", async () => {
@@ -373,6 +374,24 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     const [path] = Object.keys(LOADING_SKELETON.answer);
     const steps: Step[] = [{ edit: LOADING_SKELETON.answer }, { click: "本の一覧" }, { edit: { [path]: null } }, { click: "トップ" }, { click: "本の一覧" }];
     expect(await doneAfter(LOADING_SKELETON, steps)).toEqual(["", "after", "after", "after", "after before"]);
+  });
+
+  it("近い方のnot-found.tsxがエラーで止まったときは、その画面が出たことにしない", async () => {
+    const path = "app/blog/not-found.tsx";
+    const files = applyFiles(NOT_FOUND_SCOPE.files, NOT_FOUND_SCOPE.answer);
+    const wrong = { ...files, [path]: files[path].replace('import Link from "next/link";', "") };
+    expect(wrong[path]).not.toBe(files[path]);
+    const steps: Step[] = [{ click: "消した記事" }, { reload: true }, write(path, files[path])];
+    expect(await doneAfter({ ...NOT_FOUND_SCOPE, files: wrong }, steps)).toEqual(["", "", "near"]);
+  });
+
+  it("店の名前を囲んだり、比べ方の;を消したりしただけでは、変えたことにしない", async () => {
+    const layout = LAYOUT_SHARED.files["app/layout.tsx"].replace("<p>まちの本屋</p>", "<p><span>まちの</span>本屋</p>");
+    expect(await doneAfter(LAYOUT_SHARED, [write("app/layout.tsx", layout), { go: "/about" }])).toEqual(["", ""]);
+    expect(lab?.state().html).toContain("<span>まちの</span>本屋");
+    lab?.close();
+    const nav = LAYOUT_ACTIVE.files["components/nav.tsx"].replace("pathname === href;", "(pathname === href)");
+    expect(await doneAfter(LAYOUT_ACTIVE, [write("components/nav.tsx", nav), { go: "/about" }])).toEqual(["", ""]);
   });
 
   it("空の感想を送っただけでは、書いた感想が一覧に入ったことにしない", async () => {
@@ -542,9 +561,16 @@ describe("自分で決めた文や書き方でも、達成になる", () => {
     expect(await doneWith(LAYOUT_SHARED, [write(path, layout), { go: "/about" }])).toBe("footer header");
   });
 
-  it("テーマの色の最後の;を省く", async () => {
+  it.each(["#9d174d", "#9d174d /* ブランド色 */;", "/* 赤 */ #9d174d;", "rgb(\n  157\n  23\n  77\n);", "oklch(0.45 0.18 0);"])("テーマの色を%sと書く", async (color) => {
     const path = "app/globals.css";
-    expect(await doneWith(TAILWIND_THEME, [write(path, TAILWIND_THEME.files[path].replace("#0f766e;", "#9d174d"))])).toBe("theme");
+    expect(await doneWith(TAILWIND_THEME, [write(path, TAILWIND_THEME.files[path].replace("#0f766e;", color))])).toBe("theme");
+  });
+
+  it("待つ画面の部品にkeyを付け忘れても、注意が出るだけなので、待つ画面を足したことになる", async () => {
+    const [path] = Object.keys(LOADING_SKELETON.answer);
+    const code = "export default function Loading() { return <ul>{[1, 2].map(() => <li>…</li>)}</ul>; }";
+    expect(await doneWith(LOADING_SKELETON, [write(path, code), { click: "本の一覧" }])).toBe("after");
+    expect(lab?.state().problems.map(({ code: kind }) => kind)).toEqual(["missing-key"]);
   });
 });
 
@@ -590,6 +616,13 @@ export default function BookPage() { return ${wrap("<Book />")}; }`,
     });
   });
 
+  it("届いた題の一部を強調しても、囲みを分けたことになる", async () => {
+    const path = "components/related.tsx";
+    const related = FETCH_STREAM.files[path].replace("{book.title}", "<strong>{book.title.slice(0, 3)}</strong>{book.title.slice(3)}");
+    expect(related).toContain("<strong>");
+    expect(await run({ ...FETCH_STREAM, files: { ...FETCH_STREAM.files, [path]: related } }, FETCH_STREAM.answer[PAGE] ?? "")).toBe("apart wrap");
+  });
+
   describe("境界を2つに分ける見本", () => {
     const code = PPR_APART.files[PAGE];
     const ORDERS_API = PPR_APART.apis?.find(({ url }) => url.endsWith("/orders"))?.url ?? "";
@@ -624,6 +657,12 @@ export default function BookPage() { return ${wrap("<Book />")}; }`,
 
   describe("殻を広げる見本", () => {
     const answer = PPR_BOUNDARY.answer[PAGE] ?? "";
+
+    it("在庫の数を強調しても、殻に入れたことになる", async () => {
+      const written = answer.replace("{count}", "<strong>{count}</strong>").replace("async function Stock() {", 'async function Stock() {\n  "use cache";');
+      expect(await run(PPR_BOUNDARY, written, [{ build: true }, { go: "/" }])).toBe("cached");
+    });
+
     const stock = "<p>在庫: あと{count}個</p>";
 
     it.each([

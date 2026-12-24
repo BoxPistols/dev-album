@@ -1,6 +1,6 @@
 import type { BandSample } from "../timeline/types";
 import type { LabState, NextSample } from "../core/types";
-import { comesFirst, failed, firstShown, opened, said } from "./judge";
+import { comesFirst, failed, firstShown, opened, said, wordsIn } from "./judge";
 
 /** 静的な殻と、後から届く部分を見る見本 */
 
@@ -132,7 +132,7 @@ const NARROW = narrow("");
 
 const kindOfTop = ({ build }: LabState) => build?.find(({ path }) => path === "/")?.kind;
 /** 在庫の数まで、はじめに見えるHTMLに入っているか。「在庫: あと」だけなら、`fallback`や境界の外に書くこともある */
-const hasStock = (state: LabState) => /在庫: あと\d/.test(firstShown(state));
+const hasStock = (state: LabState) => /在庫:あと\d/.test(wordsIn(firstShown(state)));
 
 /** Suspenseの境界を動かし、殻に入る物を変える */
 export const PPR_BOUNDARY: NextSample = {
@@ -150,7 +150,7 @@ export const PPR_BOUNDARY: NextSample = {
       note: "見出しと説明が、ビルドのときに作った殻に入りました。待つのは在庫の1行だけです。",
       done: (state) =>
         kindOfTop(state) === "partial" &&
-        ["土鍋", "3合炊けます"].every((text) => firstShown(state).includes(text)) &&
+        ["土鍋", "3合炊けます"].every((text) => wordsIn(firstShown(state)).includes(text)) &&
         !hasStock(state) &&
         said(state, "在庫: あと"),
       steps: [{ build: true }, { go: "/" }],

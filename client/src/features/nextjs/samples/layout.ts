@@ -1,5 +1,5 @@
 import type { LabState, NextSample } from "../core/types";
-import { clicked, currentLinks, opened, said } from "./judge";
+import { clicked, currentLinks, opened, said, wordsIn } from "./judge";
 
 /** 「レイアウトとナビゲーション」に置く見本 */
 
@@ -67,7 +67,7 @@ export const LAYOUT_SHARED: NextSample = {
       note: "`app/about/page.tsx`は書き換えていません。共通の部分は、`layout.tsx`の1か所にあります。",
       done: (state) => {
         const [header] = /<header[\s>][\s\S]*?<\/header>/.exec(state.html) ?? [];
-        return onAbout(state) && header !== undefined && !header.includes("まちの本屋");
+        return onAbout(state) && header !== undefined && !wordsIn(header).includes("まちの本屋");
       },
       steps: [{ click: "お店について" }],
     },
@@ -256,6 +256,10 @@ export function Nav() {
 }
 `;
 
+/** はじめのコードと同じく、URLが同じかどうかだけで印を決めているか。空白や`;`の違いは見ない */
+const comparesOnly = (code = ""): boolean =>
+  /isActive=(pathname===?href|href===?pathname)(?![|&?=.[])/.test(code.replace(/[\s();]/g, ""));
+
 /** 記事を開いたときも、親のリンクに印を付ける */
 export const LAYOUT_ACTIVE: NextSample = {
   id: "layout-active",
@@ -313,7 +317,7 @@ export default function BlogPage() {
         opened(state, "/about") &&
         state.url === "/about" &&
         // はじめのコードでも/aboutの印は合うので、比べ方を変えたことも見る
-        !state.files["components/nav.tsx"]?.includes("const isActive = pathname === href;") &&
+        !comparesOnly(state.files["components/nav.tsx"]) &&
         currentLinks(state).join() === "このサイトについて",
       steps: [{ go: "/about" }],
     },

@@ -4,9 +4,13 @@ const functionName = (fn: unknown): string => {
   return typeof name === "string" ? name : "";
 };
 
+/** プロトタイプをたどる回数の上限。Proxyは、自分をプロトタイプだと答え続けることもできる */
+const MAX_PROTOTYPES = 100;
+
 /** 値を作ったclassの名前。constructorは継いでいることがあるので、見つかるまでプロトタイプをたどる */
 function nameOf(value: object): string {
-  for (let at: unknown = Object.getPrototypeOf(value); at; at = Object.getPrototypeOf(at)) {
+  let at: unknown = Object.getPrototypeOf(value);
+  for (let left = MAX_PROTOTYPES; at && left > 0; left--, at = Object.getPrototypeOf(at)) {
     const found = Object.getOwnPropertyDescriptor(at, "constructor");
     // getterならvalueが無く、名前も空になる
     if (found) return functionName(found.value);

@@ -50,12 +50,19 @@ const BRAND_CSS = `@import "tailwindcss";
 }
 `;
 
-const brandOf = (css = ""): string => /--color-brand:\s*([^;}\s][^;}]*)/.exec(css)?.[1].trim().toLowerCase() ?? "";
+/** テーマの色。コメントと改行は、色の値に含めない */
+const brandOf = (css = ""): string => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  return /--color-brand: ?([^;} ][^;}]*)/.exec(plain)?.[1].trim().toLowerCase() ?? "";
+};
 
 /** 色として読めるか。`#`を忘れた形や、桁の足りない形は色にならない。名前の綴りは、ブラウザに尋ねたときだけ分かる */
 const isColor = (value: string): boolean =>
   globalThis.CSS?.supports?.("color", value) ??
   /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(value);
+
+/** 2列以上に並べる`<ul>`。`grid-cols-[1fr_1fr]`のように、列を自分で書く形も読む */
+const TWO_COLUMNS = /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[(repeat\((?!1\b)|[^\]_(]*(\([^)]*\)[^\]_(]*)*_))/;
 
 /** テーマの色と、クラスだけで変える見た目 */
 export const TAILWIND_THEME: NextSample = {
@@ -84,7 +91,7 @@ export const TAILWIND_THEME: NextSample = {
       id: "grid",
       text: "`<ul>`に`grid-cols-2`を足し、2枚のカードを横に並べる",
       note: "`sm:grid-cols-2`と書くと、画面の幅が640px以上のときだけ横に並びます。",
-      done: ({ html }) => /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[)/.test(html),
+      done: ({ html }) => TWO_COLUMNS.test(html),
       steps: [{ go: "/" }],
     },
     {

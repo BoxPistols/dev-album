@@ -98,7 +98,7 @@ export default function Home() {
 
 ## ミッションの判定
 
-`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。URLが変わったりコードを書き換えたりしてから、その画面に替わるまでは、`text`・`html`・`title`は空で届く。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
+`done(state)`は、画面が変わるたびに呼ばれる。1度達成すると、印は消えない。`state.stale`が`true`の間（URLが変わったりコードを書き換えたりしてから、その画面に替わるまで）は、`text`・`html`・`title`は空で届く。`next build`の見本では、書き換えただけでは画面もサーバーも前のままなので、ビルドするまで空にならない。`LabState`のどの項目を見てもよいが、よく使う物は`samples/judge.ts`にある。
 
 | 関数 | 意味 |
 |---|---|
@@ -106,12 +106,14 @@ export default function Home() {
 | `said(state, "文字", …)` | いまの画面に、その文字がすべて出ている |
 | `currentLinks(state)` | `aria-current`に`page`か`true`を付けたリンクの文字の並び |
 | `ran(state, "app/page.tsx")` | 直近のリクエストで、そのファイルがサーバーで動いた |
-| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う。書き換えてから新しい画面が出るまでは、空になる（`ran`は`false`） |
+| `lastRequest(state)` | 直近のリクエストの記録。動いていないことを確かめるときに使う。`state.stale`の間は空になる（`ran`は`false`） |
 | `logged(state, (entry) => …)` | 記録に、合う行が1度でも出た（例: `entry.kind === "cache" && entry.cache === "hit"`） |
 | `failed(state, "client-hook")` | その間違いが出ている。種類は`core/problems.ts` |
+| `broken(state)` | 直すまで動かない間違いか、既定のエラーの画面が出ている。`key`の付け忘れなどの注意は数えない |
+| `wordsIn(html)` | HTMLに書いてある文字。途中を`<strong>`などで囲んでも読めるように、空白を外してある |
 | `runsOn(state, "app/page.tsx", "server")` | そのファイルが、その側（`"server"` / `"browser"` / `"both"`）で動いている。組み立てられないコードの間は、`false`になる |
 | `firstShown(state)` | 最初に届いたHTMLのうち、すぐ見える分。待っている`Suspense`の中身も隠れた形で届くので、届いたHTMLをそのまま調べない |
-| `comesFirst(state, /早い文字/, /遅い文字/)` | あとから届く中身のうち、1つ目が先に画面へ入った。見出しは境界の外に書くこともあるので、APIの返事の値で見る。同じ`Suspense`の中で待ったときは、`false`になる |
+| `comesFirst(state, /早い文字/, /遅い文字/)` | あとから届く中身のうち、1つ目が先に画面へ入った。見出しは境界の外に書くこともあるので、APIの返事の値で見る。文字は、空白を外して比べる。同じ`Suspense`の中で待ったときは、`false`になる |
 | `clicked(state, "追加")` | 押したときに、もうブラウザのReactが動いていた |
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。

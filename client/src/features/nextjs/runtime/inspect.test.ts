@@ -58,4 +58,19 @@ describe("値の種類の名前", () => {
     expect(inspect(proxy)).toBe("[object]");
     expect(inspect(Object.create(proxy))).toBe("[object]");
   });
+
+  it("自分をプロトタイプだと答え続けるProxyでも、終わる", () => {
+    let read = false;
+    const proto: object = new Proxy(
+      {},
+      {
+        getOwnPropertyDescriptor: () => {
+          read = true;
+          return undefined;
+        },
+        getPrototypeOf: () => (read ? proto : null),
+      },
+    );
+    expect(inspect(Object.create(proto))).toBe("[object]");
+  });
 });

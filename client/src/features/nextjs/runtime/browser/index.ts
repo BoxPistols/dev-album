@@ -681,12 +681,19 @@ export function startBrowser(
 
 /**
  * 中身の途中で切れた返事。見出しまでは届いているので、中身を読んだところで失敗する。
- * Chromiumのtext()などは、中身の失敗を別の物に作り替え、知らせない印が消えるので、同じ文の失敗をここで返す
+ * Chromiumのtext()などは、中身の失敗を別の物に作り替え、知らせない印が消えるので、同じ文の失敗に付け替える
  */
 function cutResponse(init: ResponseInit): Response {
   const body = new ReadableStream({ start: (controller) => controller.error(networkError("network error")) });
-  const read = () => Promise.reject(networkError("Failed to fetch"));
-  return Object.assign(new Response(body, init), { arrayBuffer: read, blob: read, bytes: read, formData: read, json: read, text: read });
+  const response = new Response(body, init);
+  for (const name of ["arrayBuffer", "blob", "bytes", "formData", "json", "text"] as const) {
+    const read: (() => Promise<unknown>) | undefined = response[name]?.bind(response);
+    if (!read) continue;
+    // 2度目に読んだときは、「もう読んだ」という元の失敗をそのまま返す
+    const retold = () => (response.bodyUsed ? read() : read().catch(() => Promise.reject(networkError("Failed to fetch"))));
+    Object.assign(response, { [name]: retold });
+  }
+  return response;
 }
 
 /** 本文を、送れる形と、その種類（content-type）にする */

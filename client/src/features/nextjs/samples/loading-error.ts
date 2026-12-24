@@ -1,6 +1,6 @@
 import type { LabState, NextSample } from "../core/types";
 import { navLayout, swap } from "./bookshop";
-import { lastRequest, said } from "./judge";
+import { broken, lastRequest, said } from "./judge";
 
 const LAYOUT = navLayout([
   ["/", "トップ"],
@@ -64,7 +64,7 @@ export const LOADING_SKELETON: NextSample = {
       text: `\`${LOADING}\`を足し、「トップ」に戻ってから、もう一度「本の一覧」を押す`,
       note: "押すとすぐに画面が切り替わり、本が届いたところで中身が入れ替わりました。上のリンクは、待っている間も使えます。",
       // 待つ画面の文は、自分で決めてよい。本が出る前に、画面が切り替わったことを見る
-      done: (state) => byLink(state) && waitedByLink(state) && !state.stale && !said(state, BOOKS[0]) && state.problems.length === 0,
+      done: (state) => byLink(state) && waitedByLink(state) && !state.stale && !said(state, BOOKS[0]) && !broken(state),
       steps: [{ edit: { [LOADING]: LOADING_CODE } }, { click: "トップ" }, { click: "本の一覧" }],
     },
     {
@@ -225,6 +225,7 @@ export const NOT_FOUND_SCOPE: NextSample = {
       done: (state) =>
         state.url === "/blog/old" &&
         state.text !== "" &&
+        !broken(state) &&
         BLOG_404 in state.files &&
         state.files["app/blog/[slug]/page.tsx"]?.includes("notFound()") &&
         !said(state, "ページが見つかりません"),
