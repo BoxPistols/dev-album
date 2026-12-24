@@ -27,6 +27,9 @@ import { ACTION_STATE, ACTION_TODO, ACTION_TRUST } from "../client/src/features/
 // 見本をページに置いたら、PAGESに足す。
 // ============================================================
 
+// 1件ずつ自分のページを開くので、順番には頼らない。並べて走らせ、CIの組にも1件ずつ分けられるようにする
+test.describe.configure({ mode: "parallel" });
+
 const ROUTING = "/react/nextjs-basics/routing";
 const OPTIMIZATION = "/react/nextjs-practice/optimization";
 
