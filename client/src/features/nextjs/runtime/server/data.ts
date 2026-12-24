@@ -188,13 +188,19 @@ export function createData(deps: DataDeps) {
       return ask(policy === "skip" && !scope.cache ? "skip" : undefined);
     }
     const tags = init.next?.tags ?? [];
+    // 本物と同じく、cacheの書き方が違えば、別の答えとして残す
+    const key = `${init.cache ?? ""} ${url}`;
     const save = (value: SavedResponse) => {
       if (value.status < 400)
-        responses.set(url, { value, storedAt: now(), life: policy, tags });
+        responses.set(key, { value, storedAt: now(), life: policy, tags });
       return value;
     };
     noteLife(scope, policy, tags);
-    const found = responses.get(url, now(), softTags(scope), scope.request.marked);
+    const found = responses.get(key, now(), {
+      softTags: softTags(scope),
+      justMarked: scope.request.marked,
+      revalidate: policy.revalidate,
+    });
     if (!found) return save(await ask("miss"));
     // 裏で画面を作り直すときは、古い値を使わず、新しい値がそろうまで待つ
     if (found.freshness === "stale" && isRebuilding(scope)) return save(await ask("miss"));
@@ -206,12 +212,12 @@ export function createData(deps: DataDeps) {
       ms: 0,
       status: found.value.status,
     });
-    if (found.freshness === "stale" && !refreshing.has(url)) {
-      refreshing.add(url);
+    if (found.freshness === "stale" && !refreshing.has(key)) {
+      refreshing.add(key);
       ask(undefined, true)
         .then(save)
         .catch(() => {})
-        .finally(() => refreshing.delete(url));
+        .finally(() => refreshing.delete(key));
     }
     return found.value;
   }
@@ -287,7 +293,7 @@ export function createData(deps: DataDeps) {
   /** 残してある結果があれば使い、無ければ計算して残す */
   async function remember(place: Place, scope: Scope, run: () => unknown): Promise<unknown> {
     const { store, key, file, name } = place;
-    const found = store.get(key, now(), softTags(scope), scope.request.marked);
+    const found = store.get(key, now(), { softTags: softTags(scope), justMarked: scope.request.marked });
     if (found && !(found.freshness === "stale" && isRebuilding(scope))) {
       const { value, freshness, life } = found;
       // 結果を使っただけのページも、同じタグで捨てられるようにする

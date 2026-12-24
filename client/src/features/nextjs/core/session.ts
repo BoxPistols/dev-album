@@ -8,7 +8,7 @@ import type {
   ToPage,
   ToServer,
 } from "../runtime/protocol";
-import { compileProject, filesWithBlank, placesOf } from "./compile";
+import { compileProject, filesWithBlank, placesOf, sentFiles } from "./compile";
 import { makeProblem, type ProblemCode } from "./problems";
 import type {
   ApiControl,
@@ -351,7 +351,7 @@ export class LabSession {
         break;
       case "delivered": {
         const { delivered } = this.state;
-        const clientFiles = [...new Set([...delivered.clientFiles, ...message.files])];
+        const clientFiles = [...new Set([...delivered.clientFiles, ...sentFiles(this.app, message.files)])];
         if (clientFiles.length !== delivered.clientFiles.length) this.set({ delivered: { ...delivered, clientFiles } });
         break;
       }

@@ -40,7 +40,7 @@ describe("キャッシュの期限", () => {
     s.mark("posts", 110, "expired");
     s.mark("posts", 110, "stale");
     expect(s.get("a", 120)).toMatchObject({ value: "1", freshness: "stale" });
-    expect(s.get("a", 120, [], new Set(["posts"]))).toBeNull();
+    expect(s.get("a", 120, { justMarked: new Set(["posts"]) })).toBeNull();
   });
   it("計算の途中で印が付いた値は、残したときには、もう捨てた扱いになる", () => {
     const s = store();
@@ -49,11 +49,17 @@ describe("キャッシュの期限", () => {
     s.set("a", { value: "2", storedAt: 101, life, tags: ["posts"] }, started);
     expect(s.get("a", 101)).toBeNull();
   });
+  it("読むときに期限を渡すと、残したときの期限の代わりに使う", () => {
+    const s = store();
+    expect(s.get("a", 111, { revalidate: 10 })).toMatchObject({ freshness: "stale", life: { revalidate: 10 } });
+    expect(s.get("a", 111, { revalidate: 60 })?.freshness).toBe("fresh");
+    expect(s.get("a", 111)?.freshness).toBe("fresh");
+  });
   it("ページの道でも捨てられる", () => {
     const s = store();
     s.mark("path:/blog", 110, "expired");
-    expect(s.get("a", 120, ["path:/"])?.freshness).toBe("fresh");
-    expect(s.get("a", 120, ["path:/blog"])).toBeNull();
+    expect(s.get("a", 120, { softTags: ["path:/"] })?.freshness).toBe("fresh");
+    expect(s.get("a", 120, { softTags: ["path:/blog"] })).toBeNull();
   });
   it("名前と数で期限を決める", () => {
     expect(lifetimeOf("hours")).toEqual(PROFILES.hours);

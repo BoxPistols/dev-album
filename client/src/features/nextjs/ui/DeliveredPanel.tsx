@@ -66,9 +66,9 @@ export default function DeliveredPanel({ state }: { state: LabState }) {
   const names = Object.keys(cookies);
   return (
     <div className="divide-y divide-border">
-      <Part title="届いた部品のコード（'use client'）">
+      <Part title="届いたコード（'use client'の部品と、それが読み込むファイル）">
         {delivered.clientFiles.length === 0 ? (
-          <p className={NOTE}>この画面のために届いた部品のコードはありません</p>
+          <p className={NOTE}>この画面のために届いたコードはありません</p>
         ) : (
           <ul className="space-y-1">
             {delivered.clientFiles.map((file) => (
@@ -87,7 +87,7 @@ export default function DeliveredPanel({ state }: { state: LabState }) {
           <p className={NOTE}>ボタンなどが反応し始めた: 開いてから{formatMs(delivered.hydratedAt)}後</p>
         )}
       </Part>
-      <Part title="サーバーだけで動き、コードは届いていないファイル">
+      <Part title="サーバーだけで動いた部品（コードは届いていません）">
         {stayed.length === 0 ? (
           <p className={NOTE}>まだありません</p>
         ) : (

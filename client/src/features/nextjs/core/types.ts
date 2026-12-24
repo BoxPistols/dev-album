@@ -185,7 +185,7 @@ export interface ClickRecord {
 export interface Delivered {
   /** はじめに届いたHTMLの、区切りごとの中身と時刻（リクエストからのミリ秒） */
   html: readonly { at: number; text: string }[];
-  /** このページのために届いた'use client'のファイル */
+  /** このページのために届いた'use client'のファイルと、そこから読み込まれるファイル */
   clientFiles: readonly string[];
   /** ブラウザで動いた回数。キーはファイル */
   browserRuns: Readonly<Record<string, number>>;

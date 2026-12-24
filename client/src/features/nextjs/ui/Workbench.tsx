@@ -60,7 +60,7 @@ function Panels({ state, sample: { panel: initial = "server", assets } }: { stat
           >
             <panel.Icon size={14} aria-hidden="true" className="shrink-0" />
             {panel.title}
-            {panel.id === "browser" && length > 0 && `（部品${length}）`}
+            {panel.id === "browser" && length > 0 && `（${length}）`}
           </button>
         ))}
       </div>

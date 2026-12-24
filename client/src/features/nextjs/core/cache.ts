@@ -67,6 +67,15 @@ interface TagMark extends Moment {
   kind: "stale" | "expired";
 }
 
+interface ReadOptions {
+  /** いま表示しているページの道。revalidatePathで捨てるために見る */
+  softTags?: readonly string[];
+  /** 同じリクエストの中で印を付けたタグ。古くするだけの印でも、自分の書き込みを読めるように捨てる */
+  justMarked?: ReadonlySet<string>;
+  /** 残したときの期限の代わりに使う。fetchは、いま書いてある期限で古さを決める */
+  revalidate?: number;
+}
+
 /** 残しておく場所。タグで、まとめて古くする・捨てる */
 export class CacheStore<T> {
   private entries = new Map<string, CacheEntry<T> & { order: number }>();
@@ -74,18 +83,14 @@ export class CacheStore<T> {
   private marks = new Map<string, TagMark>();
   private count = 0;
 
-  /**
-   * softTagsは、いま表示しているページの道。revalidatePathで捨てるために見る。
-   * justMarkedは、同じリクエストの中で印を付けたタグ。古くするだけの印でも、自分の書き込みを読めるように捨てる
-   */
   get(
     key: string,
     now: number,
-    softTags: readonly string[] = [],
-    justMarked: ReadonlySet<string> = new Set(),
+    { softTags = [], justMarked = new Set(), revalidate }: ReadOptions = {},
   ): { value: T; freshness: "fresh" | "stale"; life: Lifetime } | null {
-    const entry = this.entries.get(key);
-    if (!entry) return null;
+    const saved = this.entries.get(key);
+    if (!saved) return null;
+    const entry = revalidate === undefined ? saved : { ...saved, life: { ...saved.life, revalidate } };
     const freshness = this.freshnessOf(entry, now, softTags, justMarked);
     return freshness === "expired"
       ? null

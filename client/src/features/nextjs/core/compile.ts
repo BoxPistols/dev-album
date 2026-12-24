@@ -461,6 +461,21 @@ export function filesWithBlank(files: Files): string[] {
     .map(([path]) => path);
 }
 
+/** 'use client'のファイルから読み込まれる物も合わせて、ブラウザにコードが届くファイルを並べる */
+export function sentFiles({ modules }: CompiledApp, clientFiles: readonly string[]): string[] {
+  const byPath = new Map(modules.map((m) => [m.path, m]));
+  const sent = new Set<string>();
+  const visit = (path: string) => {
+    const module = byPath.get(path);
+    // Server Actionのファイルは、番号だけが届く。CSSは、部品のコードではない
+    if (!module || sent.has(path) || module.directive === "server" || path.endsWith(".css")) return;
+    sent.add(path);
+    Object.values(module.deps).forEach(visit);
+  };
+  clientFiles.forEach(visit);
+  return [...sent];
+}
+
 /** ファイルがどこで動くか。ファイルの木に印を付けるために使う */
 export function placesOf(app: CompiledApp): Record<string, FilePlace> {
   const byPath = new Map(app.modules.map((m) => [m.path, m]));

@@ -113,7 +113,7 @@ export default function Home() {
 
 届いたHTMLの順番と、APIへの問い合わせが順番か並行かは、`samples/requests.ts`の`firstHtml` `finishedFetches` `oneByOne` `sideBySide`で見る。
 
-`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
+`state.places["app/page.tsx"]`（`"server"` / `"browser"` / `"both"`）、`state.delivered`（届いたHTML・コードが届いたファイル・ブラウザで動いた回数）、`state.cookies`、`state.build`も使える。
 
 `steps`は、答えのコードで達成するまでの操作。書ける物は`go` `click` `fill` `reload` `back` `forward` `edit` `build` `clock` `api` `wait`。`click`と`fill`は、画面に出ている文字（ボタンの文字、入力欄のラベル）で指す。わざと間違える見本では、`edit`で間違えたコードに変え、`failed`で判定する。次のミッションは、その続きの状態から始まる。
 

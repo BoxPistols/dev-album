@@ -242,8 +242,9 @@ export function createClientParts(env: ClientEnv) {
         "body",
         {},
         h("h1", {}, "This page couldn’t load"),
-        h("p", {}, "A server error occurred. Reload to try again."),
-        h("p", {}, `ERROR ${error.digest ?? ""}`),
+        // 番号（digest）が付くのは、サーバーの部品で起きたエラーだけ
+        h("p", {}, error.digest ? "A server error occurred. Reload to try again." : "Reload to try again, or go back."),
+        error.digest && h("p", {}, `ERROR ${error.digest}`),
       ),
     );
   }
