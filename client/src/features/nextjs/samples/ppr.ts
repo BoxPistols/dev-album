@@ -87,12 +87,12 @@ const WIDE = `import { Suspense } from "react";
 export default function Page() {
   return (
     <Suspense fallback={<p>読み込み中…</p>}>
-      <Shop />
+      <Stock />
     </Suspense>
   );
 }
 
-async function Shop() {
+async function Stock() {
   const res = await fetch("${STOCK}");
   const { count } = await res.json();
 

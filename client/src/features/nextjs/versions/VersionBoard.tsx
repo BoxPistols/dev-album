@@ -31,7 +31,7 @@ export default function VersionBoard() {
       hint="バージョンを切り替えると、6か所の動きの印が変わります。「書き直す」を押すと、新しい書き方に替わります。"
     >
       <Missions missions={MISSIONS} achieved={achieved} />
-      <div className="sticky top-16 z-10 space-y-2 rounded-xl border border-border bg-card p-3">
+      <div className="sticky top-16 z-10 space-y-2 rounded-xl border border-border bg-card p-2 sm:p-3">
         <fieldset>
           <legend className="mb-2 text-xs font-bold text-foreground">動かすNext.jsのバージョン</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -49,15 +49,9 @@ export default function VersionBoard() {
             ))}
           </div>
         </fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <p role="status" className="text-sm font-bold text-foreground">
-            Next.js {version}で、{CHANGES.length}か所のうち{count}か所がそのまま動く
-          </p>
-          <button type="button" aria-disabled={fixed.size === 0} onClick={() => setFixed(NONE)} className={TEXT_BUTTON}>
-            <RotateCcw size={14} aria-hidden="true" />
-            書き直す前に戻す
-          </button>
-        </div>
+        <p role="status" className="text-sm font-bold text-foreground">
+          Next.js {version}で動く: {CHANGES.length}か所のうち{count}か所
+        </p>
       </div>
       <ul className="grid gap-3 lg:grid-cols-2">
         {CHANGES.map((change) => {
@@ -72,7 +66,7 @@ export default function VersionBoard() {
                   type="button"
                   onClick={() => setFixed((current) => toggle(current, change.id))}
                   aria-label={`${change.place}を${isFixed ? "元に戻す" : "書き直す"}`}
-                  className={`${SECONDARY_BUTTON} shrink-0`}
+                  className={`${SECONDARY_BUTTON} shrink-0 scroll-mt-56`}
                 >
                   {isFixed ? <Undo2 size={16} aria-hidden="true" /> : <PencilLine size={16} aria-hidden="true" />}
                   {isFixed ? "元に戻す" : "書き直す"}
@@ -92,8 +86,12 @@ export default function VersionBoard() {
           );
         })}
       </ul>
+      <button type="button" aria-disabled={fixed.size === 0} onClick={() => setFixed(NONE)} className={TEXT_BUTTON}>
+        <RotateCcw size={14} aria-hidden="true" />
+        書き直す前に戻す
+      </button>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Next.jsを動かした結果ではなく、公式の移行の手引きと、14.2・15.5・16.0の配布物で確かめた内容を並べた表です。
+        Next.jsを動かした結果ではなく、公式の移行の手引き、14.2・15.5・16.0の配布物、小さなアプリの実行で確かめた内容を並べた表です。
       </p>
     </LabFrame>
   );

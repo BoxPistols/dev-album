@@ -38,7 +38,7 @@ export default function Next15Features() {
         <section className="mt-8">
           <h2 className="text-2xl font-bold text-foreground mb-4">14の書き方のページを、動く形に直す</h2>
           <p className="text-foreground/80 mb-4 leading-relaxed">
-            15へ上げるときに、いちばん多く手を入れるのが<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">searchParams</code>です。
+            15へ上げるときに手を入れるのが、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>と<code className="text-sm bg-muted px-1.5 py-0.5 rounded">searchParams</code>です。
             下の枠の中で、Next.jsのファイルを書き換えて動かせます。
           </p>
           <NextPlayground sample={NEXT15_ASYNC_PARAMS} />
@@ -142,6 +142,7 @@ next dev --turbopack
               <p>
                 仕様では、15から<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>などはPromiseです。実測では、15のあいだは<code className="text-sm bg-muted px-1.5 py-0.5 rounded">await</code>が無くても値を読めることがあります。
                 理由は、書き直しの時間を取れるように、警告を出しながら同期で読める形を一時的に残していたためです。16でこの猶予は無くなりました。
+                TypeScriptでは、15でも<code className="text-sm bg-muted px-1.5 py-0.5 rounded">{'params: { slug: string }'}</code>の型のままだと、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next build</code>が型のエラーで止まります。
               </p>
             </InfoBox>
 

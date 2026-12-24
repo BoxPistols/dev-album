@@ -40,7 +40,7 @@ export const CHANGES: readonly Change[] = [
       code: "const { slug } = params;",
       on: {
         14: ok("paramsは値そのものなので、すぐに読めます。"),
-        15: notice("移行のための猶予があり、警告を出しながら読めます。"),
+        15: notice("移行のための猶予があり、開発中は警告を出しながら読めます。TypeScriptでは、ビルドが型のエラーで止まります。"),
         16: broken("猶予が無くなり、awaitの無い書き方では値を読めません。"),
       },
     },

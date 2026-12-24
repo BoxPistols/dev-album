@@ -248,4 +248,14 @@ export const NEXTJS_SOURCES: Source[] = [
     note: "Node.jsの下限は順に18.17.0、18.18.0、20.9.0。`next build --webpack`と`proxy.ts`の規約は16.0.0にだけあり、revalidateTagの2つ目の引数も16.0.0から型に入っている",
     usedBy: [NEXT16],
   },
+  {
+    id: "nextjs-14-15-behavior",
+    title: "next 14.2.35 / 15.5.7で、書き方ごとの動きを確かめた結果（実測）",
+    kind: "measured",
+    verifiedAt: VERIFIED,
+    reproduce:
+      "`app/blog/[slug]/page.tsx`・`app/page.tsx`（fetchの答えに呼ばれた回数を返すサーバーを読む）・`proxy.ts`・webpackの設定を置いた小さなアプリを、`next dev`と`next build`で動かす",
+    note: "15.5.7では、awaitの無い`params.slug`は`next dev`で値を読めて警告が出る。`params: { slug: string }`の型のままだと`next build`は型のエラーで終わる。fetchは14.2.35だけが答えを使い回す。`proxy.ts`はどちらでも動かず、`next build --webpack`は`unknown option`で終わる",
+    usedBy: [NEXT15, NEXT16],
+  },
 ];
