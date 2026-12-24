@@ -121,6 +121,73 @@ export default async function P({ params }: { params: Promise<{ slug: string }> 
     expect(l.state().text).toBe("a1");
   });
 
+  it("ページに付けたとき、searchParamsを待つと間違いになる", async () => {
+    const l = await open({ ...CONFIG, "app/s/page.tsx": `"use cache"; export default async function P({ searchParams }: { searchParams: Promise<{ q: string }> }) { return <p>{(await searchParams).q}</p>; }` });
+    await l.run({ go: "/s?q=a" });
+    expect(l.state().status).toBe(500);
+    expect(l.state().problems.map(({ code, file }) => [code, file])).toEqual([["dynamic-in-cache", "app/s/page.tsx"]]);
+  });
+
+  it("ほかの部品に渡したsearchParamsは、中身ごとに残す", async () => {
+    const l = await open({
+      ...CONFIG,
+      "app/s/page.tsx": `import { Suspense } from "react";
+let count = 0;
+type Props = { searchParams: Promise<{ q: string }> };
+async function List({ searchParams }: Props) { "use cache"; return <b>{(await searchParams).q}{++count}</b>; }
+export default function P({ searchParams }: Props) { return <Suspense fallback="待ち"><List searchParams={searchParams} /></Suspense>; }`,
+    });
+    const seen: string[] = [];
+    for (const q of ["a", "b", "a"]) {
+      await l.run({ go: `/s?q=${q}` });
+      seen.push(l.state().text);
+    }
+    expect(seen).toEqual(["a1", "b2", "a1"]);
+    expect(codes(l)).toEqual([]);
+  });
+
+  const TAGGED = {
+    ...CONFIG,
+    "lib/count.ts": `import { cacheTag } from "next/cache";
+export async function getCount() { "use cache"; cacheTag("n"); return (await (await fetch("https://api.example.com/count")).json()).n as number; }`,
+    "app/api/mark/route.ts": `import { revalidateTag } from "next/cache";
+export async function POST(request: Request) { revalidateTag("n", request.url.endsWith("max") ? "max" : { expire: 0 }); return new Response("ok"); }`,
+    "lib/buttons.tsx": `"use client"; const mark = (kind: string) => void fetch("/api/mark?" + kind, { method: "POST" });
+export function Buttons() { return <><button onClick={() => mark("now")}>捨てる</button><button onClick={() => mark("max")}>古くする</button></>; }`,
+    "app/page.tsx": `import { Suspense } from "react"; import { revalidateTag } from "next/cache"; import { cookies } from "next/headers"; import { Buttons } from "@/lib/buttons"; import { getCount } from "@/lib/count";
+async function Count() { return <b>{await getCount()}番</b>; }
+export default function P() {
+  async function write() { "use server"; revalidateTag("n", "max"); (await cookies()).set("a", "1"); }
+  return <main><Suspense fallback="待ち"><Count /></Suspense><Buttons /><form action={write}><button>書く</button></form></main>;
+}`,
+  };
+  const shown = (l: Lab) => l.document().querySelector("b")?.textContent;
+
+  it("計算の途中で捨てたタグの値は、次に開いたときに作り直す", async () => {
+    const l = await open(TAGGED, { apis: [{ ...COUNT, delay: 6000 }] });
+    await l.run({ click: "捨てる" });
+    l.session.reload();
+    await pause(150);
+    [...l.document().querySelectorAll("button")].find((b) => b.textContent === "捨てる")?.click();
+    await l.settle();
+    expect(shown(l)).toBe("2番");
+    await l.run({ reload: true });
+    expect(shown(l)).toBe("3番");
+  });
+
+  it("別のリクエストで付いた印は、あとの物に従う。同じ操作の中では、いつも新しい値になる", async () => {
+    const l = await open(TAGGED, { apis: [COUNT] });
+    await l.run({ click: "捨てる" });
+    await l.run({ click: "古くする" });
+    await l.run({ reload: true });
+    expect(shown(l)).toBe("1番");
+    await l.run({ reload: true });
+    expect(shown(l)).toBe("2番");
+    // Cookieを変えたので画面を作り直す。自分が古くした値は使わない
+    await l.run({ click: "書く" });
+    expect(shown(l)).toBe("3番");
+  });
+
   it("サーバーのファイルを書き換えると作り直し、ブラウザの部品だけなら残る", async () => {
     const page = (text: string) => `import { get } from "@/lib/data"; import { Mark } from "@/components/mark";
 export default async function P() { return <p>{await get()}{await get()} ${text} <Mark /></p>; }`;

@@ -12,6 +12,7 @@ import type { Layer, ModuleExports } from "../modules";
 import type { PayloadSegment, RoutePayload } from "../protocol";
 import type { Recorder, Scope } from "./context";
 import { runIn, track } from "./context";
+import { asPageProps } from "./data";
 import { mergeMetadata, metadataTags, type Metadata, type ResolvedMetadata } from "./metadata";
 
 /** URLに合ったファイルを、layoutからpageまで順に重ねる */
@@ -118,6 +119,9 @@ export function createTree(deps: TreeDeps) {
     return Object.fromEntries(Object.entries(params).filter(([key]) => names.includes(key)));
   }
 
+  const propsOf = (scope: Scope, params: Params) =>
+    asPageProps({ params: deps.params(scope, params), searchParams: deps.searchParams(scope) });
+
   /** metadataを、上のlayoutから順に重ねる。generateMetadataが無ければ、その場で決まる */
   function metadataOf(files: readonly string[], scope: Scope, params: Params): ReactNode {
     const parts = files.map((file) => ({ file, exports: layer.load(file) }));
@@ -127,7 +131,7 @@ export function createTree(deps: TreeDeps) {
       const inner: Scope = { ...scope, file, name: "generateMetadata" };
       const end = recorder.here(inner, { kind: "metadata" });
       const made = runIn(inner, () =>
-        make({ params: deps.params(inner, params), searchParams: deps.searchParams(inner) }, Promise.resolve(parent)),
+        make(propsOf(inner, params), Promise.resolve(parent)),
       ) as Metadata | Promise<Metadata>;
       return Promise.resolve(made).finally(() => end());
     };
@@ -165,7 +169,7 @@ export function createTree(deps: TreeDeps) {
       node: withStyles(
         jsx(Fragment, {
           children: [
-            jsx(Page, { params: deps.params(scope, params), searchParams: deps.searchParams(scope) }, "page"),
+            jsx(Page, propsOf(scope, params), "page"),
             jsx(Fragment, { children: metadataOf([...layouts, route.file], scope, params) }, "meta"),
           ],
         }),

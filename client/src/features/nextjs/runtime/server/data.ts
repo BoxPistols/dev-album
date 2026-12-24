@@ -50,6 +50,12 @@ interface Place {
   key: string;
   file?: string;
   name: string;
+  isPage: boolean;
+  /**
+   * 本物と同じく、"use cache"は計算を始めた時点の値とみなす。途中で付いた印も、古い値を捨てる。
+   * unstable_cacheは、終わった時点の値とみなす
+   */
+  fromStart: boolean;
 }
 
 export interface DataDeps {
@@ -77,13 +83,18 @@ function noteLife(scope: Scope, life: Lifetime, tags: readonly string[]): void {
   }
 }
 
-/** ページが受け取るsearchParamsは、待つだけで毎回作る画面になる。本物と同じく、引数の見分けに入れない */
-function withoutSearch(arg: unknown): unknown {
-  if (typeof arg !== "object" || arg === null || !("searchParams" in arg)) return arg;
-  const { searchParams, ...rest } = arg;
-  const isPromise = typeof searchParams === "object" && searchParams !== null && "then" in searchParams;
-  return isPromise ? rest : arg;
+/** ページに渡したprops。ページに付けた"use cache"だけは、searchParamsの扱いが、ほかの関数と違う */
+const pageProps = new WeakSet<object>();
+
+export function asPageProps<T extends object>(props: T): T {
+  pageProps.add(props);
+  return props;
 }
+
+const isPageProps = (arg: unknown): arg is object => typeof arg === "object" && arg !== null && pageProps.has(arg);
+
+/** ページのsearchParamsは、待つと間違いになるので、本物と同じく引数の見分けに入れない */
+const withoutSearch = (arg: unknown): unknown => (isPageProps(arg) ? { ...arg, searchParams: undefined } : arg);
 
 export function createData(deps: DataDeps) {
   const { recorder, now } = deps;
@@ -175,7 +186,7 @@ export function createData(deps: DataDeps) {
       return value;
     };
     noteLife(scope, policy, tags);
-    const found = responses.get(url, now(), softTags(scope));
+    const found = responses.get(url, now(), softTags(scope), scope.request.marked);
     if (!found) return save(await ask("miss"));
     // 裏で画面を作り直すときは、古い値を使わず、新しい値がそろうまで待つ
     if (found.freshness === "stale" && isRebuilding(scope)) return save(await ask("miss"));
@@ -227,8 +238,10 @@ export function createData(deps: DataDeps) {
     }
   }
 
-  async function computeOnce({ store, key, file, name }: Place, scope: Scope, run: () => unknown): Promise<Computed> {
-    const cache: CacheScope = { memo: new Map(), tags: new Set(), life: null, inner: null };
+  async function computeOnce(place: Place, scope: Scope, run: () => unknown): Promise<Computed> {
+    const { store, key, file, name, isPage, fromStart } = place;
+    const started = fromStart ? store.moment(now()) : undefined;
+    const cache: CacheScope = { memo: new Map(), tags: new Set(), life: null, inner: null, isPage };
     const inner: Scope = { ...scope, cache, file, name };
     const value = await runIn(inner, () => Promise.resolve(run()));
     let failure: unknown;
@@ -246,7 +259,7 @@ export function createData(deps: DataDeps) {
     const own = cache.life ?? lifetimeOf("default");
     const life = cache.life || !cache.inner ? own : shortest(own, cache.inner);
     const made = { chunks, life, tags: [...cache.tags] };
-    store.set(key, { value: made, storedAt: now(), life, tags: made.tags });
+    store.set(key, { value: made, storedAt: now(), life, tags: made.tags }, started);
     return made;
   }
 
@@ -264,7 +277,7 @@ export function createData(deps: DataDeps) {
   /** 残してある結果があれば使い、無ければ計算して残す */
   async function remember(place: Place, scope: Scope, run: () => unknown): Promise<unknown> {
     const { store, key, file, name } = place;
-    const found = store.get(key, now(), softTags(scope));
+    const found = store.get(key, now(), softTags(scope), scope.request.marked);
     if (found && !(found.freshness === "stale" && isRebuilding(scope))) {
       const { value, freshness, life } = found;
       // 結果を使っただけのページも、同じタグで捨てられるようにする
@@ -293,7 +306,8 @@ export function createData(deps: DataDeps) {
     const scope = currentScope();
     if (!scope) return run();
     const key = `${scope.request.generation}:${await keyOf(id, args)}`;
-    return remember({ store: results, key, file: id.split("#")[0], name: labelOf(id) }, scope, run);
+    const place = { store: results, key, file: id.split("#")[0], name: labelOf(id), isPage: args.some(isPageProps), fromStart: true };
+    return remember(place, scope, run);
   }
 
   /** unstable_cache。関数の文字・keyParts・引数の3つで見分ける */
@@ -311,6 +325,8 @@ export function createData(deps: DataDeps) {
       key: `unstable_cache:${fn}:${keyParts.join(",")}:${JSON.stringify(args)}`,
       file: scope.file,
       name: keyParts.join("-") || fn.name || "unstable_cache",
+      isPage: false,
+      fromStart: false,
     };
     return remember(place, scope, () => {
       cacheLife(life);
@@ -348,7 +364,8 @@ export function createData(deps: DataDeps) {
     keepCache,
     cacheLife,
     cacheTag,
-    mark(tag: string, kind: "stale" | "expired") {
+    mark({ marked }: Scope["request"], tag: string, kind: "stale" | "expired") {
+      marked.add(tag);
       for (const store of [responses, results, kept]) store.mark(tag, now(), kind);
       for (const listener of listeners) listener(tag, now(), kind);
     },

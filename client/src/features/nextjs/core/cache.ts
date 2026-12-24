@@ -56,30 +56,37 @@ export interface CacheEntry<T> {
 
 export type Freshness = "fresh" | "stale" | "expired";
 
-type TagMark = "stale" | "expired";
-
 /** いつ起きたか。同じ時刻の中の前後は、起きた順の番号で決める */
-interface Moment {
+export interface Moment {
   at: number;
   order: number;
+}
+
+/** 古くする印（stale）か、捨てる印（expired） */
+interface TagMark extends Moment {
+  kind: "stale" | "expired";
 }
 
 /** 残しておく場所。タグで、まとめて古くする・捨てる */
 export class CacheStore<T> {
   private entries = new Map<string, CacheEntry<T> & { order: number }>();
-  /** 捨てる印のあとに古くする印が付いても、捨てたことを忘れないように、分けて持つ */
-  private marks = new Map<string, Partial<Record<TagMark, Moment>>>();
+  /** 本物と同じく、あとから付いた印だけを覚える */
+  private marks = new Map<string, TagMark>();
   private count = 0;
 
-  /** softTagsは、いま表示しているページの道。revalidatePathで捨てるために見る */
+  /**
+   * softTagsは、いま表示しているページの道。revalidatePathで捨てるために見る。
+   * justMarkedは、同じリクエストの中で印を付けたタグ。古くするだけの印でも、自分の書き込みを読めるように捨てる
+   */
   get(
     key: string,
     now: number,
     softTags: readonly string[] = [],
+    justMarked: ReadonlySet<string> = new Set(),
   ): { value: T; freshness: "fresh" | "stale"; life: Lifetime } | null {
     const entry = this.entries.get(key);
     if (!entry) return null;
-    const freshness = this.freshnessOf(entry, now, softTags);
+    const freshness = this.freshnessOf(entry, now, softTags, justMarked);
     return freshness === "expired"
       ? null
       : { value: entry.value, freshness, life: entry.life };
@@ -89,27 +96,32 @@ export class CacheStore<T> {
     { storedAt, order, life, tags }: CacheEntry<T> & { order: number },
     now: number,
     softTags: readonly string[],
+    justMarked: ReadonlySet<string>,
   ): Freshness {
     const age = now - storedAt;
     let result: Freshness =
       age >= life.expire ? "expired" : age >= life.revalidate ? "stale" : "fresh";
-    const isAfter = (mark?: Moment) =>
-      mark !== undefined && (mark.at > storedAt || (mark.at === storedAt && mark.order > order));
     for (const tag of [...tags, ...softTags]) {
-      const marks = this.marks.get(tag);
-      if (isAfter(marks?.expired)) return "expired";
-      if (isAfter(marks?.stale) && result === "fresh") result = "stale";
+      const mark = this.marks.get(tag);
+      if (!mark || mark.at < storedAt || (mark.at === storedAt && mark.order < order)) continue;
+      if (mark.kind === "expired" || justMarked.has(tag)) return "expired";
+      if (result === "fresh") result = "stale";
     }
     return result;
   }
 
-  set(key: string, entry: CacheEntry<T>): void {
-    this.entries.set(key, { ...entry, order: ++this.count });
+  moment(at: number): Moment {
+    return { at, order: ++this.count };
+  }
+
+  /** madeは、印との前後を比べる時点。省くと、残したとき */
+  set(key: string, entry: CacheEntry<T>, made = this.moment(entry.storedAt)): void {
+    this.entries.set(key, { ...entry, storedAt: made.at, order: made.order });
   }
 
   /** そのタグの付いた物を、古くする（stale）か、捨てる（expired） */
-  mark(tag: string, now: number, kind: TagMark): void {
-    this.marks.set(tag, { ...this.marks.get(tag), [kind]: { at: now, order: ++this.count } });
+  mark(tag: string, now: number, kind: TagMark["kind"]): void {
+    this.marks.set(tag, { ...this.moment(now), kind });
   }
 
   clear(): void {

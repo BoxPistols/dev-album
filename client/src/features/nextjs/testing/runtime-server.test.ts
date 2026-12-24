@@ -264,6 +264,9 @@ export async function soon() { revalidateTag("count", "max"); }`,
     expect(l.state().text).toContain("3番04");
     await l.run({ click: "あとで" });
     expect(l.state().text).toContain("3番04");
+    // 開いている画面は作り直さない。次に開いたときに古い値を出しながら、裏で新しい値を用意する
+    await l.run({ reload: true });
+    expect(l.state().text).toContain("3番04");
     await l.run({ reload: true });
     expect(l.state().text).toContain("5番0");
   });

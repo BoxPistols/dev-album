@@ -20,6 +20,8 @@ export interface CacheScope {
   life: Lifetime | null;
   /** 中で使った、ほかのキャッシュの期限 */
   inner: Lifetime | null;
+  /** ページそのものに付けた"use cache"か */
+  isPage: boolean;
 }
 
 /** 1回のリクエストのあいだ共通の様子 */
@@ -40,6 +42,8 @@ export interface RequestState {
   memo: Map<string, Promise<unknown>>;
   /** revalidatePathなどで、画面を作り直す必要があるか */
   revalidated: boolean;
+  /** このリクエストで、古くするか捨てたタグ */
+  marked: Set<string>;
   /** 使った動的な物の名前（cookies()など） */
   dynamic: string | null;
   dynamicFile: string | undefined;

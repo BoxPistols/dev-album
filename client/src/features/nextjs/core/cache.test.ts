@@ -35,11 +35,19 @@ describe("キャッシュの期限", () => {
     s.set("a", { value: "2", storedAt: 100, life, tags: ["posts"] });
     expect(s.get("a", 100)).toMatchObject({ value: "2", freshness: "fresh" });
   });
-  it("捨てたあとに古くする印が付いても、捨てたままにする", () => {
+  it("あとから付いた印が、前の印に替わる。同じリクエストで印を付けたタグは、古くするだけの印でも捨てる", () => {
     const s = store();
     s.mark("posts", 110, "expired");
     s.mark("posts", 110, "stale");
-    expect(s.get("a", 120)).toBeNull();
+    expect(s.get("a", 120)).toMatchObject({ value: "1", freshness: "stale" });
+    expect(s.get("a", 120, [], new Set(["posts"]))).toBeNull();
+  });
+  it("計算の途中で印が付いた値は、残したときには、もう捨てた扱いになる", () => {
+    const s = store();
+    const started = s.moment(100);
+    s.mark("posts", 100, "expired");
+    s.set("a", { value: "2", storedAt: 101, life, tags: ["posts"] }, started);
+    expect(s.get("a", 101)).toBeNull();
   });
   it("ページの道でも捨てられる", () => {
     const s = store();

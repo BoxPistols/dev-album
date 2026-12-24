@@ -31,11 +31,14 @@ export function exotic<T extends object>(
   label: string,
   isKey: (key: string) => boolean,
   onProblem: (problem: Problem) => void,
+  /** 待ち始めたときに呼ぶ */
+  onWait?: () => void,
 ): Promise<T> {
   const { file } = currentScope() ?? {};
   let told = false;
   return new Proxy(promise, {
     get(target, key) {
+      if (key === "then") onWait?.();
       if (typeof key === "string" && isKey(key) && !told) {
         told = true;
         onProblem(makeProblem("sync-dynamic", `${label}.${key}`, { file }));
@@ -115,34 +118,33 @@ export function createNextModules({ data, recorder, onProblem, dynamic, hasAuthI
     );
   }
 
-  function revalidate(scope: Scope, text: string, run: () => void): void {
-    run();
-    scope.request.revalidated = true;
+  function mark(scope: Scope, text: string, tag: string, kind: "stale" | "expired" = "expired"): void {
+    data.mark(scope.request, tag, kind);
+    // 古くするだけの印では、本物と同じく、開いている画面を作り直さない
+    if (kind === "expired") scope.request.revalidated = true;
     recorder.here(scope, { kind: "revalidate", text, ms: 0 });
   }
 
   const cache = asModule({
     revalidatePath: (path: string, type?: "page" | "layout") => {
       const scope = ensureWritable(`revalidatePath("${path}")`);
-      revalidate(scope, `revalidatePath("${path}")`, () =>
-        data.mark(pathTag(normalizePath(path, type)), "expired"),
-      );
+      mark(scope, `revalidatePath("${path}")`, pathTag(normalizePath(path, type)));
     },
     revalidateTag: (tag: string, profile?: string | { expire?: number }) => {
       const scope = ensureWritable(`revalidateTag("${tag}")`);
       const now = profile === undefined || (typeof profile === "object" && profile.expire === 0);
-      revalidate(scope, `revalidateTag("${tag}"${profile === undefined ? "" : `, ${JSON.stringify(profile)}`})`, () =>
-        data.mark(tag, now ? "expired" : "stale"),
-      );
+      const text = `revalidateTag("${tag}"${profile === undefined ? "" : `, ${JSON.stringify(profile)}`})`;
+      mark(scope, text, tag, now ? "expired" : "stale");
     },
     updateTag: (tag: string) => {
       const scope = ensureWritable(`updateTag("${tag}")`);
       if (scope.phase !== "action") throw new LabError("update-tag-place");
-      revalidate(scope, `updateTag("${tag}")`, () => data.mark(tag, "expired"));
+      mark(scope, `updateTag("${tag}")`, tag);
     },
     refresh: () => {
       const scope = ensureWritable("refresh()");
-      revalidate(scope, "refresh()", () => {});
+      scope.request.revalidated = true;
+      recorder.here(scope, { kind: "revalidate", text: "refresh()", ms: 0 });
     },
     cacheLife: data.cacheLife,
     unstable_cacheLife: data.cacheLife,

@@ -513,15 +513,21 @@ export function startServer(
         const all = query.getAll(key);
         values[key] = all.length > 1 ? all : all[0];
       }
+      const refuseInCache = () => {
+        if (currentScope()?.cache?.isPage) throw new LabError("dynamic-in-cache", "searchParams");
+      };
       // 読んだときに初めて、動的な物を使ったことにする
       const lazy = {
-        then: (resolve: (value: Params) => void, reject: (error: unknown) => void) => {
-          try {
-            const held = dynamic(scope, "searchParams");
-            (held ?? track(Promise.resolve(values), scope)).then(resolve, reject);
-          } catch (error) {
-            reject(error);
-          }
+        get then() {
+          refuseInCache();
+          return (resolve: (value: Params) => void, reject: (error: unknown) => void) => {
+            try {
+              const held = dynamic(scope, "searchParams");
+              (held ?? track(Promise.resolve(values), scope)).then(resolve, reject);
+            } catch (error) {
+              reject(error);
+            }
+          };
         },
       };
       const promise = scope.phase === "static" || scope.request.holdDynamic
@@ -529,7 +535,7 @@ export function startServer(
         : track(Promise.resolve(values), scope);
       if (promise === (lazy as unknown)) return promise;
       return runIn(scope, () =>
-        exotic(promise, "searchParams", (key) => key in values, (p) => tell(p, scope)),
+        exotic(promise, "searchParams", (key) => key in values, (p) => tell(p, scope), refuseInCache),
       );
     },
     fontCss: fontCssOf,
@@ -549,6 +555,7 @@ export function startServer(
       headers: new Headers({ host: "localhost:3000", "user-agent": "NextLab", ...source.headers }),
       memo: new Map(),
       revalidated: false,
+      marked: new Set(),
       dynamic: null,
       dynamicFile: undefined,
       resuming: false,
