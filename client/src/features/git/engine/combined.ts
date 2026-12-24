@@ -69,6 +69,8 @@ export function combinedPatch(
   path: string,
   conflict: Conflict,
   work: string,
+  /** 比べる先が、記録ずみのコミットのとき。どちらの側とも違うところが無ければ、何も出ない */
+  isRecorded = false,
 ): string[] {
   const { ours = "", theirs = "" } = conflict;
   const rows = rowsOf(toLines(ours), toLines(theirs), toLines(work));
@@ -115,9 +117,10 @@ export function combinedPatch(
           ]),
       ];
     });
+  if (isRecorded && hunks.length === 0) return [];
   return [
     `diff --cc ${path}`,
-    `index ${short(blobHash(ours))},${short(blobHash(theirs))}..0000000`,
+    `index ${short(blobHash(ours))},${short(blobHash(theirs))}..${isRecorded ? short(blobHash(work)) : "0000000"}`,
     `--- a/${path}`,
     `+++ b/${path}`,
     ...hunks,

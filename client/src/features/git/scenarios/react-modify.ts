@@ -2,7 +2,7 @@ import { TARO } from "../engine/replay";
 import { headCommit } from "../engine/repo";
 import { HOME } from "../engine/shell";
 import type { Scenario } from "../core/scenario";
-import { contentOf, ran, repoOf } from "./parts";
+import { contentOf, inRepo, isOffMain, ran } from "./parts";
 
 const APP = "my-react-app";
 const ROOT = `${HOME}/${APP}`;
@@ -100,23 +100,19 @@ export const REACT_MODIFY: Scenario = {
       id: "branch",
       title: "変更を持ったまま、新しいブランチへ移る",
       example: `git checkout -b ${FEATURE}`,
-      done: ({ after }) => {
-        const repo = repoOf(after, ROOT)!;
-        return !repo.detached && repo.branch !== "main";
-      },
+      done: inRepo(({ now }) => isOffMain(now), ROOT),
     },
     {
       id: "commit",
       title: "App.jsxを選んで、コミットする",
       example: "git add src/App.jsx",
-      done: ({ after }) => {
-        const repo = repoOf(after, ROOT)!;
-        return (
-          repo.branch !== "main" &&
-          headCommit(repo)?.tree["src/App.jsx"] !==
-            repo.commits[repo.branches.main]?.tree["src/App.jsx"]
-        );
-      },
+      done: inRepo(
+        ({ now }) =>
+          isOffMain(now) &&
+          headCommit(now)?.tree["src/App.jsx"] !==
+            now.commits[now.branches.main].tree["src/App.jsx"],
+        ROOT,
+      ),
     },
     {
       id: "push",

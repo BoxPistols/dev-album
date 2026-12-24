@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Stamp } from "../engine/types";
 import type { EditAction, Scenario } from "../core/scenario";
-import { edit, restart, startSession, submit } from "../core/session";
+import { edit, restart, startSession, submitAll } from "../core/session";
 import { viewOf } from "../core/view";
 
 /** コミットに残す、いまの日時 */
@@ -20,12 +20,9 @@ export function useGitSession(scenario: Scenario) {
   return {
     session,
     view,
-    /** 何行かをまとめて貼り付けたときは、上から順に実行する */
     run: (lines: readonly string[]) => {
       const at = now();
-      setSession((old) =>
-        lines.reduce((state, line) => submit(state, scenario, line, at), old),
-      );
+      setSession((old) => submitAll(old, scenario, lines, at));
     },
     press: (action: EditAction) => {
       const at = now();

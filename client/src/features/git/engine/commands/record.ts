@@ -16,6 +16,7 @@ import {
   done,
   failed,
   identityOf,
+  limited,
   moveHead,
   mustResolve,
   noteOf,
@@ -83,6 +84,10 @@ export const status: Command = (ctx, args) => {
   );
 };
 
+/** 競合の印が、どれかのファイルに残っている */
+const hasMarks = (tree: Tree) =>
+  Object.values(tree).some((content) => /^(<<<<<<<|>>>>>>>) /m.test(content));
+
 const ADD = {
   "-A": "all",
   "--all": "all",
@@ -126,6 +131,15 @@ export const add: Command = (ctx, args) => {
   const targets = named.length
     ? named.map((name) => repoPath(ctx, name))
     : [""];
+  const nested = Object.keys(ctx.world.repos)
+    .filter((root) => root.startsWith(`${ctx.root}/`))
+    .map((root) => root.slice(ctx.root.length + 1))
+    .find((root) => targets.some((target) => under(target)(root)));
+  if (nested !== undefined && !flags.has("update"))
+    return limited(
+      ctx.world,
+      `「${nested}」は、別のGitのリポジトリです。リポジトリの中にリポジトリがあるときのgit addは、この端末では使えません。まちがえて作ったときは、「rm -rf ${nested}」で消します。`,
+    );
   for (const [i, target] of targets.entries()) {
     if (target === "" || candidates.some(under(target))) continue;
     if (Object.keys(work).some(under(target)))
@@ -175,15 +189,20 @@ export const add: Command = (ctx, args) => {
     (path) => index[path] !== repo.index[path] || repo.conflicts[path],
   );
   const solved = picked.filter((path) => repo.conflicts[path]);
+  const marked = repo.pending
+    ? picked.filter((path) => hasMarks({ [path]: index[path] ?? "" }))
+    : [];
   const world = save(ctx, { index, conflicts });
   return done(
     world,
     "",
-    solved.length
-      ? `${solved.join("、")}の競合を「直した」と伝えました。${Object.keys(conflicts).length ? "" : "git commitで仕上げます。"}`
-      : changed.length
-        ? `${changed.join("、")}をステージに入れました。成功したときは何も表示されません。`
-        : "ステージに入れる変更はありませんでした。成功したときは何も表示されません。",
+    marked.length
+      ? `${marked.join("、")}に、競合の印（<<<<<<<など）が残っています。Gitは中身を確かめずに受け取るので、印を消してから、もう一度git addします。`
+      : solved.length
+        ? `${solved.join("、")}の競合を「直した」と伝えました。${Object.keys(conflicts).length ? "" : "git commitで仕上げます。"}`
+        : changed.length
+          ? `${changed.join("、")}をステージに入れました。成功したときは何も表示されません。`
+          : "ステージに入れる変更はありませんでした。成功したときは何も表示されません。",
   );
 };
 
@@ -198,7 +217,10 @@ const COMMIT = {
 };
 
 /** 追いかけているファイルの変更を、全部ステージに入れる（commit -a） */
-const stageTracked = (index: Tree, work: Tree): Tree =>
+const stageTracked = (
+  index: Readonly<Record<string, unknown>>,
+  work: Tree,
+): Tree =>
   Object.fromEntries(
     Object.keys(index)
       .filter((path) => work[path] !== undefined)
@@ -217,35 +239,6 @@ export const commit: Command = (ctx, args) => {
       'メッセージが抜けています。git commit -m "何をしたか" の形で書きます。',
     );
   const { repo, world } = ctx;
-  const conflicted = mustResolve(repo);
-  if (conflicted.length)
-    return failed(
-      world,
-      [
-        ...conflicted.map((path) => `U\t${path}`),
-        "error: Committing is not possible because you have unmerged files.",
-        "hint: Fix them up in the work tree, and then use 'git add/rm <file>'",
-        "hint: as appropriate to mark resolution and make a commit.",
-        "fatal: Exiting because of an unresolved conflict.",
-      ],
-      `${conflicted.join("、")}の競合が残っています。<<<<<<<から>>>>>>>までを直し、git addしてからコミットします。`,
-    );
-  const extra = paths ?? rest;
-  if (extra.length)
-    return failed(
-      world,
-      extra.map(
-        (path) =>
-          `error: pathspec '${path}' did not match any file(s) known to git`,
-      ),
-      'メッセージに空白を入れるときは、引用符で囲みます。git commit -m "Add hello.txt" の形です。',
-    );
-  const person = identityOf(ctx);
-  if (!person) return whoAreYou(ctx);
-
-  const index = flags.has("all")
-    ? stageTracked(repo.index, workOf(ctx))
-    : repo.index;
   const head = headCommit(repo);
   const amend = flags.has("amend");
   if (amend && !head)
@@ -260,10 +253,53 @@ export const commit: Command = (ctx, args) => {
       "fatal: You are in the middle of a merge -- cannot amend.",
       "マージの途中です。先にgit commitでマージを仕上げます。",
     );
+  const conflicted = flags.has("all") ? [] : mustResolve(repo);
+  if (conflicted.length)
+    return failed(
+      world,
+      [
+        ...conflicted.map((path) => `U\t${path}`),
+        "error: Committing is not possible because you have unmerged files.",
+        "hint: Fix them up in the work tree, and then use 'git add/rm <file>'",
+        "hint: as appropriate to mark resolution and make a commit.",
+        "fatal: Exiting because of an unresolved conflict.",
+      ],
+      `${conflicted.join("、")}の競合が残っています。<<<<<<<から>>>>>>>までを直し、git addしてからコミットします。`,
+    );
+  const extra = [...rest, ...(paths ?? [])];
+  const known = [...Object.keys(repo.index), ...Object.keys(headTree(repo))];
+  const strange = extra.filter(
+    (path) => !known.some(under(repoPath(ctx, path))),
+  );
+  if (extra.length && !strange.length)
+    return limited(
+      world,
+      `この端末では、ファイルの名前を付けたgit commitは使えません。「git add ${extra.join(" ")}」で選んでから、名前を付けずにコミットします。`,
+    );
+  if (strange.length)
+    return failed(
+      world,
+      strange.map(
+        (path) =>
+          `error: pathspec '${path}' did not match any file(s) known to git`,
+      ),
+      'メッセージに空白を入れるときは、引用符で囲みます。git commit -m "Add hello.txt" の形です。',
+    );
+  // -aは、競合しているファイルも、いまの中身のまま受け取る
+  const index = flags.has("all")
+    ? stageTracked({ ...repo.index, ...repo.conflicts }, workOf(ctx))
+    : repo.index;
+  const person = identityOf(ctx);
+  if (!person) return whoAreYou(ctx);
   const before = amend
     ? (repo.commits[head!.parents[0]]?.tree ?? {})
     : headTree(repo);
   const same = compareKeys(before, index);
+  if (same && amend && !flags.has("empty") && head!.parents.length < 2)
+    return limited(
+      world,
+      "作り直すと、変更が1つも無いコミットになるので、止めました。コミットごと取り消すなら、「git reset HEAD~1」です。",
+    );
   if (same && !repo.pending && !amend && !flags.has("empty")) {
     const staged = { ...repo, index };
     return failed(
@@ -316,7 +352,9 @@ export const commit: Command = (ctx, args) => {
     text: amend
       ? "直前のコミットを作り直しました。中身やメッセージが変わると、番号も変わります。"
       : repo.pending
-        ? "競合を解いた結果を記録し、マージを仕上げました。"
+        ? hasMarks(made.tree)
+          ? "マージを仕上げましたが、競合の印（<<<<<<<など）が残ったまま記録されています。印を消して、もう一度コミットします。"
+          : "競合を解いた結果を記録し、マージを仕上げました。"
         : `ステージの中身を、${short(made.hash)}という番号のコミットに記録しました。`,
   });
 };
@@ -342,6 +380,7 @@ export function finish(
     ...moveHead(repo, made.hash, reflog),
     commits: { ...repo.commits, [made.hash]: made },
     index,
+    conflicts: {},
     pending: null,
   };
   const world = save(ctx, patch);
@@ -398,7 +437,10 @@ export const rm: Command = (ctx, args) => {
   }
   const head = headTree(repo);
   const edited = removed.filter(
-    (path) => work[path] !== undefined && work[path] !== index[path],
+    (path) =>
+      !conflicts[path] &&
+      work[path] !== undefined &&
+      work[path] !== index[path],
   );
   const staged = removed.filter(
     (path) => index[path] !== undefined && index[path] !== head[path],

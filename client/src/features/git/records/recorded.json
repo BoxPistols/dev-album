@@ -1233,6 +1233,372 @@
         "output": "bce86db (HEAD -> main, origin/main) Update README.md\nce57057 Add a.txt\n707e306 Initial commit"
       }
     ],
+    "ファイルの名前を付けて調べる": [
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（README.mdを書く）"
+      },
+      {
+        "step": "git log README.md",
+        "ok": false,
+        "output": "fatal: your current branch 'main' does not have any commits yet"
+      },
+      {
+        "step": "git commit --amend -m x",
+        "ok": false,
+        "output": "fatal: You have nothing to amend."
+      },
+      {
+        "step": "git switch --detach",
+        "ok": false,
+        "output": "fatal: You are on a branch yet to be born"
+      },
+      {
+        "step": "git revert HEAD",
+        "ok": false,
+        "output": "fatal: bad revision 'HEAD'"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Initial commit\"",
+        "ok": true,
+        "output": "[main (root-commit) ffac1c0] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add index.html\"",
+        "ok": true,
+        "output": "[main 775e6d0] Add index.html\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git commit -am \"Update index.html\"",
+        "ok": true,
+        "output": "[main 596cc73] Update index.html\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git log --oneline index.html",
+        "ok": true,
+        "output": "596cc73 (HEAD -> main) Update index.html\n775e6d0 Add index.html"
+      },
+      {
+        "step": "git log --oneline -- README.md",
+        "ok": true,
+        "output": "ffac1c0 Initial commit"
+      },
+      {
+        "step": "git log -p index.html",
+        "ok": true,
+        "output": "commit 596cc73226637b1d9a625379d223421139922dcc (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:05:00 2026 +0900\n\n    Update index.html\n\ndiff --git a/index.html b/index.html\nindex 986a4a1..8a134bf 100644\n--- a/index.html\n+++ b/index.html\n@@ -1 +1 @@\n-<h1>Hello</h1>\n+<h1>Hi</h1>\n\ncommit 775e6d01d54b8f7fcd5b68d1bc65c296ce952b7e\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:55:00 2026 +0900\n\n    Add index.html\n\ndiff --git a/index.html b/index.html\nnew file mode 100644\nindex 0000000..986a4a1\n--- /dev/null\n+++ b/index.html\n@@ -0,0 +1 @@\n+<h1>Hello</h1>"
+      },
+      {
+        "step": "git log none.txt",
+        "ok": false,
+        "output": "fatal: ambiguous argument 'none.txt': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'"
+      },
+      {
+        "step": "git show HEAD:index.html",
+        "ok": true,
+        "output": "<h1>Hi</h1>"
+      },
+      {
+        "step": "git show HEAD~1:index.html",
+        "ok": true,
+        "output": "<h1>Hello</h1>"
+      },
+      {
+        "step": "git show HEAD~2:index.html",
+        "ok": false,
+        "output": "fatal: path 'index.html' exists on disk, but not in 'HEAD~2'"
+      },
+      {
+        "step": "git show HEAD:none.txt",
+        "ok": false,
+        "output": "fatal: path 'none.txt' does not exist in 'HEAD'"
+      },
+      {
+        "step": "git show HEAD index.html",
+        "ok": true,
+        "output": "commit 596cc73226637b1d9a625379d223421139922dcc (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:05:00 2026 +0900\n\n    Update index.html\n\ndiff --git a/index.html b/index.html\nindex 986a4a1..8a134bf 100644\n--- a/index.html\n+++ b/index.html\n@@ -1 +1 @@\n-<h1>Hello</h1>\n+<h1>Hi</h1>"
+      },
+      {
+        "step": "git show HEAD README.md",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit --amend -m 'Say Hi'",
+        "ok": true,
+        "output": "[main 634c613] Say Hi\n Date: Mon Apr 6 11:05:00 2026 +0900\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "（index.htmlを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git switch --detach",
+        "ok": true,
+        "output": "HEAD is now at 634c613 Say Hi"
+      },
+      {
+        "step": "git switch -",
+        "ok": true,
+        "output": "M\tindex.html\nSwitched to branch 'main'"
+      },
+      {
+        "step": "git remote remove origin",
+        "ok": false,
+        "output": "error: No such remote: 'origin'"
+      },
+      {
+        "step": "git config --unset user.none",
+        "ok": false,
+        "output": ""
+      }
+    ],
+    "マージの途中で別の操作をする": [
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add a.txt\"",
+        "ok": true,
+        "output": "[main (root-commit) dd71ba1] Add a.txt\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt"
+      },
+      {
+        "step": "git switch -c topic",
+        "ok": true,
+        "output": "Switched to a new branch 'topic'"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "（b.txtを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Update on topic\"",
+        "ok": true,
+        "output": "[topic e1e6605] Update on topic\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 b.txt"
+      },
+      {
+        "step": "git switch main",
+        "ok": true,
+        "output": "Switched to branch 'main'"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Update on main\"",
+        "ok": true,
+        "output": "[main b7c7d70] Update on main\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git merge",
+        "ok": false,
+        "output": "fatal: No remote for the current branch."
+      },
+      {
+        "step": "git diff main...topic",
+        "ok": true,
+        "output": "diff --git a/a.txt b/a.txt\nindex d00491f..0f62d67 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-1\n+topic\ndiff --git a/b.txt b/b.txt\nnew file mode 100644\nindex 0000000..6178079\n--- /dev/null\n+++ b/b.txt\n@@ -0,0 +1 @@\n+b"
+      },
+      {
+        "step": "git merge topic",
+        "ok": false,
+        "output": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nAutomatic merge failed; fix conflicts and then commit the result."
+      },
+      {
+        "step": "git switch topic",
+        "ok": false,
+        "output": "fatal: cannot switch branch while merging\nConsider \"git merge --quit\" or \"git worktree add\"."
+      },
+      {
+        "step": "git switch none",
+        "ok": false,
+        "output": "fatal: invalid reference: none"
+      },
+      {
+        "step": "git merge topic",
+        "ok": false,
+        "output": "error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict."
+      },
+      {
+        "step": "git commit --amend",
+        "ok": false,
+        "output": "fatal: You are in the middle of a merge -- cannot amend."
+      },
+      {
+        "step": "git diff",
+        "ok": true,
+        "output": "diff --cc a.txt\nindex ba2906d,0f62d67..0000000\n--- a/a.txt\n+++ b/a.txt\n@@@ -1,1 -1,1 +1,5 @@@\n++<<<<<<< HEAD\n +main\n++=======\n+ topic\n++>>>>>>> topic"
+      },
+      {
+        "step": "git reset a.txt",
+        "ok": true,
+        "output": "Unstaged changes after reset:\nM\ta.txt"
+      },
+      {
+        "step": "git merge --abort",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git merge topic",
+        "ok": false,
+        "output": "error: Your local changes to the following files would be overwritten by merge:\n\ta.txt\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed."
+      },
+      {
+        "step": "git rm a.txt",
+        "ok": false,
+        "output": "error: the following file has local modifications:\n    a.txt\n(use --cached to keep the file, or -f to force removal)"
+      },
+      {
+        "step": "git merge --abort",
+        "ok": false,
+        "output": "fatal: There is no merge to abort (MERGE_HEAD missing)."
+      },
+      {
+        "step": "git merge topic",
+        "ok": false,
+        "output": "error: Your local changes to the following files would be overwritten by merge:\n\ta.txt\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed."
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git add a.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git merge --abort",
+        "ok": false,
+        "output": "fatal: There is no merge to abort (MERGE_HEAD missing)."
+      },
+      {
+        "step": "git commit -am \"Merge topic\"",
+        "ok": true,
+        "output": "[main d48e5ac] Merge topic\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git show",
+        "ok": true,
+        "output": "commit d48e5ac61e3b8eb008e4958426fed0958d1beee4 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 12:35:00 2026 +0900\n\n    Merge topic\n\ndiff --git a/a.txt b/a.txt\nindex ba2906d..7e29925 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1,2 @@\n main\n+topic"
+      },
+      {
+        "step": "git show --stat",
+        "ok": true,
+        "output": "commit d48e5ac61e3b8eb008e4958426fed0958d1beee4 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 12:35:00 2026 +0900\n\n    Merge topic\n\n a.txt | 1 +\n 1 file changed, 1 insertion(+)"
+      },
+      {
+        "step": "git log --oneline a.txt",
+        "ok": true,
+        "output": "d48e5ac (HEAD -> main) Merge topic\nb7c7d70 Update on main\ndd71ba1 Add a.txt"
+      },
+      {
+        "step": "git log --oneline b.txt",
+        "ok": false,
+        "output": "fatal: ambiguous argument 'b.txt': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'"
+      },
+      {
+        "step": "git log",
+        "ok": true,
+        "output": "commit d48e5ac61e3b8eb008e4958426fed0958d1beee4 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 12:35:00 2026 +0900\n\n    Merge topic\n\ncommit b7c7d70504726d24713e0550278ebd8d4277323f\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:00:00 2026 +0900\n\n    Update on main\n\ncommit dd71ba16a445a093c0922b6486f992b78de2f61b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Add a.txt"
+      }
+    ],
+    "取ってきてから、名前を書かずにマージする": [
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git clone git@github.com:taro/site.git",
+        "ok": true,
+        "output": "Cloning into 'site'..."
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（GitHubでREADME.mdを直す）"
+      },
+      {
+        "step": "git fetch",
+        "ok": true,
+        "output": "From github.com:taro/site\n   91f3b0c..e23e6a9  main       -> origin/main"
+      },
+      {
+        "step": "git merge",
+        "ok": true,
+        "output": "Updating 91f3b0c..e23e6a9\nFast-forward\n README.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git merge",
+        "ok": true,
+        "output": "Already up to date."
+      },
+      {
+        "step": "git switch -c topic",
+        "ok": true,
+        "output": "Switched to a new branch 'topic'"
+      },
+      {
+        "step": "git push -u origin HEAD",
+        "ok": true,
+        "output": "To github.com:taro/site.git\n * [new branch]      HEAD -> topic\nbranch 'topic' set up to track 'origin/topic'."
+      },
+      {
+        "step": "git remote rm none",
+        "ok": false,
+        "output": "error: No such remote: 'none'"
+      }
+    ],
     "両方で同じ行を変えて、pullで競合する": [
       {
         "step": "（GitHubでREADME.mdを直す）"

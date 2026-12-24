@@ -1,17 +1,17 @@
 import { TARO } from "../engine/replay";
 import type { Scenario } from "../core/scenario";
-import { headHash } from "../engine/repo";
+import { headCommit, headHash, headTree } from "../engine/repo";
 import {
   appendLine,
   EXCITED,
   HELLO,
   HELLO_LINES,
+  inRepo,
   PROJECT,
   ran,
   sawDiff,
   README,
   README_LINES,
-  repoOf,
 } from "./parts";
 
 const PAST = {
@@ -99,21 +99,21 @@ export const UNDO: Scenario = {
       id: "restore",
       title: "README.mdに1行足してから、その変更を捨てて元に戻す",
       example: "git restore README.md",
-      done: ({ before, after, line, result }) =>
-        line !== null &&
-        result.ok &&
-        /\b(restore|checkout)\b/.test(line) &&
-        before.files !== after.files &&
-        JSON.stringify(before.files) !== JSON.stringify(after.files) &&
-        headHash(repoOf(before)!) === headHash(repoOf(after)!),
+      done: inRepo(
+        ({ old, now }, { before, after, line, result }) =>
+          line !== null &&
+          result.ok &&
+          /\b(restore|checkout)\b/.test(line) &&
+          JSON.stringify(before.files) !== JSON.stringify(after.files) &&
+          headHash(old) === headHash(now),
+      ),
     },
     {
       id: "unstage",
       title: "ステージに入れたREADME.mdを、変更は残したままステージから外す",
       example: "git restore --staged README.md",
-      done: ({ before, after, line }) => {
-        const [old, now] = [repoOf(before)!, repoOf(after)!];
-        const { tree } = now.commits[headHash(now)!];
+      done: inRepo(({ old, now }, { before, after, line }) => {
+        const tree = headTree(now);
         return (
           line !== null &&
           headHash(old) === headHash(now) &&
@@ -123,33 +123,34 @@ export const UNDO: Scenario = {
               old.index[path] !== tree[path] && now.index[path] === tree[path],
           )
         );
-      },
+      }),
     },
     {
       id: "revert",
       title: "いちばん新しいコミットを打ち消す、新しいコミットを作る",
       example: "git revert HEAD",
-      done: (check) =>
-        ran(check, "git revert") &&
-        headHash(repoOf(check.before)!) !== headHash(repoOf(check.after)!),
+      done: inRepo(
+        ({ old, now }, check) =>
+          ran(check, "git revert") && headHash(old) !== headHash(now),
+      ),
     },
     {
       id: "reset",
       title: "直前のコミットを取り消し、変更はステージに残す",
       example: "git reset --soft HEAD~1",
-      done: ({ before, after, line }) => {
-        const [old, now] = [repoOf(before)!, repoOf(after)!];
-        const tip = old.commits[headHash(old)!];
+      done: inRepo(({ old, now }, { line }) => {
+        const tip = headCommit(old);
         return (
           line !== null &&
+          tip !== undefined &&
           tip.parents[0] === headHash(now) &&
           Object.keys(tip.tree).some(
             (path) =>
-              tip.tree[path] !== now.commits[headHash(now)!].tree[path] &&
+              tip.tree[path] !== headTree(now)[path] &&
               now.index[path] === tip.tree[path],
           )
         );
-      },
+      }),
     },
   ],
   finish:

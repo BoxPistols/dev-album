@@ -67,11 +67,15 @@ export function mergeBase(
   );
 }
 
-/** 新しい順に並べたコミット。git logの既定の順番 */
+/**
+ * 新しい順に並べたコミット。git logの既定の順番。
+ * wantedを渡すと、そのファイルを変えたコミットだけにする
+ */
 export function history(
   commits: Commits,
   tips: readonly string[],
   exclude: readonly string[] = [],
+  wanted?: (path: string) => boolean,
 ): Commit[] {
   const hidden = ancestors(commits, exclude);
   const seen = new Set<string>();
@@ -89,6 +93,17 @@ export function history(
   const listed: Commit[] = [];
   while (queue.length > 0) {
     const commit = queue.shift()!;
+    if (wanted) {
+      const isSame = (before: Tree) =>
+        !compareTrees(before, commit.tree).some(({ path }) => wanted(path));
+      // 同じ中身の親があるときは、変えたのはその先にいる誰か。ほかの親はたどらない
+      const twin = commit.parents.find((hash) => isSame(commits[hash].tree));
+      if (twin !== undefined) {
+        push(twin);
+        continue;
+      }
+      if (commit.parents.length === 0 && isSame(EMPTY_TREE)) continue;
+    }
     listed.push(commit);
     commit.parents.forEach(push);
   }

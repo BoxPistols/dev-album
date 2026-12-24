@@ -1,16 +1,17 @@
 import { TARO } from "../engine/replay";
 import { headCommit, isAncestor } from "../engine/repo";
-import type { World } from "../engine/types";
+import type { Repo, World } from "../engine/types";
 import type { EditAction, Scenario } from "../core/scenario";
 import {
   appendLine,
   contentOf,
   HELLO,
   HELLO_LINES,
+  inRepo,
+  isOffMain,
   PROJECT,
   ran,
   README_LINES,
-  repoOf,
   ROOT,
 } from "./parts";
 
@@ -47,48 +48,39 @@ export const BRANCH: Scenario = {
       id: "create",
       title: "ブランチを作って、そこへ移る",
       example: "git switch -c feature/update-content",
-      done: ({ after }) => {
-        const repo = repoOf(after)!;
-        return !repo.detached && repo.branch !== "main";
-      },
+      done: inRepo(({ now }) => isOffMain(now)),
     },
     {
       id: "commit",
       title: "hello.txtに1行足して、そのブランチにコミットする",
       example: 'git commit -am "Update content"',
-      done: ({ after }) => {
-        const repo = repoOf(after)!;
-        const tip = repo.branches[repo.branch];
-        return (
-          repo.branch !== "main" &&
-          repo.branches.main !== undefined &&
-          tip !== undefined &&
-          !isAncestor(repo.commits, tip, repo.branches.main)
-        );
-      },
+      done: inRepo(
+        ({ now }) =>
+          isOffMain(now) &&
+          !isAncestor(now.commits, now.branches[now.branch], now.branches.main),
+      ),
     },
     {
       id: "merge",
       title: "mainに戻って、ブランチの変更を取り込む",
       example: "git merge feature/update-content",
-      done: (check) => {
-        const repo = repoOf(check.after)!;
-        return (
+      done: inRepo(
+        ({ old, now }, check) =>
           ran(check, "git merge") &&
-          repo.branch === "main" &&
-          repoOf(check.before)!.branches.main !== repo.branches.main
-        );
-      },
+          now.branch === "main" &&
+          old.branches.main !== now.branches.main,
+      ),
     },
     {
       id: "delete",
       title: "取り込み終わったブランチを消す",
       example: "git branch -d feature/update-content",
-      done: ({ before, after, line, result }) =>
-        line !== null &&
-        result.ok &&
-        Object.keys(repoOf(after)!.branches).length <
-          Object.keys(repoOf(before)!.branches).length,
+      done: inRepo(
+        ({ old, now }, { line, result }) =>
+          line !== null &&
+          result.ok &&
+          Object.keys(now.branches).length < Object.keys(old.branches).length,
+      ),
     },
   ],
   finish:
@@ -97,6 +89,10 @@ export const BRANCH: Scenario = {
 
 const THEIRS = "feature/title";
 const MARKS = /^<<<<<<< .*\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> .*\n/gm;
+
+/** 競合の印が、1行でも残っている */
+const hasMarks = (content = "") => /^(<<<<<<<|=======|>>>>>>>)/m.test(content);
+const isClashing = (repo: Repo) => Object.keys(repo.conflicts).length > 0;
 
 const resolveWith = (
   id: string,
@@ -176,31 +172,42 @@ export const CONFLICT: Scenario = {
       id: "conflict",
       title: `${THEIRS}をマージして、CONFLICTと出るのを見る`,
       example: `git merge ${THEIRS}`,
-      done: ({ after }) => Object.keys(repoOf(after)!.conflicts).length > 0,
+      done: inRepo(({ now }) => isClashing(now)),
     },
     {
       id: "fix",
       title: "hello.txtの中の印（<<<<<<< から >>>>>>> まで）を、残す行に直す",
       example: "cat hello.txt",
-      done: ({ before, after }) =>
-        /^<<<<<<< /m.test(contentOf(before, "hello.txt") ?? "") &&
-        !/^(<<<<<<<|>>>>>>>) /m.test(contentOf(after, "hello.txt") ?? "") &&
-        repoOf(after)!.pending !== null,
+      done: inRepo(
+        ({ now }, { before, after }) =>
+          now.pending !== null &&
+          hasMarks(contentOf(before, "hello.txt")) &&
+          !hasMarks(contentOf(after, "hello.txt")),
+      ),
     },
     {
       id: "add",
       title: "直し終わったことを、Gitに伝える",
       example: "git add hello.txt",
-      done: ({ before, after }) =>
-        Object.keys(repoOf(before)!.conflicts).length > 0 &&
-        Object.keys(repoOf(after)!.conflicts).length === 0 &&
-        repoOf(after)!.pending !== null,
+      done: inRepo(
+        ({ now }) =>
+          now.pending !== null &&
+          !isClashing(now) &&
+          !hasMarks(now.index["hello.txt"]),
+      ),
     },
     {
       id: "finish",
       title: "コミットして、マージを仕上げる",
       example: "git commit",
-      done: ({ after }) => headCommit(repoOf(after)!)!.parents.length > 1,
+      done: inRepo(({ now }) => {
+        const made = headCommit(now);
+        return (
+          made !== undefined &&
+          made.parents.length > 1 &&
+          !hasMarks(made.tree["hello.txt"])
+        );
+      }),
     },
   ],
   finish:

@@ -1,6 +1,6 @@
 import { headCommit } from "../engine/repo";
 import type { Scenario } from "../core/scenario";
-import { appendLine, README_LINES, repoOf, sawDiff, START } from "./parts";
+import { appendLine, inRepo, README_LINES, sawDiff, START } from "./parts";
 
 /** /git: 入口で、まず1つコミットする */
 export const HOME_TRIAL: Scenario = {
@@ -26,8 +26,7 @@ export const HOME_TRIAL: Scenario = {
       id: "commit",
       title: "変更を、メッセージを付けて記録する",
       example: 'git commit -am "Update README"',
-      done: ({ after }) =>
-        (headCommit(repoOf(after)!)?.parents.length ?? 0) > 0,
+      done: inRepo(({ now }) => (headCommit(now)?.parents.length ?? 0) > 0),
     },
   ],
   finish:

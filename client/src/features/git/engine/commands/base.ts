@@ -103,8 +103,10 @@ export function identityOf({ world, repo }: Ctx): Person | null {
   return name && email ? { name, email } : null;
 }
 
-export const whoAreYou = (ctx: Ctx): Result =>
-  failed(
+export function whoAreYou(ctx: Ctx): Result {
+  const get = (key: string) => ctx.repo.config[key] ?? ctx.world.config[key];
+  const email = get("user.email");
+  return failed(
     ctx.world,
     [
       "Author identity unknown",
@@ -119,10 +121,17 @@ export const whoAreYou = (ctx: Ctx): Result =>
       "to set your account's default identity.",
       "Omit --global to set the identity only in this repository.",
       "",
-      "fatal: unable to auto-detect email address (got 'taro@my-pc.(none)')",
+      email
+        ? `fatal: empty ident name (for <${email}>) not allowed`
+        : "fatal: unable to auto-detect email address (got 'taro@my-pc.(none)')",
     ],
-    "コミットには「誰が」を残すので、名前とメールアドレスの設定が要ります。上の2行を、自分の名前に変えて実行します。",
+    email
+      ? "名前がまだ設定されていません。「git config --global user.name」の行を、自分の名前に変えて実行します。PCのアカウントの名前が、代わりに使われることもあります。"
+      : get("user.name")
+        ? "メールアドレスがまだ設定されていません。「git config --global user.email」の行を、自分のものに変えて実行します。"
+        : "コミットには「誰が」を残すので、名前とメールアドレスの設定が要ります。上の2行を、自分の名前に変えて実行します。",
   );
+}
 
 /** 「..」や「./」を解いた、絶対パス */
 export function absolute(cwd: string, path: string): string {

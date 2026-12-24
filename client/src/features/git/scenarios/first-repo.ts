@@ -57,8 +57,14 @@ export const FIRST_REPO: Scenario = {
       id: "remote",
       title: "つなぎ先（origin）のURLを表示する",
       example: "git remote -v",
-      done: (check) =>
-        ran(check, "git remote") && check.result.output.includes(URL),
+      done: (check) => {
+        const url = repoOf(check.after)?.remotes.origin;
+        return (
+          ran(check, "git remote") &&
+          url !== undefined &&
+          check.result.output.includes(url)
+        );
+      },
     },
     {
       id: "commit",

@@ -43,6 +43,25 @@ export const repoOf = (world: World, root = ROOT): Repo | undefined =>
 export const contentOf = (world: World, path: string, root = ROOT) =>
   world.files[`${root}/${path}`];
 
+/** 練習のリポジトリの、操作の前（old）と後（now） */
+interface Repos {
+  old: Repo;
+  now: Repo;
+}
+
+/** リポジトリの前と後で決まるミッションの判定。フォルダごと消したあとは、いつも未達成のままにする */
+export const inRepo =
+  (judge: (repos: Repos, check: Check) => boolean, root = ROOT) =>
+  (check: Check): boolean => {
+    const old = repoOf(check.before, root);
+    const now = repoOf(check.after, root);
+    return old !== undefined && now !== undefined && judge({ old, now }, check);
+  };
+
+/** mainを残したまま、別のブランチにいる */
+export const isOffMain = (repo: Repo) =>
+  !repo.detached && repo.branch !== "main" && repo.branches.main !== undefined;
+
 /** そのファイルが、いまのコミットに入っている */
 export const isRecorded = (world: World, path: string, root = ROOT) => {
   const repo = repoOf(world, root);

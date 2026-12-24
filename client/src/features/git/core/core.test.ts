@@ -5,7 +5,14 @@ import { SCENARIOS, type ScenarioId } from "../scenarios";
 import { complete } from "./complete";
 import { graphOf } from "./graph";
 import type { Scenario } from "./scenario";
-import { edit, restart, startSession, submit, type Session } from "./session";
+import {
+  edit,
+  restart,
+  startSession,
+  submit,
+  submitAll,
+  type Session,
+} from "./session";
 import { viewOf } from "./view";
 
 const play = (scenario: Scenario, moves: readonly Move[]) =>
@@ -52,6 +59,41 @@ describe("ページごとの練習", () => {
     }
   });
 
+  it.each(entries)(
+    "%s: 練習のフォルダを消しても止まらず、最初からやり直せる",
+    (id, scenario) => {
+      const broken = play(scenario, [
+        "cd ..",
+        "rm -rf my-first-project my-react-app",
+        "ls",
+        "git status",
+        "git log",
+        ...scenario.commands,
+      ]);
+      const again = SOLUTIONS[id].reduce<Session>(
+        (session, move, i) => {
+          const now = flowClock(scenario.setup.steps.length + i);
+          if (typeof move === "string")
+            return submit(session, scenario, move, now);
+          const action = scenario.actions.find((it) => it.id === move.press)!;
+          return edit(session, scenario, action, now);
+        },
+        restart(broken, scenario),
+      );
+      expect(again.done).toHaveLength(scenario.missions.length);
+    },
+  );
+
+  it("競合の印を残したままでは、直したことにならない", () => {
+    const { done, world } = play(SCENARIOS.conflict, [
+      "git merge feature/title",
+      "git add hello.txt",
+      "git commit",
+    ]);
+    expect(done).toEqual(["conflict"]);
+    expect(Object.values(world.files).join()).toContain("<<<<<<<");
+  });
+
   it("競合は、どちらを残しても直せる", () => {
     for (const { id } of SCENARIOS.conflict.actions) {
       const session = play(SCENARIOS.conflict, [
@@ -85,6 +127,19 @@ describe("1回分の記録", () => {
     const session = restart(play(commit, SOLUTIONS.commit), commit);
     expect(session.world).toEqual(startSession(commit).world);
     expect(session.done).toHaveLength(commit.missions.length);
+  });
+
+  it("直前の操作で達成した数を数える。続けて貼り付けた行は、まとめて数える", () => {
+    const first = play(commit, [{ press: "create-hello.txt" }]);
+    const next = submitAll(
+      first,
+      commit,
+      ["git add hello.txt", 'git commit -m "Add hello.txt file"'],
+      flowClock(9),
+    );
+    expect(next.achieved).toBe(next.done.length - first.done.length);
+    expect(next.achieved).toBeGreaterThan(1);
+    expect(submit(next, commit, "ls", flowClock(10)).achieved).toBe(0);
   });
 
   it("いま押せないボタンは、理由を返して何も変えない", () => {

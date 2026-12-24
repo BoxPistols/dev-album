@@ -26,6 +26,16 @@ describe("GitTerminal", () => {
     expect(input().value).toBe("");
   });
 
+  it("達成した数を、入力欄のそばの説明でも伝える", () => {
+    const status = () => screen.getAllByRole("status")[0].textContent;
+    fireEvent.click(button("hello.txtを作る"));
+    expect(status()).not.toContain("ミッションを達成");
+    type("git status");
+    expect(status()).toContain("ミッションを達成（1 / 4）");
+    type("ls");
+    expect(status()).not.toContain("ミッションを達成");
+  });
+
   it("よく使うコマンドは、入力欄に入る", () => {
     fireEvent.click(button("git status"));
     expect(input().value).toBe("git status");

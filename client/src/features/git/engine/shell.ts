@@ -249,7 +249,12 @@ const remove: ShellCommand = (world, args) => {
   return done(
     { ...world, files, dirs, repos },
     "",
-    `${paths.join("、")}を消しました。`,
+    `${paths.join("、")}を消しました。${
+      repos === world.repos ||
+      Object.keys(repos).length === Object.keys(world.repos).length
+        ? ""
+        : "中にあったGitの記録も消えています。元に戻すときは、「最初の状態に戻す」を押します。"
+    }`,
   );
 };
 
@@ -316,6 +321,20 @@ function beyondReflog({ world, repo }: Ctx, args: string[]): Result | null {
     : null;
 }
 
+/** リポジトリの外で打ったとき。git diffだけは、2つのファイルを比べる使い方を案内する */
+function outside(world: World, name: string): Result {
+  const result = notARepo(world);
+  return name === "diff"
+    ? {
+        ...result,
+        output: [
+          "warning: Not a git repository. Use --no-index to compare two paths outside a working tree",
+          "usage: git diff --no-index [<options>] <path> <path>",
+        ].join("\n"),
+      }
+    : result;
+}
+
 function git(world: World, args: string[], now: Stamp): Result {
   const [name, ...rest] = args;
   if (name === undefined || name === "help" || name === "--help")
@@ -333,7 +352,7 @@ function git(world: World, args: string[], now: Stamp): Result {
   const command = IN_REPO[name];
   if (command) {
     const ctx = contextOf(world, now);
-    if (!ctx) return notARepo(world);
+    if (!ctx) return outside(world, name);
     return beyondReflog(ctx, rest) ?? command(ctx, rest);
   }
   if (name.startsWith("-"))
@@ -407,7 +426,35 @@ function unknownCommand(world: World, name: string, line: string): Result {
   return failed(world, `zsh: command not found: ${name}`, help);
 }
 
+/**
+ * constructorのような、JavaScriptのどのオブジェクトにも最初からある名前。
+ * 名前から中身を引く一覧で取り違えるので、ファイルやブランチの名前としては受け取らない
+ */
+const isReserved = (text: string) =>
+  text.split(/[/:~^.]+/).some((part) => part in Object.prototype);
+
+/** 名前として使う言葉のうち、受け取れないもの。メッセージと、echoで書く文は除く */
+function reservedIn({ words, redirect }: Step): string | undefined {
+  const [command, verb] = words.map(({ text }) => text);
+  const hasMessage = verb === "commit" || verb === "merge";
+  const names = words
+    .map(({ text }) => text)
+    .filter(
+      (_, i, all) => !(hasMessage && /^(-\w*m|--message)$/.test(all[i - 1])),
+    );
+  return [
+    ...(command === "echo" ? [] : names),
+    ...(redirect ? [redirect.path] : []),
+  ].find(isReserved);
+}
+
 function runStep(world: World, step: Step, line: string, now: Stamp): Result {
+  const reserved = reservedIn(step);
+  if (reserved !== undefined)
+    return limited(
+      world,
+      `この端末では、「${reserved}」という名前は使えません。ほかの名前にします。`,
+    );
   const [name, ...args] = step.words.flatMap((word) => expand(world, word));
   if (name === "echo") {
     const text = (args[0] === "-e" ? args.slice(1) : args).join(" ");

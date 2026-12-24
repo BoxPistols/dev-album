@@ -32,7 +32,7 @@ import {
   type Command,
   type Ctx,
 } from "./base";
-import { abortPending, carry } from "./carry";
+import { abortPending, blockedByMerge, carry } from "./carry";
 import { finish } from "./record";
 
 interface RestoreRequest {
@@ -176,13 +176,24 @@ const RESET = {
 };
 
 /** Gitが追いかけているファイルのうち、ステージと違うもの */
-const unstagedLines = (ctx: Ctx, index: Tree, work: Tree) => {
-  const lines = compareTrees(index, work)
-    .filter(({ kind }) => kind !== "new")
-    .map(
-      ({ path, kind }) =>
-        `${kind === "deleted" ? "D" : "M"}\t${shownPath(ctx, path)}`,
-    );
+const unstagedLines = (
+  ctx: Ctx,
+  index: Tree,
+  work: Tree,
+  /** まだ直していない競合 */
+  conflicts: Repo["conflicts"] = {},
+) => {
+  const lines = [
+    ...compareTrees(index, work)
+      .filter(({ path, kind }) => kind !== "new" && !conflicts[path])
+      .map(({ path, kind }) => ({
+        path,
+        mark: kind === "deleted" ? "D" : "M",
+      })),
+    ...Object.keys(conflicts).map((path) => ({ path, mark: "U" })),
+  ]
+    .sort((a, b) => (a.path < b.path ? -1 : 1))
+    .map(({ path, mark }) => `${mark}\t${shownPath(ctx, path)}`);
   return lines.length ? ["Unstaged changes after reset:", ...lines] : [];
 };
 
@@ -211,7 +222,8 @@ export const reset: Command = (ctx, args) => {
     const missing = names.find(
       (name) => !known.some(under(repoPath(ctx, name))),
     );
-    if (missing !== undefined && !paths) return badRevision(world, missing);
+    if (missing !== undefined && !paths && !named)
+      return badRevision(world, missing);
     if (mode !== "mixed")
       return failed(
         world,
@@ -228,7 +240,7 @@ export const reset: Command = (ctx, args) => {
       }
     return done(
       save(ctx, { index, conflicts }),
-      unstagedLines(ctx, index, work),
+      unstagedLines(ctx, index, work, conflicts),
       `${names.join("、")}をステージから外しました。ファイルの中身は変わっていません。`,
     );
   }
@@ -309,9 +321,8 @@ export const revert: Command = (ctx, args) => {
         "途中の取り消しはありません。",
       );
     if (flags.has("abort"))
-      return done(
-        abortPending(ctx),
-        "",
+      return abortPending(
+        ctx,
         "取り消しをやめて、始める前の状態に戻しました。",
       );
   }
@@ -327,9 +338,18 @@ export const revert: Command = (ctx, args) => {
       ],
       `${conflicted.join("、")}の競合が残っています。直してgit addしてから、「git revert --continue」です。`,
     );
+  const head = headCommit(repo);
+  if (!flags.has("continue") && rest.length === 1) {
+    const [name] = rest;
+    if (!head || !resolve(repo, name))
+      return failed(
+        world,
+        `fatal: bad revision '${name}'`,
+        `「${name}」というコミットが見つかりません。git log --onelineで番号を確かめます。`,
+      );
+  }
   const person = identityOf(ctx);
   if (!person) return whoAreYou(ctx);
-  const head = headCommit(repo);
   const by = {
     author: person,
     authored: ctx.now,
@@ -356,12 +376,7 @@ export const revert: Command = (ctx, args) => {
     );
   const [name] = rest;
   const hash = resolve(repo, name);
-  if (!hash || !head)
-    return failed(
-      world,
-      `fatal: bad revision '${name}'`,
-      `「${name}」というコミットが見つかりません。git log --onelineで番号を確かめます。`,
-    );
+  if (!hash || !head) return badRevision(world, name);
   const target = repo.commits[hash];
   if (target.parents.length > 1)
     return failed(
@@ -401,18 +416,9 @@ export const revert: Command = (ctx, args) => {
     },
   );
   const moved = carry(repo, workOf(ctx), merged.tree);
-  if (moved.blocked.length)
-    return failed(
-      world,
-      [
-        "error: Your local changes to the following files would be overwritten by merge:",
-        ...moved.blocked.map((path) => `\t${path}`),
-        "Please commit your changes or stash them before you merge.",
-        "Aborting",
-        "fatal: revert failed",
-      ],
-      `${moved.blocked.join("、")}に、記録していない変更があります。先にコミットするか、git stashで脇に置きます。`,
-    );
+  const stopped = blockedByMerge(ctx, moved);
+  if (stopped)
+    return { ...stopped, output: `${stopped.output}\nfatal: revert failed` };
   const clashed = Object.keys(merged.conflicts);
   if (clashed.length) {
     const index = { ...moved.index };
@@ -440,6 +446,11 @@ export const revert: Command = (ctx, args) => {
       `あとのコミットが同じところを変えているので、${clashed.join("、")}で競合しました。直してgit addし、「git revert --continue」で進めます。`,
     );
   }
+  if (!compareTrees(head.tree, merged.tree).length)
+    return limited(
+      world,
+      "取り消しても中身が変わらないコミットなので、新しいコミットは作られません。",
+    );
   const made = makeCommit({
     ...by,
     tree: merged.tree,
@@ -546,6 +557,7 @@ export const stash: Command = (ctx, args) => {
           ...moveHead(repo, head.hash, "reset: moving to HEAD"),
           origHead: head.hash,
           index: head.tree,
+          pending: null,
           stashes: [
             {
               hash: made.hash,
@@ -593,6 +605,9 @@ export const stash: Command = (ctx, args) => {
         ...moved.blocked.map((path) => `\t${path}`),
         "Please commit your changes or stash them before you merge.",
         "Aborting",
+        ...statusText(repo, statusOf(repo, work), (path) =>
+          shownPath(ctx, path),
+        ),
         ...(verb === "pop"
           ? ["The stash entry is kept in case you need it again."]
           : []),

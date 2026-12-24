@@ -14,7 +14,7 @@ import {
   upstreamOf,
 } from "../repo";
 import { mergeTrees } from "../merge";
-import type { Repo, Result, Tree } from "../types";
+import type { Repo, Result, Tree, World } from "../types";
 import {
   done,
   failed,
@@ -34,7 +34,7 @@ import {
   type Command,
   type Ctx,
 } from "./base";
-import { abortPending, carry, type Carried } from "./carry";
+import { abortPending, blockedBy, blockedByMerge, carry } from "./carry";
 import { restoreFiles } from "./undo";
 
 /** gitが受け付けるブランチの名前か（git check-ref-formatの主な決まり） */
@@ -73,7 +73,7 @@ const BRANCH = {
   "--verbose": "verbose",
   "-m": "move",
   "--move": "move",
-  "-M": "move",
+  "-M": "force-move",
   "--list": "list",
   "--show-current": "current",
 };
@@ -217,7 +217,13 @@ export const branch: Command = (ctx, args) => {
       );
     return deleteBranches(ctx, rest, flags.has("force-delete"));
   }
-  if (flags.has("move")) {
+  if (flags.has("move") || flags.has("force-move")) {
+    if (repo.detached && rest.length === 1)
+      return failed(
+        world,
+        "fatal: cannot rename the current branch while not on any",
+        "いまはブランチを離れています。git switchでブランチに移ってから、名前を変えます。",
+      );
     const [from, to] = rest.length > 1 ? rest : [repo.branch, rest[0]];
     if (!to)
       return failed(
@@ -226,7 +232,13 @@ export const branch: Command = (ctx, args) => {
         "新しい名前を後ろに書きます。",
       );
     if (!isBranchName(to)) return badName(ctx, to);
-    if (repo.branches[to] && to !== from) return exists(ctx, to);
+    if (repo.branches[to] && to !== from)
+      return flags.has("force-move")
+        ? limited(
+            world,
+            `「${to}」はもうあります。本物のgitでは、-Mを付けると、もとの${to}が上書きされて消えます。この端末では止めています。`,
+          )
+        : exists(ctx, to);
     const isCurrent = from === repo.branch;
     if (!repo.branches[from] && !(isCurrent && isUnborn(repo)))
       return failed(
@@ -286,49 +298,20 @@ export const branch: Command = (ctx, args) => {
   );
 };
 
-/** 記録していない変更や、同じ名前のファイルを上書きしそうなときは、始める前に止まる */
-function blockedBy(
-  ctx: Ctx,
-  { blocked, untracked }: Carried,
-  verb: "checkout" | "merge",
-): Result | null {
-  if (blocked.length === 0 && untracked.length === 0) return null;
-  const before = verb === "checkout" ? "switch branches" : "merge";
-  const list = (files: string[]) => files.map((path) => `\t${path}`);
-  return failed(
-    ctx.world,
-    [
-      ...(blocked.length
-        ? [
-            `error: Your local changes to the following files would be overwritten by ${verb}:`,
-            ...list(blocked),
-            `Please commit your changes or stash them before you ${before}.`,
-          ]
-        : []),
-      ...(untracked.length
-        ? [
-            `error: The following untracked working tree files would be overwritten by ${verb}:`,
-            ...list(untracked),
-            `Please move or remove them before you ${before}.`,
-          ]
-        : []),
-      "Aborting",
-    ],
-    blocked.length
-      ? `${blocked.join("、")}に、記録していない変更があります。先にコミットするか、git stashで脇に置きます。`
-      : `${untracked.join("、")}は、${verb === "checkout" ? "移る先" : "取り込む側"}にもあるファイルです。上書きを防ぐために止まりました。`,
-  );
-}
-
 /** 持っていく変更の一覧（M README.md） */
 const localChanges = (ctx: Ctx, repo: Repo, work: Tree) => {
-  const tracked = Object.fromEntries(
-    Object.entries(work).filter(([path]) => repo.index[path] !== undefined),
-  );
-  const letter = { new: "A", modified: "M", deleted: "D" };
-  return compareTrees(headTree(repo), tracked).map(
-    ({ path, kind }) => `${letter[kind]}\t${shownPath(ctx, path)}`,
-  );
+  const head = headTree(repo);
+  return [...new Set([...Object.keys(head), ...Object.keys(repo.index)])]
+    .filter(
+      (path) =>
+        repo.index[path] !== head[path] || work[path] !== repo.index[path],
+    )
+    .sort()
+    .map((path) => {
+      const isGone = repo.index[path] === undefined || work[path] === undefined;
+      const letter = isGone ? "D" : head[path] === undefined ? "A" : "M";
+      return `${letter}\t${shownPath(ctx, path)}`;
+    });
 };
 
 const DETACHED = (name: string, commit: string) => [
@@ -390,6 +373,8 @@ interface Destination {
   track?: string;
   /** --detachを付けた。知っていて離れるので、説明は出ない */
   knowingly?: boolean;
+  /** 移る先を書いていない。中身は動かないので、変更の一覧も出ない */
+  stays?: boolean;
 }
 
 /** detachedから離れるときに出る、直前の場所の案内 */
@@ -459,7 +444,9 @@ function go(ctx: Ctx, to: Destination): Result {
   const next = save(ctx, patch, moved.work);
   const after = next.repos[ctx.root];
   const changes =
-    to.created && !to.track ? [] : localChanges(ctx, after, moved.work);
+    (to.created && !to.track) || to.stays
+      ? []
+      : localChanges(ctx, after, moved.work);
   const kept = changes.length
     ? "記録していない変更は、そのまま持ってきています。"
     : "";
@@ -565,6 +552,16 @@ const SWITCH = {
   "--detach": "detach",
 };
 
+const notABranch = (world: World, what: string) =>
+  failed(
+    world,
+    [
+      `fatal: a branch is expected, got ${what}`,
+      "hint: If you want to detach HEAD at the commit, try again with the --detach option.",
+    ],
+    "git switchは、ブランチへ移るコマンドです。過去のコミットの中身を見るときは、--detachを付けます。",
+  );
+
 export const switchBranch: Command = (ctx, args) => {
   const { flags, rest, unknown } = parse(
     args.map((arg) => (arg === "-" ? "@{-1}" : arg)),
@@ -581,45 +578,53 @@ export const switchBranch: Command = (ctx, args) => {
         "error: switch `c' requires a value",
         "作るブランチの名前を後ろに書きます。「git switch -c feature/update-content」の形です。",
       );
+    if (!isBranchName(name)) return badName(ctx, name);
     return repo.branches[name]
       ? exists(ctx, name)
       : (busy ?? create(ctx, name, start));
   }
-  if (!name)
+  if (!name && !flags.has("detach"))
     return failed(
       world,
       "fatal: missing branch or commit argument",
       "移る先のブランチの名前を後ろに書きます。",
     );
-  if (busy) return busy;
-  if (name === "@{-1}") {
+  // --detachだけなら、いまのコミットを見たままブランチを離れる
+  const place = name ?? "HEAD";
+  const hash = resolve(repo, place);
+  if (busy && (hash || place === "@{-1}" || remoteTwin(repo, place)))
+    return busy;
+  if (place === "@{-1}") {
     const back = previousOf(repo);
-    return back
-      ? go(ctx, back)
-      : failed(world, "fatal: invalid reference: @{-1}", NO_PREVIOUS);
+    if (!back)
+      return failed(world, "fatal: invalid reference: @{-1}", NO_PREVIOUS);
+    if (back.branch || flags.has("detach"))
+      return go(ctx, { ...back, knowingly: flags.has("detach") });
+    return notABranch(world, `commit '${back.hash}'`);
   }
-  if (repo.branches[name] && !flags.has("detach"))
-    return go(ctx, { branch: name, hash: repo.branches[name], name });
-  const hash = resolve(repo, name);
-  if (flags.has("detach") && hash)
-    return go(ctx, { hash, name, knowingly: true });
-  const twin = remoteTwin(repo, name);
-  if (twin) return go(ctx, twin);
-  if (hash)
+  if (repo.branches[place] && !flags.has("detach"))
+    return go(ctx, { branch: place, hash: repo.branches[place], name: place });
+  if (!name && !hash)
     return failed(
       world,
-      [
-        (name === "HEAD" || name === "@") && !repo.detached
-          ? `fatal: a branch is expected, got 'refs/heads/${repo.branch}'`
-          : `fatal: a branch is expected, got ${repo.tracking[name] ? "remote branch" : "commit"} '${name}'`,
-        "hint: If you want to detach HEAD at the commit, try again with the --detach option.",
-      ],
-      "git switchは、ブランチへ移るコマンドです。過去のコミットの中身を見るときは、--detachを付けます。",
+      "fatal: You are on a branch yet to be born",
+      "まだコミットが無いので、離れて見る先がありません。先に1つコミットします。",
+    );
+  if (flags.has("detach") && hash)
+    return go(ctx, { hash, name: place, knowingly: true, stays: !name });
+  const twin = remoteTwin(repo, place);
+  if (twin) return go(ctx, twin);
+  if (hash)
+    return notABranch(
+      world,
+      (place === "HEAD" || place === "@") && !repo.detached
+        ? `'refs/heads/${repo.branch}'`
+        : `${repo.tracking[place] ? "remote branch" : "commit"} '${place}'`,
     );
   return failed(
     world,
-    `fatal: invalid reference: ${name}`,
-    `「${name}」というブランチはありません。新しく作るなら、「git switch -c ${name}」です。`,
+    `fatal: invalid reference: ${place}`,
+    `「${place}」というブランチはありません。新しく作るなら、「git switch -c ${place}」です。`,
   );
 };
 
@@ -640,7 +645,12 @@ export const checkout: Command = (ctx, args) => {
         "error: switch `b' requires a value",
         "作るブランチの名前を後ろに書きます。「git checkout -b feature/update-content」の形です。",
       );
-    return inProgress(ctx, "checkout") ?? create(ctx, name, others[0]);
+    if (repo.pending)
+      return limited(
+        world,
+        "まだ途中のマージか取り消しがあります。本物のgitでは、ここでブランチを作ると、途中だったことが忘れられます。この端末では止めています。先にgit commitで仕上げるか、--abortでやめます。",
+      );
+    return create(ctx, name, others[0]);
   }
   if (paths || others.length) {
     const from = name ? resolve(repo, name) : undefined;
@@ -670,7 +680,11 @@ export const checkout: Command = (ctx, args) => {
   if (isFile && !resolve(repo, name))
     return restoreFiles(ctx, [name], { work: true, counts: true });
   const busy = inProgress(ctx, "checkout");
-  if (busy) return busy;
+  if (
+    busy &&
+    (name === "@{-1}" || resolve(repo, name) || remoteTwin(repo, name))
+  )
+    return busy;
   if (name === "@{-1}") {
     const back = previousOf(repo);
     return back
@@ -719,18 +733,8 @@ export interface MergeRequest {
 }
 
 /** 記録していない変更が消えてしまうときは、合わせる前に止まる */
-export const blockedByMerge = (ctx: Ctx, moved: Carried) =>
-  blockedBy(ctx, moved, "merge");
-
-/** マージの本体。git pullも、取ってきたあとにこれを使う */
-export function mergeInto(asked: Ctx, request: MergeRequest): Result {
-  const { theirs, label } = request;
-  const ours = headCommit(asked.repo)!;
-  // 始める前の場所は、マージがうまくいかなくても控えておく
-  const ready = mustResolve(asked.repo).length === 0 && !asked.repo.pending;
-  const world = ready ? save(asked, { origHead: ours.hash }) : asked.world;
-  const ctx: Ctx = { ...asked, world, repo: world.repos[asked.root] };
-  const { repo } = ctx;
+/** 前のマージが終わっていないので、次のマージは始められない */
+function notConcluded({ world, repo }: Ctx): Result | undefined {
   if (mustResolve(repo).length)
     return failed(
       world,
@@ -751,6 +755,20 @@ export function mergeInto(asked: Ctx, request: MergeRequest): Result {
       ],
       "前のマージがまだ終わっていません。git commitで仕上げます。",
     );
+  return undefined;
+}
+
+/** マージの本体。git pullも、取ってきたあとにこれを使う */
+export function mergeInto(asked: Ctx, request: MergeRequest): Result {
+  const { theirs, label } = request;
+  const ours = headCommit(asked.repo)!;
+  // 始める前の場所は、マージがうまくいかなくても控えておく
+  const ready = mustResolve(asked.repo).length === 0 && !asked.repo.pending;
+  const world = ready ? save(asked, { origHead: ours.hash }) : asked.world;
+  const ctx: Ctx = { ...asked, world, repo: world.repos[asked.root] };
+  const { repo } = ctx;
+  const unfinished = notConcluded(ctx);
+  if (unfinished) return unfinished;
   const other = repo.commits[theirs];
   if (isAncestor(repo.commits, theirs, ours.hash))
     return done(
@@ -905,25 +923,23 @@ export const merge: Command = (ctx, args) => {
         "fatal: There is no merge to abort (MERGE_HEAD missing).",
         "やめるマージがありません。",
       );
-    return done(
-      abortPending(ctx),
-      "",
-      "マージをやめて、始める前の状態に戻しました。",
-    );
+    return abortPending(ctx, "マージをやめて、始める前の状態に戻しました。");
   }
   if (rest.length > 1)
     return limited(world, "この端末では、一度にマージできるのは1つです。");
-  const [name] = rest;
-  if (!name) {
-    const upstream = upstreamOf(repo);
-    return failed(
-      world,
-      upstream
-        ? "Already up to date."
-        : "fatal: No remote for the current branch.",
-      "取り込むブランチの名前を後ろに書きます。「git merge feature/update-content」の形です。",
-    );
-  }
+  const unfinished = notConcluded(ctx);
+  if (unfinished) return unfinished;
+  // 名前を書かなければ、追いかけているリモートのブランチを取り込む
+  const upstream = repo.detached ? undefined : upstreamOf(repo);
+  const name = rest[0] ?? (upstream?.hash ? upstream.name : undefined);
+  if (!name)
+    return repo.detached || upstream
+      ? limited(world, "取り込むブランチの名前を後ろに書きます。")
+      : failed(
+          world,
+          "fatal: No remote for the current branch.",
+          "取り込むブランチの名前を後ろに書きます。「git merge feature/update-content」の形です。",
+        );
   if (isUnborn(repo) && flags.has("no-ff"))
     return failed(
       world,

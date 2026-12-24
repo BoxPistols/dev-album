@@ -3,14 +3,16 @@ import { combinedPatch } from "../combined";
 import { diffStat, fullEntry, hashWithRefs, oneline, patch } from "../format";
 import { short } from "../objects";
 import {
+  compareTrees,
   EMPTY_TREE,
   headCommit,
   headHash,
   headTree,
   history,
+  mergeBase,
   resolve,
 } from "../repo";
-import type { Commit, Repo, Tree } from "../types";
+import type { Commit, Repo, Result, Tree } from "../types";
 import {
   badRevision,
   done,
@@ -54,6 +56,16 @@ function readRange(repo: Repo, text: string) {
   return start && end && { tips: [end], hidden: [start] };
 }
 
+const wantedBy = (targets: readonly string[]) => (path: string) =>
+  targets.length === 0 || targets.some((target) => under(target)(path));
+
+const only = (tree: Tree, wanted: (path: string) => boolean): Tree =>
+  Object.fromEntries(Object.entries(tree).filter(([path]) => wanted(path)));
+
+/** いま、その名前のファイルかフォルダがある */
+const isKnownFile = (ctx: Ctx, name: string): boolean =>
+  Object.keys(workOf(ctx)).some(under(repoPath(ctx, name)));
+
 export const log: Command = (ctx, args) => {
   // -3は、-n 3と同じ
   const spread = args.flatMap((arg) =>
@@ -67,25 +79,34 @@ export const log: Command = (ctx, args) => {
       "この端末では、git logの--graphは使えません。枝分かれの形は、端末の横の「コミットの履歴」の図で見られます。",
     );
   if (unknown) return unsupportedOption(world, "log", LOG, unknown);
-  if (paths)
-    return limited(
-      world,
-      "この端末では、ファイルを指定したgit logは使えません。ファイルごとの変更は、「git log -p」で見られます。",
-    );
-  if (isUnborn(repo) && rest.length === 0 && !flags.has("all"))
+  const tips: string[] = [];
+  const hidden: string[] = [];
+  const names = [...rest];
+  while (names.length > 0) {
+    if (names[0].includes("..."))
+      return limited(
+        world,
+        "この端末では、「...」を使ったgit logは使えません。片方にだけあるコミットは、「git log main..HEAD」の形で見られます。",
+      );
+    const range = readRange(repo, names[0]);
+    if (!range) break;
+    tips.push(...range.tips);
+    hidden.push(...range.hidden);
+    names.shift();
+  }
+  // 場所の後ろは、ファイルの名前
+  const strange = names.find((name) => !isKnownFile(ctx, name));
+  if (strange !== undefined) return badRevision(world, strange);
+  if (isUnborn(repo) && tips.length === 0 && !flags.has("all"))
     return failed(
       world,
       NO_COMMITS(repo),
       "このブランチには、まだコミットがありません。1つコミットすると、ここに出ます。",
     );
-  const tips: string[] = [];
-  const hidden: string[] = [];
-  for (const name of rest) {
-    const range = readRange(repo, name);
-    if (!range) return badRevision(world, name);
-    tips.push(...range.tips);
-    hidden.push(...range.hidden);
-  }
+  const targets = [...names, ...(paths ?? [])].map((name) =>
+    repoPath(ctx, name),
+  );
+  const wanted = wantedBy(targets);
   if (flags.has("all"))
     tips.push(
       ...Object.values(repo.branches),
@@ -102,59 +123,149 @@ export const log: Command = (ctx, args) => {
       `fatal: '${values.count}': not an integer`,
       "件数は数字で書きます。「git log -n 3」の形です。",
     );
-  const commits = history(repo.commits, tips, hidden).slice(0, limit);
+  const commits = history(
+    repo.commits,
+    tips,
+    hidden,
+    targets.length ? wanted : undefined,
+  ).slice(0, limit);
   const short = flags.has("oneline");
   const entries = commits.map((commit) => {
     const head = short ? [oneline(repo, commit)] : fullEntry(repo, commit);
     if (commit.parents.length > 1) return head;
     const before = parentTree(repo, commit);
     const body = flags.has("patch")
-      ? patch(before, commit.tree)
+      ? patch(before, commit.tree, wanted)
       : flags.has("stat")
-        ? diffStat(before, commit.tree, { withModes: false })
+        ? diffStat(only(before, wanted), only(commit.tree, wanted), {
+            withModes: false,
+          })
         : [];
     return body.length ? [...head, ...(short ? [] : [""]), ...body] : head;
   });
   return done(
     world,
     entries.map((lines) => lines.join("\n")).join(short ? "\n" : "\n\n"),
-    commits.length
-      ? `新しい順に${commits.length}件。いちばん上が、いちばん新しいコミットです。`
-      : "この範囲に、コミットはありません。",
+    !commits.length
+      ? "この範囲に、コミットはありません。"
+      : targets.length
+        ? `${[...names, ...(paths ?? [])].join("、")}を変えたコミットが、新しい順に${commits.length}件あります。`
+        : `新しい順に${commits.length}件。いちばん上が、いちばん新しいコミットです。`,
   );
 };
 
+/** マージのコミットで、どちらの親とも違う中身になったファイルの差分 */
+const mergePatch = (
+  repo: Repo,
+  { parents, tree }: Commit,
+  wanted: (path: string) => boolean,
+): string[] => {
+  const [ours, theirs] = parents.map((hash) => repo.commits[hash].tree);
+  return Object.keys(tree)
+    .filter(
+      (path) =>
+        wanted(path) &&
+        tree[path] !== ours[path] &&
+        tree[path] !== theirs[path],
+    )
+    .sort()
+    .flatMap((path) =>
+      combinedPatch(
+        path,
+        { ours: ours[path], theirs: theirs[path] },
+        tree[path],
+        true,
+      ),
+    );
+};
+
+/** HEAD~1:README.mdの形で、そのコミットの時点のファイルの中身を出す */
+function showFile(ctx: Ctx, name: string): Result {
+  const { repo, world } = ctx;
+  const at = name.indexOf(":");
+  const [place, path] = [name.slice(0, at), name.slice(at + 1)];
+  if (!place || !path)
+    return limited(
+      world,
+      "この端末では、「git show HEAD:README.md」のように、コミットとファイルの名前の両方を書きます。",
+    );
+  const hash = resolve(repo, place);
+  if (!hash)
+    return failed(
+      world,
+      `fatal: invalid object name '${place}'.`,
+      `「${place}」というコミットもブランチも見つかりません。git log --onelineで番号を確かめます。`,
+    );
+  const { tree } = repo.commits[hash];
+  const content = tree[path];
+  if (content !== undefined)
+    return done(
+      world,
+      content.replace(/\n$/, ""),
+      `コミット${short(hash)}の時点の、${path}の中身です。`,
+    );
+  if (Object.keys(tree).some(under(path.replace(/\/$/, ""))))
+    return limited(
+      world,
+      "この端末では、git showにフォルダは指定できません。ファイルの名前まで書きます。",
+    );
+  return failed(
+    world,
+    workOf(ctx)[path] === undefined
+      ? `fatal: path '${path}' does not exist in '${place}'`
+      : `fatal: path '${path}' exists on disk, but not in '${place}'`,
+    `そのコミットの時点に、「${path}」はありません。`,
+  );
+}
+
 export const show: Command = (ctx, args) => {
   const SHOW = { "--stat": "stat", "--oneline": "oneline" };
-  const { flags, rest, unknown } = parse(args, SHOW);
+  const { flags, rest, paths = [], unknown } = parse(args, SHOW);
   const { repo, world } = ctx;
   if (unknown) return unsupportedOption(world, "show", SHOW, unknown);
-  if (rest.length === 0 && isUnborn(repo))
+  if (rest[0]?.includes(":")) return showFile(ctx, rest[0]);
+  // 場所を書かなければ、いま見ているコミット
+  const given = rest[0] === undefined ? undefined : resolve(repo, rest[0]);
+  const hash = given ?? headHash(repo);
+  const names = given ? rest.slice(1) : rest;
+  const strange = names.find((name) => !isKnownFile(ctx, name));
+  if (strange !== undefined) return badRevision(world, strange);
+  if (!hash)
     return failed(
       world,
       NO_COMMITS(repo),
       "このブランチには、まだコミットがありません。",
     );
-  const name = rest[0] ?? "HEAD";
-  const hash = resolve(repo, name);
-  if (!hash) return badRevision(world, name);
+  const wanted = wantedBy(
+    [...names, ...paths].map((name) => repoPath(ctx, name)),
+  );
   const commit = repo.commits[hash];
   const before = parentTree(repo, commit);
   const head = flags.has("oneline")
     ? [oneline(repo, commit)]
     : [...fullEntry(repo, commit), ""];
-  const body =
-    commit.parents.length > 1 && !flags.has("stat")
-      ? []
-      : flags.has("stat")
-        ? diffStat(before, commit.tree, { withModes: false })
-        : patch(before, commit.tree);
+  const isMerge = commit.parents.length > 1;
+  const body = flags.has("stat")
+    ? diffStat(only(before, wanted), only(commit.tree, wanted), {
+        withModes: false,
+      })
+    : isMerge
+      ? mergePatch(repo, commit, wanted)
+      : patch(before, commit.tree, wanted);
+  if (body.length === 0 && names.length + paths.length > 0)
+    return done(
+      world,
+      "",
+      `コミット${short(hash)}は、${[...names, ...paths].join("、")}を変えていません。`,
+    );
   return done(
     world,
     [...head, ...body],
-    commit.parents.length > 1
-      ? "マージのコミットです。それぞれの変更は、もとのコミットに記録されています。"
-      : `コミット${short(hash)}で変わったところです。+が増えた行、-が消えた行です。`,
+    !isMerge
+      ? `コミット${short(hash)}で変わったところです。+が増えた行、-が消えた行です。`
+      : body.length
+        ? "マージのコミットです。出ているのは、合わせるときに、どちらのブランチとも違う形に直したところです。"
+        : "マージのコミットです。それぞれの変更は、もとのコミットに記録されています。",
   );
 };
 
@@ -212,10 +323,17 @@ export const diff: Command = (ctx, args) => {
   const names = [...rest];
   const revisions: string[] = [];
   while (names.length > 0) {
-    const range = names[0].split("..");
+    const isForked = names[0].includes("...");
+    const range = names[0].split(isForked ? "..." : "..");
     const hashes = range.map((name) => resolve(repo, name || "HEAD"));
     if (!hashes.every((hash) => hash !== undefined)) break;
-    revisions.push(...hashes);
+    // a...bは、枝分かれしたところからbまでの違い
+    if (isForked)
+      revisions.push(
+        mergeBase(repo.commits, hashes[0], hashes[1]) ?? hashes[0],
+        hashes[1],
+      );
+    else revisions.push(...hashes);
     names.shift();
   }
   const known = [
@@ -239,21 +357,50 @@ export const diff: Command = (ctx, args) => {
   const pick = (tree: Tree) =>
     Object.fromEntries(Object.entries(tree).filter(([path]) => free(path)));
   const plain = revisions.length === 0;
-  if (flags.has("stat"))
+  if (flags.has("stat")) {
+    if (plain && conflicted.length)
+      return limited(
+        world,
+        "この端末では、競合しているあいだのgit diff --statは使えません。--statを外すと、競合した行が見られます。",
+      );
     return done(
       world,
       diffStat(pick(sides.before), pick(sides.after), { withModes: false }),
       sides.text,
     );
+  }
+  /** 片方で消されたファイルは、並べて比べられない。残っている側との差だけを出す */
+  const lone = (path: string) =>
+    repo.conflicts[path].ours === undefined ||
+    repo.conflicts[path].theirs === undefined;
+  const unmerged = (path: string) => {
+    const { ours } = repo.conflicts[path];
+    return [
+      `* Unmerged path ${path}`,
+      ...(ours === undefined || staged
+        ? []
+        : patch(
+            { [path]: ours },
+            only(work, (other) => other === path),
+          )),
+    ];
+  };
+  const apart = plain ? conflicted.filter((path) => staged || lone(path)) : [];
+  const together = plain && !staged ? conflicted.filter((p) => !lone(p)) : [];
   const lines = [
-    ...(plain
-      ? conflicted.flatMap((path) =>
-          staged
-            ? [`* Unmerged path ${path}`]
-            : combinedPatch(path, repo.conflicts[path], work[path] ?? ""),
-        )
-      : []),
-    ...patch(sides.before, sides.after, plain ? free : wanted),
+    ...together.flatMap((path) =>
+      combinedPatch(path, repo.conflicts[path], work[path] ?? ""),
+    ),
+    ...compareTrees(sides.before, sides.after)
+      .map(({ path }) => path)
+      .filter(plain ? free : wanted)
+      .concat(apart)
+      .sort()
+      .flatMap((path) =>
+        apart.includes(path)
+          ? unmerged(path)
+          : patch(sides.before, sides.after, (other) => other === path),
+      ),
   ];
   if (lines.length === 0)
     return done(

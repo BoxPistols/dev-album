@@ -139,6 +139,64 @@ describe("打ち間違いの助け", () => {
   });
 });
 
+describe("途中で止まらない", () => {
+  // どのオブジェクトにも最初からある名前。名前から引く一覧で、取り違えやすい
+  it.each([
+    "git constructor",
+    "toString",
+    "git switch constructor",
+    "git show HEAD:toString",
+    "touch __proto__",
+    "echo a > constructor",
+    "git push origin constructor",
+  ])("「%s」は、使えない名前だと伝える", (line) => {
+    const world = after(
+      "git init site",
+      "cd site",
+      "git commit --allow-empty -m a",
+    );
+    const result = run(world, line, now);
+    expect(result).toMatchObject({ ok: false, note: { kind: "limit" } });
+    expect(result.world).toBe(world);
+  });
+
+  it("メッセージとechoで書く文には、どの言葉も使える", () => {
+    const world = after("git init site", "cd site", "echo constructor > a.txt");
+    const { ok, output } = run(
+      world,
+      "git add . && git commit -m constructor",
+      now,
+    );
+    expect(ok, output).toBe(true);
+    expect(output).toContain("constructor");
+  });
+});
+
+describe("この端末で止めている操作", () => {
+  it.each([
+    ["git commit README.md -m x", "git add README.md"],
+    ["git branch -M main", "main"],
+    ["git log main...topic", "この端末では"],
+    ["git show HEAD:docs", "この端末では"],
+  ])("「%s」は、状態を変えずに、別の進め方を伝える", (line, hint) => {
+    const world = after(
+      "git init site",
+      "cd site",
+      "mkdir docs",
+      "echo a > README.md",
+      "echo a > docs/a.md",
+      "git add .",
+      "git commit -m a",
+      "git switch -c topic",
+      "echo b > README.md",
+    );
+    const result = run(world, line, now);
+    expect(result).toMatchObject({ ok: false, note: { kind: "limit" } });
+    expect(result.note?.text).toContain(hint);
+    expect(result.world).toBe(world);
+  });
+});
+
 describe(".gitignore", () => {
   it.each([
     ["node_modules", "node_modules/react/index.js", true],

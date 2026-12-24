@@ -53,6 +53,7 @@ export default function TerminalPane({
   entries,
   typed,
   note,
+  progress,
   finish,
   commands,
   onRun,
@@ -63,6 +64,8 @@ export default function TerminalPane({
   entries: readonly Entry[];
   typed: readonly string[];
   note: Note | null;
+  /** 直前の操作でミッションを達成したときに、説明の前に出す文 */
+  progress: string | null;
   /** ミッションを全部達成したときに出す文 */
   finish: string | null;
   commands: readonly string[];
@@ -228,6 +231,16 @@ export default function TerminalPane({
         <span className="mr-2 text-xs font-bold text-muted-foreground">
           {note ? NOTE_LABELS[note.kind] : "ここに説明が出ます"}
         </span>
+        {progress && (
+          <span className="mr-2 whitespace-nowrap text-xs font-bold text-foreground">
+            <CheckCircle2
+              size={14}
+              aria-hidden="true"
+              className="mr-1 inline align-text-bottom text-emerald-700 dark:text-emerald-300"
+            />
+            {progress}
+          </span>
+        )}
         {note?.text}
       </p>
       {/* 入力欄より下に出し、打っている場所が動かないようにする */}

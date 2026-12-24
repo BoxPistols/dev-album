@@ -5,12 +5,12 @@ import type { EditAction, Scenario } from "../core/scenario";
 import {
   appendLine,
   HELLO,
+  inRepo,
   nextLine,
   ON_GITHUB,
   PROJECT,
   ran,
   README_LINES,
-  repoOf,
   SLUG,
   URL,
 } from "./parts";
@@ -93,18 +93,17 @@ export const PUSH_PULL: Scenario = {
       id: "pull",
       title: "Hanakoさんの変更を、手元に取り込む",
       example: "git pull origin main",
-      done: ({ before, after, line }) => {
+      done: inRepo(({ old, now }, { after, line }) => {
         const tip = onGitHub(after).branches.main;
-        const old = repoOf(before)?.branches.main;
-        const now = repoOf(after)?.branches.main;
+        const [from, to] = [old.branches.main, now.branches.main];
         return (
           line !== null &&
-          old !== undefined &&
-          now !== undefined &&
-          !isAncestor(repoOf(after)!.commits, tip, old) &&
-          isAncestor(repoOf(after)!.commits, tip, now)
+          from !== undefined &&
+          to !== undefined &&
+          !isAncestor(now.commits, tip, from) &&
+          isAncestor(now.commits, tip, to)
         );
-      },
+      }),
     },
     {
       id: "both",

@@ -56,6 +56,11 @@ export default function GitTerminal({
             entries={session.entries}
             typed={session.typed}
             note={session.note}
+            progress={
+              session.achieved > 0
+                ? `ミッションを達成（${session.done.length} / ${scenario.missions.length}）`
+                : null
+            }
             finish={
               scenario.missions.every(({ id }) => session.done.includes(id))
                 ? scenario.finish

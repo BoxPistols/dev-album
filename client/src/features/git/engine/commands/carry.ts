@@ -1,6 +1,6 @@
 import { headHash, headTree } from "../repo";
-import type { Repo, Tree, World } from "../types";
-import { moveHead, save, workOf, type Ctx } from "./base";
+import type { Repo, Result, Tree, World } from "../types";
+import { done, failed, moveHead, save, workOf, type Ctx } from "./base";
 
 export interface Carried {
   index: Tree;
@@ -24,7 +24,7 @@ export function carry(repo: Repo, work: Tree, to: Tree): Carried {
   const paths = new Set([...Object.keys(head), ...Object.keys(to)]);
   for (const path of [...paths].sort()) {
     if (head[path] === to[path]) continue;
-    const settled = index[path] === to[path] && head[path] !== undefined;
+    const settled = index[path] === to[path];
     if (settled) continue;
     if (index[path] === undefined && head[path] === undefined) {
       if (work[path] !== undefined) {
@@ -48,8 +48,74 @@ export function carry(repo: Repo, work: Tree, to: Tree): Carried {
   return { index, work: next, blocked, untracked };
 }
 
+/** 記録していない変更や、同じ名前のファイルを上書きしそうなときは、始める前に止まる */
+export function blockedBy(
+  ctx: Ctx,
+  { blocked, untracked }: Carried,
+  verb: "checkout" | "merge",
+): Result | null {
+  if (blocked.length === 0 && untracked.length === 0) return null;
+  const before = verb === "checkout" ? "switch branches" : "merge";
+  const list = (files: string[]) => files.map((path) => `\t${path}`);
+  return failed(
+    ctx.world,
+    [
+      ...(blocked.length
+        ? [
+            `error: Your local changes to the following files would be overwritten by ${verb}:`,
+            ...list(blocked),
+            `Please commit your changes or stash them before you ${before}.`,
+          ]
+        : []),
+      ...(untracked.length
+        ? [
+            `error: The following untracked working tree files would be overwritten by ${verb}:`,
+            ...list(untracked),
+            `Please move or remove them before you ${before}.`,
+          ]
+        : []),
+      "Aborting",
+    ],
+    blocked.length
+      ? `${blocked.join("、")}に、記録していない変更があります。先にコミットするか、git stashで脇に置きます。`
+      : `${untracked.join("、")}は、${verb === "checkout" ? "移る先" : "取り込む側"}にもあるファイルです。上書きを防ぐために止まりました。`,
+  );
+}
+
+export const blockedByMerge = (ctx: Ctx, moved: Carried) =>
+  blockedBy(ctx, moved, "merge");
+
+/** ステージに入れたあとで直したファイルがあり、始める前には戻せない */
+function notUpToDate(ctx: Ctx): string | undefined {
+  const { index } = ctx.repo;
+  const head = headTree(ctx.repo);
+  const work = workOf(ctx);
+  return Object.keys(index)
+    .sort()
+    .find(
+      (path) =>
+        index[path] !== head[path] &&
+        work[path] !== undefined &&
+        work[path] !== index[path],
+    );
+}
+
 /** マージか取り消しをやめて、始める前に戻す */
-export function abortPending(ctx: Ctx): World {
+export function abortPending(ctx: Ctx, text: string): Result {
+  const dirty = notUpToDate(ctx);
+  return dirty === undefined
+    ? done(beforePending(ctx), "", text)
+    : failed(
+        ctx.world,
+        [
+          `error: Entry '${dirty}' not uptodate. Cannot merge.`,
+          "fatal: Could not reset index file to revision 'HEAD'.",
+        ],
+        `${dirty}に、git addしたあとで直した変更があるので、止まりました。もう一度「git add ${dirty}」をしてから、やめます。`,
+      );
+}
+
+function beforePending(ctx: Ctx): World {
   const { repo } = ctx;
   const head = headTree(repo);
   const work: Record<string, string> = { ...workOf(ctx) };

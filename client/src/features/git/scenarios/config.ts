@@ -1,4 +1,3 @@
-import { headCommit } from "../engine/repo";
 import { HOME } from "../engine/shell";
 import type { World } from "../engine/types";
 import type { Scenario } from "../core/scenario";
@@ -66,7 +65,6 @@ export const CONFIG: Scenario = {
       example: "git log",
       done: (check) =>
         (ran(check, "git log") || ran(check, "git show")) &&
-        headCommit(repoOf(check.after, ROOT)!) !== undefined &&
         check.result.output.includes("Author:"),
     },
   ],

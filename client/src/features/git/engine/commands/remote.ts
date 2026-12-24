@@ -25,8 +25,8 @@ import {
   type Command,
   type Ctx,
 } from "./base";
-import { carry } from "./carry";
-import { blockedByMerge, into, mergeInto } from "./move";
+import { blockedByMerge, carry } from "./carry";
+import { into, mergeInto } from "./move";
 
 export const remote: Command = (ctx, args) => {
   const { repo, world } = ctx;
@@ -68,7 +68,7 @@ export const remote: Command = (ctx, args) => {
     if (!name || !repo.remotes[name])
       return failed(
         world,
-        `error: No such remote '${name ?? ""}'`,
+        `error: No such remote${verb === "set-url" ? "" : ":"} '${name ?? ""}'`,
         "「git remote」で、登録してある名前を確かめます。",
       );
     if (verb === "set-url") {
@@ -304,12 +304,13 @@ export const pull: Command = (ctx, args) => {
     return failed(
       world,
       [
-        "fatal: You have not concluded your merge (MERGE_HEAD exists).",
-        "Please, commit your changes before you merge.",
+        "error: You have not concluded your merge (MERGE_HEAD exists).",
+        "hint: Please, commit your changes before merging.",
+        "fatal: Exiting because of unfinished merge.",
       ],
       "前のマージがまだ終わっていません。git commitで仕上げます。",
     );
-  const upstream = upstreamOf(repo);
+  const upstream = repo.detached ? undefined : upstreamOf(repo);
   const [name = defaultRemote(repo), given] = rest;
   const url = repo.remotes[name];
   if (url || rest.length) {
@@ -453,6 +454,8 @@ const refused = (url: string) =>
 interface PushPlan {
   local: string;
   target: string;
+  /** 出力に出る、送る側の名前 */
+  shown: string;
 }
 
 /** 何を、どのブランチへ送るか。決められないときは、その理由 */
@@ -466,7 +469,7 @@ function planPush(
   if (spec) {
     const [from, to = from] = spec.split(":");
     const local = from === "HEAD" ? repo.branch : from;
-    return { local, target: to === "HEAD" ? repo.branch : to };
+    return { local, target: to === "HEAD" ? repo.branch : to, shown: from };
   }
   if (repo.detached)
     return failed(
@@ -520,7 +523,7 @@ function planPush(
       ],
       `手元の名前とGitHubの名前が違います。同じ名前で送るなら、「git push -u origin ${repo.branch}」です。`,
     );
-  return { local: repo.branch, target: repo.branch };
+  return { local: repo.branch, target: repo.branch, shown: repo.branch };
 }
 
 function deleteOnServer(
@@ -622,19 +625,23 @@ export const push: Command = (ctx, args) => {
         ? "送るコミットがまだありません。git addとgit commitをしてからpushします。"
         : `「${source}」というブランチが手元にありません。git branchで名前を確かめます。`,
     );
-  const slug = url ? slugOf(url) : undefined;
-  const server = url ? serverAt(world, url) : undefined;
-  if (!url || !slug || !server) return unreachable(world, name, url);
-  if (deletes)
+  if (!url) return unreachable(world, name);
+  // 送る先のブランチが決まらないときは、つなぐ前に止まる
+  const plan = deletes
+    ? null
+    : planPush(ctx, name, spec, flags.has("upstream"));
+  if (plan && isResult(plan)) return plan;
+  const slug = slugOf(url);
+  const server = serverAt(world, url);
+  if (!slug || !server) return unreachable(world, name, url);
+  if (!plan)
     return deleteOnServer(
       ctx,
       specs.map((s) => s.replace(/^:/, "")),
       { remote: name, url, slug },
     );
 
-  const plan = planPush(ctx, name, spec, flags.has("upstream"));
-  if (isResult(plan)) return plan;
-  const { local, target } = plan;
+  const { local, target, shown } = plan;
   const hash =
     repo.detached && spec?.startsWith("HEAD")
       ? repo.detached
@@ -671,7 +678,7 @@ export const push: Command = (ctx, args) => {
       world,
       [
         `To ${shownUrl(url)}`,
-        ` ! ${"[rejected]".padEnd(17)} ${local} -> ${target} (${known ? "non-fast-forward" : "fetch first"})`,
+        ` ! ${"[rejected]".padEnd(17)} ${shown} -> ${target} (${known ? "non-fast-forward" : "fetch first"})`,
         refused(url),
         ...(known
           ? target === repo.branch
@@ -697,10 +704,10 @@ export const push: Command = (ctx, args) => {
     );
   }
   const line = !old
-    ? ` * ${"[new branch]".padEnd(17)} ${local} -> ${target}`
+    ? ` * ${"[new branch]".padEnd(17)} ${shown} -> ${target}`
     : forward
-      ? `   ${`${short(old)}..${short(hash)}`.padEnd(17)} ${local} -> ${target}`
-      : ` + ${`${short(old)}...${short(hash)}`.padEnd(17)} ${local} -> ${target} (forced update)`;
+      ? `   ${`${short(old)}..${short(hash)}`.padEnd(17)} ${shown} -> ${target}`
+      : ` + ${`${short(old)}...${short(hash)}`.padEnd(17)} ${shown} -> ${target} (forced update)`;
   return done(
     withServer(save(ctx, patch), slug, {
       commits: { ...server.commits, ...repo.commits },

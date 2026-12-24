@@ -22,8 +22,10 @@ export interface Session {
   note: Note | null;
   /** 上下キーでたどる、打った行。古い順 */
   typed: readonly string[];
-  /** 達成したミッションのid */
+  /** 達成したミッションのid。達成した順 */
   done: readonly string[];
+  /** doneのうち、直前の操作で達成した数 */
+  achieved: number;
   /** 直前の操作で中身が変わった図 */
   changed: readonly Panel[];
   nextId: number;
@@ -36,6 +38,7 @@ export function startSession(scenario: Scenario): Session {
     note: null,
     typed: [],
     done: [],
+    achieved: 0,
     changed: [],
     nextId: 1,
   };
@@ -88,6 +91,7 @@ function advance(
         ? [...session.typed, line]
         : session.typed,
     done: [...session.done, ...achieved.map(({ id }) => id)],
+    achieved: achieved.length,
     changed: changedPanels(viewOf(before), viewOf(result.world)),
     nextId: session.nextId + 1,
   };
@@ -113,6 +117,7 @@ export function submit(
         text: "画面を消しました。ファイルや履歴は、そのままです。",
       },
       typed,
+      achieved: 0,
       changed: [],
     };
   }
@@ -122,6 +127,20 @@ export function submit(
     result: run(session.world, line, now),
     line: text,
   });
+}
+
+/** 貼り付けた何行かを、上から順に実行する */
+export function submitAll(
+  session: Session,
+  scenario: Scenario,
+  lines: readonly string[],
+  now: Stamp,
+): Session {
+  const next = lines.reduce(
+    (state, line) => submit(state, scenario, line, now),
+    session,
+  );
+  return { ...next, achieved: next.done.length - session.done.length };
 }
 
 /** コマンドを使わない編集をする。いまできないときは、理由だけを残す */
@@ -136,6 +155,7 @@ export function edit(
     return {
       ...session,
       note: { kind: "help", text: `${action.blocked ?? "いまは押せません"}。` },
+      achieved: 0,
       changed: [],
     };
   return advance(session, scenario, {

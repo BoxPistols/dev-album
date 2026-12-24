@@ -120,6 +120,13 @@ export function config(world: World, args: string[]): Result {
     );
   const name = find(world.config, key) ?? key;
   if (flags.has("unset")) {
+    const from = global || !repo ? world.config : repo.config;
+    if (find(from, key) === undefined)
+      return failed(
+        world,
+        "",
+        `${key}は設定されていないので、消すものがありません。${!global && find(world.config, key) ? "PC全体の設定を消すなら、--globalを付けます。" : ""}`,
+      );
     const drop = (record: Readonly<Record<string, string>>) =>
       Object.fromEntries(
         Object.entries(record).filter(
