@@ -24,7 +24,7 @@ interface FilePaneProps {
 /** 仮想のプロジェクト。上に木、下に編集欄 */
 export default function FilePane({ sample, files, onFiles, active, onActivate, state }: FilePaneProps) {
   const [form, setForm] = useState<"add" | "rename" | null>(null);
-  const [removed, setRemoved] = useState<{ path: string; before: Files } | null>(null);
+  const [removed, setRemoved] = useState<{ path: string; code: string } | null>(null);
   const paths = useMemo(() => Object.keys(files), [files]);
   const height = useMemo(
     () => treeHeightOf(Object.keys(sample.files), sample.manageFiles === true),
@@ -43,7 +43,7 @@ export default function FilePane({ sample, files, onFiles, active, onActivate, s
 
   const remove = () => {
     const next = removeFile(files, active);
-    setRemoved({ path: active, before: files });
+    setRemoved({ path: active, code: files[active] });
     onFiles(next);
     onActivate(Object.keys(next)[0]);
   };
@@ -86,13 +86,13 @@ export default function FilePane({ sample, files, onFiles, active, onActivate, s
         />
       )}
       <div role="status">
-        {removed && (
+        {removed && !(removed.path in files) && (
           <p className="flex flex-wrap items-center gap-x-2 border-t border-border bg-muted px-3 text-xs text-foreground">
             <span className="min-w-0 break-all font-mono">{removed.path}</span>を消しました
             <button
               type="button"
               onClick={() => {
-                onFiles(removed.before);
+                onFiles({ ...files, [removed.path]: removed.code });
                 onActivate(removed.path);
                 setRemoved(null);
               }}

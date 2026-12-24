@@ -109,9 +109,8 @@ export default function Workbench({ sample, onState }: { sample: NextSample; onS
     change(sample.files, firstFile(sample));
     restart();
   };
-  // ビルドしたあとに書き換えた分は、もう一度ビルドするまで画面に出ない
-  const [built, setBuilt] = useState<{ build: LabState["build"]; files: Files }>({ build: null, files });
-  if (state.build !== built.build) setBuilt({ build: state.build, files: state.files });
+  // ビルドを始めたあとに書き換えた分は、もう一度ビルドするまで画面に出ない
+  const needsBuild = state.build !== null && state.built !== null && !sameFiles(state.built, files);
 
   return (
     <div className="space-y-3">
@@ -132,9 +131,7 @@ export default function Workbench({ sample, onState }: { sample: NextSample; onS
         <div className="min-w-0 space-y-3">
           <FilePane key={`files${run}`} sample={sample} files={files} onFiles={change} active={active} onActivate={setActive} state={state} />
           <StatusStrip state={state} blank={blank} mode={sample.mode} onOpen={open} />
-          {hasControls(sample) && (
-            <Controls key={run} sample={sample} lab={lab} needsBuild={built.build !== null && !sameFiles(built.files, files)} />
-          )}
+          {hasControls(sample) && <Controls key={run} sample={sample} lab={lab} needsBuild={needsBuild} />}
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           <BrowserPane lab={lab} files={files} blank={blank} onOpenUrl={(url) => act((session) => session.open(url))} />

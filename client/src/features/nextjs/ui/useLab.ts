@@ -46,17 +46,22 @@ export function useLab(sample: NextSample, files: Files, isDark: boolean) {
     if (!lab || running === files) return;
     // ファイルを足した・消したときは、すぐに動かす。文字を打っている間は、手が止まるのを待つ
     const isTyping = running && Object.keys(running).join() === Object.keys(files).join();
-    const timer = setTimeout(() => lab.setFiles(files), isTyping ? TYPING_PAUSE : 0);
+    const timer = setTimeout(() => {
+      // 待つ間に「ビルドする」を押していれば、もう渡してある
+      if (lab.getState().files !== files) lab.setFiles(files);
+    }, isTyping ? TYPING_PAUSE : 0);
     return () => clearTimeout(timer);
   }, [files]);
 
   const act = useCallback((action: (lab: LabSession) => void) => {
     if (session.current) action(session.current);
   }, []);
+  /** 手が止まるのを待っている書き換えも、いっしょにビルドする */
+  const build = useCallback(() => session.current?.build(latest.current), []);
   /** 記録・キャッシュ・Cookieも、はじめに戻す */
   const restart = useCallback(() => setRun((n) => n + 1), []);
 
-  return { host, state, act, restart, run };
+  return { host, state, act, build, restart, run };
 }
 
 export type Lab = ReturnType<typeof useLab>;

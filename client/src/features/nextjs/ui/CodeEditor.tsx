@@ -31,7 +31,7 @@ export default function CodeEditor({ file, code, onChange, wrongLine, height }: 
     const top = PADDING + (wrongLine - 1) * LINE;
     if (top < element.scrollTop || top + LINE > element.scrollTop + element.clientHeight)
       element.scrollTo(0, Math.max(0, top - LINE * 3));
-  }, [wrongLine]);
+  }, [file, wrongLine]);
 
   return (
     <div

@@ -51,13 +51,13 @@ export const hasControls = ({ apis = [], clock = [], mode }: NextSample): boolea
   apis.length > 0 || clock.length > 0 || mode === "production";
 
 /** 外のAPIの様子を変える・時間を進める・ビルドする */
-export default function Controls({ sample, lab: { state, act }, needsBuild }: { sample: NextSample; lab: Lab; needsBuild: boolean }) {
+export default function Controls({ sample, lab: { state, act, build }, needsBuild }: { sample: NextSample; lab: Lab; needsBuild: boolean }) {
   const { apis = [], clock = [], mode } = sample;
   return (
     <section aria-label="サーバーの外の条件" className="space-y-2 rounded-xl border border-border bg-card p-3">
       {mode === "production" && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button type="button" onClick={() => act((session) => session.build())} className={SECONDARY_BUTTON}>
+          <button type="button" onClick={build} className={SECONDARY_BUTTON}>
             <Hammer size={16} aria-hidden="true" />
             ビルドする
           </button>

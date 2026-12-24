@@ -23,7 +23,7 @@ function HtmlView({ state: { delivered } }: { state: LabState }) {
   const [asText, setAsText] = useState(true);
   const { html } = delivered;
   const parts = useMemo(
-    () => html.map(({ at, text }) => ({ at, body: asText ? textInHtml(text) : readableHtml(text) })).filter(({ body }) => body),
+    () => html.map(({ at, text }, i) => ({ i, at, body: asText ? textInHtml(text) : readableHtml(text) })).filter(({ body }) => body),
     [html, asText],
   );
   return (
@@ -42,8 +42,10 @@ function HtmlView({ state: { delivered } }: { state: LabState }) {
           </button>
         ))}
       </div>
-      {parts.length === 0 && <p className={NOTE}>まだ届いていません</p>}
-      {parts.map(({ at, body }, i) => (
+      {parts.length === 0 && (
+        <p className={NOTE}>{html.length === 0 ? "まだ届いていません" : "届いたHTMLに、表示する文字はありません"}</p>
+      )}
+      {parts.map(({ i, at, body }) => (
         <div key={i}>
           <p className="text-xs text-foreground">
             {i === 0 ? "はじめ" : "続き"}: 開いてから{formatMs(at)}後
