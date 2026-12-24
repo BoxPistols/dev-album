@@ -73,7 +73,9 @@ describe("移動が重なったとき", () => {
     await pause(700);
     expect(l.state().url).toBe("/b");
     expect(shown(l)).toContain("PageB");
-    expect(l.state().loading).toBe(false);
+    expect(l.state()).toMatchObject({ loading: false, restored: true });
+    await l.run({ click: "slow" });
+    expect(l.state()).toMatchObject({ url: "/slow", restored: false });
   });
 
   it("Server Actionを待つ間に移動したら、前の画面へ戻さず、いまの画面を取り直す", async () => {

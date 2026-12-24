@@ -235,6 +235,8 @@ export interface LabState {
   built: Readonly<Record<string, string>> | null;
   /** 進めた時間の合計（秒） */
   clock: number;
+  /** 戻る・進むで、前に開いた画面を出し直しているか */
+  restored: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
 }

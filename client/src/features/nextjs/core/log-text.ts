@@ -160,15 +160,14 @@ export function summaryOf({
   status,
   visits,
   build,
-}: Pick<LabState, "loading" | "url" | "status" | "visits" | "build">): string {
+  restored,
+}: Pick<LabState, "loading" | "url" | "status" | "visits" | "build" | "restored">): string {
   const last = visits.at(-1);
   if (loading) return "サーバーの返事を待っています";
   if (!last) return build === null ? "動かす準備をしています" : "ビルドが終わりました";
   // 戻る・進むは、サーバーに聞かずに前の画面を出すので、開いた記録には残らない
-  if (last.url !== url) {
-    const opened = visits.some((visit) => visit.url === url);
-    return opened ? `${url} へ、戻る・進むで移動しました（${status}）` : `${url} を開けませんでした`;
-  }
+  if (restored) return `${url} へ、戻る・進むで移動しました（${status}）`;
+  if (last.url !== url) return `${url} を開けませんでした`;
   const how = last.via === "document" ? "を開きました" : "へ、画面の中で移動しました";
   return `${url} ${how}（${status}）`;
 }

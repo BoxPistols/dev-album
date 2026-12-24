@@ -40,7 +40,7 @@ describe("いま表示している物の1文", () => {
     { url: "/none", via: "document", status: 404 },
     { url: "/a", via: "navigation", status: 200 },
   ] as const;
-  const at = (url: string) => ({ loading: false, build: null, url, status: 200, visits });
+  const at = (url: string) => ({ loading: false, build: null, restored: false, url, status: 200, visits });
   const [first, second] = visits.map(({ url }) => url);
 
   it("開いたときは、開き方と結果を出す", () => {
@@ -52,7 +52,10 @@ describe("いま表示している物の1文", () => {
   it("戻る・進むのあとは、いまのURLと、出し直した画面の結果を出す", () => {
     // 同じURLを、あとで開き直して200になっていても、戻った先の画面は404のまま
     const again = [visits[0], { ...visits[0], status: 200 }, visits[1]];
-    expect(summaryOf({ ...at(first), visits: again, status: 404 })).toBe(`${first} へ、戻る・進むで移動しました（404）`);
+    const back = { ...at(first), restored: true, visits: again, status: 404 };
+    expect(summaryOf(back)).toBe(`${first} へ、戻る・進むで移動しました（404）`);
+    // 進むで、最後に開いたURLへ戻ったとき
+    expect(summaryOf({ ...at(second), restored: true })).toBe(`${second} へ、戻る・進むで移動しました（200）`);
   });
 
   it("返事の無かったURLは、開けなかったと伝える", () => {

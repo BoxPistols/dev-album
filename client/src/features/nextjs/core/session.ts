@@ -67,6 +67,7 @@ export function initialState(sample: NextSample): LabState {
     build: null,
     built: null,
     clock: 0,
+    restored: false,
     canGoBack: false,
     canGoForward: false,
   };
@@ -483,6 +484,7 @@ export class LabSession {
     this.documentStarted = performance.now();
     this.set({
       url,
+      restored: false,
       loading: true,
       delivered: EMPTY_DELIVERED,
       problems: this.app.problems,
@@ -561,6 +563,7 @@ export class LabSession {
         }
         this.set({
           url: message.url,
+          restored: false,
           status: message.status,
           visits: [...state.visits, { url: message.url, via: "navigation", status: message.status }],
           ...this.arrows(),
@@ -629,7 +632,7 @@ export class LabSession {
     }
     this.at = index;
     this.toPage({ type: "restore", entry: target.id, url: target.url });
-    this.set({ url: target.url, ...this.arrows() });
+    this.set({ url: target.url, restored: true, ...this.arrows() });
   }
 
   back(): void {
