@@ -25,7 +25,8 @@ export interface TreeDeps {
   outlet: { Outlet: unknown; TemplateChildren: unknown };
   params: (scope: Scope, params: Params) => Promise<Params>;
   searchParams: (scope: Scope) => Promise<object>;
-  fontCss: () => string;
+  /** そのファイルが使うフォントのCSS */
+  fontCss: (file: string) => string | undefined;
 }
 
 /** not-found.tsxなどが無いときに、Next.jsが出す文 */
@@ -41,7 +42,7 @@ export function createTree(deps: TreeDeps) {
   const jsx = (type: unknown, props: object, key?: string) =>
     JsxRuntime.jsx(layer.componentOf(type), props, key);
 
-  /** そのファイルから読み込まれるCSSを、読み込む順に集める */
+  /** そのファイルから読み込まれるCSSとフォントを、読み込む順に集める。フォントは動かすまで決まらないので、componentInのあとに呼ぶ */
   function cssOf(paths: readonly string[]): { path: string; css: string }[] {
     const found = new Map<string, string>();
     const seen = new Set<string>();
@@ -51,15 +52,15 @@ export function createTree(deps: TreeDeps) {
       const module = layer.files.get(path);
       if (!module) return;
       for (const dep of Object.values(module.deps)) visit(dep);
-      if (module.css !== undefined) found.set(path, module.css);
+      const css = module.css ?? deps.fontCss(path);
+      if (css !== undefined) found.set(path, css);
     };
     paths.forEach(visit);
     return [...found].map(([path, css]) => ({ path, css }));
   }
 
-  function withStyles(node: ReactNode, files: readonly string[], fonts: string): ReactNode {
+  function withStyles(node: ReactNode, files: readonly string[]): ReactNode {
     const sheets = cssOf(files);
-    if (fonts) sheets.push({ path: "next/font", css: fonts });
     if (sheets.length === 0) return node;
     return jsx(Fragment, {
       children: [
@@ -106,14 +107,9 @@ export function createTree(deps: TreeDeps) {
         : undefined,
     });
     const own = Object.values(files);
-    const fonts = level === 0 ? deps.fontCss() : "";
-    if (!files.layout) return withStyles(inner, own, fonts);
+    if (!files.layout) return withStyles(inner, own);
     const layout = componentIn(files.layout, `${route}/layout`);
-    return withStyles(
-      jsx(layout, { children: inner, params: deps.params(scope, params) }),
-      own,
-      fonts,
-    );
+    return withStyles(jsx(layout, { children: inner, params: deps.params(scope, params) }), own);
   }
 
   /** その区切りまでの、動的な値だけを渡す */
@@ -174,7 +170,6 @@ export function createTree(deps: TreeDeps) {
           ],
         }),
         [route.file],
-        "",
       ),
     });
     return { u: url, p: params, s: 200, from: start, segs };
@@ -197,7 +192,6 @@ export function createTree(deps: TreeDeps) {
           ],
         }),
         root.files["not-found"] ? [root.files["not-found"]] : [],
-        "",
       ),
     });
     return { u: url, p: {}, s: 404, from: kept ? 1 : 0, segs };

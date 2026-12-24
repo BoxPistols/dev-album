@@ -113,7 +113,8 @@ export function startServer(
   let hasAuthInterrupts = false;
   let routing = buildRoutes([]);
   let clockOffset = 0;
-  const fontCss = new Set<string>();
+  /** next/fontを読み込んだファイルごとのCSS。ファイルを書き換えたら、前のコードの分は使わない */
+  const fontCss = new Map<string, { code: string; css: Set<string> }>();
   const problemsTold = new Set<string>();
 
   const tell = (problem: Problem, scope: Scope | null = currentScope()) => {
@@ -216,7 +217,31 @@ export function startServer(
     dynamic,
     hasAuthInterrupts: () => hasAuthInterrupts,
   });
-  const fonts = createFonts((css) => fontCss.add(css));
+  const fontModule = (spec: string, file: string): ModuleExports | undefined => {
+    if (!spec.startsWith("next/font/")) return undefined;
+    const code = serverLayer.files.get(file)?.code ?? "";
+    let kept = fontCss.get(file);
+    if (kept?.code !== code) fontCss.set(file, (kept = { code, css: new Set() }));
+    const { css } = kept;
+    const fonts = createFonts((text) => css.add(text));
+    return spec === "next/font/google" ? fonts.google : fonts.local;
+  };
+  const fontCssOf = (file: string): string | undefined => {
+    const code = serverLayer.files.get(file)?.code ?? "";
+    if (!/require\(["']next\/font\//.test(code)) return undefined;
+    const read = () => {
+      const kept = fontCss.get(file);
+      return kept?.code === code ? [...kept.css].join("\n") : undefined;
+    };
+    // 'use client'の側だけで使うファイルは、HTMLを作るまで動かない。CSSは先に要るので、ここで動かす
+    if (read() === undefined)
+      try {
+        pageLayer.load(file);
+      } catch {
+        // HTMLを作るときに同じ間違いが出るので、そちらで知らせる
+      }
+    return read();
+  };
   /** サーバーの部品でのnext/dynamic。表示するときに読み込む */
   const serverDynamic = (load: () => Promise<{ default: Component } | Component>, options: { ssr?: boolean } = {}) => {
     if (options.ssr === false) throw new LabError("dynamic-ssr-false");
@@ -226,8 +251,6 @@ export function startServer(
     };
   };
   const shared: Record<string, ModuleExports> = {
-    "next/font/google": fonts.google,
-    "next/font/local": fonts.local,
     next: {},
     "client-only": {},
   };
@@ -326,10 +349,10 @@ export function startServer(
   const serverLayer: Layer = new Layer({
     React: rsc.React,
     JsxRuntime: serverJsx,
-    external: (spec) => {
+    external: (spec, from) => {
       if (spec === "react") return serverReact;
       if (spec === "react-dom") return asModule({ ...rsc.ReactDOM, default: rsc.ReactDOM });
-      const own = nextModules[spec] ?? shared[spec];
+      const own = nextModules[spec] ?? shared[spec] ?? fontModule(spec, from);
       if (own) return own;
       if (spec === "next/dynamic") return asModule({ default: serverDynamic });
       const parts = clientParts.modules[spec];
@@ -402,10 +425,10 @@ export function startServer(
   const pageLayer: Layer = new Layer({
     React: ssr.React,
     JsxRuntime: ssr.JsxRuntime,
-    external: (spec) => {
+    external: (spec, from) => {
       if (spec === "react") return asModule({ ...ssr.React, default: ssr.React });
       if (spec === "react-dom") return asModule({ ...ssr.ReactDOM, default: ssr.ReactDOM });
-      return clientParts.modules[spec] ?? shared[spec];
+      return clientParts.modules[spec] ?? shared[spec] ?? fontModule(spec, from);
     },
     globals: () => ({
       ...globals(),
@@ -494,7 +517,7 @@ export function startServer(
         exotic(promise, "searchParams", (key) => key in values, (p) => tell(p, scope)),
       );
     },
-    fontCss: () => [...fontCss].join("\n"),
+    fontCss: fontCssOf,
   });
 
   function newRequest(source: ServerRequest, extra: Partial<RequestState> = {}): RequestState {

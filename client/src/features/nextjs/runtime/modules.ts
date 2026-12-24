@@ -18,8 +18,8 @@ export interface JsxSource {
 export interface LayerOptions {
   React: ReactLib;
   JsxRuntime: JsxRuntime;
-  /** プロジェクトの外の部品（next/linkなど） */
-  external: (spec: string) => ModuleExports | undefined;
+  /** プロジェクトの外の部品（next/linkなど）。fromは、読み込んでいるファイル */
+  external: (spec: string, from: string) => ModuleExports | undefined;
   /** ファイルを動かすときに渡す名前（fetch、processなど） */
   globals: (file: string) => Record<string, unknown>;
   /** ファイルの中身を動かさずに、代わりの物を返す（境目のファイル） */
@@ -146,7 +146,7 @@ export class Layer {
       return this.jsxRuntime;
     const path = from.deps[spec];
     if (path) return this.load(path);
-    const external = this.options.external(spec);
+    const external = this.options.external(spec, from.path);
     if (external) return external;
     throw new Error(`Module not found: Can't resolve '${spec}'`);
   }

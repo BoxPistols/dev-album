@@ -280,3 +280,50 @@ export default function Slow() { after(() => console.log("返したあと")); re
     for (const url of ["/api/slow", "/slow", "/late"]) expect(s.patches(url)).toEqual([{ text: "aborted" }]);
   });
 });
+
+describe("フォントのCSS", () => {
+  const layout = `import { Inter } from "next/font/google";
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+import Link from "next/link";
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ja" className={inter.variable}><body><Link href="/a">a</Link>{children}</body></html>;
+}`;
+  const css = (l: Lab) => [...l.document().querySelectorAll("style")].map((style) => style.textContent).join("\n");
+  const firstHtml = (l: Lab) => l.state().delivered.html.map(({ text }) => text).join("");
+
+  it("はじめのリクエストから、layoutとページのフォントが入っている", async () => {
+    const l = await open({
+      "app/layout.tsx": layout,
+      "app/page.tsx": `import { Lora } from "next/font/google";
+const lora = Lora({ subsets: ["latin"] });
+export default function Home() { return <h1 className={lora.className}>top</h1>; }`,
+    });
+    expect(firstHtml(l)).toContain(".__variable_inter{--font-inter:");
+    expect(firstHtml(l)).toContain(".__className_lora{font-family:");
+  });
+
+  it("'use client'のファイルで使うフォントも、はじめのHTMLに入っている", async () => {
+    const l = await open({
+      "app/page.tsx": `import Title from "./title"; export default function Home() { return <Title />; }`,
+      "app/title.tsx": `"use client";
+import { Lora } from "next/font/google";
+const lora = Lora({ subsets: ["latin"] });
+export default function Title() { return <h1 className={lora.className}>top</h1>; }`,
+    });
+    expect(l.state().problems).toEqual([]);
+    expect(firstHtml(l)).toContain(".__className_lora{font-family:");
+  });
+
+  it("リンクで移った先のページのフォントが届き、書き換えると前の分は残らない", async () => {
+    const page = (options: string) => `import { Lora } from "next/font/google";
+const lora = Lora({ subsets: ["latin"]${options} });
+export default function A() { return <h1 className={lora.className}>A</h1>; }`;
+    const l = await open({ "app/layout.tsx": layout, "app/a/page.tsx": page(`, variable: "--font-lora"`) });
+    expect(css(l)).not.toContain("lora");
+    await l.run({ click: "a" });
+    expect(css(l)).toContain("--font-lora");
+    await l.run({ edit: { "app/a/page.tsx": page("") } });
+    expect(css(l)).toContain(".__className_lora{");
+    expect(css(l)).not.toContain("--font-lora");
+  });
+});
