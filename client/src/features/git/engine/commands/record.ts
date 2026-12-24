@@ -300,8 +300,10 @@ export const commit: Command = (ctx, args) => {
       world,
       "作り直すと、変更が1つも無いコミットになるので、止めました。コミットごと取り消すなら、「git reset HEAD~1」です。",
     );
-  if (same && !repo.pending && !amend && !flags.has("empty")) {
-    const staged = { ...repo, index };
+  // マージだけは、中身が変わらなくても、2つの親をつなぐために記録する
+  const isReverting = repo.pending?.kind === "revert";
+  if (same && (!repo.pending || isReverting) && !amend && !flags.has("empty")) {
+    const staged = { ...repo, index, conflicts: {} };
     return failed(
       world,
       statusText(
@@ -310,7 +312,9 @@ export const commit: Command = (ctx, args) => {
         (path) => shownPath(ctx, path),
         true,
       ),
-      "ステージが空なので、コミットするものがありません。変えたファイルをgit addで選んでから、もう一度コミットします。",
+      isReverting
+        ? "直した結果が、取り消す前と同じ中身です。取り消しをやめるときは、「git revert --abort」です。"
+        : "ステージが空なので、コミットするものがありません。変えたファイルをgit addで選んでから、もう一度コミットします。",
     );
   }
   const message = (
@@ -353,8 +357,8 @@ export const commit: Command = (ctx, args) => {
       ? "直前のコミットを作り直しました。中身やメッセージが変わると、番号も変わります。"
       : repo.pending
         ? hasMarks(made.tree)
-          ? "マージを仕上げましたが、競合の印（<<<<<<<など）が残ったまま記録されています。印を消して、もう一度コミットします。"
-          : "競合を解いた結果を記録し、マージを仕上げました。"
+          ? `${isReverting ? "取り消し" : "マージ"}を仕上げましたが、競合の印（<<<<<<<など）が残ったまま記録されています。印を消して、もう一度コミットします。`
+          : `競合を解いた結果を記録し、${isReverting ? "取り消し" : "マージ"}を仕上げました。`
         : `ステージの中身を、${short(made.hash)}という番号のコミットに記録しました。`,
   });
 };

@@ -294,7 +294,9 @@ export function statusText(
       ...untracked.map((path) => `\t${show(path)}`),
       "",
     );
-  if (staged.length === 0) {
+  // 競合を解き終えたマージは、変更が無くてもコミットできるので、この行は出ない
+  const isReady = repo.pending?.kind === "merge" && conflicted.length === 0;
+  if (staged.length === 0 && !isReady) {
     if (unstaged.length || conflicted.length)
       lines.push(
         'no changes added to commit (use "git add" and/or "git commit -a")',
@@ -303,7 +305,7 @@ export function statusText(
       lines.push(
         'nothing added to commit but untracked files present (use "git add" to track)',
       );
-    else if (!repo.pending)
+    else
       lines.push(
         head
           ? "nothing to commit, working tree clean"

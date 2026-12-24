@@ -1553,6 +1553,106 @@
         "output": "commit d48e5ac61e3b8eb008e4958426fed0958d1beee4 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 12:35:00 2026 +0900\n\n    Merge topic\n\ncommit b7c7d70504726d24713e0550278ebd8d4277323f\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:00:00 2026 +0900\n\n    Update on main\n\ncommit dd71ba16a445a093c0922b6486f992b78de2f61b\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 10:20:00 2026 +0900\n\n    Add a.txt"
       }
     ],
+    "取り消しが競合する": [
+      {
+        "step": "git init site",
+        "ok": true,
+        "output": "Initialized empty Git repository in /Users/taro/site/.git/"
+      },
+      {
+        "step": "cd site"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git add .",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git commit -m \"Add a.txt\"",
+        "ok": true,
+        "output": "[main (root-commit) dd71ba1] Add a.txt\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Change to 2\"",
+        "ok": true,
+        "output": "[main a09f349] Change to 2\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Change to 3\"",
+        "ok": true,
+        "output": "[main fb99142] Change to 3\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git revert HEAD~1",
+        "ok": false,
+        "output": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nerror: could not revert a09f349... Change to 2\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git revert --continue\".\nhint: You can instead skip this commit with \"git revert --skip\".\nhint: To abort and get back to the state before \"git revert\",\nhint: run \"git revert --abort\"."
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYou are currently reverting commit a09f349.\n  (fix conflicts and run \"git revert --continue\")\n  (use \"git revert --skip\" to skip this patch)\n  (use \"git revert --abort\" to cancel the revert operation)\n\nUnmerged paths:\n  (use \"git restore --staged <file>...\" to unstage)\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   a.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")"
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git commit -am \"Same as before\"",
+        "ok": false,
+        "output": "On branch main\nYou are currently reverting commit a09f349.\n  (all conflicts fixed: run \"git revert --continue\")\n  (use \"git revert --skip\" to skip this patch)\n  (use \"git revert --abort\" to cancel the revert operation)\n\nnothing to commit, working tree clean"
+      },
+      {
+        "step": "git revert --abort",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git revert HEAD~1",
+        "ok": false,
+        "output": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nerror: could not revert a09f349... Change to 2\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git revert --continue\".\nhint: You can instead skip this commit with \"git revert --skip\".\nhint: To abort and get back to the state before \"git revert\",\nhint: run \"git revert --abort\"."
+      },
+      {
+        "step": "（a.txtを書く）"
+      },
+      {
+        "step": "git add a.txt",
+        "ok": true,
+        "output": ""
+      },
+      {
+        "step": "git status",
+        "ok": true,
+        "output": "On branch main\nYou are currently reverting commit a09f349.\n  (all conflicts fixed: run \"git revert --continue\")\n  (use \"git revert --skip\" to skip this patch)\n  (use \"git revert --abort\" to cancel the revert operation)\n\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   a.txt\n"
+      },
+      {
+        "step": "git commit",
+        "ok": true,
+        "output": "[main 770ae9c] Revert \"Change to 2\"\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      },
+      {
+        "step": "git show",
+        "ok": true,
+        "output": "commit 770ae9ca8efd2be80ede332a890e81f9fe3ea247 (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:30:00 2026 +0900\n\n    Revert \"Change to 2\"\n    \n    This reverts commit a09f349582b2f22ee4a44208078c75fe57b888a2.\n\ndiff --git a/a.txt b/a.txt\nindex 00750ed..d00491f 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-3\n+1"
+      },
+      {
+        "step": "git commit --allow-empty -m Empty",
+        "ok": true,
+        "output": "[main a9c508a] Empty"
+      },
+      {
+        "step": "git show",
+        "ok": true,
+        "output": "commit a9c508a991c4366bf8b505c29156e0cfb1c9af3c (HEAD -> main)\nAuthor: Taro <taro@example.com>\nDate:   Mon Apr 6 11:40:00 2026 +0900\n\n    Empty"
+      }
+    ],
     "取ってきてから、名前を書かずにマージする": [
       {
         "step": "（GitHubでREADME.mdを直す）"
