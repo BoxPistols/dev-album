@@ -1,5 +1,6 @@
-import { Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { Copy, Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
+import { COPY_FAILED, useCopy } from '@/hooks/useCopy';
 import { Highlight, type Language } from 'prism-react-renderer';
 import { CODE_THEME } from '@/lib/codeTheme';
 
@@ -57,7 +58,7 @@ export default function CodeBlock({
   badge,
   showLineNumbers = true,
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
+  const { status: copyStatus, copy } = useCopy();
   const [opened, setOpened] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyId = useId();
@@ -65,12 +66,6 @@ export default function CodeBlock({
   const lineCount = body.split('\n').length;
   const foldable = lineCount > FOLD_OVER_LINES;
   const folded = foldable && !opened;
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const handleFold = () => {
     setOpened(!opened);
@@ -105,12 +100,14 @@ export default function CodeBlock({
               </span>
             )}
             <button
-              onClick={handleCopy}
+              onClick={() => void copy(code)}
               className="p-1.5 rounded hover:bg-[#313244] transition-colors"
-              title="コードをコピー"
+              title={copyStatus === 'failed' ? COPY_FAILED : 'コードをコピー'}
             >
-              {copied ? (
+              {copyStatus === 'copied' ? (
                 <Check size={16} className="text-[#a6e3a1]" />
+              ) : copyStatus === 'failed' ? (
+                <X size={16} className="text-[#f38ba8]" />
               ) : (
                 <Copy size={16} className="text-[#cdd6f4]/60" />
               )}

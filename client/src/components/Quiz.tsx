@@ -82,7 +82,7 @@ export default function Quiz({ question, options: written, explanation }: QuizPr
                 <span className="flex-shrink-0 w-7 h-7 rounded-full border-2 border-current flex items-center justify-center text-sm font-bold text-muted-foreground">
                   {String.fromCharCode(65 + i)}
                 </span>
-                <span className="text-sm text-foreground">{option.label}</span>
+                <span className="min-w-0 break-words text-sm text-foreground">{option.label}</span>
                 {showResult && option.correct && (
                   <CheckCircle2 size={18} className="ml-auto text-green-500 flex-shrink-0" />
                 )}

@@ -1,6 +1,6 @@
 import { ArrowRight, Zap, Users, CheckCircle2, Eye, Box, Lightbulb, Layers, Rocket, Keyboard, Search, Monitor, Code, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getIsMac, modKey, navModKey } from "@/lib/keyLabels";
+import { getIsMac, modKey } from "@/lib/keyLabels";
 import { Link } from "wouter";
 import PageSources from "@/components/PageSources";
 import StackGuide from "@/features/stack-guide/StackGuide";
@@ -10,10 +10,10 @@ export default function Home() {
 
   const shortcuts = [
     { keys: `${modKey(isMac)}+K`, description: "ページ検索" },
-    { keys: `${navModKey(isMac)}+↓`, description: "次のページへ移動" },
-    { keys: `${navModKey(isMac)}+↑`, description: "前のページへ移動" },
-    { keys: `Shift+${navModKey(isMac)}+↓`, description: "次のセクションへ移動" },
-    { keys: `Shift+${navModKey(isMac)}+↑`, description: "前のセクションへ移動" },
+    { keys: `${modKey(isMac)}+→`, description: "次のページへ移動" },
+    { keys: `${modKey(isMac)}+←`, description: "前のページへ移動" },
+    { keys: `${modKey(isMac)}+Shift+D`, description: "テーマの切り替え" },
+    { keys: "Home", description: "ページの先頭へ移動" },
   ];
   const learningPath = [
     {
@@ -28,7 +28,7 @@ export default function Home() {
       title: "応用編",
       description: "テクスチャ・3Dモデル・インタラクション・OrbitControls",
       duration: "1時間50分",
-      icon: <Layers className="w-8 h-8 text-secondary" />,
+      icon: <Layers className="w-8 h-8 text-primary" />,
     },
     {
       number: 3,
@@ -152,7 +152,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
-                    <div className="flex items-center justify-center shrink-0 h-8 w-8 rounded-md border border-amber-500 text-amber-500">
+                    <div className="flex items-center justify-center shrink-0 h-8 w-8 rounded-md border border-amber-500 text-amber-700 dark:text-amber-400">
                       <Lightbulb className="w-4 h-4" />
                     </div>
                     <div>
@@ -206,15 +206,15 @@ export default function Home() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <kbd className="shrink-0 px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono text-foreground">
-                    {navModKey(isMac)}+←→
+                    {modKey(isMac)}+←→
                   </kbd>
                   <span>前後のページに移動</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <kbd className="shrink-0 px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono text-foreground">
-                    Shift+{navModKey(isMac)}+←→
+                    {modKey(isMac)}+Shift+D
                   </kbd>
-                  <span>前後のセクションに移動</span>
+                  <span>テーマの切り替え</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <kbd className="shrink-0 px-1.5 py-0.5 rounded bg-muted border border-border text-xs font-mono text-foreground">
@@ -234,7 +234,7 @@ export default function Home() {
             {/* キーワード検索 */}
             <div className="bg-background border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-secondary/10 text-secondary">
+                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                   <Search className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">

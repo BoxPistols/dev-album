@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Copy, SquareTerminal } from "lucide-react";
+import { Check, Copy, SquareTerminal, X } from "lucide-react";
+import { COPY_FAILED, useCopy } from "@/hooks/useCopy";
 import { PLACES } from "./places";
 
 /** ターミナルで打つコマンドと、実際に動かした結果 */
@@ -12,12 +12,7 @@ export default function Terminal({
   /** 行の頭に出る印。PowerShellでは>にして、変数の$と見分ける */
   prompt?: "$" | ">";
 }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(cmd);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const { status, copy } = useCopy();
   return (
     <figure className="not-prose overflow-hidden rounded-lg border border-border bg-[#1e1e2e] text-[#cdd6f4]">
       <figcaption className="flex items-center justify-between gap-2 border-b border-[#313244] bg-[#181825] px-4 py-0.5">
@@ -27,12 +22,14 @@ export default function Terminal({
         </span>
         <button
           type="button"
-          onClick={copy}
-          aria-label={copied ? "コピーしました" : "コマンドをコピー"}
+          onClick={() => void copy(cmd)}
+          aria-label={status === "copied" ? "コピーしました" : status === "failed" ? COPY_FAILED : "コマンドをコピー"}
           className="-mr-2 inline-flex size-11 items-center justify-center rounded transition-colors duration-150 hover:bg-[#313244] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#cdd6f4]"
         >
-          {copied ? (
+          {status === "copied" ? (
             <Check size={16} className="text-[#a6e3a1]" />
+          ) : status === "failed" ? (
+            <X size={16} className="text-[#f38ba8]" />
           ) : (
             <Copy size={16} />
           )}
