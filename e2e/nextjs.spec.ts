@@ -115,6 +115,27 @@ test("キーボードだけで、ファイルを足してURLを増やせる", as
   await expect(box.getByRole("textbox", { name: "app/recruit/page.tsxのコード" })).not.toBeFocused();
 });
 
+test("わざと親のページを探すコードでも、枠の外へは届かない", async ({ page }) => {
+  const seen: string[] = [];
+  page.on("request", (request) => request.url().includes("/probe") && seen.push(request.url()));
+  const lab = await openLab(page, ROUTING, ROUTING_FOLDERS);
+  await editor(lab).fill(`"use client";
+import { useEffect, useState } from "react";
+export default function Home() {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    localStorage.setItem("a", "枠の中");
+    try { new Function("return parent")().fetch("/probe"); setText("届いた"); }
+    catch (error) { setText((error as Error).name + localStorage.getItem("a")); }
+  }, []);
+  return <h1>{text}</h1>;
+}
+`);
+  await expect(lab.frame.getByRole("heading")).toHaveText("SecurityError枠の中");
+  expect(seen).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem("a"))).toBeNull();
+});
+
 test("間違いは、ファイルと行番号・直し方・英語の原文で知らせ、直すと消える", async ({ page }) => {
   const lab = await openLab(page, ROUTING, ROUTING_FOLDERS);
   const { box, frame } = lab;

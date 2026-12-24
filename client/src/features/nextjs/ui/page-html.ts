@@ -1,11 +1,15 @@
+import { STORAGE_FALLBACK_SCRIPT } from "@/lib/storage-fallback";
 import type { PageConfig } from "../runtime/browser/index";
 
 /** 画面とサーバーの枠のHTML。外への通信は、CSPですべて止める */
 
-/** 読み込んでよいのは、このサイトの/vendor/にあるスクリプトと、枠の中に書いた物だけ */
-export const FRAME_CSP = [
+/**
+ * 読み込んでよいのは、Reactのファイルと同じ置き場所（/vendor/）にあるスクリプトと、枠の中に書いた物だけ。
+ * 枠は別のオリジンとして動くので、'self'ではなく置き場所のURLを書く
+ */
+const frameCsp = (reactUrl?: string) => [
   "default-src 'none'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
+  `script-src ${reactUrl ? new URL(".", reactUrl).href : ""} 'unsafe-inline' 'unsafe-eval' blob:`,
   "style-src 'unsafe-inline'",
   "img-src data: blob:",
   "worker-src blob:",
@@ -28,7 +32,7 @@ interface PageHtmlOptions {
 }
 
 export function pageHtml({ id, config, react, runtime, inline }: PageHtmlOptions): string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"></head><body>${
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${frameCsp(inline ? undefined : react)}"></head><body>${STORAGE_FALLBACK_SCRIPT}${
     inline ? inlineScript(react) : `<script src="${react}" onerror='parent.postMessage(${inlineJson({ nextlab: id, failed: true })},"*")'></script>`
   }${inlineScript(`window.__NEXTLAB_PAGE__=${inlineJson({ id, config })}`)}${inlineScript(runtime)}</body></html>`;
 }
@@ -45,7 +49,7 @@ interface ServerHtmlOptions {
  */
 export function serverHtml({ id, reactUrl, runtime }: ServerHtmlOptions): string {
   const worker = `importScripts(${JSON.stringify(reactUrl)});\n${runtime}`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"></head><body>${inlineScript(
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${frameCsp(reactUrl)}"></head><body>${inlineScript(
     `const id=${inlineJson(id)};
 const worker=new Worker(URL.createObjectURL(new Blob([${inlineJson(worker)}],{type:"text/javascript"})));
 worker.onerror=()=>parent.postMessage({nextlab:id,failed:true},"*");

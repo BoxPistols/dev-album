@@ -1,11 +1,16 @@
 import type { SessionDeps } from "../core/session";
 import browserCode from "../runtime/browser/entry.ts?iife";
 import serverCode from "../runtime/server/entry.ts?iife";
-import { PREVIEW_SANDBOX } from "@/lib/preview";
 import vendor from "../vendor.json";
 import { pageHtml, serverHtml } from "./page-html";
 
 /** サーバーのまねと画面を、このサイトの中のiframeで開く */
+
+/**
+ * 学習者のコードから親のページへ届かないように、別のオリジンとして動かす（allow-same-originを付けない）。
+ * /vendor/のファイルは、枠のCSPに置き場所を書いて、絶対URLで読む。
+ */
+const LAB_SANDBOX = "allow-scripts allow-forms allow-modals";
 
 const vendorUrl = (file: string) => `${location.origin}/vendor/${file}`;
 
@@ -21,7 +26,7 @@ interface FrameMessage<M> {
 function makeFrame(title: string, html: string): HTMLIFrameElement {
   const frame = document.createElement("iframe");
   frame.title = title;
-  frame.setAttribute("sandbox", PREVIEW_SANDBOX);
+  frame.setAttribute("sandbox", LAB_SANDBOX);
   frame.srcdoc = html;
   return frame;
 }
