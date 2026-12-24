@@ -191,6 +191,8 @@ export async function DELETE() { return new Response(null, { status: 204 }); }`,
     });
     await l.run({ click: "ask" });
     expect(l.state().text).toBe("home a ask 3,x,204,405");
+    await l.run({ go: "/api/items/a%2F日本" });
+    expect(l.state().text).toContain(`"id":"a/日本"`);
   });
 
   it("dynamic = \"force-dynamic\"のページは、ビルドで毎回作る画面になる", async () => {

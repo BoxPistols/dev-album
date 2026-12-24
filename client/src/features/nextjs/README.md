@@ -130,6 +130,7 @@ export default function Home() {
 | `server-only` `client-only` | 置き場所の検査 |
 
 ファイルは`page` `layout` `template` `loading` `error` `not-found` `forbidden` `unauthorized` `route`、`proxy.ts`と`middleware.ts`、`"use client"` `"use server"` `"use cache"`、`generateMetadata` `generateStaticParams`、`[slug]` `[...path]` `[[...path]]` `(group)` `_folder`が動く。
+動的な区切りの`params`は、本物と同じく、ページではURLの書き方のまま（`/blog/日本`なら`%E6%97%A5%E6%9C%AC`）、`route.ts`では元の文字で届く。
 CSSは、ふつうのCSS・CSS Modules・Tailwind CSS（`@import "tailwindcss"`を書いたファイル）が動く。`@/`は、プロジェクトのはじめのフォルダを指す。
 
 データベースの代わりには、`lib/`に配列を書いて使う。サーバーのメモリに残り、「はじめから」とファイルの書き換えで元に戻る。

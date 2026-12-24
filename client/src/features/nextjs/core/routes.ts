@@ -171,16 +171,17 @@ function conflictsOf(routes: readonly Route[]): Problem[] {
   return [...problems, ...slugConflictsOf(routes)];
 }
 
-/** 同じ場所に、[slug]と[id]のような違う名前の動的なフォルダを並べたとき */
+/** 同じURLの場所に、[slug]と[id]のような違う名前の動的なフォルダを並べたとき。(…)はURLに出ないので、またいで比べる */
 function slugConflictsOf(routes: readonly Route[]): Problem[] {
   const names = new Map<string, Segment>();
   const problems = new Map<string, Problem>();
   for (const route of routes)
     route.segments.forEach((segment, i) => {
-      if (segment.type !== "dynamic") return;
-      const parent = route.segments.slice(0, i).filter((s) => s.type !== "group").at(-1)?.dir ?? "";
-      const other = names.get(parent) ?? segment;
-      names.set(parent, other);
+      if (!segment.param) return;
+      const parents = route.segments.slice(0, i).filter((s) => s.type !== "group");
+      const place = [...parents.map((s) => s.name), segment.type].join("/");
+      const other = names.get(place) ?? segment;
+      names.set(place, other);
       if (other.param === segment.param) return;
       problems.set(segment.dir, {
         phase: "build",
@@ -228,6 +229,16 @@ function matchSegments(
   return i === parts.length ? { params, score } : null;
 }
 
+/** ページのparamsは、URLの書き方（%E6%97%A5など）のまま。route.tsのparamsだけは、元の文字に戻っている */
+function paramsFor(kind: Route["kind"], params: Params): Params {
+  if (kind === "handler") return params;
+  const encoded = Object.entries(params).map(([name, value]) => [
+    name,
+    typeof value === "string" ? encodeURIComponent(value) : value.map(encodeURIComponent),
+  ]);
+  return Object.fromEntries(encoded);
+}
+
 /** URLの道に合うページを探す。名前の決まったフォルダを、[slug]より優先する */
 export function matchRoute(
   routes: readonly Route[],
@@ -242,7 +253,7 @@ export function matchRoute(
     const hit = matchSegments(route.segments, parts);
     if (hit && (!best || hit.score < best.score)) best = { route, ...hit };
   }
-  return best && { route: best.route, params: best.params };
+  return best && { route: best.route, params: paramsFor(best.route.kind, best.params) };
 }
 
 /** 動的な区切りに値を入れた、区切りの目印。値が変わると、別の画面として作り直す */

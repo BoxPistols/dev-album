@@ -116,6 +116,16 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
     expect(l.state().text).toContain("a>b");
   });
 
+  it("ページのparamsは、URLの書き方のまま届く。/を%2Fと書くと、別の区切りにならない", async () => {
+    const l = await open(files);
+    await l.run({ go: "/docs/a%2Fb" });
+    expect(l.state().text).toContain("a%2Fb");
+    await l.run({ go: "/docs/a/b" });
+    expect(l.state().text).toContain("a>b");
+    await l.run({ go: "/blog/日本" });
+    expect(l.state().text).toContain("記事%E6%97%A5%E6%9C%AC");
+  });
+
   it("notFound()は近いnot-foundを、合わないURLはapp/not-foundを、404で出す", async () => {
     const l = await open(files);
     await l.run({ go: "/blog/none" });
