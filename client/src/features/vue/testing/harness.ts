@@ -54,10 +54,10 @@ export interface FrameRun {
   close: () => void;
 }
 
-interface FrameWindow extends Window {
+type FrameWindow = JSDOM["window"] & {
   __vuePreviewAct: (step: CheckStep) => Promise<void>;
   __vuePreviewGo: (direction: "back" | "forward") => void;
-}
+};
 
 const pause = (ms: number) =>
   new Promise<void>((done) => void setTimeout(done, ms));
