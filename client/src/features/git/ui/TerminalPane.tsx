@@ -224,25 +224,30 @@ export default function TerminalPane({
           </div>
         </form>
       </div>
-      <p
-        role="status"
-        className="h-28 overflow-y-auto rounded-xl border border-border bg-card px-3 py-2 text-sm leading-relaxed text-foreground @2xl:h-20"
+      {/* 高さを決めておき、長い説明は中で送って読む */}
+      <div
+        role="group"
+        aria-label="直前の操作の説明"
+        tabIndex={0}
+        className="h-28 overflow-y-auto rounded-xl border border-border bg-card px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
-        <span className="mr-2 text-xs font-bold text-muted-foreground">
-          {note ? NOTE_LABELS[note.kind] : "ここに説明が出ます"}
-        </span>
-        {progress && (
-          <span className="mr-2 whitespace-nowrap text-xs font-bold text-foreground">
-            <CheckCircle2
-              size={14}
-              aria-hidden="true"
-              className="mr-1 inline align-text-bottom text-emerald-700 dark:text-emerald-300"
-            />
-            {progress}
+        <p role="status" className="text-sm leading-relaxed text-foreground">
+          <span className="mr-2 text-xs font-bold text-muted-foreground">
+            {note ? NOTE_LABELS[note.kind] : "ここに説明が出ます"}
           </span>
-        )}
-        {note?.text}
-      </p>
+          {progress && (
+            <span className="mr-2 whitespace-nowrap text-xs font-bold text-foreground">
+              <CheckCircle2
+                size={14}
+                aria-hidden="true"
+                className="mr-1 inline align-text-bottom text-emerald-700 dark:text-emerald-300"
+              />
+              {progress}
+            </span>
+          )}
+          {note?.text}
+        </p>
+      </div>
       {/* 入力欄より下に出し、打っている場所が動かないようにする */}
       <div role="status">
         {finish && (

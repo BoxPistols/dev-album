@@ -307,7 +307,7 @@ git commit -m "Initial commit: Add README"`}
               Cursor と VSCode は異なるエディタですが、どちらでも開発できます。以下の基準で使い分けることをお勧めします。
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="CursorとVSCodeの使い分け">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-border">

@@ -80,6 +80,7 @@ export const GIT_SOURCES: Source[] = [
       "the working tree.  Edit the files into shape and",
       "'git add' them to the index.  Use 'git commit' or",
       "Decide not to merge.  The only clean-ups you need are to reset",
+      "started, 'git merge --abort' will in some cases be unable to",
     ],
     usedBy: ["/git/workflow/branch"],
   },

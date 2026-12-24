@@ -333,38 +333,45 @@ export default function HistoryWorkflow() {
                 <caption className="sr-only">取り消したいものと、使うコマンド</caption>
                 <thead>
                   <tr className="border-b border-border bg-muted text-left text-foreground">
-                    <th scope="col" className="px-4 py-3 font-semibold">取り消したいもの</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">コマンド</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">起きること</th>
+                    <th scope="col" className="w-2/5 px-3 py-3 font-semibold sm:px-4">取り消したいもの</th>
+                    <th scope="col" className="px-3 py-3 font-semibold sm:px-4">コマンドと、起きること</th>
                   </tr>
                 </thead>
                 <tbody className="text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <td className="px-4 py-3">まだステージに入れていない変更</td>
-                    <td className="px-4 py-3"><code className="whitespace-nowrap rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git restore README.md</code></td>
-                    <td className="px-4 py-3">ステージの中身（何も入れていなければ、直前のコミットの中身）に戻す。書いた変更は消える</td>
+                  <tr className="border-b border-border align-top">
+                    <td className="px-3 py-3 sm:px-4">まだステージに入れていない変更</td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git restore README.md</code>
+                      <p className="mt-1.5">ステージの中身（何も入れていなければ、直前のコミットの中身）に戻す。書いた変更は消える</p>
+                    </td>
                   </tr>
-                  <tr className="border-b border-border">
-                    <td className="px-4 py-3">ステージに入れた変更</td>
-                    <td className="px-4 py-3"><code className="whitespace-nowrap rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git restore --staged README.md</code></td>
-                    <td className="px-4 py-3">ステージから外す。ファイルに書いた変更は残る</td>
+                  <tr className="border-b border-border align-top">
+                    <td className="px-3 py-3 sm:px-4">ステージに入れた変更</td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git restore --staged README.md</code>
+                      <p className="mt-1.5">ステージから外す。ファイルに書いた変更は残る</p>
+                    </td>
                   </tr>
-                  <tr className="border-b border-border">
-                    <td className="px-4 py-3">直前のコミット（まだpushしていない）</td>
-                    <td className="px-4 py-3"><code className="whitespace-nowrap rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git reset --soft HEAD~1</code></td>
-                    <td className="px-4 py-3">コミットだけを取り消す。変更はステージに残る</td>
+                  <tr className="border-b border-border align-top">
+                    <td className="px-3 py-3 sm:px-4">直前のコミット（まだpushしていない）</td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git reset --soft HEAD~1</code>
+                      <p className="mt-1.5">コミットだけを取り消す。変更はステージに残る</p>
+                    </td>
                   </tr>
-                  <tr>
-                    <td className="px-4 py-3">いちばん新しいコミット（pushしたあとも使える）</td>
-                    <td className="px-4 py-3"><code className="whitespace-nowrap rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git revert HEAD</code></td>
-                    <td className="px-4 py-3">打ち消す変更を、新しいコミットとして足す。もとのコミットは履歴に残る</td>
+                  <tr className="align-top">
+                    <td className="px-3 py-3 sm:px-4">いちばん新しいコミット（pushしたあとも使える）</td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">git revert HEAD</code>
+                      <p className="mt-1.5">打ち消す変更を、新しいコミットとして足す。もとのコミットは履歴に残る</p>
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <GitTerminal id="undo" />
             <InfoBox type="info" title="pushしたコミットには、git revertを使う">
-              git resetは、ブランチの履歴そのものを書き換えます。pushしたあとに書き換えると、同じブランチを使っている人が、手元の履歴を直すことになります。
+              「git reset --soft HEAD~1」のようにコミットを戻すと、ブランチの履歴が書き換わります。pushしたあとに書き換えると、同じブランチを使っている人が、手元の履歴を直すことになります。
             </InfoBox>
             <InfoBox type="warning" title="残したい変更は、先にコミットする">
               git restoreと「git reset --hard」は、まだコミットしていない変更を捨てます。コミットしてあれば、あとから取り出せます。

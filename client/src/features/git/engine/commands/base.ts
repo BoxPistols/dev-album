@@ -78,6 +78,10 @@ export function save(ctx: Ctx, repo: Partial<Repo>, tree?: Tree): World {
 export const workOf = (ctx: Ctx) => workTree(ctx.world, ctx.root);
 export const statusIn = (ctx: Ctx) => statusOf(ctx.repo, workOf(ctx));
 
+/** いま、その名前のファイルかフォルダがある */
+export const isKnownFile = (ctx: Ctx, name: string): boolean =>
+  Object.keys(workOf(ctx)).some(under(repoPath(ctx, name)));
+
 /** いまいるブランチの先を動かす */
 export function moveHead(
   repo: Repo,

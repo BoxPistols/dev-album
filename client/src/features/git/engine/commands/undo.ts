@@ -17,6 +17,7 @@ import {
   done,
   failed,
   identityOf,
+  isKnownFile,
   isUnborn,
   limited,
   moveHead,
@@ -219,11 +220,8 @@ export const reset: Command = (ctx, args) => {
       ...Object.keys(target),
       ...Object.keys(work),
     ];
-    const missing = names.find(
-      (name) => !known.some(under(repoPath(ctx, name))),
-    );
-    if (missing !== undefined && !paths && !named)
-      return badRevision(world, missing);
+    if (!named && first !== undefined && !isKnownFile(ctx, first))
+      return badRevision(world, first);
     if (mode !== "mixed")
       return failed(
         world,

@@ -211,5 +211,5 @@ export const CONFLICT: Scenario = {
     },
   ],
   finish:
-    "競合は、中身を直す、git add、git commitの順で片付きます。やめたいときは、いつでもgit merge --abortで始める前に戻れます。",
+    "競合は、中身を直す、git add、git commitの順で片付きます。コミットする前なら、git merge --abortで始める前に戻れます。",
 };

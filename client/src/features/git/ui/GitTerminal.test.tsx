@@ -20,7 +20,7 @@ describe("GitTerminal", () => {
     type("git status");
     expect(log().textContent).toContain("Untracked files:");
     type("git add hello.txt");
-    const staged = screen.getByRole("region", { name: "ステージの中身" });
+    const staged = screen.getByRole("group", { name: "ステージの中身" });
     expect(within(staged).getByText("hello.txt")).toBeTruthy();
     expect(screen.getAllByRole("img", { name: "達成" })).toHaveLength(2);
     expect(input().value).toBe("");
@@ -83,7 +83,7 @@ describe("GitTerminal", () => {
   it("最初の状態に戻せる", () => {
     fireEvent.click(button("hello.txtを作る"));
     fireEvent.click(button("最初の状態に戻す"));
-    const files = screen.getByRole("region", { name: "作業ツリーの中身" });
+    const files = screen.getByRole("group", { name: "作業ツリーの中身" });
     expect(within(files).queryByText("hello.txt")).toBeNull();
   });
 });

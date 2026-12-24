@@ -543,7 +543,7 @@ export default function MarkdownGuide() {
               Markdown には「標準の記法」と「拡張記法」があります。太字・斜体・リンク・コードブロックはほぼどこでも使えますが、見出しやリストのように対応状況がプラットフォームによって変わる記法もあります（Slack の mrkdwn には見出しとリストに対応する記法がありません）。
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="サービスごとの対応する記法">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-border bg-muted/50">
@@ -664,7 +664,7 @@ export default function MarkdownGuide() {
               よく使う記法をまとめました。最初はこの表を見ながら書いてみてください。
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="よく使う記法">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b-2 border-border bg-muted/50">

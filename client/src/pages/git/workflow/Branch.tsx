@@ -510,7 +510,7 @@ export default function BranchWorkflow() {
             </div>
             <GitTerminal id="conflict" />
             <InfoBox type="info" title="いったんやめて、マージの前に戻す">
-              直し方に迷ったら、「git merge --abort」でマージを始める前の状態に戻せます。
+              直し方に迷ったら、マージをコミットする前なら、「git merge --abort」で始める前の状態に戻せます。マージを始めたときにコミットしていなかった変更は、戻らないことがあるので、先にコミットしておきます。
             </InfoBox>
           </div>
         </section>

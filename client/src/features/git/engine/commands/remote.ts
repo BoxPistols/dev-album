@@ -139,7 +139,10 @@ function unreachable(world: World, remote: string, url?: string): Result {
           `fatal: repository '${url}' not found`,
         ]
       : ["ERROR: Repository not found.", ...ACCESS],
-    `その名前のリポジトリが、この練習用のGitHubにはありません。あるのは ${Object.keys(world.servers).join("、") || "0件"} です。`,
+    [
+      "その名前のリポジトリが、この練習用のGitHubにはありません。",
+      ...Object.keys(world.servers).map((slug) => `あるのは${slug}です。`),
+    ].join(""),
   );
 }
 

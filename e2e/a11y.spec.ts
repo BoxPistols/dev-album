@@ -31,6 +31,7 @@ const PAGES = [
   // マニュアルごとに別の色値になる。1 マニュアルでも検査を欠くとその色だけコントラスト
   // 未達を見逃すため、上書きを持つマニュアルすべてから代表 1 ページを取る。
   { path: "/git/environment/prerequisites", name: "Git（ブランド色）" },
+  { path: "/git/workflow/history", name: "Git（練習用の端末2つ・表）" },
   { path: "/claude-code/getting-started/why-claude-code", name: "Claude Code（ブランド色）" },
   // 学習パス再編で追加したページ。表・コードブロック・VerifiedBox・外部リンクを含むので
   // 3 テーマとも個別に当てる（代表ページの抜き取りでは新規ページの退行を捕捉できない）。

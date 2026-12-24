@@ -64,6 +64,28 @@ test("コンフリクトを、ボタンで直してマージを仕上げる", as
   ).toHaveCount(4);
 });
 
+test("スマホの幅で、練習のフォルダを消しても、戻して続けられる", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/git/workflow/history");
+  const { log, input } = terminal(page, 1);
+  const run = async (line: string) => {
+    await input.fill(line);
+    await input.press("Enter");
+  };
+  await run("cd ..");
+  await run("rm -rf my-first-project");
+  await run("git revert HEAD");
+  await expect(log).toContainText("fatal: not a git repository");
+  await page.getByRole("button", { name: "最初の状態に戻す" }).nth(1).click();
+  await run("git revert HEAD");
+  await expect(log).toContainText('Revert "Update hello.txt"');
+  // ミッションの一覧が画面の外にあっても、入力欄のそばで達成が分かる
+  await input.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(page.getByText("ミッションを達成（1 / 4）")).toBeInViewport();
+});
+
 test("360px幅で、横にはみ出さない", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of [

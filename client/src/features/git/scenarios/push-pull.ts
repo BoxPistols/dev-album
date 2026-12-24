@@ -108,7 +108,7 @@ export const PUSH_PULL: Scenario = {
     {
       id: "both",
       title:
-        "手元とGitHubの両方に新しいコミットがあるときに、pullで合わせてからpushする",
+        "Hanakoさんと自分の両方がコミットした状態を作り、pullで合わせてからpushする",
       example: "git pull --no-rebase",
       done: (check) => {
         const { commits, branches } = onGitHub(check.after);

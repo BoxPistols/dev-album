@@ -18,6 +18,7 @@ import {
   done,
   failed,
   isUnborn,
+  isKnownFile,
   limited,
   parse,
   repoPath,
@@ -61,10 +62,6 @@ const wantedBy = (targets: readonly string[]) => (path: string) =>
 
 const only = (tree: Tree, wanted: (path: string) => boolean): Tree =>
   Object.fromEntries(Object.entries(tree).filter(([path]) => wanted(path)));
-
-/** いま、その名前のファイルかフォルダがある */
-const isKnownFile = (ctx: Ctx, name: string): boolean =>
-  Object.keys(workOf(ctx)).some(under(repoPath(ctx, name)));
 
 export const log: Command = (ctx, args) => {
   // -3は、-n 3と同じ
@@ -243,7 +240,7 @@ export const show: Command = (ctx, args) => {
   const before = parentTree(repo, commit);
   const head = flags.has("oneline")
     ? [oneline(repo, commit)]
-    : [...fullEntry(repo, commit), ""];
+    : fullEntry(repo, commit);
   const isMerge = commit.parents.length > 1;
   const body = flags.has("stat")
     ? diffStat(only(before, wanted), only(commit.tree, wanted), {
@@ -260,7 +257,12 @@ export const show: Command = (ctx, args) => {
     );
   return done(
     world,
-    [...head, ...body],
+    // 1つの親から何も変えていないコミットでは、題のあとに空の行が付かない
+    [
+      ...head,
+      ...(!flags.has("oneline") && (isMerge || body.length) ? [""] : []),
+      ...body,
+    ],
     !isMerge
       ? `コミット${short(hash)}で変わったところです。+が増えた行、-が消えた行です。`
       : body.length

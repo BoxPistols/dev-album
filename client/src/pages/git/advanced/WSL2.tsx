@@ -291,7 +291,7 @@ wsl --install -d Ubuntu`}
                   WSL2 は Windows 専用の機能です。Mac ユーザーは、すでに Unix ベースのシステムを使用しているため、WSL2 は不要です。
                 </p>
                 <p className="text-lg text-muted-foreground leading-relaxed mt-4">
-                  Mac で Linux 環境が必要な場合は、Docker や Homebrew を使用することをお勧めします。
+                  MacでLinux環境が必要な場合は、Dockerを使います。Homebrewは、Macにコマンドを追加するための道具です。
                 </p>
                 <p className="text-lg text-muted-foreground leading-relaxed mt-4">
                   次の「WSL2でのSSHキー接続」もWindows向けです。Macでは2ページとも飛ばして、GitHub CLIのページに進みます。

@@ -72,7 +72,7 @@ function PanelBox({
         <p className="text-muted-foreground">{note}</p>
       </div>
       <div
-        role="region"
+        role="group"
         aria-label={`${title}の中身`}
         tabIndex={0}
         className={`${height} overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary`}
