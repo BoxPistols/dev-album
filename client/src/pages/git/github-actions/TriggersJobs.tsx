@@ -227,7 +227,7 @@ export default function TriggersJobs() {
                   </div>
 
                   {/* 展開後 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-3 flex-1">
                     {["22", "24", "26"].map((v) => (
                       <div
                         key={v}

@@ -58,7 +58,7 @@ export default function DesignProcess() {
 
             {/* ダイヤモンド図 */}
             <div className="rounded-xl border border-border bg-card p-6 mb-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* 前半ダイヤモンド */}
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-5">
                   <p className="text-xs font-bold text-primary uppercase tracking-wider mb-4">

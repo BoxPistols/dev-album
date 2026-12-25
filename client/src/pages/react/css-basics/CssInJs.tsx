@@ -848,7 +848,7 @@ try {
               ランタイムコストがゼロで、パフォーマンスと開発体験の両立を目指します。
             </p>
 
-            <div className="grid md:grid-cols-3 gap-4 mb-6">
+            <div className="grid lg:grid-cols-3 gap-4 mb-6">
               <div className="bg-muted/30 border border-border rounded-lg p-5">
                 <h4 className="font-bold text-foreground mb-2">vanilla-extract</h4>
                 <p className="text-sm text-foreground/80 mb-3">
