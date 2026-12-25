@@ -73,7 +73,7 @@ export default function ClaudeCodeBasics() {
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">リポジトリに移動して Claude Code を起動する</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">リポジトリに移動してClaude Codeを起動する</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Claude Code は「今いるフォルダ」を作業対象として認識します。
@@ -128,7 +128,7 @@ claude`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">リポジトリの状態を確認してもらう</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">リポジトリの状態を確認してもらう</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Claude Code にリポジトリの状態を確認してもらいましょう。
@@ -166,7 +166,7 @@ claude`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">最新の状態を取得する（fetch / pull）</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">最新の状態を取得する（fetch / pull）</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             チームメンバーやリモートで変更があった場合、それを自分のローカルに取り込む必要があります。
@@ -224,7 +224,7 @@ claude`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">画面で確認する</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">画面で確認する</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             pull で最新の状態を取り込んだら、実際にブラウザやエディタで確認してみましょう。
@@ -280,7 +280,7 @@ pnpm dev`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               5
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">よく使う Claude Code 操作まとめ</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">よく使うClaude Code操作まとめ</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             覚えておくと便利な Claude Code の使い方をまとめます。
@@ -388,7 +388,7 @@ pnpm dev`}
         </section>
 
         {/* ナビゲーション */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/ai-agent/claude-code-setup')}>
             <ChevronLeft size={20} />
             前へ

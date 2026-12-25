@@ -72,7 +72,7 @@ export default function ClaudeCodeSetup() {
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Anthropic アカウントを作成する</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Anthropicアカウントを作成する</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Claude Code を使うには、Anthropic（アンソロピック）のアカウントが必要です。
@@ -144,7 +144,7 @@ export default function ClaudeCodeSetup() {
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">npm で入れる場合は Node.js を確認する</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">npmで入れる場合はNode.jsを確認する</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             公式の System requirements（OS / Hardware / Network / Shell / Location）に Node.js の項目はありません。
@@ -183,7 +183,7 @@ node --version
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Claude Code をインストールする</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Claude Codeをインストールする</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             公式が推奨するのはネイティブインストーラです。bash で次の 1 行を実行します。
@@ -246,7 +246,7 @@ claude --version`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">初回認証（ログイン）</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">初回認証（ログイン）</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Claude Code を初めて起動すると、Anthropic アカウントでの認証が求められます。
@@ -312,7 +312,7 @@ claude`}
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               5
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Hello World - 最初の対話</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Hello World - 最初の対話</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Claude Code が起動した状態で、簡単な質問をしてみましょう。
@@ -401,7 +401,7 @@ claude`}
         </section>
 
         {/* ナビゲーション */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/ai-agent/overview')}>
             <ChevronLeft size={20} />
             前へ

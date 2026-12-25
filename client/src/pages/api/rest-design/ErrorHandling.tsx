@@ -173,7 +173,12 @@ export default function ErrorHandling() {
               を使い、次のフィールドで構成します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-6">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="エラーのJSONのフィールド"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted">

@@ -670,7 +670,7 @@ function CurriculumPart({ partLabel, partTitle, partColor, items }: {
               <span className="text-white">{section.icon}</span>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex flex-wrap items-center gap-x-2 mb-1 lg:flex-nowrap">
                 <h4 className="font-bold text-foreground text-sm">{section.title}</h4>
                 <span className="text-xs text-muted-foreground">{section.steps}</span>
               </div>

@@ -121,7 +121,12 @@ export default function MergeGovernance() {
               で設定します。代表的なルールと、それぞれが防ぐものを並べます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-6">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="マージのルールと防げること"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">

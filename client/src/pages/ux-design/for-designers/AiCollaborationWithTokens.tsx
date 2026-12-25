@@ -66,7 +66,7 @@ export default function AiCollaborationWithTokens() {
                 <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                   「青っぽくしてください」— 4 回頼んだ結果
                 </p>
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex flex-wrap items-center gap-3 mb-3">
                   <div className="text-center">
                     <span
                       className="block w-12 h-12 rounded-lg border border-border"
@@ -113,7 +113,7 @@ export default function AiCollaborationWithTokens() {
                 <p className="text-xs font-bold text-green-700 dark:text-green-400 mb-3">
                   「--color-primary を使ってください」— 4 回頼んだ結果
                 </p>
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex flex-wrap items-center gap-3 mb-3">
                   {["1 回目", "2 回目", "3 回目", "4 回目"].map((label) => (
                     <div key={label} className="text-center">
                       <span className="block w-12 h-12 rounded-lg border border-border bg-primary" />

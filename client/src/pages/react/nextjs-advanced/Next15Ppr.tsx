@@ -913,24 +913,24 @@ export default nextConfig;
             <h2 className="text-2xl font-bold text-foreground mb-4">レンダリング方式の進化まとめ</h2>
             <div className="rounded-lg border border-border bg-muted/30 p-6">
               <div className="space-y-4 text-sm text-foreground/80">
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold text-foreground w-28 sm:w-40 shrink-0">SSG（静的生成）</span>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">SSG（静的生成）</span>
                   <span>ビルド時に全ページを HTML 化。ブログや LP に最適。データ更新には再ビルドが必要</span>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold text-foreground w-28 sm:w-40 shrink-0">SSR（サーバー生成）</span>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">SSR（サーバー生成）</span>
                   <span>リクエストごとにサーバーで HTML 生成。常に最新データだが、レスポンスが遅くなりがち</span>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold text-foreground w-28 sm:w-40 shrink-0">ISR（増分静的再生成）</span>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">ISR（増分静的再生成）</span>
                   <span>定期的に静的ページを再生成。SSG と SSR の中間だが、ページ全体が対象</span>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold text-foreground w-28 sm:w-40 shrink-0">PPR（部分事前生成）</span>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">PPR（部分事前生成）</span>
                   <span>ページ内の静的部分と動的部分を自動分離。Suspense ベースでベストな組み合わせを実現</span>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="font-semibold text-foreground w-28 sm:w-40 shrink-0">dynamicIO + use cache</span>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">dynamicIO + use cache</span>
                   <span>コンポーネント・関数単位の細粒度キャッシュ制御。PPR と組み合わせて最適なパフォーマンスを実現</span>
                 </div>
               </div>

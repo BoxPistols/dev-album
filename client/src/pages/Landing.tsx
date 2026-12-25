@@ -337,14 +337,14 @@ export default function Landing() {
                 const meta = announcementMeta[a.category];
                 const card = (
                   <div className="bg-card rounded border border-border hover:border-primary/50 transition-colors p-5">
-                    <div className="flex items-start gap-4">
+                    <div className="flex flex-wrap items-start gap-x-4 gap-y-2 sm:flex-nowrap">
                       <div className="flex-shrink-0 mt-0.5">
                         <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-muted text-foreground">
                           {meta.icon}
                           {meta.label}
                         </span>
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="order-last basis-full min-w-0 sm:order-none sm:flex-1">
                         <div className="flex items-baseline gap-3 mb-1 flex-wrap">
                           <h3 className="text-base font-semibold text-foreground">
                             {a.title}
@@ -362,7 +362,7 @@ export default function Landing() {
                       {a.link && (
                         <ArrowRight
                           size={16}
-                          className="text-muted-foreground flex-shrink-0 mt-1"
+                          className="ml-auto text-muted-foreground flex-shrink-0 mt-1"
                         />
                       )}
                     </div>

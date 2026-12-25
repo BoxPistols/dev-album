@@ -117,7 +117,7 @@ export default function WSL2Setup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     1
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     PowerShell を管理者として開く
                   </h3>
                 </div>
@@ -135,7 +135,7 @@ export default function WSL2Setup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     2
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     WSL2 を有効化
                   </h3>
                 </div>
@@ -158,7 +158,7 @@ export default function WSL2Setup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     3
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     Ubuntu のセットアップ
                   </h3>
                 </div>
@@ -183,7 +183,7 @@ Retype new password:`}
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     4
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     WSL2 のバージョン確認
                   </h3>
                 </div>

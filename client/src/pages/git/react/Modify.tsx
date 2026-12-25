@@ -135,7 +135,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   App.jsx を開く
                 </h3>
               </div>
@@ -152,7 +152,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   テキストを変更
                 </h3>
               </div>
@@ -187,7 +187,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブラウザで変更を確認
                 </h3>
               </div>
@@ -215,7 +215,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   Git リポジトリを初期化（初回のみ）
                 </h3>
               </div>
@@ -240,7 +240,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   変更を確認
                 </h3>
               </div>
@@ -268,7 +268,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチを作成
                 </h3>
               </div>
@@ -289,7 +289,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   4
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   変更を Commit
                 </h3>
               </div>
@@ -314,7 +314,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   5
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   セルフレビュー：差分を確認
                 </h3>
               </div>
@@ -343,7 +343,7 @@ export default function ModifyReact() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   6
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   GitHub に Push してセルフマージ
                 </h3>
               </div>
@@ -472,7 +472,7 @@ export default function ModifyReact() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/react/setup')}>戻る</Button>
           {selectedOS === 'mac' ? (
             <Button className="gap-2" onClick={() => navigate('/git/advanced/github-cli')}>

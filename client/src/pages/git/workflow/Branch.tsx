@@ -158,7 +158,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   現在のブランチを確認
                 </h3>
               </div>
@@ -189,7 +189,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   新しいブランチを作成
                 </h3>
               </div>
@@ -218,7 +218,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチを切り替え
                 </h3>
               </div>
@@ -253,7 +253,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   4
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチを作成して切り替え（ショートカット）
                 </h3>
               </div>
@@ -293,7 +293,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ファイルを編集
                 </h3>
               </div>
@@ -314,7 +314,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   変更を Commit
                 </h3>
               </div>
@@ -335,7 +335,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチを GitHub に Push
                 </h3>
               </div>
@@ -376,7 +376,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   Main ブランチに切り替え
                 </h3>
               </div>
@@ -397,7 +397,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチをマージ
                 </h3>
               </div>
@@ -426,7 +426,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   マージされた Main を Push
                 </h3>
               </div>
@@ -447,7 +447,7 @@ export default function BranchWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   4
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ブランチを削除（オプション）
                 </h3>
               </div>
@@ -544,7 +544,7 @@ export default function BranchWorkflow() {
         {/* Navigation */}
         <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/workflow/history')}>戻る</Button>
-          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/github-actions/intro')}>
+          <Button className="shrink gap-2 wrap-anywhere" onClick={() => navigate('/git/github-actions/intro')}>
               次へ：GitHub Actions と CI/CD 入門
 
               <ArrowRight size={20} />

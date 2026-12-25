@@ -186,7 +186,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   見出し（Headings）
                 </h3>
               </div>
@@ -221,7 +221,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   テキスト装飾（太字・斜体・取り消し線）
                 </h3>
               </div>
@@ -253,7 +253,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   リスト（箇条書き・番号付き）
                 </h3>
               </div>
@@ -310,7 +310,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   4
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   リンクと画像
                 </h3>
               </div>
@@ -336,7 +336,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   5
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   コード（インラインとブロック）
                 </h3>
               </div>
@@ -381,7 +381,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   6
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   引用（Blockquote）
                 </h3>
               </div>
@@ -411,7 +411,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   7
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   水平線（区切り線）
                 </h3>
               </div>
@@ -441,7 +441,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-accent text-accent-foreground flex items-center justify-center font-bold flex-shrink-0">
                   A
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   テーブル（表）
                 </h3>
               </div>
@@ -490,7 +490,7 @@ export default function MarkdownGuide() {
                 <div className="w-10 h-10 rounded-full bg-accent text-accent-foreground flex items-center justify-center font-bold flex-shrink-0">
                   B
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   チェックボックス（タスクリスト）
                 </h3>
               </div>
@@ -741,7 +741,7 @@ export default function MarkdownGuide() {
         {/* Navigation */}
         <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/github/first-repo')}>戻る</Button>
-          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/markdown-prompt/prompt-engineering')}>
+          <Button className="shrink gap-2 wrap-anywhere" onClick={() => navigate('/git/markdown-prompt/prompt-engineering')}>
             次へ：プロンプトエンジニアリング入門
             <ArrowRight size={20} />
           </Button>

@@ -42,7 +42,7 @@ export default function DeepLearning() {
             </p>
 
             {/* 層構造の図解 */}
-            <div className="flex items-center justify-center gap-3 md:gap-6 mb-8">
+            <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center md:gap-6 mb-8">
               <div className="rounded-xl border border-border bg-card p-4 text-center min-w-[90px]">
                 <div className="text-xl font-medium text-primary mx-auto mb-2">
                   <span className="text-primary font-bold text-xs">IN</span>
@@ -51,7 +51,7 @@ export default function DeepLearning() {
                 <p className="text-sm text-muted-foreground leading-relaxed">データを受け取る</p>
               </div>
 
-              <span className="text-muted-foreground text-lg">→</span>
+              <span className="self-center rotate-90 text-muted-foreground text-lg sm:rotate-0">→</span>
 
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-center min-w-[90px]">
                 <div className="text-xl font-medium text-primary mx-auto mb-2">
@@ -61,7 +61,7 @@ export default function DeepLearning() {
                 <p className="text-sm text-muted-foreground leading-relaxed">特徴を抽出・変換</p>
               </div>
 
-              <span className="text-muted-foreground text-lg">→</span>
+              <span className="self-center rotate-90 text-muted-foreground text-lg sm:rotate-0">→</span>
 
               <div className="rounded-xl border border-border bg-card p-4 text-center min-w-[90px]">
                 <div className="text-xl font-medium text-primary mx-auto mb-2">

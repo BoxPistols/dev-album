@@ -226,7 +226,7 @@ export default function PersonaJourney() {
             </p>
 
             {/* 良いペルソナの要素 */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 mb-8">
               {[
                 { icon: <User className="w-4 h-4" />, label: "名前・写真" },
                 { icon: <MapPin className="w-4 h-4" />, label: "属性・背景" },

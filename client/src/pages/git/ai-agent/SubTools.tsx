@@ -368,7 +368,7 @@ gemini`}
         </section>
 
         {/* ナビゲーション */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/ai-agent/cursor-cline')}>
             <ChevronLeft size={20} />
             前へ

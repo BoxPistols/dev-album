@@ -676,6 +676,13 @@
   :is(td, th) p {
     overflow-wrap: break-word;
   }
+  /* 番号や札と横に並ぶ小さい見出しは、1つの語が行より長くなりうる狭い幅でだけ、語の途中で折り返す */
+  @media (width < 40rem) {
+    h3,
+    h4 {
+      overflow-wrap: anywhere;
+    }
+  }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', sans-serif;
     @apply font-bold tracking-tight;

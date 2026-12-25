@@ -238,7 +238,7 @@ export default function DesignSystem() {
                     1
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                       <h4 className="font-bold text-foreground">Atoms（原子）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">最小単位</span>
                     </div>
@@ -262,7 +262,7 @@ export default function DesignSystem() {
                     2
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                       <h4 className="font-bold text-foreground">Molecules（分子）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Atoms の組み合わせ</span>
                     </div>
@@ -282,7 +282,7 @@ export default function DesignSystem() {
                     3
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                       <h4 className="font-bold text-foreground">Organisms（有機体）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Molecules の組み合わせ</span>
                     </div>
@@ -312,7 +312,7 @@ export default function DesignSystem() {
                     4
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                       <h4 className="font-bold text-foreground">Templates（テンプレート）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">レイアウト構造</span>
                     </div>
@@ -328,7 +328,7 @@ export default function DesignSystem() {
                     5
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/30 border border-border p-4">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                       <h4 className="font-bold text-foreground">Pages（ページ）</h4>
                       <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">実データ適用</span>
                     </div>
@@ -470,14 +470,14 @@ export default function DesignSystem() {
           </section>
 
           {/* セクション6: デザインシステムの運用 */}
-          <section>
+          <section className="@container">
             <h2 className="text-3xl font-bold text-foreground mb-4">デザインシステムの運用</h2>
             <p className="text-foreground/80 mb-6 leading-relaxed">
               デザインシステムは作って終わりではなく、継続的な運用が必要です。
               バージョニング、ガバナンス、ドキュメントの 3 軸で品質を維持します。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-4 mb-4">
               <div className="rounded-xl border border-border bg-card p-5">
                 <h3 className="font-bold text-foreground mb-3">バージョニング</h3>
                 <ul className="space-y-2 text-sm text-foreground/80">

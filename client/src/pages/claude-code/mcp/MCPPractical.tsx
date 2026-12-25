@@ -36,7 +36,7 @@ export default function MCPPractical() {
 
             {/* Figma MCP */}
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm mb-6">
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                 <PenTool className="w-6 h-6 text-[#F24E1E]" />
                 <h3 className="font-bold text-lg">Figma MCP</h3>
                 <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">公式</span>
@@ -71,7 +71,7 @@ $ claude mcp add --transport http figma https://mcp.figma.com/mcp
 
             {/* Context7 */}
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                 <Globe className="w-6 h-6 text-blue-500" />
                 <h3 className="font-bold text-lg">Context7</h3>
                 <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">@upstash/context7-mcp</span>
@@ -99,7 +99,7 @@ $ claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp
 
             {/* Serena */}
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                 <Code className="w-6 h-6 text-emerald-500" />
                 <h3 className="font-bold text-lg">Serena</h3>
                 <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">LSPベース</span>
@@ -145,7 +145,7 @@ $ claude mcp add --scope user serena -- \\
 
             {/* Playwright MCP */}
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                 <Terminal className="w-6 h-6 text-green-500" />
                 <h3 className="font-bold text-lg">Playwright MCP</h3>
                 <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">Microsoft公式</span>

@@ -159,7 +159,7 @@ export default function Home() {
 
       {/* このガイドの使い方 Section */}
       <section className="py-16 px-4 md:px-8 bg-gradient-to-br from-sky-50/50 to-cyan-50/50 dark:from-sky-950/20 dark:to-cyan-950/20">
-        <div className="max-w-5xl mx-auto">
+        <div className="@container max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-full bg-sky-100 dark:bg-sky-900/40 border border-sky-200 dark:border-sky-700">
               <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
@@ -279,14 +279,14 @@ export default function Home() {
           </div>
 
           {/* 3列グリッド: ショートカット・検索・画面設定 */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
             <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400">
                   <Keyboard className="w-5 h-5" />
                 </div>
-                <h3 className="font-semibold text-foreground text-base">キーボードショートカット</h3>
+                <h3 className="min-w-0 font-semibold text-foreground text-base">キーボード<wbr />ショートカット</h3>
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">

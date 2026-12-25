@@ -267,7 +267,7 @@ $ARGUMENTS
                     { name: 'Puppeteer / Playwright', desc: 'ブラウザ自動操作、スクリーンショット取得' },
                     { name: 'Slack', desc: 'Slack チャンネルへのメッセージ送信・取得' },
                   ].map(item => (
-                    <div key={item.name} className="flex items-start gap-3 p-2">
+                    <div key={item.name} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3 p-2">
                       <span className="font-mono text-xs font-bold text-[var(--claude-primary)] whitespace-nowrap min-w-[120px]">{item.name}</span>
                       <span className="text-sm text-muted-foreground">{item.desc}</span>
                     </div>

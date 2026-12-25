@@ -224,7 +224,12 @@ Location: /v1/users/42
               「送るデータの型」と「欲しいデータの型」と整理しておきます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-6">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="よく使うヘッダーの一覧"
+            >
               <table className="w-full text-sm">
                 <thead className="bg-muted">
                   <tr className="text-left">
@@ -377,7 +382,12 @@ Location: /v1/users/42
               まず覚えるフラグは 4 つです。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-6">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="curlのフラグの一覧"
+            >
               <table className="w-full text-sm">
                 <thead className="bg-muted">
                   <tr className="text-left">

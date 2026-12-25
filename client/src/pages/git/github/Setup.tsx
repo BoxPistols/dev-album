@@ -281,7 +281,7 @@ export default function GitSetup() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/github/account')}>戻る</Button>
           <Button className="gap-2" onClick={() => navigate('/git/github/first-repo')}>
               次へ：最初のリポジトリ作成

@@ -40,9 +40,12 @@ interface StepListProps {
   label: string;
 }
 
-/** 番号つきの手順。狭い画面では縦、広い画面では横に並べる */
+/** 番号つきの手順。狭い画面では縦に並べる。4つを横1列にするのは、見出しの文節が収まる幅（42rem）があるときだけ */
 function StepList({ steps, label }: StepListProps) {
-  const cols = steps.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3";
+  const cols =
+    steps.length === 4
+      ? "md:grid-cols-2 md:@2xl:grid-cols-4"
+      : "md:grid-cols-3";
   return (
     <ol aria-label={label} className={`grid grid-cols-1 ${cols} gap-3`}>
       {steps.map((s, i) => (
@@ -173,7 +176,7 @@ export default function AboutSiteMaking() {
             </ExternalAnchor>
           </div>
 
-          <div>
+          <div className="@container">
             <h3 className="text-lg font-bold text-foreground mb-2">
               AIが書いた内容の確かめ方
             </h3>

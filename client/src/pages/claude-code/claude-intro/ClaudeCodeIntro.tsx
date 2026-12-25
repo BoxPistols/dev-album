@@ -195,7 +195,7 @@ $ claude
               ].map(item => (
                 <div key={item.key} className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <code className="text-xs font-bold text-[var(--claude-primary)] bg-slate-200 dark:bg-slate-800 px-2 py-1 rounded min-w-[100px] text-center">{item.key}</code>
-                  <span className="text-xs text-muted-foreground">{item.desc}</span>
+                  <span className="min-w-0 text-xs text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
             </div>

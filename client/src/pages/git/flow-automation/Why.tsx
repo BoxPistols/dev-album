@@ -180,7 +180,12 @@ export default function Why() {
               層で、この編ではその周りの層を 1 つずつ組み立てていきます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-8">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-8"
+              tabIndex={0}
+              role="region"
+              aria-label="自動化の層ごとの仕組みと役割"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">

@@ -158,7 +158,12 @@ export default function DesignProcess() {
               各フェーズでよく使われるツール・手法の一覧。全てを使う必要はなく、プロジェクトの規模と制約に応じて選択する。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="フェーズごとのツールと手法"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
@@ -383,7 +388,12 @@ export default function DesignProcess() {
           {/* 3 モデルの比較 */}
           <section>
             <h2 className="text-3xl font-bold mb-6">プロセスモデルの比較</h2>
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="プロセスモデルの比較"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">

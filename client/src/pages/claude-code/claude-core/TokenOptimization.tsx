@@ -110,7 +110,7 @@ $ export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50`} language="bash" />
                 { level: 'xhigh', desc: 'より深い推論。Fable / Opus 4.7以降などで利用可能（Opus 4.6・Sonnet 4.6は非対応）。', color: 'text-amber-700 dark:text-amber-400' },
                 { level: 'max', desc: '最深推論（セッション限定）。過剰思考になりやすいため検証してから採用。', color: 'text-red-700 dark:text-red-300' },
               ].map(item => (
-                <div key={item.level} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                <div key={item.level} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <code className={`font-bold text-sm min-w-[160px] ${item.color}`}>{item.level}</code>
                   <span className="text-sm text-muted-foreground">{item.desc}</span>
                 </div>

@@ -98,7 +98,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     1
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     VSCode 公式サイトにアクセス
                   </h3>
                 </div>
@@ -119,7 +119,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     2
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     Mac 版をダウンロード
                   </h3>
                 </div>
@@ -136,7 +136,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     3
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     インストール
                   </h3>
                 </div>
@@ -155,7 +155,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     4
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     VSCode を起動
                   </h3>
                 </div>
@@ -171,7 +171,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     1
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     VSCode 公式サイトにアクセス
                   </h3>
                 </div>
@@ -192,7 +192,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     2
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     Windows 版をダウンロード
                   </h3>
                 </div>
@@ -206,7 +206,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     3
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     インストーラーを実行
                   </h3>
                 </div>
@@ -223,7 +223,7 @@ export default function VSCodeSetup() {
                   <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                     4
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                     VSCode を起動
                   </h3>
                 </div>
