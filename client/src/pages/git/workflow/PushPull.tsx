@@ -76,7 +76,7 @@ export default function PushPull() {
               Git では、2つの場所にリポジトリが存在します：
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-primary/5 border-l-4 border-primary p-6 rounded-r-lg">
                 <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <span className="text-2xl">💻</span>

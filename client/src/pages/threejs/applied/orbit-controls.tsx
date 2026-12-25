@@ -153,7 +153,7 @@ export default function OrbitControlsPage() {
                 </button>
               ))}
             </div>
-            <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
               <ParameterSlider label="いちばん近い距離" value={near} min={2.6} max={4.6} step={0.1} onChange={setNear} />
               <ParameterSlider label="いちばん遠い距離" value={far} min={5} max={8} step={0.1} onChange={setFar} />
               <ParameterSlider label="上の限界" value={top} min={0} max={50} step={1} unit="度" onChange={setTop} />

@@ -26,13 +26,15 @@ function normalizeText(text: string): string {
   return text.normalize("NFKC").toLowerCase();
 }
 
-/** 語を含むか。「Vue3」のように英字と数字を続けた語は、「Vue 3」のような空白入りの書き方にも当てる */
+/** 「Vue3」のように英字と数字を続けた語を探すときは、「Vue 3」の空白を詰めた形でも比べる */
+function writingsOf(text: string, word: string): string[] {
+  return /[a-z]\d/.test(word)
+    ? [text, text.replace(/([a-z]) (?=\d)/gi, "$1")]
+    : [text];
+}
+
 function includesWord(text: string, word: string): boolean {
-  if (text.includes(word)) return true;
-  return (
-    /[a-z]\d/.test(word) &&
-    text.replace(/([a-z]) (?=\d)/g, "$1").includes(word)
-  );
+  return writingsOf(text, word).some((t) => t.includes(word));
 }
 
 /** 入力を検索語に分ける。空の語と、つなぎの記号だけの語は捨てる（記号しか無ければ記号で探す） */
@@ -125,7 +127,11 @@ export function searchPages<T extends PageInfo>(
 
     const matches: { word: string; place: number }[] = [];
     for (const word of words) {
-      if (matchesFromWordStart(page.title, word))
+      if (
+        writingsOf(page.title.normalize("NFKC"), word).some((t) =>
+          matchesFromWordStart(t, word),
+        )
+      )
         matches.push({ word, place: IN_TITLE });
       else if (
         includesWord(title, word) ||

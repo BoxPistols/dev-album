@@ -111,6 +111,14 @@ describe("searchPages", () => {
     );
   });
 
+  it("空白を入れない「React19」でも、題名が一致するページを上に並べる", () => {
+    const inTitle = allPages.filter((page) => page.title.includes("React 19"));
+    expect(inTitle.length).toBeGreaterThan(0);
+    expect(pathsOf("React19").slice(0, inTitle.length).sort()).toEqual(
+      inTitle.map((page) => page.path).sort(),
+    );
+  });
+
   it("2語はANDで絞る", () => {
     const hits = searchPages(
       pages,

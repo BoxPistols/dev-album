@@ -56,7 +56,7 @@ export default function DesignCodeSync() {
               どちらか一方だけでは不十分で、プロジェクトのフェーズに応じて使い分ける必要があります。
             </p>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid gap-4 lg:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">

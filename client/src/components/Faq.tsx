@@ -36,7 +36,7 @@ export default function Faq({ items }: FaqProps) {
                 onClick={() => setOpenIndex(isOpen ? null : i)}
                 className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-orange-50/50 dark:hover:bg-orange-950/20 transition-colors"
               >
-                <span className="text-sm font-medium text-foreground pr-4">
+                <span className="wrap-anywhere text-sm font-medium text-foreground pr-4">
                   Q. {item.question}
                 </span>
                 <ChevronDown

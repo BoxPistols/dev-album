@@ -62,7 +62,7 @@ export default function ComponentThinking() {
               <VariantLab />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl border border-red-200 dark:border-red-800 bg-card p-5">
                 <p className="text-xs font-bold text-red-700 dark:text-red-300 mb-3">
                   コピー運用 — 5 画面 × 1 個ずつ修正

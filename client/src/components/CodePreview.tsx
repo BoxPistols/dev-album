@@ -326,7 +326,7 @@ export default function CodePreview({
           <div className="w-2.5 h-2.5 rounded-full bg-[#a6e3a1]" />
         </div>
         {title && (
-          <span className="text-xs font-medium text-[#cdd6f4] ml-2">{title}</span>
+          <span className="wrap-anywhere text-xs font-medium text-[#cdd6f4] ml-2">{title}</span>
         )}
         {language && (
           <span className="hidden sm:inline text-[12px] font-mono text-[#cdd6f4]/65 uppercase">{language}</span>

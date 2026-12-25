@@ -137,17 +137,17 @@ export default function LlmBasics() {
               </p>
               <div className="rounded-lg border border-border bg-muted p-5">
                 <div className="flex items-end gap-3 mb-3">
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 mb-1">
                       <span className="text-xs font-semibold text-foreground">入力トークン</span>
-                      <span className="text-xs text-muted-foreground">（プロンプト + コンテキスト）</span>
+                      <span className="wrap-anywhere text-xs text-muted-foreground">（プロンプト + コンテキスト）</span>
                     </div>
                     <div className="h-4 bg-primary/20 rounded-l-full rounded-r-sm" style={{ width: '60%' }} />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 mb-1">
                       <span className="text-xs font-semibold text-foreground">出力トークン</span>
-                      <span className="text-xs text-muted-foreground">（生成テキスト）</span>
+                      <span className="wrap-anywhere text-xs text-muted-foreground">（生成テキスト）</span>
                     </div>
                     <div className="h-4 bg-primary/40 rounded-l-sm rounded-r-full" style={{ width: '40%' }} />
                   </div>
@@ -468,13 +468,13 @@ for block in message.content:
                     <ArrowRight size={14} className="text-muted-foreground" />
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-border text-foreground font-mono text-xs">[0.2, 0.8, 0.1, 0.5, ...]</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-primary/30 text-primary font-medium text-sm min-w-[3rem] text-center">"犬"</span>
                     <ArrowRight size={14} className="text-muted-foreground" />
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-border text-foreground font-mono text-xs">[0.3, 0.7, 0.2, 0.4, ...]</span>
                     <span className="text-xs text-primary font-medium">← 類似度が高い</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="px-3 py-1.5 rounded-lg bg-muted text-muted-foreground font-medium text-sm min-w-[3rem] text-center">"車"</span>
                     <ArrowRight size={14} className="text-muted-foreground" />
                     <span className="px-3 py-1.5 rounded-lg bg-card border border-border text-foreground font-mono text-xs">[0.9, 0.1, 0.7, 0.2, ...]</span>

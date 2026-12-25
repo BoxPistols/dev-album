@@ -153,7 +153,7 @@ export default function DesignThinking() {
 
             {/* フロー図 */}
             <div className="mb-8 p-6 rounded-xl border border-border bg-card">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+              <div className="flex flex-col lg:flex-row items-center justify-between gap-3">
                 {steps.map((step, i) => (
                   <div key={step.label} className="flex items-center gap-2">
                     <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${step.color}`}>
@@ -168,7 +168,7 @@ export default function DesignThinking() {
                     {i < steps.length - 1 && (
                       <ArrowRight
                         size={16}
-                        className="text-muted-foreground hidden md:block flex-shrink-0"
+                        className="text-muted-foreground hidden lg:block flex-shrink-0"
                       />
                     )}
                   </div>

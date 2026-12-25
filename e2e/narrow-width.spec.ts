@@ -6,7 +6,7 @@ import { pages } from "../client/src/lib/navigation";
  * 横に長いコードや表は、その枠の中だけが動く。
  * サイトの設定で文字を「大」にしたときと、段組みのカードから文字が出ないことも見る。
  * 全ページは重いので、ふだんは、はみ出し方の種類ごとに選んだページだけを見る。
- * NARROW_ALL=1を付けると、一覧に載る全ページを見る。
+ * NARROW_ALL=1を付けると、全ページを見る。
  */
 // 件数が多いので、CIの組分けで1件ずつ分けられるようにする
 test.describe.configure({ mode: "parallel" });
@@ -53,6 +53,8 @@ const PAGES = [
   "/ux-design/ia-wireframe/wireframe",
   "/vue/nuxt-basics/routing-layouts",
 ];
+// 教材の一覧に載らないページは、PAGESから足す
+const ALL_PAGES = [...new Set([...pages.map((p) => p.path), ...PAGES])];
 const NARROW_WIDTHS = [320, 375, 390];
 // トップは、768pxで横の目次が出て本文の幅が狭くなるので、その前後と広い幅も見る
 const TOP_WIDTHS = [320, 375, 640, 767, 768, 772, 788, 804, 928, 1024, 1280];
@@ -77,6 +79,14 @@ const CARD_PAGES = [
   "/react",
   "/ux-design/ux-foundations/design-process",
   "/ux-design/research/persona-journey",
+  // 札と英語入りの見出しの段組み
+  "/devflow/devops/dora",
+  // 印と横に並ぶ長い語
+  "/react/css-basics/css-in-js",
+  // 640pxから2列にする入口のカード
+  "/ux-design",
+  // 横に並ぶ流れ図
+  "/ux-design/ux-foundations/design-thinking",
 ];
 
 /** 横にはみ出している物を返す。無ければ空 */
@@ -157,7 +167,7 @@ async function expectNoOverflow(page: Page, path: string, widths: number[]) {
 
 test.use({ viewport: { width: NARROW_WIDTHS[0], height: 844 } });
 
-for (const path of process.env.NARROW_ALL ? pages.map((p) => p.path) : PAGES) {
+for (const path of process.env.NARROW_ALL ? ALL_PAGES : PAGES) {
   test(`狭い幅で横にはみ出さない: ${path}`, async ({ page }) => {
     await expectNoOverflow(page, path, NARROW_WIDTHS);
   });
@@ -175,8 +185,9 @@ for (const [path, widths] of LARGE_TEXT_PAGES) {
   });
 }
 
-for (const path of CARD_PAGES) {
-  test(`段組みのカードから文字が出ない: ${path}`, async ({ page }) => {
+for (const path of CARD_PAGES) for (const size of ["medium", "large"]) {
+  test(`段組みのカードから文字が出ない（文字${size}）: ${path}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("font-size", value), size);
     await page.setViewportSize({ width: 768, height: 844 });
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();

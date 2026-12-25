@@ -73,7 +73,7 @@ export default function HooksGuide() {
                 { event: 'UserPromptSubmit', timing: 'ユーザーのプロンプト送信時', usecase: 'プロンプトの変換、コンテキストの自動追加。' },
               ].map(item => (
                 <div key={item.event} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <div className="flex items-baseline gap-3 mb-1">
+                  <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
                     <code className="text-[var(--claude-primary)] font-bold text-sm">{item.event}</code>
                     <span className="text-xs text-muted-foreground">{item.timing}</span>
                   </div>
@@ -315,7 +315,7 @@ exit 2`}
                 },
               ].map(item => (
                 <div key={item.scope} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <div className="flex items-baseline gap-3 mb-1">
+                  <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
                     <span className="font-bold text-sm">{item.scope}</span>
                     <code className="text-xs text-[var(--claude-primary)] [overflow-wrap:anywhere]">{item.path}</code>
                   </div>
@@ -373,7 +373,7 @@ exit 2`}
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                   <span className="text-sm font-bold text-[var(--claude-primary)] w-6 text-center">{i + 1}</span>
-                  <span className="text-sm text-muted-foreground">{item}</span>
+                  <span className="wrap-anywhere text-sm text-muted-foreground">{item}</span>
                 </div>
               ))}
             </div>

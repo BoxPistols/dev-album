@@ -137,7 +137,7 @@ export default function DesignTokensForDesigners() {
               {/* 角丸の決め事 */}
               <div className="rounded-xl border border-border bg-card p-5">
                 <h3 className="font-bold text-foreground mb-3">角丸の決め事</h3>
-                <div className="flex items-end gap-4">
+                <div className="flex flex-wrap items-end gap-4">
                   <div className="text-center">
                     <div className="w-14 h-14 bg-primary/15 border border-primary/30 rounded-sm mb-2" />
                     <p className="text-xs text-muted-foreground">

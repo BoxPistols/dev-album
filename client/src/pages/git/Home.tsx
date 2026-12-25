@@ -460,7 +460,7 @@ export default function Home() {
 
                   <Button
                     variant="outline"
-                    className="gap-2"
+                    className="max-w-full gap-2 wrap-anywhere"
                     onClick={() => navigate(pagesOf(step.sectionId)[0].path)}
                   >
                     {pagesOf(step.sectionId)[0].title}から始める

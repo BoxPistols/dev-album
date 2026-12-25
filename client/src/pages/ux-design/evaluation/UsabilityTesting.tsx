@@ -173,7 +173,7 @@ export default function UsabilityTesting() {
               ユーザーテストの補完として使うと効果的です。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
               {[
                 {
                   num: '01',

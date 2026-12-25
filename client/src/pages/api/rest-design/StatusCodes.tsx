@@ -189,7 +189,7 @@ export default function StatusCodes() {
                   key={cat.range}
                   className="rounded-xl border border-border bg-card p-5"
                 >
-                  <div className="flex items-baseline gap-2 mb-2">
+                  <div className="flex flex-wrap items-baseline gap-x-2 mb-2">
                     <span className="font-mono font-bold text-primary text-lg">
                       {cat.range}
                     </span>

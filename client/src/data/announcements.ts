@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-card-text",
+    date: "2026-12-25",
+    title: "段組みのカードや横に並ぶ図で、文字が枠の外に出る所を直した",
+    description:
+      "タブレットの幅や、文字サイズを「大」にしたときに、見出しや箇条書きの文字がカードの右へ出ていた所を、各マニュアルで直した。幅の足りない間は、カードと流れ図を縦に並べる。",
+    category: "fix",
+    link: "/devflow/devops/dora",
+  },
+  {
     id: "2026-12-25-search-joined-number",
     date: "2026-12-25",
     title: "検索で「Vue3」「React19」のように、空白を入れずに書いても見つかる",
