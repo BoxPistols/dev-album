@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-security-lab-back",
+    date: "2026-12-25",
+    title: "セキュリティの演習ページから、「戻る」1回で前のページに戻れるようにした",
+    description:
+      "SQLインジェクションやXSSなど、演習のある9ページで、「戻る」を2〜3回押さないと前のページに戻れなかったのを直した。あわせて、ログインの画面が無い4つの演習で、押すと「404 Not Found」になっていた「ログイン」のリンクを外した。",
+    category: "fix",
+    link: "/security/injection/sql-injection",
+  },
+  {
     id: "2026-12-25-search-manual-names",
     date: "2026-12-25",
     title: "検索に講座名を入れると、その講座のページが出るようにした",

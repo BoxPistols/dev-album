@@ -8,7 +8,7 @@ import {
 import { getHeader } from "../engine/world";
 import type { LabDriver, LabState, Scenario } from "../engine/types";
 import {
-  COMMON_CODE,
+  COMMON_CODE_WITHOUT_LOGIN,
   PRODUCTS,
   SHOP,
   clip,
@@ -74,7 +74,7 @@ const REVIEWS = [
   { id: 1, product_id: 1, name: "bob", body: "罫線が薄くて書きやすい。" },
 ];
 
-const STORED_BASE = `${COMMON_CODE}
+const STORED_BASE = `${COMMON_CODE_WITHOUT_LOGIN}
 app.get('/', (req, res) => {
   res.send(page('ツバメ文具店', '<p><a href="/products/1">方眼ノートA5</a> のページへ</p>', null));
 });
@@ -341,7 +341,7 @@ export const xssStored: Scenario = {
 
 // ── 反射型: 検索ページ ──
 
-const REFLECTED_BASE = `${COMMON_CODE}
+const REFLECTED_BASE = `${COMMON_CODE_WITHOUT_LOGIN}
 app.get('/', (req, res) => {
   res.send(page('ツバメ文具店',
     '<form method="get" action="/search"><label>商品を探す <input name="q"></label><button>検索</button></form>',

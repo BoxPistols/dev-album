@@ -5,6 +5,7 @@ import {
   ADMIN_PASSWORD,
   ALICE_PASSWORD,
   COMMON_CODE,
+  COMMON_CODE_WITHOUT_LOGIN,
   LOGOUT_CODE,
   PRODUCTS,
   SHOP,
@@ -322,7 +323,7 @@ export const sqlLogin: Scenario = {
 
 // ── 検索からデータを引き出す（UNION） ──
 
-const SEARCH_BASE = `${COMMON_CODE}
+const SEARCH_BASE = `${COMMON_CODE_WITHOUT_LOGIN}
 app.set('debug', true);
 
 app.get('/', (req, res) => {

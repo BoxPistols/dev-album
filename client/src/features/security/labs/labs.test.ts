@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createDirectBackend } from "../engine/backend";
+import { buildPageModel } from "../ui/pageView";
 import { SCENARIOS } from "./index";
 import { verifyScenario } from "./verify";
 
@@ -13,6 +14,41 @@ describe("演習の一覧", () => {
 });
 
 for (const scenario of SCENARIOS) verifyScenario(scenario);
+
+describe("模擬ブラウザの「ページ内のリンク」", () => {
+  it.each(
+    SCENARIOS.flatMap((scenario) =>
+      scenario.actors.map((actor) => ({ scenario, actor, id: scenario.id })),
+    ),
+  )("$id（$actor）: どのリンクを押しても404にならない", async (target) => {
+    const { scenario, actor } = target;
+    const start = scenario.startUrl[actor] as string;
+    const backend = createDirectBackend();
+    await backend.init(scenario.id, scenario.vulnerableCode);
+    const notFound: string[] = [];
+    let pressed = new Set<string>();
+    const open = async (url: string) => {
+      const page = await backend.request(actor, { url });
+      if (page.response.status === 404) notFound.push(url);
+      for (const { href } of buildPageModel(page.url, page.response, false)
+        .links) {
+        if (pressed.has(href)) continue;
+        pressed.add(href);
+        await open(href);
+      }
+    };
+    await open(start);
+    expect(pressed.size).toBeGreaterThan(0);
+    // ログアウトの後は、ヘッダーのリンクが変わる
+    await backend.request(actor, {
+      method: "POST",
+      url: new URL("/logout", start).href,
+    });
+    pressed = new Set();
+    await open(start);
+    expect(notFound).toEqual([]);
+  });
+});
 
 describe("画面からの操作（Workerなしの窓口）", () => {
   it("初期化・リクエスト・達成判定・テストをひと通り呼べる", async () => {

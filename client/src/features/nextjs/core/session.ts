@@ -441,6 +441,11 @@ export class LabSession {
       this.toPage({ type: "head", head });
       return;
     }
+    // 開きかけていた画面の返事。設定が決まれば、履歴のいまの場所を開き直すので、移動先も状態コードも使わない
+    if (this.waiting) {
+      if (!head.location) this.toPage({ type: "head", head });
+      return;
+    }
     if (head.location) {
       if (++this.redirects > MAX_REDIRECTS) {
         this.addProblem({

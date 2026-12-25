@@ -229,7 +229,7 @@ export function buildPageModel(
     for (const attribute of Array.from(element.attributes)) {
       const handler = /^on/i.test(attribute.name);
       const jsUrl =
-        ["href", "src", "action", "formaction"].includes(
+        ["href", "xlink:href", "src", "action", "formaction"].includes(
           attribute.name.toLowerCase(),
         ) && /^\s*javascript:/i.test(attribute.value);
       if (!handler && !jsUrl) continue;
@@ -291,8 +291,11 @@ export function buildPageModel(
   );
 
   const links: PageLink[] = [];
-  doc.querySelectorAll("a[href]").forEach((anchor) => {
-    const raw = anchor.getAttribute("href") ?? "";
+  doc.querySelectorAll("a, area").forEach((anchor) => {
+    // svgのリンクは、行き先をxlink:hrefにも書ける
+    const raw =
+      anchor.getAttribute("href") ?? anchor.getAttribute("xlink:href");
+    if (raw === null) return;
     try {
       const href = new URL(raw, url).href;
       if (!links.some((l) => l.href === href)) {
@@ -303,15 +306,24 @@ export function buildPageModel(
     }
     // 枠の中のリンクは押しても動かない。見た目だけ残す
     anchor.removeAttribute("href");
+    anchor.removeAttribute("xlink:href");
     anchor.classList.add("lab-link");
   });
   doc.querySelectorAll("img").forEach((image) => {
     const src = image.getAttribute("src") ?? "";
     if (!/^data:/i.test(src)) image.removeAttribute("src");
   });
+  // templateも取り除く。枠の中でシャドウDOMになり、上の処理が届かないリンクを持ち込めるため
   doc
-    .querySelectorAll("iframe, object, embed, base, link, meta[http-equiv]")
+    .querySelectorAll(
+      "iframe, object, embed, base, link, meta[http-equiv], template",
+    )
     .forEach((el) => el.remove());
+  // svgのアニメーションは、外したhrefを枠の中で付け直せるので、hrefを動かすものを取り除く
+  doc.querySelectorAll("set, animate").forEach((el) => {
+    const target = el.getAttribute("attributeName");
+    if (target === "href" || target === "xlink:href") el.remove();
+  });
   // 枠の中のフォームは見た目だけ。入力と送信は枠の下のフォームで行う
   doc.querySelectorAll("input, textarea, select, button").forEach((el) => {
     el.setAttribute("disabled", "");
