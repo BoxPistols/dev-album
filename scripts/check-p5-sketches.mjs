@@ -112,7 +112,8 @@ async function check(target, index) {
   const consoleErrors = [];
   page.on('pageerror', (e) => consoleErrors.push(e.message));
   try {
-    await page.goto(origin + id, { waitUntil: 'load' });
+    // GPUの無いCIでは、並んで走る重いシェーダーをCPUで描く間、次のページが開き終わるまでに既定の30秒を超えることがある
+    await page.goto(origin + id, { waitUntil: 'load', timeout: 90_000 });
     // 操作で始まるスケッチ（クリックで音を出す等）もあるので、中央を1回押して少し動かす
     await page.waitForTimeout(700);
     await page.mouse.move(300, 200);
