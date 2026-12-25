@@ -69,7 +69,7 @@ export default function DesignProcess() {
                       <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                         <span className="text-xs font-bold" style={{ color: 'var(--background)' }}>1</span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">Discover（発見）</p>
                         <p className="text-sm text-muted-foreground leading-relaxed mt-1">
                           ユーザーの行動観察やインタビューで課題を広く探索する。先入観を排除し、発散的に情報を集める。
@@ -86,7 +86,7 @@ export default function DesignProcess() {
                       <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                         <span className="text-xs font-bold" style={{ color: 'var(--background)' }}>2</span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">Define（定義）</p>
                         <p className="text-sm text-muted-foreground leading-relaxed mt-1">
                           集めた情報を分析し、解くべき問題を特定する。問題文（Problem Statement）を明確にする。
@@ -109,7 +109,7 @@ export default function DesignProcess() {
                       <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                         <span className="text-xs font-bold" style={{ color: 'var(--background)' }}>3</span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">Develop（展開）</p>
                         <p className="text-sm text-muted-foreground leading-relaxed mt-1">
                           アイデア出し、スケッチ、プロトタイプ作成を通じて解決策の候補を広げる。
@@ -126,7 +126,7 @@ export default function DesignProcess() {
                       <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                         <span className="text-xs font-bold" style={{ color: 'var(--background)' }}>4</span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">Deliver（提供）</p>
                         <p className="text-sm text-muted-foreground leading-relaxed mt-1">
                           テストとフィードバックを経て解決策を絞り込み、最終的なプロダクトとして仕上げる。

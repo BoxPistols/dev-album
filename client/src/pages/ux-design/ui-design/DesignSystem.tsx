@@ -292,7 +292,7 @@ export default function DesignSystem() {
                     <div className="bg-card border border-border rounded-lg p-3 w-full">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-bold text-foreground">Logo</span>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                           <span>ホーム</span>
                           <span>製品</span>
                           <span>お問い合わせ</span>

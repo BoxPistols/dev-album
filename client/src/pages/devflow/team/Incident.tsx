@@ -109,7 +109,7 @@ export default function Incident() {
               型があると、パニックに陥らず手順に沿って動けます。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {flowSteps.map((s) => (
                 <div
                   key={s.number}

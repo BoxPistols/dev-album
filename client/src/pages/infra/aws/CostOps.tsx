@@ -393,7 +393,7 @@ aws ec2 create-tags \\
               コスト・信頼性・セキュリティなどのバランスを意識した設計に近づけます。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {pillars.map((p, i) => (
                 <div
                   key={p.title}

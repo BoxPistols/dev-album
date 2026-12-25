@@ -676,6 +676,10 @@
   :is(td, th) p {
     overflow-wrap: break-word;
   }
+  /* 印と横に並ぶ箇条書きの文と、チェックボックスの文 */
+  :is(li, label).flex > span:not([class]):last-child {
+    overflow-wrap: anywhere;
+  }
   /* 番号や札と横に並ぶ小さい見出しは、1つの語が行より長くなりうる狭い幅でだけ、語の途中で折り返す */
   @media (width < 40rem) {
     h3,

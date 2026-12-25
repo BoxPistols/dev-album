@@ -102,8 +102,8 @@ export default function ResultPane({
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-2">
-        <div role="tablist" aria-label="結果の見方" className="flex gap-1">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 border-b border-border px-2">
+        <div role="tablist" aria-label="結果の見方" className="flex flex-wrap gap-x-1">
           {VIEWS.map(({ id: key, label }, i) => (
             <button
               key={key}

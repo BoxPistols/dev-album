@@ -46,7 +46,7 @@ export default function VisualDesign() {
               <GroupingLab />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
               {/* 近接 */}
               <div className="rounded-xl border border-border bg-card p-6 hover:shadow-sm transition-shadow">
                 <div className="flex items-center gap-3 mb-3">

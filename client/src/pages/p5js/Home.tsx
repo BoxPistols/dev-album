@@ -358,7 +358,7 @@ export default function Home() {
           <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-12">
             カリキュラム
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {sectionCards.map((card) => (
               <Link key={card.href} href={card.href} className="group block">
                 <div className="bg-card border border-border rounded-xl p-6 hover:shadow-sm transition-shadow h-full">

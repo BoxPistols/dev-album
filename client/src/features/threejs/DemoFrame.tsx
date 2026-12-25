@@ -21,7 +21,7 @@ const BAR_BUTTON =
 export default function DemoFrame({ title, height, loaded, playback, holder, children }: DemoFrameProps) {
   return (
     <div className="rounded-lg overflow-hidden border border-border">
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-muted-foreground bg-muted border-b border-border">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 text-xs text-muted-foreground bg-muted border-b border-border">
         <span>{title}</span>
         {playback && (
           <span className="flex flex-shrink-0 gap-1">

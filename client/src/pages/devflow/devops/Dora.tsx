@@ -345,7 +345,7 @@ export default function Dora() {
               複数の次元を組み合わせて見ることを勧めています。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {spaceDims.map((dim) => (
                 <div
                   key={dim.letter}

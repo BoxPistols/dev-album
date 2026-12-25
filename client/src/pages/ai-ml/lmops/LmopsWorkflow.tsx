@@ -70,7 +70,7 @@ export default function LmopsWorkflow() {
                       <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
                         <span className="text-muted-foreground font-bold text-xs">{i + 1}</span>
                       </div>
-                      <span className="text-sm text-muted-foreground">{step}</span>
+                      <span className="wrap-anywhere text-sm text-muted-foreground">{step}</span>
                     </div>
                   ))}
                 </div>

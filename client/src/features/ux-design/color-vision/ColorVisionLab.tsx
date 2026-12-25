@@ -124,7 +124,7 @@ export default function ColorVisionLab() {
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
               <th className="px-3 py-2 font-medium">見え方</th>
-              <th className="px-3 py-2 font-medium">いちばん近い2色の差</th>
+              <th className="wrap-anywhere px-3 py-2 font-medium">いちばん近い2色の差</th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +137,7 @@ export default function ColorVisionLab() {
                   </th>
                   <td className="px-3 py-1.5 tabular-nums">
                     {difference.toFixed(3)}
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ml-2 inline-block text-xs text-muted-foreground">
                       {difference >= CLEAR ? "見分けやすい" : "見分けにくい"}
                     </span>
                   </td>

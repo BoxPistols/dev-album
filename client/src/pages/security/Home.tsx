@@ -160,7 +160,7 @@ export default function SecurityHome() {
               >
                 <div className="flex items-center gap-2 mb-2 text-primary">
                   {kind.icon}
-                  <span className="text-sm font-semibold">{kind.title}</span>
+                  <span className="wrap-anywhere text-sm font-semibold">{kind.title}</span>
                 </div>
                 <p className="text-xs font-medium text-foreground mb-1">
                   {kind.where}

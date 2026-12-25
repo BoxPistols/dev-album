@@ -76,7 +76,7 @@ export default function BugReport() {
             <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
               <Bug size={20} className="text-red-600 dark:text-red-400" />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h3 className="font-semibold text-foreground flex items-center gap-1.5">
                 バグを報告する
                 <ExternalLink size={12} className="text-muted-foreground" />
@@ -93,7 +93,7 @@ export default function BugReport() {
             <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
               <MessageSquare size={20} className="text-blue-600 dark:text-blue-400" />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h3 className="font-semibold text-foreground flex items-center gap-1.5">
                 改善を提案する
                 <ExternalLink size={12} className="text-muted-foreground" />
