@@ -65,6 +65,11 @@ describe("tokenizeQuery", () => {
     ]);
   });
 
+  it("全角の英数字と、半角のカナ・中点をそろえる", () => {
+    expect(tokenizeQuery("Ｒｅａｃｔ　ＡＰＩ")).toEqual(["react", "api"]);
+    expect(tokenizeQuery("ｾｷｭﾘﾃｨ AI･ML")).toEqual(["セキュリティ", "ai・ml"]);
+  });
+
   it("記号しか無ければ、その記号で探す", () => {
     expect(tokenizeQuery("/")).toEqual(["/"]);
   });
@@ -124,6 +129,13 @@ describe("searchPages", () => {
     expect(searchPages(pages, index, "", manuals)).toEqual([]);
   });
 
+  it("題名と検索語の側が全角や半角のカナでも、入力とそろえて比べる", () => {
+    const page = { ...pages[0], title: "ＨＴＭＬ（見出し）" };
+    const wideIndex = { [page.path]: ["ﾏｰｸｱｯﾌﾟ"] };
+    for (const query of ["html(見出し)", "ＨＴＭＬ", "マークアップ"])
+      expect(searchPages([page], wideIndex, query, manuals)).toHaveLength(1);
+  });
+
   it("タイトルの一致を、キーワードだけの一致より上に並べる", () => {
     const reversed = [...pages].reverse();
     const hits = searchPages(reversed, index, "useEffect", manuals);
@@ -135,6 +147,14 @@ describe("searchPages", () => {
 });
 
 describe("題名の一致の並び順", () => {
+  it.each(["API", "ＡＰＩ"])(
+    "「%s」に「連携」を足した入力の全体が題名と同じページを、講座名の一致より先に並べる",
+    (api) => {
+      const [first] = searchSite(` ${api}　連携 `);
+      expect(first.page.path).toBe("/react/practice-app/api");
+    },
+  );
+
   it("英単語の途中で当たる題名は、語の頭で当たる題名より下に並べる", () => {
     const titles = searchSite("UX").map(({ page }) => page.title);
     const linux = titles.findIndex((title) => title.includes("Linux"));
@@ -164,13 +184,21 @@ describe("題名の一致の並び順", () => {
 });
 
 describe("講座名での検索", () => {
+  const toFullWidth = (text: string) =>
+    text.replace(/[!-~]/g, (c) =>
+      String.fromCharCode(c.charCodeAt(0) + 0xfee0),
+    );
+
   // 件数は書かず、navigation.tsの講座を全部回す。講座を足したときも同じ検査が掛かる
-  const names = manuals.flatMap((manual) =>
-    [manual.shortTitle, manual.title, manual.id].map((name) => ({
+  const names = manuals.flatMap((manual) => {
+    const written = [manual.shortTitle, manual.title, manual.id];
+    const forms = written.flatMap((name) => [
       name,
-      manual,
-    })),
-  );
+      name.replace(/\s/g, ""),
+      toFullWidth(name),
+    ]);
+    return [...new Set(forms)].map((name) => ({ name, manual }));
+  });
 
   it.each(names)(
     "「$name」で、その講座の全ページが出て、最初のページが先頭に来る",
@@ -190,6 +218,10 @@ describe("講座名での検索", () => {
     ["UXデザイン", "/ux-design"],
     ["React入門", "/react"],
     ["学び方 - 初めての領域との向き合い方", "/learning"],
+    ["ClaudeCode", "/claude-code"],
+    ["LaravelRust入門", "/laravel-rust"],
+    ["AI･ML", "/ai-ml"],
+    ["ｾｷｭﾘﾃｨ", "/security"],
   ])("区切りの記号や空白の違う「%s」でも、%sが先頭に来る", (query, top) => {
     expect(pathsOf(query)[0]).toBe(top);
   });
@@ -207,17 +239,33 @@ describe("講座名での検索", () => {
     expect(isOwnHit.slice(firstNameOnly)).not.toContain(true);
   });
 
-  it("講座名に語を足すと、その講座の中を絞る", () => {
-    const query = ["Claude Code", "Hooks"].join(" ");
-    const hits = searchSite(query);
-    expect(hits.length).toBeGreaterThan(0);
-    for (const { page, matchedKeywords } of hits) {
-      expect(page.manualId).toBe("claude-code");
-      // リンク先の#には、講座名ではなく足した語を使う
-      if (matchedKeywords.length > 0)
-        expect(matchedKeywords[0].toLowerCase()).toContain("hooks");
-    }
-  });
+  it.each(["Claude Code", "ClaudeCode"])(
+    "「%s」に語を足すと、その講座の中を絞る",
+    (name) => {
+      const hits = searchSite([name, "Hooks"].join(" "));
+      expect(hits.length).toBeGreaterThan(0);
+      for (const { page, matchedKeywords } of hits) {
+        expect(page.manualId).toBe("claude-code");
+        // リンク先の#には、講座名ではなく足した語を使う
+        if (matchedKeywords.length > 0)
+          expect(matchedKeywords[0].toLowerCase()).toContain("hooks");
+      }
+    },
+  );
+
+  it.each([
+    ["React", "useEffect", "/react/hooks-deep/use-effect"],
+    ["React", "Props", "/react/react-basics/props"],
+    ["React", "環境構築", "/react/intro/setup"],
+    ["セキュリティ", "SQL", "/security/injection/sql-injection"],
+  ])(
+    "「%s」に「%s」を足すと、その講座の題名が一致するページが先頭に来る",
+    (name, word, top) => {
+      const [first] = searchSite([name, word].join(" "));
+      expect(first.page.path).toBe(top);
+      expect(first.page.title).toContain(word);
+    },
+  );
 
   it("講座名だけで当たったページは、ページの先頭へつなぐ", () => {
     const hits = searchSite("Claude Code & 開発環境");

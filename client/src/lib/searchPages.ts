@@ -10,17 +10,25 @@ const IN_TITLE = 0;
 const IN_KEYWORD = 1;
 const IN_MANUAL_NAME = 2;
 
+/** 題名の一致より上に並べるページ。講座名だけの入力での講座の最初のページと、入力の全体が題名と同じページ */
+const MANUAL_TOP = -2;
+const WHOLE_TITLE = -1;
+
 /** 語と語をつなぐ記号だけの語。「:=」や「?」はコードの検索に使うので含めない */
-const SEPARATOR_WORD = /^[/／&＆・—–-]+$/;
+const SEPARATOR_WORD = /^[/&・—–-]+$/;
 
 /** 講座名を作る部品。英字・数字・日本語の境目でも切り、「API設計」のように空白を入れない書き方もそろえる */
-const NAME_PART = /[a-z.]+|\d+|[^\sa-z.\d/／&＆・—–-]+/g;
+const NAME_PART = /[a-z.]+|\d+|[^\sa-z.\d/&・—–-]+/g;
+
+/** 比べる前に、全角の英数字・半角のカナと中点・大文字の違いをなくす */
+function normalizeText(text: string): string {
+  return text.normalize("NFKC").toLowerCase();
+}
 
 /** 入力を検索語に分ける。空の語と、つなぎの記号だけの語は捨てる（記号しか無ければ記号で探す） */
 export function tokenizeQuery(query: string): string[] {
-  const words = query
-    .toLowerCase()
-    .split(/[\s　]+/)
+  const words = normalizeText(query)
+    .split(/\s+/)
     .filter((w) => w.length > 0);
   const terms = words.filter((w) => !SEPARATOR_WORD.test(w));
   return terms.length > 0 ? terms : words;
@@ -28,7 +36,21 @@ export function tokenizeQuery(query: string): string[] {
 
 /** 講座名を部品に分ける。「入門」は多くの講座名に付くので、講座の区別には使わない */
 function toNameParts(text: string): string[] {
-  return text.toLowerCase().replace(/入門/g, " ").match(NAME_PART) ?? [];
+  return normalizeText(text).replace(/入門/g, " ").match(NAME_PART) ?? [];
+}
+
+/** 部品の並びから、つなぐと名前と同じになる所を取り出す。「ClaudeCode」のように空白を抜いた名前にも当てるため */
+function findNameRun(parts: readonly string[], name: string): string[] {
+  const target = toNameParts(name).join("");
+  for (let start = 0; start < parts.length; start++) {
+    let joined = "";
+    for (let end = start; end < parts.length; end++) {
+      joined += parts[end];
+      if (joined === target) return parts.slice(start, end + 1);
+      if (!target.startsWith(joined)) break;
+    }
+  }
+  return [];
 }
 
 interface NamedManual {
@@ -43,17 +65,17 @@ function findNamedManuals(
   manuals: readonly ManualInfo[],
   words: readonly string[],
 ): Map<string, NamedManual> {
-  const query = words.flatMap(toNameParts).join(" ");
+  const queryParts = words.flatMap(toNameParts);
   const named = new Map<string, NamedManual>();
   for (const manual of manuals) {
     // IDは検索結果の左に出るので、名前として扱う
-    const names = [manual.shortTitle, manual.title, manual.id]
-      .map(toNameParts)
-      .filter((parts) => ` ${query} `.includes(` ${parts.join(" ")} `));
-    if (names.length === 0) continue;
+    const runs = [manual.shortTitle, manual.title, manual.id]
+      .map((name) => findNameRun(queryParts, name))
+      .filter((run) => run.length > 0);
+    if (runs.length === 0) continue;
     named.set(manual.id, {
-      parts: new Set(names.flat()),
-      isWholeQuery: names.some((parts) => parts.join(" ") === query),
+      parts: new Set(runs.flat()),
+      isWholeQuery: runs.some((run) => run.length === queryParts.length),
     });
   }
   return named;
@@ -61,9 +83,10 @@ function findNamedManuals(
 
 /** 英単語の途中でなく、頭から一致するか。「UX」で「Linux」を上に並べないため。「useEffect」の「Effect」は頭とみなす */
 function matchesFromWordStart(text: string, word: string): boolean {
-  const lower = text.toLowerCase();
+  const cased = text.normalize("NFKC");
+  const lower = cased.toLowerCase();
   for (let i = lower.indexOf(word); i !== -1; i = lower.indexOf(word, i + 1)) {
-    const pair = text.slice(i - 1, i + 1);
+    const pair = cased.slice(i - 1, i + 1);
     if (!/^[A-Za-z\d]{2}$/.test(pair) || /^[a-z][A-Z]$/.test(pair)) return true;
   }
   return false;
@@ -81,42 +104,49 @@ export function searchPages<T extends PageInfo>(
   const namedManuals = findNamedManuals(manuals, words);
 
   const hits = pagesToSearch.flatMap((page) => {
-    const title = page.title.toLowerCase();
+    const title = normalizeText(page.title);
     const keywords = index[page.path] ?? [];
+    const keywordTexts = keywords.map(normalizeText);
     const manual = namedManuals.get(page.manualId);
     const isManualName = (w: string) =>
       manual !== undefined && toNameParts(w).every((p) => manual.parts.has(p));
 
-    const places: number[] = [];
-    for (const w of words) {
-      if (matchesFromWordStart(page.title, w)) places.push(IN_TITLE);
+    const matches: { word: string; place: number }[] = [];
+    for (const word of words) {
+      if (matchesFromWordStart(page.title, word))
+        matches.push({ word, place: IN_TITLE });
       else if (
-        title.includes(w) ||
-        keywords.some((kw) => kw.toLowerCase().includes(w))
+        title.includes(word) ||
+        keywordTexts.some((text) => text.includes(word))
       )
-        places.push(IN_KEYWORD);
-      else if (isManualName(w)) places.push(IN_MANUAL_NAME);
+        matches.push({ word, place: IN_KEYWORD });
+      else if (isManualName(word))
+        matches.push({ word, place: IN_MANUAL_NAME });
       else return [];
     }
 
-    const worst = Math.max(...places);
+    // 講座名に語を足した入力では、足した語だけで順位とリンク先を決める
+    const added = matches.filter(({ word }) => !isManualName(word));
+    const ranked = added.length > 0 ? added : matches;
+    const worst = Math.max(...ranked.map(({ place }) => place));
     const isManualTop =
       manual?.isWholeQuery === true && page.path === `/${page.manualId}`;
-    // 講座名で見つけたページは先頭から読めるように、講座名の語をリンク先の#に使わない
+    const isWholeTitle =
+      tokenizeQuery(page.title).join(" ") === words.join(" ");
+    // 講座名だけで見つけたページは先頭から読めるように、リンク先に#を付けない
     const linkWords =
       isManualTop || worst === IN_MANUAL_NAME
-        ? words.filter((w) => !isManualName(w))
-        : words;
-    const matchedKeywords = keywords.filter((kw) => {
-      const lower = kw.toLowerCase();
-      return linkWords.some((w) => lower.includes(w));
-    });
+        ? []
+        : ranked.map(({ word }) => word);
+    const matchedKeywords = keywords.filter((_, i) =>
+      linkWords.some((w) => keywordTexts[i].includes(w)),
+    );
     return [
       {
         hit: { page, matchedKeywords },
-        rank: isManualTop ? -1 : worst,
+        rank: isManualTop ? MANUAL_TOP : isWholeTitle ? WHOLE_TITLE : worst,
         isNamed: manual !== undefined,
-        total: places.reduce((sum, place) => sum + place, 0),
+        total: matches.reduce((sum, { place }) => sum + place, 0),
       },
     ];
   });
