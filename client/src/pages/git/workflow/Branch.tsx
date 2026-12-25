@@ -254,7 +254,11 @@ export default function BranchWorkflow() {
                   4
                 </div>
                 <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
-                  ブランチを作成して切り替え（ショートカット）
+                  ブランチを作成して切り替え
+                  <wbr />
+                  （ショート
+                  <wbr />
+                  カット）
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">

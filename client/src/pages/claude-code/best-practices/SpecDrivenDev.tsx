@@ -44,8 +44,8 @@ export default function SpecDrivenDev() {
                   { label: '反復的な洗練', desc: '仕様 → 実装 → 検証 → 仕様修正のループを回し、仕様とコードの両方を段階的に改善する。' },
                   { label: 'AI との協働に最適', desc: 'AI は自然言語の仕様を理解してコードを生成できる。仕様が明確であるほど生成精度が高い。' },
                 ].map(item => (
-                  <div key={item.label} className="flex gap-3">
-                    <span className="text-[var(--claude-primary)] font-bold text-sm min-w-[160px] shrink-0">{item.label}</span>
+                  <div key={item.label} className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+                    <span className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[160px] sm:shrink-0">{item.label}</span>
                     <span className="text-sm text-muted-foreground">{item.desc}</span>
                   </div>
                 ))}

@@ -4,6 +4,7 @@ import { pages } from "../client/src/lib/navigation";
 /**
  * 狭い幅で、ページが横に動かず、表の右の列が枠で切れないこと。
  * 横に長いコードや表は、その枠の中だけが動く。
+ * サイトの設定で文字を「大」にしたときと、段組みのカードから文字が出ないことも見る。
  * 全ページは重いので、ふだんは、はみ出し方の種類ごとに選んだページだけを見る。
  * NARROW_ALL=1を付けると、一覧に載る全ページを見る。
  */
@@ -55,6 +56,28 @@ const PAGES = [
 const NARROW_WIDTHS = [320, 375, 390];
 // トップは、768pxで横の目次が出て本文の幅が狭くなるので、その前後と広い幅も見る
 const TOP_WIDTHS = [320, 375, 640, 767, 768, 772, 788, 804, 928, 1024, 1280];
+// 設定で文字を「大」（18px）にすると、同じ幅に入る文字が減る。直した形ごとに、はみ出しやすい幅だけを見る
+const LARGE_TEXT_PAGES: [path: string, widths: number[]][] = [
+  // 768px前後の段組みの中の札と見出し
+  ["/", [320, 768, 772, 780, 1024]],
+  ["/react", [768]],
+  // 記号と横に並ぶ文
+  ["/git", [320]],
+  ["/git/ai-agent/claude-code-setup", [320]],
+  ["/react/nextjs-practice/server-actions", [320, 768]],
+  // 幅を決めた名前と説明の横並び
+  ["/claude-code/best-practices/testing-debugging", [768]],
+  // 札の段組み
+  ["/ux-design/research/persona-journey", [375, 768]],
+  // 表
+  ["/go/practice/testing", [320]],
+];
+// 768pxでは、横の目次が出て本文が狭くなり、段組みのカードから文字が出やすい
+const CARD_PAGES = [
+  "/react",
+  "/ux-design/ux-foundations/design-process",
+  "/ux-design/research/persona-journey",
+];
 
 /** 横にはみ出している物を返す。無ければ空 */
 function findOverflow(page: Page) {
@@ -88,6 +111,35 @@ function findOverflow(page: Page) {
   });
 }
 
+/** 枠線のある箱の右へ出ている文字を返す。無ければ空。隣のカードに隠れて読めなくなるが、ページは横に動かない */
+function findTextOutsideCard(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    const texts = document.createTreeWalker(
+      document.querySelector("#root")!,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (texts.nextNode()) {
+      const text = texts.currentNode;
+      if (!text.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const { right } = range.getBoundingClientRect();
+      for (let el = text.parentElement; el; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        // 中だけが動く枠、省略記号で切る文字、読み上げだけの文字は、はみ出しではない
+        if (style.overflowX !== "visible" && style.display !== "inline") break;
+        if (style.display === "inline" || parseFloat(style.borderRightWidth) === 0) continue;
+        if (right > el.getBoundingClientRect().right + 1) {
+          found.push(text.textContent.trim().slice(0, 40));
+        }
+        break;
+      }
+    }
+    return found;
+  });
+}
+
 async function expectNoOverflow(page: Page, path: string, widths: number[]) {
   await page.goto(path);
   await expect(page.locator("h1").first()).toBeVisible();
@@ -114,3 +166,23 @@ for (const path of process.env.NARROW_ALL ? pages.map((p) => p.path) : PAGES) {
 test("トップは、狭い幅から広い幅まで横にはみ出さない", async ({ page }) => {
   await expectNoOverflow(page, "/", TOP_WIDTHS);
 });
+
+for (const [path, widths] of LARGE_TEXT_PAGES) {
+  test(`文字を「大」にしても横にはみ出さない: ${path}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("font-size", "large"));
+    await expectNoOverflow(page, path, widths);
+    await expect(page.locator("html")).toHaveCSS("font-size", "18px");
+  });
+}
+
+for (const path of CARD_PAGES) {
+  test(`段組みのカードから文字が出ない: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 844 });
+    await page.goto(path);
+    await expect(page.locator("h1").first()).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await expect.poll(() => findTextOutsideCard(page)).toEqual([]);
+  });
+}

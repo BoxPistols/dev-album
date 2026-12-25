@@ -80,8 +80,8 @@ Claude Code 固有の指示は [CLAUDE.md](./CLAUDE.md)、機能仕様は [specs
 - 理由: WCAG 1.4.10（リフロー）は、縦に読むページが幅320pxで横スクロールなしに読めることを求める。幅1280pxの画面を400%に拡大したときの幅と同じ。
 - 折り返し（`client/src/index.css`）: 文節で折り返し、行より長い語だけを途中で割る。横に並べた札が1文字まで縮まないように、最小幅を変えない`break-word`を既定にし、`anywhere`は`h1`・`h2`・`p`と、640px未満の`h3`・`h4`に限る。
 - 部品: `Button`は、入れ物の幅に入りきらないときだけ折り返す。表と長いコードは`overflow-x-auto`の枠の中だけが動く。幅を決めた名前と説明の横並びは、640px未満では縦に積む。
-- 段組み: 768px以上では横の目次が出て、本文の幅が画面より256px狭くなる。文字の多い段組みは、画面の幅ではなく本文の幅（`@container`）で列の数を決める。
-- 検査: `e2e/narrow-width.spec.ts`が、はみ出し方の種類ごとに選んだページを320・375・390pxで、トップを320〜1280pxで測る。全ページは`NARROW_ALL=1 pnpm test:e2e e2e/narrow-width.spec.ts --project=chromium`で測る。
+- 段組み: 768px以上では横の目次が出て、本文の幅が画面より256px狭くなる。文字の多い段組みは、画面の幅ではなく本文の幅（`@container`）で列の数を決める。`@container`の`rem`は、サイトの設定の文字サイズに合わせて伸びる（`md:`などの画面の幅の条件は伸びない）ので、文字を「大」にすると列が早めに減る。
+- 検査: `e2e/narrow-width.spec.ts`が、はみ出し方の種類ごとに選んだページを320・375・390pxで、トップを320〜1280pxで測る。文字を「大」にした代表のページと、768pxの段組みでカードから文字が出ないことも見る。全ページは`NARROW_ALL=1 pnpm test:e2e e2e/narrow-width.spec.ts --project=chromium`で測る。
 
 ### 採用: syntax ハイライトの一部トークン色を AA 準拠へ差し替え
 - 理由: `CodeBlock` が使う prism `vsDark` の 3 トークン色（prolog/constant/punctuation）がコード背景 `#1e1e2e` で AA 未達だった。該当色のみ派生テーマで差し替え（色相は維持、他は不変）。

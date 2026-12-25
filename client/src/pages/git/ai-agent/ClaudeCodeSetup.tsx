@@ -69,7 +69,7 @@ export default function ClaudeCodeSetup() {
         {/* ステップ1: Anthropic アカウント作成 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Anthropicアカウントを作成する</h3>
@@ -81,7 +81,7 @@ export default function ClaudeCodeSetup() {
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 a
               </div>
               <div>
@@ -102,7 +102,7 @@ export default function ClaudeCodeSetup() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 b
               </div>
               <div>
@@ -115,7 +115,7 @@ export default function ClaudeCodeSetup() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 c
               </div>
               <div>
@@ -141,7 +141,7 @@ export default function ClaudeCodeSetup() {
         {/* ステップ2: Node.js の確認 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">npmで入れる場合はNode.jsを確認する</h3>
@@ -180,7 +180,7 @@ node --version
         {/* ステップ3: Claude Code インストール */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Claude Codeをインストールする</h3>
@@ -243,7 +243,7 @@ claude --version`}
         {/* ステップ4: 初回認証 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">初回認証（ログイン）</h3>
@@ -262,7 +262,7 @@ claude`}
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 a
               </div>
               <div>
@@ -274,7 +274,7 @@ claude`}
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 b
               </div>
               <div>
@@ -286,7 +286,7 @@ claude`}
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 c
               </div>
               <div>
@@ -309,7 +309,7 @@ claude`}
         {/* ステップ5: Hello World */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               5
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Hello World - 最初の対話</h3>
@@ -393,7 +393,7 @@ claude`}
               ].map((item, index) => (
                 <div key={index} className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span className="text-foreground">{item}</span>
+                  <span className="min-w-0 text-foreground">{item}</span>
                 </div>
               ))}
             </div>

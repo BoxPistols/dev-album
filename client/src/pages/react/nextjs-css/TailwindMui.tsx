@@ -506,10 +506,10 @@ export function DashboardContent({ stats }: { stats: Stats }) {
           </section>
 
           {/* セクション 5: Tailwind vs MUI 比較 */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">Tailwind CSS vs MUI：どちらを選ぶ？</h2>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <h3 className="font-bold text-foreground mb-3">Tailwind CSS が向いている場合</h3>
                 <ul className="space-y-2 text-sm text-foreground/80">

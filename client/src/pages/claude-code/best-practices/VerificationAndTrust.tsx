@@ -113,7 +113,7 @@ export default function VerificationAndTrust() {
                   <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[120px] sm:shrink-0">
                     {item.level}
                   </code>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="min-w-0 text-sm text-muted-foreground">
                     {item.how}
                   </span>
                 </div>

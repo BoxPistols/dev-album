@@ -59,13 +59,13 @@ export default function DesignCodeSync() {
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 shrink-0 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
                     F
                   </div>
                   <span className="text-lg font-bold text-foreground">
                     &#8594;
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 shrink-0 rounded-lg bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 flex items-center justify-center font-bold text-sm">
                     C
                   </div>
                 </div>
@@ -95,13 +95,13 @@ export default function DesignCodeSync() {
 
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 shrink-0 rounded-lg bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 flex items-center justify-center font-bold text-sm">
                     C
                   </div>
                   <span className="text-lg font-bold text-foreground">
                     &#8594;
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 shrink-0 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
                     F
                   </div>
                 </div>
@@ -819,7 +819,7 @@ generate_figma_design({
               </h3>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
                     1
                   </div>
                   <span className="text-foreground/80">
@@ -830,7 +830,7 @@ generate_figma_design({
                   <span className="text-muted-foreground">&#8595;</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-violet-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-violet-500 text-white flex items-center justify-center font-bold text-xs">
                     2
                   </div>
                   <span className="text-foreground/80">
@@ -841,7 +841,7 @@ generate_figma_design({
                   <span className="text-muted-foreground">&#8595;</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-amber-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-amber-500 text-white flex items-center justify-center font-bold text-xs">
                     3
                   </div>
                   <span className="text-foreground/80">
@@ -852,7 +852,7 @@ generate_figma_design({
                   <span className="text-muted-foreground">&#8595;</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-green-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-green-500 text-white flex items-center justify-center font-bold text-xs">
                     4
                   </div>
                   <span className="text-foreground/80">
@@ -863,10 +863,10 @@ generate_figma_design({
                   <span className="text-muted-foreground">&#8595;</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-red-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-red-500 text-white flex items-center justify-center font-bold text-xs">
                     5
                   </div>
-                  <span className="text-foreground/80">
+                  <span className="min-w-0 text-foreground/80">
                     ビジュアルリグレッションテストの結果を PR にコメント
                   </span>
                 </div>
@@ -1132,7 +1132,7 @@ jobs:
             <div className="space-y-4 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded bg-green-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-green-500 text-white flex items-center justify-center font-bold text-xs">
                     1
                   </div>
                   <h4 className="font-bold text-foreground">
@@ -1147,7 +1147,7 @@ jobs:
               </div>
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
                     2
                   </div>
                   <h4 className="font-bold text-foreground">
@@ -1162,7 +1162,7 @@ jobs:
               </div>
               <div className="rounded-lg border border-border p-5">
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded bg-violet-500 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-6 h-6 shrink-0 rounded bg-violet-500 text-white flex items-center justify-center font-bold text-xs">
                     3
                   </div>
                   <h4 className="font-bold text-foreground">

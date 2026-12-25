@@ -113,7 +113,7 @@ function FormControls({
           <div key={field.name} className="space-y-1">
             <label
               htmlFor={id}
-              className="flex items-center gap-2 text-xs text-muted-foreground"
+              className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
             >
               <span className="font-medium text-foreground">
                 {field.label || field.name}

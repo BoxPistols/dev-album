@@ -70,7 +70,7 @@ export default function ClaudeCodeBasics() {
         {/* ステップ1: リポジトリに移動して Claude Code を起動 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">リポジトリに移動してClaude Codeを起動する</h3>
@@ -125,7 +125,7 @@ claude`}
         {/* ステップ2: リポジトリの状態を確認する */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">リポジトリの状態を確認してもらう</h3>
@@ -163,7 +163,7 @@ claude`}
         {/* ステップ3: 最新の状態を取得する（fetch / pull） */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">最新の状態を取得する（fetch / pull）</h3>
@@ -221,7 +221,7 @@ claude`}
         {/* ステップ4: 画面で確認する */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">画面で確認する</h3>
@@ -277,7 +277,7 @@ pnpm dev`}
         {/* ステップ5: よく使う操作まとめ */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               5
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">よく使うClaude Code操作まとめ</h3>

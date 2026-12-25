@@ -214,7 +214,7 @@ export default function PersonaJourney() {
           </section>
 
           {/* ペルソナとは */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
               <User className="text-primary" />
               ペルソナとは
@@ -226,7 +226,7 @@ export default function PersonaJourney() {
             </p>
 
             {/* 良いペルソナの要素 */}
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+            <div className="grid grid-cols-1 @[23rem]:grid-cols-2 md:@xl:grid-cols-3 gap-3 mb-8">
               {[
                 { icon: <User className="w-4 h-4" />, label: "名前・写真" },
                 { icon: <MapPin className="w-4 h-4" />, label: "属性・背景" },

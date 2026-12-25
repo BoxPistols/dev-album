@@ -458,7 +458,9 @@ export default function AiCollaborationWithTokens() {
                 </div>
                 <div className="flex-1 rounded-xl border border-border bg-card p-5">
                   <h3 className="font-bold text-foreground mb-2">
-                    よく使う部品 5 個をコンポーネント化する
+                    よく使う部品5個をコンポーネント
+                    <wbr />
+                    化する
                   </h3>
                   <p className="text-sm text-foreground/80 leading-relaxed">
                     ボタン・入力欄・カードなど、登場頻度の高い部品から

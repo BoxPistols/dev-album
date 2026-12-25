@@ -318,13 +318,13 @@ export default function Home() {
 
       {/* このガイドの使い方 */}
       <div className="max-w-4xl mx-auto px-4 md:px-8 pt-16 pb-8">
-        <section>
+        <section className="@container">
           <h2 className="text-3xl font-bold text-foreground mb-8 section-accent">このガイドの使い方</h2>
 
           {/* ライブエディタの使い方（フル幅） */}
           <div className="rounded-xl border border-border bg-card p-6 card-hover mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Code2 size={20} className="text-primary" />
               </div>
               <h3 className="text-lg font-bold text-foreground">ライブエディタの使い方</h3>
@@ -392,7 +392,7 @@ export default function Home() {
           {/* コーディングチャレンジの使い方（フル幅） */}
           <div className="rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10 p-6 card-hover mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
                 <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400" />
               </div>
               <h3 className="text-lg font-bold text-foreground">コーディングチャレンジの使い方</h3>
@@ -401,33 +401,33 @@ export default function Home() {
               各ページにある<strong className="text-foreground">緑色のエリア</strong>がコーディングチャレンジです。お題に沿ってコードを書き、採点やヒントを活用しながら学習を進められます。
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div className="grid grid-cols-1 sm:@xl:grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <div className="flex items-start gap-2.5">
                 <div className="px-2 py-0.5 rounded bg-emerald-700 text-white text-xs font-medium shrink-0 mt-0.5">チェック</div>
-                <span className="text-muted-foreground">コードを採点します。キーワードベースの緩い判定で、完全一致でなくても正解になります</span>
+                <span className="min-w-0 text-muted-foreground">コードを採点します。キーワードベースの緩い判定で、完全一致でなくても正解になります</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-medium shrink-0 mt-0.5">
                   <Lightbulb size={10} />ヒント
                 </div>
-                <span className="text-muted-foreground">手がかりを1つずつ表示します。複数あるときは「次のヒント」で順に進みます</span>
+                <span className="min-w-0 text-muted-foreground">手がかりを1つずつ表示します。複数あるときは「次のヒント」で順に進みます</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-border text-muted-foreground text-xs font-medium shrink-0 mt-0.5">
                   <Eye size={10} />模範解答
                 </div>
-                <span className="text-muted-foreground">模範解答のコードを表示/非表示できます。自分のコードと見比べて学習しましょう</span>
+                <span className="min-w-0 text-muted-foreground">模範解答のコードを表示/非表示できます。自分のコードと見比べて学習しましょう</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-1 px-2 py-0.5 rounded text-muted-foreground text-xs font-medium shrink-0 mt-0.5">
                   <RotateCcw size={10} />リセット
                 </div>
-                <span className="text-muted-foreground">コードを初期状態に戻します。採点結果やヒント表示もリセットされます</span>
+                <span className="min-w-0 text-muted-foreground">コードを初期状態に戻します。採点結果やヒント表示もリセットされます</span>
               </div>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
             <div className="rounded-xl border border-border bg-card p-6 card-hover">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
@@ -485,9 +485,9 @@ export default function Home() {
 
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-16">
         {/* 対象読者 */}
-        <section className="mb-20">
+        <section className="@container mb-20">
           <h2 className="text-3xl font-bold text-foreground mb-8">このマニュアルについて</h2>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-6">
             <div className="rounded-xl border border-border bg-card p-6 card-hover">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
                 <Palette size={20} className="text-primary" />
@@ -653,14 +653,14 @@ function CurriculumPart({ partLabel, partTitle, partColor, items }: {
   items: typeof curriculumPart1;
 }) {
   return (
-    <div className="mb-12">
+    <div className="@container mb-12">
       <div className="flex items-center gap-3 mb-6">
         <div className={`px-3 py-1 text-sm font-bold rounded-full ${partColor}`}>
           {partLabel}
         </div>
         <h3 className="text-xl font-bold text-foreground">{partTitle}</h3>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:@xl:grid-cols-2 gap-4">
         {items.map((section) => (
           <div
             key={section.title}

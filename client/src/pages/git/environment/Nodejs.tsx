@@ -57,7 +57,7 @@ export default function NodejsInstall() {
 
             <div className="bg-secondary/5 border-l-4 border-secondary p-6 rounded-r-lg">
               <h3 className="font-semibold text-foreground mb-3">Node.js に含まれるもの</h3>
-              <ul className="space-y-2 text-muted-foreground">
+              <ul className="space-y-2 text-muted-foreground wrap-anywhere">
                 <li className="flex gap-3">
                   <span className="text-primary font-bold">✓</span>
                   <span>Node.js - JavaScript の実行環境</span>

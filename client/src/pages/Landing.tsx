@@ -407,14 +407,14 @@ export default function Landing() {
 
       {/* ═══ Manual Cards ═══ */}
       <section id="manuals" className="scroll-mt-8">
-        <div className="max-w-5xl mx-auto px-6 py-16 md:py-20">
+        <div className="@container max-w-5xl mx-auto px-6 py-16 md:py-20">
           <p className="text-xs font-mono tracking-[0.15em] uppercase text-muted-foreground mb-2">
             Manuals
           </p>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-10">
             {manuals.length} のマニュアル
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:@md:grid-cols-2 gap-4">
             {manuals.map((m, i) => {
               const pageCount = getManualPages(m.id).length;
               const details = manualDetails[m.id];

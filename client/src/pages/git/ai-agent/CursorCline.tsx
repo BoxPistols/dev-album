@@ -70,7 +70,7 @@ export default function CursorCline() {
         {/* ステップ1: Cursor 確認 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Cursorを準備する</h3>
@@ -91,7 +91,7 @@ export default function CursorCline() {
         {/* ステップ2: Cursor で AI を使ってみる */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">CursorでAIを使ってみる</h3>
@@ -173,7 +173,7 @@ export default function CursorCline() {
         {/* ステップ3: Cline インストール */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">ClineをVS Codeにインストールする</h3>
@@ -184,7 +184,7 @@ export default function CursorCline() {
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 a
               </div>
               <div>
@@ -200,7 +200,7 @@ export default function CursorCline() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 b
               </div>
               <div>
@@ -212,7 +212,7 @@ export default function CursorCline() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 c
               </div>
               <div>
@@ -239,7 +239,7 @@ export default function CursorCline() {
         {/* ステップ4: Cline を使ってみる */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
             <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Clineを使ってみる</h3>

@@ -73,7 +73,7 @@ export default function AIAgentOverview() {
           <div className="space-y-4">
             <div className="bg-card border border-border rounded-lg p-6">
               <div className="flex items-center gap-4 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Terminal className="w-5 h-5 text-primary" />
                 </div>
                 <div>
@@ -94,7 +94,7 @@ export default function AIAgentOverview() {
 
             <div className="bg-card border border-border rounded-lg p-6">
               <div className="flex items-center gap-4 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Code className="w-5 h-5 text-primary" />
                 </div>
                 <div>
@@ -114,7 +114,7 @@ export default function AIAgentOverview() {
 
             <div className="bg-card border border-border rounded-lg p-6">
               <div className="flex items-center gap-4 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Layers className="w-5 h-5 text-primary" />
                 </div>
                 <div>
@@ -203,7 +203,7 @@ export default function AIAgentOverview() {
               {[
                 {
                   step: 'STEP 1',
-                  title: 'Claude Code を導入する（メインツール）',
+                  title: <>Claude Codeを導入する<wbr />（メイン<wbr />ツール）</>,
                   desc: 'ターミナルから AI と対話でき、Git 操作もまとめて任せられる。',
                   link: '/ai-agent/claude-code-setup',
                 },

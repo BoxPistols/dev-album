@@ -701,7 +701,7 @@ print(f"エンジニア: {engineers}")`}
           </section>
 
           {/* ===== ユースケース対応表 ===== */}
-          <section>
+          <section className="@container">
             <h2 className="text-3xl font-bold text-foreground mb-6">
               ユースケースと ML タスクの対応
             </h2>
@@ -711,7 +711,7 @@ print(f"エンジニア: {engineers}")`}
               次の STEP 以降で ML の各工程を支える基盤になります。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4">
               <div className="rounded-xl border border-border bg-card p-5 hover:shadow-sm transition-shadow duration-150">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -719,7 +719,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">データ集計</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">Pandas groupby / agg</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">特徴量エンジニアリング</span>
@@ -736,7 +736,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">API 連携</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">requests + JSON</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">モデル API の呼び出し</span>
@@ -753,7 +753,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">テキスト前処理</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">re + 文字列操作</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">NLP / LLM 入力整形</span>
@@ -770,7 +770,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">画像処理</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">Pillow + pathlib</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">CNN のデータセット準備</span>
@@ -787,7 +787,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">設定管理</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">JSON / YAML</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">実験パラメータ管理</span>
@@ -804,7 +804,7 @@ print(f"エンジニア: {engineers}")`}
                   </div>
                   <h4 className="font-bold text-foreground">スクレイピング</h4>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-muted-foreground">BeautifulSoup</span>
                   <span className="text-primary">&#8594;</span>
                   <span className="font-medium text-foreground">訓練データの収集</span>

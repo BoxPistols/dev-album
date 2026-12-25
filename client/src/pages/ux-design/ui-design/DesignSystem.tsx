@@ -422,7 +422,7 @@ export default function DesignSystem() {
                   <span className="text-sm font-bold" style={{ color: 'var(--background)' }}>2</span>
                 </div>
                 <div className="flex-1 rounded-xl border border-border bg-card p-5">
-                  <h3 className="font-bold text-foreground mb-2">テキストスタイル定義</h3>
+                  <h3 className="font-bold text-foreground mb-2">テキスト<wbr />スタイル定義</h3>
                   <p className="text-sm text-foreground/80 leading-relaxed">
                     Heading 1 ~ 6、Body、Caption、Overline などのテキストスタイルを作成。
                     フォントファミリー、サイズ、ウェイト、行間をセットで登録する。

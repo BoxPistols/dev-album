@@ -115,7 +115,7 @@ export default function Home() {
 
       {/* このガイドの使い方 */}
       <section className="py-16 px-4 md:px-8 bg-card">
-        <div className="max-w-5xl mx-auto">
+        <div className="@container max-w-5xl mx-auto">
           <h2 className="text-3xl font-sans font-bold text-center text-foreground mb-12">
             このガイドの使い方
           </h2>
@@ -123,11 +123,13 @@ export default function Home() {
           {/* コーディングチャレンジ（フル幅カード） */}
           <div className="bg-background border border-border rounded-xl p-6 md:p-8 hover:shadow-md transition-shadow mb-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+              <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                 <Code className="w-5 h-5" />
               </div>
               <h3 className="text-lg font-semibold text-foreground">
-                コーディングチャレンジ（インタラクティブエディタ）の使い方
+                コーディングチャレンジ（インタラクティブ
+                <wbr />
+                エディタ）の使い方
               </h3>
             </div>
 
@@ -192,15 +194,17 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
             <div className="bg-background border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                   <Keyboard className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground">
-                  キーボードショートカット
+                <h3 className="min-w-0 text-lg font-semibold text-foreground">
+                  キーボード
+                  <wbr />
+                  ショートカット
                 </h3>
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -234,7 +238,7 @@ export default function Home() {
             {/* キーワード検索 */}
             <div className="bg-background border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                   <Search className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
@@ -255,7 +259,7 @@ export default function Home() {
             {/* 画面設定 */}
             <div className="bg-background border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-accent/10 text-accent">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-accent/10 text-accent">
                   <Monitor className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
@@ -282,7 +286,7 @@ export default function Home() {
               <div key={step.number} className="relative group">
                 <div className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-shadow">
                   <div className="flex items-start justify-between mb-4">
-                    <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-primary flex items-center justify-center">
                       <span className="text-primary-foreground font-sans font-bold text-lg">
                         {step.number}
                       </span>
@@ -340,14 +344,19 @@ export default function Home() {
               キーボードショートカット
             </h2>
           </div>
-          <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div
+            className="bg-card border border-border rounded-xl overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="キーボードショートカット"
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-6 py-3 font-semibold text-foreground">
+                  <th className="text-left px-4 py-3 sm:px-6 font-semibold text-foreground">
                     キー
                   </th>
-                  <th className="text-left px-6 py-3 font-semibold text-foreground">
+                  <th className="text-left px-4 py-3 sm:px-6 font-semibold text-foreground">
                     動作
                   </th>
                 </tr>
@@ -355,12 +364,12 @@ export default function Home() {
               <tbody>
                 {shortcuts.map((s, i) => (
                   <tr key={i} className="border-b border-border last:border-b-0">
-                    <td className="px-6 py-3">
+                    <td className="px-4 py-3 sm:px-6">
                       <kbd className="inline-flex items-center px-2 py-1 rounded bg-muted border border-border text-xs font-mono font-medium text-foreground">
                         {s.keys}
                       </kbd>
                     </td>
-                    <td className="px-6 py-3 text-muted-foreground">
+                    <td className="px-4 py-3 sm:px-6 text-muted-foreground">
                       {s.description}
                     </td>
                   </tr>

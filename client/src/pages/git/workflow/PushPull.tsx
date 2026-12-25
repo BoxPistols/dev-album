@@ -211,7 +211,11 @@ export default function PushPull() {
                   1
                 </div>
                 <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
-                  GitHub 上でファイルを編集（シミュレーション）
+                  GitHub上でファイルを編集
+                  <wbr />
+                  （シミュレー
+                  <wbr />
+                  ション）
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">

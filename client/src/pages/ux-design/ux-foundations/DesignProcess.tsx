@@ -229,7 +229,7 @@ export default function DesignProcess() {
           </section>
 
           {/* ウォーターフォール vs アジャイル UX */}
-          <section>
+          <section className="@container">
             <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
               <RefreshCw className="text-primary" />
               ウォーターフォール vs アジャイル UX
@@ -239,15 +239,15 @@ export default function DesignProcess() {
               ウォーターフォール型とアジャイル型では、UX 活動のタイミングと粒度が異なる。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4 mb-6">
               {/* ウォーターフォール */}
               <div className="rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-muted flex items-center justify-center">
                     <ArrowRight size={20} className="text-muted-foreground" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-foreground">ウォーターフォール型</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-foreground">ウォーター<wbr />フォール型</h3>
                     <p className="text-sm text-muted-foreground">直線的プロセス</p>
                   </div>
                 </div>

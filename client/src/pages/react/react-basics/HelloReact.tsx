@@ -705,7 +705,7 @@ export default App`}
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">このステップのまとめ</h2>
             <div className="rounded-xl border border-border bg-card p-6">
-              <ul className="space-y-3 text-sm text-muted-foreground">
+              <ul className="space-y-3 text-sm wrap-anywhere text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <span className="text-primary font-bold mt-0.5">&#10003;</span>
                   <span>React は Facebook が開発した <strong>コンポーネント指向</strong> の UI ライブラリである</span>

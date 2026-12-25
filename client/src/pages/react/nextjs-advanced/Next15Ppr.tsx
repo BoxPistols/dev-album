@@ -41,7 +41,7 @@ export default function Next15Ppr() {
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: PPR とは */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">PPR（Partial Pre-rendering）とは</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               Partial Pre-rendering は、ビルド時に生成できる静的な「シェル」と、
@@ -51,7 +51,7 @@ export default function Next15Ppr() {
 
             <h3 className="text-lg font-semibold text-foreground mb-3">従来のレンダリング方式との比較</h3>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <h4 className="font-bold text-foreground mb-3">従来の方式</h4>
                 <div className="space-y-3 text-sm text-foreground/80">
@@ -736,7 +736,7 @@ export async function addProduct(formData: FormData) {
           </section>
 
           {/* セクション 6: Next.js 16 の主な変更点 */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">Next.js 16 の主な変更点</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               Next.js 16 は 2025 年 10 月 21 日にリリース済みです。公式ブログが主な変更点として挙げているのは、
@@ -747,7 +747,7 @@ export async function addProduct(formData: FormData) {
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">refresh</code>）、React 19.2 への対応です。
             </p>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2 mb-6">
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-5">
                 <h3 className="font-bold text-foreground mb-3">React Compiler が stable に昇格</h3>
                 <div className="space-y-2 text-sm text-foreground/80">

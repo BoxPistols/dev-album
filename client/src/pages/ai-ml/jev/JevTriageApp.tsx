@@ -655,10 +655,10 @@ export default function Home() {
                         return (
                           <li
                             key={r.text}
-                            className="flex items-baseline justify-between gap-3 text-sm"
+                            className="flex flex-col gap-x-3 text-sm sm:flex-row sm:items-baseline sm:justify-between"
                           >
                             <span className="text-foreground">{r.text}</span>
-                            <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
+                            <span className="font-mono tabular-nums text-muted-foreground sm:shrink-0">
                               {r.noul.toFixed(2)}
                               <span className="ml-2 font-sans font-medium text-primary">
                                 {b}
@@ -667,11 +667,11 @@ export default function Home() {
                           </li>
                         );
                       })}
-                      <li className="flex items-baseline justify-between gap-3 text-sm">
+                      <li className="flex flex-col gap-x-3 text-sm sm:flex-row sm:items-baseline sm:justify-between">
                         <span className="text-foreground">
                           料金の質問、急がない不具合、宛名の変更など7件
                         </span>
-                        <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
+                        <span className="font-mono tabular-nums text-muted-foreground sm:shrink-0">
                           0.05〜0.15
                           <span className="ml-2 font-sans font-medium text-primary">
                             {restSplit ? "帯をまたぐ" : restBucket}

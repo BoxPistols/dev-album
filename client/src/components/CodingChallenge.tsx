@@ -385,14 +385,16 @@ export default function CodingChallenge({
     <div className="rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 my-6">
       {/* ヘッダー */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
+        <div className="w-8 h-8 shrink-0 rounded-lg bg-emerald-500 flex items-center justify-center">
           <Code2 className="text-white" size={16} />
         </div>
-        <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
-          コーディングチャレンジ
+        <span className="min-w-0 text-sm font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+          コーディング
+          <wbr />
+          チャレンジ
         </span>
         {solved && (
-          <span className="ml-auto inline-flex items-center gap-1 rounded bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-xs font-semibold text-green-800 dark:text-green-300">
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-xs font-semibold text-green-800 dark:text-green-300">
             <CheckCircle2 size={14} aria-hidden="true" />
             解答済み
           </span>
