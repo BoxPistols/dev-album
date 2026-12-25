@@ -17,7 +17,7 @@ runs:
     # ランナーのイメージが新しくなったら、前のイメージの分から始めて、足りないものだけを取る
     - name: パッケージのキャッシュを戻す
       id: apt
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: ~/.cache/playwright-apt
         key: playwright-apt-${{ steps.image.outputs.os }}-${{ steps.image.outputs.version }}
@@ -31,7 +31,7 @@ runs:
     # 並んだジョブが同時に保存しようとしたときは、先の1つだけが残る
     - name: パッケージのキャッシュを残す
       if: steps.apt.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: ~/.cache/playwright-apt
         key: ${{ steps.apt.outputs.cache-primary-key }}
