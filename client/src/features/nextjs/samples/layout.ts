@@ -256,9 +256,13 @@ export function Nav() {
 }
 `;
 
+/** 印の決め方に関わらない所。コメント、`console.log(…)`、画面に出すだけの`{pathname}`、`useEffect`などの`[pathname]` */
+const UNRELATED =
+  /\/\*[\s\S]*?\*\/|\/\/.*|\bconsole\.\w+\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[^=$]\{\s*pathname\s*\}|,\s*\[\s*pathname\s*\]/g;
+
 /** はじめのコードと同じく、URLが同じかどうかだけで印を決めているか。空白や`;`、左右の違いは見ない。pathnameをほかでも使えば、比べ方を足している */
 function comparesOnly(code = ""): boolean {
-  const written = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+  const written = code.replace(UNRELATED, "");
   const uses = written.match(/\bpathname\b/g)?.length ?? 0;
   const equal = /(?:pathname===?href|href===?pathname)(?!\|\||&&)/.test(written.replace(/[\s();]/g, ""));
   return equal && uses <= 2 && !written.includes("useSelectedLayoutSegment");

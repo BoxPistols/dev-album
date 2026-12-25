@@ -1021,6 +1021,8 @@ export function startServer(
   }
 
   function setProject(next: ProjectConfig): void {
+    // 学習者の書いた設定のファイルが終わらなくても届くように、読む前に知らせる
+    post({ type: "reading" });
     config = next;
     env = readEnv(next.modules, next.mode);
     problemsTold.clear();
