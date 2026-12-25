@@ -163,6 +163,24 @@ describe("設定の知らせを待つ間に、別の画面へ移ったとき", (
     expect(state()).toMatchObject({ url: "/c", canGoBack: true, canGoForward: false });
   });
 
+  it.each([
+    ["リダイレクト", { status: 307, contentType: "text/html", location: "/login" }],
+    ["ページ", { status: 404, contentType: "text/html" }],
+  ])("「戻る」を押したあとに、開きかけていた画面の返事（%s）が届いても、戻った先の履歴と結果に混ぜない", (_, reply) => {
+    const { session, servers, opened, state } = start();
+    servers[0].receive(CONFIGURED);
+    session.open("/b");
+    const id = opened[1].document;
+    session.setFiles(fixed);
+    session.back();
+    const { status, visits } = state();
+    servers[0].receive({ type: "head", head: { id, headers: {}, cookies: [], ...reply } });
+    expect(state()).toMatchObject({ url: "/", status, visits });
+    servers[0].receive(CONFIGURED);
+    session.forward();
+    expect(opened.map(({ url }) => url)).toEqual(["/", "/b", "/", "/b"]);
+  });
+
   it("読み込み直した画面をまたいで「戻る」を2回押しても、続けて書き換えても、履歴は消えない", () => {
     const { session, servers, opened, state } = start();
     servers[0].receive(CONFIGURED);
