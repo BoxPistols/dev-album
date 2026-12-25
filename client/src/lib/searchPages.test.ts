@@ -267,6 +267,23 @@ describe("講座名での検索", () => {
     },
   );
 
+  // 2つ目は、講座名を抜いた残りの語だけだと、別の言葉の途中（「スキーマ」の「キー」）やほかの「〜とは」に当たる
+  it.each([
+    ["API", "キー"],
+    ["React", "とは"],
+    ["React", "Query"],
+  ])(
+    "「%s」と「%s」をつないだ言い方を持つページを、先頭に並べる",
+    (...words) => {
+      const phrase = words.join("").toLowerCase();
+      const [first] = searchSite(words.join(" "));
+      const texts = [first.page.title, ...searchIndex[first.page.path]];
+      expect(
+        texts.map((text) => text.replace(/\s/g, "").toLowerCase()),
+      ).toContainEqual(expect.stringContaining(phrase));
+    },
+  );
+
   it("講座名だけで当たったページは、ページの先頭へつなぐ", () => {
     const hits = searchSite("Claude Code & 開発環境");
     expect(hits[0].matchedKeywords).toEqual([]);

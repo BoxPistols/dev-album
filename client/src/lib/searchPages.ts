@@ -10,9 +10,10 @@ const IN_TITLE = 0;
 const IN_KEYWORD = 1;
 const IN_MANUAL_NAME = 2;
 
-/** 題名の一致より上に並べるページ。講座名だけの入力での講座の最初のページと、入力の全体が題名と同じページ */
-const MANUAL_TOP = -2;
-const WHOLE_TITLE = -1;
+/** 題名の一致より上に並べるページ。講座名だけの入力での講座の最初のページ、入力の全体が題名と同じページ、入力の語を続けた言い方を持つページ */
+const MANUAL_TOP = -3;
+const WHOLE_TITLE = -2;
+const IN_PHRASE = -1;
 
 /** 語と語をつなぐ記号だけの語。「:=」や「?」はコードの検索に使うので含めない */
 const SEPARATOR_WORD = /^[/&・—–-]+$/;
@@ -102,6 +103,8 @@ export function searchPages<T extends PageInfo>(
   const words = tokenizeQuery(query);
   if (words.length === 0) return [];
   const namedManuals = findNamedManuals(manuals, words);
+  // 「API」と「キー」を別々に探すと「スキーマ」にも当たるので、続けた形でも比べる
+  const phrase = words.length > 1 ? words.join("") : null;
 
   const hits = pagesToSearch.flatMap((page) => {
     const title = normalizeText(page.title);
@@ -133,6 +136,11 @@ export function searchPages<T extends PageInfo>(
       manual?.isWholeQuery === true && page.path === `/${page.manualId}`;
     const isWholeTitle =
       tokenizeQuery(page.title).join(" ") === words.join(" ");
+    const hasPhrase =
+      phrase !== null &&
+      [title, ...keywordTexts].some((text) =>
+        text.replace(/\s/g, "").includes(phrase),
+      );
     // 講座名だけで見つけたページは先頭から読めるように、リンク先に#を付けない
     const linkWords =
       isManualTop || worst === IN_MANUAL_NAME
@@ -141,10 +149,13 @@ export function searchPages<T extends PageInfo>(
     const matchedKeywords = keywords.filter((_, i) =>
       linkWords.some((w) => keywordTexts[i].includes(w)),
     );
+    let rank = hasPhrase ? IN_PHRASE : worst;
+    if (isWholeTitle) rank = WHOLE_TITLE;
+    if (isManualTop) rank = MANUAL_TOP;
     return [
       {
         hit: { page, matchedKeywords },
-        rank: isManualTop ? MANUAL_TOP : isWholeTitle ? WHOLE_TITLE : worst,
+        rank,
         isNamed: manual !== undefined,
         total: matches.reduce((sum, { place }) => sum + place, 0),
       },
