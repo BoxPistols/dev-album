@@ -399,8 +399,8 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     expect(lab?.state().html).toContain("<span>まちの</span>本屋");
     lab?.close();
     const nav = (written: string) => write("components/nav.tsx", LAYOUT_ACTIVE.files["components/nav.tsx"].replace("pathname === href;", written));
-    const same = ["(pathname === href)", "href === pathname;", "pathname === href; // startsWithを使う？ pathname"].map(nav);
-    expect(await doneAfter(LAYOUT_ACTIVE, [{ go: "/about" }, ...same])).toEqual(["", "", "", ""]);
+    const same = ["(pathname === href)", "false || pathname === href;", "href === pathname;", "pathname === href; // startsWithを使う？ pathname"].map(nav);
+    expect(await doneAfter(LAYOUT_ACTIVE, [{ go: "/about" }, ...same])).toEqual(["", "", "", "", ""]);
   });
 
   it.each([
@@ -523,10 +523,13 @@ describe("答えと違う、正しい書き方", () => {
     expect(lab.achieved()).toEqual(new Set(["child", "home"]));
   });
 
-  it("記事かどうかを、`useParams`で先に見る", async () => {
+  it.each([
+    'const isActive = (href === "/blog" && slug !== undefined) || pathname === href;',
+    'const isActive = href === "/blog" && slug !== undefined ? true : pathname === href;',
+  ])("記事かどうかを、`useParams`で先に見る: %s", async (code) => {
     const nav = LAYOUT_ACTIVE.files[NAV].replace("{ usePathname }", "{ useParams, usePathname }")
       .replace("const pathname = usePathname();", "$&\n  const { slug } = useParams();")
-      .replace(FIRST, 'const isActive = (href === "/blog" && slug !== undefined) || pathname === href;');
+      .replace(FIRST, code);
     lab = await openLab(LAYOUT_ACTIVE);
     await lab.run({ edit: { [NAV]: nav } });
     await lab.run({ go: "/blog/spring" });

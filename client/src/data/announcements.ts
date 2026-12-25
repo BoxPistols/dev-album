@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-search-manual-names",
+    date: "2026-12-25",
+    title: "検索に講座名を入れると、その講座のページが出るようにした",
+    description:
+      "サイドバーの検索で、「学び方」「Vue / Nuxt」「ClaudeCode」のような講座名から、その講座のページを探せるようにした。「React Props」のように語を足すとその講座の中を絞り、題名が合うページから順に並べる。",
+    category: "fix",
+    link: "/learning",
+  },
+  {
     id: "2026-12-25-nextjs-lab-back",
     date: "2026-12-25",
     title: "Next.jsの枠で、待っている間に「戻る」を押しても、戻った画面が残るようにした",
