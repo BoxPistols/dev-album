@@ -83,6 +83,8 @@ const CARD_PAGES = [
   "/devflow/devops/dora",
   // 印と横に並ぶ長い語
   "/react/css-basics/css-in-js",
+  // 640pxから2列にする入口のカード
+  "/ux-design",
   // 横に並ぶ流れ図
   "/ux-design/ux-foundations/design-thinking",
 ];
