@@ -126,7 +126,7 @@ open /tmp/report.html
             </p>
             <div className="space-y-4">
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <div className="flex items-baseline gap-3 mb-2">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
                   <h4 className="font-bold text-sm">プロジェクトコマンド</h4>
                   <code className="text-xs text-muted-foreground">.claude/commands/*.md</code>
                 </div>
@@ -139,7 +139,7 @@ open /tmp/report.html
 3. 改善提案をまとめて報告`} language="markdown" />
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <div className="flex items-baseline gap-3 mb-2">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
                   <h4 className="font-bold text-sm">ユーザーコマンド</h4>
                   <code className="text-xs text-muted-foreground">~/.claude/commands/*.md</code>
                 </div>

@@ -149,7 +149,7 @@ gemini`}
 
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   1
                 </div>
                 <div>
@@ -169,7 +169,7 @@ gemini`}
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   2
                 </div>
                 <div>
@@ -181,7 +181,7 @@ gemini`}
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   3
                 </div>
                 <div>
@@ -233,7 +233,7 @@ gemini`}
 
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   1
                 </div>
                 <div>
@@ -253,7 +253,7 @@ gemini`}
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   2
                 </div>
                 <div>
@@ -265,7 +265,7 @@ gemini`}
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                   3
                 </div>
                 <div>
@@ -368,7 +368,7 @@ gemini`}
         </section>
 
         {/* ナビゲーション */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/ai-agent/cursor-cline')}>
             <ChevronLeft size={20} />
             前へ

@@ -195,7 +195,12 @@ export default function Validation() {
               抜け漏れを防げます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="検証する観点の一覧"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted">

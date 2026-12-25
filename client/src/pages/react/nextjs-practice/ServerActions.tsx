@@ -674,12 +674,12 @@ export async function createPost(formData: FormData) {
           </section>
 
           {/* セクション 7: まとめ */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">まとめ</h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2">
               <div className="rounded-lg border border-border p-5">
                 <h3 className="font-bold text-foreground mb-3">Server Actions の特徴</h3>
-                <ul className="space-y-2 text-sm text-foreground/80">
+                <ul className="space-y-2 text-sm wrap-anywhere text-foreground/80">
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">&#9679;</span>
                     <span><code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use server'</code> で定義</span>

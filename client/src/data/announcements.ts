@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-narrow-width",
+    date: "2026-12-25",
+    title: "狭い画面や、文字を「大」にしたときの、ページの横のはみ出しを直した",
+    description:
+      "スマートフォンとタブレットの幅で、ページが横に動いたり、表の右側が切れたりする所を、トップと各マニュアルで直した。設定で文字サイズを「大」にしても横にはみ出さず、Reactの入口などでカードの文字が隣に隠れていた所も読める。OSで動きを減らす設定にしていると図が小さく描かれていたのも、ふだんと同じ大きさにした。",
+    category: "fix",
+    link: "/react",
+  },
+  {
     id: "2026-12-25-security-lab-back",
     date: "2026-12-25",
     title: "セキュリティの演習ページから、「戻る」1回で前のページに戻れるようにした",

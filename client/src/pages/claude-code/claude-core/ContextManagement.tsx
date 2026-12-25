@@ -44,7 +44,7 @@ export default function ContextManagement() {
                 { scope: 'ユーザールール', path: '~/.claude/rules/*.md', desc: '全プロジェクト用の個人ルール。', color: 'text-purple-700 dark:text-purple-300' },
                 { scope: 'プロジェクトローカル', path: './CLAUDE.local.md', desc: '個人のプロジェクト固有設定。.gitignore対象。', color: 'text-emerald-700 dark:text-emerald-400' },
               ].map(item => (
-                <div key={item.path} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                <div key={item.path} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="min-w-[120px]">
                     <span className={`text-xs font-bold ${item.color}`}>{item.scope}</span>
                   </div>

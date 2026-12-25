@@ -159,7 +159,7 @@ export default function Home() {
 
       {/* このガイドの使い方 Section */}
       <section className="py-16 px-4 md:px-8 bg-gradient-to-br from-sky-50/50 to-cyan-50/50 dark:from-sky-950/20 dark:to-cyan-950/20">
-        <div className="max-w-5xl mx-auto">
+        <div className="@container max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-full bg-sky-100 dark:bg-sky-900/40 border border-sky-200 dark:border-sky-700">
               <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
@@ -176,10 +176,10 @@ export default function Home() {
           {/* コーディングチャレンジ（インタラクティブエディタ）の使い方 — 全幅カード */}
           <div className="bg-card border border-border rounded-xl p-6 md:p-8 hover:shadow-md transition-shadow mb-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+              <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                 <Code2 className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-foreground text-lg">コーディングチャレンジ（インタラクティブエディタ）の使い方</h3>
+              <h3 className="font-semibold text-foreground text-lg">コーディングチャレンジ（インタラクティブ<wbr />エディタ）の使い方</h3>
             </div>
 
             {/* エディタ画面の構成 */}
@@ -196,7 +196,7 @@ export default function Home() {
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li className="flex items-start gap-3">
                   <Code2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-medium text-foreground">Markdown プレビュー</span>
                     <span className="mx-1">—</span>
                     <span>Markdown 記法で入力した内容が、即座に HTML に変換されてプレビュー表示されます。</span>
@@ -204,7 +204,7 @@ export default function Home() {
                 </li>
                 <li className="flex items-start gap-3">
                   <Terminal className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-medium text-foreground">ターミナルプレビュー</span>
                     <span className="mx-1">—</span>
                     <span>入力したコマンドがシンタックスハイライト付きで表示されます。</span>
@@ -268,7 +268,7 @@ export default function Home() {
           {/* 練習用の端末の使い方 — 全幅カード */}
           <div className="bg-card border border-border rounded-xl p-6 md:p-8 hover:shadow-md transition-shadow mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
+              <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-primary/10 text-primary">
                 <Terminal className="w-5 h-5" />
               </div>
               <h3 className="font-semibold text-foreground text-lg">練習用の端末の使い方</h3>
@@ -279,14 +279,14 @@ export default function Home() {
           </div>
 
           {/* 3列グリッド: ショートカット・検索・画面設定 */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
             <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400">
                   <Keyboard className="w-5 h-5" />
                 </div>
-                <h3 className="font-semibold text-foreground text-base">キーボードショートカット</h3>
+                <h3 className="min-w-0 font-semibold text-foreground text-base">キーボード<wbr />ショートカット</h3>
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2">
@@ -308,7 +308,7 @@ export default function Home() {
             {/* キーワード検索 */}
             <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400">
                   <Search className="w-5 h-5" />
                 </div>
                 <h3 className="font-semibold text-foreground text-base">キーワード検索</h3>
@@ -332,7 +332,7 @@ export default function Home() {
             {/* 画面設定 */}
             <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400">
+                <div className="flex shrink-0 items-center justify-center h-10 w-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400">
                   <Settings className="w-5 h-5" />
                 </div>
                 <h3 className="font-semibold text-foreground text-base">画面設定</h3>
@@ -443,7 +443,7 @@ export default function Home() {
                 <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
                   {/* Step Number */}
                   <div className="flex items-start justify-between mb-4">
-                    <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-primary flex items-center justify-center">
                       <span className="text-primary-foreground font-sans font-bold text-lg">
                         {step.number}
                       </span>
@@ -507,7 +507,7 @@ export default function Home() {
             {benefits.map((benefit, index) => (
               <div key={index} className="flex gap-4">
                 <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-primary/10 text-primary">
+                  <div className="flex shrink-0 items-center justify-center h-12 w-12 rounded-lg bg-primary/10 text-primary">
                     {benefit.icon}
                   </div>
                 </div>

@@ -112,7 +112,7 @@ Y
 
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     1. リポジトリを作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -131,7 +131,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     2. リポジトリをクローン
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -144,7 +144,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     3. プルリクエストを作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -157,7 +157,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     4. プルリクエストをマージ
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -170,7 +170,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     5. Issue を作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -183,7 +183,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     6. Issue を一覧表示
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -346,7 +346,7 @@ Y
 
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     1. リポジトリを作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -359,7 +359,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     2. リポジトリをクローン
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -372,7 +372,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     3. プルリクエストを作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -385,7 +385,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     4. プルリクエストをマージ
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -398,7 +398,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     5. Issue を作成
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">
@@ -411,7 +411,7 @@ Y
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold text-foreground mb-4">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground mb-4">
                     6. Issue を一覧表示
                   </h3>
                   <p className="text-foreground mb-4 leading-relaxed">

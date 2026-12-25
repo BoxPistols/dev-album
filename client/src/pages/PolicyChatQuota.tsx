@@ -42,7 +42,12 @@ export default function PolicyChatQuota() {
             <Activity size={18} className="text-primary" />
             <h2 className="text-xl font-semibold text-foreground">利用枠</h2>
           </div>
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
+          <div
+            className="rounded-xl border border-border bg-card overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="利用枠の区分と上限"
+          >
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>

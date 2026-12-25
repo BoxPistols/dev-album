@@ -266,52 +266,59 @@ export function summarize(rows: Row[], fields: Record<string, FieldKind>): Summa
                 const splitOk = rows.every((r) => r.splitWarn === r.want);
                 return (
                   <div className="w-full">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="text-left text-muted-foreground">
-                          <th scope="col" className="pb-2 font-medium">
-                            データ
-                          </th>
-                          <th scope="col" className="pb-2 font-medium">
-                            まとめて1問
-                          </th>
-                          <th scope="col" className="pb-2 font-medium">
-                            2問に分けた
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map((r) => (
-                          <tr key={r.name} className="border-t border-border">
-                            <th
-                              scope="row"
-                              className="py-2 pr-3 text-left font-normal text-foreground"
-                            >
-                              {r.name}
-                              <span className="block text-xs text-muted-foreground">
-                                {r.want
-                                  ? "注意書きが要る"
-                                  : "注意書きは要らない"}
-                              </span>
+                    <div
+                      className="overflow-x-auto"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="データごとの、1問で聞いた場合と2問に分けた場合の判定"
+                    >
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="text-left text-muted-foreground">
+                            <th scope="col" className="pb-2 font-medium">
+                              データ
                             </th>
-                            <td className="py-2 pr-3 font-mono tabular-nums text-muted-foreground">
-                              {r.combined.toFixed(2)}
-                              <span className="ml-2 font-sans text-foreground">
-                                {r.combinedWarn ? "出す" : "出さない"}
-                              </span>
-                            </td>
-                            <td className="py-2 font-mono tabular-nums text-muted-foreground">
-                              {Math.max(r.few, r.skew).toFixed(2)}
-                              <span className="ml-2 font-sans text-foreground">
-                                {r.splitWarn
-                                  ? `出す（${r.reason}）`
-                                  : "出さない"}
-                              </span>
-                            </td>
+                            <th scope="col" className="pb-2 font-medium">
+                              まとめて1問
+                            </th>
+                            <th scope="col" className="pb-2 font-medium">
+                              2問に分けた
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {rows.map((r) => (
+                            <tr key={r.name} className="border-t border-border">
+                              <th
+                                scope="row"
+                                className="py-2 pr-3 text-left font-normal text-foreground"
+                              >
+                                {r.name}
+                                <span className="block text-xs text-muted-foreground">
+                                  {r.want
+                                    ? "注意書きが要る"
+                                    : "注意書きは要らない"}
+                                </span>
+                              </th>
+                              <td className="py-2 pr-3 font-mono tabular-nums text-muted-foreground">
+                                {r.combined.toFixed(2)}
+                                <span className="ml-2 font-sans text-foreground">
+                                  {r.combinedWarn ? "出す" : "出さない"}
+                                </span>
+                              </td>
+                              <td className="py-2 font-mono tabular-nums text-muted-foreground">
+                                {Math.max(r.few, r.skew).toFixed(2)}
+                                <span className="ml-2 font-sans text-foreground">
+                                  {r.splitWarn
+                                    ? `出す（${r.reason}）`
+                                    : "出さない"}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                     <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
                       この線での結果: まとめて1問は
                       {combinedOk ? "狙いどおり" : "狙いと違う"}

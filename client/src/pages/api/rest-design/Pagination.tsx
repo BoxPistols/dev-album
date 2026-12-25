@@ -293,7 +293,12 @@ curl "https://api.example.com/v1/users?limit=20&cursor=eyJpZCI6MTAwfQ"`}
               大量データの無限スクロールや安定した順次取得が必要ならカーソルが向きます。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden mb-6">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto mb-6"
+              tabIndex={0}
+              role="region"
+              aria-label="オフセット方式とカーソル方式の比較"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted">

@@ -149,7 +149,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   git log を実行
                 </h3>
               </div>
@@ -184,7 +184,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   より詳しい履歴を表示
                 </h3>
               </div>
@@ -215,7 +215,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   3
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   簡潔な履歴を表示
                 </h3>
               </div>
@@ -262,7 +262,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   ファイルを編集
                 </h3>
               </div>
@@ -287,7 +287,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   git diff を実行
                 </h3>
               </div>
@@ -399,7 +399,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   1
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   GitHub のリポジトリページで Commit 履歴を確認
                 </h3>
               </div>
@@ -420,7 +420,7 @@ export default function HistoryWorkflow() {
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                   2
                 </div>
-                <h3 className="text-2xl font-semibold text-foreground self-center">
+                <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   Commit の詳細を確認
                 </h3>
               </div>
@@ -504,7 +504,7 @@ export default function HistoryWorkflow() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/workflow/push-pull')}>戻る</Button>
           <Button className="gap-2" onClick={() => navigate('/git/workflow/branch')}>
               次へ：ブランチの基本

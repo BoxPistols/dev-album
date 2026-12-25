@@ -16,11 +16,11 @@ export default function WhyNowBox({ title = 'なぜ今、これを学ぶのか�
             <Sparkles className="text-white" size={16} aria-hidden="true" />
           </div>
         </div>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <h3 className="font-bold text-primary mb-2 text-base">{title}</h3>
           <div className="text-sm leading-relaxed text-foreground/80 space-y-2">{children}</div>
           {tags && tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4">
+            <div className="flex flex-wrap gap-2 mt-4 wrap-anywhere">
               {tags.map((tag) => (
                 <span
                   key={tag}

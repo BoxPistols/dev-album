@@ -41,7 +41,7 @@ export default function WhatIsUx() {
 
         <div className="space-y-12 mt-8">
           {/* UX vs UI の比較 */}
-          <section>
+          <section className="@container">
             <h2 className="text-3xl font-bold mb-6">UX と UI の違い</h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
               UX と UI は混同されやすいが、対象とする範囲が異なる。
@@ -52,11 +52,11 @@ export default function WhatIsUx() {
               <TwoFormsLab />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4">
               {/* UX カード */}
               <div className="rounded-xl border border-border bg-card p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
                     <Users size={20} className="text-primary" />
                   </div>
                   <div>
@@ -87,7 +87,7 @@ export default function WhatIsUx() {
               {/* UI カード */}
               <div className="rounded-xl border border-border bg-card p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
                     <Monitor size={20} className="text-primary" />
                   </div>
                   <div>
@@ -219,13 +219,13 @@ export default function WhatIsUx() {
           </section>
 
           {/* 良い UX の具体例 */}
-          <section>
+          <section className="@container">
             <h2 className="text-3xl font-bold mb-6">良い UX の具体例</h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
               予約サイトを例に、UX の改善前と改善後を比較する。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4">
               {/* Before */}
               <div className="rounded-xl border-2 border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-950/10 p-5">
                 <p className="text-xs font-bold text-red-700 dark:text-red-300 uppercase tracking-wider mb-3">

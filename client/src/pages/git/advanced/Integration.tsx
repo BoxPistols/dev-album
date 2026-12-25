@@ -111,11 +111,13 @@ npm --version`}
           {/* Step 1 */}
           <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                 1
               </div>
-              <h3 className="text-2xl font-semibold text-foreground">
-                プロジェクトフォルダを作成
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
+                プロジェクト
+                <wbr />
+                フォルダを作成
               </h3>
             </div>
             <p className="text-lg text-muted-foreground leading-relaxed">
@@ -132,10 +134,10 @@ cd my-first-project`}
           {/* Step 2 */}
           <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                 2
               </div>
-              <h3 className="text-2xl font-semibold text-foreground">
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                 Git リポジトリを初期化
               </h3>
             </div>
@@ -155,10 +157,10 @@ cd my-first-project`}
           {/* Step 3 */}
           <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                 3
               </div>
-              <h3 className="text-2xl font-semibold text-foreground">
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                 最初のファイルを作成
               </h3>
             </div>
@@ -176,10 +178,10 @@ echo "# My First Project" > README.md`}
           {/* Step 4 */}
           <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                 4
               </div>
-              <h3 className="text-2xl font-semibold text-foreground">
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                 VSCode で開く
               </h3>
             </div>
@@ -199,10 +201,10 @@ echo "# My First Project" > README.md`}
           {/* Step 5 */}
           <div className="bg-card border border-border rounded-lg p-8 space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
                 5
               </div>
-              <h3 className="text-2xl font-semibold text-foreground">
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">
                 Git で管理する
               </h3>
             </div>

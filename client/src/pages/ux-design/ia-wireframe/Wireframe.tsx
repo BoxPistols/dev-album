@@ -272,7 +272,7 @@ export default function Wireframe() {
           </section>
 
           {/* 含めるもの / 含めないもの */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">
               ワイヤーフレームに含めるもの / 含めないもの
             </h2>
@@ -281,7 +281,7 @@ export default function Wireframe() {
               含める要素と含めない要素を明確にしておくと、目的がぶれにくくなります。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4">
               <div className="rounded-xl border-2 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20 p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />

@@ -12,7 +12,12 @@ export default function RowTable({
   rows: readonly (readonly ReactNode[])[];
 }) {
   return (
-    <div className="not-prose overflow-hidden rounded-xl border border-border bg-card">
+    <div
+      className="not-prose overflow-x-auto rounded-xl border border-border bg-card"
+      tabIndex={0}
+      role="region"
+      aria-label={heads.join("・")}
+    >
       {title && (
         <p className="flex items-center gap-1.5 px-3 pt-3 text-sm font-bold text-foreground">
           {title}

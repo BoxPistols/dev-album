@@ -236,7 +236,7 @@ export default function Prerequisites() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <div></div>
           <Button className="gap-2" onClick={() => navigate('/git/environment/cursor')}>
               次へ：Cursor をインストール

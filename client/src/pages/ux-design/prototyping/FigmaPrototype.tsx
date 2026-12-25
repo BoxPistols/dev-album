@@ -94,14 +94,14 @@ export default function FigmaPrototype() {
           </section>
 
           {/* セクション 2: Figma の基本操作（エンジニア視点） */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">Figma の基本操作（エンジニア視点）</h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Figma をすべて覚える必要はありません。エンジニアとして仕様を読み取り、
               デザイナーと会話するために押さえておくべき機能を厳選して紹介します。
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:@xl:grid-cols-2 gap-4 mb-6">
               {/* フレーム */}
               <div className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-center gap-2 mb-3">
@@ -163,30 +163,30 @@ export default function FigmaPrototype() {
             </div>
 
             {/* Figma → CSS の対応図 */}
-            <div className="bg-muted/30 border border-border rounded-xl p-6 mb-6">
+            <div className="bg-muted/30 border border-border rounded-xl p-6">
               <h3 className="font-semibold text-foreground mb-4">Figma プロパティ → CSS 対応表</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+              <div className="grid grid-cols-1 sm:@2xl:grid-cols-2 gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Auto Layout direction</span>
                   <span className="text-primary font-mono">flex-direction</span>
                 </div>
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Item spacing</span>
                   <span className="text-primary font-mono">gap</span>
                 </div>
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Padding</span>
                   <span className="text-primary font-mono">padding</span>
                 </div>
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Fill</span>
                   <span className="text-primary font-mono">background-color</span>
                 </div>
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Stroke</span>
                   <span className="text-primary font-mono">border</span>
                 </div>
-                <div className="flex items-center gap-3 bg-card rounded-lg px-4 py-2.5 border border-border">
+                <div className="flex flex-wrap items-center gap-x-3 bg-card rounded-lg px-4 py-2.5 border border-border">
                   <span className="text-muted-foreground min-w-[120px]">Corner radius</span>
                   <span className="text-primary font-mono">border-radius</span>
                 </div>

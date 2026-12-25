@@ -353,12 +353,12 @@ export default function ErDiagram() {
               1:M」の2つに分解します。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5 mb-6">
+            <div className="@container rounded-xl border border-border bg-card p-5 mb-6">
               <p className="text-xs font-bold text-muted-foreground mb-4 tracking-wide">
                 図解: POST と TAG を POST_TAG でつなぐ
               </p>
-              <div className="flex flex-col md:flex-row md:items-center gap-3">
-                <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[160px]">
+              <div className="flex flex-col @xl:flex-row @xl:items-center gap-3">
+                <div className="rounded-xl border border-border bg-muted overflow-hidden w-full @xl:max-w-[160px]">
                   <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     POST
                   </div>
@@ -377,7 +377,7 @@ export default function ErDiagram() {
                   1 ──&lt;
                 </div>
 
-                <div className="rounded-xl border border-primary/40 bg-primary/5 overflow-hidden w-full md:max-w-[180px]">
+                <div className="rounded-xl border border-primary/40 bg-primary/5 overflow-hidden w-full @xl:max-w-[180px]">
                   <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     POST_TAG
                   </div>
@@ -397,7 +397,7 @@ export default function ErDiagram() {
                   &gt;── 1
                 </div>
 
-                <div className="rounded-xl border border-border bg-muted overflow-hidden w-full md:max-w-[160px]">
+                <div className="rounded-xl border border-border bg-muted overflow-hidden w-full @xl:max-w-[160px]">
                   <div className="bg-primary/10 border-b border-border px-4 py-2 font-bold text-foreground">
                     TAG
                   </div>

@@ -70,10 +70,10 @@ export default function CursorCline() {
         {/* ステップ1: Cursor 確認 */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               1
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Cursor を準備する</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Cursorを準備する</h3>
           </div>
 
           <InfoBox type="info" title="Cursor のインストールがまだの方">
@@ -91,10 +91,10 @@ export default function CursorCline() {
         {/* ステップ2: Cursor で AI を使ってみる */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               2
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Cursor で AI を使ってみる</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">CursorでAIを使ってみる</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Cursor でプロジェクトフォルダを開いたら、AI との対話を試してみましょう。
@@ -173,10 +173,10 @@ export default function CursorCline() {
         {/* ステップ3: Cline インストール */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               3
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Cline を VS Code にインストールする</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">ClineをVS Codeにインストールする</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             VS Code（または Cursor）の拡張機能マーケットプレイスからインストールします。
@@ -184,7 +184,7 @@ export default function CursorCline() {
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 a
               </div>
               <div>
@@ -200,7 +200,7 @@ export default function CursorCline() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 b
               </div>
               <div>
@@ -212,7 +212,7 @@ export default function CursorCline() {
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
+              <div className="w-6 h-6 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold mt-0.5">
                 c
               </div>
               <div>
@@ -239,10 +239,10 @@ export default function CursorCline() {
         {/* ステップ4: Cline を使ってみる */}
         <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
               4
             </div>
-            <h3 className="text-2xl font-semibold text-foreground">Cline を使ってみる</h3>
+            <h3 className="text-xl sm:text-2xl font-semibold text-foreground">Clineを使ってみる</h3>
           </div>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Cline のパネルが開いたら、AI に話しかけてみましょう。
@@ -354,7 +354,7 @@ index.html の内容を確認して`}
             <ChevronLeft size={20} />
             前へ
           </Button>
-          <Button className="h-auto min-w-0 shrink gap-2 whitespace-normal py-2 text-left" onClick={() => navigate('/git/ai-agent/sub-tools')}>
+          <Button className="shrink gap-2 wrap-anywhere" onClick={() => navigate('/git/ai-agent/sub-tools')}>
             次へ：予備ツール（Gemini CLI / Warp / Antigravity）
             <ArrowRight size={20} />
           </Button>

@@ -79,7 +79,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     1
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     Homebrew をインストール（Mac）
                   </h3>
                 </div>
@@ -108,7 +108,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     2
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     Git をインストール
                   </h3>
                 </div>
@@ -129,7 +129,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     3
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     インストール確認
                   </h3>
                 </div>
@@ -156,7 +156,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     1
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     Git for Windows をダウンロード
                   </h3>
                 </div>
@@ -180,7 +180,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     2
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     インストーラーを実行
                   </h3>
                 </div>
@@ -201,7 +201,7 @@ export default function GitInstall() {
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold flex-shrink-0">
                     3
                   </div>
-                  <h3 className="text-2xl font-semibold text-foreground self-center">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                     インストール確認
                   </h3>
                 </div>
@@ -280,7 +280,7 @@ export default function GitInstall() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/environment/cursor')}>戻る</Button>
           <Button className="gap-2" onClick={() => navigate('/git/environment/nodejs')}>
               次へ：Node.js をインストール

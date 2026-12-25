@@ -116,7 +116,7 @@ export default function KeyboardNav() {
               <span className="text-primary font-bold">
                 {currentPage.step}/{totalSteps}
               </span>
-              <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden">
+              <div className="w-10 lg:w-24 h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary rounded-full transition-all duration-300"
                   style={{ width: `${(currentPage.step / totalSteps) * 100}%` }}
@@ -141,7 +141,7 @@ export default function KeyboardNav() {
         <div className="h-4 w-px bg-border mx-1" />
 
         {/* ショートカット一覧 */}
-        <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[12px] text-muted-foreground">
           <span className="flex items-center gap-0.5">
             <kbd className="px-1 py-0.5 rounded bg-muted/60 border border-border/50 font-mono">{mod}+←→</kbd>
             <span className="ml-0.5">ページ</span>

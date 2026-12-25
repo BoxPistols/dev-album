@@ -182,10 +182,10 @@ export default function Summary() {
           </section>
 
           {/* セクション 2: 身についたスキル */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">身についたスキルセット</h2>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2">
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-5">
                 <h3 className="font-bold text-foreground mb-3">できるようになったこと</h3>
                 <ul className="space-y-2 text-sm text-foreground/80">
@@ -629,7 +629,7 @@ export default function Summary() {
               </div>
               <div className="rounded-lg border border-border p-5">
                 <h3 className="font-bold text-foreground mb-3">活躍できるフィールド</h3>
-                <ul className="space-y-2 text-sm text-foreground/80">
+                <ul className="space-y-2 text-sm wrap-anywhere text-foreground/80">
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">&#9679;</span>
                     <span>デザインエンジニア / フロントエンドエンジニア</span>

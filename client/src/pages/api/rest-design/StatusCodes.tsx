@@ -225,7 +225,12 @@ export default function StatusCodes() {
               ほうが、利用者にとっては予測しやすい API になります。
             </p>
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div
+              className="rounded-xl border border-border bg-card overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="よく使うステータスコードの一覧"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted">

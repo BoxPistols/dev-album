@@ -185,7 +185,7 @@ export default function GraphQL() {
                   </div>
                 </div>
                 {/* GraphQL */}
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-bold text-foreground mb-3">GraphQL（1回のリクエスト）</div>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
@@ -193,7 +193,12 @@ export default function GraphQL() {
                       <code className="text-xs bg-muted px-2 py-1 rounded">POST /graphql</code>
                     </div>
                     <div className="ml-3 border-l-2 border-green-300 dark:border-green-800 pl-3 text-xs py-1">
-                      <pre className="text-muted-foreground whitespace-pre">{`{ user(id: 1) {
+                      <pre
+                        className="overflow-x-auto text-muted-foreground whitespace-pre"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="GraphQLで送るクエリ"
+                      >{`{ user(id: 1) {
     name          ← 名前だけ
     posts { title } ← タイトルだけ
   }

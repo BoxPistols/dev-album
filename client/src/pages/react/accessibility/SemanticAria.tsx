@@ -1126,7 +1126,7 @@ function StatusBadge({ status }: { status: 'active' | 'inactive' | 'pending' }) 
               手動でしか確認できません。
             </p>
 
-            <div className="grid md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="p-4 rounded-lg border border-border bg-card">
                 <h3 className="font-bold text-foreground mb-2">macOS: VoiceOver</h3>
                 <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-4">

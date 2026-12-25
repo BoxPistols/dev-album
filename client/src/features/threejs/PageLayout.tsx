@@ -66,14 +66,14 @@ export default function PageLayout({ children }: PageLayoutProps) {
         <PageNotes path={pathname} />
 
         {/* 前後ナビゲーション */}
-        <div className="mt-16 pt-8 border-t border-border flex items-center justify-between">
+        <div className="mt-16 pt-8 border-t border-border flex items-center justify-between gap-4">
           {prevPage ? (
             <Link
               href={prevPage.path}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group"
+              className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group"
             >
-              <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-              <div>
+              <ArrowLeft size={16} className="shrink-0 group-hover:-translate-x-1 transition-transform" />
+              <div className="min-w-0">
                 <div className="text-xs text-muted-foreground">前のページ</div>
                 <div className="font-medium text-foreground group-hover:text-primary">{prevPage.title}</div>
               </div>
@@ -84,13 +84,13 @@ export default function PageLayout({ children }: PageLayoutProps) {
           {nextPage ? (
             <Link
               href={nextPage.path}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group text-right"
+              className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group text-right"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="text-xs text-muted-foreground">次のページ</div>
                 <div className="font-medium text-foreground group-hover:text-primary">{nextPage.title}</div>
               </div>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight size={16} className="shrink-0 group-hover:translate-x-1 transition-transform" />
             </Link>
           ) : (
             <div />

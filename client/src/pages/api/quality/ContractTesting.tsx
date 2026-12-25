@@ -146,7 +146,12 @@ export default function ContractTesting() {
               そのぶん高速で、両サービスを同時に立ち上げなくても検証できるケースが多いのが利点です。
             </p>
 
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div
+              className="rounded-xl border border-border bg-card p-5 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="テストの種類ごとの、確かめる対象と起動の要否"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">

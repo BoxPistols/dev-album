@@ -146,7 +146,7 @@ $ npm run dev 2>&1 | claude "このエラーの根本原因を調査して修正
               ].map(item => (
                 <div key={item.pattern} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <span className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[180px] sm:shrink-0">{item.pattern}</span>
-                  <span className="text-sm text-muted-foreground">{item.desc}</span>
+                  <span className="min-w-0 text-sm text-muted-foreground">{item.desc}</span>
                 </div>
               ))}
             </div>
@@ -313,7 +313,7 @@ $ cd ../migration-settings && claude
               ].map(item => (
                 <div key={item.situation} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                   <span className="text-sm font-bold sm:min-w-[180px] sm:shrink-0">{item.situation}</span>
-                  <span className="text-sm text-muted-foreground">{item.strategy}</span>
+                  <span className="min-w-0 text-sm text-muted-foreground">{item.strategy}</span>
                 </div>
               ))}
             </div>

@@ -74,7 +74,7 @@ export default function WorkflowAnatomy({
 
           {/* ジョブ（横並び = 並列） */}
           <div
-            className={`grid gap-4 ${jobs.length > 1 ? "md:grid-cols-2" : "grid-cols-1"}`}
+            className={`grid grid-cols-1 gap-4 ${jobs.length > 1 ? "md:grid-cols-2" : ""}`}
           >
             {jobs.map((job) => (
               <div

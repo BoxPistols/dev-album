@@ -178,7 +178,7 @@ export default function Home() {
                     {section.icon}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-x-2 mb-1 lg:flex-nowrap">
                       <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
                         {section.title}
                       </h3>

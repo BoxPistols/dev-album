@@ -146,19 +146,19 @@ function FlowLane({
   steps: FlowStep[];
 }) {
   return (
-    <div className="space-y-2">
+    <div className="@container space-y-2">
       <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
         <TitleIcon size={16} aria-hidden="true" />
         {title}
       </p>
-      <ol className="flex flex-col md:flex-row md:items-stretch gap-1">
+      <ol className="flex flex-col md:@min-[40rem]:flex-row md:@min-[40rem]:items-stretch gap-1">
         {steps.map((step, i) => {
           const mark = step.mark ? MARK[step.mark] : null;
           const Icon = step.icon;
           return (
             <li
               key={i}
-              className="flex flex-col md:flex-row items-center gap-1 md:flex-1 md:min-w-0"
+              className="flex flex-col md:@min-[40rem]:flex-row items-center gap-1 md:@min-[40rem]:flex-1 md:@min-[40rem]:min-w-0"
             >
               <div
                 className={`w-full h-full rounded-xl border bg-card p-3 ${mark ? `border-2 ${mark.border}` : "border-border"}`}
@@ -184,12 +184,12 @@ function FlowLane({
                   <ArrowRight
                     size={16}
                     aria-hidden="true"
-                    className="hidden md:block shrink-0 text-muted-foreground"
+                    className="hidden md:@min-[40rem]:block shrink-0 text-muted-foreground"
                   />
                   <ArrowDown
                     size={16}
                     aria-hidden="true"
-                    className="md:hidden shrink-0 text-muted-foreground"
+                    className="md:@min-[40rem]:hidden shrink-0 text-muted-foreground"
                   />
                 </>
               )}

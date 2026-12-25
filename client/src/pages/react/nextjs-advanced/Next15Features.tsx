@@ -46,14 +46,14 @@ export default function Next15Features() {
 
         <div className="space-y-12 mt-8">
           {/* セクション 1: Turbopack の安定化 */}
-          <section>
+          <section className="@container">
             <h2 className="text-2xl font-bold text-foreground mb-4">Turbopackの安定化（Next.js 15）</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               Next.js 15 で、開発サーバー向けの <code className="text-sm bg-muted px-1.5 py-0.5 rounded">Turbopack</code> が
               安定版としてリリースされました。Turbopack は Rust ベースのバンドラーで、webpack より高速に動作します。
             </p>
 
-            <div className="grid gap-4 md:grid-cols-2 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:@xl:grid-cols-2 mb-6">
               <div className="rounded-lg border border-border p-5">
                 <h3 className="font-bold text-foreground mb-3">webpack（従来）</h3>
                 <div className="space-y-2 text-sm text-foreground/80">

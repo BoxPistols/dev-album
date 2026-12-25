@@ -91,7 +91,7 @@ $ claude mcp add --env API_KEY=YOUR_KEY --transport stdio my-server \\
                 { scope: 'user', path: '~/.claude.json', desc: '全プロジェクトで利用可能な個人設定。' },
               ].map(item => (
                 <div key={item.scope} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <div className="flex items-baseline gap-3 mb-1">
+                  <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
                     <code className="text-[var(--claude-primary)] font-bold text-sm">{item.scope}</code>
                     <code className="text-xs text-muted-foreground">{item.path}</code>
                   </div>

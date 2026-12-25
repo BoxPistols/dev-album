@@ -414,7 +414,7 @@ export default function PromptEngineering() {
         </section>
 
         {/* Navigation */}
-        <div className="flex justify-between items-center pt-8 border-t border-border">
+        <div className="flex justify-between items-center gap-3 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate('/git/github/markdown')}>戻る</Button>
           <Button className="gap-2" onClick={() => navigate('/git/workflow/commit')}>
             次へ：ファイル作成と Commit
