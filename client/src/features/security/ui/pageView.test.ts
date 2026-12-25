@@ -35,3 +35,31 @@ it("svgのリンクのjavascript:も、スクリプトとして動く場所に�
   expect(links).toEqual([]);
   expect(srcdoc).not.toContain("xlink:href=");
 });
+
+it.each([
+  [
+    "svgのset",
+    '<svg><a><set attributeName="href" to="/next"/><text>次へ</text></a></svg>',
+  ],
+  [
+    "svgのset（xlink:href）",
+    '<svg><a><set attributeName="xlink:href" to="/next"/><text>次へ</text></a></svg>',
+  ],
+  [
+    "svgのanimate",
+    '<svg><a href="/first"><animate attributeName="href" values="/next"/><text>次へ</text></a></svg>',
+  ],
+  [
+    "宣言的シャドウDOM",
+    '<div><template shadowrootmode="open"><a href="/next">次へ</a></template></div>',
+  ],
+])("%s: 枠の中でリンクを作り直すものは取り除く", (_name, body) => {
+  expect(model(body).srcdoc).not.toContain("/next");
+});
+
+it("リンクを作らないsvgのアニメーションは残す", () => {
+  const { srcdoc } = model(
+    '<svg><circle r="5"><animate attributeName="r" values="5;9"/></circle></svg>',
+  );
+  expect(srcdoc).toContain('attributeName="r"');
+});

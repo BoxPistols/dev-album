@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 /**
- * 模擬サーバーの応答を見せる枠。中身が変わったら新しいiframeを作り、読み込めてから前のiframeと入れ替える。
+ * 模擬サーバーの応答を見せる枠。中身が変わったら新しいiframeを作り、描かれてから前のiframeと入れ替える。
  * allow-same-originの無いiframeは、srcdocを書き換えるたびにブラウザの履歴が増え、「戻る」を余分に押すことになるため
  */
 export default function PageFrame({
@@ -16,6 +16,8 @@ export default function PageFrame({
   const [shown, setShown] = useState(html);
   const shownFrame = useRef<HTMLIFrameElement>(null);
   const hadFocus = useRef(false);
+  /** 入れ替えを待っているコマの番号 */
+  const waiting = useRef(0);
 
   const show = (page: string) => {
     hadFocus.current =
@@ -23,6 +25,16 @@ export default function PageFrame({
       document.activeElement === shownFrame.current;
     setShown(page);
   };
+
+  // 読み込めた時点では次の枠がまだ描かれていないので、2コマ待ってから見せる（裏のタブでは、タブに戻った後に進む）
+  const showWhenPainted = (page: string) => {
+    waiting.current = requestAnimationFrame(() => {
+      waiting.current = requestAnimationFrame(() => show(page));
+    });
+  };
+
+  // 待つ間に中身がまた変わるか、部品が消えたら、入れ替えを取り消す（古い枠を見せないため）
+  useLayoutEffect(() => () => cancelAnimationFrame(waiting.current), [html]);
 
   // 前の枠にフォーカスがあったら、入れ替えた枠へ移す（前の枠が消えると、ページの先頭に戻ってしまうため）
   useLayoutEffect(() => {
@@ -39,7 +51,7 @@ export default function PageFrame({
           title={page === shown ? title : `準備中: ${title}`}
           sandbox=""
           srcDoc={page}
-          onLoad={() => show(page)}
+          onLoad={page === shown ? undefined : () => showWhenPainted(page)}
           // 裏で読み込んでいる枠は、読み上げとTabの対象から外す
           aria-hidden={page !== shown || undefined}
           tabIndex={page === shown ? undefined : -1}

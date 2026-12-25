@@ -313,9 +313,17 @@ export function buildPageModel(
     const src = image.getAttribute("src") ?? "";
     if (!/^data:/i.test(src)) image.removeAttribute("src");
   });
+  // templateも取り除く。枠の中でシャドウDOMになり、上の処理が届かないリンクを持ち込めるため
   doc
-    .querySelectorAll("iframe, object, embed, base, link, meta[http-equiv]")
+    .querySelectorAll(
+      "iframe, object, embed, base, link, meta[http-equiv], template",
+    )
     .forEach((el) => el.remove());
+  // svgのアニメーションは、外したhrefを枠の中で付け直せるので、hrefを動かすものを取り除く
+  doc.querySelectorAll("set, animate").forEach((el) => {
+    const target = el.getAttribute("attributeName");
+    if (target === "href" || target === "xlink:href") el.remove();
+  });
   // 枠の中のフォームは見た目だけ。入力と送信は枠の下のフォームで行う
   doc.querySelectorAll("input, textarea, select, button").forEach((el) => {
     el.setAttribute("disabled", "");
