@@ -523,6 +523,17 @@ describe("答えと違う、正しい書き方", () => {
     expect(lab.achieved()).toEqual(new Set(["child", "home"]));
   });
 
+  it("記事かどうかを、`useParams`で先に見る", async () => {
+    const nav = LAYOUT_ACTIVE.files[NAV].replace("{ usePathname }", "{ useParams, usePathname }")
+      .replace("const pathname = usePathname();", "$&\n  const { slug } = useParams();")
+      .replace(FIRST, 'const isActive = (href === "/blog" && slug !== undefined) || pathname === href;');
+    lab = await openLab(LAYOUT_ACTIVE);
+    await lab.run({ edit: { [NAV]: nav } });
+    await lab.run({ go: "/blog/spring" });
+    await lab.run({ go: "/about" });
+    expect(lab.achieved()).toEqual(new Set(["child", "home"]));
+  });
+
   it.each([
     ["{label}\n", "<span>{label}</span>\n"],
     ['isActive ? "page" : undefined', 'pathname === href ? "page" : isActive ? "true" : undefined'],

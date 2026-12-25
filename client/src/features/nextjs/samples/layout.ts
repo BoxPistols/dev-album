@@ -264,7 +264,7 @@ const UNRELATED =
 function comparesOnly(code = ""): boolean {
   const written = code.replace(UNRELATED, "");
   const uses = written.match(/\bpathname\b/g)?.length ?? 0;
-  const equal = /(?:pathname===?href|href===?pathname)(?!\|\||&&)/.test(written.replace(/[\s();]/g, ""));
+  const equal = /(?<!\|\|)(?:pathname===?href|href===?pathname)(?!\|\||&&)/.test(written.replace(/[\s();]/g, ""));
   return equal && uses <= 2 && !written.includes("useSelectedLayoutSegment");
 }
 

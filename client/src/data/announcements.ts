@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-nextjs-lab-back",
+    date: "2026-12-25",
+    title: "Next.jsの枠で、待っている間に「戻る」を押しても、戻った画面が残るようにした",
+    description:
+      "「Next.jsを書き換えて動かす枠」で、終わらない処理を直した直後に「戻る」を押しても、元の画面に引き戻されないようにした。正しく操作しても達成の印が付かないことがあった不具合も直し、next.config.tsの終わらない処理は、前より早く知らせるようにした。",
+    category: "fix",
+    link: "/react/nextjs-basics/layout",
+  },
+  {
     id: "2026-12-24-nextjs-lab-missions",
     date: "2026-12-24",
     title: "Next.jsの枠のミッションで、自分で決めた文や別の書き方でも印が付くようにした",
