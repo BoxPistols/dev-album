@@ -95,6 +95,22 @@ describe("searchPages", () => {
     ]);
   });
 
+  it.each([
+    ["Vue3", "Vue 3"],
+    ["React19", "React 19"],
+    ["Storybook9", "Storybook 9"],
+  ])("「%s」で、空白入りの「%s」と書いたページを出す", (joined, spaced) => {
+    const written = allPages.filter((page) =>
+      [page.title, ...(searchIndex[page.path] ?? [])].some((text) =>
+        text.includes(spaced),
+      ),
+    );
+    expect(written.length).toBeGreaterThan(0);
+    expect(pathsOf(joined)).toEqual(
+      expect.arrayContaining(written.map((page) => page.path)),
+    );
+  });
+
   it("2語はANDで絞る", () => {
     const hits = searchPages(
       pages,

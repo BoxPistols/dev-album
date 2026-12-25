@@ -26,6 +26,15 @@ function normalizeText(text: string): string {
   return text.normalize("NFKC").toLowerCase();
 }
 
+/** 語を含むか。「Vue3」のように英字と数字を続けた語は、「Vue 3」のような空白入りの書き方にも当てる */
+function includesWord(text: string, word: string): boolean {
+  if (text.includes(word)) return true;
+  return (
+    /[a-z]\d/.test(word) &&
+    text.replace(/([a-z]) (?=\d)/g, "$1").includes(word)
+  );
+}
+
 /** 入力を検索語に分ける。空の語と、つなぎの記号だけの語は捨てる（記号しか無ければ記号で探す） */
 export function tokenizeQuery(query: string): string[] {
   const words = normalizeText(query)
@@ -119,8 +128,8 @@ export function searchPages<T extends PageInfo>(
       if (matchesFromWordStart(page.title, word))
         matches.push({ word, place: IN_TITLE });
       else if (
-        title.includes(word) ||
-        keywordTexts.some((text) => text.includes(word))
+        includesWord(title, word) ||
+        keywordTexts.some((text) => includesWord(text, word))
       )
         matches.push({ word, place: IN_KEYWORD });
       else if (isManualName(word))
@@ -147,7 +156,7 @@ export function searchPages<T extends PageInfo>(
         ? []
         : ranked.map(({ word }) => word);
     const matchedKeywords = keywords.filter((_, i) =>
-      linkWords.some((w) => keywordTexts[i].includes(w)),
+      linkWords.some((w) => includesWord(keywordTexts[i], w)),
     );
     let rank = hasPhrase ? IN_PHRASE : worst;
     if (isWholeTitle) rank = WHOLE_TITLE;

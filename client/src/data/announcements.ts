@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-25-search-joined-number",
+    date: "2026-12-25",
+    title: "検索で「Vue3」「React19」のように、空白を入れずに書いても見つかる",
+    description:
+      "教材の側で「Vue 3」「React 19」のように空白を入れて書いているページも、結果に出る。",
+    category: "fix",
+    link: "/vue",
+  },
+  {
     id: "2026-12-25-narrow-width",
     date: "2026-12-25",
     title: "狭い画面や、文字を「大」にしたときの、ページの横のはみ出しを直した",
