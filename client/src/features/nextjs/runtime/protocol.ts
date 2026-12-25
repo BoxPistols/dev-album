@@ -64,6 +64,8 @@ export interface ResponseHead {
 }
 
 export type FromServer =
+  /** 渡したコードを読み始めた。このあと返事が無くなれば、止めたのはこのコード */
+  | { type: "reading" }
   /** 設定のファイルを読み終えた。画面の側で要る分を知らせる */
   | { type: "configured"; images: ImageConfig; env: Record<string, string> }
   | { type: "head"; head: ResponseHead }
@@ -99,8 +101,8 @@ export type FromPage =
   | { type: "api"; id: string; method: string; url: string; body: unknown }
   /** ページを丸ごと読み込み直す */
   | { type: "load"; url: string; replace?: boolean }
-  /** 画面を読み込み直さずにURLが変わった */
-  | { type: "moved"; url: string; replace: boolean; from: string; entry: string; status: number }
+  /** 画面を読み込み直さずにURLが変わった。restoredは、最後に読んだrestoreの番号 */
+  | { type: "moved"; url: string; replace: boolean; entry: string; restored: number; status: number }
   | { type: "history"; delta: number }
   | { type: "status"; status: number }
   | { type: "hydrated" }
@@ -122,8 +124,8 @@ export type ToPage =
   | { type: "failed"; id: string }
   /** 模擬環境が足した見た目を替える */
   | { type: "look"; css: string }
-  /** 戻る・進むで、同じ文書の中の別の画面へ移る */
-  | { type: "restore"; entry: string; url: string };
+  /** 戻る・進むで、同じ文書の中の別の画面へ移る。idは、文書ごとに1から付ける番号 */
+  | { type: "restore"; id: number; entry: string; url: string };
 
 /** はじめのHTMLを作るときに、受け止めた側で置き換えた場所 */
 export interface Fallback {

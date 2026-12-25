@@ -62,7 +62,7 @@ const isColor = (value: string): boolean =>
   /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|[a-z-]+\(.+\))$/.test(value);
 
 /** 2列以上に並べる`<ul>`。`grid-cols-[1fr_1fr]`のように、列を自分で書く形も読む */
-const TWO_COLUMNS = /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[(repeat\((?!1\b)|[^\]_(]*(\([^)]*\)[^\]_(]*)*_))/;
+const TWO_COLUMNS = /<ul[^>]*class="[^"]*grid-cols-([2-9]|1\d|\[(repeat\((?!0*1\b)|[^\]_(]*(\([^)]*\)[^\]_(]*)*_))/;
 
 /** テーマの色と、クラスだけで変える見た目 */
 export const TAILWIND_THEME: NextSample = {
