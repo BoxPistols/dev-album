@@ -168,7 +168,7 @@ export default function Navigation() {
   }, [isOpen]);
 
   // 語ごとのAND検索（searchPages）。入力全体の部分一致だと2語目や末尾の空白で0件になる
-  const searchResults = searchPages(pages, searchIndex, searchQuery).map(
+  const searchResults = searchPages(pages, searchIndex, searchQuery, manuals).map(
     ({ page, matchedKeywords }) => ({ ...page, matchedKeywords }),
   );
 
