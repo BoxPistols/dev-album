@@ -62,14 +62,18 @@ export const PRODUCTS: SqlRow[] = [
  * 画面の枠と、ログイン中の会員を引く関数。各演習のサーバーのコードの先頭に置く。
  * page()はタイトルを必ずエスケープし、本文（body）はHTMLとしてそのまま入れる。
  * 本文に利用者の入力を入れるときにエスケープするかどうかは、各ハンドラの責任になる。
- * memberPathは、ログイン中のヘッダーの会員名から開くページ（演習ごとにある画面を指す）
+ * memberPathは、ログイン中のヘッダーの会員名から開くページ（演習ごとにある画面を指す）。
+ * guestNavは、ログインしていないときのヘッダーの右側
  */
-export function commonCode(memberPath = "/mypage"): string {
+export function commonCode(
+  memberPath = "/mypage",
+  guestNav = '<a href="/login">ログイン</a>',
+): string {
   return `
 function page(title, body, user) {
   const nav = user
     ? '<a href="${memberPath}">' + escapeHtml(user.name) + ' さん</a> <form method="post" action="/logout" class="inline"><button>ログアウト</button></form>'
-    : '<a href="/login">ログイン</a>';
+    : '${guestNav}';
   return '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title></head><body>'
     + '<header><a class="brand" href="/">ツバメ文具店</a><nav>' + nav + '</nav></header>'
     + '<main><h1>' + escapeHtml(title) + '</h1>' + body + '</main></body></html>';
@@ -84,6 +88,9 @@ function currentUser(req) {
 }
 
 export const COMMON_CODE = commonCode();
+
+/** ログインの画面が無い演習用。ヘッダーに、行き先の無い「ログイン」のリンクを出さない */
+export const COMMON_CODE_WITHOUT_LOGIN = commonCode("/mypage", "");
 
 export const LOGOUT_CODE = `
 app.post('/logout', (req, res) => {

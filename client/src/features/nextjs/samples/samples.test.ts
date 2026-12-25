@@ -341,8 +341,8 @@ describe("文のとおりに操作する前は、達成にしない", () => {
   it("色の#を付け忘れたときと、1列のままのときは、見た目を変えたことにしない", async () => {
     const css = TAILWIND_THEME.files["app/globals.css"].replace("#0f766e", "9d174d");
     const columns = (name: string) => write(PAGE, TAILWIND_THEME.files[PAGE].replace("mt-4 grid", `mt-4 grid grid-cols-${name}`));
-    const steps = [write("app/globals.css", css), columns("1"), columns("[1fr]"), columns("[minmax(0,1fr)]"), columns("[repeat(1,1fr)]"), columns("[1fr_2fr]")];
-    expect(await doneAfter(TAILWIND_THEME, steps)).toEqual(["", "", "", "", "", "grid"]);
+    const steps = [write("app/globals.css", css), columns("1"), columns("[1fr]"), columns("[minmax(0,1fr)]"), columns("[repeat(1,1fr)]"), columns("[repeat(01,1fr)]"), columns("[1fr_2fr]")];
+    expect(await doneAfter(TAILWIND_THEME, steps)).toEqual(["", "", "", "", "", "", "grid"]);
   });
 
   it("無いURLやエラーの画面を見ただけでは、見出しや題を書き換えたことにしない", async () => {
@@ -399,8 +399,25 @@ describe("文のとおりに操作する前は、達成にしない", () => {
     expect(lab?.state().html).toContain("<span>まちの</span>本屋");
     lab?.close();
     const nav = (written: string) => write("components/nav.tsx", LAYOUT_ACTIVE.files["components/nav.tsx"].replace("pathname === href;", written));
-    const same = ["(pathname === href)", "href === pathname;", "pathname === href; // startsWithを使う？ pathname"].map(nav);
-    expect(await doneAfter(LAYOUT_ACTIVE, [{ go: "/about" }, ...same])).toEqual(["", "", "", ""]);
+    const same = ["(pathname === href)", "false || pathname === href;", "href === pathname;", "pathname === href; // startsWithを使う？ pathname"].map(nav);
+    expect(await doneAfter(LAYOUT_ACTIVE, [{ go: "/about" }, ...same])).toEqual(["", "", "", "", ""]);
+  });
+
+  it.each([
+    ["consoleに出す", "const pathname = usePathname();", "$&\n  console.log(pathname);"],
+    ["ほかの値も混ぜてconsoleに出す", "const pathname = usePathname();", '$&\n  console.log("いまのURL:", pathname, links.map(({ href }) => pathname.startsWith(href)));'],
+    ["useEffectの中でconsoleに出す", "const pathname = usePathname();", "$&\n  React.useEffect(() => {\n    console.info(pathname);\n  }, [pathname]);"],
+    ["画面に出す", "<nav>", "$&\n      <small>いま: {pathname}</small>"],
+  ])("pathnameの値を%sだけでは、印の比べ方を変えたことにしない", async (_, from, to) => {
+    const path = "components/nav.tsx";
+    const nav = LAYOUT_ACTIVE.files[path].replace('import Link from "next/link";', 'import * as React from "react";\n$&').replace(from, to);
+    expect(nav.match(/pathname/g)?.length).toBeGreaterThan(2);
+    expect(await doneAfter(LAYOUT_ACTIVE, [write(path, nav), { go: "/about" }])).toEqual(["", ""]);
+    expect(errorsOf(lab as Lab)).toEqual([]);
+    lab?.close();
+    // 同じ行が残っていても、比べ方を変えれば達成になる
+    const fixed = nav.replace("pathname === href;", 'href === "/" ? pathname === "/" : pathname.startsWith(href);');
+    expect(await doneAfter(LAYOUT_ACTIVE, [write(path, fixed), { go: "/about" }])).toEqual(["child", "child home"]);
   });
 
   it("空の感想を送っただけでは、書いた感想が一覧に入ったことにしない", async () => {
@@ -501,6 +518,20 @@ describe("答えと違う、正しい書き方", () => {
     await lab.run({ go: "/about" });
     expect([...lab.achieved()]).toEqual([]);
     await lab.run({ edit: { [NAV]: LAYOUT_ACTIVE.files[NAV].replace(FIRST, code) } });
+    await lab.run({ go: "/blog/spring" });
+    await lab.run({ go: "/about" });
+    expect(lab.achieved()).toEqual(new Set(["child", "home"]));
+  });
+
+  it.each([
+    'const isActive = (href === "/blog" && slug !== undefined) || pathname === href;',
+    'const isActive = href === "/blog" && slug !== undefined ? true : pathname === href;',
+  ])("記事かどうかを、`useParams`で先に見る: %s", async (code) => {
+    const nav = LAYOUT_ACTIVE.files[NAV].replace("{ usePathname }", "{ useParams, usePathname }")
+      .replace("const pathname = usePathname();", "$&\n  const { slug } = useParams();")
+      .replace(FIRST, code);
+    lab = await openLab(LAYOUT_ACTIVE);
+    await lab.run({ edit: { [NAV]: nav } });
     await lab.run({ go: "/blog/spring" });
     await lab.run({ go: "/about" });
     expect(lab.achieved()).toEqual(new Set(["child", "home"]));

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
 import type { MockApi, NextSample } from "../core/types";
+import type { FromPage } from "../runtime/protocol";
 import { openLab, type Lab } from "./harness";
 
 /** 画面の中の移動が重なったときや、途中で条件が変わったときの動き。本物のNext.js 16.5.3と見比べて決めた */
@@ -125,6 +126,31 @@ describe("履歴", () => {
     expect(l.state()).toMatchObject({ url: "/", status: 200 });
     await l.run({ forward: true });
     expect(l.state()).toMatchObject({ url: "/none", status: 404 });
+  });
+
+  it.each([
+    ["戻る・進む", ["back", "forward"]],
+    ["進む・戻る", ["forward", "back"]],
+  ] as const)("画面が移り終えたのと同時に%sを続けて押しても、URLの欄と画面がそろう", async (_, buttons) => {
+    const l = await open({});
+    for (const text of ["b", "none", "b"]) await l.run({ click: text });
+    await l.run({ back: true });
+    // 移った知らせを画面が送った直後で、枠にはまだ届いていないところで押す
+    const view = l.document().defaultView as Window;
+    const send = view.postMessage;
+    view.postMessage = (data: { message: FromPage }) => {
+      send.call(view, data);
+      if (data.message.type !== "moved") return;
+      view.postMessage = send;
+      for (const button of buttons) l.session[button]();
+    };
+    await l.run({ click: "home" });
+    expect(view.postMessage).toBe(send);
+    expect(l.state()).toMatchObject({ url: "/none", stale: false, canGoForward: true });
+    expect(shown(l)).toContain("404");
+    await l.run({ click: "home" });
+    expect(l.state()).toMatchObject({ url: "/", stale: false });
+    expect(shown(l)).toBe("Home");
   });
 });
 

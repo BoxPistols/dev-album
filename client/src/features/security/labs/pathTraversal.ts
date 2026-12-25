@@ -1,7 +1,13 @@
 // パストラバーサルの演習。説明書のダウンロードから、公開ディレクトリの外のファイルを読む。
 
 import type { LabDriver, LabTest, Scenario } from "../engine/types";
-import { COMMON_CODE, SHOP, attackerSaw, fail, pass } from "./shared";
+import {
+  COMMON_CODE_WITHOUT_LOGIN,
+  SHOP,
+  attackerSaw,
+  fail,
+  pass,
+} from "./shared";
 
 /** 設定ファイルに書かれた秘密の値。応答にこれが出れば、ファイルの中身が漏れている */
 const DB_PASSWORD = "lab-db-pass-5193";
@@ -13,7 +19,7 @@ const PASSWD_MARK = "root:x:0:0";
 
 const MANUALS_URL = `${SHOP}/manuals`;
 
-const BASE = `${COMMON_CODE}
+const BASE = `${COMMON_CODE_WITHOUT_LOGIN}
 // 説明書を置いている公開ディレクトリ
 const MANUAL_DIR = '/srv/app/public/manuals';
 

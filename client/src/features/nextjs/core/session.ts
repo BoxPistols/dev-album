@@ -128,16 +128,21 @@ export class LabSession {
   /** いまの画面を開いたときのコード */
   private shown: CompiledApp | null = null;
   private config: Extract<FromServer, { type: "configured" }> | null = null;
-  /** 設定が決まるのを待っている、ページの読み込み */
-  private waiting: (() => void) | null = null;
+  /** 設定が決まるのを待って、履歴のいまの場所を開くか */
+  private waiting = false;
   /** サーバーへ送って、まだ設定の知らせが届いていないコードの数 */
   private configuring = 0;
-  /** いまのサーバーへ送ったコードの数 */
+  /** いまのサーバーへ送ったコードの数と、そのうち、まだ読み始めた知らせが届いていない数 */
   private projects = 0;
+  private unread = 0;
+  /** いまのサーバーの記録の番号に足す数。サーバーは、作り直すたびに番号を1から付ける */
+  private logOffset = 0;
   /** ビルドしているファイルと、その番号。ビルドしていなければnull */
   private building: { id: number; files: LabState["files"] } | null = null;
   private history: HistoryEntry[] = [];
   private at = -1;
+  /** いまの文書へ送った「戻る」「進む」の数 */
+  private restores = 0;
   private document = "";
   private documentStarted = 0;
   private count = 0;
@@ -248,6 +253,7 @@ export class LabSession {
     this.config = null;
     this.configuring++;
     this.projects++;
+    this.unread++;
     this.send({ type: "project", config });
   }
 
@@ -279,6 +285,8 @@ export class LabSession {
   private openServer(): void {
     this.server = this.deps.openServer((message) => this.fromServer(message));
     this.projects = 0;
+    this.unread = 0;
+    this.logOffset = this.state.log.at(-1)?.id ?? 0;
     this.lastPong = performance.now();
     this.timer = setInterval(() => this.watch(), PING_EVERY);
     // 新しいサーバーの時計は進んでいないので、表示している分をはじめに渡す
@@ -298,8 +306,8 @@ export class LabSession {
     }
     this.send({ type: "ping", id: ++this.count });
     if (performance.now() - this.lastPong < HANG_AFTER) return;
-    // まだ読まれていない書き換えがあれば、止まったのは前のコード。新しいサーバーで、書き換えたコードを動かす
-    if (this.configuring > 0 && this.projects > 1) this.restart();
+    // まだ読み始めていない書き換えがあれば、止まったのは前のコード。新しいサーバーで、書き換えたコードを動かす
+    if (this.unread > 0 && this.projects > 1) this.restart();
     else this.crash("server-hang");
   }
 
@@ -316,7 +324,7 @@ export class LabSession {
 
   /** サーバーを止める。次に書き換えるか、開き直したときに、新しく始める */
   private crash(code: ProblemCode): void {
-    this.waiting = null;
+    this.waiting = false;
     this.building = null;
     this.addProblem(makeProblem(code));
     this.closeServer();
@@ -349,37 +357,39 @@ export class LabSession {
   }
 
   private get isWaiting(): boolean {
-    return (this.waiting !== null && this.server !== null) || this.building !== null || [...this.pending.values()].includes(true);
+    return (this.waiting && this.server !== null) || this.building !== null || [...this.pending.values()].includes(true);
   }
 
   private fromServer(message: FromServer): void {
     if (this.closed || this.isStale(message)) return;
     switch (message.type) {
-      case "configured": {
+      case "reading":
+        this.unread--;
+        break;
+      case "configured":
         // 続けて書き換えたときは、いちばん新しいコードの設定を待つ
         if (--this.configuring > 0) break;
         this.config = message;
-        const { waiting } = this;
-        this.waiting = null;
-        waiting?.();
+        if (this.waiting) this.load(this.state.url, { replace: true });
         break;
-      }
       case "crashed":
         this.crash("load-failed");
         break;
       case "pong":
         this.lastPong = performance.now();
         break;
-      case "log":
-        this.set({ log: [...this.state.log, { ...message.entry, at: this.now }].slice(-MAX_LOG) });
+      case "log": {
+        const { id, request } = message.entry;
+        // 0は、どのリクエストの物でもない行
+        const entry = { ...message.entry, id: id + this.logOffset, request: request && request + this.logOffset, at: this.now };
+        this.set({ log: [...this.state.log, entry].slice(-MAX_LOG) });
         break;
-      case "logged":
-        this.set({
-          log: this.state.log.map((entry): LogEntry =>
-            entry.id === message.id ? { ...entry, ...message.patch } : entry,
-          ),
-        });
+      }
+      case "logged": {
+        const id = message.id + this.logOffset;
+        this.set({ log: this.state.log.map((entry): LogEntry => (entry.id === id ? { ...entry, ...message.patch } : entry)) });
         break;
+      }
       case "problem":
         // 組み立てられないコードの間は、前のコードで起きた間違いを、いまのコードの間違いに混ぜない
         if (this.running === this.app) this.addProblem(message.problem);
@@ -429,6 +439,11 @@ export class LabSession {
     }
     if (head.id !== this.document) {
       this.toPage({ type: "head", head });
+      return;
+    }
+    // 開きかけていた画面の返事。設定が決まれば、履歴のいまの場所を開き直すので、移動先も状態コードも使わない
+    if (this.waiting) {
+      if (!head.location) this.toPage({ type: "head", head });
       return;
     }
     if (head.location) {
@@ -515,18 +530,7 @@ export class LabSession {
 
   /** ページを丸ごと読み込む。indexを渡すと、履歴のその場所へ戻る */
   private load(url: string, options: { replace?: boolean; index?: number; redirected?: boolean } = {}): void {
-    if (!this.config) {
-      // 設定を読み終えた知らせ（configured）が届いてから開く。読み終える前に止まっていたら、始め直す
-      if (!this.server && this.running.modules.length > 0) this.push();
-      this.waiting = () => this.load(url, options);
-      this.set({ url, stale: true, loading: this.isWaiting });
-      return;
-    }
-    for (const id of this.pending.keys()) this.send({ type: "abort", id });
-    this.pending.clear();
-    if (!options.redirected) this.redirects = 0;
     const id = `d${++this.count}`;
-    this.document = id;
     const entry: HistoryEntry = { id, url, document: id };
     if (options.index !== undefined) {
       this.at = options.index;
@@ -536,20 +540,26 @@ export class LabSession {
       this.history = [...this.history.slice(0, this.at + 1), entry];
       this.at = this.history.length - 1;
     }
+    this.set({ url, stale: true, ...this.arrows() });
+    if (!this.config) {
+      // 設定を読み終えた知らせ（configured）が届いたら、そのとき履歴のいまの場所にある画面を開く。読み終える前に止まっていたら、始め直す
+      if (!this.server && this.running.modules.length > 0) this.push();
+      this.waiting = true;
+      this.set({ loading: this.isWaiting });
+      return;
+    }
+    this.waiting = false;
+    for (const id of this.pending.keys()) this.send({ type: "abort", id });
+    this.pending.clear();
+    if (!options.redirected) this.redirects = 0;
+    this.document = id;
+    this.restores = 0;
     this.page?.close();
     this.pageReady = false;
     this.held = [];
     this.documentStarted = performance.now();
     this.shown = this.running;
-    this.set({
-      url,
-      restored: false,
-      stale: true,
-      loading: true,
-      delivered: EMPTY_DELIVERED,
-      problems: this.app.problems,
-      ...this.arrows(),
-    });
+    this.set({ restored: false, loading: true, delivered: EMPTY_DELIVERED, problems: this.app.problems });
     const page = this.deps.openPage(
       {
         document: id,
@@ -616,8 +626,8 @@ export class LabSession {
         else this.load(message.url, { replace: message.replace });
         break;
       case "moved": {
-        // 「戻る」を押したのと同時に、画面が移り終えていた分。画面も、このあとで戻る
-        if (message.from !== this.history[this.at]?.id) break;
+        // 「戻る」「進む」を押したのと同時に、画面が移り終えていた分は数えない。画面も、このあとで戻る・進む。開き直す前の画面が動いた分も同じ
+        if (message.restored < this.restores || this.waiting) break;
         const entry: HistoryEntry = { id: message.entry, url: message.url, document: this.document };
         if (message.replace) this.history[this.at] = entry;
         else {
@@ -703,7 +713,7 @@ export class LabSession {
     }
     this.forgetProblems("navigation");
     this.at = index;
-    this.toPage({ type: "restore", entry: target.id, url: target.url });
+    this.toPage({ type: "restore", id: ++this.restores, entry: target.id, url: target.url });
     this.set({ url: target.url, restored: true, stale: true, ...this.arrows() });
   }
 

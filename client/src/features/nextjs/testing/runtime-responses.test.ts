@@ -54,13 +54,22 @@ function serve(files: Record<string, string>) {
     const head = logs().find((entry) => entry.kind === "request" && entry.url === url);
     return messages.flatMap((m) => (m.type === "logged" && m.id === head?.id ? [m.patch] : []));
   };
-  return { ask, of, answer, logs, patches, abort: (id: string) => port.send({ type: "abort", id }) };
+  return { ask, of, answer, logs, patches, kinds: () => messages.map(({ type }) => type), abort: (id: string) => port.send({ type: "abort", id }) };
 }
 
 afterEach(() => {
   lab?.close();
   lab = null;
   closeServer();
+});
+
+describe("next.config.ts", () => {
+  it("動かす前に、コードを読み始めたことを知らせる。設定が終わらなくても、止めたのがこのコードだと分かる", async () => {
+    const s = serve({ "next.config.ts": 'console.log("設定"); export default {};' });
+    s.ask({ url: "/" });
+    await s.answer();
+    expect(s.kinds().slice(0, 3)).toEqual(["reading", "log", "configured"]);
+  });
 });
 
 describe("route.tsの返事", () => {

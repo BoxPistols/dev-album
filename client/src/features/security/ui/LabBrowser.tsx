@@ -3,6 +3,7 @@ import { ArrowRight, Code2, Crosshair, Link2, Send, User } from "lucide-react";
 import { useTheme, isDarkTheme } from "@/contexts/ThemeContext";
 import type { Actor, BrowserRequestInit, InputExample } from "../engine/types";
 import type { ActorPage } from "@/hooks/useSecurityLab";
+import PageFrame from "./PageFrame";
 import { buildPageModel, type PageForm } from "./pageView";
 
 interface LabBrowserProps {
@@ -233,11 +234,9 @@ export default function LabBrowser({
             <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
-        <iframe
+        <PageFrame
+          html={model.srcdoc}
           title={`${ACTOR_LABEL[actor]}に表示されたページ`}
-          sandbox=""
-          srcDoc={model.srcdoc}
-          className="block w-full h-72 bg-background"
         />
         <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
           枠の中は表示のみです。入力と送信は下のフォーム、移動はリンクのボタンかアドレスバー（Ctrl+Enter、Macは⌘+Enter）で行います
