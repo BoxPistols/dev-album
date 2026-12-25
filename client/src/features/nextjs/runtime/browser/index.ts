@@ -127,6 +127,8 @@ export function startBrowser(
   let entry = config.entry;
   /** いま見えている画面を出した移動。URLを変えても、新しい画面に替わるまでは前のまま */
   let shown = config.entry;
+  /** 最後に読んだ「戻る」「進む」の番号 */
+  let restored = 0;
   let hydrated = false;
   /** 戻る・進むで使う、前に表示した画面と、そのときの状態コード */
   const history = new Map<string, { state: RouterState; status: number }>();
@@ -237,9 +239,8 @@ export function startBrowser(
   function commit(payload: RoutePayload, move: Move, also?: () => void): void {
     const status = payload.s;
     if (move) {
-      const from = entry;
       entry = nextId();
-      post({ type: "moved", url: payload.u, replace: move === "replace", from, entry, status });
+      post({ type: "moved", url: payload.u, replace: move === "replace", entry, restored, status });
     } else post({ type: "status", status });
     // 移動を始めたときに注意が消えているので、次の画面でもう一度知らせる
     layer.forgetReported();
@@ -666,6 +667,7 @@ export function startBrowser(
         document.querySelectorAll("style[data-nextlab]:not([type])").forEach((style) => (style.textContent = message.css));
         break;
       case "restore": {
+        restored = message.id;
         entry = message.entry;
         const saved = history.get(entry);
         if (saved) {
