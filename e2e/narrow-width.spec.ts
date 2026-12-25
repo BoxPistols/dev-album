@@ -186,3 +186,44 @@ for (const path of CARD_PAGES) {
     await expect.poll(() => findTextOutsideCard(page)).toEqual([]);
   });
 }
+
+test("文字を「大」にしても、下の操作バーの案内が重ならない", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("font-size", "large"));
+  await page.setViewportSize({ width: 768, height: 844 });
+  await page.goto("/security/access/csrf");
+  const key = page.locator("kbd:visible", { hasText: /\+K$/ });
+  const label = page.getByText("ページ", { exact: true }).filter({ visible: true });
+  await expect(key).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [left, right] = [await label.boundingBox(), await key.boundingBox()];
+      const text = await label.evaluate((el) => el.scrollWidth - el.clientWidth);
+      return left && right ? left.x + left.width + text <= right.x : null;
+    })
+    .toBe(true);
+});
+
+test("攻撃の流れの図は、本文の幅が狭い間は縦に並べる", async ({ page }) => {
+  await page.goto("/security/access/csrf");
+  const step = page.getByRole("listitem").filter({ hasText: "ショップのサーバー" }).first();
+  for (const [width, min] of [[768, 300], [1024, 120]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(async () => (await step.boundingBox())?.width ?? 0, { message: `幅${width}px` })
+      .toBeGreaterThan(min);
+  }
+});
+
+test("動きを減らす設定でも、図をふだんと同じ大きさで描く", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  const widths: number[] = [];
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/api/rest-design/status-codes");
+    // 測っている間の一時的な図は、本文の外（bodyの直下）に作られる
+    const figure = page.locator('main svg[id^="mermaid-"][viewBox]').first();
+    await expect(figure).toBeVisible();
+    widths.push(await figure.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width));
+  }
+  expect(Math.abs(widths[1] - widths[0])).toBeLessThan(widths[0] * 0.05);
+});

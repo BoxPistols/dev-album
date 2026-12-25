@@ -754,6 +754,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* mermaidが図の大きさを測るときの一時的な要素。0.01msでもtransitionが付くと、文字の幅を変わる前の値で測り、図が小さくなって右側が切れる */
+  [id^="dmermaid-"], [id^="dmermaid-"] * {
+    transition: none !important;
+  }
 }
 
 @layer components {

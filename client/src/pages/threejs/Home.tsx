@@ -194,7 +194,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:@2xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:@3xl:grid-cols-3 gap-6">
             {/* キーボードショートカット */}
             <div className="bg-background border border-border rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
