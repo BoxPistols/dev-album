@@ -390,4 +390,6 @@ pnpm check:links                            # 書き換えた URL が届くか�
 
 ## ライセンス
 
-MIT
+[MIT](./LICENSE)
+
+ほかの作者のコードには、それぞれのライセンスが適用されます（例: `client/src/features/threejs/LICENSE-pcg3d.txt`、`tutorials/laravel-rust/`の各フォルダの`LICENSE.md`）。
