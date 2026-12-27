@@ -14,6 +14,7 @@ import R3fDemo from "@/features/threejs/R3fDemo";
 import { excerpt } from "@/features/threejs/excerpt";
 import BrokenModels from "@/features/threejs/modeling/BrokenModels";
 import LighthouseScene from "@/features/threejs/modeling/LighthouseScene";
+import Table from "@/features/threejs/modeling/Table";
 import { BPY_VERSION, checksOf } from "@/features/threejs/modeling/models";
 import prompt from "@/features/threejs/modeling/prompt.md?raw";
 import spec from "../../../../../tutorials/blender/lighthouse/SPEC.md?raw";
@@ -114,29 +115,6 @@ new GLTFLoader().load('/models/blender/origin.glb', (gltf) => {
 renderer.render(scene, camera);`;
 
 const RAISED = SUNK.replace("position.y = 0;", "position.y = -box.min.y;");
-
-const TH = "p-3 text-left font-semibold";
-
-/** 見出しの行と、1列目を行の見出しにした表 */
-function Table({ label, head, rows }: { label: string; head: readonly string[]; rows: readonly (readonly string[])[] }) {
-  return (
-    <div className="overflow-x-auto mb-4 border border-border rounded-lg" tabIndex={0} role="region" aria-label={label}>
-      <table className="w-full text-sm">
-        <thead className="bg-muted">
-          <tr>{head.map((name) => <th key={name} scope="col" className={TH}>{name}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map(([first, ...rest]) => (
-            <tr key={first} className="border-t border-border align-top">
-              <th scope="row" className="min-w-28 p-3 text-left font-medium">{first}</th>
-              {rest.map((cell, at) => <td key={head[at + 1]} className="min-w-28 p-3">{cell}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 const RUNS = trials.runs.map((run, at) => [
   `${at + 1}回目`, `${run.firstPassed} / ${trials.items}`, `${run.fixes}回`, `${run.seconds}秒`, run.triangles.toLocaleString("ja-JP"),
@@ -243,6 +221,7 @@ export default function BlenderLighthousePage() {
       <R3fDemo
         title={changed ? "合格するために作り直した扉" : "最初に作った扉"}
         height={420}
+        still
         camera={{ position: [1.6, 2.4, 8], fov: 30 }}
         target={[0, 1.6, 2.2]}
         distance={[3, 14]}
@@ -322,6 +301,9 @@ export default function BlenderLighthousePage() {
           <li>単位・原点・部品の名前がそろっていれば、Three.jsでは置くだけで使える</li>
         </ul>
       </InfoBox>
+      <p className={TEXT}>
+        次の<Link href="/threejs/modeling/crane" className={LINK}>クレーンのページ</Link>では、動く模型を作り、動かしながら検査します。
+      </p>
     </PageLayout>
   );
 }

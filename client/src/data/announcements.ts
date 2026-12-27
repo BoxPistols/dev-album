@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-27-blender-crane",
+    date: "2026-12-27",
+    title: "模型づくり編に「AIと動くクレーンを作り、動かして検査する」を追加",
+    description:
+      "壊れたクレーンをスライダーで動かして見分ける演習、原点と親子の決め方、64の姿勢で行う検査、荷物をつかんで船に積む操作画面を1ページにまとめた。",
+    category: "feature",
+    link: "/threejs/modeling/crane",
+  },
+  {
     id: "2026-12-27-blender-lighthouse",
     date: "2026-12-27",
     title: "Three.jsに「模型づくり編」を追加：AIとBlenderで灯台を作り、検査する",

@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { createPortal } from "@react-three/fiber";
-import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { DoubleSide, FrontSide, Mesh, MeshStandardMaterial } from "three";
+import Daylight from "./Daylight";
 import type { ModelName } from "./models";
 
 export interface ViewOptions {
@@ -55,18 +56,7 @@ function Lighthouse({ model, doubleSided = false, wireframe = false, box = false
 export default function LighthouseScene(props: ViewOptions & { model: ModelName }) {
   return (
     <>
-      <color attach="background" args={["#c9d3da"]} />
-      <Environment resolution={256}>
-        <color attach="background" args={["#a9b4bd"]} />
-        <Lightformer color="#5b6156" position={[0, -6, 0]} target={[0, 0, 0]} scale={[60, 60]} />
-        <Lightformer intensity={2.4} position={[0, 12, 2]} target={[0, 0, 0]} scale={[24, 16]} />
-        <Lightformer intensity={3} color="#ffe9cf" position={[-12, 5, 8]} target={[0, 0, 0]} scale={[8, 14]} />
-      </Environment>
-      <directionalLight
-        position={[-12, 18, 14]} intensity={2.6} color="#fff2e0"
-        castShadow shadow-mapSize={2048} shadow-radius={5} shadow-bias={-0.0004} shadow-normalBias={0.03}
-        shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-camera-far={60}
-      />
+      <Daylight />
       <Lighthouse key={props.model} {...props} />
       <mesh position={[-4, 0.85, 1.6]} castShadow>
         <capsuleGeometry args={[0.2, 1.3, 8, 20]} />
@@ -76,7 +66,6 @@ export default function LighthouseScene(props: ViewOptions & { model: ModelName 
         <circleGeometry args={[70, 64]} />
         <meshStandardMaterial color="#8d9a86" roughness={1} />
       </mesh>
-      <fog attach="fog" args={["#c9d3da", 34, 70]} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 name: Blenderの模型
 
-# 灯台の模型を作り直し、検査の結果がページの記録と同じことを確かめる。
+# 灯台とクレーンの模型を作り直し、検査の結果がページの記録と同じことを確かめる。
 # bpyは約430MBあるので、関係するファイルを触ったPRだけで走らせる
 on:
   pull_request:
     paths:
       - "tutorials/blender/**"
       - "client/public/models/blender/**"
-      - "client/src/features/threejs/modeling/recorded.json"
+      - "client/src/features/threejs/modeling/**/recorded.json"
       - "scripts/check-blender-models.mjs"
       - ".github/workflows/tutorials-blender.yml"
   workflow_dispatch:

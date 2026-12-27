@@ -31,6 +31,8 @@ interface R3fDemoProps {
   target?: [number, number, number];
   /** 近づける距離と、離れられる距離 */
   distance?: [number, number];
+  /** 時間とともに変わる物が無い。「止める」のボタンを出さない */
+  still?: boolean;
   /** 3Dの中身。`<Canvas>`の中に置く */
   children: (state: SceneState) => ReactNode;
 }
@@ -121,7 +123,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { message: string
  * - 指を縦に払ったときと、3Dを選ぶ前のホイールは、ページの移動に使う
  * - 描くのが追いつかない端末では、解像度を下げる
  */
-export default function R3fDemo({ title, height = 460, controls, files = [], camera = { position: [0, 2, 8], fov: 38 }, gl, overlay, target, distance = [2, 30], children }: R3fDemoProps) {
+export default function R3fDemo({ title, height = 460, controls, files = [], camera = { position: [0, 2, 8], fov: 38 }, gl, overlay, target, distance = [2, 30], still = false, children }: R3fDemoProps) {
   const holder = useRef<HTMLDivElement>(null);
   const orbit = useRef<Orbit>(null);
   const near = useNearViewport(holder);
@@ -139,7 +141,7 @@ export default function R3fDemo({ title, height = 460, controls, files = [], cam
         height={height}
         loaded={loaded}
         holder={holder}
-        playback={{ paused, onPausedChange: setPaused, onFullscreen: () => void holder.current?.requestFullscreen() }}
+        playback={{ paused, onPausedChange: still ? undefined : setPaused, onFullscreen: () => void holder.current?.requestFullscreen() }}
       >
         {near && (
           <SceneBoundary>

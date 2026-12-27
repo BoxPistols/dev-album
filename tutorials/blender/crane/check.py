@@ -9,6 +9,7 @@
 import json
 import struct
 import sys
+from collections import Counter
 from itertools import combinations
 from math import radians
 
@@ -85,6 +86,8 @@ def measure(part):
     mesh.verts.index_update()
     result["points"] = [v.co.copy() for v in mesh.verts]
     result["faces"] = [[v.index for v in face.verts] for face in mesh.faces]
+    result["pieces"] = [{"points": result["points"], "faces": [[v.index for v in face.verts] for face in shell]}
+                        for shell in shells(mesh)]
     mesh.free()
     return result
 
@@ -93,8 +96,10 @@ class Solid:
     """ある姿勢での、1つの部品の形。"""
 
     def __init__(self, size, matrix):
-        self.points = [matrix @ p for p in size["points"]]
-        self.faces = size["faces"]
+        used = sorted({i for face in size["faces"] for i in face})
+        at = {old: new for new, old in enumerate(used)}
+        self.points = [matrix @ size["points"][i] for i in used]
+        self.faces = [[at[i] for i in face] for face in size["faces"]]
         self.tree = BVHTree.FromPolygons(self.points, self.faces, all_triangles=True)
         self.low, self.high = ([pick(p[i] for p in self.points) for i in range(3)] for pick in (min, max))
 
@@ -150,6 +155,23 @@ def touching(a, b):
     if any(one.tree.find_nearest(p, GAP)[0] is not None for one, two in ((a, b), (b, a)) for p in two.points):
         return True
     return any(b.has(p) for p in a.points) or any(a.has(p) for p in b.points)
+
+
+def floating(names, sizes, matrices):
+    """一緒に動く部品の中で、いちばん大きなまとまりから離れている形を、部品ごとに数える。"""
+    pieces = [(name, Solid(piece, matrices[name])) for name in names for piece in sizes[name]["pieces"]]
+    left, groups = set(range(len(pieces))), []
+    while left:
+        stack, group = [left.pop()], []
+        while stack:
+            at = stack.pop()
+            group.append(at)
+            near = [other for other in left if touching(pieces[at][1], pieces[other][1])]
+            left.difference_update(near)
+            stack.extend(near)
+        groups.append(group)
+    groups.sort(key=len, reverse=True)
+    return Counter(pieces[at][0] for group in groups[1:] for at in group)
 
 
 def allowed(pair, point, joints):
@@ -251,6 +273,10 @@ def check(path):
     weight = (still["Counterweight"].low[1] + still["Counterweight"].high[1]) / 2
     add("運転室とおもりの場所", cabin > 0 and weight > 0, f"運転室の中心 X {cabin:.2f}m、おもりの中心 Y {weight:.2f}m")
 
+    matrices = {name: part.matrix_world.copy() for name, part in parts.items()}
+    loose = {name: f"{count}つ" for names in (("Base",), TOGETHER, ("Boom",), ("Rope",), ("Hook",))
+             for name, count in floating(names, sizes, matrices).items()}
+    add("浮いた形", not loose, f"本体から離れた形: {listed(loose)}")
     apart, stuck = move(parts, sizes)
     add("つながり", not apart, f"離れた組: {listed(apart)}")
     add("めり込み", not stuck, f"重なった組: {listed(stuck)}")

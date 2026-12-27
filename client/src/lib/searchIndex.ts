@@ -764,6 +764,15 @@ export const searchIndex: Record<string, string[]> = {
     '面の向き 裏返り',
     'ポリゴン数',
   ],
+  '/threejs/modeling/crane': [
+    'クレーン',
+    '原点の移動',
+    '親子付け ペアレント',
+    '回転の中心',
+    'めり込みの検査',
+    'getObjectByName',
+    '荷物を運ぶ操作',
+  ],
 
   // ===== claude-code-manual =====
   '/claude-code': ['対象となるエンジニア', '学習のロードマップ', 'ガイドの特徴', '準備はよろしいですか'],

@@ -534,6 +534,7 @@ export const pages: PageInfo[] = [
   { step: 42, path: '/threejs/ocean/hdr', title: 'HDRと後処理', sectionId: 'ocean', manualId: 'threejs' },
   { step: 43, path: '/threejs/ocean/voyage', title: '船を浮かべて仕上げる', sectionId: 'ocean', manualId: 'threejs' },
   { step: 44, path: '/threejs/modeling/lighthouse', title: 'AIと灯台を作り、検査する', sectionId: 'modeling', manualId: 'threejs' },
+  { step: 45, path: '/threejs/modeling/crane', title: 'AIと動くクレーンを作り、動かして検査する', sectionId: 'modeling', manualId: 'threejs' },
 
   // ===========================
   // Claude Code マニュアル (40ページ)
