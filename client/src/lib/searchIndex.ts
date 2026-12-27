@@ -755,6 +755,15 @@ export const searchIndex: Record<string, string[]> = {
     '天候の切り替え',
     '解像度の自動調整',
   ],
+  '/threejs/modeling/lighthouse': [
+    'Blender',
+    'bpy',
+    '3Dモデリング',
+    'GLBの書き出し',
+    'AIのCLI',
+    '面の向き 裏返り',
+    'ポリゴン数',
+  ],
 
   // ===== claude-code-manual =====
   '/claude-code': ['対象となるエンジニア', '学習のロードマップ', 'ガイドの特徴', '準備はよろしいですか'],

@@ -1,0 +1,474 @@
+{
+  "bpy": "5.3.1",
+  "models": {
+    "lighthouse": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,028"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "223KB"
+      }
+    ],
+    "door-changed": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,160"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "226KB"
+      }
+    ],
+    "flipped": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,028"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": false,
+        "found": "内を向いた形: {'Tower': 1}"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "191KB"
+      }
+    ],
+    "hole": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,027"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": false,
+        "found": "面が2枚でない辺: {'Tower': 3}"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "191KB"
+      }
+    ],
+    "scale": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,028"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": false,
+        "found": "適用していない: ['Tower']"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "191KB"
+      }
+    ],
+    "origin": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": false,
+        "found": "いちばん下の高さ -6.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": true,
+        "found": "7,028"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "191KB"
+      }
+    ],
+    "heavy": [
+      {
+        "name": "部品の名前",
+        "ok": true,
+        "found": "足りない: なし、余分: なし"
+      },
+      {
+        "name": "親子",
+        "ok": true,
+        "found": "Lighthouseの子でない: なし"
+      },
+      {
+        "name": "高さ",
+        "ok": true,
+        "found": "12.000m"
+      },
+      {
+        "name": "塔の直径",
+        "ok": true,
+        "found": "下 4.800×4.800m、上 3.000×3.000m"
+      },
+      {
+        "name": "原点",
+        "ok": true,
+        "found": "いちばん下の高さ 0.000m、塔の中心 (0.000, 0.000)"
+      },
+      {
+        "name": "扉の向き",
+        "ok": true,
+        "found": "扉の中心 X 0.00m、Y -2.19m"
+      },
+      {
+        "name": "三角形の数",
+        "ok": false,
+        "found": "37,268"
+      },
+      {
+        "name": "材質",
+        "ok": true,
+        "found": "6個、画像 0枚、材質の無い形: なし"
+      },
+      {
+        "name": "片面表示",
+        "ok": true,
+        "found": "両面表示の材質: なし"
+      },
+      {
+        "name": "閉じた形",
+        "ok": true,
+        "found": "面が2枚でない辺: なし"
+      },
+      {
+        "name": "面の向き",
+        "ok": true,
+        "found": "内を向いた形: なし"
+      },
+      {
+        "name": "回転と拡大率",
+        "ok": true,
+        "found": "適用していない: なし"
+      },
+      {
+        "name": "ファイルの大きさ",
+        "ok": true,
+        "found": "786KB"
+      }
+    ]
+  }
+}

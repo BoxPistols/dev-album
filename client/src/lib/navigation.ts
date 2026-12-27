@@ -215,6 +215,7 @@ export const sections: SectionInfo[] = [
   { id: 'game-dev', title: '開発編', manualId: 'threejs' },
   { id: 'dataviz', title: 'データ可視化編', manualId: 'threejs' },
   { id: 'ocean', title: '海のシェーダー編', manualId: 'threejs' },
+  { id: 'modeling', title: '模型づくり編', manualId: 'threejs' },
 
   // === Claude Code マニュアル ===
   { id: 'getting-started', title: 'はじめに', manualId: 'claude-code', part: 'basic', colorScheme: 'claude', description: 'ガイドの目的と前提条件' },
@@ -532,6 +533,7 @@ export const pages: PageInfo[] = [
   { step: 41, path: '/threejs/ocean/surface', title: '海面の光', sectionId: 'ocean', manualId: 'threejs' },
   { step: 42, path: '/threejs/ocean/hdr', title: 'HDRと後処理', sectionId: 'ocean', manualId: 'threejs' },
   { step: 43, path: '/threejs/ocean/voyage', title: '船を浮かべて仕上げる', sectionId: 'ocean', manualId: 'threejs' },
+  { step: 44, path: '/threejs/modeling/lighthouse', title: 'AIと灯台を作り、検査する', sectionId: 'modeling', manualId: 'threejs' },
 
   // ===========================
   // Claude Code マニュアル (40ページ)

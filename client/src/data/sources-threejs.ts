@@ -5,6 +5,7 @@ import type { Source } from "./sources";
 import { THREEJS_BASICS_SOURCES } from "./sources-threejs-basics";
 import { THREEJS_DATAVIZ_SOURCES } from "./sources-threejs-dataviz";
 import { THREEJS_GAME_SOURCES } from "./sources-threejs-game";
+import { THREEJS_MODELING_SOURCES } from "./sources-threejs-modeling";
 import { THREEJS_PRACTICAL_SOURCES } from "./sources-threejs-practical";
 
 const GITHUB_RAW = "https://raw.githubusercontent.com";
@@ -457,5 +458,6 @@ export const THREEJS_SOURCES: Source[] = [
   ...OCEAN_SOURCES,
   ...THREEJS_DATAVIZ_SOURCES,
   ...THREEJS_GAME_SOURCES,
+  ...THREEJS_MODELING_SOURCES,
   ...THREEJS_PRACTICAL_SOURCES,
 ];

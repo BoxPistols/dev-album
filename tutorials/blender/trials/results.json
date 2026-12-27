@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-27",
+  "tool": "Claude Code 2.1.358",
+  "bpy": "5.3.1",
+  "items": 13,
+  "runs": [
+    { "firstPassed": 13, "fixes": 0, "seconds": 94, "triangles": 6798 },
+    { "firstPassed": 13, "fixes": 0, "seconds": 98, "triangles": 7420 },
+    { "firstPassed": 13, "fixes": 0, "seconds": 64, "triangles": 7994 },
+    { "firstPassed": 12, "fixes": 1, "seconds": 136, "triangles": 7160 },
+    { "firstPassed": 13, "fixes": 0, "seconds": 112, "triangles": 7938 }
+  ],
+  "wrongFailure": "不合格  扉の向き: 扉の中心 X 0.13m、Y -2.23m\n13項目のうち12項目に合格"
+}

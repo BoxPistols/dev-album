@@ -1025,3 +1025,9 @@ html.font-large {
 .streak-glow {
   animation: streak-glow 2s ease-in-out infinite;
 }
+
+/* コードの色付けは、記号の種類を`token table`のようなクラス名で付ける。
+   Tailwindの同じ名前のクラス（table）が当たると、Markdownの表が記号ごとに改行される */
+.token {
+  display: inline;
+}
