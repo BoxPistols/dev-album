@@ -30,13 +30,14 @@ Unityは試作に含めない。
 
 | 壊し方 | 見え方 | 見つける検査 |
 |---|---|---|
-| 面の向きが裏返っている | 手前の面が消え、奥の面の内側が見える | 符号付きの体積が負 |
+| 面の向きが裏返っている | 材質が片面表示なら、手前の面が消えて奥の面の内側が見える。両面表示なら、ほとんど気づかない | 符号付きの体積が負 |
 | 面が1枚抜けている | 穴があく | 2枚の面にはさまれていない辺がある |
 | 拡大率が適用されていない | 見た目は同じ。子を足すと寸法が狂う | 拡大率が1でない |
 | 原点が底の中心に無い | 地面に置くと、沈むか浮く | 原点から見た最小の高さが0でない |
 | 分割が多すぎる | 見た目はほぼ同じ | 三角形の数が上限を超える |
 
-3番目と5番目は見た目で分からない。検査が要る理由を、ここで伝える。
+3番目と5番目は見た目で分からない。1番目も、Blenderの既定の設定で書き出すと両面表示になり、見落としやすい。
+画面には片面と両面の切り替えを置き、検査が要る理由をここで伝える。
 
 ## 灯台の仕様
 `SPEC.md`の内容。寸法や条件を変えるときは`SPEC.md`を先に直し、ここと`check.py`を合わせる。
@@ -50,6 +51,7 @@ Unityは試作に含めない。
 | 部品 | `Base`・`Tower`・`Gallery`・`Railing`・`Lantern`・`Roof`・`Door`・`Window_01`〜`Window_03`。すべて空の`Lighthouse`の子にする |
 | 三角形 | 全部で8,000以下 |
 | 材質 | 6つ以下。画像は使わず、色・粗さ・金属らしさだけで決める |
+| 裏面 | 材質の「裏面を非表示（カメラ）」を有効にし、GLBで片面表示にする |
 | 形の決まり | どの部品も閉じた形にし、面は外を向き、拡大率は1にする |
 | 書き出し | GLB。1MB以下 |
 
@@ -82,6 +84,9 @@ Unityは試作に含めない。
 - 同じスクリプトを2回動かすと、GLBのハッシュが一致した
 - 面を1枚抜いて裏返すと、体積の符号と、面が足りない辺の数で見つかった
 - 書き出したGLBを読み直し、同じ位置の頂点をまとめると、寸法・体積・閉じた形が元と一致した
+- 既定の材質で書き出すと、GLBは両面表示（`doubleSided: true`）になった。`use_backface_culling`を有効にすると片面表示になった
+- マイナスYに3m動かした物は、GLBではプラスZに3m動いていた
+- 適用していない拡大率は、GLBの`scale`にそのまま残った
 - `bpy`はPython 3.13専用で、入れると約1GBになる
 
 ## AIの作る力の測り方
@@ -119,11 +124,24 @@ Unityは試作に含めない。
 - Unity。続けると決めたときに、別の仕様を書く。認証の要る道具はCIに載せにくく、Blenderと同じ検査の形にできるかを先に確かめる
 - BlenderをMCPで操作する方法。動くか、何を許すことになるかを確かめてから扱う
 
-## 公開の前に、一次情報で確かめること
-- [ ] `bpy`を使うスクリプトを配るときの許諾。このリポジトリはMIT、BlenderはGPLなので、両立するかと書き方を、Blenderの公式の説明で確かめる
-- [ ] 作った模型そのものの権利の扱い
-- [ ] コマンドラインの書き方、glTFの書き出しの設定と座標の向き
-- [ ] ページに載せる操作のキーと画面の名前（確かめたバージョンを添える）
+## 一次情報で確かめたこと
+2026-12-27に、Blenderの公式マニュアル（5.3）とPython APIの説明を読んだ。
+
+| 内容 | 分かったこと | 出典 |
+|---|---|---|
+| 作った模型の権利 | GPLはBlender本体にかかり、作った作品にはかからない | [About Free Software and the GPL](https://docs.blender.org/manual/en/latest/getting_started/about/license.html) |
+| アドオンの許諾 | 公式の配布所に出すアドオンは、GPL 3.0以降が条件 | [Extension Licenses](https://docs.blender.org/manual/en/latest/advanced/extensions/licenses.html) |
+| 画面なしの実行 | `--background`。Pythonの例外で失敗させるには`--python-exit-code`が要る。引数は書いた順に実行される | [Command Line Arguments](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html) |
+| 座標の向き | `export_yup`の既定は有効で、glTFに合わせてYを上にする | [Export Scene Operators](https://docs.blender.org/api/current/bpy.ops.export_scene.html) |
+| 両面表示 | 裏面を非表示にする設定の逆が、glTFの`doubleSided`になる | [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) |
+| 面の向きの表示 | オーバーレイの「面の向き」で、裏側が赤くなる | [Viewport Overlays](https://docs.blender.org/manual/en/latest/editors/3dview/display/overlays.html) |
+
+### スクリプトの許諾
+配布所に出さない単体のスクリプトをどう扱うかは、上のページには書かれていない。詳しい説明のある`www.blender.org`の許諾のページは、自動の読み取りを拒むため読めていない。
+そこで、`tutorials/blender/`のうち`bpy`を使うファイルはGPL 3.0以降とし、フォルダに`LICENSE`を置いて、リポジトリのほかの部分（MIT）と分ける。アドオンと同じ条件にそろえておけば、どちらの解釈でも困らない。
+
+### 残り
+- [ ] ページに載せる操作のキーと画面の日本語の名前（確かめたバージョンを添える）
 
 ## 完了条件
 - [ ] `pnpm check:blender`が、正しい灯台を通し、壊れた模型5つをそれぞれ狙った検査で落とす
@@ -131,4 +149,4 @@ Unityは試作に含めない。
 - [ ] ページの操作がキーボードだけでできる。色だけで正誤を伝えない
 - [ ] 幅320pxと、文字「大」で横にはみ出さない
 - [ ] `navigation.ts`・検索語・お知らせに載り、`pnpm check`・`pnpm test`・`pnpm build`・E2Eが通る
-- [ ] 上の「一次情報で確かめること」がすべて済み、出典がページに出る
+- [ ] 上の「残り」が済み、出典がページに出る
