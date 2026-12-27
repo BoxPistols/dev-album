@@ -19,8 +19,10 @@ concurrency:
   group: tutorials-blender-${{ github.ref }}
   cancel-in-progress: true
 
+# AIの書いたスクリプトを動かすジョブと、検査するジョブを分ける。
+# 作る側が検査や記録を書き換えても、検査するジョブは取り直したリポジトリで動くので、結果は変わらない
 jobs:
-  models:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,7 +45,48 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
           pip install bpy==5.3.1
 
+      - name: 模型を作り直す
+        run: node scripts/check-blender-models.mjs --build "$RUNNER_TEMP/models"
+        env:
+          BLENDER_PYTHON: python
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: models
+          path: ${{ runner.temp }}/models
+          if-no-files-found: error
+          retention-days: 1
+
+  models:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: bpyを入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
+          pip install bpy==5.3.1
+
+      # リポジトリの外に置く。受け取った物で、検査や記録を上書きさせない
+      - uses: actions/download-artifact@v7
+        with:
+          name: models
+          path: ${{ runner.temp }}/models
+
       - name: 作り直した模型と記録を比べる
-        run: node scripts/check-blender-models.mjs
+        run: node scripts/check-blender-models.mjs --from "$RUNNER_TEMP/models"
         env:
           BLENDER_PYTHON: python

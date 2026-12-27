@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""検査に合格した灯台を読み、1か所ずつ壊した模型を5つ書き出す。
+"""検査に合格した灯台を読み、1か所ずつ壊した模型を書き出す。
+
+初めの5つはページの演習で使う。残りは、check.pyが小さな壊れ方も見つけるかを確かめるための物。
 
   blender --background --python make.py -- lighthouse.glb 出力先のフォルダ
 """
 import os
 import sys
+from math import radians
 
 import bpy  # bmeshより先に読む
 import bmesh
@@ -58,9 +61,25 @@ def heavy():
     edit(bpy.data.objects["Tower"], change)
 
 
+def one_face():
+    """塔の、斜め手前の面を1枚だけ裏返す。"""
+    def change(mesh):
+        side = [f for f in mesh.faces if abs(f.normal.z) < 0.5]
+        face = max(side, key=lambda f: (f.normal.x - f.normal.y) * f.calc_area())
+        bmesh.ops.reverse_faces(mesh, faces=[face])
+    edit(bpy.data.objects["Tower"], change)
+
+
+def turned():
+    """塔を1度だけ回し、適用しないでおく。"""
+    tower = bpy.data.objects["Tower"]
+    tower.rotation_mode = "XYZ"
+    tower.rotation_euler.z += radians(1)
+
+
 def main(path, out):
     os.makedirs(out, exist_ok=True)
-    for change in (flipped, hole, scale, origin, heavy):
+    for change in (flipped, hole, scale, origin, heavy, one_face, turned):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=path)
         for part in bpy.data.objects:
