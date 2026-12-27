@@ -9,7 +9,7 @@ import Quiz from "@/components/Quiz";
 import CodeFold from "@/features/threejs/CodeFold";
 import { excerpt } from "@/features/threejs/excerpt";
 import Table from "@/features/threejs/modeling/Table";
-import { failedIn } from "@/features/threejs/modeling/models";
+import { BPY_VERSION, failedIn } from "@/features/threejs/modeling/models";
 import BrokenCranes from "@/features/threejs/modeling/crane/BrokenCranes";
 import FloatingPart from "@/features/threejs/modeling/crane/FloatingPart";
 import LoadShip from "@/features/threejs/modeling/crane/LoadShip";
@@ -49,7 +49,11 @@ const RUNS = trials.runs.map((run, at) => [
 
 const BROKEN = FAULTS.map(({ model, label }) => [label, failedIn(checksOf(model)) || "なし"]);
 
-const RUN = `../.venv/bin/python build.py
+const RUN = `cd tutorials/blender
+python3.13 -m venv .venv
+.venv/bin/pip install bpy==${BPY_VERSION}
+cd crane
+../.venv/bin/python build.py
 ../.venv/bin/python check.py -- crane.glb`;
 
 const RECORD = checksOf("crane").map((row) => `${row.ok ? "合格" : "不合格"}  ${row.name}: ${row.found}`).join("\n");
@@ -171,10 +175,10 @@ export default function BlenderCranePage() {
 
       <h2 className={H2}>CLIに作らせて、動かしながら検査する</h2>
       <p className={TEXT}>
-        頼み方と準備は、<Link href="/threejs/modeling/lighthouse" className={LINK}>灯台のページ</Link>と同じです。<code>SPEC.md</code>と<code>check.py</code>を渡し、合格するまで直させます。このページのクレーンは、5回目にAIが書いたスクリプトで作りました。
+        頼み方は、<Link href="/threejs/modeling/lighthouse" className={LINK}>灯台のページ</Link>と同じです。<code>SPEC.md</code>と<code>check.py</code>を渡し、合格するまで直させます。このページのクレーンは、5回目にAIが書いたスクリプトで作りました。
       </p>
       <CodeFold summary="build.py（5回目にAIが書いた物）" title="build.py" language="python" code={buildCode} />
-      <CodeBlock language="bash" title="ターミナル（tutorials/blender/craneで、作って検査する）" code={RUN} />
+      <CodeBlock language="bash" title="ターミナル（リポジトリのいちばん上のフォルダから始める。準備は最初の1回だけ）" code={RUN} />
       <CodeBlock language="text" title="check.pyの結果" code={RECORD} />
       <p className={TEXT}>
         「つながり」と「めり込み」は、書き出したGLBを読み直し、旋回8方向と、腕とロープの組み合わせ8通りを掛けた64の姿勢にして調べます。動かすときは、GLBに入っている親子と原点をそのまま使います。

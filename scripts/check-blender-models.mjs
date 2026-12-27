@@ -30,7 +30,7 @@ const scriptsIn = (folder) => Object.fromEntries(readdirSync(join(TUTORIAL, fold
  * - scripts: 作る模型の名前と、AIの書いたスクリプト。mainを壊して、brokenとsubtleを作る
  * - flawed: AIの書いたままで落ちる模型と、落ちる項目。書いていなければ、全項目に合格する
  * - broken: 壊した模型と、落ちるはずの項目。ページの演習で使う
- * - subtle: ページには出さず、検査が小さな壊れ方も見つけるかだけを確かめる
+ * - subtle: ページには出さず、検査が小さな壊れ方も見つけるかと、正しい形を不合格にしないかを確かめる
  * - placed: サイトに置く名前と、元の模型の名前（壊した模型のほかに置く物）
  */
 const SUBJECTS = [
@@ -52,7 +52,7 @@ const SUBJECTS = [
       pivot: "原点・つながり・めり込み", orphan: "親子・めり込み", visor: "めり込み",
       rope: "原点・つながり・めり込み", stretch: "親子・つながり・めり込み",
     },
-    subtle: { spin: "部品の名前" },
+    subtle: { spin: "部品の名前", crossed: "" },
     placed: { crane: "crane", floating: "try-4" },
   },
 ];

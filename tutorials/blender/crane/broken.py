@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """検査に合格したクレーンを読み、1か所ずつ壊した模型を書き出す。どれも、動かすまで誤りだと分からない。
+crossedだけは壊さず、正しい形を不合格にしないかを確かめるために作る。
 
   blender --background --python broken.py -- crane.glb 出力先のフォルダ
 """
@@ -42,6 +43,17 @@ def orphan():
     adopt("Boom", "Crane")
 
 
+def add_box(target, low, high):
+    """世界の座標で決めた箱を、部品の形に足す。"""
+    mesh = bmesh.new()
+    mesh.from_mesh(target.data)
+    inverse = target.matrix_world.inverted()
+    for vert in bmesh.ops.create_cube(mesh, size=1)["verts"]:
+        vert.co = inverse @ ((low + high) / 2 + Vector(a * b for a, b in zip(vert.co, high - low)))
+    mesh.to_mesh(target.data)
+    mesh.free()
+
+
 def visor():
     """運転室の屋根に、腕の真上まで伸びるひさしを付ける。"""
     cabin = part("Cabin")
@@ -50,13 +62,7 @@ def visor():
     top = max(face.center.z for face in cabin.data.polygons if face.normal.z > 0.9 and face.area > 0.5) + cabin.matrix_world.translation.z
     right, front = max(p.x for p in points), min(p.y for p in points)
     low, high = Vector((-0.9, front - 0.5, top - 0.03)), Vector((right - 0.1, front + 0.9, top + 0.07))
-    mesh = bmesh.new()
-    mesh.from_mesh(cabin.data)
-    inverse = cabin.matrix_world.inverted()
-    for vert in bmesh.ops.create_cube(mesh, size=1)["verts"]:
-        vert.co = inverse @ ((low + high) / 2 + Vector(a * b for a, b in zip(vert.co, high - low)))
-    mesh.to_mesh(cabin.data)
-    mesh.free()
+    add_box(cabin, low, high)
 
 
 def rope():
@@ -78,9 +84,19 @@ def spin():
         table.keyframe_insert("rotation_euler", frame=frame)
 
 
+def crossed():
+    """釣り合いおもりの上に、2本の棒を1cm空けて十字に置く。すき間は0.02mまでなので、つながっている。"""
+    weight = part("Counterweight")
+    points = [weight.matrix_world @ v.co for v in weight.data.vertices]
+    top = max(p.z for p in points)
+    x, y = (sum(pick(p[i] for p in points) for pick in (min, max)) / 2 for i in range(2))
+    for wide, deep, low, high in ((0.8, 0.05, top - 0.05, top + 0.1), (0.05, 0.5, top + 0.11, top + 0.2)):
+        add_box(weight, Vector((x - wide, y - deep, low)), Vector((x + wide, y + deep, high)))
+
+
 def main(path, out):
     os.makedirs(out, exist_ok=True)
-    for change in (pivot, orphan, visor, rope, stretch, spin):
+    for change in (pivot, orphan, visor, rope, stretch, spin, crossed):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=path)
         bpy.context.view_layer.update()
