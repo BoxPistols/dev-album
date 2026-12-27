@@ -11,6 +11,8 @@ Dev Albumの「AIと灯台を作り、検査する」（`/threejs/modeling/light
 | `broken/make.py` | 1か所ずつ壊した模型を作る |
 | `trials/` | 測定のほかの回にAIが書いたスクリプト（手を加えていない）と、結果の記録 |
 
+`crane/`は、次のページのために用意している、動かせる港のクレーン。仕様・検査・撮影の道具と、5回の測定でAIが書いたスクリプト（`crane/trials/`、手を加えていない）が入っている。
+
 動かすには、Python 3.13と`bpy`（Blender本体をPythonから使うためのパッケージ。約1GB）が要る。
 
 ```bash
