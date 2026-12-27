@@ -17,7 +17,7 @@ import bpy  # bmeshより先に読む
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
-from mathutils.geometry import intersect_ray_tri
+from mathutils.geometry import intersect_line_line, intersect_ray_tri
 
 PARENTS = {"Crane": None, "Base": "Crane", "Turntable": "Crane", "Cabin": "Turntable", "Counterweight": "Turntable",
            "Boom": "Turntable", "Tip": "Boom", "Rope": "Tip", "Hook": "Tip"}
@@ -131,6 +131,13 @@ class Solid:
     def triangle(self, index):
         return [self.points[i] for i in self.faces[index]]
 
+    def edges_near(self, other):
+        """相手を囲む箱の近くを通る辺。"""
+        pairs = {tuple(sorted((face[i], face[i - 1]))) for face in self.faces for i in range(3)}
+        ends = [(self.points[i], self.points[j]) for i, j in pairs]
+        return [(p, q) for p, q in ends
+                if all(min(p[i], q[i]) <= other.high[i] + GAP and max(p[i], q[i]) >= other.low[i] - GAP for i in range(3))]
+
 
 def crossings(a, b):
     """2つの三角形が交わる線の、両端の点。"""
@@ -150,6 +157,18 @@ def shared(a, b):
     return found + [p for p in a.points if b.has(p)] + [p for p in b.points if a.has(p)]
 
 
+def edges_close(a, b):
+    """辺どうしが、途中の点でGAPより近いか。端の点が近いときは、頂点と面の距離で見つかる。"""
+    others = b.edges_near(a)
+    for p, q in a.edges_near(b):
+        for r, s in others:
+            found = intersect_line_line(p, q, r, s)  # 平行ならNone。そのときも、端の点が近い
+            if found and (found[0] - found[1]).length <= GAP \
+                    and (found[0] - p).dot(found[0] - q) <= 0 and (found[1] - r).dot(found[1] - s) <= 0:
+                return True
+    return False
+
+
 def touching(a, b):
     """接しているか、重なっているか。"""
     if not a.near(b, GAP):
@@ -158,7 +177,7 @@ def touching(a, b):
         return True
     if any(one.tree.find_nearest(p, GAP)[0] is not None for one, two in ((a, b), (b, a)) for p in two.points):
         return True
-    return any(b.has(p) for p in a.points) or any(a.has(p) for p in b.points)
+    return any(b.has(p) for p in a.points) or any(a.has(p) for p in b.points) or edges_close(a, b)
 
 
 def floating(names, sizes, matrices):
