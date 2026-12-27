@@ -69,9 +69,18 @@ def stretch():
     adopt("Hook", "Rope")
 
 
+def spin():
+    """回る台に、アニメーションを付ける。"""
+    table = part("Turntable")
+    table.rotation_mode = "XYZ"
+    for frame, angle in ((25, 1.0), (1, 0.0)):
+        table.rotation_euler.z = angle
+        table.keyframe_insert("rotation_euler", frame=frame)
+
+
 def main(path, out):
     os.makedirs(out, exist_ok=True)
-    for change in (pivot, orphan, visor, rope, stretch):
+    for change in (pivot, orphan, visor, rope, stretch, spin):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=path)
         bpy.context.view_layer.update()

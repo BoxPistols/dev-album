@@ -15,7 +15,7 @@ function useHull() {
     const outline = new Shape();
     // 押し出しは奥（Z）へ伸びるので、あとでX軸まわりに起こす。輪郭のYは、世界のマイナスZになる
     outline.moveTo(left, -HULL.z[1]).lineTo(right, -HULL.z[1]).lineTo(right, -HULL.z[0])
-      .quadraticCurveTo(right, 21, middle, 25).quadraticCurveTo(left, 21, left, -HULL.z[0]).closePath();
+      .quadraticCurveTo(right, 25, middle, 29).quadraticCurveTo(left, 25, left, -HULL.z[0]).closePath();
     const hold = new Path();
     hold.moveTo(HOLD.x[0], -HOLD.z[1]).lineTo(HOLD.x[1], -HOLD.z[1]).lineTo(HOLD.x[1], -HOLD.z[0]).lineTo(HOLD.x[0], -HOLD.z[0]).closePath();
     outline.holes.push(hold);

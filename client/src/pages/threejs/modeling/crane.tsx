@@ -161,7 +161,7 @@ export default function BlenderCranePage() {
 
       <h2 className={H2}>回転の中心と親子を、作る前に決める</h2>
       <p className={TEXT}>
-        形の寸法より先に、どこを軸に回るかと、何に付いて動くかを決めます。後から直すと、その部品にぶら下がる物の位置も、すべて計算し直すことになります。
+        形の寸法より先に、どこを軸に回るかと、何に付いて動くかを決めます。後から原点を動かすと、仕様やスクリプトに書いた座標を、その部品にぶら下がる物まで書き直すことになります。
       </p>
       <Table label="部品ごとの原点と親の表" head={["部品", "原点", "親", "理由"]} rows={DECISIONS} />
       <p className={TEXT}>
@@ -211,7 +211,7 @@ export default function BlenderCranePage() {
         そこで、仕様に「浮いた形」の行を、検査に18個目の項目を足しました。同じ模型を検査し直すと、不合格になります。ほかの4回の模型は、足した後も全項目に合格します。
       </p>
       <CodeBlock language="text" title="4回目の模型を、項目を足した検査にかけた結果" code={FOUND} />
-      <CodeBlock language="python" title="check.py（浮いた形を数える）" code={excerpt(checkCode, "def floating(", "return Counter")} />
+      <CodeBlock language="python" title="check.py（浮いた形を数える）" code={excerpt(checkCode, "def floating(", "return {name: count")} />
 
       <Quiz
         question="AIに車の模型を作らせ、タイヤを回したら、車体のまわりを大きく公転しました。止まった姿は正しく見えます。最初に確かめることはどれですか？"
@@ -251,7 +251,7 @@ export default function BlenderCranePage() {
       </p>
       <CodeBlock language="typescript" title="pose.ts（フックの位置）" code={excerpt(poseCode, "export function hookAt", "return { x: reach")} />
       <p className={TEXT}>
-        ぶつかるかどうかは、模型の三角形ではなく、軸に沿った箱で調べています。スライダーを大きく動かしたときに船を通り抜けないよう、目標まで少しずつ進めて、当たる手前で止めます。
+        ぶつかるかどうかは、模型の三角形ではなく、軸に沿った箱で調べています。斜めに傾くクレーンの腕だけは、腕の下の面の位置を角度から計算して、荷物と比べます。スライダーを大きく動かしたときに船を通り抜けないよう、目標まで少しずつ進めて、当たる手前で止めます。
         荷物の揺れは扱っていません。
       </p>
 

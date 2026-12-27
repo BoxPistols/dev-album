@@ -1,4 +1,4 @@
-import { hookAt, type Pose } from "./pose";
+import { RANGES, hookAt, type Pose } from "./pose";
 
 /** 荷物の底の中心 */
 export interface Spot {
@@ -30,9 +30,9 @@ export const CARGO = { width: 2.4, height: 1.8 } as const;
 const HOOK = 1.1;
 /** 船倉。ここに入れた荷物を、積んだと数える */
 export const HOLD = { x: [10.2, 16.8], z: [-8, 8], floor: -0.4 } as const;
-/** 船の甲板の高さと、船の幅 */
+/** 船の甲板の高さと、船の幅。細くなる船首は、フックも荷物も届かない所（zが-18より先）から始める */
 export const DECK = 2;
-export const HULL = { x: [9, 18], z: [-14, 14] } as const;
+export const HULL = { x: [9, 18], z: [-18, 14] } as const;
 export const BRIDGE = { x: [10.5, 16.5], y: [DECK, 6.4], z: [10.2, 13.4] } as const;
 export const QUAY_EDGE = 8;
 export const WATER = -1.6;
@@ -72,13 +72,35 @@ function carry({ pose, cargos, held }: Harbor, next: Pose): readonly Spot[] {
   return cargos.map((spot, at) => at === held ? { x: spot.x + to.x - from.x, y: spot.y + to.y - from.y, z: spot.z + to.z - from.z } : spot);
 }
 
+const BOOM = "クレーンの腕";
+const BOOM_HALF = 0.65;   // 腕の中心から、下の面まで
+
+/** つり上げた荷物が、斜めの腕に当たるか。腕は先から根元へ下がるので、荷物の上の高さで、内側の角と比べる */
+function touchesBoom(pose: Pose, spot: Spot) {
+  if (pose.lift === 0) return false;
+  const { x, z, reach, top } = hookAt(pose), slope = (pose.lift * Math.PI) / 180;
+  const inward = Math.max(...around(spot.x, CARGO.width).flatMap((cx) => around(spot.z, CARGO.width).map((cz) => reach - (cx * x + cz * z) / reach)));
+  return inward > (top - spot.y - CARGO.height) / Math.tan(slope) - BOOM_HALF / Math.sin(slope);
+}
+
 /** ロープ・フック・荷物のどれかがぶつかる物。無ければundefined */
 function hit(pose: Pose, cargos: readonly Spot[], held: number | null) {
   const { x, y, z, top } = hookAt(pose);
   const moving: Block[] = [{ name: "フック", x: around(x, 0.5), y: [y - HOOK, top], z: around(z, 0.5) }];
-  if (held !== null) moving.push(boxOf(cargos[held]!));
+  if (held !== null) {
+    if (touchesBoom(pose, cargos[held]!)) return BOOM;
+    moving.push(boxOf(cargos[held]!));
+  }
   const still = [...BLOCKS, ...cargos.filter((_, at) => at !== held).map((spot) => boxOf(spot))];
   return still.find((block) => moving.some((box) => overlaps(box, block)))?.name;
+}
+
+/** 当たったときに、先にすること。ロープを動かしていて当たったときは、止まるだけでよい */
+function advice(name: string, { lift, length }: Pose, change: Partial<Pose>) {
+  if (change.length !== undefined) return "";
+  if (name === BOOM) return "先にロープを伸ばしてください。";
+  if (length > RANGES.length[0]) return "先に巻き上げてください。";
+  return change.turn !== undefined && lift < RANGES.lift[1] ? "先に腕を上げてください。" : "";
 }
 
 /** 目標の姿勢まで少しずつ動かし、何かに当たる手前で止める */
@@ -91,7 +113,7 @@ export function move(harbor: Harbor, change: Partial<Pose>): Harbor {
     const pose = { turn: at("turn"), lift: at("lift"), length: at("length") };
     const cargos = carry(last, pose);
     const name = hit(pose, cargos, harbor.held);
-    if (name) return { ...last, message: `${name}に当たる手前で止めました。${change.length === undefined ? "先に巻き上げてください。" : ""}` };
+    if (name) return { ...last, message: `${name}に当たる手前で止めました。${advice(name, last.pose, change)}` };
     last = { ...harbor, pose, cargos, message: "" };
   }
   return last;

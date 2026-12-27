@@ -52,7 +52,7 @@ const SUBJECTS = [
       pivot: "原点・つながり・めり込み", orphan: "親子・めり込み", visor: "めり込み",
       rope: "原点・つながり・めり込み", stretch: "親子・つながり・めり込み",
     },
-    subtle: {},
+    subtle: { spin: "部品の名前" },
     placed: { crane: "crane", floating: "try-4" },
   },
 ];

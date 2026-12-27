@@ -103,6 +103,10 @@ class Solid:
         self.tree = BVHTree.FromPolygons(self.points, self.faces, all_triangles=True)
         self.low, self.high = ([pick(p[i] for p in self.points) for i in range(3)] for pick in (min, max))
 
+    def bulk(self):
+        """体積。どのまとまりが本体かを決めるのに使う。"""
+        return abs(sum(a.dot(b.cross(c)) for a, b, c in (self.triangle(i) for i in range(len(self.faces))))) / 6
+
     def near(self, other, gap=0.0):
         """外側の箱どうしが、gapより近いか。"""
         return all(self.low[i] <= other.high[i] + gap and other.low[i] <= self.high[i] + gap for i in range(3))
@@ -170,8 +174,9 @@ def floating(names, sizes, matrices):
             left.difference_update(near)
             stack.extend(near)
         groups.append(group)
-    groups.sort(key=len, reverse=True)
-    return Counter(pieces[at][0] for group in groups[1:] for at in group)
+    groups.sort(key=lambda group: sum(pieces[at][1].bulk() for at in group), reverse=True)
+    count = Counter(pieces[at][0] for group in groups[1:] for at in group)
+    return {name: count[name] for name in names if count[name]}
 
 
 def allowed(pair, point, joints):
@@ -240,7 +245,9 @@ def check(path):
     parts = {name: bpy.data.objects.get(name) for name in PARENTS}
     missing = [name for name, part in parts.items()
                if part is None or (part.type != "EMPTY" if name in EMPTIES else part.type != "MESH" or not part.data.polygons)]
-    extra = sorted(set(nodes) - set(PARENTS), key=str)
+    # 同じ名前が2つあると辞書では1つに見えるので、GLBに入っている数のまま引く
+    extra = sorted((Counter(node.get("name") for node in gltf.get("nodes", [])) - Counter(list(PARENTS))).elements(), key=str)
+    extra += ["アニメーション"] * bool(gltf.get("animations"))
     add("部品の名前", not missing and not extra, f"足りない: {'、'.join(missing) or 'なし'}、余分: {'、'.join(map(str, extra)) or 'なし'}")
     if missing:
         return results

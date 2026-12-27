@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Vector3 } from "three";
+import { Box3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import trials from "../../../../../../tutorials/blender/crane/trials/results.json";
 import { failedIn } from "../models";
-import { SLOTS, START, grab, loadedIn, move, nextTarget, release, type Harbor } from "./cargo";
+import { DECK, SLOTS, START, grab, loadedIn, move, nextTarget, release, type Harbor } from "./cargo";
 import { FAULTS, PUZZLES, checksOf, type CraneName } from "./models";
 import { REST, applyPose, findJoints, hookAt, longest, type Pose } from "./pose";
 import recorded from "./recorded.json";
@@ -45,6 +45,9 @@ describe("クレーンの姿勢", () => {
       crane.updateMatrixWorld(true);
       const { x, y, z } = hookAt(pose), at = joints.hook.getWorldPosition(new Vector3());
       expect(at.distanceTo(new Vector3(x, y, z)), JSON.stringify(pose)).toBeLessThan(0.02);
+      const rope = new Box3().setFromObject(joints.rope, true);
+      expect(rope.min.y, "ロープの下の端").toBeCloseTo(y, 1);
+      expect(rope.max.y, "ロープの上の端").toBeCloseTo(hookAt(pose).top, 1);
     }
   });
 });
@@ -85,6 +88,26 @@ describe("荷物を船に積む操作", () => {
     const low = move(grab(aim(START)), { turn: 90 });
     expect(low.message).toBe("船の縁に当たる手前で止めました。先に巻き上げてください。");
     expect(low.pose.turn).toBeLessThan(90);
+  });
+
+  it("船首の甲板を突き抜けない", () => {
+    const bow = [{ lift: 60 }, { turn: 146 }, { lift: 5 }, { length: 18 }].reduce(move, move(START, { length: 2 }));
+    expect(bow.message).toBe("船の縁に当たる手前で止めました。");
+    expect(hookAt(bow.pose).y).toBeGreaterThanOrEqual(DECK + 1.1);
+  });
+
+  it("つり上げた荷物は、腕に食い込む手前で止まる", () => {
+    const near = move(move(move(START, { length: 2 }), { lift: 34 }), { turn: 6 });
+    const held = grab(move(near, { length: 18 }));
+    expect(held.held, held.message).toBe(1);
+    const steep = move(move(held, { length: 2 }), { lift: 60 });
+    expect(steep.message).toBe("クレーンの腕に当たる手前で止めました。先にロープを伸ばしてください。");
+    expect(move(move(steep, { length: 6 }), { lift: 60 }).pose.lift).toBe(60);
+  });
+
+  it("巻き上げきっているときは、腕を上げるように案内する", () => {
+    const level = move(move(START, { length: 2 }), { lift: 0 });
+    expect(move(level, { turn: 50 }).message).toBe("船の操舵室に当たる手前で止めました。先に腕を上げてください。");
   });
 
   it("浮いているときと、水面の上では放せない", () => {

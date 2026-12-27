@@ -33,8 +33,9 @@ test("壊れたクレーンの演習: 動かした姿勢が模型を替えても
   await slide(exercise, "腕の角度", 30);
   await exercise.getByRole("radio", { name: "腕の原点が、根元にない" }).check();
   await exercise.getByRole("button", { name: "検査して答え合わせ" }).click();
-  await expect(exercise.getByRole("status")).toContainText("正解");
+  await expect(exercise.getByRole("status")).toContainText(/^正解：/);
   await expect(exercise.getByRole("listitem").filter({ hasText: "不合格" })).toHaveCount(3);
+  await expect(exercise.getByText("6つのうち1つを検査、1つ正解")).toBeVisible();
   await exercise.getByRole("button", { name: "次のクレーンを見る" }).click();
   await expect(exercise.getByRole("img", { name: /^3Dの表示: クレーンB/ })).toBeVisible(PATIENT);
   await expect(exercise.getByRole("slider", { name: "腕の角度" })).toHaveAttribute("aria-valuenow", "30");
