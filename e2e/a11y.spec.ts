@@ -46,6 +46,7 @@ const PAGES = [
   { path: "/threejs", name: "Three.js Home（使い分けの表・横棒）" },
   { path: "/threejs/basics/scene", name: "Three.js（ブランド色）" },
   { path: "/threejs/modeling/lighthouse", name: "Three.js（模型を見分ける演習・表）" },
+  { path: "/threejs/modeling/crane", name: "Three.js（クレーンのスライダーと荷役の操作）" },
   { path: "/ai-ml", name: "AI・ML Home（使い分けの表・グラフ）" },
   { path: "/ai-ml/ai-overview/landscape", name: "AI・ML（ブランド色）" },
   // Jevセクション。プレビュー付きCodingChallengeと表を含む

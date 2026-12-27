@@ -204,6 +204,7 @@ const ThreejsOceanSurface = lazy(() => import("./pages/threejs/ocean/surface"));
 const ThreejsOceanHdr = lazy(() => import("./pages/threejs/ocean/hdr"));
 const ThreejsOceanVoyage = lazy(() => import("./pages/threejs/ocean/voyage"));
 const ThreejsModelingLighthouse = lazy(() => import("./pages/threejs/modeling/lighthouse"));
+const ThreejsModelingCrane = lazy(() => import("./pages/threejs/modeling/crane"));
 
 // ── Claude Code マニュアル (40ページ) ──
 // ClaudeCodeHome は /claude-code が CmWelcome (step 1) に統合されたため削除
@@ -745,6 +746,7 @@ function App() {
                 <Route path="/threejs/ocean/hdr" component={ThreejsOceanHdr} />
                 <Route path="/threejs/ocean/voyage" component={ThreejsOceanVoyage} />
                 <Route path="/threejs/modeling/lighthouse" component={ThreejsModelingLighthouse} />
+                <Route path="/threejs/modeling/crane" component={ThreejsModelingCrane} />
 
                 {/* === Claude Code マニュアル === */}
                 {/* 学び方マニュアル */}

@@ -7,8 +7,8 @@ interface DemoFrameProps {
   height: number;
   /** 中身の準備ができたか。できるまでは、準備中だと文字で伝える */
   loaded: boolean;
-  /** 止める・全画面のボタン。渡さなければ出さない */
-  playback?: { paused: boolean; onPausedChange: (paused: boolean) => void; onFullscreen: () => void };
+  /** 止める・全画面のボタン。渡さなければ出さない。onPausedChangeを省くと、全画面だけを出す */
+  playback?: { paused: boolean; onPausedChange?: (paused: boolean) => void; onFullscreen: () => void };
   /** 3Dを入れる箱。画面に近づいたかを調べるのにも使う */
   holder: RefObject<HTMLDivElement | null>;
   children: ReactNode;
@@ -25,10 +25,12 @@ export default function DemoFrame({ title, height, loaded, playback, holder, chi
         <span>{title}</span>
         {playback && (
           <span className="flex flex-shrink-0 gap-1">
-            <button type="button" onClick={() => playback.onPausedChange(!playback.paused)} className={BAR_BUTTON}>
-              {playback.paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-              {playback.paused ? "動かす" : "止める"}
-            </button>
+            {playback.onPausedChange && (
+              <button type="button" onClick={() => playback.onPausedChange?.(!playback.paused)} className={BAR_BUTTON}>
+                {playback.paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+                {playback.paused ? "動かす" : "止める"}
+              </button>
+            )}
             {document.fullscreenEnabled && (
               <button type="button" onClick={playback.onFullscreen} className={BAR_BUTTON}>
                 <Maximize size={12} aria-hidden="true" />

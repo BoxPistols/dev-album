@@ -4,6 +4,7 @@ import type { Source } from "./sources";
 
 const MANUAL = "https://docs.blender.org/manual/en/5.3";
 const LIGHTHOUSE = "/threejs/modeling/lighthouse";
+const CRANE = "/threejs/modeling/crane";
 
 export const THREEJS_MODELING_SOURCES: Source[] = [
   {
@@ -13,7 +14,7 @@ export const THREEJS_MODELING_SOURCES: Source[] = [
     kind: "official-docs",
     verifiedAt: "2026-12-27",
     quotes: ["The GPL only applies to the Blender application and not the artwork you create with it"],
-    usedBy: [LIGHTHOUSE],
+    usedBy: [LIGHTHOUSE, CRANE],
   },
   {
     id: "modeling-extension-licenses",
@@ -89,7 +90,7 @@ export const THREEJS_MODELING_SOURCES: Source[] = [
     kind: "official-docs",
     verifiedAt: "2026-12-27",
     quotes: ["Pressing Tab will toggle Edit Mode for objects that support it."],
-    usedBy: [LIGHTHOUSE],
+    usedBy: [LIGHTHOUSE, CRANE],
   },
   {
     id: "modeling-selecting",
@@ -98,6 +99,42 @@ export const THREEJS_MODELING_SOURCES: Source[] = [
     kind: "official-docs",
     verifiedAt: "2026-12-27",
     quotes: ["there are three different selection modes: Vertex, Edge, and Face."],
-    usedBy: [LIGHTHOUSE],
+    usedBy: [LIGHTHOUSE, CRANE],
+  },
+  {
+    id: "modeling-origin",
+    title: "Blender 5.3 Manual: Object Origin（原点を3Dカーソルへ移動）",
+    url: `${MANUAL}/scene_layout/object/origin.html`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-27",
+    quotes: ["Moves the origin of the model to the position of the 3D cursor."],
+    usedBy: [CRANE],
+  },
+  {
+    id: "modeling-parenting",
+    title: "Blender 5.3 Manual: Parenting Objects（親子付け）",
+    url: `${MANUAL}/scene_layout/object/editing/parent.html`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-27",
+    quotes: ["select at least two objects (select the child objects first, and select the parent object last)"],
+    usedBy: [CRANE],
+  },
+  {
+    id: "modeling-snap",
+    title: "Blender 5.3 Manual: Snap（カーソルを選択物へ移動）",
+    url: `${MANUAL}/scene_layout/object/editing/snap.html`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-27",
+    quotes: ["Places the 3D Cursor at the center of the current selection."],
+    usedBy: [CRANE],
+  },
+  {
+    id: "modeling-rotate",
+    title: "Blender 5.3 Manual: Rotate（回転とピボットポイント）",
+    url: `${MANUAL}/scene_layout/object/editing/transform/rotate.html`,
+    kind: "official-docs",
+    verifiedAt: "2026-12-27",
+    quotes: ["elements rotate around their own origins, the median point of the selection, the active element, the 3D Cursor, or another reference point."],
+    usedBy: [CRANE],
   },
 ];

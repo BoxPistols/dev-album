@@ -19,3 +19,6 @@ storybook-static/
 
 # 定期検査（source-checks.yml）の出力
 reports/
+
+# Pythonの一時ファイル
+__pycache__/
