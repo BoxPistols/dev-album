@@ -1,4 +1,4 @@
-import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Component, Fragment, Suspense, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Canvas, useThree, type CanvasProps } from "@react-three/fiber";
 import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { MathUtils, PerspectiveCamera } from "three";
@@ -65,9 +65,15 @@ function FitFrame({ fov }: { fov: number }) {
   return null;
 }
 
-/** 中の部品がそろった（読み込みが終わった）ときに知らせる。`<Suspense>`の中に置く */
-function Ready({ onReady }: { onReady: () => void }) {
-  useEffect(onReady, [onReady]);
+/**
+ * 中の部品がそろったかを知らせる。`<Suspense>`の中に置く。
+ * 別のファイルを読み始めると、useLayoutEffectは後始末が呼ばれ、そろうとまた呼ばれる。useEffectは呼ばれない
+ */
+function Ready({ onChange }: { onChange: (ready: boolean) => void }) {
+  useLayoutEffect(() => {
+    onChange(true);
+    return () => onChange(false);
+  }, [onChange]);
   return null;
 }
 
@@ -124,7 +130,6 @@ export default function R3fDemo({ title, height = 460, controls, files = [], cam
   const [paused, setPaused] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches);
   const [selected, setSelected] = useState(false);
   const [sharpness, setSharpness] = useState(2);
-  const showScene = useCallback(() => setLoaded(true), []);
 
   return (
     <div className="mb-8">
@@ -156,7 +161,7 @@ export default function R3fDemo({ title, height = 460, controls, files = [], cam
               <FitFrame fov={camera.fov} />
               <Suspense fallback={null}>
                 <Restorable>{children({ moving: !paused })}</Restorable>
-                <Ready onReady={showScene} />
+                <Ready onChange={setLoaded} />
               </Suspense>
               <OrbitControls ref={orbit} target={target} enableZoom={selected} enablePan={false} minDistance={distance[0]} maxDistance={distance[1]} maxPolarAngle={1.5} />
             </Canvas>

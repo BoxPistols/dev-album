@@ -18,6 +18,7 @@ PARTS = ["Base", "Tower", "Gallery", "Railing", "Lantern", "Roof", "Door", "Wind
 HEIGHT, BOTTOM, TOP, SIZE_GAP = 12.0, 4.8, 3.0, 0.05
 MAX_TRIANGLES, MAX_MATERIALS, MAX_BYTES = 8000, 6, 1024 * 1024
 WELD = 1e-4  # 角で分かれた頂点を、1つに戻す距離
+TURN = 1e-3  # 回転（四元数のx・y・z）の誤差。角度にすると約0.1度
 
 
 def read_gltf(path):
@@ -67,6 +68,8 @@ def measure(part):
         "points": points,
         "open": sum(not edge.is_manifold for edge in mesh.edges),
         "inward": sum(volume(shell) <= 0 for shell in shells(mesh)) if mesh.faces else 1,
+        # 向きのそろった2枚の面は、間の辺を互いに逆向きにたどる。一部だけの裏返りは、体積では分からない
+        "uneven": sum(edge.is_manifold and not edge.is_contiguous for edge in mesh.edges),
     }
     mesh.free()
     return result
@@ -135,9 +138,10 @@ def check(path):
     opened = {name: value["open"] for name, value in sizes.items() if value["open"]}
     add("閉じた形", not opened, f"面が2枚でない辺: {opened or 'なし'}")
     inward = {name: value["inward"] for name, value in sizes.items() if value["inward"]}
-    add("面の向き", not inward, f"内を向いた形: {inward or 'なし'}")
+    uneven = {name: value["uneven"] for name, value in sizes.items() if value["uneven"]}
+    add("面の向き", not inward and not uneven, f"内を向いた形: {inward or 'なし'}、向きのそろわない辺: {uneven or 'なし'}")
     turned = [name for name, node in nodes.items()
-              if any(abs(v - 1) > 1e-4 for v in node.get("scale", [1, 1, 1])) or abs(abs(node.get("rotation", [0, 0, 0, 1])[3]) - 1) > 1e-4 or "matrix" in node]
+              if any(abs(v - 1) > 1e-4 for v in node.get("scale", [1, 1, 1])) or any(abs(v) > TURN for v in node.get("rotation", [0, 0, 0, 1])[:3]) or "matrix" in node]
     add("回転と拡大率", not turned, f"適用していない: {turned or 'なし'}")
     add("ファイルの大きさ", size <= MAX_BYTES, f"{size / 1024:.0f}KB")
     return results

@@ -14,6 +14,7 @@ Dev Albumの「AIと灯台を作り、検査する」（`/threejs/modeling/light
 動かすには、Python 3.13と`bpy`（Blender本体をPythonから使うためのパッケージ。約1GB）が要る。
 
 ```bash
+cd tutorials/blender
 python3.13 -m venv .venv
 .venv/bin/pip install bpy==5.3.1
 cd lighthouse

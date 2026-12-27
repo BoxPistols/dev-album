@@ -67,7 +67,7 @@ Unityは試作に含めない。
 1. 読者のPCでは、インストールしたBlenderを`blender --background --python build.py`で動かす
 2. このリポジトリでは、PyPIの`bpy`をバージョンを固定して使う。画面とGPUは要らない
 3. `pnpm check:blender`が、作る・検査する・記録と比べる、を続けて行う。`--write`で記録を取り直す
-4. CIは、`tutorials/blender/`が変わったときだけ`tutorials-blender.yml`で`check:blender`を動かす
+4. CIは、`tutorials/blender/`が変わったときだけ`tutorials-blender.yml`で同じことをする。AIの書いたスクリプトを動かす工程と、検査する工程は、別のジョブに分ける。作る側が、検査や記録を書き換えられないようにするため。間は、GLBだけを受け渡す
 
 ### 先に確かめたこと（2026-12-27、Linux、CPU4コア、`bpy` 5.3.1）
 - 塔の形を1つ作り、検査し、400×400を16サンプルで1枚撮り、GLBに書き出すまで、初回4.7秒、2回目1.1秒

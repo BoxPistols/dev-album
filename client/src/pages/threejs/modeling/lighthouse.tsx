@@ -215,7 +215,7 @@ export default function BlenderLighthousePage() {
       <CodeBlock language="bash" title="ターミナル（作って、検査する）" code={RUN} />
       <CodeBlock language="text" title="check.pyの結果" code={RECORD} />
       <p className={TEXT}>
-        面の向きは、つながった形ごとに体積を計算して調べます。面が外を向いていれば正の数、内を向いていれば負の数になります。
+        面の向きは、つながった形ごとに体積を計算して調べます。面が外を向いていれば正の数、内を向いていれば負の数になります。一部の面だけが裏返っているときは体積では分からないので、隣り合う面が、間の辺を互いに逆向きにたどっているかも調べます。
       </p>
       <CodeBlock language="python" title="check.py（符号つきの体積）" code={excerpt(checkCode, "def volume(faces):", "return total")} />
       <InfoBox type="info" title="そのまま調べると、正しい模型も不合格になる">
