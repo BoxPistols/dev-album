@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-27-blender-lighthouse",
+    date: "2026-12-27",
+    title: "Three.jsに「模型づくり編」を追加：AIとBlenderで灯台を作り、検査する",
+    description:
+      "壊れた灯台を3Dで回して見分ける演習から始めて、仕様の書き方、AIのCLIに渡す文、書き出したGLBの検査、Three.jsでの表示までを1ページで試せる。検査のほうが間違っていた実例も載せた。",
+    category: "feature",
+    link: "/threejs/modeling/lighthouse",
+  },
+  {
     id: "2026-12-25-card-text",
     date: "2026-12-25",
     title: "段組みのカードや横に並ぶ図で、文字が枠の外に出る所を直した",

@@ -1,0 +1,49 @@
+name: Blenderの模型
+
+# 灯台の模型を作り直し、検査の結果がページの記録と同じことを確かめる。
+# bpyは約430MBあるので、関係するファイルを触ったPRだけで走らせる
+on:
+  pull_request:
+    paths:
+      - "tutorials/blender/**"
+      - "client/public/models/blender/**"
+      - "client/src/features/threejs/modeling/recorded.json"
+      - "scripts/check-blender-models.mjs"
+      - ".github/workflows/tutorials-blender.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorials-blender-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      # 画面を使わなくても、bpyの読み込みには画面まわりのライブラリが要る
+      - name: bpyを入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
+          pip install bpy==5.3.1
+
+      - name: 作り直した模型と記録を比べる
+        run: node scripts/check-blender-models.mjs
+        env:
+          BLENDER_PYTHON: python

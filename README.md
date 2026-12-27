@@ -392,4 +392,4 @@ pnpm check:links                            # 書き換えた URL が届くか�
 
 [MIT](./LICENSE)
 
-ほかの作者のコードには、それぞれのライセンスが適用されます（例: `client/src/features/threejs/LICENSE-pcg3d.txt`、`tutorials/laravel-rust/`の各フォルダの`LICENSE.md`）。
+ほかの作者のコードには、それぞれのライセンスが適用されます（例: `client/src/features/threejs/LICENSE-pcg3d.txt`、`tutorials/laravel-rust/`の各フォルダの`LICENSE.md`）。`tutorials/blender/`のPythonのファイルは、`bpy`を使うため[GPL 3.0以降](./tutorials/blender/LICENSE)です。
