@@ -116,6 +116,9 @@ export function grab(harbor: Harbor): Harbor {
 export const inHold = ({ x, y, z }: Spot) =>
   y < DECK && x > HOLD.x[0] && x < HOLD.x[1] && z > HOLD.z[0] && z < HOLD.z[1];
 
+/** 積み終えた数。つかんでいる荷物は、船倉の中にあっても数えない */
+export const loadedIn = ({ cargos, held }: Harbor) => cargos.filter((spot, at) => at !== held && inHold(spot)).length;
+
 /** 荷物の真下にある物のうち、いちばん高い面。coverは、底の四隅がすべてその面に載るか */
 function under(spot: Spot, others: readonly Spot[]) {
   const box = boxOf(spot);
@@ -136,9 +139,9 @@ export function release(harbor: Harbor): Harbor {
   if (spot.y - top > 0.4) return say(`まだ${(spot.y - top).toFixed(1)}m浮いています。底が着くまで下ろしてください。`);
   if (!cover) return say(`${name}の端にかかっていて、置くと傾きます。場所をずらしてください。`);
   const placed = cargos.map((cargo, at) => at === held ? { ...cargo, y: top } : cargo);
-  const done = placed.filter(inHold).length;
+  const next = { ...harbor, cargos: placed, held: null }, done = loadedIn(next);
   return {
-    ...harbor, cargos: placed, held: null,
+    ...next,
     message: done === placed.length ? "3つとも船倉に積めました。" : inHold(placed[held]!)
       ? `荷物${held + 1}を船倉に置きました。残りは${placed.length - done}つです。`
       : `荷物${held + 1}を${name}に置きました。船倉に入れると、積んだ数に入ります。`,

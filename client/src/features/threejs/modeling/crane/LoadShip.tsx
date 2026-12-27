@@ -3,7 +3,7 @@ import { NeutralToneMapping } from "three";
 import R3fDemo from "../../R3fDemo";
 import HarborScene from "./HarborScene";
 import PoseSliders from "./PoseSliders";
-import { START, grab, inHold, move, nextTarget, release } from "./cargo";
+import { START, grab, loadedIn, move, nextTarget, release } from "./cargo";
 import { hookAt } from "./pose";
 
 const BUTTON = "rounded-md border px-3 py-1.5 text-sm transition-colors duration-150";
@@ -13,7 +13,7 @@ const place = (turn: number, reach: number, height: number) => `旋回 ${Math.ro
 export default function LoadShip({ files }: { files: readonly { name: string; code: string }[] }) {
   const [harbor, setHarbor] = useState(START);
   const { pose, held, cargos, message } = harbor;
-  const hook = hookAt(pose), target = nextTarget(harbor), loaded = cargos.filter(inHold).length;
+  const hook = hookAt(pose), target = nextTarget(harbor), loaded = loadedIn(harbor);
 
   return (
     <section aria-label="荷物を船に積む操作" className="mb-8">

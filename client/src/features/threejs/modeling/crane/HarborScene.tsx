@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ExtrudeGeometry, Path, Shape } from "three";
 import Daylight from "../Daylight";
 import CraneModel from "./CraneModel";
-import { BRIDGE, CARGO, DECK, HOLD, HULL, QUAY_EDGE, WATER, inHold, landing, nextTarget, type Harbor, type Spot } from "./cargo";
+import { BRIDGE, CARGO, DECK, HOLD, HULL, QUAY_EDGE, WATER, landing, loadedIn, nextTarget, type Harbor, type Spot } from "./cargo";
 import { hookAt } from "./pose";
 
 const COLORS = ["#b4552d", "#2f6f8f", "#8a7a2e"];
@@ -116,7 +116,7 @@ export default function HarborScene({ harbor }: { harbor: Harbor }) {
       <Ship />
       {cargos.map((spot, at) => <Cargo key={COLORS[at]} spot={spot} color={COLORS[at]!} />)}
       {held !== null && <Slings harbor={harbor} held={held} />}
-      {target && top !== undefined && !cargos.every(inHold) && <Frame at={{ ...target.spot, y: top }} width={CARGO.width} color="#ffd23f" />}
+      {target && top !== undefined && loadedIn(harbor) < cargos.length && <Frame at={{ ...target.spot, y: top }} width={CARGO.width} color="#ffd23f" />}
       <mesh position={[hook.x, floor + 0.05, hook.z]} rotation-x={-Math.PI / 2}>
         <ringGeometry args={[0.35, 0.55, 32]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />

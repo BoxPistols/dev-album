@@ -5,7 +5,7 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import trials from "../../../../../../tutorials/blender/crane/trials/results.json";
 import { failedIn } from "../models";
-import { SLOTS, START, grab, inHold, move, nextTarget, release, type Harbor } from "./cargo";
+import { SLOTS, START, grab, loadedIn, move, nextTarget, release, type Harbor } from "./cargo";
 import { FAULTS, PUZZLES, checksOf, type CraneName } from "./models";
 import { REST, applyPose, findJoints, hookAt, longest, type Pose } from "./pose";
 import recorded from "./recorded.json";
@@ -64,9 +64,11 @@ describe("荷物を船に積む操作", () => {
     for (let turn = 1; turn <= 3; turn++) {
       harbor = grab(aim(harbor));
       expect(harbor.held, harbor.message).not.toBeNull();
-      harbor = release(aim(harbor));
+      harbor = aim(harbor);
+      expect(loadedIn(harbor), "下ろしただけでは数えない").toBe(turn - 1);
+      harbor = release(harbor);
       expect(harbor.held, harbor.message).toBeNull();
-      expect(harbor.cargos.filter(inHold)).toHaveLength(turn);
+      expect(loadedIn(harbor)).toBe(turn);
     }
     expect(harbor.message).toBe("3つとも船倉に積めました。");
     expect(harbor.cargos.map((spot) => spot.y)).toEqual(SLOTS.map((slot) => slot.y));
