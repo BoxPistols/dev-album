@@ -25,7 +25,7 @@ for (const input of inputs) {
     const found =
       quote !== "" &&
       (read(finding.file).includes(quote) || diff.includes(quote));
-    const file = finding.file.replace(/^\.\//, "");
+    const file = String(finding.file ?? "").replace(/^\.\//, "");
     const item = { ...finding, file, who, found };
     const same = groups.find(
       ([first]) =>

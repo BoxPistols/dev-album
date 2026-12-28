@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CodexとAntigravity CLIに同じ差分を別々に読ませ、指摘を1つにまとめる。
 # 使い方: review.sh [比べる相手のブランチ（既定はmain）]
-# 終了コード: 0=両方読めた 3=片方だけ 2=両方失敗 1=使い方の誤り
+# 終了コード: 0=両方読めた 3=片方だけ 2=両方失敗 1=始められなかった
 set -uo pipefail
 
 for tool in git jq node; do

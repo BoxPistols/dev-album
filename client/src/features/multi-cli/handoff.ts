@@ -98,8 +98,14 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     },
     {
       by: "human",
-      does: "src/apiの外が変わっていないかを見て、差分を読んでからコミットし、手元へ取り込む",
-      run: 'git -C ../app-codex status --short\ngit -C ../app-codex add src/api\ngit -C ../app-codex diff --cached\ngit -C ../app-codex commit -m "検索のAPIを足す"\ngit merge feature-api',
+      does: "src/apiの外が変わっていないかを確かめ、差分を読む",
+      run: "git -C ../app-codex status --short\ngit -C ../app-codex add src/api\ngit -C ../app-codex diff --cached",
+    },
+    // 差分を読む前に取り込まれないよう、コピーする単位を分けておく
+    {
+      by: "human",
+      does: "問題が無ければコミットして、手元へ取り込む",
+      run: 'git -C ../app-codex commit -m "検索のAPIを足す"\ngit merge feature-api',
     },
     {
       by: "claude",
@@ -209,7 +215,9 @@ export function stepsFor(scene: SceneId, trouble: TroubleId): ShownStep[] {
     if (trouble === "limit" && step.run?.includes("-C ../app-codex")) {
       return {
         by: step.by,
-        does: "サブエージェントの差分を読み、手元へ取り込んでよいかを決める",
+        does: step.run.includes("commit")
+          ? "問題が無ければ、サブエージェントの変更を手元へ取り込むよう伝える"
+          : "サブエージェントの差分を読む",
         state: "changed",
       };
     }

@@ -46,7 +46,7 @@ describe("受け渡しの手順", () => {
     expect(changed(stepsFor("review", "login"))).toEqual([2]);
     expect(changed(stepsFor("review", "timeout"))).toEqual([2]);
     expect(changed(stepsFor("review", "split"))).toEqual([3]);
-    expect(changed(stepsFor("build", "limit"))).toEqual([1, 3]);
+    expect(changed(stepsFor("build", "limit"))).toEqual([1, 3, 4]);
     expect(canHappen("build", "split")).toBe(false);
   });
 });
@@ -64,7 +64,7 @@ describe("HandoffBoard", () => {
       screen.getByRole("button", { name: "順調" }).getAttribute("aria-pressed"),
     ).toBe("true");
     press("Codexの利用枠が切れた");
-    expect(screen.getAllByText("やり方を変える")).toHaveLength(2);
+    expect(screen.getAllByText("やり方を変える")).toHaveLength(3);
   });
 });
 

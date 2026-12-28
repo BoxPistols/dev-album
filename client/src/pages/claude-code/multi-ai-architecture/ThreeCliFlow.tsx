@@ -42,6 +42,11 @@ const roles = [
 
 const failures = [
   {
+    sign: "../app-agyがalready existsと出る",
+    action:
+      "前の回を途中で止めたときの残りです。この回の答えは出ていません。残りは手順の最後で消えるので、同じ手順をもう一度実行します。",
+  },
+  {
     sign: "Codexが利用枠の上限を知らせて止まる",
     action:
       "agyだけで続け、「Codexは読んでいない」と記録する。待つか、クレジットを足すかは人が決める",
