@@ -74,10 +74,10 @@ const failures = [
 const pluginCommands = [
   ["/codex:review --base main", "差分のレビュー。見る観点は指定できない"],
   [
-    "/codex:adversarial-review --base main 二重送信を疑って",
+    "/codex:adversarial-review --base main二重送信を疑って",
     "観点を渡して、設計の判断から疑わせる。ファイルは直さない",
   ],
-  ["/codex:rescue 落ちるテストを調べて", "調査や修正を任せる"],
+  ["/codex:rescue落ちるテストを調べて", "調査や修正を任せる"],
   ["/codex:transfer", "今の会話をCodexへ引き継ぐ"],
   [
     "/codex:status ・ /codex:result ・ /codex:cancel",
@@ -215,7 +215,7 @@ agy login --status`}
 注文の一覧を、商品名で絞り込めるようにする
 
 # 読む所
-src/orders/ と specs/orders.md
+src/orders/ とspecs/orders.md
 
 # 決まっていること
 - 注文は最大で5万件。1ページ50件ずつ出す

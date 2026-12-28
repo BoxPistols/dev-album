@@ -101,7 +101,7 @@ describe.skipIf(!hasJq)("tutorials/multi-cli/review.sh", () => {
     const result = run();
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("# 指摘 1件（読んだCLI: codex、agy）");
+    expect(result.stdout).toContain("# 指摘1件（読んだCLI: codex、agy）");
     expect(result.stdout).toContain("- codex [medium] 0個のとき");
     expect(result.stdout).toContain("- agy [high] 0個のとき");
     expect(git("status", "--porcelain")).toBe("");

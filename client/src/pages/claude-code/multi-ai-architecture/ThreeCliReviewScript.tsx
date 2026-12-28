@@ -54,7 +54,7 @@ const exits = [
   ["1", "使い方の誤り", "ブランチ名・未コミットの変更・差分の有無を見る"],
 ];
 
-const OUTPUT = `# 指摘 3件（読んだCLI: codex、agy）
+const OUTPUT = `# 指摘3件（読んだCLI: codex、agy）
 
 ## src/api/refund.ts:1
 - agy [high] 通信をやり直すと、返金が2回送られる

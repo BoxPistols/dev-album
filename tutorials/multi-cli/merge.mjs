@@ -1,4 +1,4 @@
-// 使い方: node merge.mjs 差分のファイル codex=結果.json agy=結果.json
+// 使い方: node merge.mjs差分のファイルcodex=結果.json agy=結果.json
 // 近い行への指摘を1つにまとめ、引用したコードが本当にあるかを確かめる
 import { readFileSync } from "node:fs";
 
