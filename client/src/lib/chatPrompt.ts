@@ -7,7 +7,7 @@ const SCOPES: Record<ManualId, string> = {
   git: "Git・GitHub・AIエージェント連携",
   react: "React・TypeScript・Tailwind・MUI・Next.js・アクセシビリティ",
   "claude-code":
-    "Claude Code・AIコーディングエージェント（Gemini CLI / Codex / Copilot / Amazon Q）・MCP・CI/CD",
+    "Claude Code・AIコーディングエージェント（Antigravity CLI / Codex / Copilot / Amazon Q）・MCP・CI/CD",
   threejs: "3Dグラフィックス・WebGL",
   p5js: "図形・色・動き・乱数・シミュレーション・作品の公開",
   "ai-ml": "機械学習・生成AIの基礎",

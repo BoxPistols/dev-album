@@ -20,6 +20,42 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-28-antigravity-cli",
+    date: "2026-12-28",
+    title: "Gemini CLIのページを、Antigravity CLI（agy）のページに改訂",
+    description:
+      "導入とログイン、確認なしで進む範囲、agy -pの結果の読み方、Gemini CLIからの移り方をまとめた。これまでの学習記録は、新しいページに自動で写す。",
+    category: "release",
+    link: "/claude-code/ai-coding-agents/antigravity-cli",
+  },
+  {
+    id: "2026-12-28-openai-codex-0180",
+    date: "2026-12-28",
+    title: "OpenAI Codexのページを、0.180.0の内容に更新",
+    description:
+      "承認とサンドボックスの組み合わせ、codex exec、スキルとフック、クラウドでの作業を加えた。廃止された書き方には、置き換え先を並べている。",
+    category: "update",
+    link: "/claude-code/ai-coding-agents/openai-codex",
+  },
+  {
+    id: "2026-12-28-copilot-instructions",
+    date: "2026-12-28",
+    title: "GitHub Copilotの実行環境と指示ファイルの説明を訂正",
+    description:
+      "作業を頼む場所で実行環境が変わること、読まれる指示ファイルが機能ごとに違うことを反映した。",
+    category: "fix",
+    link: "/claude-code/ai-coding-agents/github-copilot",
+  },
+  {
+    id: "2026-12-28-choosing-ai-tools",
+    date: "2026-12-28",
+    title: "AIツールの選び方を、今の製品と料金に更新",
+    description:
+      "比較の対象をAntigravity CLIに替え、無料で始められる範囲と、契約ごとに使えるツールを直した。Gitマニュアルの予備ツールのページも同じ内容にそろえている。",
+    category: "update",
+    link: "/claude-code/ai-coding-agents/choosing-tools",
+  },
+  {
     id: "2026-12-28-claude-code-commands-permissions",
     date: "2026-12-28",
     title: "Claude Codeのコマンドと権限の説明を、現行の動きに更新",
@@ -2194,7 +2230,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     description:
       "個人の無料利用が2026-06-18にAntigravity CLIへ移ったので、Gemini CLIを組織のCode Assistライセンス向けとして書き直した。ツール比較のページも同じ内容にした。",
     category: "fix",
-    link: "/claude-code/ai-coding-agents/gemini-cli",
+    link: "/claude-code/ai-coding-agents/antigravity-cli",
   },
   {
     id: "2026-11-07-cursor-inline-edit",

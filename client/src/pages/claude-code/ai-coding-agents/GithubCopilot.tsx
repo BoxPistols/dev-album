@@ -26,8 +26,8 @@ export default function GithubCopilot() {
 
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
             GitHub が提供する AI 開発アシスタント。IDE
-            のコード補完から始まり、現在はチャット・CLI・自律的な
-            コーディングエージェントまでを含む製品群に拡大している。
+            のコード補完から始まり、現在はチャット・CLI・クラウドで自律的に働く
+            Copilot cloud agentまでを含む製品群に拡大している。
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function GithubCopilot() {
             "GitHub Copilot",
             "コード補完",
             "エージェントモード",
-            "コーディングエージェント",
+            "Copilot cloud agent",
             "モデル選択",
           ]}
         >
@@ -86,13 +86,12 @@ export default function GithubCopilot() {
 
               <div className="p-6 rounded-lg border border-border bg-card">
                 <h3 className="text-lg font-semibold text-foreground mb-2">
-                  コーディングエージェント（非同期・クラウド）
+                  Copilot cloud agent（非同期・クラウド。旧称コーディングエージェント）
                 </h3>
                 <p className="text-muted-foreground">
-                  GitHub 上の Issue に「Copilot」をアサインするか{" "}
-                  <code>@copilot</code> にメンションすると、クラウドの開発環境（cloud sandbox、GitHub Actionsランナー、リモートのカスタム環境のいずれか）でタスクを実行し、ドラフトPR
-                  を作成する。有料プランではCloudが既定で、FreeはGitHub Actionsベースの環境を使う。GitHub MCPサーバーとPlaywright MCP
-                  サーバーが既定で有効。
+                  GitHubのIssueに「Copilot」を割り当てるか、PRのコメントで<code>@copilot</code>に頼むと、GitHub Actionsの環境で作業が始まる。
+                  Issueから始めた作業はドラフトPRになる。github.com・モバイル・Slack・Teamsの会話から始めた作業は、GitHubが用意する隔離環境（cloud sandbox）が既定になる。
+                  GitHub MCPサーバーとPlaywright MCPサーバーが既定で有効。
                 </p>
               </div>
 
@@ -117,8 +116,8 @@ export default function GithubCopilot() {
 
             <p className="text-foreground mb-6 leading-relaxed">
               IDE 版は各エディタの拡張機能からインストールする。ここでは
-              このマニュアルの主題に近い CLI を取り上げる。Node.js 22
-              以上が必要で、有効な Copilot サブスクリプションが前提となる。
+              このマニュアルの主題に近いCLIを取り上げる。有効なCopilotのプランが前提となる。
+              Node.js 22以上が要るのは、npmで入れるときだけ。
             </p>
 
             <CodeBlock
@@ -129,19 +128,28 @@ npm install -g @github/copilot
 # Homebrew (macOS / Linux)
 brew install --cask copilot-cli
 
+# インストールスクリプト（macOS / Linux）
+curl -fsSL https://gh.io/copilot-install | bash
+
+# WinGet（Windows）
+winget install GitHub.Copilot
+
 # 起動（初回は /login で GitHub アカウント認証）
 copilot
 
 # 非対話モード
-copilot -p "この PR の変更点を要約して"`}
+copilot -p "このPRの変更点を要約して"
+
+# クラウドの隔離環境で始める
+copilot --cloud`}
             />
 
             <InfoBox type="info" title="カスタム指示ファイル">
               リポジトリ全体の指示は{" "}
               <code>.github/copilot-instructions.md</code>{" "}
-              に記述する。リポジトリ内の <code>AGENTS.md</code>
-              や、ルートの <code>CLAUDE.md</code> / <code>GEMINI.md</code>{" "}
-              も読み込まれるため、他のエージェントとルールを共有しやすい。
+              に書く。ほかの指示ファイルを読むかは機能で違う。cloud agentとコードレビューは
+              <code>AGENTS.md</code>・<code>CLAUDE.md</code>・<code>GEMINI.md</code>も読み、VS CodeのChatは
+              <code>AGENTS.md</code>を読む。共通のルールはAGENTS.mdに置くと届く範囲が広い。
             </InfoBox>
           </section>
 
@@ -157,7 +165,7 @@ copilot -p "この PR の変更点を要約して"`}
               どのプランにも月あたりの割り当てが含まれる。 コード補完と Next
               edit suggestions は AI クレジットの対象外。
               料金・枠の体系は改定されることがあるため、
-              最新は公式の料金ページで確認したい（以下は 2026 年 8 月時点の公式表記。
+              最新は公式の料金ページで確認したい（以下は2026年12月時点の公式表記。
               金額とプラン構成のみを載せており、クレジットの枠は公式表を参照）。
             </p>
 
@@ -188,7 +196,7 @@ copilot -p "この PR の変更点を要約して"`}
                     <td className="p-3 font-semibold text-foreground">Pro</td>
                     <td className="p-3 text-muted-foreground">$10</td>
                     <td className="p-3 text-muted-foreground">
-                      補完無制限、コーディングエージェント・コードレビュー
+                      補完無制限、Copilot cloud agent・コードレビュー
                     </td>
                   </tr>
                   <tr className="border-b border-border">
@@ -296,7 +304,7 @@ copilot -p "この PR の変更点を要約して"`}
                       Issue → PR の自動化
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      Issue アサインで標準機能として動く
+                      Issueの割り当てで標準機能として動く
                     </td>
                     <td className="p-3 text-muted-foreground">
                       GitHub Actions（claude-code-action）を自分で構成
@@ -307,9 +315,11 @@ copilot -p "この PR の変更点を要約して"`}
                       指示ファイル
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      copilot-instructions.md / AGENTS.md / CLAUDE.md も参照
+                      copilot-instructions.md / AGENTS.md。CLAUDE.mdは機能による
                     </td>
-                    <td className="p-3 text-muted-foreground">CLAUDE.md</td>
+                    <td className="p-3 text-muted-foreground">
+                      CLAUDE.md。CLAUDE.mdが無ければAGENTS.mdを読む
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -331,21 +341,21 @@ copilot -p "この PR の変更点を要約して"`}
 
             <div className="space-y-6">
               <Quiz
-                question="Copilot の「エージェントモード」と「コーディングエージェント」の違いとして正しいのはどれ？"
+                question="Copilotの「エージェントモード」と「Copilot cloud agent」の違いとして正しいのはどれ？"
                 options={[
                   { label: "名前が違うだけで同じ機能" },
                   {
                     label:
-                      "エージェントモードはエディタ内で同期的に、コーディングエージェントは GitHub 上で非同期に動き PR を作る",
+                      "エージェントモードはエディタ内で同期的に、Copilot cloud agentはGitHub上で非同期に動きPRを作る",
                     correct: true,
                   },
                   {
                     label:
-                      "エージェントモードは有料、コーディングエージェントは無料",
+                      "エージェントモードは有料、Copilot cloud agentは無料",
                   },
                   { label: "どちらも CLI 専用の機能" },
                 ]}
-                explanation="エージェントモードはエディタ内のリアルタイム協働（ローカル環境を直接編集）、コーディングエージェントはIssueのアサインやメンションを起点にクラウドの環境で非同期に作業してドラフトPRを作る機能です。同期/非同期・ローカル/クラウドという軸で使い分けます。"
+                explanation="エージェントモードはエディタ内のリアルタイム協働（ローカル環境を直接編集）、Copilot cloud agentはIssueの割り当てや会話を起点にクラウドの環境で非同期に作業してドラフトPRを作る機能です。同期/非同期・ローカル/クラウドという軸で使い分けます。"
               />
 
               <Quiz
@@ -356,7 +366,7 @@ copilot -p "この PR の変更点を要約して"`}
                   { label: ".vscode/copilot.json" },
                   { label: "README.md の先頭" },
                 ]}
-                explanation=".github/copilot-instructions.md がリポジトリ全体のカスタム指示ファイルです。パス別の指示は .github/instructions/ 配下、またリポジトリ内の AGENTS.md やルートの CLAUDE.md / GEMINI.md も参照されるため、複数エージェントでルールを共有できます。"
+                explanation=".github/copilot-instructions.mdがリポジトリ全体のカスタム指示ファイルです。パス別の指示は .github/instructions/ 配下に置きます。AGENTS.mdも読まれるので、ほかのエージェントとルールを共有できます。CLAUDE.mdとGEMINI.mdを読むかは機能によって違います。"
               />
             </div>
           </section>
@@ -381,9 +391,9 @@ copilot -p "この PR の変更点を要約して"`}
                   description: "ターミナルエージェントの概念と使い方",
                 },
                 {
-                  title: "コーディングエージェントについて",
+                  title: "Copilot cloud agentについて",
                   url: "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github",
-                  description: "Issue アサインから PR 作成までの仕組み",
+                  description: "Issueの割り当てからPR作成までの仕組み",
                 },
               ]}
             />

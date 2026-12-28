@@ -485,7 +485,7 @@ export const pages: PageInfo[] = [
   { step: 40, path: '/git/ai-agent/claude-code-setup', title: 'Claude Code 導入', sectionId: 'ai-agent', manualId: 'git' },
   { step: 41, path: '/git/ai-agent/claude-code-basics', title: 'Claude Code 基本操作', sectionId: 'ai-agent', manualId: 'git' },
   { step: 42, path: '/git/ai-agent/cursor-cline', title: 'Cursor + Cline 導入', sectionId: 'ai-agent', manualId: 'git' },
-  { step: 43, path: '/git/ai-agent/sub-tools', title: '予備ツール（Gemini / Warp / Antigravity）', sectionId: 'ai-agent', manualId: 'git' },
+  { step: 43, path: '/git/ai-agent/sub-tools', title: '予備ツール（Antigravity CLI / Warp / Antigravity）', sectionId: 'ai-agent', manualId: 'git' },
 
   // ===========================
   // Three.jsマニュアル
@@ -564,7 +564,7 @@ export const pages: PageInfo[] = [
   { step: 23, path: '/claude-code/multi-ai/agent-docs', title: 'CLAUDE.md / AGENTS.md / ARCHITECTURE.md', sectionId: 'agent-files', manualId: 'claude-code' },
   { step: 24, path: '/claude-code/multi-ai/design-md', title: 'DESIGN.md', sectionId: 'agent-files', manualId: 'claude-code' },
   { step: 25, path: '/claude-code/multi-ai/single-source-of-truth', title: 'シングルソースオブトゥルース設計', sectionId: 'agent-files', manualId: 'claude-code' },
-  { step: 26, path: '/claude-code/ai-coding-agents/gemini-cli', title: 'Gemini CLI', sectionId: 'ai-coding-agents', manualId: 'claude-code' },
+  { step: 26, path: '/claude-code/ai-coding-agents/antigravity-cli', title: 'Antigravity CLI（agy）', sectionId: 'ai-coding-agents', manualId: 'claude-code' },
   { step: 27, path: '/claude-code/ai-coding-agents/openai-codex', title: 'OpenAI Codex', sectionId: 'ai-coding-agents', manualId: 'claude-code' },
   { step: 28, path: '/claude-code/ai-coding-agents/github-copilot', title: 'GitHub Copilot', sectionId: 'ai-coding-agents', manualId: 'claude-code' },
   { step: 29, path: '/claude-code/ai-coding-agents/amazon-q-developer', title: 'Amazon Q Developer', sectionId: 'ai-coding-agents', manualId: 'claude-code' },

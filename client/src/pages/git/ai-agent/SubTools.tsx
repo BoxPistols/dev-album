@@ -21,7 +21,7 @@ export default function SubTools() {
             <StepBadge />
           </div>
           <h1 className="text-4xl font-sans font-bold text-foreground mb-4">
-            予備ツール：Gemini CLI / Warp / Antigravity
+            予備ツール：Antigravity CLI / Warp / Antigravity
           </h1>
           <p className="text-lg text-muted-foreground">
             メインツールのトークンが足りなくなった時に切り替えられる予備環境を揃えます。
@@ -36,29 +36,29 @@ export default function SubTools() {
           <OSToggle />
         </div>
 
-        {/* ===== Gemini CLI ===== */}
+        {/* ===== Antigravity CLI ===== */}
         <section className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <Terminal className="w-8 h-8 text-primary" />
             <h2 className="text-3xl font-sans font-bold text-foreground">
-              Gemini CLI
+              Antigravity CLI
             </h2>
             <span className="px-3 py-1 bg-primary/10 text-primary text-xs rounded-full font-semibold">ターミナル型</span>
           </div>
 
           <div className="bg-card border border-border rounded-lg p-8 mb-6 space-y-4">
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Google が提供するターミナルベースの AI ツールです。
-              Claude Codeと同じ感覚で使えて、<strong className="text-foreground">組織のGemini Code Assistライセンス</strong>で動かします。
+              Googleが提供するターミナル型のAIツールです。コマンド名は<code className="bg-muted px-1 py-0.5 rounded">agy</code>で、
+              個人のGoogleアカウントで使い始められます。
             </p>
-            <InfoBox type="info" title="個人で使うならAntigravity CLIへ">
+            <InfoBox type="info" title="Gemini CLIを使っていた人へ">
               個人の無料利用とGoogle AI Pro / Ultraは、2026-06-18にGemini CLIからAntigravity CLIへ移りました。
-              勤務先などでCode Assistのライセンスがある場合は、次の手順でGemini CLIを導入できます。
-              個人の予備環境が欲しい場合はこのページのAntigravityの節へ進みます。
+              Gemini CLIは、組織のCode Assistライセンスなどで使う人に向けて提供が続いています。
+              違いと移り方はClaude Codeマニュアルの「Antigravity CLI（agy）」のページで説明しています。
             </InfoBox>
           </div>
 
-          {/* Gemini CLI ステップ */}
+          {/* Antigravity CLIのステップ */}
           <div className="bg-card border border-border rounded-lg p-8 mb-6 space-y-6">
             <h3 className="text-xl font-semibold text-foreground">セットアップ手順</h3>
 
@@ -66,18 +66,22 @@ export default function SubTools() {
               <div>
                 <p className="text-foreground font-medium mb-2">1. インストール</p>
                 <CodeBlock
-                  code={`# Gemini CLI をグローバルインストール
-npm install -g @google/gemini-cli`}
+                  code={selectedOS === 'mac' ? `# Antigravity CLIをインストール
+curl -fsSL https://antigravity.google/cli/install.sh | bash` : `# Antigravity CLIをインストール
+irm https://antigravity.google/cli/install.ps1 | iex`}
                   language={selectedOS === 'mac' ? 'bash' : 'powershell'}
                   title={selectedOS === 'mac' ? 'ターミナル' : 'PowerShell'}
                 />
               </div>
 
               <div>
-                <p className="text-foreground font-medium mb-2">2. 起動と認証</p>
+                <p className="text-foreground font-medium mb-2">2. ログインと起動</p>
                 <CodeBlock
-                  code={`# Gemini CLI を起動（初回はブラウザで Google 認証）
-gemini`}
+                  code={`# ブラウザでGoogleアカウントにログイン
+agy login
+
+# 起動
+agy`}
                   language={selectedOS === 'mac' ? 'bash' : 'powershell'}
                   title={selectedOS === 'mac' ? 'ターミナル' : 'PowerShell'}
                 />
@@ -95,7 +99,7 @@ gemini`}
 # リポジトリの状態を聞く
 > このリポジトリの状態を教えて`}
                   language="text"
-                  title="Gemini CLI の対話画面"
+                  title="Antigravity CLIの対話画面"
                 />
               </div>
             </div>
@@ -103,8 +107,7 @@ gemini`}
             <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
               <p className="text-amber-700 dark:text-amber-400 font-medium mb-1">終了方法</p>
               <p className="text-amber-700 dark:text-amber-400 text-sm">
-                <code className="bg-amber-100 dark:bg-amber-900/50 px-1.5 py-0.5 rounded">/exit</code> または{' '}
-                <code className="bg-amber-100 dark:bg-amber-900/50 px-1.5 py-0.5 rounded">Ctrl + C</code>
+                入力欄が空の状態で<code className="bg-amber-100 dark:bg-amber-900/50 px-1.5 py-0.5 rounded">Ctrl + D</code>を2回押す
               </p>
             </div>
           </div>
@@ -301,7 +304,7 @@ gemini`}
             <div className="space-y-3">
               {[
                 { tool: 'Claude Code', reason: 'メインとして使う。無料枠はなく、Pro 等の契約か Console でのクレジット購入が必要' },
-                { tool: 'Gemini CLI', reason: '組織のCode Assistライセンスがある場合の選択肢。個人の無料利用はAntigravity CLIへ移った' },
+                { tool: 'Antigravity CLI', reason: 'ターミナルで続けたい時。個人のGoogleアカウントの無料枠で始められる' },
                 { tool: 'Cursor', reason: 'エディタ内で AI を使いたい時。月50回のプレミアムリクエスト' },
                 { tool: 'Cline + Gemini API', reason: 'VS Code 内で Gemini の無料枠を活用できる' },
                 { tool: 'Warp', reason: 'ターミナル自体のAI補助。AI 利用にはクレジット購入か BYOK が必要' },
@@ -320,7 +323,7 @@ gemini`}
             </div>
 
             <InfoBox type="success" title="無料枠と課金の切り分け">
-              Antigravity / CursorのHobbyプランのように無料枠を持つツールだけで回すなら
+              Antigravity CLI・Antigravity・CursorのHobbyプランのように無料枠を持つツールだけで回すなら
               <strong>月0円</strong>で運用できます。Claude Code を使う場合は Pro などの契約か、
               Console でのクレジット購入（事前購入したクレジットを従量で消費）が別途必要です。
               Warp の AI 機能もクレジット購入か BYOK が前提になります。
@@ -331,14 +334,14 @@ gemini`}
         {/* コーディングチャレンジ */}
         <section className="mb-12">
           <CodingChallenge
-            title="Gemini CLI のインストールと起動コマンドを書いてみよう"
-            description="Gemini CLIのインストールと、最初の質問を添えた起動のコマンドを完成させてください。-iは、質問に答えたあとも対話を続ける指定です。"
-            initialCode={`# 1. Gemini CLIをグローバルインストール\nnpm ___ -g @google/gemini-cli  # ← ここを埋める\n\n# 2. 最初の質問を添えてGemini CLIを起動\n___ -i "このリポジトリの状態を教えて"  # ← ここを埋める`}
-            answer={`# 1. Gemini CLIをグローバルインストール\nnpm install -g @google/gemini-cli\n\n# 2. 最初の質問を添えてGemini CLIを起動\ngemini -i "このリポジトリの状態を教えて"`}
-            keywords={[['npm install -g', 'npm i -g', 'npm add -g'], 'gemini -i']}
+            title="Antigravity CLIのログインと起動コマンドを書いてみよう"
+            description="Antigravity CLIへのログインと、最初の質問を添えた起動のコマンドを完成させてください。-iは、質問に答えたあとも対話を続ける指定です。"
+            initialCode={`# 1. Antigravity CLIにログイン\nagy ___  # ← ここを埋める\n\n# 2. 最初の質問を添えてAntigravity CLIを起動\n___ -i "このリポジトリの状態を教えて"  # ← ここを埋める`}
+            answer={`# 1. Antigravity CLIにログイン\nagy login\n\n# 2. 最初の質問を添えてAntigravity CLIを起動\nagy -i "このリポジトリの状態を教えて"`}
+            keywords={['agy login', 'agy -i']}
             hints={[
-              'npmでパッケージを入れるサブコマンドを書きます。-gは、どのフォルダからでも使えるように入れる指定です',
-              '起動するコマンドの名前はパッケージ名と違い、-cliが付きません',
+              'アカウントにログインするサブコマンドを、agyの後ろに英語1語で書きます',
+              '起動するコマンドの名前は、製品名ではなく3文字の短い名前です',
             ]}
             preview
           />
@@ -352,7 +355,7 @@ gemini`}
           <div className="bg-card border border-border rounded-lg p-8">
             <div className="space-y-3">
               {[
-                'Gemini CLI をインストールして動作確認した',
+                'Antigravity CLIをインストールして動作確認した',
                 'Warp をインストールして AI 機能を試した',
                 'Antigravity をインストールしてプロジェクトを開いた',
                 'トークン切れ時のローテーション戦略を理解した',
