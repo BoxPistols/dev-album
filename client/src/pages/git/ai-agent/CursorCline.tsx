@@ -355,7 +355,7 @@ index.html の内容を確認して`}
             前へ
           </Button>
           <Button className="shrink gap-2 wrap-anywhere" onClick={() => navigate('/git/ai-agent/sub-tools')}>
-            次へ：予備ツール（Gemini CLI / Warp / Antigravity）
+            次へ：予備ツール（Antigravity CLI / Warp / Antigravity）
             <ArrowRight size={20} />
           </Button>
         </div>

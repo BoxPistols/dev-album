@@ -87,7 +87,7 @@ export default function AIAgentOverview() {
               </p>
               <div className="flex flex-wrap gap-2">
                 <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full font-medium">Claude Code</span>
-                <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full font-medium">Gemini CLI</span>
+                <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full font-medium">Antigravity CLI</span>
                 <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full font-medium">Warp（AI搭載ターミナル）</span>
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function AIAgentOverview() {
                 <tbody>
                   {[
                     ['Claude Code', 'ターミナル', 'Pro / Max / Ultra / Team / EnterpriseまたはConsoleのクレジットが必要', 'Mac / Win / Linux'],
-                    ['Gemini CLI', 'ターミナル', '組織のCode Assistライセンス向け', 'Mac / Win / Linux'],
+                    ['Antigravity CLI', 'ターミナル', '個人のGoogleアカウントで無料から始められる', 'Mac / Win / Linux'],
                     ['Cursor', 'エディタ', 'Hobby プランで制限付きのエージェントリクエスト', 'Mac / Win / Linux'],
                     ['Cline', 'VS Code 拡張', '拡張自体は無料。モデル利用は Cline アカウント（従量課金 / 定額）か自前の API キー、またはローカルモデルから選ぶ', 'Mac / Win / Linux'],
                     ['Warp', 'ターミナル', 'Free プランに AI 利用枠なし（有料プラン / クレジット購入 / BYOK）', 'Mac / Win / Linux'],
@@ -221,8 +221,8 @@ export default function AIAgentOverview() {
                 },
                 {
                   step: 'STEP 4',
-                  title: '予備ツールを揃える（Gemini CLI / Warp / Antigravity）',
-                  desc: 'メインツールを使い切ったときの予備。Antigravityは無料枠から始められ、Gemini CLIは組織のCode Assistライセンスで使う。',
+                  title: '予備ツールを揃える（Antigravity CLI / Warp / Antigravity）',
+                  desc: 'メインツールを使い切ったときの予備。Antigravity CLIとAntigravityは、個人のGoogleアカウントの無料枠から始められる。',
                   link: '/ai-agent/sub-tools',
                 },
               ].map((item, index) => (

@@ -47,6 +47,8 @@ export interface Source {
 const AGENT_DOCS = "/claude-code/multi-ai/agent-docs";
 const DESIGN_MD = "/claude-code/multi-ai/design-md";
 const MULTI_AI = "/claude-code/multi-ai/multi-ai-coexistence";
+const AGY = "/claude-code/ai-coding-agents/antigravity-cli";
+const CODEX = "/claude-code/ai-coding-agents/openai-codex";
 const SSOT = "/claude-code/multi-ai/single-source-of-truth";
 
 import { resolvePagePathFromFile } from "../lib/source-paths";
@@ -186,6 +188,45 @@ export const CURATED_SOURCES: Source[] = [
       "Fixed workspace rule files (AGENTS.md, GEMINI.md, and .agents/rules/*.md) pulling in files outside the workspace",
     ],
     usedBy: [MULTI_AI],
+  },
+  {
+    id: "antigravity-cli-headless-and-modes",
+    title: "Antigravity CLI — CHANGELOG（既定のモードと-pの動き）",
+    url: "https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md",
+    kind: "official-repo",
+    verifiedAt: "2026-12-28",
+    quotes: [
+      "since `auto` is the actual default mode",
+      "non-interactive runs now proceed through plan review automatically",
+      "ensuring headless exit codes reflect only cascade-level failures and match interactive session behavior",
+      "by no longer reading stdin when a prompt is provided via a flag",
+      "Added discovery of user-global skills in `~/.agents/skills`",
+    ],
+    usedBy: [AGY],
+  },
+  {
+    id: "gemini-cli-moved-to-antigravity",
+    title: "Gemini CLI — README（個人の無料利用はAntigravity CLIへ移った）",
+    url: "https://github.com/google-gemini/gemini-cli/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: "2026-12-28",
+    quotes: [
+      "Free individual access and **Google AI Pro / Ultra** (Google One) moved to [Antigravity CLI](https://antigravity.google/product/antigravity-cli) on June 18, 2026",
+    ],
+    usedBy: [AGY],
+  },
+  {
+    id: "codex-non-interactive-mode",
+    title: "Codex — Non-interactive mode（codex exec）",
+    url: "https://learn.chatgpt.com/docs/non-interactive-mode",
+    kind: "official-docs",
+    verifiedAt: "2026-12-28",
+    quotes: [
+      "By default, `codex exec` runs in a read-only sandbox.",
+      "Codex streams progress to `stderr` and prints only the final agent message to `stdout`",
+      "use `--output-schema` to request a final response that conforms to a JSON Schema",
+    ],
+    usedBy: [CODEX],
   },
   {
     id: "gemini-code-assist-github-config",

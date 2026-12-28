@@ -237,7 +237,7 @@ const CmMCPPractical = lazy(() => import("./pages/claude-code/mcp/MCPPractical")
 const CmSubagents = lazy(() => import("./pages/claude-code/agent-extensions/Subagents"));
 const CmCustomSkills = lazy(() => import("./pages/claude-code/agent-extensions/CustomSkills"));
 const CmSkillsDeepDive = lazy(() => import("./pages/claude-code/agent-extensions/SkillsDeepDive"));
-const CmGeminiCli = lazy(() => import("./pages/claude-code/ai-coding-agents/GeminiCli"));
+const CmAntigravityCli = lazy(() => import("./pages/claude-code/ai-coding-agents/AntigravityCli"));
 const CmOpenAiCodex = lazy(() => import("./pages/claude-code/ai-coding-agents/OpenAiCodex"));
 const CmGithubCopilot = lazy(() => import("./pages/claude-code/ai-coding-agents/GithubCopilot"));
 const CmAmazonQDeveloper = lazy(() => import("./pages/claude-code/ai-coding-agents/AmazonQDeveloper"));
@@ -777,7 +777,11 @@ function App() {
                 <Route path="/claude-code/agent-extensions/subagents" component={CmSubagents} />
                 <Route path="/claude-code/agent-extensions/custom-skills" component={CmCustomSkills} />
                 <Route path="/claude-code/agent-extensions/skills-deep-dive" component={CmSkillsDeepDive} />
-                <Route path="/claude-code/ai-coding-agents/gemini-cli" component={CmGeminiCli} />
+                <Route path="/claude-code/ai-coding-agents/antigravity-cli" component={CmAntigravityCli} />
+                {/* Gemini CLIのページはAntigravity CLIのページへ改めた。公開済みのURLなので転送を残す */}
+                <Route path="/claude-code/ai-coding-agents/gemini-cli">
+                  <Redirect to="/claude-code/ai-coding-agents/antigravity-cli" replace />
+                </Route>
                 <Route path="/claude-code/ai-coding-agents/openai-codex" component={CmOpenAiCodex} />
                 <Route path="/claude-code/ai-coding-agents/github-copilot" component={CmGithubCopilot} />
                 <Route path="/claude-code/ai-coding-agents/amazon-q-developer" component={CmAmazonQDeveloper} />

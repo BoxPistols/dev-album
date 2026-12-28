@@ -57,7 +57,7 @@ export default function AmazonQDeveloper() {
               日にサポート終了すると発表している。新規のサインアップ
               （無料枠・サブスクリプション）は 2026 年 5 月 15
               日で受付を終了した。後継はスペック駆動開発を掲げる開発環境
-              「Kiro」（IDE / CLI）で、Q Developer のエージェンティック
+              「Kiro」（IDE / CLI / Web / Mobile / Crew）で、Q Developerのエージェンティック
               コーディング・インラインチャット・MCP 対応などを引き継ぐ。
             </p>
 
@@ -85,7 +85,7 @@ export default function AmazonQDeveloper() {
                   <tr className="border-b border-border">
                     <td className="p-3 font-semibold text-foreground">CLI</td>
                     <td className="p-3 text-muted-foreground">
-                      Kiro CLI にリブランド済み（コマンドは kiro-cli）
+                      Kiro CLIへ移行済み（コマンドはkiro-cli）。旧CLIのリポジトリは、重大なセキュリティ修正だけを受け付ける
                     </td>
                   </tr>
                   <tr className="border-b border-border">
@@ -173,8 +173,8 @@ export default function AmazonQDeveloper() {
                 </h3>
                 <p className="text-muted-foreground">
                   コンテキスト対応の CLI 補完と、自然言語からの bash
-                  コマンド生成を提供してきた。現在は Kiro CLI
-                  として提供されている。
+                  コマンド生成を提供してきた。現在はKiro CLIとして提供されている。
+                  旧CLIはオープンソースだったが、Kiro CLIはクローズドソース。
                 </p>
               </div>
             </div>
@@ -290,7 +290,7 @@ kiro-cli chat --resume
                       IDE・CLI・AWS コンソール・Slack / Teams
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      ターミナル・IDE 連携・CI
+                      ターミナル・IDE連携・デスクトップアプリ・Web・CI
                     </td>
                   </tr>
                   <tr className="border-b border-border">

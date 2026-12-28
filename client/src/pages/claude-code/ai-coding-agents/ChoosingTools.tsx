@@ -10,15 +10,15 @@ import SectionBadge from "@/components/SectionBadge";
 const useCases = [
   {
     title: "まず無料で試したい",
-    body: "Antigravity CLI（個人の無料利用はGemini CLIからここへ移った）かGitHub Copilot Free（補完2,000回/月・チャット50回/月）が入口になる。ターミナルエージェントの働き方を体験するならAntigravity CLI、IDE補完を体験するならCopilot Freeが近道。",
+    body: "Antigravity CLI（個人の無料利用はGemini CLIからここへ移った）かGitHub Copilot Free（補完は月2,000回まで。チャットとエージェントは月ごとのAIクレジットの枠内）が入口になる。ターミナルエージェントの働き方を体験するならAntigravity CLI、IDE補完を体験するならCopilot Freeが近道。",
   },
   {
     title: "既に ChatGPT / Claude を契約している",
-    body: "既存サブスクリプションの利用枠を活かすのが合理的。ChatGPT の各プランには Codex が、Claude のサブスクリプションには Claude Code が含まれる。追加費用なしでエージェント開発を始められる。",
+    body: "既存サブスクリプションの利用枠を活かすのが合理的。CodexのCLIとIDE拡張はChatGPTのPlus以上に、Claude CodeはClaudeの有料プランに含まれる。ChatGPTのFreeとGoでCodexを使えるのは、デスクトップアプリだけになる。",
   },
   {
     title: "GitHub 中心のチーム開発",
-    body: "Copilot が最短。Issue アサインで PR を作るコーディングエージェント、Copilot コードレビュー、組織向けのガバナンス機能が GitHub の権限モデルの中で完結する。",
+    body: "Copilotが最短。Issueの割り当てでPRを作るCopilot cloud agent、Copilotコードレビュー、組織向けのガバナンス機能がGitHubの権限モデルの中で完結する。",
   },
   {
     title: "AWS 上の運用・レガシー変換が主題",
@@ -26,7 +26,7 @@ const useCases = [
   },
   {
     title: "ターミナルでの自律的なタスク実行を深めたい",
-    body: "Claude Code・Codex CLI・Gemini CLI の 3 つが同カテゴリ。MCP・フック・サブエージェントのような拡張の深さ、サンドボックスと承認の設計、料金モデルを比較して選ぶ。本マニュアルの他章では Claude Code を軸に解説している。",
+    body: "Claude Code・Codex CLI・Antigravity CLIの3つが同カテゴリ。MCP・フック・サブエージェントのような拡張の深さ、サンドボックスと承認の設計、料金モデルを比較して選ぶ。本マニュアルの他章ではClaude Codeを軸に解説している。",
   },
 ];
 
@@ -105,7 +105,7 @@ export default function ChoosingTools() {
                     </td>
                     <td className="p-3 text-muted-foreground">Anthropic</td>
                     <td className="p-3 text-muted-foreground">
-                      CLI / IDE 連携 / GitHub Actions
+                      CLI / IDE連携 / デスクトップアプリ / Web / GitHub Actions
                     </td>
                     <td className="p-3 text-muted-foreground">
                       MCP・Hooks・Subagents 等の拡張性、CLAUDE.md
@@ -120,20 +120,20 @@ export default function ChoosingTools() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 font-semibold text-foreground">
-                      Gemini CLI
+                      Antigravity CLI
                     </td>
                     <td className="p-3 text-muted-foreground">Google</td>
                     <td className="p-3 text-muted-foreground">
-                      CLI（OSS・Apache 2.0）
+                      CLI（agy）/ デスクトップアプリ
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      Gemini Code Assistライセンスの組織向け
+                      個人の無料利用、アプリと設定を共有、AGENTS.mdと.agents/skillsに対応
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      Code Assist Standard / Enterprise
+                      無料 / Google AI Pro・Ultra。Gemini CLIは組織のCode Assistライセンス向け
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      Google Cloud / Vertex AI
+                      Google / Google Cloud
                     </td>
                   </tr>
                   <tr className="border-b border-border">
@@ -142,14 +142,14 @@ export default function ChoosingTools() {
                     </td>
                     <td className="p-3 text-muted-foreground">OpenAI</td>
                     <td className="p-3 text-muted-foreground">
-                      CLI（OSS）/ IDE 拡張 / クラウド
+                      CLI（OSS）/ IDE拡張 / デスクトップアプリ / クラウド
                     </td>
                     <td className="p-3 text-muted-foreground">
                       クラウドタスクへの委任、OS
                       レベルのサンドボックス、構造化出力
                     </td>
                     <td className="p-3 text-muted-foreground">
-                      ChatGPT 各プランに含まれる（Plus $20/月〜）+ API 従量
+                      CLIはChatGPT Plus（$20/月）以上に含まれる。API従量課金も可
                     </td>
                     <td className="p-3 text-muted-foreground">
                       ChatGPT / OpenAI API
@@ -236,9 +236,8 @@ export default function ChoosingTools() {
               複数ツールを併用する場合、それぞれが独自のコンテキストファイル
               （CLAUDE.md / GEMINI.md / AGENTS.md /
               copilot-instructions.md）を読む点が運用上の論点になる。
-              幸い、Copilot は AGENTS.md や CLAUDE.md も参照でき、Codex は
-              AGENTS.md
-              を標準とするなど、共通化の余地は広がっている。プロジェクトの
+              AGENTS.mdはCodex・Antigravity CLI・Copilotが読み、Claude CodeもCLAUDE.mdが無ければ直接読む。
+              CLAUDE.mdも置く場合は、そこから<code>@AGENTS.md</code>で取り込む。プロジェクトの
               ルールを 1 か所に集約し、各ツールから参照させる設計は
               「シングルソースオブトゥルース設計」の章で詳しく扱う。
             </p>
@@ -289,7 +288,7 @@ export default function ChoosingTools() {
                   { label: "コンテキストファイルは使わない" },
                   { label: "最も長いファイルをコピーして全部に配る" },
                 ]}
-                explanation="CLAUDE.md / GEMINI.md / AGENTS.md / copilot-instructions.md とツールごとにファイルが分かれるため、ルールを重複させると乖離が起きます。共通ルールを 1 か所（例: AGENTS.md）に集約し、各ツールから参照させる SSOT 設計が推奨です。Copilot が CLAUDE.md や AGENTS.md も読むなど、ツール側の相互参照も進んでいます。"
+                explanation="CLAUDE.md / GEMINI.md / AGENTS.md / copilot-instructions.mdとツールごとにファイルが分かれるため、ルールを重複させると乖離が起きます。共通ルールを1か所（例: AGENTS.md）に集約し、各ツールから参照させるSSOT設計が推奨です。AGENTS.mdはCodex・Antigravity CLI・Copilotが読み、Claude CodeもCLAUDE.mdが無ければ読みます。"
               />
             </div>
           </section>
@@ -304,9 +303,14 @@ export default function ChoosingTools() {
                   description: "Claude Code の機能・料金体系の一次情報",
                 },
                 {
+                  title: "google-antigravity/antigravity-cli (GitHub)",
+                  url: "https://github.com/google-antigravity/antigravity-cli",
+                  description: "Antigravity CLIのREADMEと更新履歴",
+                },
+                {
                   title: "google-gemini/gemini-cli (GitHub)",
                   url: "https://github.com/google-gemini/gemini-cli",
-                  description: "Gemini CLIのREADMEと対象ライセンスの説明",
+                  description: "Gemini CLIの対象ライセンスと、GoogleのCLIの使い分け",
                 },
                 {
                   title: "OpenAI Codex 公式ドキュメント",

@@ -88,7 +88,7 @@ export default function Welcome() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 { title: '実践的アプローチ', desc: '理論よりも実行を重視。各ステップに実行可能なコマンドとコード例を配置しています。' },
-                { title: 'Claude Code First', desc: 'Claude Code を主軸に据えつつ、Gemini CLI / Codex / Copilot / Amazon Q など他のエージェントも公平に比較します。' },
+                { title: 'Claude Code First', desc: 'Claude Codeを主軸に据えつつ、Antigravity CLI / Codex / Copilot / Amazon Qなど他のエージェントも公平に比較します。' },
                 { title: 'ツール非依存の設計', desc: 'AGENTS.md 等の共通コンテキスト設計により、特定ツールに縛られない開発基盤の作り方を解説します。' },
                 { title: '網羅的なリファレンス', desc: 'スラッシュコマンド、MCP、Skills、Hooks、Subagents、Agent Teams を体系的に整理しています。' },
               ].map(item => (

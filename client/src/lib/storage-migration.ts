@@ -7,7 +7,7 @@ import { getPageByPath } from './navigation';
  */
 
 export const STORAGE_MIGRATION_KEY = 'storage-migration-version';
-export const STORAGE_MIGRATION_VERSION = 7;
+export const STORAGE_MIGRATION_VERSION = 8;
 
 const PATH_ARRAY_KEYS = ['completed-pages', 'bookmarked-pages'] as const;
 const NOTE_PREFIX = 'page-note:';
@@ -30,6 +30,8 @@ const PATH_RENAMES: ReadonlyArray<[from: string, to: string]> = [
   ['/claude-code/cmux/agent-teams', '/claude-code/ide-agent-teams/agent-orchestration'],
   ['/claude-code/cmux/browser-api', '/claude-code/best-practices/browser-verification'],
   ['/claude-code/cmux/worktrees', '/claude-code/ide-agent-teams/agent-orchestration'],
+  // Gemini CLIのページをAntigravity CLIのページへ改めた
+  ['/claude-code/ai-coding-agents/gemini-cli', '/claude-code/ai-coding-agents/antigravity-cli'],
 ];
 
 export function migratePath(path: string): string | undefined {

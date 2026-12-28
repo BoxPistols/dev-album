@@ -35,19 +35,6 @@ export const GENERATED_SOURCES: Source[] = [
     ],
   },
   {
-    id: "blog-google-technology-developers-introducing-gemini-cli-open-source-a",
-    title: "blog.google/technology/developers/introducing-gemini-cli-open-source-ai-agent/",
-    url: "https://blog.google/technology/developers/introducing-gemini-cli-open-source-ai-agent/",
-    kind: "official-post",
-    verifiedAt: "2026-08-16",
-    quotes: [
-      "To use Gemini CLI free-of-charge, simply login with a personal Google account to get a free Gemini Code Assist license. That free license gets you access to Gemini 2.5 Pro and its massive 1 million token context window. To ensure you rarely, if ever, hit a limit during this preview, we offer the industry's largest allowance: 60 model requests per minute and 1,000 requests per day at no charge.",
-    ],
-    usedByFiles: [
-      "client/src/pages/claude-code/ai-coding-agents/GeminiCli.tsx",
-    ],
-  },
-  {
     id: "blog-vuejs-org-posts-vue-3-4",
     title: "blog.vuejs.org/posts/vue-3-4",
     url: "https://blog.vuejs.org/posts/vue-3-4",
@@ -1009,19 +996,6 @@ export const GENERATED_SOURCES: Source[] = [
     ],
   },
   {
-    id: "github-com-google-gemini-gemini-cli-blob-main-docs-cli-checkpointing-m",
-    title: "github.com/google-gemini/gemini-cli/blob/main/docs/cli/checkpointing.md",
-    url: "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/checkpointing.md",
-    kind: "official-repo",
-    verifiedAt: "2026-08-16",
-    quotes: [
-      "Gemini CLI includes a Checkpointing feature that automatically saves a snapshot of your project's state before any file modifications are made by AI-powered tools. This lets you safely experiment with and apply code changes, knowing you can instantly revert back to the state before the tool was run.",
-    ],
-    usedByFiles: [
-      "client/src/pages/claude-code/ai-coding-agents/GeminiCli.tsx",
-    ],
-  },
-  {
     id: "github-com-google-gemini-gemini-cli-blob-main-docs-reference-configura",
     title: "github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md",
     url: "https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md",
@@ -1031,7 +1005,7 @@ export const GENERATED_SOURCES: Source[] = [
       "--approval-mode <mode>: Sets the approval mode for tool calls. Available modes: default: Prompt for approval on each tool call (default behavior) auto_edit: Automatically approve edit tools (replace, write_file) while prompting for others yolo: Automatically approve all tool calls (equivalent to --yolo) plan: Read-only mode for tool calls (requires experimental planning to be enabled).",
     ],
     usedByFiles: [
-      "client/src/pages/claude-code/ai-coding-agents/GeminiCli.tsx",
+      "client/src/pages/claude-code/ai-coding-agents/AntigravityCli.tsx",
     ],
   },
   {

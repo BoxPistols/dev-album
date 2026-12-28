@@ -37,6 +37,12 @@ describe('storage-migration', () => {
     expect(migratePath('/claude-mux/cmux/cmux-intro')).toBe(coexistence);
   });
 
+  it('Gemini CLIのページの記録はAntigravity CLIのページへ写す', () => {
+    const agy = '/claude-code/ai-coding-agents/antigravity-cli';
+    expect(migratePath('/claude-code/ai-coding-agents/gemini-cli')).toBe(agy);
+    expect(migratePath('/claude-mux/ai-coding-agents/gemini-cli')).toBe(agy);
+  });
+
   it('同じ転送先に集まる記録は1件にまとめ、メモは失わない', () => {
     const target = '/claude-code/multi-ai/multi-ai-coexistence';
     localStorage.setItem('completed-pages', JSON.stringify(['/claude-code/cmux/cmux-intro', '/claude-code/cmux/cmux-setup']));
