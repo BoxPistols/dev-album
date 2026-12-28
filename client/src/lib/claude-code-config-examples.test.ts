@@ -45,17 +45,23 @@ interface HookEntry {
   hooks: { type: string; command?: string }[];
 }
 
-const blockingCommands = (tool: string) =>
+// 止める例かどうかは、終了コードではなく、何を調べる命令かで見分ける。
+// 「exit 2」で探すと、止めなくなった例が検査から外れてしまう
+const hooksAbout = (event: string, subject: RegExp) =>
   settings
-    .filter(({ body }) => body.includes('"PreToolUse"'))
+    .filter(({ body }) => body.includes(`"${event}"`))
     .flatMap(({ where, body }) => {
       const parsed = JSON.parse(firstObject(body)) as { hooks: Record<string, HookEntry[]> };
-      return (parsed.hooks.PreToolUse ?? [])
-        .filter((entry) => entry.matcher?.split("|").includes(tool))
-        .flatMap((entry) => entry.hooks)
-        .filter((hook) => hook.command?.includes("exit 2") && hook.command.includes("jq"))
-        .map((hook) => ({ where, command: hook.command ?? "" }));
+      return (parsed.hooks[event] ?? []).flatMap((entry) =>
+        entry.hooks
+          .filter((hook) => subject.test(hook.command ?? ""))
+          .map((hook) => ({ where, tools: entry.matcher?.split("|") ?? [], command: hook.command ?? "" }))
+      );
     });
+
+const FILE_GUARDS = hooksAbout("PreToolUse", /\.env/);
+const COMMAND_GUARDS = hooksAbout("PreToolUse", /DROP|rm /).filter(({ tools }) => tools.includes("Bash"));
+const FORMATTERS = hooksAbout("PostToolUse", /prettier/);
 
 const run = (command: string, toolInput: Record<string, string>) =>
   spawnSync("sh", ["-c", command], {
@@ -80,14 +86,15 @@ describe("Claude Codeの設定例", () => {
   });
 
   it("ファイルの保護と整形は、EditとWriteの両方を対象にする", () => {
-    const writeOnly = readLiterals().filter(({ body }) => /"matcher": "Write"/.test(body));
-    expect(writeOnly.map(({ where }) => where)).toEqual([]);
+    expect(FORMATTERS.length).toBeGreaterThanOrEqual(1);
+    for (const { where, tools } of [...FILE_GUARDS, ...FORMATTERS]) {
+      expect(tools, where).toEqual(expect.arrayContaining(["Edit", "Write"]));
+    }
   });
 
   it.skipIf(!hasJq)("保護の例は、守るファイルだけを止める", () => {
-    const commands = blockingCommands("Edit");
-    expect(commands.length).toBeGreaterThanOrEqual(3);
-    for (const { where, command } of commands) {
+    expect(FILE_GUARDS.length).toBeGreaterThanOrEqual(3);
+    for (const { where, command } of FILE_GUARDS) {
       expect(run(command, { file_path: "/app/.env" }), where).toBe(2);
       expect(run(command, { file_path: "/app/.env.local" }), where).toBe(2);
       expect(run(command, { file_path: "/app/src/environment.ts" }), where).toBe(0);
@@ -99,9 +106,8 @@ describe("Claude Codeの設定例", () => {
   });
 
   it.skipIf(!hasJq)("危険なコマンドの例は、普段のコマンドを止めない", () => {
-    const commands = blockingCommands("Bash");
-    expect(commands.length).toBeGreaterThanOrEqual(1);
-    for (const { where, command } of commands) {
+    expect(COMMAND_GUARDS.length).toBeGreaterThanOrEqual(1);
+    for (const { where, command } of COMMAND_GUARDS) {
       for (const danger of ["rm -rf dist", "rm -fr dist", 'psql -c "DROP TABLE users"']) {
         expect(run(command, { command: danger }), `${where} ${danger}`).toBe(2);
       }
