@@ -194,7 +194,7 @@ $ claude --permission-mode plan
 # 計画を承認するとPlan Modeを抜け、仕様書が書き出される
 
 # Step 2: 仕様レビュー
-> @specs/user-registration.mdをレビューして。まだ実装はしないで。
+> 仕様書をレビューして。まだ実装はしないで。 @specs/user-registration.md
 > セキュリティ上の懸念やエッジケースの漏れを指摘して。
 
 # Step 3: 仕様が固まったら実装
