@@ -103,7 +103,7 @@ export default function HooksRecipes() {
               ファイル編集後の自動フォーマット
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Claude Codeがファイルを編集した後に、自動的に Prettier や ESLint --fix を実行してコードスタイルを統一します。PostToolUseイベントと<code>Edit|Write</code>マッチャーを使用します。
+              Claude Codeがファイルを編集した後に、自動的にPrettierやESLint --fixを実行してコードスタイルを統一します。PostToolUseイベントと<code>Edit|Write</code>マッチャーを使用します。
             </p>
             <CodeBlock
               code={`// .claude/settings.json
@@ -219,7 +219,7 @@ export default function HooksRecipes() {
               language="json"
             />
             <InfoBox type="info" title="exit 2 の動作">
-              PreToolUse で exit 2 を返すと、ツールの実行がブロックされ、<strong>stderr</strong> の内容がブロック理由として Claude に通知されます（exit 2 によるブロックは <code>deny</code> と同じ経路を通り、Claude は stderr のメッセージを拒否理由として受け取ります）。理由を伝えたいときは <code>echo &quot;...&quot; &gt;&amp;2</code> のように stderr へ出力してください。stdout は JSON 出力の読み取り経路なので、JSON で返す場合は <code>{'{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}}'}</code> を stdout に出力します。Claude はブロック理由を踏まえて別のアプローチを試みます。
+              PreToolUseでexit 2を返すと、ツールの実行がブロックされ、<strong>stderr</strong>の内容がブロック理由としてClaudeに通知されます（exit 2によるブロックは<code>deny</code>と同じ経路を通り、Claudeはstderrのメッセージを拒否理由として受け取ります）。理由を伝えたいときは<code>echo &quot;...&quot; &gt;&amp;2</code>のようにstderrへ出力してください。stdoutはJSON出力の読み取り経路なので、JSONで返す場合は<code>{'{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}}'}</code>をstdoutに出力します。Claudeはブロック理由を踏まえて別のアプローチを試みます。
             </InfoBox>
             <InfoBox type="warning" title="Hookだけでは守り切れない">
               Editを止めても、Claudeはシェルのコマンドで同じファイルを書き換えられます。文字列の一致で止める方法も、書き方が変わると通ります。守りたいファイルは<code>permissions.deny</code>に<code>Edit(/.env)</code>のように書き、コマンドの書き込み先はサンドボックスで絞ります。Hookのスクリプト自体が起動に失敗したり時間切れになったりすると、既定では操作がそのまま進みます。止めたいときは、Hookに<code>&quot;onFailure&quot;: &quot;block&quot;</code>を加えます（v2.1.295以降）。
@@ -383,7 +383,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "agent",
-            "prompt": "以下の手順で変更を検証してください:\\n1. git diff --name-only で変更されたファイルを特定\\n2. 変更されたファイルに関連するテストを実行\\n3. 失敗したテストがあれば、ok: falseと、その原因を返す\\n$ARGUMENTS",
+            "prompt": "以下の手順で変更を検証してください:\\n1. git diff --name-onlyで変更されたファイルを特定\\n2. 変更されたファイルに関連するテストを実行\\n3. 失敗したテストがあれば、ok: falseと、その原因を返す\\n$ARGUMENTS",
             "timeout": 120
           }
         ]
@@ -511,7 +511,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
             preview
             previewType="config"
             title="保護ファイルへの編集ブロック Hook を書こう"
-            description="PreToolUse Hook で特定のファイル（.env、ロックファイル、マイグレーション）の編集と作成をブロックする設定を書いてください。"
+            description="PreToolUse Hookで特定のファイル（.env、ロックファイル、マイグレーション）の編集と作成をブロックする設定を書いてください。"
             initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（イベント名）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             answer={`{\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[

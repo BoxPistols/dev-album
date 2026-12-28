@@ -216,13 +216,13 @@ open /tmp/report.html
             preview
             previewType="config"
             title="Hooks で自動フォーマットを設定しよう"
-            description="settings.json に PostToolUse Hook を設定して、ファイルの編集・作成の後に自動でprettierを実行する設定を書いてください。"
+            description="settings.jsonにPostToolUse Hookを設定して、ファイルの編集・作成の後に自動でprettierを実行する設定を書いてください。"
             initialCode={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "___",  // ← ここを埋める（Hook タイプ）\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[
               'matcherには、対象のツールを|で区切って書きます。既存のファイルを書き換えるEditと、作成・上書きをするWriteの両方です',
               'type は "command" でシェルコマンドを実行します',
-              '|| true は、prettierが失敗したときの通知を出さないために付けています',
+              '|| trueは、prettierが失敗したときの通知を出さないために付けています',
             ]}
             keywords={[['Edit|Write', 'Write|Edit'], '"type": "command"']}
           />

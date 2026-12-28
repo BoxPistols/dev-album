@@ -87,7 +87,7 @@ export default function HooksGuide() {
               ))}
             </div>
             <InfoBox type="info" title="イベントの発火条件">
-              PreToolUse と PostToolUse は Matcher でフィルタリング可能です。特定のツール（Edit、Write、Bashなど）の実行時のみ発火するよう設定できます。
+              PreToolUseとPostToolUseはMatcherでフィルタリング可能です。特定のツール（Edit、Write、Bashなど）の実行時のみ発火するよう設定できます。
             </InfoBox>
           </section>
 
@@ -262,7 +262,7 @@ export default function HooksGuide() {
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   <li>- <code>exit 0</code>: 成功（報告する判断なし）。通常の permission flow がそのまま進む。許可を明示するなら JSON の <code>permissionDecision</code> を使う</li>
                   <li>- <code>exit 2</code>: ブロッキングエラー。ブロックできるイベントでは JSON を出力するかどうかに関わらず操作を中止する</li>
-                  <li>- <code>stdout</code>: 既定ではデバッグログに書かれ、トランスクリプトには出ない。プレーンテキストがコンテキストとして Claude に渡るのは <code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>SessionStart</code> / <code>PostModelSwitch</code>のみ</li>
+                  <li>- <code>stdout</code>: 既定ではデバッグログに書かれ、トランスクリプトには出ない。プレーンテキストがコンテキストとしてClaudeに渡るのは<code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>SessionStart</code> / <code>PostModelSwitch</code>のみ</li>
                 </ul>
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function HooksGuide() {
 # exit 2 → ブロッキングエラー。ブロックできるイベントでは操作を中止する
 # その他 → エラーとして記録されるが、多くのイベントでは操作はそのまま進む
 
-# stdout は既定でデバッグログ行き。ブロックの理由はstderrに書き、exit 2で終えるとClaudeに届く
+# stdoutは既定でデバッグログ行き。ブロックの理由はstderrに書き、exit 2で終えるとClaudeに届く
 echo "注意: このファイルは保護対象です" >&2
 exit 2`}
               language="bash"
@@ -353,7 +353,7 @@ exit 2`}
             preview
             previewType="terminal"
             title="Hook 設定を書いてみよう"
-            description="settings.json の hooks セクションに、EditかWriteの実行後にprettierで自動フォーマットし、かつ.envファイルの編集をブロックする Hook を設定してください。"
+            description="settings.jsonのhooksセクションに、EditかWriteの実行後にprettierで自動フォーマットし、かつ.envファイルの編集をブロックするHookを設定してください。"
             initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（実行後フック）\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "___": [  // ← ここを埋める（実行前フック）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -qF '/.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "PreToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -qF '/.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[

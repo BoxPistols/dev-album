@@ -39,7 +39,7 @@ export default function GitHubActions() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
                 { label: 'PR レビュー', desc: 'プルリクエストの差分を分析し、改善点やバグの可能性をコメントとして投稿' },
-                { label: 'Issue 対応', desc: 'Issueの内容を読み取って修正し、ブランチへpushする。既定では、PRの作成画面へのリンクをコメントに載せる' },
+                { label: 'Issue対応', desc: 'Issueの内容を読み取って修正し、ブランチへpushする。既定では、PRの作成画面へのリンクをコメントに載せる' },
                 { label: '対話的操作', desc: 'PR コメントで @claude にメンションすると、追加の修正や説明を依頼できる' },
               ].map(item => (
                 <div key={item.label} className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -72,7 +72,7 @@ export default function GitHubActions() {
               <div>
                 <h3 className="text-xl font-bold mb-3">2. 認証情報の登録</h3>
                 <p className="leading-relaxed mb-4 text-muted-foreground">
-                  リポジトリの Settings → Secrets and variables → Actions に <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">ANTHROPIC_API_KEY</code>を追加します。Claudeの有料プランで動かす場合は、手元で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude setup-token</code>を実行して得たトークンを<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">CLAUDE_CODE_OAUTH_TOKEN</code>として登録し、ワークフローでは<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude_code_oauth_token</code>に渡します。
+                  リポジトリのSettings → Secrets and variables → Actionsに<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">ANTHROPIC_API_KEY</code>を追加します。Claudeの有料プランで動かす場合は、手元で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude setup-token</code>を実行して得たトークンを<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">CLAUDE_CODE_OAUTH_TOKEN</code>として登録し、ワークフローでは<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude_code_oauth_token</code>に渡します。
                 </p>
               </div>
 
@@ -357,7 +357,7 @@ jobs:
             </InfoBox>
 
             <InfoBox type="info" title="GitLab CI/CD でも利用可能">
-              Claude Code は GitLab CI/CD パイプラインでも利用できます（連携はベータ）。<code>claude -p</code>（パイプモード）をスクリプトステップで呼び出すことで、プラットフォームに依存しない自動化が構築できます。
+              Claude CodeはGitLab CI/CDパイプラインでも利用できます（連携はベータ）。<code>claude -p</code>（パイプモード）をスクリプトステップで呼び出すことで、プラットフォームに依存しない自動化が構築できます。
             </InfoBox>
           </section>
         </div>
@@ -366,7 +366,7 @@ jobs:
             preview
             previewType="terminal"
             title="GitHub Actions ワークフローを書こう"
-            description="Claude Code の claude-code-action を使った GitHub Actions ワークフローファイルの基本構成を YAML で書いてください。IssueやPRへのコメントとIssueのラベルで動くトリガーと、GitHub Appでの認証に必要な権限を含めましょう。"
+            description="Claude Codeのclaude-code-actionを使ったGitHub Actionsワークフローファイルの基本構成をYAMLで書いてください。IssueやPRへのコメントとIssueのラベルで動くトリガーと、GitHub Appでの認証に必要な権限を含めましょう。"
             initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（IssueやPRへのコメント）\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      ___: write  # ← ここを埋める（GitHub Appでの認証に使うトークン）\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
             answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      id-token: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
             hints={[

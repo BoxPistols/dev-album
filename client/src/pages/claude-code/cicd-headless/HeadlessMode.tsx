@@ -178,7 +178,7 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">Docker コンテナでの実行</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Docker コンテナ内で Claude Code を実行することで、ホストのファイルへの影響を抑えられます。rootのままでは<code>--dangerously-skip-permissions</code>が拒否されるので、一般ユーザーに切り替えてから動かします。
+                  Dockerコンテナ内でClaude Codeを実行することで、ホストのファイルへの影響を抑えられます。rootのままでは<code>--dangerously-skip-permissions</code>が拒否されるので、一般ユーザーに切り替えてから動かします。
                 </p>
                 <CodeBlock language="dockerfile" code={`FROM node:24-slim
 
