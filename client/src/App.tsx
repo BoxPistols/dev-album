@@ -262,6 +262,8 @@ const CmIdeIntegration = lazy(() => import("./pages/claude-code/ide-agent-teams/
 const CmAgentOrch = lazy(() => import("./pages/claude-code/ide-agent-teams/AgentOrchestration"));
 const CmPluginsEco = lazy(() => import("./pages/claude-code/ide-agent-teams/PluginsEcosystem"));
 const CmMultiAI = lazy(() => import("./pages/claude-code/multi-ai-architecture/MultiAICoexistence"));
+const CmThreeCliFlow = lazy(() => import("./pages/claude-code/multi-ai-architecture/ThreeCliFlow"));
+const CmThreeCliReviewScript = lazy(() => import("./pages/claude-code/multi-ai-architecture/ThreeCliReviewScript"));
 const CmSingleSource = lazy(() => import("./pages/claude-code/multi-ai-architecture/SingleSourceOfTruth"));
 
 // ── AI / Python / 機械学習マニュアル (10ページ) ──
@@ -864,6 +866,8 @@ function App() {
                 <Route path="/claude-code/ide-agent-teams/agent-orchestration" component={CmAgentOrch} />
                 <Route path="/claude-code/ide-agent-teams/plugins-ecosystem" component={CmPluginsEco} />
                 <Route path="/claude-code/multi-ai/multi-ai-coexistence" component={CmMultiAI} />
+                <Route path="/claude-code/multi-ai/three-cli-flow" component={CmThreeCliFlow} />
+                <Route path="/claude-code/multi-ai/three-cli-review-script" component={CmThreeCliReviewScript} />
                 <Route path="/claude-code/multi-ai/single-source-of-truth" component={CmSingleSource} />
 
                 {/* === AI / Python / 機械学習マニュアル === */}

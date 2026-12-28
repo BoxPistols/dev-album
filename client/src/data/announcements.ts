@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-28-three-cli-flow",
+    date: "2026-12-28",
+    title: "「Claude Code・Codex・agyの連携フロー」を追加",
+    description:
+      "設計・実装・レビュー・不具合の調査で、誰が何を渡すかを、場面と困りごとを選んで見られる。届いた指摘を、直す・直さない・人が決めるに分ける演習も付けた。",
+    category: "feature",
+    link: "/claude-code/multi-ai/three-cli-flow",
+  },
+  {
+    id: "2026-12-28-three-cli-review-script",
+    date: "2026-12-28",
+    title: "「2つのCLIのレビューを1つにまとめる」を追加",
+    description:
+      "Codexとagyに同じ差分を同時に読ませ、指摘を1つの一覧にするスクリプトと、Claude Codeから呼ぶスキルを載せた。片方が止まったときの扱いも決めてある。",
+    category: "feature",
+    link: "/claude-code/multi-ai/three-cli-review-script",
+  },
+  {
     id: "2026-12-28-antigravity-cli",
     date: "2026-12-28",
     title: "Gemini CLIのページを、Antigravity CLI（agy）のページに改訂",

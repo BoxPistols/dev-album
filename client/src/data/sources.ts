@@ -49,6 +49,8 @@ const DESIGN_MD = "/claude-code/multi-ai/design-md";
 const MULTI_AI = "/claude-code/multi-ai/multi-ai-coexistence";
 const AGY = "/claude-code/ai-coding-agents/antigravity-cli";
 const CODEX = "/claude-code/ai-coding-agents/openai-codex";
+const THREE_CLI = "/claude-code/multi-ai/three-cli-flow";
+const THREE_CLI_SCRIPT = "/claude-code/multi-ai/three-cli-review-script";
 const SSOT = "/claude-code/multi-ai/single-source-of-truth";
 
 import { resolvePagePathFromFile } from "../lib/source-paths";
@@ -202,7 +204,7 @@ export const CURATED_SOURCES: Source[] = [
       "by no longer reading stdin when a prompt is provided via a flag",
       "Added discovery of user-global skills in `~/.agents/skills`",
     ],
-    usedBy: [AGY],
+    usedBy: [AGY, THREE_CLI, THREE_CLI_SCRIPT],
   },
   {
     id: "gemini-cli-moved-to-antigravity",
@@ -226,7 +228,31 @@ export const CURATED_SOURCES: Source[] = [
       "Codex streams progress to `stderr` and prints only the final agent message to `stdout`",
       "use `--output-schema` to request a final response that conforms to a JSON Schema",
     ],
-    usedBy: [CODEX],
+    usedBy: [CODEX, THREE_CLI, THREE_CLI_SCRIPT],
+  },
+  {
+    id: "codex-plugin-for-claude-code",
+    title: "openai/codex-plugin-cc — README",
+    url: "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+    kind: "official-repo",
+    verifiedAt: "2026-12-28",
+    quotes: [
+      "Use Codex from inside Claude Code for code reviews or to delegate tasks to Codex.",
+      "It is not steerable and does not take custom focus text.",
+      "The review gate can create a long-running Claude/Codex loop and may drain usage limits quickly.",
+    ],
+    usedBy: [THREE_CLI],
+  },
+  {
+    id: "claude-code-sandbox-excluded-commands",
+    title: "Claude Code — Settings reference（sandbox.excludedCommands）",
+    url: "https://code.claude.com/docs/en/settings-reference",
+    kind: "official-docs",
+    verifiedAt: "2026-12-28",
+    quotes: [
+      "Name commands that Claude Code runs outside the sandbox, such as tools that don't work under it.",
+    ],
+    usedBy: [THREE_CLI_SCRIPT],
   },
   {
     id: "gemini-code-assist-github-config",

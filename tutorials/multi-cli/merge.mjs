@@ -7,7 +7,7 @@ const RANK = { high: 0, medium: 1, low: 2 };
 const [diffPath, ...inputs] = process.argv.slice(2);
 const diff = readFileSync(diffPath, "utf8");
 
-const read = path => {
+const read = (path) => {
   try {
     return readFileSync(path, "utf8");
   } catch {
@@ -28,17 +28,17 @@ for (const input of inputs) {
     const item = { ...finding, who, found };
     const same = groups.find(
       ([first]) =>
-        first.file === item.file && Math.abs(first.line - item.line) <= NEAR
+        first.file === item.file && Math.abs(first.line - item.line) <= NEAR,
     );
     if (same) same.push(item);
     else groups.push([item]);
   }
 }
 
-const rank = group => Math.min(...group.map(f => RANK[f.severity]));
+const rank = (group) => Math.min(...group.map((f) => RANK[f.severity]));
 groups.sort((a, b) => rank(a) - rank(b));
 
-const readers = inputs.map(input => input.split("=")[0]);
+const readers = inputs.map((input) => input.split("=")[0]);
 console.log(`# 指摘 ${groups.length}件（読んだCLI: ${readers.join("、")}）\n`);
 for (const group of groups) {
   console.log(`## ${group[0].file}:${group[0].line}`);

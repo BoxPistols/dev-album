@@ -31,7 +31,7 @@ const git = (...args: string[]) =>
   execFileSync(
     "git",
     ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args],
-    { cwd: repo, encoding: "utf8" }
+    { cwd: repo, encoding: "utf8" },
   );
 
 /** 模擬のコマンドを置く。bodyの中では、本物と同じ引数が使える */
@@ -47,7 +47,7 @@ const codexReturns = (findings: object[]) => {
     "codex",
     `printf '%s\\n' "$@" > "${work}/codex.args"
 [ -s review.diff ] || exit 9
-while [ $# -gt 0 ]; do [ "$1" = "-o" ] && cp "${work}/codex.json" "$2"; shift; done`
+while [ $# -gt 0 ]; do [ "$1" = "-o" ] && cp "${work}/codex.json" "$2"; shift; done`,
   );
 };
 
@@ -58,7 +58,7 @@ const agyReturns = (result: object) => {
     `printf '%s\\n' "$@" > "${work}/agy.args"
 [ -s review.diff ] || exit 9
 echo "// 書き換え" >> price.js
-cat "${work}/agy.json"`
+cat "${work}/agy.json"`,
   );
 };
 
@@ -84,7 +84,7 @@ beforeEach(() => {
   git("switch", "-qc", "feature");
   writeFileSync(
     join(repo, "price.js"),
-    "function average(total, count) {\n  return total / count;\n}\n"
+    "function average(total, count) {\n  return total / count;\n}\n",
   );
   git("commit", "-qam", "平均を足す");
 });
@@ -162,7 +162,7 @@ describe.skipIf(!hasJq)("tutorials/multi-cli/review.sh", () => {
 describe("tutorials/multi-cli/findings.schema.json", () => {
   it("すべての項目を必須にし、知らない項目を許さない", () => {
     const schema = JSON.parse(
-      readFileSync(join(DIR, "findings.schema.json"), "utf8")
+      readFileSync(join(DIR, "findings.schema.json"), "utf8"),
     );
     const item = schema.properties.findings.items;
     for (const part of [schema, item]) {

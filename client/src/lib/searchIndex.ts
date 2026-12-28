@@ -810,6 +810,8 @@ export const searchIndex: Record<string, string[]> = {
   '/claude-code/ide-agent-teams/agent-orchestration': ['マルチエージェントの概要', 'Agent Teams の表示モード', 'Git ワークツリーによる分離', 'Subagents とマルチインスタンスの違い', 'エージェント間の情報共有', 'マルチエージェントのベストプラクティス'],
   '/claude-code/ide-agent-teams/plugins-ecosystem': ['プラグインの概要', 'プラグインの管理', 'プラグインの発見', 'カスタムスラッシュコマンド', 'MCP エコシステムとの連携', 'プラグイン開発の基本'],
   '/claude-code/multi-ai/multi-ai-coexistence': ['なぜマルチ AI 戦略が必要か', '主要 AI コーディングツールの比較', 'ハイブリッドアーキテクチャの設計', '機能分担パターン', 'スキルの共通化', '段階的導入ガイド'],
+  '/claude-code/multi-ai/three-cli-flow': ['連携フロー', 'Claude Code', 'Codex', 'agy', 'Antigravity CLI', '役割の分け方', '依頼書', '指摘を裁く', 'worktree', 'codex-plugin-cc', '/codex:review', '利用枠', 'レビュー'],
+  '/claude-code/multi-ai/three-cli-review-script': ['2つのCLIのレビュー', 'Codex', 'agy', 'review.sh', 'cross-review', 'JSON Schema', '--output-schema', '--json-schema', 'jq', 'スキル', '終了コード', '自動化'],
   '/claude-code/multi-ai/single-source-of-truth': ['なぜ SSOT が必要か', '階層的ルール管理', 'SSOT 運用のベストプラクティス', 'シングルソースオブトゥルース'],
 
   // ===== ai-ml-manual =====
