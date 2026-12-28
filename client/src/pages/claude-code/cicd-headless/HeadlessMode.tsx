@@ -129,7 +129,7 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
               権限の自動承認
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              CI/CDでは途中で許可を求められないため、どこまで許すかを先に決めておきます。基本は、必要なツールだけを<code>--allowedTools</code>で許し、残りを<code>--permission-mode dontAsk</code>で拒否する形です。
+              CI/CDでは途中で許可を求められないため、どこまで許すかを先に決めておきます。基本は、必要な操作を<code>--allowedTools</code>で許し、ほかの承認が要る操作を<code>--permission-mode dontAsk</code>で拒否する形です。作業フォルダの中の読み取りのように、もともと承認の要らない操作は動きます。
             </p>
 
             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
@@ -144,6 +144,7 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {[
                     ['--permission-mode dontAsk', '確認が要る操作を、尋ねずに拒否する。--allowedToolsと組み合わせる', 'CI/CD'],
+                    ['--permission-prompts none', '権限モードはそのままで、確認が要る場面になったら待たずに拒否する（v2.1.259以降）', '無人で動く定期実行など'],
                     ['--dangerously-skip-permissions', '権限の確認をスキップ', '隔離したコンテナ・VM専用'],
                     ['--allowedTools "tool1,tool2"', '許可プロンプトなしで実行できるツールを指定', '限定的な自動化'],
                     ['--tools "tool1,tool2"', '利用可能なツール自体を絞る', 'ツールの制限'],
@@ -185,8 +186,9 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
 # Claude Code をインストール
 RUN npm install -g @anthropic-ai/claude-code
 
-# 作業ディレクトリを設定
+# 作業ディレクトリを設定し、nodeユーザーが書けるようにする
 WORKDIR /workspace
+RUN chown node:node /workspace
 COPY --chown=node:node . .
 
 # 一般ユーザーに切り替える（nodeイメージに最初からあるユーザー）
@@ -199,7 +201,7 @@ CMD ["claude", "-p", "--dangerously-skip-permissions", "コードを分析して
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">ネットワーク制限</h3>
                 <p className="text-sm text-muted-foreground">
-                  CI/CD環境では必要に応じてネットワークアクセスを制限できます。Claude CodeのAPI通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">api.anthropic.com</code>）のみを許可し、外部への意図しない通信を防止します。
+                  CI/CD環境では必要に応じてネットワークアクセスを制限できます。Claude CodeのAPI通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">api.anthropic.com</code>）を許可し、ほかはプラグインやMCPなど使う機能に応じて足します。
                 </p>
               </div>
             </div>
@@ -259,7 +261,7 @@ for await (const message of stream) {
 claude mcp serve
 
 # 別のプロセスから MCP クライアントとして接続
-# Claude Code の全ツール（Read, Edit, Bash 等）を利用可能`} />
+# ReadやEdit、BashなどのClaude Codeのツールを呼び出せる`} />
               </div>
             </div>
 
@@ -293,8 +295,8 @@ claude mcp serve
                     ['--tools "t1,t2"', '利用可能なツール自体を絞る'],
                     ['--permission-mode <mode>', '権限モードの指定。CIではdontAskが基本'],
                     ['--dangerously-skip-permissions', '権限の確認をスキップ（隔離したコンテナ・VM専用）'],
-                    ['--bare', 'hook・スキル・CLAUDE.mdなどの自動読み込みを省いて起動する。スクリプトからの呼び出しに推奨で、今後-pの既定になる予定。有料プランのログインは使われず、APIキーが要る'],
-                    ['--verbose', '詳細ログの出力'],
+                    ['--bare', 'hook・スキル・CLAUDE.mdなどの自動読み込みを省いて起動する。スクリプトからの呼び出しに推奨で、今後-pの既定になる予定。有料プランのログインは使われないので、APIキーなどの認証情報を別に渡す'],
+                    ['--verbose', '詳細ログの出力。stream-jsonと一緒に指定する'],
                   ].map(([opt, desc]) => (
                     <tr key={opt} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3 font-mono font-bold text-[var(--claude-primary)] whitespace-nowrap">{opt}</td>

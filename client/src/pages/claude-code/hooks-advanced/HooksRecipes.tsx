@@ -34,7 +34,7 @@ export default function HooksRecipes() {
               デスクトップ通知
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Claude Code が応答を待っている時や、長時間のタスクが完了した時にデスクトップ通知を送信します。Notification イベントを使用します。
+              承認を待っているときや、応答が終わって入力の無いまま約60秒たったときに、デスクトップ通知を送ります。Notificationイベントを使います。
             </p>
             <CodeBlock
               code={`// ~/.claude/settings.json
@@ -115,7 +115,7 @@ export default function HooksRecipes() {
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"
+            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\" 2>/dev/null || true"
           }
         ]
       }
@@ -233,7 +233,7 @@ export default function HooksRecipes() {
               コンパクション後のコンテキスト再注入
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              <code>/compact</code> でセッションを圧縮した後やセッションを復帰した際に、重要なコンテキスト情報を自動的に再注入します。SessionStart イベントの compact マッチャーを使用します。
+              会話が要約された後やセッションを復帰したときに、重要な情報をもう一度コンテキストへ入れます。SessionStartイベントの<code>compact</code>と<code>resume</code>のマッチャーを使います。
             </p>
             <CodeBlock
               code={`// .claude/settings.json
@@ -266,11 +266,11 @@ export default function HooksRecipes() {
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">compact マッチャー</h4>
-                <p className="text-xs text-muted-foreground"><code>/compact</code> によるセッション圧縮後のセッション再開時にマッチします。</p>
+                <p className="text-xs text-muted-foreground"><code>/compact</code>による要約と、自動の要約の後にマッチします。</p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">resume マッチャー</h4>
-                <p className="text-xs text-muted-foreground"><code>--resume</code> や <code>--continue</code> によるセッション復帰時にマッチします。</p>
+                <p className="text-xs text-muted-foreground"><code>--resume</code>、<code>--continue</code>、<code>/resume</code>によるセッション復帰時にマッチします。</p>
               </div>
             </div>
             <InfoBox type="info" title="コンテキストファイルの活用">
@@ -358,7 +358,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
               </div>
             </div>
             <InfoBox type="warning" title="判定用のモデルは、コマンドを実行できない">
-              判定に使えるのは、渡された入力だけです。「<code>npx tsc --noEmit</code>を実行して」と書いても動きません。コマンドの結果で決めたいときは、commandタイプか、次のagentタイプを使います。完了の条件は、はっきり書きます。条件を満たせないままStopを止め続けると、Claude Codeは連続8回で打ち切って終了します。
+              判定に使えるのは、渡された入力だけです。「<code>npx tsc --noEmit</code>を実行して」と書いても動きません。コマンドの結果で決めたいときは、commandタイプか、次のagentタイプを使います。完了の条件は、はっきり書きます。Claudeがツールを使わないまま、Stopが8回続けて止められると、Claude Codeは次のブロックを無視して終了します。
             </InfoBox>
           </section>
 
@@ -394,7 +394,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
               language="json"
             />
             <InfoBox type="info" title="テストを動かすには、許可のルールも要る">
-              Hookの中のサブエージェントも、権限の設定に従います。テストを動かさせるときは、<code>permissions.allow</code>に<code>Bash(npm test *)</code>のようなルールを加えます。
+              Hookの中のサブエージェントは、承認の要るコマンドを拒否されます。テストを動かさせるときは、<code>permissions.allow</code>に<code>Bash(npm test *)</code>のようなルールを加えます。
             </InfoBox>
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -453,7 +453,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
       {
         "matcher": "compact",
         "hooks": [
-          { "type": "command", "command": "cat .claude/current-task.md 2>/dev/null" }
+          { "type": "command", "command": "cat .claude/current-task.md 2>/dev/null || true" }
         ]
       }
     ],
@@ -474,7 +474,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"
+            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\" 2>/dev/null || true"
           }
         ]
       }

@@ -61,7 +61,7 @@ export default function GitHubActions() {
               <div>
                 <h3 className="text-xl font-bold mb-3">近道: /install-github-app</h3>
                 <p className="leading-relaxed mb-4 text-muted-foreground">
-                  リポジトリの管理者権限とGitHub CLI（<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">gh auth login</code>済み）があれば、Claude Codeの中で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/install-github-app</code>を実行すると、下の1〜3を案内に沿って済ませられます。最後に、ワークフローを追加するPRを自分でマージします。手で設定するときは、次の順に進めます。
+                  リポジトリの管理者権限とGitHub CLI（<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">gh auth login</code>済み）があれば、Claude Codeの中で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/install-github-app</code>を実行すると、下の1〜3を案内に沿って済ませられます。最後に、ワークフローを追加するPRを作成し、マージすると動き始めます。手で設定するときは、次の順に進めます。
                 </p>
                 <h3 className="text-xl font-bold mb-3">1. Claude GitHub Appのインストール</h3>
                 <p className="leading-relaxed text-muted-foreground">
@@ -257,7 +257,7 @@ if: github.event.label.name == 'claude'`} />
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">ツール制限による安全性向上</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">claude_args</code> の <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code> / <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--disallowedTools</code> は、役割が違います。前者は確認なしで使えるツールの追加、後者は使用の禁止です。アクションは既定で自動モード（auto mode）で動くため、<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code>に無いツールも、安全性の審査を通れば使われます。一覧に無い物を拒否するには、権限モードも指定します。
+                  <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">claude_args</code> の <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code> / <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--disallowedTools</code> は、役割が違います。前者は確認なしで使えるツールの追加、後者は使用の禁止です。アクションは既定で自動モード（auto mode）で動くため、<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code>に無いツールも、安全性の審査を通れば使われます。承認の要る操作のうち、一覧に無い物を拒否するには、権限モードも指定します。
                 </p>
                 <CodeBlock language="yaml" code={`# Bashツールを禁止
 - uses: anthropics/claude-code-action@v1
@@ -266,10 +266,11 @@ if: github.event.label.name == 'claude'`} />
     claude_args: |
       --disallowedTools Bash
 
-# promptを使うワークフローで、一覧に無いツールを拒否する
+# promptを使うワークフローで、一覧に無い操作は承認が要れば拒否する
 - uses: anthropics/claude-code-action@v1
   with:
     anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
+    prompt: "このリポジトリの設計上の問題を調べてください"
     claude_args: |
       --permission-mode default
       --allowedTools Read,Glob,Grep`} />
