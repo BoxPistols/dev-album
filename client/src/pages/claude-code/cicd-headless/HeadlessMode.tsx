@@ -324,7 +324,7 @@ claude mcp serve
             keywords={[
               ['claude -p "package.json', 'claude --print "package.json'],
               '"Hello" --output-format json',
-              '--permission-mode dontAsk',
+              ['--permission-mode dontAsk', '--permission-mode "dontAsk"', '--permission-mode=dontAsk'],
             ]}
           />
 

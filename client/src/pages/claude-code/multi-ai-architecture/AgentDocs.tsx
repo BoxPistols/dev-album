@@ -207,7 +207,7 @@ export default function AgentDocs() {
               内容は上書きではなく連結され、ファイルシステムのルート側から作業ディレクトリ側へ
               順に並ぶ。つまり起動した場所に近いものほど後に読まれる。
               作業ディレクトリより下のサブディレクトリにあるものは起動時には読まれず、
-              そのディレクトリのファイルを読んだ時に読み込まれる。
+              そのディレクトリのファイルをClaudeが読んだ時に読み込まれる。
             </p>
 
             <CodeBlock
@@ -275,7 +275,9 @@ export default function AgentDocs() {
               <span className="font-semibold">
                 「By default, Claude reads <code>AGENTS.md</code> only when you have no <code>CLAUDE.md</code> in your working directory or above it.」
               </span>
-              としている。CLAUDE.mdも置くなら、CLAUDE.mdからimportして
+              としている。<code>CLAUDE.local.md</code>と<code>.claude/CLAUDE.md</code>も「CLAUDE.mdがある」に数えるので、
+              個人用のCLAUDE.local.mdを足しただけでもAGENTS.mdは読まれなくなる。
+              CLAUDE.mdも置くなら、CLAUDE.mdからimportして
               同じ内容を両方のツールに読ませる。Claude Code固有の指示はimportの下に足す。
               importしていれば、AGENTS.mdが二重に読まれることはない。
               <code>/config</code> のProject instructionsを <code>claude-md-and-agents-md</code> にすると、CLAUDE.mdがあっても両方を読む。
@@ -353,8 +355,9 @@ paths:
               <code className="text-primary">.claude/rules/</code>
               に置いたファイルは、frontmatter の
               <code className="text-primary mx-1">paths</code>
-              に書いたパターンに一致するファイルを Claude
-              が読んだ時にだけ読み込まれる。
+              に書いたパターンに一致するファイルを、ClaudeがRead・Write・Editのツールで扱うか、
+              <code className="text-primary mx-1">cat</code>などで表示した時に読み込まれる。
+              <code className="text-primary mx-1">sed -i</code>のようなコマンドで書き換えただけでは読み込まれない。
               <code className="text-primary mx-1">paths</code>
               を持たないルールは起動時に無条件で読み込まれ、
               <code className="text-primary mx-1">.claude/CLAUDE.md</code>
@@ -409,7 +412,7 @@ paths:
               type="info"
               title="第 3 層は CLAUDE.md / AGENTS.md のどちらの仕様にも含まれない"
             >
-              Claude Codeが自動で読むのはCLAUDE.mdと、AGENTS.md（既定の設定ではCLAUDE.mdが無いときだけ）で、
+              Claude Codeが自動で読むのはCLAUDE.mdと、AGENTS.md（既定の設定ではCLAUDE.mdもCLAUDE.local.mdも無いときだけ）で、
               agents.mdはリポジトリのルートにAGENTS.mdを置く形式を定めている。
               3つ目のファイルはそのどちらにも登場しない。
               読ませたいなら CLAUDE.md / AGENTS.md から明示的に参照する。

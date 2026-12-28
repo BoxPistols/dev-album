@@ -110,19 +110,20 @@ code --install-extension anthropic.claude-code
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">プラグインのインストール</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  JetBrains Marketplace からプラグインをインストールします。
+                  プラグインにCLIは含まれません。先に<code>claude</code>コマンドをインストールしてから、JetBrains Marketplaceでプラグインを入れます。
                 </p>
                 <CodeBlock language="text" code={`Settings → Plugins → Marketplace
 → "Claude Code" を検索 → Install → IDE を再起動`} />
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <h3 className="text-lg font-bold mb-3">JetBrains 固有の機能</h3>
+                <h3 className="text-lg font-bold mb-3">JetBrainsで使える機能</h3>
                 <div className="space-y-3">
                   {[
-                    { label: 'ツールウィンドウ統合', desc: 'Claude Code をサイドパネルのツールウィンドウとして表示。コード編集と並行して利用可能。' },
-                    { label: 'プロジェクト構造の認識', desc: 'JetBrains のプロジェクトモデルを活用し、モジュール構成やビルド設定を自動認識。' },
-                    { label: '統合ターミナル', desc: 'JetBrains の統合ターミナルで Claude Code セッションを直接起動。' },
+                    { label: '差分の表示', desc: 'Claudeの変更を、ターミナルではなくIDEの差分ビューアで開く。/configのDiff toolで切り替えられる。' },
+                    { label: '選択範囲と診断の共有', desc: '選択中のコードや開いているタブが自動で伝わる。lintや構文エラーなど、IDEの診断もClaudeが読める。' },
+                    { label: 'Cmd+Option+K / Alt+Ctrl+K', desc: '@src/auth.ts#L1-99のようなファイル参照を入力欄に入れる。' },
+                    { label: '統合ターミナル', desc: 'Claude CodeはIDEの統合ターミナルで動く。外のターミナルで動かしているときは、/ideでIDEにつなぐ。' },
                     { label: 'Cmd+Esc / Ctrl+Esc', desc: 'JetBrains ではクイック起動に割り当てられ、エディタから Claude Code を直接開く。VS Code の同じキー（Focus Input）とは動作が異なる。' },
                   ].map(item => (
                     <div key={item.label} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -145,8 +146,9 @@ code --install-extension anthropic.claude-code
               IDE の拡張機能を使わず、統合ターミナルから直接 Claude Code を使う場合のセットアップ手順です。
             </p>
 
-            <CodeBlock language="bash" code={`# ターミナルに合わせた設定を書き込む
-claude /terminal-setup
+            <CodeBlock language="bash" code={`# Claude Codeを起動し、セッションの中で実行する
+claude
+> /terminal-setup
 
 # 実行内容はターミナルごとに異なる
 # - VS Code / Cursor / Devin Desktop / Alacritty 0.16より前 / Zed
@@ -181,9 +183,9 @@ claude /terminal-setup
               <h3 className="text-lg font-bold mb-3">デスクトップアプリの特徴</h3>
               <ul className="space-y-2">
                 {[
-                  'ネイティブウィンドウとして独立して動作',
-                  'キーボードショートカットでの素早い呼び出し',
-                  '複数プロジェクトの同時管理',
+                  '複数のセッションを並べて動かし、サイドバーで切り替えられる',
+                  '変更の差分を画面で確かめ、コメントを付けられる',
+                  '動かしているアプリを、アプリ内のブラウザでプレビューできる',
                 ].map(item => (
                   <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
                     <span className="text-[var(--claude-primary)] mt-1">•</span>
@@ -214,8 +216,8 @@ claude /terminal-setup
                   {[
                     ['ターミナル (CLI)', 'スクリプト連携、ヘッドレス実行、複数セッションの並行運用', '柔軟性が高い、環境非依存'],
                     ['VS Code 拡張機能', 'Web フロントエンド開発、TypeScript プロジェクト', 'エディタとのシームレスな統合'],
-                    ['JetBrains プラグイン', 'Java/Kotlin 開発、大規模プロジェクト', 'IDE の高度な解析機能との連携'],
-                    ['デスクトップアプリ', 'IDE を使わない開発、スタンドアロン利用', '軽量、独立した作業環境'],
+                    ['JetBrainsプラグイン', 'Java/Kotlin開発、大規模プロジェクト', 'IDEの差分ビューアや診断との連携'],
+                    ['デスクトップアプリ', 'IDEを使わない開発、スタンドアロン利用', '複数セッションの並行作業、差分の確認'],
                   ].map(([env, useCase, benefit]) => (
                     <tr key={env} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3 font-bold text-[var(--claude-primary)] whitespace-nowrap">{env}</td>
@@ -258,12 +260,11 @@ claude /terminal-setup
             previewType="terminal"
             title="IDE 連携のセットアップコマンドを書こう"
             description="VS Code 拡張機能のインストールとターミナル統合のセットアップコマンドを書いてください。"
-            initialCode={`# IDE 連携セットアップ\n\n# 1. VS Code に Claude Code 拡張機能をインストール:\ncode ___ anthropic.claude-code  # ← ここを埋める\n\n# 2. ターミナル統合のセットアップ（Shift+Enter有効化）:\nclaude ___  # ← ここを埋める\n\n# 3. VS Code でフォーカスを切り替えるショートカット（macOS）:\n# Cmd+Esc（Focus Input）\n\n# 4. VS Code コマンドパレットから Claude を検索:\n# Cmd+Shift+P → "Claude"`}
-            answer={`# IDE 連携セットアップ\n\n# 1. VS Code に Claude Code 拡張機能をインストール:\ncode --install-extension anthropic.claude-code\n\n# 2. ターミナル統合のセットアップ（Shift+Enter有効化）:\nclaude /terminal-setup\n\n# 3. VS Code でフォーカスを切り替えるショートカット（macOS）:\n# Cmd+Esc（Focus Input）\n\n# 4. VS Code コマンドパレットから Claude を検索:\n# Cmd+Shift+P → "Claude"`}
+            initialCode={`# IDE 連携セットアップ\n\n# 1. VS Code に Claude Code 拡張機能をインストール:\ncode ___ anthropic.claude-code  # ← ここを埋める\n\n# 2. ターミナル統合のセットアップ（Shift+Enter有効化）:\nclaude\n> ___  # ← ここを埋める（セッションの中で打つコマンド）\n\n# 3. VS Code でフォーカスを切り替えるショートカット（macOS）:\n# Cmd+Esc（Focus Input）\n\n# 4. VS Code コマンドパレットから Claude を検索:\n# Cmd+Shift+P → "Claude"`}
+            answer={`# IDE 連携セットアップ\n\n# 1. VS Code に Claude Code 拡張機能をインストール:\ncode --install-extension anthropic.claude-code\n\n# 2. ターミナル統合のセットアップ（Shift+Enter有効化）:\nclaude\n> /terminal-setup\n\n# 3. VS Code でフォーカスを切り替えるショートカット（macOS）:\n# Cmd+Esc（Focus Input）\n\n# 4. VS Code コマンドパレットから Claude を検索:\n# Cmd+Shift+P → "Claude"`}
             hints={[
               'code --install-extension で VS Code 拡張機能をCLIからインストールできます',
-              '/terminal-setup で Shift+Enter による改行入力を有効化します',
-              'macOS では Cmd+Esc（Focus Input）でエディタと Claude の間のフォーカスを切り替えます',
+              '/terminal-setupは、Claude Codeを起動してから打つスラッシュコマンドです。Shift+Enterで改行できるようになります',
             ]}
             keywords={['--install-extension', '/terminal-setup']}
           />

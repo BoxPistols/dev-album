@@ -34,7 +34,7 @@ export default function PluginsEcosystem() {
               プラグインの概要
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              プラグインは、スラッシュコマンド・サブエージェント・MCP サーバー・Hooks をバンドルした軽量パッケージ。パッケージ形式は <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">.claude-plugin/plugin.json</code> マニフェストを持つ Claude Code 固有のもので、その中の <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">skills/</code> が Agent Skills オープンスタンダードに従う。CLI と VS Code 拡張の両方で管理でき、一方でインストールしたプラグインはもう一方でも利用できる。
+              プラグインは、スラッシュコマンド・サブエージェント・MCPサーバー・Hooksをバンドルした軽量パッケージ。パッケージ形式は<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">.claude-plugin/plugin.json</code>マニフェストを持つClaudeのプラグイン形式で、その中の<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">skills/</code>がAgent Skillsオープンスタンダードに従う。CLIとVS Code拡張の両方で管理でき、一方でインストールしたプラグインはもう一方でも利用できる。
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -52,7 +52,7 @@ export default function PluginsEcosystem() {
             </div>
 
             <InfoBox type="info" title="Agent Skills オープンスタンダード">
-              Agent Skills オープンスタンダードが定めているのは skill の形式（SKILL.md を含むフォルダ）であり、プラグインのパッケージ形式ではない。プラグインの skills/ 配下をこの形式で書いておくと、Claude Code 以外の対応ツールでも同じスキルを再利用できる。プラグインそのものの形式（.claude-plugin/plugin.json）は Claude Code 固有。
+              Agent Skillsオープンスタンダードが定めているのはskillの形式（SKILL.mdを含むフォルダ）であり、プラグインのパッケージ形式ではない。プラグインのskills/ 配下をこの形式で書いておくと、Claude Code以外の対応ツールでも同じスキルを再利用できる。プラグインそのものの形式（.claude-plugin/plugin.json）は、claude.aiとCoworkでも使えるが、読み込まれる部品の種類は異なる。
             </InfoBox>
           </section>
 

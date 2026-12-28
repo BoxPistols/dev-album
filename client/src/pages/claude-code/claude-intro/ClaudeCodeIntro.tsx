@@ -68,7 +68,7 @@ export default function ClaudeCodeIntro() {
                 </div>
                 <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <h4 className="font-bold text-[var(--claude-primary)] mb-3">リポジトリ分析</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">コードの意味的な検索（Semantic Search）や、アーキテクチャの解説、ドキュメント生成を行います。</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">関連するファイルの検索と読み取り、アーキテクチャの解説、ドキュメント生成を行います。</p>
                 </div>
               </div>
 
@@ -93,7 +93,7 @@ export default function ClaudeCodeIntro() {
                   </div>
                   <div className="p-3 bg-slate-900 rounded border border-slate-800">
                     <span className="text-emerald-400">$ claude --model sonnet</span>
-                    <p className="text-slate-400 mt-1"># 使用モデルを指定して起動します。エイリアス（sonnet, opus, haiku, fable）または完全名（claude-sonnet-5等）が使用可能。</p>
+                    <p className="text-slate-400 mt-1"># 使用モデルを指定して起動します。エイリアス（sonnet, opus, haiku, fable）またはモデルの完全名が使用可能。</p>
                   </div>
                 </div>
               </div>
@@ -107,12 +107,12 @@ export default function ClaudeCodeIntro() {
               信頼と安全性のモデル
             </h2>
             <p className="leading-relaxed mb-6 text-sm text-muted-foreground">
-              Claude Codeは、破壊的な操作や外部通信を行う際、エンジニアの明示的な承認（Human-in-the-loop）を必要とする設計になっています。
+              操作の前に誰が確認するかは、パーミッションモードで決まります。対話型のターミナルとVS Codeの既定はautoモードで、分類器が操作を確認し、通常の確認プロンプトは出ません。自分で承認しながら進めるときは、Manual（default）モードに切り替えます。
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
-                <span className="font-bold block mb-1">承認の対象</span>
-                <p className="text-muted-foreground">ファイルへの書き込み、シェルコマンドの実行、MCP経由の外部ツール呼び出しなど。パーミッションモードにより制御可能。</p>
+                <span className="font-bold block mb-1">Manualモードで承認を求める操作</span>
+                <p className="text-muted-foreground">ファイルの編集、シェルコマンドの実行、ネットワークへのアクセスなど。読み取り専用のコマンドのように、確認なしで動くものもあります。</p>
               </div>
               <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
                 <span className="font-bold block mb-1">保護機能</span>
@@ -150,7 +150,7 @@ export default function ClaudeCodeIntro() {
                 <h3 className="text-lg font-semibold mb-4 text-sm">1. インストール</h3>
                 <p className="text-xs text-muted-foreground mb-4">ネイティブインストーラ（推奨・自動更新あり）または npm でインストールします。</p>
                 <CodeBlock code={`# ネイティブインストール（推奨）
-$ curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash
+$ curl -fsSL https://claude.ai/install.sh | bash
 
 # npm でインストールする場合
 $ npm install -g @anthropic-ai/claude-code`} language="bash" />
@@ -205,8 +205,8 @@ $ claude
             previewType="terminal"
             title="Claude Code の基本コマンドを書いてみよう"
             description="Claude Code CLI の主要な起動オプションを整理しましょう。対話モード、非対話モード、セッション継続、モデル指定の4つのコマンドをコメント付きで書いてください。"
-            initialCode={`# Claude Code の起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude ___ "このプロジェクトの構造を説明して"  # ← ここを埋める\n\n# 3. 直前のセッションを継続\nclaude ___  # ← ここを埋める\n\n# 4. モデルを指定して起動\nclaude ___ claude-sonnet-5  # ← ここを埋める`}
-            answer={`# Claude Code の起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude -p "このプロジェクトの構造を説明して"\n\n# 3. 直前のセッションを継続\nclaude -c\n\n# 4. モデルを指定して起動\nclaude --model claude-sonnet-5`}
+            initialCode={`# Claude Codeの起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude ___ "このプロジェクトの構造を説明して"  # ← ここを埋める\n\n# 3. 直前のセッションを継続\nclaude ___  # ← ここを埋める\n\n# 4. モデルを指定して起動\nclaude ___ sonnet  # ← ここを埋める`}
+            answer={`# Claude Codeの起動コマンドを書いてください\n\n# 1. 対話モード（REPL）を開始\nclaude\n\n# 2. 非対話モードでプロンプトを渡す\nclaude -p "このプロジェクトの構造を説明して"\n\n# 3. 直前のセッションを継続\nclaude -c\n\n# 4. モデルを指定して起動\nclaude --model sonnet`}
             hints={[
               '非対話モードは、-p（長く書くと--print）を付けます',
               '直前のセッションの続きは、-c（長く書くと--continue）で始めます',

@@ -75,7 +75,7 @@ export default function TokenOptimization() {
               自動コンパクション
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              コンテキスト使用量が上限に近づくと、Claude Codeは自動的に会話履歴を要約（コンパクション）します。手動でも <code>/compact</code> で任意のタイミングで実行可能です。
+              会話が自動コンパクションのウィンドウに近づくと、Claude Codeは会話履歴を自動で要約します。100万トークンに標準で対応する現行モデルの既定は約40万トークンで、上限の手前で要約が走ります。<code>/compact</code>を使えば、いつでも手動で要約できます。
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -84,13 +84,17 @@ export default function TokenOptimization() {
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <code className="text-[var(--claude-primary)] font-bold text-sm">/clear</code>
-                <p className="text-xs text-muted-foreground mt-2">タスク切替時に会話を完全リセット。コンパクションではなく新規開始したい場合に使用。</p>
+                <p className="text-xs text-muted-foreground mt-2">別のタスクに移るとき、空のコンテキストで新しい会話を始める。前の会話は<code>/resume</code>で再開できる。</p>
               </div>
             </div>
-            <CodeBlock code={`# 自動コンパクションの発動閾値（1-100%）を変更。低い値ほど早めに圧縮
-# 閾値を上げることはできず、既定値を上回る値は無視される
-# 有効なのは、モデルのコンテキスト上限より前にコンパクションするセッション
-$ export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50`} language="bash" />
+            <CodeBlock code={`# 自動コンパクションのウィンドウを変更（現在のモデルの設定として保存される）
+> /autocompact 200k
+
+# モデルに合わせた既定値に戻す
+> /autocompact auto
+
+# 1回の起動だけ変更
+$ claude --autocompact 200k`} language="bash" />
           </section>
 
           {/* Effort Level */}
@@ -139,7 +143,7 @@ $ export CLAUDE_CODE_EFFORT_LEVEL=medium`} language="bash" />
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2 text-[var(--claude-primary)]">2. モデルの使い分け</h4>
-                <p className="text-xs text-muted-foreground">日常タスクにはSonnet、複雑な設計にはOpusを使用。サブエージェントに <code>model: haiku</code> を指定すれば更に削減。</p>
+                <p className="text-xs text-muted-foreground">多くのコーディングと複雑な作業はOpusで始め、軽くて範囲の明確な作業はSonnetに切り替える。単純な作業のサブエージェントには<code>model: haiku</code>を指定する。</p>
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2 text-[var(--claude-primary)]">3. 具体的な指示</h4>
@@ -147,7 +151,7 @@ $ export CLAUDE_CODE_EFFORT_LEVEL=medium`} language="bash" />
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2 text-[var(--claude-primary)]">4. CLAUDE.md のプロンプトキャッシュ</h4>
-                <p className="text-xs text-muted-foreground">CLAUDE.mdは自動的にキャッシュされ、再利用時に最大90%のコスト削減効果があります。</p>
+                <p className="text-xs text-muted-foreground">CLAUDE.mdは自動的にキャッシュされます。キャッシュの読み取り単価は通常の入力の10%以下で、割引率はモデルによって違います。</p>
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-2 text-[var(--claude-primary)]">5. 予算上限の設定</h4>

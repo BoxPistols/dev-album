@@ -46,7 +46,7 @@ export default function EffectiveWorkflows() {
                 {
                   title: 'スクリーンショットで検証',
                   example: '「UIを変更したらスクリーンショットを撮って見せて」',
-                  desc: 'MCP経由のスクリーンショットツールで視覚的な確認が可能。',
+                  desc: 'Claude in Chromeなどのブラウザ操作をつなぐと、見た目の確認まで任せられる。',
                 },
                 {
                   title: '期待出力で検証',
@@ -93,7 +93,7 @@ export default function EffectiveWorkflows() {
                   <span className="text-xs font-bold text-white bg-purple-700 rounded px-2 py-0.5">Phase 2</span>
                   <h4 className="font-bold">Plan（計画）</h4>
                 </div>
-                <p className="text-sm text-muted-foreground">実装方針を策定する。Plan Mode（Shift+Tab）に切り替え、変更対象のファイルと手順を明確にする。</p>
+                <p className="text-sm text-muted-foreground">実装方針を策定する。Plan Mode（Shift+Tab、または/plan）で、変更対象のファイルと手順を明確にする。</p>
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-emerald-500 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-center gap-3 mb-2">
@@ -116,7 +116,7 @@ $ claude
 > このプロジェクトの認証周りの実装を調べて。
 > 関連ファイルと現在のパターンを教えて。
 
-# Phase 2: Plan（Shift+Tab で Plan Mode に切替）
+# Phase 2: Plan（Shift+Tabか/planで計画を立てる）
 > OAuth対応を追加したい。実装計画を作って。
 
 # Phase 3: Implement（計画を承認するとプランモードを抜ける）
@@ -148,7 +148,7 @@ $ claude
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-3 text-[var(--claude-primary)]">パイプ入力</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">コマンド出力を直接パイプで渡せます。エラーログの分析や差分の確認に便利です。</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">コマンド出力を<code>claude -p</code>へ直接パイプで渡せます。エラーログの分析や差分の確認に便利です。</p>
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-3 text-[var(--claude-primary)]">URL の参照</h4>
@@ -157,10 +157,10 @@ $ claude
             </div>
             <CodeBlock
               code={`# パイプでエラーログを渡す
-$ npm run build 2>&1 | claude "このビルドエラーを修正して"
+$ npm run build 2>&1 | claude -p "このビルドエラーの原因を説明して"
 
 # Git差分を渡してレビューを依頼
-$ git diff HEAD~3 | claude "この変更をレビューして"
+$ git diff HEAD~3 | claude -p "この変更をレビューして"
 
 # ファイル参照（セッション内）
 > @src/auth/login.ts のバリデーションロジックを改善して
@@ -200,7 +200,7 @@ $ git diff HEAD~3 | claude "この変更をレビューして"
                 },
                 {
                   cmd: 'セッション復帰',
-                  desc: 'claude --resume で直前のセッションを再開。--continue で最後のセッションを継続。',
+                  desc: 'claude --continueで、今のディレクトリの直近のセッションを続ける。claude --resumeは選択画面を開き、セッションIDを付けるとそのセッションに戻る。',
                 },
               ].map(item => (
                 <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -230,7 +230,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
               Fast Mode の活用
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Fast Modeは <code>/fast</code> コマンド、Option+O（macOS）/ Alt+O（Windows・Linux）、または設定の <code>"fastMode": true</code> で切り替えます。対応モデルを高速な構成で動かすもので、Anthropic APIで使えるのはFable 5.2 / Opus 5.5 / Opus 5です（2026年12月時点。Opus 5はリサーチプレビュー。Opus 5.6は一般提供の対象外で、オンのまま選んでも通常の速度で動きます）。Fable 5.2では設定だけでは有効にならず、Fable 5.2を使っているときに<code>/fast</code>を実行します。トークン単価は通常より高く（100万トークンあたりの入力 / 出力が、Fable 5.2で$16 / $80、Opus 5.5で$8 / $40、Opus 5で$10 / $50）、応答速度を優先したい場面で使います。軽量なモデルに切り替えたい場合は <code>/model</code> でモデルを選びます。
+              Fast Modeは<code>/fast</code>コマンド、Option+O（macOS）/ Alt+O（Windows・Linux）、または設定の<code>"fastMode": true</code>で切り替えます。対応モデルを高速な構成で動かすもので、Anthropic APIで使えるのはFable 5.2 / Opus 5.5 / Opus 5です（2026年12月時点。Opus 5はリサーチプレビュー。Opus 5.6は一般提供の対象外で、オンのまま選んでも通常の速度で動きます）。Fable 5.2では設定だけでは有効にならず、Fable 5.2を使っているときに<code>/fast</code>を実行します。トークン単価は通常より高く（100万トークンあたりの入力 / 出力が、Fable 5.2で$16 / $80、Opus 5.5で$8 / $40、Opus 5で$10 / $50）、応答速度を優先したい場面で使います。サブスクリプションでは、プランの利用枠ではなく利用クレジットから引かれます。軽量なモデルに切り替えたい場合は<code>/model</code>でモデルを選びます。
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -251,7 +251,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
               </div>
             </div>
             <InfoBox type="info" title="Shift+Tab と Fast Mode は別の切り替え">
-              <code>Shift+Tab</code>はパーミッションモードを順に巡回するキーです。対象はdefault（表示上はManual）/ acceptEdits / plan /（利用できる環境では）bypassPermissions / auto。Fast Modeはこの巡回に含まれず、<code>/fast</code>（macOSはOption+O、Windows・LinuxはAlt+O、settings.jsonなら<code>"fastMode": true</code>）で切り替えます。Fast Modeはモデルの品質を変えずに応答を速くする設定です。対応していないモデルを使っているときに<code>/fast</code>でオンにすると、Anthropic APIでは多くの場合Opus 5.5へ切り替わります。
+              <code>Shift+Tab</code>はパーミッションモードを順に巡回するキーです。対象はdefault（表示上はManual）/ acceptEdits / plan /（利用できる環境では）bypassPermissions / auto。autoを使える環境では、設定で変えていなければautoから始まります。<code>/plan</code>がサイドバーを開くセッション（全画面表示で、端末の幅が110桁以上）ではplanが巡回から外れるので、<code>/plan</code>を使うか、<code>--permission-mode plan</code>を付けて起動します。Fast Modeはこの巡回に含まれず、<code>/fast</code>（macOSはOption+O、Windows・LinuxはAlt+O、settings.jsonなら<code>"fastMode": true</code>）で切り替えます。Fast Modeはモデルの品質を変えずに応答を速くする設定です。対応していないモデルを使っているときに<code>/fast</code>でオンにすると、Anthropic APIでは多くの場合Opus 5.5へ切り替わります。
             </InfoBox>
           </section>
 
@@ -280,7 +280,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                   Claudeの出力が不満な場合に、細かい修正指示を何度も繰り返すこと。コンテキストを浪費し、結果的に品質も劣化します。
                 </p>
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                  対策: <code>/rewind</code> で戻り、より具体的な指示で再試行する。3回以上失敗したらアプローチを変える。
+                  対策: <code>/rewind</code>で戻り、より具体的な指示で再試行する。2回直しても外れるなら、<code>/clear</code>してプロンプトを書き直す。
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
@@ -289,7 +289,7 @@ $ claude --continue        # 最後のセッションを即座に継続`}
                   CLAUDE.md にあらゆる情報を詰め込むこと。毎回のプロンプトに含まれるため、トークンコストが増加し、重要な指示が埋もれます。
                 </p>
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                  対策: CLAUDE.md は簡潔に保つ。詳細な仕様は別ファイルにし、必要時に <code>@</code> で参照する。
+                  対策: CLAUDE.mdは簡潔に保つ。一部のファイルだけに関わる指示は<code>paths</code>付きの<code>.claude/rules/</code>へ、手順はスキルへ移す。CLAUDE.mdに<code>@</code>で書いたファイルは起動時に全部読み込まれるので、量は減らない。
                 </p>
               </div>
               <div className="p-5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">

@@ -43,6 +43,7 @@ export default function ContextManagement() {
                 { scope: 'ユーザー共通', path: '~/.claude/CLAUDE.md', desc: '全プロジェクトに適用される個人設定。', color: 'text-purple-700 dark:text-purple-300' },
                 { scope: 'ユーザールール', path: '~/.claude/rules/*.md', desc: '全プロジェクト用の個人ルール。', color: 'text-purple-700 dark:text-purple-300' },
                 { scope: 'プロジェクトローカル', path: './CLAUDE.local.md', desc: '個人のプロジェクト固有設定。.gitignore対象。', color: 'text-emerald-700 dark:text-emerald-400' },
+                { scope: '他ツールと共通', path: './AGENTS.md', desc: '作業ディレクトリとその上位にCLAUDE.mdもCLAUDE.local.mdも無いとき、既定で読み込む（v2.1.277以降）。両方ある場合は、CLAUDE.mdに@AGENTS.mdと書いて取り込む。', color: 'text-blue-700 dark:text-blue-300' },
               ].map(item => (
                 <div key={item.path} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="min-w-[120px]">

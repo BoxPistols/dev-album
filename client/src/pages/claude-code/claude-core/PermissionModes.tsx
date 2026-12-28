@@ -76,7 +76,7 @@ export default function PermissionModes() {
                     ],
                     [
                       "acceptEdits",
-                      "読み取り + ファイル編集 + 一般的な FS コマンド（mkdir / touch / mv / cp 等）",
+                      "読み取り + ファイル編集 + 作業ディレクトリ内の基本的なファイル操作（mkdir / touch / rm / mv / cp / sedなど）",
                       "レビューしながらの反復開発",
                     ],
                     [
@@ -159,11 +159,9 @@ $ claude --permission-mode acceptEdits
               plan: 編集の前に分析する
             </h2>
             <p className="leading-relaxed mb-4 text-muted-foreground">
-              プランモードの Claude
-              はファイルを読み、調査のためのシェルコマンドを実行し、計画を書きますが、
-              <strong>ソースの編集は計画を承認するまでブロック</strong>
-              されます。承認時の選択肢（auto モードで進む / 編集を 1 件ずつ確認
-              / 計画を続ける）と使い方の詳細は「探索 → 計画 → コード →
+              プランモードのClaudeは、ファイルを読み、調査のためのシェルコマンドを実行し、計画を書きます。
+              編集ツールでの変更は、原則として計画を承認するまでブロックされます。
+              ただし、計画中に実行したシェルコマンドがファイルを変えることはあります。承認時の選択肢（autoモードで進む / 編集を1件ずつ確認 / 計画を続ける）と使い方の詳細は「探索 → 計画 → コード →
               コミット」のページで扱っています。
             </p>
             <InfoBox type="info" title="プランモード中のコマンド実行">
@@ -208,8 +206,12 @@ $ claude --permission-mode acceptEdits
             <InfoBox type="warning" title="利用条件がある">
               auto
               モードには組織設定・モデル・プロバイダの条件があります（プランは全プランが対象。モデルは2026年11月時点で、Anthropic
-              APIではOpus 4.6以降 / Sonnet 4.6以降 / Haiku 5.5 / Fable）。「auto mode
-              unavailable」と表示される場合は条件が満たされていないことを意味し、一時的な障害ではありません。
+              APIではOpus 4.6以降 / Sonnet 4.6以降 / Haiku 5.5 / Fable）。autoモードが使えないと表示されたら、まずこの条件と<code>disableAutoMode</code>の設定を確かめます。
+              Anthropic側で止められている場合もあるので、条件を満たしているときは時間をおいて新しいセッションを始めます。
+            </InfoBox>
+            <InfoBox type="info" title="2027年2月16日からの変更">
+              autoモードの確認を続けて使うには、Claude Codeをv2.1.345以降に更新し、分類器の確認がサーバー側で行われるセッションを使います。
+              LLMゲートウェイを挟む場合や、サーバー側の確認が未対応のリージョンでは、確認プロンプトか拒否に変わることがあります（2026年12月時点の予告）。
             </InfoBox>
           </section>
 

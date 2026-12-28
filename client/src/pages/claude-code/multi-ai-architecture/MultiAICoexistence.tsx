@@ -8,12 +8,12 @@ import SectionBadge from '@/components/SectionBadge';
 import CodingChallenge from '@/components/CodingChallenge';
 
 const toolData = [
-  { tool: 'Claude Code', config: 'CLAUDE.md\n.claude/settings.json', strength: 'ゼロからの実装・レビュー・調査、Subagents による並列処理', env: 'CLI / VS Code / JetBrains' },
+  { tool: 'Claude Code', config: 'CLAUDE.md\n.claude/settings.json', strength: 'ゼロからの実装・レビュー・調査、Subagentsによる並列処理', env: 'CLI / デスクトップアプリ / Web / VS Code / JetBrains' },
   { tool: 'Cursor', config: '.cursor/rules/*.mdc\nAGENTS.md\n（.cursorrules はレガシー・非推奨）', strength: '日常的なコーディング、ルールベースの差分編集', env: 'Cursor エディタ' },
-  { tool: 'Gemini CLI', config: 'GEMINI.md\n.gemini/settings.json', strength: 'ターミナルでの並行調査、大規模コンテキスト処理', env: 'CLI' },
-  { tool: 'Gemini Code Assist (GitHub)', config: '.gemini/config.yaml\n.gemini/styleguide.md', strength: 'PR の自動レビュー・サマリー', env: 'GitHub アプリ（Gemini CLI とは別製品）' },
-  { tool: 'GitHub Copilot', config: '.github/copilot-instructions.md', strength: 'インラインコード補完、Copilot Agent によるIssue対応', env: 'VS Code / JetBrains / CLI' },
-  { tool: 'OpenAI Codex', config: 'AGENTS.md\nAGENTS.override.md\n~/.codex/config.toml', strength: 'クラウド環境での自律タスク、サンドボックス実行', env: 'CLI / VS Code Insiders' },
+  { tool: 'Antigravity CLI（agy）', config: 'AGENTS.md\nGEMINI.md\n.agents/rules/*.md', strength: 'ターミナルでの並行調査、複数エージェントによる作業', env: 'CLI' },
+  { tool: 'Gemini Code Assist (GitHub)', config: '.gemini/config.yaml\n.gemini/styleguide.md', strength: 'PRの自動レビュー・サマリー', env: 'GitHubアプリ（Antigravity CLIとは別製品）' },
+  { tool: 'GitHub Copilot', config: '.github/copilot-instructions.md\nAGENTS.md', strength: 'インラインコード補完、Copilot AgentによるIssue対応', env: 'VS Code / JetBrains / CLI' },
+  { tool: 'OpenAI Codex', config: 'AGENTS.md\nAGENTS.override.md\n~/.codex/config.toml', strength: 'クラウド環境での自律タスク、サンドボックス実行', env: 'CLI / デスクトップアプリ / Web / IDE拡張（VS Code・Cursor・Windsurfなど）' },
 ];
 
 export default function MultiAICoexistence() {
@@ -31,7 +31,7 @@ export default function MultiAICoexistence() {
             マルチ AI ツールの共存戦略
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed font-medium">
-            Claude Code・Cursor・Gemini CLI・GitHub Copilot・Codex など、複数の AI コーディングツールを戦略的に使い分け、チーム全体の開発生産性を最大化するアーキテクチャ。
+            Claude Code・Cursor・Antigravity CLI・GitHub Copilot・Codexなど、複数のAIコーディングツールを戦略的に使い分け、チーム全体の開発生産性を最大化するアーキテクチャ。
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export default function MultiAICoexistence() {
               なぜマルチ AI 戦略が必要か
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              2025-2026 年現在、AI コーディングツールは急速に進化しています。単一のツールに依存するのではなく、各ツールの強みを活かすハイブリッド戦略を採ることで、ベンダーロックインの回避、チーム内の柔軟な選択肢の確保、そして段階的な導入が可能になります。
+              AIコーディングツールは入れ替わりが速く、同じ会社の中でも後継へ移ることがあります。たとえばGemini CLIの個人向けの提供は、2026年6月18日にAntigravity CLI（コマンド名はagy）へ移りました。単一のツールに依存するのではなく、各ツールの強みを活かすハイブリッド戦略を採ることで、ベンダーロックインの回避、チーム内の柔軟な選択肢の確保、そして段階的な導入が可能になります。
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -111,7 +111,7 @@ export default function MultiAICoexistence() {
                       <td className="px-4 py-3 font-bold text-[var(--claude-primary)] whitespace-nowrap">{item.tool}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-pre-line">{item.config}</td>
                       <td className="px-4 py-3 text-muted-foreground">{item.strength}</td>
-                      <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{item.env}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{item.env}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -120,15 +120,18 @@ export default function MultiAICoexistence() {
 
             <InfoBox type="info" title="AGENTS.md はツール横断の取り決め">
               AGENTS.md はプロジェクトルートに配置するマークダウンファイルで、公式サイトはこれを
-              「エージェント向けの README」と説明しています。Codex・Cursor・Gemini CLI・GitHub Copilot・
+              「エージェント向けのREADME」と説明しています。Codex・Cursor・Antigravity CLI・GitHub Copilot・
               Zed・opencode など多数のツールが対応を表明しており、既存のツール固有ファイルと併用できます。
               モノレポではパッケージごとに置け、ディレクトリツリー上で最も近いものが優先されます。
+              組織のライセンスでGemini CLIを使い続ける場合、既定で読むのはGEMINI.mdなので、
+              AGENTS.mdも読ませるには設定の<code>context.fileName</code>に加えます。
             </InfoBox>
 
             <InfoBox type="warning" title="既定ではCLAUDE.mdがあるとClaude CodeはAGENTS.mdを読まない">
               Claude Codeはv2.1.277からAGENTS.mdを直接読みます。ただし公式ドキュメントは
               <span className="font-semibold">「By default, Claude reads <code>AGENTS.md</code> only when you have no <code>CLAUDE.md</code> in your working directory or above it.」</span>
-              としています。CLAUDE.mdと併用するなら、CLAUDE.mdに <code>@AGENTS.md</code> と書いて
+              としています。個人用の<code>CLAUDE.local.md</code>があるときも、CLAUDE.mdがあるものとして扱われます。
+              CLAUDE.mdと併用するなら、CLAUDE.mdに<code>@AGENTS.md</code>と書いて
               importします。Claude Code固有の指示が無くCLAUDE.mdをAGENTS.mdと同じ内容にしたいだけなら、
               <code>ln -s AGENTS.md CLAUDE.md</code> でシンボリックリンクにする方法もあります
               （Windows はシンボリックリンクに管理者権限が要るため import が推奨）。
@@ -151,21 +154,19 @@ export default function MultiAICoexistence() {
 ├── AGENTS.md              # 全AIツールが参照
 ├── CLAUDE.md              # Claude Code 専用
 ├── .cursor/
-│   ├── rules/             # Cursor ルール
-│   └── skills/
+│   └── rules/             # Cursorルール
 ├── .claude/
 │   ├── settings.local.json
-│   ├── commands/
-│   └── skills/
+│   ├── rules/             # Claude Code固有のルール
+│   └── skills/            # .agents/skills/へのリンク
 ├── .gemini/
 │   └── config.yaml        # PR レビュー設定
 ├── .github/
 │   └── copilot-instructions.md
-└── .agents/               # 共通ルール（SSOT）
-    └── rules/
-        ├── base.md
-        ├── coding-standards.md
-        └── review-checklist.md`} />
+└── .agents/
+    └── skills/            # 共通のスキル
+        └── team-review/
+            └── SKILL.md`} />
           </section>
 
           {/* 機能分担パターン */}
@@ -189,7 +190,7 @@ export default function MultiAICoexistence() {
                 <div className="md:hidden space-y-3">
                   {[
                     { phase: '実装', tool: 'Cursor', op: 'rules/ に基づく差分編集で高速コーディング' },
-                    { phase: 'レビュー', tool: 'Claude Code', op: '/code-review スキルで品質チェック' },
+                    { phase: 'レビュー', tool: 'Claude Code', op: '同梱の/code-reviewで品質チェック' },
                     { phase: '調査', tool: 'Claude Code', op: '/deep-research（バンドル済みワークフロー）で技術選定の根拠を出典付きで集める' },
                     { phase: '補完', tool: 'GitHub Copilot', op: 'インラインコード補完（常時有効）' },
                   ].map(item => (
@@ -216,7 +217,7 @@ export default function MultiAICoexistence() {
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {[
                         ['実装', 'Cursor', 'rules/ に基づく差分編集で高速コーディング'],
-                        ['レビュー', 'Claude Code', '/code-review スキルで品質チェック'],
+                        ['レビュー', 'Claude Code', '同梱の/code-reviewで品質チェック'],
                         ['調査', 'Claude Code', '/deep-research（バンドル済みワークフロー）で技術選定の根拠を出典付きで集める'],
                         ['補完', 'GitHub Copilot', 'インラインコード補完（常時有効）'],
                       ].map(([phase, tool, op]) => (
@@ -234,7 +235,7 @@ export default function MultiAICoexistence() {
               <div className="p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-base md:text-lg font-bold mb-4">パターン B: Claude Code メイン + Gemini Code Assist の PR 自動レビュー</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Claude Code で設計からコーディングまでを一貫して行い、Gemini Code Assist on GitHub による自動 PR レビューを品質ゲートとして活用。PR レビューの設定先はリポジトリ直下の <code>.gemini/config.yaml</code> で、Gemini CLI の設定ファイル <code>.gemini/settings.json</code> とは製品も書式も別です。
+                  Claude Codeで設計からコーディングまでを一貫して行い、Gemini Code Assist on GitHubによる自動PRレビューを品質ゲートとして活用。PRレビューの設定先はリポジトリ直下の<code>.gemini/config.yaml</code>です。ターミナルで動くAntigravity CLIやGemini CLIとは、製品も設定も別です。
                 </p>
                 <CodeBlock language="yaml" code={`# .gemini/config.yaml
 code_review:
@@ -266,8 +267,8 @@ gh pr create --title "feat: 認証機能"`} />
 cd ~/project && claude
 > 認証機能を設計して実装して
 
-# タブ2: Gemini CLI — 並行調査
-cd ~/project && gemini
+# タブ2: Antigravity CLI — 並行調査
+cd ~/project && agy
 > このライブラリの最新の破壊的変更を調べて
 
 # タブ 3: Claude Code — レビュー専任
@@ -283,14 +284,21 @@ cd ~/project && claude "/code-review"`} />
               スキルの共通化
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              レビューチェックリストやコーディング規約を Claude Code と Cursor で共有するスキル共通化の手法です。同じ品質基準でレビューを行いつつ、ツール固有の微調整のみ分離します。
+              レビューのチェックリストを、複数のツールで共有する手法です。SKILL.mdの形式は共通なので、1か所に置いて各ツールから読ませます。
             </p>
 
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg md:text-xl font-bold mb-3">共通スキルの定義例: code-review</h3>
-                <CodeBlock language="markdown" code={`<!-- .claude/skills/code-review/SKILL.md -->
-# コードレビュースキル
+                <h3 className="text-lg md:text-xl font-bold mb-3">共通スキルの定義例: team-review</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  名前を<code>code-review</code>にすると、Claude Codeに同梱の<code>/code-review</code>を置き換えてしまいます。同梱の物も使えるように、別の名前を付けます。
+                </p>
+                <CodeBlock language="markdown" code={`---
+name: team-review
+description: チームのチェックリストでコードをレビューするときに使う
+---
+
+# チームのコードレビュー
 
 ## チェックリスト
 - [ ] 型安全性: any の使用がないか
@@ -308,22 +316,27 @@ cd ~/project && claude "/code-review"`} />
               </div>
 
               <div>
-                <h3 className="text-lg md:text-xl font-bold mb-3">Cursor 側のスキル</h3>
+                <h3 className="text-lg md:text-xl font-bold mb-3">各ツールから読ませる</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Cursor のプロジェクトスキルは <code>.cursor/skills/</code>（または <code>.agents/skills/</code>）に置きます。Cursor は互換のため <code>.claude/skills/</code> も読み込むので、上の SKILL.md はそのまま Cursor でも使えます。Cursor だけに効かせたい調整があるときだけ、別名のスキルを <code>.cursor/skills/</code> に足します。
+                  実体は<code>.agents/skills/</code>に置きます。Codex・Antigravity CLI・Cursorは、ここをそのまま読みます。Claude Codeが読むのは<code>.claude/skills/</code>なので、フォルダごとシンボリックリンクにします。
                 </p>
-                <CodeBlock language="markdown" code={`<!-- .cursor/skills/code-review-apply/SKILL.md -->
----
-name: code-review-apply
-description: code-review の指摘を Cursor で差分適用するときに使う
+                <CodeBlock language="bash" code={`# 実体: .agents/skills/team-review/SKILL.md
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/team-review .claude/skills/team-review`} />
+                <p className="text-sm text-muted-foreground mb-3">
+                  Cursorだけに効かせたい調整があるときは、別名のスキルを<code>.cursor/skills/</code>に足します。
+                </p>
+                <CodeBlock language="markdown" code={`---
+name: team-review-apply
+description: team-reviewの指摘をCursorで差分適用するときに使う
 ---
 
-.claude/skills/code-review/SKILL.md のチェックリストで判定し、
+.agents/skills/team-review/SKILL.mdのチェックリストで判定し、
 修正案は Apply で差分として適用する。`} />
               </div>
 
               <InfoBox type="info" title="スキルの同期">
-                チェックリスト本体は <code>.claude/skills/code-review/SKILL.md</code> の 1 箇所に置き、Cursor には互換読み込みで届けます。ツール横断の規約そのものは <code>AGENTS.md</code> に、Claude Code だけに効かせたい分割ルールは <code>.claude/rules/</code> に置くと、更新箇所が 1 つに定まります。次ページの「シングルソースオブトゥルース設計」で使う <code>.agents/rules/</code> はプロジェクト側で決める正本の置き場で、どのツールも自動では読みません。シンボリックリンクやスクリプトで各ツールの設定ファイルへ配信して初めて効きます。
+                チェックリスト本体は<code>.agents/skills/team-review/SKILL.md</code>の1か所に置きます。ツール横断の規約そのものは<code>AGENTS.md</code>に、Claude Codeだけに効かせたい分割ルールは<code>.claude/rules/</code>に置くと、更新箇所が1つに定まります。次ページの「シングルソースオブトゥルース設計」で使う<code>.agents/rules/</code>は、Claude Codeは自動では読みません。シンボリックリンクやスクリプトで、CLAUDE.mdなどへ配ります。一方、Antigravity CLIは<code>.agents/rules/*.md</code>をルールとして読みます。AGENTS.mdにも同じ内容があると重なるので、どちらか一方に置きます。
               </InfoBox>
             </div>
           </section>
@@ -351,7 +364,7 @@ description: code-review の指摘を Cursor で差分適用するときに使�
                 {
                   phase: 'Phase 2: レビュー層の追加',
                   items: [
-                    'Claude Code の /code-review スキルを導入',
+                    'Claude Codeに同梱の/code-reviewを使い、チームの基準はteam-reviewスキルに書く',
                     'Gemini Code Assist (GitHub) の PR 自動レビューを .gemini/config.yaml で設定',
                     'Copilot の copilot-instructions.md を配置',
                   ],
@@ -359,7 +372,7 @@ description: code-review の指摘を Cursor で差分適用するときに使�
                 {
                   phase: 'Phase 3: ルールの一元管理',
                   items: [
-                    'AGENTS.md を共通ルールの正本にし、Claude Code 固有の分割ルールは .claude/rules/ へ',
+                    '共通ルールはAGENTS.mdに集め、Claude Code固有の分割ルールは.claude/rules/へ',
                     'シンボリックリンクまたはビルドスクリプトで配信',
                     'CI でルールの整合性チェックを自動化',
                   ],
@@ -398,8 +411,8 @@ description: code-review の指摘を Cursor で差分適用するときに使�
             previewType="terminal"
             title="マルチ AI ハイブリッド環境を構築しよう"
             description="Claude CodeとほかのAIツールで、同じ規約を使う設定です。全ツール共通の指示ファイルと、Claude Code固有の指示ファイルの名前を、空欄に書いてください。"
-            initialCode={`# マルチ AI ツール共存の設定\n\n# 1. ディレクトリ構成を作成:\nmkdir -p .claude/commands\nmkdir -p .cursor/rules\nmkdir -p .github\nmkdir -p .claude/rules\n\n# 2. 全ツール共通の指示ファイルを作成:\ncat > ___ << 'COMMON'  # ← ここを埋める\n# プロジェクトルール\n## コーディング規約\n- TypeScript strict モード\nCOMMON\n\n# 3. Claude Code固有の指示ファイルを作成（共通の指示を読み込む）:\ncat > ___ << 'CLAUDE'  # ← ここを埋める\n@AGENTS.md\n\n## Claude Code 固有\n- Subagents で並列調査\nCLAUDE`}
-            answer={`# マルチ AI ツール共存の設定\n\n# 1. ディレクトリ構成を作成:\nmkdir -p .claude/commands\nmkdir -p .cursor/rules\nmkdir -p .github\nmkdir -p .claude/rules\n\n# 2. 全ツール共通の指示ファイルを作成:\ncat > AGENTS.md << 'COMMON'\n# プロジェクトルール\n## コーディング規約\n- TypeScript strict モード\nCOMMON\n\n# 3. Claude Code固有の指示ファイルを作成（共通の指示を読み込む）:\ncat > CLAUDE.md << 'CLAUDE'\n@AGENTS.md\n\n## Claude Code 固有\n- Subagents で並列調査\nCLAUDE`}
+            initialCode={`# マルチ AI ツール共存の設定\n\n# 1. ディレクトリ構成を作成:\nmkdir -p .claude/skills\nmkdir -p .cursor/rules\nmkdir -p .github\nmkdir -p .claude/rules\n\n# 2. 全ツール共通の指示ファイルを作成:\ncat > ___ << 'COMMON'  # ← ここを埋める\n# プロジェクトルール\n## コーディング規約\n- TypeScript strict モード\nCOMMON\n\n# 3. Claude Code固有の指示ファイルを作成（共通の指示を読み込む）:\ncat > ___ << 'CLAUDE'  # ← ここを埋める\n@AGENTS.md\n\n## Claude Code 固有\n- Subagents で並列調査\nCLAUDE`}
+            answer={`# マルチ AI ツール共存の設定\n\n# 1. ディレクトリ構成を作成:\nmkdir -p .claude/skills\nmkdir -p .cursor/rules\nmkdir -p .github\nmkdir -p .claude/rules\n\n# 2. 全ツール共通の指示ファイルを作成:\ncat > AGENTS.md << 'COMMON'\n# プロジェクトルール\n## コーディング規約\n- TypeScript strict モード\nCOMMON\n\n# 3. Claude Code固有の指示ファイルを作成（共通の指示を読み込む）:\ncat > CLAUDE.md << 'CLAUDE'\n@AGENTS.md\n\n## Claude Code 固有\n- Subagents で並列調査\nCLAUDE`}
             hints={[
               '特定のツールの名前が付かない、ツール横断の指示ファイルです。Claude Code固有のファイルから、@を付けて読み込まれています',
               'Claude Codeが起動するときに読む指示ファイルです。既定の設定では、これがあると共通のファイルを直接は読まないので、中でimportします',

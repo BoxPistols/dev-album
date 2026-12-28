@@ -103,12 +103,14 @@ claude --resume`}
                 </h3>
                 <p className="text-muted-foreground mb-4">
                   <strong>A.</strong> まず <code>claude mcp list</code>{" "}
-                  で登録状態と接続状態を確認してください。接続に失敗している場合は、サーバーの起動コマンドや認証情報（環境変数）を見直します。認証まわりの問題は{" "}
-                  <code>/login</code> でのサインインし直しも有効です。
+                  で登録状態と接続状態を確認してください。接続に失敗している場合は、サーバーの起動コマンドや認証情報（環境変数）を見直します。OAuthを使うサーバーには、セッション内の<code>/mcp</code>か、シェルの<code>claude mcp loginサーバー名</code>でサインインします。
                 </p>
                 <CodeBlock
-                  code={`# 登録済み MCP サーバの一覧と接続状態
-claude mcp list`}
+                  code={`# 登録済みMCPサーバーの一覧と接続状態
+claude mcp list
+
+# OAuthを使うサーバーにサインイン（例: sentry）
+claude mcp login sentry`}
                   language="bash"
                 />
               </div>
