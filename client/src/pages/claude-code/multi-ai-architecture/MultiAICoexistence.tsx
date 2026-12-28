@@ -1,3 +1,4 @@
+import { Link } from 'wouter';
 import { Layers, GitCompare, Workflow, Target, Boxes, Repeat } from 'lucide-react';
 import CodeBlock from '@/components/CodeBlock';
 import InfoBox from '@/components/InfoBox';
@@ -69,6 +70,11 @@ export default function MultiAICoexistence() {
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
               各ツールには固有の設定体系と得意領域があります。それぞれの特性を理解することが、効果的な使い分けの第一歩です。
+            </p>
+            <p className="leading-relaxed mb-6 text-foreground">
+              Claude Code・Codex・agyで設計やレビューを受け渡す手順は、
+              <Link href="/claude-code/multi-ai/three-cli-flow" className="text-primary underline underline-offset-4">連携フローのページ</Link>
+              で扱います。
             </p>
 
             {/* モバイル: カード表示 */}

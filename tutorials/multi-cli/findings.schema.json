@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string", "description": "リポジトリの根元からのパス" },
+          "line": { "type": "integer", "description": "変更後のファイルの行番号" },
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "claim": { "type": "string", "description": "何が起きると、どう壊れるか" },
+          "evidence": { "type": "string", "description": "根拠になるコードを1行、そのまま書き写す" },
+          "check": { "type": "string", "description": "本当かどうかを確かめる方法" }
+        },
+        "required": ["file", "line", "severity", "claim", "evidence", "check"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["findings"],
+  "additionalProperties": false
+}
