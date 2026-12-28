@@ -60,10 +60,10 @@ claude -p "Hello" --output-format text
 
 # JSON 出力（プログラムで解析しやすい）
 claude -p "Hello" --output-format json
-# => {"result": "...", "cost": {...}, ...}
+# => {"result": "...", "session_id": "...", "total_cost_usd": 0.01, "is_error": false, ...}
 
 # ストリーミング JSON（リアルタイム処理用）
-claude -p "Hello" --output-format stream-json`} />
+claude -p "Hello" --output-format stream-json --verbose`} />
               </div>
             </div>
 
@@ -129,7 +129,7 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
               権限の自動承認
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              CI/CD 環境では対話的な権限確認ができないため、権限を自動承認する仕組みが用意されています。
+              CI/CDでは途中で許可を求められないため、どこまで許すかを先に決めておきます。基本は、必要な操作を<code>--allowedTools</code>で許し、ほかの承認が要る操作を<code>--permission-mode dontAsk</code>で拒否する形です。作業フォルダの中の読み取りのように、もともと承認の要らない操作は動きます。
             </p>
 
             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
@@ -143,7 +143,9 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {[
-                    ['--dangerously-skip-permissions', '全権限チェックをスキップ', 'CI/CD 専用'],
+                    ['--permission-mode dontAsk', '確認が要る操作を、尋ねずに拒否する。--allowedToolsと組み合わせる', 'CI/CD'],
+                    ['--permission-prompts none', '権限モードはそのままで、確認が要る場面になったら待たずに拒否する（v2.1.259以降）', '無人で動く定期実行など'],
+                    ['--dangerously-skip-permissions', '権限の確認をスキップ', '隔離したコンテナ・VM専用'],
                     ['--allowedTools "tool1,tool2"', '許可プロンプトなしで実行できるツールを指定', '限定的な自動化'],
                     ['--tools "tool1,tool2"', '利用可能なツール自体を絞る', 'ツールの制限'],
                     ['settings.json の permissions.allow', '設定ファイルで許可を永続化', 'プロジェクト設定'],
@@ -158,8 +160,8 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
               </table>
             </div>
 
-            <InfoBox type="warning" title="--dangerously-skip-permissions は CI/CD 専用">
-              このフラグはすべてのツール実行（ファイル書き込み、コマンド実行など）を確認なしで許可します。ローカル開発環境では使用せず、信頼できる CI/CD 環境でのみ使用してください。
+            <InfoBox type="warning" title="--dangerously-skip-permissionsは、隔離したコンテナかVMだけで使う">
+              このフラグはすべてのツール実行（ファイル書き込み、コマンド実行など）を確認なしで許可します。壊れても作り直せる、隔離したコンテナかVMの中だけで使います。LinuxとmacOSでは、rootやsudoで動かすと安全のため起動を拒否されます。
             </InfoBox>
           </section>
 
@@ -177,25 +179,29 @@ claude -p "reports/ 内の全レポートを集約して要約して"`} />
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">Docker コンテナでの実行</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Docker コンテナ内で Claude Code を実行することで、ホストシステムへの影響を完全に分離できます。
+                  Dockerコンテナ内でClaude Codeを実行することで、ホストのファイルへの影響を抑えられます。rootのままでは<code>--dangerously-skip-permissions</code>が拒否されるので、一般ユーザーに切り替えてから動かします。
                 </p>
                 <CodeBlock language="dockerfile" code={`FROM node:24-slim
 
 # Claude Code をインストール
 RUN npm install -g @anthropic-ai/claude-code
 
-# 作業ディレクトリを設定
+# 作業ディレクトリを設定し、nodeユーザーが書けるようにする
 WORKDIR /workspace
-COPY . .
+RUN chown node:node /workspace
+COPY --chown=node:node . .
 
-# パイプモードで実行
+# 一般ユーザーに切り替える（nodeイメージに最初からあるユーザー）
+USER node
+
+# パイプモードで実行。APIキーはdocker run -e ANTHROPIC_API_KEYで渡す
 CMD ["claude", "-p", "--dangerously-skip-permissions", "コードを分析して"]`} />
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">ネットワーク制限</h3>
                 <p className="text-sm text-muted-foreground">
-                  CI/CD環境では必要に応じてネットワークアクセスを制限できます。Claude CodeのAPI通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">api.anthropic.com</code>）のみを許可し、外部への意図しない通信を防止します。
+                  CI/CD環境では必要に応じてネットワークアクセスを制限できます。Claude CodeのAPI通信に必要なエンドポイント（<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">api.anthropic.com</code>）を許可し、ほかはプラグインやMCPなど使う機能に応じて足します。
                 </p>
               </div>
             </div>
@@ -255,7 +261,7 @@ for await (const message of stream) {
 claude mcp serve
 
 # 別のプロセスから MCP クライアントとして接続
-# Claude Code の全ツール（Read, Edit, Bash 等）を利用可能`} />
+# ReadやEdit、BashなどのClaude Codeのツールを呼び出せる`} />
               </div>
             </div>
 
@@ -287,8 +293,10 @@ claude mcp serve
                     ['--model <name>', '使用モデルの指定'],
                     ['--allowedTools "t1,t2"', '許可プロンプトなしで実行できるツールのリスト'],
                     ['--tools "t1,t2"', '利用可能なツール自体を絞る'],
-                    ['--dangerously-skip-permissions', '全権限を自動承認（CI用）'],
-                    ['--verbose', '詳細ログの出力'],
+                    ['--permission-mode <mode>', '権限モードの指定。CIではdontAskが基本'],
+                    ['--dangerously-skip-permissions', '権限の確認をスキップ（隔離したコンテナ・VM専用）'],
+                    ['--bare', 'hook・スキル・CLAUDE.mdなどの自動読み込みを省いて起動する。スクリプトからの呼び出しに推奨で、今後-pの既定になる予定。有料プランのログインは使われないので、APIキーなどの認証情報を別に渡す'],
+                    ['--verbose', '詳細ログの出力。stream-jsonと一緒に指定する'],
                   ].map(([opt, desc]) => (
                     <tr key={opt} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3 font-mono font-bold text-[var(--claude-primary)] whitespace-nowrap">{opt}</td>
@@ -306,17 +314,17 @@ claude mcp serve
             previewType="terminal"
             title="ヘッドレスモードの自動化スクリプトを書こう"
             description="Claude Code のパイプモード (-p) を使って、コミットメッセージの自動生成やバッチ処理を行うシェルスクリプトを書いてください。"
-            initialCode={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude ___ "package.json の依存関係を分析して"  # ← ここを埋める\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" ___ json  # ← ここを埋める\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CI/CD で全権限を自動承認:\nclaude -p "コードを分析して" ___  # ← ここを埋める`}
-            answer={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude -p "package.json の依存関係を分析して"\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" --output-format json\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CI/CD で全権限を自動承認:\nclaude -p "コードを分析して" --dangerously-skip-permissions`}
+            initialCode={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude ___ "package.json の依存関係を分析して"  # ← ここを埋める\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" ___ json  # ← ここを埋める\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CIで、許したツール以外を尋ねずに拒否:\nclaude -p "テストを実行して" --allowedTools "Bash(npm test)" "Read" --permission-mode ___  # ← ここを埋める`}
+            answer={`#!/bin/bash\n# Claude Code ヘッドレス自動化\n\n# 1. パイプモードで直接プロンプトを渡す:\nclaude -p "package.json の依存関係を分析して"\n\n# 2. ファイル内容をパイプで渡す:\ncat src/index.ts | claude -p "このコードのバグを見つけて"\n\n# 3. JSON 出力フォーマットで実行:\nclaude -p "Hello" --output-format json\n\n# 4. コミットメッセージの自動生成:\nDIFF=$(git diff --staged)\nMSG=$(echo "$DIFF" | claude -p "この差分に対する簡潔なコミットメッセージを日本語で生成して")\ngit commit -m "$MSG"\n\n# 5. CIで、許したツール以外を尋ねずに拒否:\nclaude -p "テストを実行して" --allowedTools "Bash(npm test)" "Read" --permission-mode dontAsk`}
             hints={[
               '対話を始めずに、結果だけを出力して終わるオプションです。2.や4.のコマンドにも付いています',
               '出力の形式（output format）を選ぶオプションです。すぐ後ろに、値のjsonが続きます',
-              '権限の確認をすべて飛ばすオプションです。「CI/CD専用」と説明したフラグの名前を使います',
+              '「尋ねない」という意味の権限モードです。表の「CI/CD」の行にあります',
             ]}
             keywords={[
               ['claude -p "package.json', 'claude --print "package.json'],
               '"Hello" --output-format json',
-              ['--dangerously-skip-permissions', '--permission-mode bypassPermissions', '--permission-mode=bypassPermissions'],
+              '--permission-mode dontAsk',
             ]}
           />
 

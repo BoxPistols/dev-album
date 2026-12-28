@@ -308,7 +308,7 @@ $ claude mcp add --scope user serena -- \\
                   サーバ起動が遅い場合は <code>MCP_TIMEOUT</code>、大量データを返すツールがある場合は <code>MAX_MCP_OUTPUT_TOKENS</code> で調整します。
                 </p>
                 <CodeBlock code={`# タイムアウト延長 + 出力トークン上限の引き上げ
-$ MCP_TIMEOUT=15000 MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
+$ MCP_TIMEOUT=60000 MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
               </div>
             </div>
             <InfoBox type="warning" title="使わないサーバは外す">

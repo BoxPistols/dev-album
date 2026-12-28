@@ -38,7 +38,7 @@ export default function CustomSkills() {
             </p>
             <p className="leading-relaxed mb-4 text-muted-foreground">
               SKILL.md は YAML frontmatter と Markdown 本文で構成される。
-              <strong>ディレクトリ名</strong>がそのまま <code>/スラッシュコマンド名</code> になり、<code>description</code> は Claude が自動判断で呼び出す際の判定基準になる（<code>name</code> は一覧での表示名で、省略時はディレクトリ名）。
+              <code>name</code>が<code>/</code>メニューに出るコマンド名になり、ディレクトリ名でも呼び出せる。省略すると、ディレクトリ名がコマンド名になる。<code>description</code>は、Claudeが自動で呼び出すかどうかの判断に使われる。
             </p>
             <CodeBlock code={`# .claude/skills/deploy/SKILL.md
 
@@ -180,7 +180,7 @@ open /tmp/report.html
         "matcher": "Bash",
         "hooks": [{
           "type": "command",
-          "command": ".claude/hooks/validate-command.sh"
+          "command": "\\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/validate-command.sh"
         }]
       }
     ]
@@ -216,15 +216,14 @@ open /tmp/report.html
             preview
             previewType="config"
             title="Hooks で自動フォーマットを設定しよう"
-            description="settings.json に PostToolUse Hook を設定して、ファイル書き込み後に自動的に prettier を実行する設定を書いてください。"
-            initialCode={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "___",  // ← ここを埋める（Hook タイプ）\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"\n          }\n        ]\n      }\n    ]\n  }\n}`}
-            answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write 2>/dev/null || true"\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            description="settings.jsonにPostToolUse Hookを設定して、ファイルの編集・作成の後に自動でprettierを実行する設定を書いてください。"
+            initialCode={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "___",  // ← ここを埋める（Hook タイプ）\n            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\""\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\""\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[
-              'matcher には "Write" を指定してファイル書き込み時のみ発火させます',
+              'matcherには、対象のツールを|で区切って書きます。既存のファイルを書き換えるEditと、作成・上書きをするWriteの両方です',
               'type は "command" でシェルコマンドを実行します',
-              '|| true でエラーを無視し、Hook 失敗によるセッション中断を防ぎます',
             ]}
-            keywords={['Write', 'command']}
+            keywords={[['Edit|Write', 'Write|Edit'], '"type": "command"']}
           />
         </div>
         <PageNavigation />

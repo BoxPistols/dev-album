@@ -137,7 +137,7 @@ $ claude mcp add -s user my-tool -- npx -y @mcp/my-tool`} language="bash" />
               <code>-s project</code> スコープで追加すると、プロジェクトルートに <code>.mcp.json</code> が生成されます。このファイルをGit管理することで、チームメンバー全員が同じMCPサーバ構成を使用できます。
             </p>
             <InfoBox type="info" title="初回承認">
-              プロジェクトスコープのMCPサーバは、各チームメンバーが初回使用時に承認する必要があります。未承認のサーバは <code>claude mcp list</code> に「Pending approval」と表示され、対話セッションを起動すると承認できます。settings.jsonの <code>enableAllProjectMcpServers</code> で一括承認も可能です。ただし、リポジトリにコミットされた <code>.claude/settings.json</code> のこの設定は、そのフォルダで <code>claude</code> を起動してワークスペースを信頼するまでは無視されます（クローンしただけのリポジトリが自分のサーバを承認できないようにするため）。
+              プロジェクトスコープのMCPサーバは、対話セッションでは各メンバーが初回に承認します。<code>claude -p</code>など非対話の実行では、確認なしで読み込まれます。未承認のサーバは <code>claude mcp list</code> に「Pending approval」と表示され、対話セッションを起動すると承認できます。settings.jsonの <code>enableAllProjectMcpServers</code> で一括承認も可能です。ただし、リポジトリにコミットされた <code>.claude/settings.json</code> のこの設定は、そのフォルダで <code>claude</code> を起動してワークスペースを信頼するまでは無視されます（クローンしただけのリポジトリが自分のサーバを承認できないようにするため）。
             </InfoBox>
           </section>
 
@@ -155,18 +155,15 @@ $ claude mcp add -s user my-tool -- npx -y @mcp/my-tool`} language="bash" />
                 <div className="flex items-baseline gap-3 mb-1">
                   <code className="text-[var(--claude-primary)] font-bold text-sm">MCP_TIMEOUT</code>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">MCPサーバの起動タイムアウト（ミリ秒）。サーバの初期化が遅い場合に延長します。</p>
-                <CodeBlock code={`# デフォルトより長いタイムアウトで起動
-$ MCP_TIMEOUT=10000 claude
-
-# 重いサーバ（Docker起動など）向けに30秒に設定
-$ MCP_TIMEOUT=30000 claude`} language="bash" />
+                <p className="text-xs text-muted-foreground mb-2">MCPサーバの起動タイムアウト（ミリ秒）で、既定は30000（30秒）です。サーバの初期化が遅い場合に延長します。</p>
+                <CodeBlock code={`# 既定の30秒を60秒に延ばす（Dockerで起動する重いサーバなど）
+$ MCP_TIMEOUT=60000 claude`} language="bash" />
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <div className="flex items-baseline gap-3 mb-1">
                   <code className="text-[var(--claude-primary)] font-bold text-sm">MAX_MCP_OUTPUT_TOKENS</code>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">MCPツールからの出力トークン上限で、既定は25,000です。上限を超えた結果はファイルに保存され、Claudeには保存先が渡されます。これとは別に、出力が10,000トークンを超えると、トランスクリプトビューアに警告が表示されます（この値は固定）。大量のデータを返すツール（DB検索結果、ログ取得など）で有効です。</p>
+                <p className="text-xs text-muted-foreground mb-2">MCPツールからの出力トークン上限で、既定は25,000です。上限を超えた結果はファイルに保存され、Claudeには保存先が渡されます。これとは別に、出力が10,000トークンを超えると、トランスクリプトビューアに警告が表示されます（この値は固定）。上限を上げても、5万文字を超えるテキストの結果はファイルに保存されます。大量のデータを返すツール（DB検索結果、ログ取得など）で有効です。</p>
                 <CodeBlock code={`# 大きなレスポンスを許容する
 $ MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
               </div>

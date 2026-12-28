@@ -34,16 +34,16 @@ export default function HooksGuide() {
               Hooks とは
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Hooks は Claude Code のライフサイクルにおける特定のポイントで自動実行されるユーザー定義のアクションです。セッション開始時のセットアップ、ツール実行前後の処理、通知など、さまざまな自動化を実現できます。LLM を介さずに直接実行されるため、高速かつ確実に動作します。
+              HooksはClaude Codeのライフサイクルにおける特定のポイントで自動実行されるユーザー定義のアクションです。セッション開始時のセットアップ、ツール実行前後の処理、通知など、さまざまな自動化を実現できます。基本のcommandタイプは、LLMを介さずに直接実行されます。
             </p>
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
               <h4 className="font-bold mb-4">Hooks の特徴</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
-                  { label: '確定的な実行', desc: 'LLM の判断を介さずルールベースで実行される。毎回同じ条件で同じ処理が走る。' },
-                  { label: '低遅延', desc: 'シェルコマンドとして直接実行されるため、LLM のターンを消費しない。' },
+                  { label: '確定的な実行', desc: 'commandタイプは、LLMの判断を介さずに動く。毎回同じ条件で同じ処理が走る。' },
+                  { label: '低遅延', desc: 'commandタイプはシェルで直接実行されるため、LLMのターンを消費しない。' },
                   { label: '制御フロー', desc: 'exit code で処理の続行・ブロックを制御できる。安全ガードとして機能する。' },
-                  { label: 'プロンプト注入', desc: 'UserPromptSubmit / UserPromptExpansion / SessionStart では Hook の出力をコンテキストとして渡せる。動的コンテキストの追加に使用。' },
+                  { label: 'プロンプト注入', desc: 'UserPromptSubmitやSessionStartなどでは、Hookの出力をコンテキストとして渡せる。その時点の情報を加えるのに使う。' },
                 ].map(item => (
                   <div key={item.label} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <h5 className="font-bold text-xs text-[var(--claude-primary)] mb-1">{item.label}</h5>
@@ -61,7 +61,7 @@ export default function HooksGuide() {
               Hook イベント一覧
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              各イベントは Claude Code のライフサイクルにおける特定のタイミングで発火します。
+              各イベントは、Claude Codeの動作の決まったタイミングで発火します。ここに挙げるのは、よく使う物です。全イベントは<a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">公式のリファレンス</a>にあります。
             </p>
             <div className="space-y-3">
               {[
@@ -70,7 +70,12 @@ export default function HooksGuide() {
                 { event: 'Notification', timing: 'Claude が通知を送信する時', usecase: 'デスクトップ通知、Slack通知、音声アラート。' },
                 { event: 'Stop', timing: 'Claude がターンを終了する時', usecase: 'タスク完了チェック、自動テスト実行、コミット前検証。' },
                 { event: 'SessionStart', timing: 'セッション開始時', usecase: '環境セットアップ、依存チェック、コンテキスト注入。' },
-                { event: 'UserPromptSubmit', timing: 'ユーザーのプロンプト送信時', usecase: 'プロンプトの変換、コンテキストの自動追加。' },
+                { event: 'UserPromptSubmit', timing: 'ユーザーのプロンプト送信時', usecase: 'コンテキストの自動追加、送信のブロック。プロンプトの書き換えはできない。' },
+                { event: 'PostToolUseFailure', timing: 'ツール実行が失敗した後', usecase: '失敗の記録。PostToolUseは成功した呼び出しだけで動く。' },
+                { event: 'PermissionRequest', timing: 'ツールの実行に許可の判断が要る時', usecase: '許可・拒否の自動化。' },
+                { event: 'SubagentStart / SubagentStop', timing: 'サブエージェントの開始時・終了時', usecase: '開始の記録、終了前の完了チェック。' },
+                { event: 'PreCompact / PostCompact', timing: '会話の要約の前・後', usecase: '要約前の状態の保存、要約後の記録。' },
+                { event: 'SessionEnd', timing: 'セッション終了時', usecase: '後片付け、利用の記録。' },
               ].map(item => (
                 <div key={item.event} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
@@ -82,7 +87,7 @@ export default function HooksGuide() {
               ))}
             </div>
             <InfoBox type="info" title="イベントの発火条件">
-              PreToolUse と PostToolUse は Matcher でフィルタリング可能です。特定のツール（Write, Bash 等）の実行時のみ発火するよう設定できます。
+              PreToolUseとPostToolUseはMatcherでフィルタリング可能です。特定のツール（Edit、Write、Bashなど）の実行時のみ発火するよう設定できます。
             </InfoBox>
           </section>
 
@@ -109,11 +114,11 @@ export default function HooksGuide() {
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"
+            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\""
           }
         ]
       }
@@ -125,7 +130,7 @@ export default function HooksGuide() {
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-purple-500 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-3">prompt タイプ</h4>
-                <p className="text-xs text-muted-foreground mb-3">Claude に追加のプロンプトを注入します。Stop イベントでタスク完了チェックを行う場合などに使います。</p>
+                <p className="text-xs text-muted-foreground mb-3">別に呼び出したモデルに、条件を満たしているかを判定させます。モデルは<code>ok</code>と理由だけを返し、ツールは使えません。Stopイベントでの完了チェックなどに使います。</p>
                 <CodeBlock
                   code={`{
   "hooks": {
@@ -134,7 +139,7 @@ export default function HooksGuide() {
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "タスクが完了したら TODO リストを更新してください。未完了のタスクがあれば作業を続けてください。"
+            "prompt": "依頼された作業がすべて終わっているかを判定してください。残りがあれば、{\\"ok\\": false, \\"reason\\": \\"残っている作業\\"}を返してください。$ARGUMENTS"
           }
         ]
       }
@@ -146,7 +151,7 @@ export default function HooksGuide() {
               </div>
               <div className="p-5 rounded-r-xl border-l-4 border-emerald-500 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-sm mb-3">agent タイプ</h4>
-                <p className="text-xs text-muted-foreground mb-3">サブエージェントを生成して複雑な検証を実行します。テストの実行と結果分析など、判断が必要な場合に使います。</p>
+                <p className="text-xs text-muted-foreground mb-3">サブエージェントがファイルを読んだりコマンドを動かしたりして確かめ、promptタイプと同じ形で合否を返します。テストの結果を見て判断する場合などに使います。</p>
                 <CodeBlock
                   code={`{
   "hooks": {
@@ -155,8 +160,8 @@ export default function HooksGuide() {
         "hooks": [
           {
             "type": "agent",
-            "prompt": "変更されたファイルに関連するテストを実行し、全てパスすることを確認してください。失敗がある場合は修正してください。",
-            "tools": ["Bash", "Read", "Write"]
+            "prompt": "変更されたファイルに関連するテストを実行し、すべて合格したかを判定してください。失敗があれば、ok: falseと、その原因を返してください。$ARGUMENTS",
+            "timeout": 120
           }
         ]
       }
@@ -183,7 +188,7 @@ export default function HooksGuide() {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -221,8 +226,8 @@ export default function HooksGuide() {
                 { matcher: '"Write"', desc: 'Write ツール（ファイル書き込み）の実行時にマッチ' },
                 { matcher: '"Bash"', desc: 'Bash ツール（コマンド実行）の実行時にマッチ' },
                 { matcher: '"Read"', desc: 'Read ツール（ファイル読み取り）の実行時にマッチ' },
-                { matcher: '"compact"', desc: 'SessionStart で、コンパクション後のセッション復帰時にマッチ' },
-                { matcher: '"resume"', desc: 'SessionStart で、--resume / --continue によるセッション復帰時にマッチ' },
+                { matcher: '"compact"', desc: 'SessionStartで、コンパクションの後にマッチ（自動・手動の両方）' },
+                { matcher: '"resume"', desc: 'SessionStartで、--resume / --continue / /resumeによるセッション復帰時にマッチ' },
               ].map(item => (
                 <div key={item.matcher} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[120px] sm:shrink-0">{item.matcher}</code>
@@ -257,7 +262,7 @@ export default function HooksGuide() {
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   <li>- <code>exit 0</code>: 成功（報告する判断なし）。通常の permission flow がそのまま進む。許可を明示するなら JSON の <code>permissionDecision</code> を使う</li>
                   <li>- <code>exit 2</code>: ブロッキングエラー。ブロックできるイベントでは JSON を出力するかどうかに関わらず操作を中止する</li>
-                  <li>- <code>stdout</code>: 既定ではデバッグログに書かれ、トランスクリプトには出ない。プレーンテキストがコンテキストとして Claude に渡るのは <code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>SessionStart</code> のみ</li>
+                  <li>- <code>stdout</code>: 既定ではデバッグログに書かれ、トランスクリプトには出ない。プレーンテキストがコンテキストとしてClaudeに渡るのは<code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>SessionStart</code> / <code>PostModelSwitch</code>のみ</li>
                 </ul>
               </div>
             </div>
@@ -275,15 +280,15 @@ export default function HooksGuide() {
 # exit code による制御
 # exit 0 → 成功（報告する判断なし）。通常の permission flow に進む
 # exit 2 → ブロッキングエラー。ブロックできるイベントでは操作を中止する
-# その他 → エラーとして扱われる
+# その他 → エラーとして記録されるが、多くのイベントでは操作はそのまま進む
 
-# stdout は既定でデバッグログ行き。ブロック理由や警告は stderr に書くと Claude に届く
+# stdoutは既定でデバッグログ行き。ブロックの理由はstderrに書き、exit 2で終えるとClaudeに届く
 echo "注意: このファイルは保護対象です" >&2
 exit 2`}
               language="bash"
             />
             <InfoBox type="warning" title="exit code の注意点">
-              exit code 2でブロックできるイベントはPreToolUseだけではありません。公式リファレンスの &quot;Exit code 2 behavior per event&quot; でCan block? = Yesとされているのは <code>PreToolUse</code> / <code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>Stop</code> / <code>SubagentStop</code> / <code>TeammateIdle</code> / <code>TaskCreated</code> / <code>TaskCompleted</code> / <code>ConfigChange</code> / <code>PostToolBatch</code> / <code>PreCompact</code> / <code>PreModelSwitch</code> / <code>Elicitation</code> / <code>ElicitationResult</code> / <code>WorktreeCreate</code> / <code>WorktreeRemove</code> です（<code>WorktreeCreate</code> と <code>WorktreeRemove</code> はexit 2に限らず、0以外の終了コードで失敗になります）。PostToolUseはツールが既に実行済みのためブロックはできませんが、exit 2でstderrをClaudeに見せられるので、<code>PostToolUse</code> / <code>PostToolUseFailure</code> から警告を届けたいときはこちらを使います。
+              exit code 2でブロックできるイベントはPreToolUseだけではありません。公式リファレンスの &quot;Exit code 2 behavior per event&quot; でCan block? = Yesとされているのは<code>PreToolUse</code> / <code>PreSkillShellCommand</code> / <code>UserPromptSubmit</code> / <code>UserPromptExpansion</code> / <code>Stop</code> / <code>SubagentStop</code> / <code>TeammateIdle</code> / <code>TaskCreated</code> / <code>TaskCompleted</code> / <code>ConfigChange</code> / <code>PostToolBatch</code> / <code>PreCompact</code> / <code>PreModelSwitch</code> / <code>Elicitation</code> / <code>ElicitationResult</code> / <code>WorktreeCreate</code> / <code>WorktreeRemove</code> です（<code>WorktreeCreate</code>はexit 2に限らず、0以外の終了コードで失敗になります。<code>WorktreeRemove</code>も同じですが、ディレクトリが残っている場合に限ります）。PostToolUseはツールが既に実行済みのためブロックはできませんが、exit 2でstderrをClaudeに見せられるので、<code>PostToolUse</code> / <code>PostToolUseFailure</code> から警告を届けたいときはこちらを使います。
             </InfoBox>
           </section>
 
@@ -348,15 +353,15 @@ exit 2`}
             preview
             previewType="terminal"
             title="Hook 設定を書いてみよう"
-            description="settings.json の hooks セクションに、Write ツール実行後に prettier で自動フォーマットし、かつ .env ファイルへの書き込みをブロックする Hook を設定してください。"
-            initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（実行後フック）\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "___": [  // ← ここを埋める（実行前フック）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -q '.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
-            answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "jq -r '.tool_input.file_path' | xargs prettier --write"\n          }\n        ]\n      }\n    ],\n    "PreToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -q '.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            description="settings.jsonのhooksセクションに、EditかWriteの実行後にprettierで自動フォーマットし、かつ.envファイルの編集をブロックするHookを設定してください。"
+            initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（実行後フック）\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\""\n          }\n        ]\n      }\n    ],\n    "___": [  // ← ここを埋める（実行前フック）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -qF '/.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            answer={`{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILE=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \\"$FILE\\""\n          }\n        ]\n      }\n    ],\n    "PreToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "if jq -r '.tool_input.file_path' | grep -qF '/.env'; then echo '.env ファイルは保護されています' >&2; exit 2; fi"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[
               'ツールが動いた後に呼ばれるのは、PostToolUseです',
-              'ツールが動く前に呼ばれるのは、PreToolUseです。ここでexit 2を返すと、書き込みを止められます',
-              'matcherには、対象のツールの名前を書きます。ファイルを書き込むツールは、Writeです',
+              'ツールが動く前に呼ばれるのは、PreToolUseです。ここでexit 2を返すと、編集を止められます',
+              'matcherには、対象のツールの名前を|で区切って書きます。既存のファイルを書き換えるEditと、作成・上書きをするWriteの両方を対象にします',
             ]}
-            keywords={['PostToolUse', 'PreToolUse', 'Write']}
+            keywords={['PostToolUse', 'PreToolUse', ['Edit|Write', 'Write|Edit']]}
           />
 
           {/* まとめ */}
@@ -368,7 +373,7 @@ exit 2`}
                 '冪等性: 同じ Hook が複数回実行されても安全であること',
                 '高速性: Hook の実行時間は短く保つ（ワークフローをブロックしないため）',
                 'エラーハンドリング: 予期しないエラーでもセッションが中断しないよう配慮する',
-                'ログ出力: Claude に届けたいメッセージは stderr に出力する（stdout は既定でデバッグログ行き）',
+                'メッセージ: Claudeに届けたいことは、exit 2と一緒にstderrへ出力する（exit 0のときのstderrは届かない）',
                 'スコープの適切な選択: チーム共有 vs 個人用を明確に区別する',
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
