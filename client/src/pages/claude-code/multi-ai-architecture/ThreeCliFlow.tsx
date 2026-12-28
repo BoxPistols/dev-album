@@ -74,10 +74,10 @@ const failures = [
 const pluginCommands = [
   ["/codex:review --base main", "差分のレビュー。見る観点は指定できない"],
   [
-    "/codex:adversarial-review --base main二重送信を疑って",
+    '/codex:adversarial-review --base main "二重送信を疑って"',
     "観点を渡して、設計の判断から疑わせる。ファイルは直さない",
   ],
-  ["/codex:rescue落ちるテストを調べて", "調査や修正を任せる"],
+  ['/codex:rescue "落ちるテストを調べて"', "調査や修正を任せる"],
   ["/codex:transfer", "今の会話をCodexへ引き継ぐ"],
   [
     "/codex:status ・ /codex:result ・ /codex:cancel",
@@ -193,12 +193,14 @@ agy login --status`}
               </Link>
               で説明しています。
             </p>
-            <InfoBox type="warning" title="コードは3つの会社に届く">
-              CLIに読ませたコードは、それぞれの提供元へ送られます。
-              仕事のコードで使う前に、会社の決まりと、契約ごとのデータの扱いを3つとも確かめてください。
-              <code>.env</code>
-              のような秘密の値は、作業ツリーに置かないようにします。
-            </InfoBox>
+            <div className="mt-6">
+              <InfoBox type="warning" title="コードは3つの会社に届く">
+                CLIに読ませたコードは、それぞれの提供元へ送られます。
+                仕事のコードで使う前に、会社の決まりと、契約ごとのデータの扱いを3つとも確かめてください。
+                <code>.env</code>
+                のような秘密の値は、作業ツリーに置かないようにします。
+              </InfoBox>
+            </div>
           </section>
 
           <section>
@@ -215,7 +217,8 @@ agy login --status`}
 注文の一覧を、商品名で絞り込めるようにする
 
 # 読む所
-src/orders/ とspecs/orders.md
+- src/orders/
+- specs/orders.md
 
 # 決まっていること
 - 注文は最大で5万件。1ページ50件ずつ出す
@@ -260,6 +263,8 @@ git worktree add --detach ../app-agy HEAD
               ]}
             />
             <p className="mt-4 leading-relaxed text-foreground">
+              agyの行は作業ツリーへ移ってから依頼書を読むので、
+              <code>handoff/task.md</code>を先にコミットしておきます。
               終わったら<code>git worktree remove --force ../app-agy</code>
               で消します。<code>--force</code>
               は残った変更ごと消すので、使い捨ての場所だけに使います。
@@ -299,15 +304,17 @@ git worktree add --detach ../app-agy HEAD
                 </div>
               ))}
             </dl>
-            <InfoBox
-              type="warning"
-              title="レビューを自動で繰り返す設定は、見ているときだけ"
-            >
-              <code>/codex:setup --enable-review-gate</code>
-              を使うと、Claude
-              Codeが答え終わるたびにCodexがレビューし、問題があれば続けさせます。
-              2つのCLIが長く回り続け、利用枠を早く使い切ることがあると、公式の説明にあります。
-            </InfoBox>
+            <div className="mt-6">
+              <InfoBox
+                type="warning"
+                title="レビューを自動で繰り返す設定は、見ているときだけ"
+              >
+                <code>/codex:setup --enable-review-gate</code>
+                を使うと、Claude
+                Codeが答え終わるたびにCodexがレビューし、問題があれば続けさせます。
+                2つのCLIが長く回り続け、利用枠を早く使い切ることがあると、公式の説明にあります。
+              </InfoBox>
+            </div>
             <p className="mt-4 leading-relaxed text-foreground">
               agyは、<code>agy -p</code>をClaude
               Codeのターミナル操作（Bashツール）で実行してもらいます。Codexとagyへ同時に頼んで結果をまとめる仕組みは、次の

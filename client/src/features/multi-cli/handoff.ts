@@ -40,14 +40,21 @@ export const TROUBLES: readonly { value: TroubleId; label: string }[] = [
   { value: "split", label: "2つの答えが食い違う" },
 ];
 
-const AGY_PLACE = "git worktree add --detach ../app-agy HEAD";
+/**
+ * agyに頼む1回分。作業ツリーを作れなければ頼まず、最後に必ず消す。
+ * 前の回の物が残っていると、古いコードを読ませてしまうため
+ */
+const askAgy = (ask: string, out: string, before = "") =>
+  `git worktree add --detach ../app-agy HEAD &&${before}
+(cd ../app-agy && agy -p "${ask}" --sandbox) > ${out}
+git worktree remove --force ../app-agy`;
 
 export const STEPS: Record<SceneId, readonly Step[]> = {
   plan: [
     {
       by: "claude",
       does: "関係するファイルを読み、依頼書を書いてコミットする",
-      run: "> 検索機能の依頼書をhandoff/task.mdに書いて。実装はまだしない",
+      run: "> 検索機能の依頼書をhandoff/task.mdに書いて。書けたらコミットして。実装はまだしない",
       gives: "handoff/task.md",
     },
     {
@@ -59,7 +66,7 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     {
       by: "agy",
       does: "使い捨ての作業ツリーで、別の設計案を出す",
-      run: `${AGY_PLACE}\n(cd ../app-agy && agy -p "$(cat handoff/task.md)" --sandbox) > handoff/plan-agy.md`,
+      run: askAgy("$(cat handoff/task.md)", "handoff/plan-agy.md"),
       gives: "handoff/plan-agy.md",
     },
     {
@@ -74,7 +81,7 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     {
       by: "claude",
       does: "同じファイルを触らないように作業を2つに分け、依頼書を書いてコミットする",
-      run: "> APIと画面に分けて、handoff/api.mdに依頼書を書いて。触ってよいフォルダも決めて",
+      run: "> APIと画面に分けて、handoff/api.mdに依頼書を書いて。触ってよいフォルダも決めて、コミットして",
       gives: "handoff/api.md",
     },
     {
@@ -91,8 +98,8 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     },
     {
       by: "human",
-      does: "Codexの差分を読んでコミットし、手元へ取り込む",
-      run: 'git -C ../app-codex diff\ngit -C ../app-codex add src/api\ngit -C ../app-codex commit -m "検索のAPIを足す"\ngit merge feature-api',
+      does: "src/apiの外が変わっていないかを見て、差分を読んでからコミットし、手元へ取り込む",
+      run: 'git -C ../app-codex status --short\ngit -C ../app-codex add src/api\ngit -C ../app-codex diff --cached\ngit -C ../app-codex commit -m "検索のAPIを足す"\ngit merge feature-api',
     },
     {
       by: "claude",
@@ -109,13 +116,17 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     {
       by: "codex",
       does: "読み取り専用で、差分を読む",
-      run: "codex exec review --base main > handoff/review-codex.md",
+      run: "mkdir -p handoff\ncodex exec review --base main > handoff/review-codex.md",
       gives: "handoff/review-codex.md",
     },
     {
       by: "agy",
       does: "使い捨ての作業ツリーで、ファイルにした差分を読む",
-      run: `${AGY_PLACE}\ngit diff main...HEAD > ../app-agy/review.diff\n(cd ../app-agy && agy -p "review.diffを読み、不具合だけを挙げて" --sandbox) > handoff/review-agy.md`,
+      run: `mkdir -p handoff\n${askAgy(
+        "review.diffを読み、不具合だけを挙げて",
+        "handoff/review-agy.md",
+        "\ngit diff main...HEAD > ../app-agy/review.diff &&",
+      )}`,
       gives: "handoff/review-agy.md",
     },
     {
@@ -134,7 +145,7 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     {
       by: "claude",
       does: "分かっている事実と、試して外れたことを書き出してコミットする",
-      run: "> ここまでの調査をhandoff/bug.mdに書いて。再現手順・ログ・試したことだけ。原因の予想は書かない",
+      run: "> ここまでの調査をhandoff/bug.mdに書いて。再現手順・ログ・試したことだけ。原因の予想は書かず、コミットして",
       gives: "handoff/bug.md",
     },
     {
@@ -146,7 +157,7 @@ export const STEPS: Record<SceneId, readonly Step[]> = {
     {
       by: "agy",
       does: "同じ事実から、別に原因の候補を出す",
-      run: `${AGY_PLACE}\n(cd ../app-agy && agy -p "$(cat handoff/bug.md)" --sandbox) > handoff/cause-agy.md`,
+      run: askAgy("$(cat handoff/bug.md)", "handoff/cause-agy.md"),
       gives: "handoff/cause-agy.md",
     },
     {

@@ -23,6 +23,8 @@ describe("受け渡しの手順", () => {
         if (by === "agy") {
           expect(run).toContain("cd ../app-agy && agy -p");
           expect(run).toContain("--sandbox");
+          expect(run).toMatch(/worktree add [^\n]+ &&\n/);
+          expect(run).toContain("git worktree remove --force ../app-agy");
         }
         if (by === "codex" && run.includes("workspace-write"))
           expect(run).toContain("-C ../app-codex");

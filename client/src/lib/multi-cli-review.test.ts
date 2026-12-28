@@ -101,7 +101,7 @@ describe.skipIf(!hasJq)("tutorials/multi-cli/review.sh", () => {
     const result = run();
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("# 指摘1件（読んだCLI: codex、agy）");
+    expect(result.stdout).toContain("# 指摘: 1件（読んだCLI: codex、agy）");
     expect(result.stdout).toContain("- codex [medium] 0個のとき");
     expect(result.stdout).toContain("- agy [high] 0個のとき");
     expect(git("status", "--porcelain")).toBe("");
@@ -117,6 +117,29 @@ describe.skipIf(!hasJq)("tutorials/multi-cli/review.sh", () => {
       readFileSync(join(work, `${name}.args`), "utf8");
     expect(args("codex")).toContain("--sandbox\nread-only\n");
     expect(args("agy")).toContain("--sandbox\n--print-timeout\n10m\n");
+  });
+
+  it("agyが操作を拒まれていたら、結果と一緒に知らせる", () => {
+    codexReturns([]);
+    agyReturns({
+      status: "SUCCESS",
+      denied_actions: [{ tool: "read" }],
+      structured_output: { findings: [] },
+    });
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.stderr).toContain("許可されなかった操作があります");
+  });
+
+  it("日本語の名前のファイルも、差分に読める形で書く", () => {
+    writeFileSync(join(repo, "注文.js"), "export const a = 1;\n");
+    git("add", ".");
+    git("commit", "-qm", "注文");
+    codexReturns([]);
+    agyReturns({ status: "SUCCESS", structured_output: { findings: [] } });
+    fake("codex", `cp review.diff "${work}/seen.diff"; exit 1`);
+    expect(run().status).toBe(3);
+    expect(readFileSync(join(work, "seen.diff"), "utf8")).toContain("注文.js");
   });
 
   it("引用したコードが無い指摘に印を付ける", () => {

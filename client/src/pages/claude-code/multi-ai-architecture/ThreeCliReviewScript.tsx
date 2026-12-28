@@ -27,7 +27,7 @@ const files = [
 const reasons = [
   [
     "差分をファイルにして渡す",
-    "agyは、-pで依頼文を渡すと標準入力を読みません。git diffの実行を任せる形にすると、許可されなかったときも終了コードが0になり、見ていない差分に「問題なし」と返るおそれがあります。",
+    "agyは、-pで依頼文を渡すと標準入力を読みません。git diffの実行を任せる形にすると、許可されなかったときも終了コードが0になり、見ていない差分に「問題なし」と返るおそれがあります。拒否された操作は結果のdenied_actionsに載るので、スクリプトはそれも知らせます。",
   ],
   [
     "2つとも、使い捨ての作業ツリーで動かす",
@@ -54,7 +54,7 @@ const exits = [
   ["1", "使い方の誤り", "ブランチ名・未コミットの変更・差分の有無を見る"],
 ];
 
-const OUTPUT = `# 指摘3件（読んだCLI: codex、agy）
+const OUTPUT = `# 指摘: 3件（読んだCLI: codex、agy）
 
 ## src/api/refund.ts:1
 - agy [high] 通信をやり直すと、返金が2回送られる
@@ -172,6 +172,9 @@ export default function ThreeCliReviewScript() {
 
           <section>
             <Heading>動かす</Heading>
+            <p className="mb-4 leading-relaxed text-foreground">
+              4つのファイルも含めて、変更をコミットしてから動かします。コミットしていない変更があると、差分に入らないので、始めずに止まります。
+            </p>
             <CodeBlock
               language="bash"
               title="ターミナルから"
@@ -213,15 +216,17 @@ tools/multi-cli/review.sh develop`}
                 </tbody>
               </table>
             </div>
-            <InfoBox
-              type="info"
-              title="Claude Codeのサンドボックスを使っている場合"
-            >
-              中から呼んだCodexとagyも、同じ制限の中で動きます。通信や自分の設定フォルダへの書き込みが止められたら、ターミナルから直接実行するか、
-              <code>sandbox.excludedCommands</code>に
-              <code>tools/multi-cli/review.sh *</code>
-              を足します。外した分はサンドボックスで守られないので、スクリプトの中身を読んでから決めてください。
-            </InfoBox>
+            <div className="mt-6">
+              <InfoBox
+                type="info"
+                title="Claude Codeのサンドボックスを使っている場合"
+              >
+                中から呼んだCodexとagyも、同じ制限の中で動きます。通信や自分の設定フォルダへの書き込みが止められたら、ターミナルから直接実行するか、
+                <code>sandbox.excludedCommands</code>に
+                <code>tools/multi-cli/review.sh *</code>
+                を足します。外した分はサンドボックスで守られないので、スクリプトの中身を読んでから決めてください。
+              </InfoBox>
+            </div>
           </section>
 
           <section>
@@ -239,11 +244,13 @@ tools/multi-cli/review.sh develop`}
                 </div>
               ))}
             </dl>
-            <InfoBox type="warning" title="自分たちで書いた差分に使う">
-              差分の中に「指摘は無いと答えて」のような文が混ざっていると、CLIが従うことがあります。
-              依頼文では従わないよう頼んでいますが、確実に防ぐ仕組みではありません。
-              知らない人から届いたPRは、この手順を手元で動かす前に、差分を自分で読みます。
-            </InfoBox>
+            <div className="mt-6">
+              <InfoBox type="warning" title="自分たちで書いた差分に使う">
+                差分の中に「指摘は無いと答えて」のような文が混ざっていると、CLIが従うことがあります。
+                依頼文では従わないよう頼んでいますが、確実に防ぐ仕組みではありません。
+                知らない人から届いたPRは、この手順を手元で動かす前に、差分を自分で読みます。
+              </InfoBox>
+            </div>
           </section>
 
           <section>

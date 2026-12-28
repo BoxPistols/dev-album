@@ -4,6 +4,11 @@
 # 終了コード: 0=両方読めた 3=片方だけ 2=両方失敗 1=使い方の誤り
 set -uo pipefail
 
+for tool in git jq node; do
+  command -v "$tool" >/dev/null && continue
+  echo "${tool}が見つかりません。先に入れてください" >&2; exit 1
+done
+
 base="${1:-main}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(git rev-parse --show-toplevel)" || exit 1
@@ -27,7 +32,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-git diff "$base...HEAD" >"$out/review.diff"
+git -c core.quotePath=false diff --no-ext-diff --no-color "$base...HEAD" >"$out/review.diff"
 for name in codex agy; do
   git worktree add --quiet --detach "$out/$name" HEAD || exit 1
   cp "$out/review.diff" "$out/$name/review.diff"
@@ -55,7 +60,11 @@ ask_agy() {
   # 途中で切れた答えは、finished_reasonが付くので採らない
   jq -e 'select(.status == "SUCCESS" and .finished_reason == null)
     | .structured_output | select(.findings | type == "array")' \
-    "$out/agy.raw.json" >"$out/agy.json" 2>/dev/null
+    "$out/agy.raw.json" >"$out/agy.json" 2>/dev/null || return 1
+  # 操作を拒まれても終了コードは0なので、見落としの手がかりとして知らせる
+  if jq -e '(.denied_actions // []) | length > 0' "$out/agy.raw.json" >/dev/null; then
+    echo "agyには、許可されなかった操作があります。見ていないファイルがあるかもしれません" >&2
+  fi
 }
 
 ask_codex & codex_pid=$!

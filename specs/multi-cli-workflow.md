@@ -29,7 +29,7 @@ Claude Code・Codex・Antigravity CLI（`agy`）の3つを、1つのリポジト
 
 ## スクリプト
 
-正本は`tutorials/multi-cli/`に置き、ページは`?raw`で読み込んで表示する。
+`tutorials/multi-cli/`のファイルを直すと、ページの表示も変わる。ページは同じファイルを`?raw`で読み込む。
 
 | ファイル | 役割 |
 |---|---|

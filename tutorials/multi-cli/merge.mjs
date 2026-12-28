@@ -1,4 +1,4 @@
-// 使い方: node merge.mjs差分のファイルcodex=結果.json agy=結果.json
+// 使い方: node merge.mjs <差分のファイル> codex=<結果.json> agy=<結果.json>
 // 近い行への指摘を1つにまとめ、引用したコードが本当にあるかを確かめる
 import { readFileSync } from "node:fs";
 
@@ -21,11 +21,12 @@ for (const input of inputs) {
   const who = input.slice(0, at);
   const { findings } = JSON.parse(readFileSync(input.slice(at + 1), "utf8"));
   for (const finding of findings) {
-    const quote = finding.evidence.trim();
+    const quote = String(finding.evidence ?? "").trim();
     const found =
       quote !== "" &&
       (read(finding.file).includes(quote) || diff.includes(quote));
-    const item = { ...finding, who, found };
+    const file = finding.file.replace(/^\.\//, "");
+    const item = { ...finding, file, who, found };
     const same = groups.find(
       ([first]) =>
         first.file === item.file && Math.abs(first.line - item.line) <= NEAR,
@@ -39,7 +40,7 @@ const rank = (group) => Math.min(...group.map((f) => RANK[f.severity]));
 groups.sort((a, b) => rank(a) - rank(b));
 
 const readers = inputs.map((input) => input.split("=")[0]);
-console.log(`# 指摘 ${groups.length}件（読んだCLI: ${readers.join("、")}）\n`);
+console.log(`# 指摘: ${groups.length}件（読んだCLI: ${readers.join("、")}）\n`);
 for (const group of groups) {
   console.log(`## ${group[0].file}:${group[0].line}`);
   for (const f of group) {
