@@ -52,7 +52,7 @@ export default function GeminiCli() {
 
             <p className="text-foreground mb-6 leading-relaxed">
               npm パッケージとして配布されており、インストールせずに npx
-              で試すこともできる。macOS では Homebrew にも対応している。
+              で試すこともできる。Homebrewの配布（gemini-cli）は2026年12月18日に無効化された。
             </p>
 
             <CodeBlock
@@ -62,9 +62,6 @@ npx @google/gemini-cli
 
 # グローバルインストール
 npm install -g @google/gemini-cli
-
-# Homebrew (macOS)
-brew install gemini-cli
 
 # 起動
 gemini`}

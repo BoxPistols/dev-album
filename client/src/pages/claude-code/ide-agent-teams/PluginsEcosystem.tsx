@@ -115,7 +115,7 @@ export default function PluginsEcosystem() {
 // local スコープ:   .claude/settings.local.json
 {
   "enabledPlugins": {
-    "plugin-name": true
+    "plugin-name@marketplace-name": true
   }
 }
 

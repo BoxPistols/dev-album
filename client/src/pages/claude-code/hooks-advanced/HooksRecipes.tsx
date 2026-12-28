@@ -85,7 +85,7 @@ export default function HooksRecipes() {
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.message' | xargs -I {} osascript -e 'display notification \"{}\" with title \"Claude Code\"'"
+            "command": "osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title \\"Claude Code\\"' -e 'end run' \\"$(jq -r '.message')\\""
           }
         ]
       }
@@ -103,7 +103,7 @@ export default function HooksRecipes() {
               ファイル編集後の自動フォーマット
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Claude Code がファイルを書き込んだ後に、自動的に Prettier や ESLint --fix を実行してコードスタイルを統一します。PostToolUse イベントと Write マッチャーを使用します。
+              Claude Codeがファイルを編集した後に、自動的に Prettier や ESLint --fix を実行してコードスタイルを統一します。PostToolUseイベントと<code>Edit|Write</code>マッチャーを使用します。
             </p>
             <CodeBlock
               code={`// .claude/settings.json
@@ -111,7 +111,7 @@ export default function HooksRecipes() {
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -126,12 +126,12 @@ export default function HooksRecipes() {
             />
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">Write Matcher</h4>
-                <p className="text-xs text-muted-foreground">Write ツール（ファイル作成・上書き）の実行後にのみ発火します。Read や Bash には反応しません。</p>
+                <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">Edit|Write Matcher</h4>
+                <p className="text-xs text-muted-foreground">既存ファイルの一部を書き換えるEditと、作成・上書きをするWriteの後に発火します。ReadやBashには反応しません。</p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">エラーの無視</h4>
-                <p className="text-xs text-muted-foreground"><code>|| true</code> でフォーマッタのエラーを無視し、Hook 失敗によるセッション中断を防ぎます。</p>
+                <p className="text-xs text-muted-foreground">PostToolUseはツールの実行後に動くため、フォーマッタが失敗しても編集は残り、セッションも止まりません。<code>|| true</code>を付けると、失敗の通知も出なくなります。</p>
               </div>
             </div>
             <CodeBlock
@@ -140,7 +140,7 @@ export default function HooksRecipes() {
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -173,11 +173,11 @@ export default function HooksRecipes() {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "FILEPATH=$(jq -r '.tool_input.file_path'); case \\"$FILEPATH\\" in */migrations/*|*.lock|*.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"
+            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"
           }
         ]
       }
@@ -189,8 +189,9 @@ export default function HooksRecipes() {
             <div className="mt-6 space-y-3">
               {[
                 { pattern: '*/migrations/*', desc: 'DBマイグレーションファイル。手動管理が必要。' },
-                { pattern: '*.lock', desc: 'パッケージロックファイル。パッケージマネージャーが管理。' },
-                { pattern: '*.env*', desc: '環境変数ファイル。機密情報を含む可能性がある。' },
+                { pattern: '*.lock', desc: 'yarn.lockやCargo.lockなど。パッケージマネージャーが管理。' },
+                { pattern: '*/package-lock.json', desc: 'npmのロックファイル。拡張子が.lockではないので、名前で指定する。pnpm-lock.yamlも同じ。' },
+                { pattern: '*/.env*', desc: '環境変数ファイル。機密情報を含む可能性がある。' },
               ].map(item => (
                 <div key={item.pattern} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                   <code className="text-[var(--claude-primary)] font-bold text-xs sm:min-w-[140px] sm:shrink-0">{item.pattern}</code>
@@ -199,7 +200,7 @@ export default function HooksRecipes() {
               ))}
             </div>
             <CodeBlock
-              code={`# Bash コマンドの実行もブロックする例
+              code={`# Bashコマンドの実行もブロックする例
 {
   "hooks": {
     "PreToolUse": [
@@ -208,7 +209,7 @@ export default function HooksRecipes() {
         "hooks": [
           {
             "type": "command",
-            "command": "CMD=$(jq -r '.tool_input.command'); case \\"$CMD\\" in *rm\\ -rf*|*DROP\\ TABLE*|*format*) echo \\"危険なコマンドをブロックしました: $CMD\\" >&2; exit 2;; esac"
+            "command": "CMD=$(jq -er '.tool_input.command') || exit 2; case \\"$CMD\\" in *'rm -rf'*|*'rm -fr'*|*'DROP TABLE'*) echo \\"危険なコマンドをブロックしました: $CMD\\" >&2; exit 2;; esac"
           }
         ]
       }
@@ -218,7 +219,10 @@ export default function HooksRecipes() {
               language="json"
             />
             <InfoBox type="info" title="exit 2 の動作">
-              PreToolUse で exit 2 を返すと、ツールの実行がブロックされ、<strong>stderr</strong> の内容がブロック理由として Claude に通知されます（exit 2 によるブロックは <code>deny</code> と同じ経路を通り、Claude は stderr のメッセージを拒否理由として受け取ります）。理由を伝えたいときは <code>echo &quot;...&quot; &gt;&amp;2</code> のように stderr へ出力してください。stdout は JSON 出力の読み取り経路なので、JSON で返す場合は <code>{'{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"..."}}'}</code> を stdout に出力します。Claude はブロック理由を踏まえて別のアプローチを試みます。
+              PreToolUse で exit 2 を返すと、ツールの実行がブロックされ、<strong>stderr</strong> の内容がブロック理由として Claude に通知されます（exit 2 によるブロックは <code>deny</code> と同じ経路を通り、Claude は stderr のメッセージを拒否理由として受け取ります）。理由を伝えたいときは <code>echo &quot;...&quot; &gt;&amp;2</code> のように stderr へ出力してください。stdout は JSON 出力の読み取り経路なので、JSON で返す場合は <code>{'{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}}'}</code> を stdout に出力します。Claude はブロック理由を踏まえて別のアプローチを試みます。
+            </InfoBox>
+            <InfoBox type="warning" title="Hookだけでは守り切れない">
+              Editを止めても、Claudeはシェルのコマンドで同じファイルを書き換えられます。文字列の一致で止める方法も、書き方が変わると通ります。守りたいファイルは<code>permissions.deny</code>に<code>Edit(/.env)</code>のように書き、コマンドの書き込み先はサンドボックスで絞ります。Hookのスクリプト自体が起動に失敗したり時間切れになったりすると、既定では操作がそのまま進みます。止めたいときは、Hookに<code>&quot;onFailure&quot;: &quot;block&quot;</code>を加えます（v2.1.295以降）。
             </InfoBox>
           </section>
 
@@ -281,7 +285,7 @@ export default function HooksRecipes() {
               ツール使用の監査ログ
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              全てのツール使用をログファイルに記録し、Claude Code の動作を監査できるようにします。PostToolUse イベントでマッチャーなし（全ツール対象）で設定します。
+              成功したツールの使用をログファイルに記録し、Claude Codeの動作を後から追えるようにします。PostToolUseイベントに、マッチャーなし（全ツール対象）で設定します。失敗した呼び出しも残すときは、<code>PostToolUseFailure</code>にも同じ設定を加えます。
             </p>
             <CodeBlock
               code={`// .claude/settings.json
@@ -292,7 +296,7 @@ export default function HooksRecipes() {
         "hooks": [
           {
             "type": "command",
-            "command": "jq -c '{timestamp: now | todate, tool: .tool_name, input_summary: (.tool_input | tostring | .[0:200])}' >> .claude/audit.jsonl 2>/dev/null || true"
+            "command": "jq -c '{timestamp: now | todate, tool: .tool_name, input_summary: (.tool_input | tostring | .[0:200])}' >> \\"$CLAUDE_PROJECT_DIR\\"/.claude/audit.jsonl 2>/dev/null || true"
           }
         ]
       }
@@ -303,9 +307,9 @@ export default function HooksRecipes() {
             />
             <CodeBlock
               code={`# 監査ログの出力例（.claude/audit.jsonl）
-{"timestamp":"2025-01-15T10:30:00Z","tool":"Write","input_summary":"{\"file_path\":\"/src/auth/login.ts\",..."}
-{"timestamp":"2025-01-15T10:30:05Z","tool":"Bash","input_summary":"{\"command\":\"npm test\",..."}
-{"timestamp":"2025-01-15T10:30:15Z","tool":"Read","input_summary":"{\"file_path\":\"/src/auth/types.ts\",..."}
+{"timestamp":"2025-01-15T10:30:00Z","tool":"Write","input_summary":"{\\"file_path\\":\\"/src/auth/login.ts\\",..."}
+{"timestamp":"2025-01-15T10:30:05Z","tool":"Bash","input_summary":"{\\"command\\":\\"npm test\\",..."}
+{"timestamp":"2025-01-15T10:30:15Z","tool":"Read","input_summary":"{\\"file_path\\":\\"/src/auth/types.ts\\",..."}
 
 # ログの確認
 $ cat .claude/audit.jsonl | jq .
@@ -324,7 +328,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
               Prompt Hook: タスク完了チェック
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Stop イベントで prompt タイプの Hook を使うと、Claude がターンを終了する前に追加の指示を注入できます。タスクの完了条件を確認させるガードレールとして機能します。
+              promptタイプのHookは、別に呼び出したモデルに合否を判定させます。返ってくるのは<code>ok</code>と理由だけです。Stopイベントで使うと、作業が残っているのに終わろうとしたとき、理由をClaudeに渡して続けさせられます。
             </p>
             <CodeBlock
               code={`// .claude/settings.json
@@ -335,7 +339,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "タスクを完了する前に以下を確認してください:\\n1. 変更したファイルに対応するテストが存在し、パスするか\\n2. TypeScript の型エラーがないか（npx tsc --noEmit）\\n3. リンターの警告がないか\\nすべて問題なければ完了です。問題があれば修正してください。"
+            "prompt": "依頼された作業がすべて終わっているかを判定してください。Claudeの最後の発言に、未完了の作業や、実行していないテストが書かれていれば、{\\"ok\\": false, \\"reason\\": \\"残っている作業\\"}を返してください。$ARGUMENTS"
           }
         ]
       }
@@ -347,14 +351,14 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
             <div className="mt-6 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
               <h4 className="font-bold text-sm mb-3">Prompt Hook の動作フロー</h4>
               <div className="space-y-2 text-xs text-muted-foreground">
-                <p>1. Claude がタスク完了と判断して Stop しようとする</p>
-                <p>2. Stop Hook の prompt が Claude の次のターンに注入される</p>
-                <p>3. Claude が注入されたプロンプトに従って検証を実行する</p>
-                <p>4. 問題がなければ完了。問題があれば修正して再度 Stop を試みる</p>
+                <p>1. Claudeが応答を終えようとする</p>
+                <p>2. 書いた条件と、Hookの入力（<code>$ARGUMENTS</code>の位置に入るJSON）が、判定用のモデルに渡る</p>
+                <p>3. モデルが<code>{'{"ok": true}'}</code>か<code>{'{"ok": false, "reason": "..."}'}</code>を返す</p>
+                <p>4. trueなら終了。falseなら、理由がClaudeに渡って作業が続く</p>
               </div>
             </div>
-            <InfoBox type="warning" title="無限ループに注意">
-              Prompt Hook が毎回新しいタスクを生成すると無限ループになる可能性があります。条件付きで Hook を適用するか、明確な完了条件を含めてください。
+            <InfoBox type="warning" title="判定用のモデルは、コマンドを実行できない">
+              判定に使えるのは、渡された入力だけです。「<code>npx tsc --noEmit</code>を実行して」と書いても動きません。コマンドの結果で決めたいときは、commandタイプか、次のagentタイプを使います。完了の条件は、はっきり書きます。条件を満たせないままStopを止め続けると、Claude Codeは連続8回で打ち切って終了します。
             </InfoBox>
           </section>
 
@@ -365,7 +369,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
               Agent Hook: テスト実行による検証
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              agent タイプの Hook はサブエージェントを生成して複雑な検証を実行します。テストの実行、結果の分析、必要に応じた修正までを自動化できます。
+              agentタイプのHookは、サブエージェントがファイルを読んだりコマンドを動かしたりして確かめ、promptタイプと同じ形で合否を返します。直すのはサブエージェントではなく、理由を受け取った元のClaudeです。
             </p>
             <InfoBox type="warning" title="agent Hook は experimental">
               公式ドキュメントは「Agent hooks are experimental. Behavior and configuration may change in future releases.」と明記しています。挙動と設定キーは今後のリリースで変わる可能性があるため、導入時は最新のリファレンスで確認してください。
@@ -379,7 +383,8 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "agent",
-            "prompt": "以下の手順で変更を検証してください:\\n1. git diff --name-only で変更されたファイルを特定\\n2. 変更されたファイルに関連するテストを実行\\n3. テストが失敗する場合は原因を報告（修正はしない）"
+            "prompt": "以下の手順で変更を検証してください:\\n1. git diff --name-only で変更されたファイルを特定\\n2. 変更されたファイルに関連するテストを実行\\n3. 失敗したテストがあれば、ok: falseと、その原因を返す\\n$ARGUMENTS",
+            "timeout": 120
           }
         ]
       }
@@ -388,6 +393,9 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
 }`}
               language="json"
             />
+            <InfoBox type="info" title="テストを動かすには、許可のルールも要る">
+              Hookの中のサブエージェントも、権限の設定に従います。テストを動かさせるときは、<code>permissions.allow</code>に<code>Bash(npm test *)</code>のようなルールを加えます。
+            </InfoBox>
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h4 className="font-bold text-xs mb-2 text-[var(--claude-primary)]">設定できるキー</h4>
@@ -399,7 +407,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
               </div>
             </div>
             <CodeBlock
-              code={`# より高度な agent Hook: コミット前の品質チェック
+              code={`# コミット前は型チェック（command）、終了前はテスト（agent）
 {
   "hooks": {
     "PreToolUse": [
@@ -408,7 +416,8 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "command",
-            "command": "CMD=$(jq -r '.tool_input.command'); case \\"$CMD\\" in *git\\ commit*) echo 'commit-check'; exit 0;; *) exit 0;; esac"
+            "if": "Bash(git commit *)",
+            "command": "npx tsc --noEmit >&2 || exit 2"
           }
         ]
       }
@@ -418,7 +427,8 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "agent",
-            "prompt": "変更内容の最終チェック:\\n1. npm test を実行してテスト結果を確認\\n2. npx tsc --noEmit で型チェック\\n3. 結果をサマリーとして報告"
+            "prompt": "npm testを実行し、すべて合格したかを判定してください。失敗があれば、ok: falseと、失敗したテストの名前を返してください。$ARGUMENTS",
+            "timeout": 120
           }
         ]
       }
@@ -449,18 +459,18 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
     ],
     "PreToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "FILEPATH=$(jq -r '.tool_input.file_path'); case \\"$FILEPATH\\" in *.lock|*.env*|*/migrations/*) echo \\"保護対象: $FILEPATH\\" >&2; exit 2;; esac"
+            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -484,7 +494,7 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "テストと型チェックを実行して問題がないことを確認してください。"
+            "prompt": "依頼された作業がすべて終わっているかを判定してください。残りがあれば、ok: falseと、残っている作業を返してください。$ARGUMENTS"
           }
         ]
       }
@@ -501,15 +511,15 @@ $ cat .claude/audit.jsonl | jq -r '.tool' | sort | uniq -c | sort -rn`}
             preview
             previewType="config"
             title="保護ファイルへの編集ブロック Hook を書こう"
-            description="PreToolUse Hook で特定のファイル（.env、ロックファイル、マイグレーション）への書き込みをブロックする設定を書いてください。"
-            initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（イベント名）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -r '.tool_input.file_path'); case \\"$FILEPATH\\" in */migrations/*|*.lock|*.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
-            answer={`{\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -r '.tool_input.file_path'); case \\"$FILEPATH\\" in */migrations/*|*.lock|*.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            description="PreToolUse Hook で特定のファイル（.env、ロックファイル、マイグレーション）の編集と作成をブロックする設定を書いてください。"
+            initialCode={`{\n  "hooks": {\n    "___": [  // ← ここを埋める（イベント名）\n      {\n        "matcher": "___",  // ← ここを埋める（対象ツール）\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
+            answer={`{\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "FILEPATH=$(jq -er '.tool_input.file_path') || exit 2; case \\"$FILEPATH\\" in */migrations/*|*.lock|*/package-lock.json|*/pnpm-lock.yaml|*/.env*) echo \\"保護対象ファイルです: $FILEPATH\\" >&2; exit 2;; esac"\n          }\n        ]\n      }\n    ]\n  }\n}`}
             hints={[
-              'matcher に "Write" を指定してファイル書き込み操作にのみ反応させます',
-              'exit 2 を返すとツール実行がブロックされます',
-              'case 文で複数のパターンをまとめてマッチングできます',
+              'ツールが動く前に呼ばれるのは、PreToolUseです。ここでexit 2を返すと、編集を止められます',
+              '既存のファイルを書き換えるツールは、Editです。matcherでは、|で区切って複数のツールを並べられます',
+              'ファイルを作成・上書きするツールは、Writeです',
             ]}
-            keywords={['PreToolUse', 'Write']}
+            keywords={['PreToolUse', 'Edit', 'Write']}
           />
         </div>
         <PageNavigation />

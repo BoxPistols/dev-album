@@ -39,7 +39,7 @@ export default function GitHubActions() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {[
                 { label: 'PR レビュー', desc: 'プルリクエストの差分を分析し、改善点やバグの可能性をコメントとして投稿' },
-                { label: 'Issue 対応', desc: 'Issue の内容を読み取り、修正 PR を自動生成。ラベルでトリガー制御が可能' },
+                { label: 'Issue 対応', desc: 'Issueの内容を読み取って修正し、ブランチへpushする。既定では、PRの作成画面へのリンクをコメントに載せる' },
                 { label: '対話的操作', desc: 'PR コメントで @claude にメンションすると、追加の修正や説明を依頼できる' },
               ].map(item => (
                 <div key={item.label} className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -59,40 +59,57 @@ export default function GitHubActions() {
 
             <div className="space-y-6">
               <div>
-                <h3 className="text-xl font-bold mb-3">1. API キーの設定</h3>
+                <h3 className="text-xl font-bold mb-3">近道: /install-github-app</h3>
                 <p className="leading-relaxed mb-4 text-muted-foreground">
-                  リポジトリの Settings → Secrets and variables → Actions に <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">ANTHROPIC_API_KEY</code> を追加します。
+                  リポジトリの管理者権限とGitHub CLI（<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">gh auth login</code>済み）があれば、Claude Codeの中で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">/install-github-app</code>を実行すると、下の1〜3を案内に沿って済ませられます。最後に、ワークフローを追加するPRを自分でマージします。手で設定するときは、次の順に進めます。
+                </p>
+                <h3 className="text-xl font-bold mb-3">1. Claude GitHub Appのインストール</h3>
+                <p className="leading-relaxed text-muted-foreground">
+                  <a href="https://github.com/apps/claude" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">Claude GitHub App</a>を対象のリポジトリに入れます。アクションは、このAppの権限でコメントを書き、ブランチへpushします。
                 </p>
               </div>
 
               <div>
-                <h3 className="text-xl font-bold mb-3">2. ワークフローファイルの作成</h3>
+                <h3 className="text-xl font-bold mb-3">2. 認証情報の登録</h3>
                 <p className="leading-relaxed mb-4 text-muted-foreground">
-                  <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">.github/workflows/claude.yml</code> を作成します。
+                  リポジトリの Settings → Secrets and variables → Actions に <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">ANTHROPIC_API_KEY</code>を追加します。Claudeの有料プランで動かす場合は、手元で<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude setup-token</code>を実行して得たトークンを<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">CLAUDE_CODE_OAUTH_TOKEN</code>として登録し、ワークフローでは<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">claude_code_oauth_token</code>に渡します。
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-bold mb-3">3. ワークフローファイルの作成</h3>
+                <p className="leading-relaxed mb-4 text-muted-foreground">
+                  <code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">.github/workflows/claude.yml</code>を作成します。これは、呼びかけに応じて動く設定です。PRを開いたときの自動レビューは<code className="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">prompt</code>が要るので、後の「実践パターン」のように別のファイルに分けます。
                 </p>
                 <CodeBlock language="yaml" code={`name: Claude Code
 on:
   issue_comment:
     types: [created]
-  pull_request:
-    types: [opened, synchronize]
+  pull_request_review_comment:
+    types: [created]
   issues:
     types: [opened, labeled]
 
 jobs:
   claude:
-    # PR コメントでの @claude メンションに応答
+    # コメントかIssueの本文の@claude、またはclaudeラベルで動く
     if: |
-      (github.event_name == 'issue_comment' &&
-       contains(github.event.comment.body, '@claude')) ||
-      github.event_name == 'pull_request' ||
-      github.event_name == 'issues'
+      contains(github.event.comment.body, '@claude') ||
+      (github.event.action == 'opened' &&
+       contains(github.event.issue.body, '@claude')) ||
+      (github.event.action == 'labeled' &&
+       github.event.label.name == 'claude')
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
       issues: write
+      id-token: write
+      actions: read
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`} />
@@ -111,7 +128,7 @@ jobs:
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-2">issue_comment — @claude メンション</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  PRのコメントで <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">@claude</code> にメンションすると、Claudeがコメント内容に応じた処理（コードレビュー、修正、説明など）を実行します。
+                  IssueやPRのコメントで<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">@claude</code> にメンションすると、Claudeがコメント内容に応じた処理（コードレビュー、修正、説明など）を実行します。
                 </p>
                 <CodeBlock language="yaml" code={`on:
   issue_comment:
@@ -119,41 +136,43 @@ jobs:
 
 # if 条件で @claude メンションのみにフィルタ
 if: |
-  github.event_name == 'issue_comment' &&
   contains(github.event.comment.body, '@claude')`} />
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-2">pull_request — 自動レビュー</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  PRのオープンや更新時に自動でコードレビューを実行します。<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">prompt</code> パラメータでレビュー指示を渡せます。
+                  PRのオープンや更新時に自動でコードレビューを実行します。<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">prompt</code>が無いと、アクションは@claudeの呼びかけを待つだけで何もしません。結果をPRに残すには、コメントする指示と、そのためのツールの許可も書きます。
                 </p>
                 <CodeBlock language="yaml" code={`on:
   pull_request:
     types: [opened, synchronize]
 
 steps:
+  - uses: actions/checkout@v6
+    with:
+      fetch-depth: 1
   - uses: anthropics/claude-code-action@v1
     with:
       anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
       prompt: |
-        このPRの変更をレビューしてください。
-        コードの品質、潜在的なバグ、改善点を指摘してください。`} />
+        PR #\${{ github.event.pull_request.number }}の差分をレビューし、
+        結果を\`gh pr comment\`でPRに投稿してください。
+      claude_args: |
+        --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"`} />
               </div>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-2">issues — Issue の自動対応</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Issue のオープンやラベル付与をトリガーに、内容を分析して修正 PR を自動生成します。
+                  Issueの本文に@claudeと書いて開くか、ラベルを付けると、内容を読んで修正し、ブランチへpushします。ラベルの名前は<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">label_trigger</code>で変えられ、既定は<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">claude</code>です。
                 </p>
                 <CodeBlock language="yaml" code={`on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
 
-# 特定ラベルでフィルタリングする場合
-if: |
-  github.event_name == 'issues' &&
-  contains(github.event.issue.labels.*.name, 'claude')`} />
+# claudeラベルが付いたときだけ動かす
+if: github.event.label.name == 'claude'`} />
               </div>
             </div>
           </section>
@@ -176,11 +195,13 @@ if: |
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {[
                     ['anthropic_api_key', 'Anthropic API キー（直接 API を使う場合に指定。Bedrock / Vertex / Foundry 経由なら不要）'],
+                    ['claude_code_oauth_token', 'Claudeの有料プランで認証するときのトークン（claude setup-tokenで作る）。APIキーの代わりに指定する'],
+                    ['label_trigger', 'Issueに付けると動き出すラベルの名前。既定はclaude'],
                     ['prompt', '直接プロンプトを指定して実行（レビュー指示など）。指定すると automation モードで即時実行される'],
                     ['claude_args', 'Claude Code CLI へ渡す引数を複数行で指定（--max-turns / --model / --allowedTools / --disallowedTools / --append-system-prompt / --mcp-config など）'],
                     ['settings', '環境変数や設定を JSON で指定'],
                     ['track_progress', '進捗コメント付きの tag モードで実行する'],
-                    ['use_bedrock / use_vertex', 'AWS Bedrock / Google Vertex AI を利用する'],
+                    ['use_bedrock / use_vertex / use_foundry', 'Amazon Bedrock / Google CloudのAgent Platform（旧Vertex AI） / Microsoft Foundryを利用する'],
                   ].map(([param, desc]) => (
                     <tr key={param} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3 font-mono font-bold text-[var(--claude-primary)] whitespace-nowrap">{param}</td>
@@ -222,32 +243,35 @@ if: |
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">必要な permissions</h3>
                 <CodeBlock language="yaml" code={`permissions:
-  contents: read        # リポジトリ内容の読み取り
-  pull-requests: write  # PR へのコメント投稿
-  issues: write         # Issue へのコメント投稿`} />
+  contents: write       # ブランチへのpush。レビューだけならread
+  pull-requests: write  # PRへのコメント投稿
+  issues: write         # Issueへのコメント投稿
+  id-token: write       # Claude GitHub Appでの認証（既定の方法では必須）
+  actions: read         # CIの結果の読み取り`} />
               </div>
 
               <InfoBox type="warning" title="フォークからのPRとpull_request_target">
-                <code>pull_request</code>では、フォークからのPRにシークレットが渡らないため、自動レビューは動きません。<code>pull_request_target</code>はベースブランチのコンテキストで実行され、フォークからのPRでもシークレットにアクセスできます。ただしGitHubは2026年12月2日から、公開リポジトリではこのイベントを既定で止めています。使うにはActionsのイベントポリシーでの許可が要り、フォーク側のコードをチェックアウトして実行しない構成にします。
+                <code>pull_request</code>では、フォークからのPRにシークレットが渡らないため、自動レビューは動きません。<code>pull_request_target</code>はベースブランチのコンテキストで実行され、フォークからのPRでもシークレットにアクセスできます。ただしGitHubは2026年12月2日から、公開リポジトリではこのイベントを既定で止めています。使うにはActionsのイベントポリシーでの許可が要り、フォーク側のコードをチェックアウトして実行しない構成にします。また、アクション自身も既定でフォークからのPRを飛ばします。このときジョブは成功になるので、緑の表示だけを見て「レビュー済み」と判断しないでください。動かすには<code>allow_fork_prs</code>の指定が要ります。
               </InfoBox>
 
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                 <h3 className="text-lg font-bold mb-3">ツール制限による安全性向上</h3>
                 <p className="text-sm text-muted-foreground mb-3">
-                  <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">claude_args</code> の <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code> / <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--disallowedTools</code> でエージェントが使えるツールを制限できます。
+                  <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">claude_args</code> の <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code> / <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--disallowedTools</code> は、役割が違います。前者は確認なしで使えるツールの追加、後者は使用の禁止です。アクションは既定で自動モード（auto mode）で動くため、<code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs text-foreground">--allowedTools</code>に無いツールも、安全性の審査を通れば使われます。一覧に無い物を拒否するには、権限モードも指定します。
                 </p>
-                <CodeBlock language="yaml" code={`# Bash ツールを禁止（コード変更のみ許可）
+                <CodeBlock language="yaml" code={`# Bashツールを禁止
 - uses: anthropics/claude-code-action@v1
   with:
     anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
     claude_args: |
       --disallowedTools Bash
 
-# または許可ツールのみ指定
+# promptを使うワークフローで、一覧に無いツールを拒否する
 - uses: anthropics/claude-code-action@v1
   with:
     anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
     claude_args: |
+      --permission-mode default
       --allowedTools Read,Glob,Grep`} />
               </div>
             </div>
@@ -277,18 +301,24 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      id-token: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
-            この PR の差分をレビューしてください:
+            PR #\${{ github.event.pull_request.number }}の差分をレビューしてください:
             - コードの品質と可読性
             - 潜在的なバグやエッジケース
             - セキュリティ上の懸念
             - テストの充足度
+            結果は\`gh pr comment\`でPRに投稿してください。
           claude_args: |
-            --max-turns 3`} />
+            --max-turns 20
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"`} />
               </div>
 
               <div>
@@ -309,7 +339,11 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      id-token: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
@@ -318,8 +352,12 @@ jobs:
               </div>
             </div>
 
+            <InfoBox type="info" title="ワークフローを書かないレビュー">
+              TeamプランとEnterpriseプランでは、<a href="https://code.claude.com/docs/en/code-review" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">Code Review</a>を有効にすると、ワークフローを用意しなくてもPRに自動レビューが付きます。指示、モデル、動かす条件を自分で決めたいときは、このページのワークフローを使います。
+            </InfoBox>
+
             <InfoBox type="info" title="GitLab CI/CD でも利用可能">
-              Claude Code は GitLab CI/CD パイプラインでも同様に利用できます。<code>claude -p</code>（パイプモード）をスクリプトステップで呼び出すことで、プラットフォームに依存しない自動化が構築できます。
+              Claude Code は GitLab CI/CD パイプラインでも利用できます（連携はベータ）。<code>claude -p</code>（パイプモード）をスクリプトステップで呼び出すことで、プラットフォームに依存しない自動化が構築できます。
             </InfoBox>
           </section>
         </div>
@@ -328,16 +366,15 @@ jobs:
             preview
             previewType="terminal"
             title="GitHub Actions ワークフローを書こう"
-            description="Claude Code の claude-code-action を使った GitHub Actions ワークフローファイルの基本構成を YAML で書いてください。PR レビューと Issue 対応の両方に対応するトリガー設定を含めましょう。"
-            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（PRコメント）\n    types: [created]\n  ___:  # ← ここを埋める（PRオープン・更新）\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
-            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  pull_request:\n    types: [opened, synchronize]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      (github.event_name == 'issue_comment' &&\n       contains(github.event.comment.body, '@claude')) ||\n      github.event_name == 'pull_request' ||\n      github.event_name == 'issues'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      pull-requests: write\n      issues: write\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            description="Claude Code の claude-code-action を使った GitHub Actions ワークフローファイルの基本構成を YAML で書いてください。IssueやPRへのコメントとIssueのラベルで動くトリガーと、GitHub Appでの認証に必要な権限を含めましょう。"
+            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（IssueやPRへのコメント）\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      ___: write  # ← ここを埋める（GitHub Appでの認証に使うトークン）\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      id-token: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
             hints={[
-              'トリガーはissue_comment、pull_request、issuesの3種類',
-              'permissions には contents: read, pull-requests: write, issues: write が必要',
+              'IssueにもPRにも、会話欄へのコメントで起きるイベントは同じです。名前は、issueとcommentをつなげます',
+              'GitHub Appで認証するために、OIDCのトークン（id-token）を発行する権限です。書き忘れると、認証で失敗します',
               'アクションは anthropics/claude-code-action@v1 を使用',
             ]}
-            // コロンまで含めて照合する。部分一致の判定なので、'pull_request'だけだとpull_request_targetも通ってしまう
-            keywords={['issue_comment:', 'pull_request:', 'claude-code-action']}
+            keywords={['issue_comment:', 'id-token: write', 'claude-code-action']}
           />
 
         <PageNavigation />

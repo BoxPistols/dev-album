@@ -20,6 +20,24 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-28-claude-code-hook-examples",
+    date: "2026-12-28",
+    title: "Hookの設定例を、貼り付けてそのまま使える形に修正",
+    description:
+      "書式が崩れていた3つの例を直し、ファイル保護と自動整形が既存ファイルの編集（Edit）でも働くようにした。promptタイプとagentタイプの説明も、合否を判定する仕組みとして書き直した。",
+    category: "fix",
+    link: "/claude-code/hooks-advanced/hooks-recipes",
+  },
+  {
+    id: "2026-12-28-claude-code-github-actions-setup",
+    date: "2026-12-28",
+    title: "GitHub Actions連携の手順と例を、現行の公式手順に更新",
+    description:
+      "GitHub Appの導入、認証に要るid-tokenの権限、リポジトリの取得、レビュー結果をPRに投稿する指定を加えた。CIでの権限の決め方と、Dockerで動かす例も直した。",
+    category: "fix",
+    link: "/claude-code/ci-cd/github-actions",
+  },
+  {
     id: "2026-12-27-blender-crane",
     date: "2026-12-27",
     title: "模型づくり編に「AIと動くクレーンを作り、動かして検査する」を追加",
