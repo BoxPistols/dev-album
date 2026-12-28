@@ -24,7 +24,7 @@ export default function DesignMd() {
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
             Google Labs
             が公開した、ビジュアルアイデンティティをコーディングエージェントに
-            伝えるためのフォーマット。YAML front matter のデザイントークンと、
+            伝えるためのフォーマット。YAMLで書くデザイントークンと、
             Markdown
             の根拠で構成される。何ができて何ができないかを、仕様と実測で確認する。
           </p>
@@ -35,7 +35,7 @@ export default function DesignMd() {
           <section>
             <p className="text-foreground mb-4 leading-relaxed">
               このページは公式リポジトリの仕様（ページの下の出典）と、
-              <code className="text-primary mx-1">@google/design.md@0.4.0</code>
+              <code className="text-primary mx-1">@google/design.md@0.5.0</code>
               を実際に動かした結果に基づく。仕様の記述と実装の挙動が食い違う箇所は、
               そのことを明示する。
             </p>
@@ -58,7 +58,8 @@ export default function DesignMd() {
             <p className="text-foreground mb-6 leading-relaxed">
               ファイルは 2 層になっている。上部の YAML front matter
               が機械可読なデザイントークン、 その下の Markdown
-              が人間可読な根拠。README は 「The tokens are the normative
+              が人間可読な根拠。0.5.0からは、トークンを本文の各セクションに
+              YAMLのコードブロックとして分けて書くこともできる。READMEは「The tokens are the normative
               values.（トークンが規範的な値である）」とし、
               散文は適用方法の文脈を与えるものと位置づけている。
             </p>
@@ -137,8 +138,10 @@ Architectural Minimalism meets Journalistic Gravitas.
                     ["4", "Layout", "Layout & Spacing"],
                     ["5", "Elevation & Depth", "Elevation"],
                     ["6", "Shapes", "—"],
-                    ["7", "Components", "—"],
-                    ["8", "Do's and Don'ts", "—"],
+                    ["7", "Motion & Micro-interaction", "Motion"],
+                    ["8", "Voice & Content Strategy", "—"],
+                    ["9", "Components", "—"],
+                    ["10", "Do's and Don'ts", "—"],
                   ].map(([n, section, alias]) => (
                     <tr key={n} className="border-b border-border">
                       <td className="p-3 text-muted-foreground">{n}</td>
@@ -195,7 +198,7 @@ Architectural Minimalism meets Journalistic Gravitas.
               <code className="text-primary mx-1">diff</code>
               <code className="text-primary mx-1">export</code>
               <code className="text-primary mx-1">spec</code>の 4 つ。
-              既定の出力形式はコマンドごとに違い、0.4.0 の
+              既定の出力形式はコマンドごとに違い、0.5.0の
               <code className="text-primary mx-1">--help</code>
               では
               <code className="text-primary mx-1">lint</code>と
@@ -221,7 +224,7 @@ npx @google/design.md export --format css-tailwind DESIGN.md > theme.css
 npx @google/design.md export --format dtcg DESIGN.md > tokens.json
 
 # --format に指定できるのは css-tailwind / json-tailwind / tailwind / dtcg / css-vars
-# （css-vars は README のフォーマット表に無いが 0.4.0 の --help には出る）
+# （css-varsはREADMEに説明が無いが、0.5.0の--helpには出る）
 
 # 仕様そのものを出力（エージェントのプロンプトに流し込む用途）
 npx @google/design.md spec --rules`}
@@ -239,7 +242,7 @@ npx @google/design.md spec --rules`}
             <InfoBox type="warning" title="検査対象は DESIGN.md 自身">
               ESLint と違い、このツールはプロジェクトのコードを 1 行も読まない。
               11 個のルールが見ているのは DESIGN.md というファイルの書式と、
-              その中に閉じたトークンの整合性だけである。
+              トークンや参照の整合性だけである。
               公式アナウンスの表現も控えめで、検証できるものとして名前が挙がっているのは
               WCAG だけ（「can validate their choices against WCAG accessibility
               rules」）。
@@ -247,10 +250,14 @@ npx @google/design.md spec --rules`}
             </InfoBox>
 
             <p className="text-foreground leading-relaxed">
-              散文部分もほぼ検証されない。11 ルールのうち Markdown
-              本文を見るのは
+              散文の中身もほぼ検証されない。本文について調べるのは、
               <code className="text-primary mx-1">section-order</code>
-              だけで、それも見出しの並び順しか見ない。
+              が見出しの並び順、
+              <code className="text-primary mx-1">broken-ref</code>
+              が<code className="text-primary mx-1">@components/button.html</code>
+              のような外部ファイルへの参照で、参照先が無ければwarning、
+              DESIGN.mdのフォルダの外を指していればerrorになる。
+              書いてある説明が正しいかは見ない。
             </p>
           </section>
 
@@ -265,7 +272,7 @@ npx @google/design.md spec --rules`}
               <code className="text-primary mx-1">alpha</code>
               段階で、README 自身が「Expect changes to the format as it
               matures.」と 書いている。実装との食い違いも残っている。 次は
-              <code className="text-primary mx-1">@google/design.md@0.4.0</code>
+              <code className="text-primary mx-1">@google/design.md@0.5.0</code>
               で再現を確認したもの。
             </p>
 
@@ -274,41 +281,43 @@ npx @google/design.md spec --rules`}
               <code className="text-primary mx-1">
                 spacing: &lt;Dimension | number&gt;
               </code>
-              と数値を許可している。しかし YAML の数値として書くと export
-              から落ちる。
+              と数値を許可している。しかしspacingに単位の無い数値を書くと、export
+              から落ちる。引用符で囲んで
+              <code className="text-primary mx-1">&quot;8&quot;</code>
+              としても同じで、単位を付けた値だけが残る。
             </p>
 
             <CodeBlock
               language="yaml"
-              code={`typography:
+              code={`colors:
+  primary: "#1a1c1e"
+typography:
   body:
-    lineHeight: 1.5      # 数値のまま
-  body2:
-    lineHeight: "1.5"    # 文字列
+    fontFamily: Public Sans
+    lineHeight: 1.5
 spacing:
-  sm: 8                  # 数値のまま
+  sm: 8                  # 単位なし
   md: 16px               # 単位つき`}
             />
 
             <CodeBlock
               language="bash"
-              code={`$ npx @google/design.md@0.4.0 export --format css-tailwind P.md
+              code={`$ npx @google/design.md@0.5.0 export --format css-tailwind P.md
 @theme {
   --color-primary: #1a1c1e;
   --font-body: "Public Sans";
-  --font-body2: "Public Sans";
-  --leading-body2: 1.5;    # body は出力されていない
-  --spacing-md: 16px;      # sm は出力されていない
+  --leading-body: 1.5;
+  --spacing-md: 16px;      # smは出力されていない
 }
 
-$ npx @google/design.md@0.4.0 lint P.md
+$ npx @google/design.md@0.5.0 lint P.md
   "summary": { "errors": 0, "warnings": 0, "infos": 2 }
 $ echo $?
 0`}
             />
 
             <InfoBox type="error" title="エラーにならずに消える">
-              lint は errors 0 / warnings 0 を返し、終了コードも 0。
+              lintはerrors 0 / warnings 0を返し、終了コードも0。
               値が失われたことを知らせる出力はどこにもない。 CI
               に組み込んでいれば、当然のように緑になる。
             </InfoBox>
@@ -316,9 +325,10 @@ $ echo $?
             <div className="space-y-4 mb-6">
               <InfoBox
                 type="info"
-                title="対策 1: front matter の値はクォートで囲む"
+                title="対策1: spacingの値には単位を付ける"
               >
-                数値に見えるものを引用符で囲めば、この落ち方は避けられる。
+                <code className="text-primary mr-1">8px</code>のように単位まで書けば、この落ち方は避けられる。
+                <code className="text-primary mx-1">lineHeight: 1.5</code>の数値も以前は落ちていたが、0.5.0では出力される。
               </InfoBox>
 
               <InfoBox
@@ -332,7 +342,7 @@ $ echo $?
                 <code className="text-primary mx-1">
                   accent: &quot;&#123;colors.nope&#125;&quot;
                 </code>
-                と書いて 0.4.0 で試すと、lint の findings に broken-ref は現れず
+                と書いて0.5.0で試すと、lintのfindingsにbroken-refは現れず
                 errors は 0、export では
                 <code className="text-primary mx-1">--color-accent</code>
                 が出力されないままになる。
@@ -343,13 +353,13 @@ $ echo $?
                 <code className="text-primary mx-1">
                   hsl(120 100% 50% / -1)
                 </code>
-                を 0.4.0 で export すると
+                を0.5.0でexportすると
                 <code className="text-primary mx-1">
                   --color-bad: #00ff00-ff;
                 </code>
                 という CSS として不正な宣言が出力される（lint は errors 0）。
                 これがテーマファイルに混ざると、その宣言ごと無効になる。
-                仕様も互換性の理由で hex を推奨している。
+                仕様も、単純さと対応ツールの多さを理由にhexを推奨している。
               </InfoBox>
             </div>
 
@@ -357,7 +367,7 @@ $ echo $?
               仕様の「Consumer Behavior」表は「Duplicate section heading → Error;
               reject the file」と定めている。しかし
               <code className="text-primary mx-1">## Overview</code>
-              を 2 つ持つファイルを 0.4.0 の lint にかけても errors は 0
+              を2つ持つファイルを0.5.0のlintにかけてもerrorsは0
               で、終了コードも 0 だった。重複見出しを弾きたいなら自分で足す（
               <code className="text-primary">
                 grep -E &apos;^## &apos; DESIGN.md | sort | uniq -d
@@ -406,7 +416,7 @@ $ echo $?
             </p>
 
             <p className="text-foreground leading-relaxed">
-              仕様の 8 セクションに入っていないのに過半数が使っている見出しも 3
+              仕様のセクションに入っていないのに過半数が使っている見出しも3
               つある。
               <code className="text-primary mx-1">Responsive Behavior</code>
               <code className="text-primary mx-1">Iteration Guide</code>

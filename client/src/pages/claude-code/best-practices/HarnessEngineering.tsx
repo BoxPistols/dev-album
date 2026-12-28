@@ -51,9 +51,9 @@ export default function HarnessEngineering() {
 
             <CodeBlock
               language="bash"
-              code={`# 公式: Agent = Model + Harness
+              code={`# Agent = Model + Harness
 #
-# Model: Claude Opus 4.7 等の LLM 本体
+# Model: ClaudeのOpusやSonnetなど、LLM本体
 # Harness: それ以外の全部
 #   - 渡されるコンテキスト（CLAUDE.md, ファイル, ツール出力）
 #   - 使えるツール（Bash, Edit, Read, Subagent...）
@@ -96,9 +96,8 @@ export default function HarnessEngineering() {
             </h2>
 
             <p className="text-foreground mb-8 leading-relaxed">
-              Martin Fowler の整理に従うと、ハーネスは次の 4 機能で構成される。
-              これは「ガバナンスの古典」(Constrain / Inform / Verify / Correct)
-              と同じ枠組み。
+              このページでは、ハーネスの働きをConstrain / Inform / Verify /
+              Correctの4つに分けて整理する。
             </p>
 
             <div className="space-y-4">
@@ -302,8 +301,8 @@ export default function HarnessEngineering() {
               </InfoBox>
 
               <InfoBox type="info" title="モデル更新で見直す">
-                Opus 4.6 → 4.7
-                のような更新で、過去の制約が不要になることがある。
+                モデルのバージョンが上がると、過去の制約が不要になることがある。
+                いま使っているモデルは<code>/model</code>で確かめられる。
                 ハーネスは「最新モデル前提」で定期的に簡素化する。
               </InfoBox>
             </div>

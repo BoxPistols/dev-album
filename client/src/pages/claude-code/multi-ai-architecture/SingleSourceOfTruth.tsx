@@ -11,7 +11,7 @@ const hierarchyData = [
   { level: '組織ポリシー', claude: '/etc/claude-code/CLAUDE.md', cursor: '（VS Code Policy）', copilot: 'Organization settings' },
   { level: 'プロジェクト', claude: 'CLAUDE.md\n.claude/rules/*.md', cursor: '.cursor/rules/*.mdc', copilot: '.github/copilot-instructions.md' },
   { level: '個人', claude: '~/.claude/CLAUDE.md', cursor: 'User settings', copilot: 'User settings' },
-  { level: 'ローカル', claude: 'CLAUDE.local.md', cursor: '（.cursorrules）', copilot: '（なし）' },
+  { level: 'ローカル', claude: 'CLAUDE.local.md', cursor: '—', copilot: '（なし）' },
 ];
 
 export default function SingleSourceOfTruth() {
@@ -75,24 +75,21 @@ export default function SingleSourceOfTruth() {
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg md:text-xl font-bold mb-3">ディレクトリ構造</h3>
-                <CodeBlock language="text" code={`.agents/          # 共通ルール（正本）
+                <CodeBlock language="text" code={`.agents/          # 共通ルールの原本
 ├── rules/
 │   ├── base.md
 │   ├── coding-standards.md
 │   ├── review-checklist.md
 │   └── security-policy.md
-├── commands/
-│   ├── review.md
-│   └── deep-research.md
 └── skills/
-    └── code-review/
+    └── team-review/
         └── SKILL.md
 
 # シンボリックリンクで参照
 CLAUDE.md
   → .agents/rules/base.md
-.claude/commands/review.md
-  → ../../.agents/commands/review.md
+.claude/skills/team-review
+  → ../../.agents/skills/team-review
 .github/copilot-instructions.md
   → ../.agents/rules/base.md`} />
               </div>
@@ -105,22 +102,28 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 # Claude Code
-mkdir -p "$ROOT/.claude/commands"
-ln -sf "../../.agents/commands/review.md" \\
-  "$ROOT/.claude/commands/review.md"
+ln -sf ".agents/rules/base.md" \\
+  "$ROOT/CLAUDE.md"
+mkdir -p "$ROOT/.claude/skills"
+ln -sfn "../../.agents/skills/team-review" \\
+  "$ROOT/.claude/skills/team-review"
 
 # GitHub Copilot
 mkdir -p "$ROOT/.github"
 ln -sf "../.agents/rules/base.md" \\
   "$ROOT/.github/copilot-instructions.md"
 
-# AGENTS.md（Codex 等）
+# AGENTS.md（Codexなど）
 ln -sf ".agents/rules/base.md" \\
   "$ROOT/AGENTS.md"`} />
               </div>
 
               <InfoBox type="warning" title="シンボリックリンクの注意点">
                 Windows では管理者権限が必要な場合があります。Git では <code>core.symlinks = true</code> を確認してください。
+              </InfoBox>
+
+              <InfoBox type="info" title=".agents/の中を自動で読むかは、ツールごとに違う">
+                CodexとAntigravity CLIは<code>.agents/skills/</code>のスキルを自動で読みます。Claude Codeは<code>.agents/</code>の中を読まないので、<code>.claude/skills/</code>からのリンクが要ります。Antigravity CLIは<code>.agents/rules/</code>の<code>.md</code>もルールとして読むため、同じ内容をリンクした<code>AGENTS.md</code>と重なります。併用するなら、共通ルールの置き場を<code>docs/ai-rules/</code>のような別の名前にすると避けられます。
               </InfoBox>
             </div>
           </section>
@@ -180,8 +183,7 @@ pnpm lint     # リンター
 
 # Claude Code 固有設定
 - Subagents で並列調査
-- 拡張思考をレビュー時に有効化
-- 編集前に必ず Read で確認`} />
+- 変更後はpnpm testとpnpm lintを実行する`} />
               </div>
             </div>
 
@@ -251,7 +253,7 @@ pnpm lint     # リンター
               Claude Code の公式ドキュメントは、プロジェクトルートの CLAUDE.md は compaction を
               生き延び、ディスクから再読込されて再注入されるとしています。再読込を指示する行は不要です。
               自動で戻らないのはサブディレクトリの CLAUDE.md と <code>paths:</code> 付きのルールで、
-              これらは該当するファイルを次に読んだ時に読み込まれます。
+              これらは該当するファイルを次に扱った時に読み込まれます。
             </InfoBox>
 
             <InfoBox type="info" title="詳細は専用ページ">
@@ -315,7 +317,7 @@ cp CLAUDE.md .github/copilot-instructions.md`} />
               階層的ルール管理
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              組織 → プロジェクト → 個人の階層でルールを管理する設計です。
+              組織・プロジェクト・個人・ローカルの階層でルールを管理する設計です。
             </p>
 
             {/* モバイル: カード表示 */}
@@ -367,11 +369,10 @@ cp CLAUDE.md .github/copilot-instructions.md`} />
 
             <CodeBlock language="text" code={`# 階層的ルール管理の例
 
-## 組織レベル（全プロジェクト共通）
-~/.claude/CLAUDE.md
+## 組織レベル（管理者が配布。Linuxの場合）
+/etc/claude-code/CLAUDE.md
 ├── セキュリティポリシー
-├── ライセンス遵守ルール
-└── コミットメッセージ規約
+└── ライセンス遵守ルール
 
 ## プロジェクトレベル
 ./CLAUDE.md
@@ -379,7 +380,11 @@ cp CLAUDE.md .github/copilot-instructions.md`} />
 ├── ディレクトリ構成
 └── コーディング規約
 
-## 個人レベル（Git 管理外）
+## 個人レベル（自分の全プロジェクト）
+~/.claude/CLAUDE.md
+└── 普段の好みや口調
+
+## ローカル（このプロジェクトの自分用。Git管理外）
 ./CLAUDE.local.md
 ├── デバッグ時の特殊設定
 └── 実験的な指示`} />

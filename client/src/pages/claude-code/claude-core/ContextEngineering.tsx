@@ -85,7 +85,7 @@ export default function ContextEngineering() {
                     <td className="p-3 font-semibold text-foreground">
                       /clear
                     </td>
-                    <td className="p-3 text-muted-foreground">履歴を全消去</td>
+                    <td className="p-3 text-muted-foreground">空のコンテキストで新しい会話を始める（前の会話は/resumeで再開できる）</td>
                     <td className="p-3 text-muted-foreground">
                       別タスクに切り替える時
                     </td>

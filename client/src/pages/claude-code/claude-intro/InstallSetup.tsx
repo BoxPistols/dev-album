@@ -37,7 +37,7 @@ export default function InstallSetup() {
               ネイティブインストーラ（推奨・自動更新あり）またはnpmで導入できます。npmの場合はNode.js 18以上が要件です（古いバージョンでは警告が出るもののインストールは完了し、実体のネイティブバイナリはNode.jsを使わずに動きます）。
             </p>
             <CodeBlock code={`# ネイティブインストール（推奨: macOS / Linux / WSL）
-$ curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash
+$ curl -fsSL https://claude.ai/install.sh | bash
 
 # npm でグローバルインストール
 $ npm install -g @anthropic-ai/claude-code

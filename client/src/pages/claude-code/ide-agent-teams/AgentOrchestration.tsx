@@ -34,7 +34,7 @@ export default function AgentOrchestration() {
               Agent Teams とは
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              Agent Teams は、複数の Claude Code インスタンスを協調動作させる公式機能。2026年2月5日に Opus 4.6 と同時に research preview として公開された。現在も experimental 扱いで既定は無効なので、使うには <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> を環境変数または settings.json に設定して有効化する。設定していない場合、セッション開始時にチームは作られず、Claude はチームメイトを spawn することも提案することもない。
+              Agent Teamsは、複数のClaude Codeインスタンスを協調動作させる公式機能。v2.1.32でresearch previewとして加わった。現在もexperimental扱いで既定は無効なので、使うには<code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>を環境変数またはsettings.jsonに設定して有効化する。設定していない場合、セッション開始時にチームは作られず、Claudeはチームメイトをspawnすることも提案することもない。
             </p>
             <p className="leading-relaxed mb-6 text-muted-foreground">
               1つのセッションが<strong>チームリード</strong>として機能し、他のセッション（チームメイト）にタスクを割り当てる。チームメイトはそれぞれ独立したコンテキストウィンドウを持ち、互いに直接通信しながら作業を進める。
@@ -56,6 +56,9 @@ export default function AgentOrchestration() {
 
             <InfoBox type="info" title="要件">
               Agent Teams は experimental で既定では無効。<code>settings.json</code> か環境変数に <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> を設定して有効化する。バージョンは <code>claude --version</code> で確認でき、npm でインストールしている場合の更新は <code>npm install -g @anthropic-ai/claude-code@latest</code>（公式ドキュメントは <code>npm update -g</code> を避けるよう案内している。インストール時の semver 範囲に従うため最新版に上がらないことがある）。ネイティブインストーラで入れた場合はバックグラウンドで自動更新される。なお非対話モード（<code>-p</code> / Agent SDK）ではチームメイトは spawn されないため、対話セッションで使う。
+            </InfoBox>
+            <InfoBox type="warning" title="有効にすると、普段の委任も変わる">
+              有効な間は、Claudeが名前を付けて起動したサブエージェントもチームメイトになる。頼んでいなくてもチームができ、使うトークンも増えることがある。元に戻すには、<code>settings.json</code>の<code>env</code>で<code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS</code>を<code>0</code>にする。
             </InfoBox>
           </section>
 
@@ -162,7 +165,7 @@ claude
                   {[
                     ['動作範囲', '単一セッション内', '複数の独立セッション間'],
                     ['コンテキスト', '独立したコンテキストウィンドウで開始し、結果を呼び出し元に返す（会話履歴を継承するのは subagent_type: "fork" のみ）', '各チームメイトが独立したコンテキストを持ち、互いに直接通信する'],
-                    ['通信', '親セッションを介して結果を返す', 'チームメイト同士が直接通信'],
+                    ['通信', '呼び出し元に結果を返す。Claudeが名前を付けたもの同士は、メッセージも送り合える', 'チームメイト同士が直接通信'],
                     ['起動方法', 'Claude が自動的に Agent ツールで起動（v2.1.63 で Task から改名。Task(...) はエイリアスとして残る）。@agent-<名前> のメンションや --agent での明示指定もできる', 'チームリードが指示に基づいて起動'],
                     ['適したタスク', '調査・分析・小規模な部分実装', '大規模な並列開発・複数機能の同時実装'],
                     ['可視性', 'メインセッションに結果のみ表示', 'agent panel の上下矢印キー選択または個別ペインで進捗監視可能'],
@@ -246,9 +249,9 @@ claude
               Agent Teams のチームメイトが同じファイルを編集するとコンフリクトが発生する可能性がある。Git ワークツリーで作業領域を分離することで、安全な並列開発ができる。
             </p>
 
-            <CodeBlock language="bash" code={`# メインリポジトリからワークツリーを作成
-git worktree add ../project-auth feature/auth
-git worktree add ../project-dashboard feature/dashboard
+            <CodeBlock language="bash" code={`# メインリポジトリからワークツリーを作成（-bで新しいブランチも作る）
+git worktree add ../project-auth -b feature/auth
+git worktree add ../project-dashboard -b feature/dashboard
 
 # split panes モードで Agent Teams を起動（iTerm2 の場合）
 claude --teammate-mode iterm2
@@ -351,7 +354,7 @@ git worktree remove ../project-dashboard`} />
               {[
                 { title: 'ファイル操作の分離を徹底する', desc: '各チームメイトが編集するファイルの範囲を明確に指示する。「Aは src/auth/ 配下、Bは src/dashboard/ 配下」のように。同一ファイルの同時編集は避ける。' },
                 { title: 'インターフェースを先に定義する', desc: '複数メイトが連携する場合、先にインターフェースや型定義を確定させる。これにより各メイトが独立して実装を進められる。' },
-                { title: '小さく始めて段階的に拡大する', desc: 'まず2人のチームメイトで試し、ワークフローが安定してから人数を増やす。管理コストはメイト数に対して線形以上に増加する。' },
+                { title: '小さく始めて段階的に拡大する', desc: '公式の目安は、3〜5人から。トークンの消費は人数に比例し、連絡や調整の手間も増えるので、同時に進める意味がある作業だけ人数を増やす。' },
                 { title: 'split panesモードで可視性を確保する', desc: '4人以上のチームメイトを使う場合はsplit panesモード（iTerm2等）を使って各メイトの出力を同時に監視する。' },
                 { title: '定期的にチームリードの進捗確認を促す', desc: 'チームリードに「各メイトの進捗を確認して、問題があれば対処して」と明示的に指示すると、タスクが停滞しにくい。' },
               ].map(item => (
@@ -369,10 +372,10 @@ git worktree remove ../project-dashboard`} />
             previewType="terminal"
             title="Agent Teams のワークフローを設計しよう"
             description="Eコマースサイトに「商品レビュー機能」を追加する想定です。API用とUI用のGitワークツリーを作るコマンドと、Agent Teamsをsplit panesモードで起動するコマンドの空欄を埋めてください。チームリードへの指示と、作業後のマージの手順は書いてあります。"
-            initialCode={`# Agent Teams で商品レビュー機能を実装する\n\n# 1. Git ワークツリーを作成（API用とUI用）:\ngit ___ add ../project-review-api feature/review-api  # ← ここを埋める\ngit ___ add ../project-review-ui feature/review-ui  # ← ここを埋める\n\n# 2. Agent Teams を split panes モードで起動（iTerm2）:\nclaude ___ iterm2  # ← ここを埋める\n\n# 3. チームリードへの指示（チームメイトの役割分担を含む）:\n# "商品レビュー機能を実装して。2人のチームメイトで分担:\n#  api-dev: ../project-review-api でレビューの CRUD API とバリデーションを実装\n#  ui-dev: ../project-review-ui でレビュー投稿フォームと一覧表示コンポーネントを実装\n#  api-dev が型定義を作成したら ui-dev に共有して。"\n\n# 4. 作業完了後のマージ手順:\ngit checkout main\ngit merge feature/review-api\ngit merge feature/review-ui\ngit worktree remove ../project-review-api\ngit worktree remove ../project-review-ui`}
-            answer={`# Agent Teams で商品レビュー機能を実装する\n\n# 1. Git ワークツリーを作成（API用とUI用）:\ngit worktree add ../project-review-api feature/review-api\ngit worktree add ../project-review-ui feature/review-ui\n\n# 2. Agent Teams を split panes モードで起動（iTerm2）:\nclaude --teammate-mode iterm2\n\n# 3. チームリードへの指示（チームメイトの役割分担を含む）:\n# "商品レビュー機能を実装して。2人のチームメイトで分担:\n#  api-dev: ../project-review-api でレビューの CRUD API とバリデーションを実装\n#  ui-dev: ../project-review-ui でレビュー投稿フォームと一覧表示コンポーネントを実装\n#  api-dev が型定義を作成したら ui-dev に共有して。"\n\n# 4. 作業完了後のマージ手順:\ngit checkout main\ngit merge feature/review-api\ngit merge feature/review-ui\ngit worktree remove ../project-review-api\ngit worktree remove ../project-review-ui`}
+            initialCode={`# Agent Teams で商品レビュー機能を実装する\n\n# 1. Git ワークツリーを作成（API用とUI用）:\ngit ___ add ../project-review-api -b feature/review-api  # ← ここを埋める\ngit ___ add ../project-review-ui -b feature/review-ui  # ← ここを埋める\n\n# 2. Agent Teams を split panes モードで起動（iTerm2）:\nclaude ___ iterm2  # ← ここを埋める\n\n# 3. チームリードへの指示（チームメイトの役割分担を含む）:\n# "商品レビュー機能を実装して。2人のチームメイトで分担:\n#  api-dev: ../project-review-api でレビューの CRUD API とバリデーションを実装\n#  ui-dev: ../project-review-ui でレビュー投稿フォームと一覧表示コンポーネントを実装\n#  api-dev が型定義を作成したら ui-dev に共有して。"\n\n# 4. 作業完了後のマージ手順:\ngit checkout main\ngit merge feature/review-api\ngit merge feature/review-ui\ngit worktree remove ../project-review-api\ngit worktree remove ../project-review-ui`}
+            answer={`# Agent Teams で商品レビュー機能を実装する\n\n# 1. Git ワークツリーを作成（API用とUI用）:\ngit worktree add ../project-review-api -b feature/review-api\ngit worktree add ../project-review-ui -b feature/review-ui\n\n# 2. Agent Teams を split panes モードで起動（iTerm2）:\nclaude --teammate-mode iterm2\n\n# 3. チームリードへの指示（チームメイトの役割分担を含む）:\n# "商品レビュー機能を実装して。2人のチームメイトで分担:\n#  api-dev: ../project-review-api でレビューの CRUD API とバリデーションを実装\n#  ui-dev: ../project-review-ui でレビュー投稿フォームと一覧表示コンポーネントを実装\n#  api-dev が型定義を作成したら ui-dev に共有して。"\n\n# 4. 作業完了後のマージ手順:\ngit checkout main\ngit merge feature/review-api\ngit merge feature/review-ui\ngit worktree remove ../project-review-api\ngit worktree remove ../project-review-ui`}
             hints={[
-              'API用の作業ディレクトリを作る行です。1つのリポジトリのブランチを、別のディレクトリに取り出すgitのサブコマンドが入ります',
+              'API用の作業ディレクトリを作る行です。1つのリポジトリのブランチを、別のディレクトリに取り出すgitのサブコマンドが入ります。-bは、ブランチを新しく作る指定です',
               'UI用も、同じサブコマンドで作ります。違うのは、パスとブランチの名前です',
               'チームメイト（teammate）をどう表示するか（mode）を選ぶ、--で始まるオプションです',
             ]}

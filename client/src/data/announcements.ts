@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-28-claude-code-commands-permissions",
+    date: "2026-12-28",
+    title: "Claude Codeのコマンドと権限の説明を、現行の動きに更新",
+    description:
+      "/code-reviewや/changelogへの移行、autoモードが既定になったこと、自動要約の目安と/autocompactを反映した。早見表も同じ内容にそろえている。",
+    category: "update",
+    link: "/claude-code/claude-intro/slash-commands",
+  },
+  {
+    id: "2026-12-28-multi-ai-shared-skills",
+    date: "2026-12-28",
+    title: "複数のAIツールで、規約とスキルを共有する構成を更新",
+    description:
+      "Gemini CLIに代わるAntigravity CLIの設定ファイルを加え、スキルの実体を.agents/skills/に1つだけ置く形にした。DESIGN.mdのページは、検査ツールの0.5.0で測り直している。",
+    category: "update",
+    link: "/claude-code/multi-ai/multi-ai-coexistence",
+  },
+  {
+    id: "2026-12-28-agent-teams-worktree",
+    date: "2026-12-28",
+    title: "エージェントチームとIDE連携の手順を更新",
+    description:
+      "人数の目安、ワークツリーの作り方、有効にしたときに普段の委任も変わる点を加えた。JetBrainsのプラグインで使える機能も、公式の説明に合わせている。",
+    category: "update",
+    link: "/claude-code/ide-agent-teams/agent-orchestration",
+  },
+  {
     id: "2026-12-28-claude-code-hook-examples",
     date: "2026-12-28",
     title: "Hookの設定例を、貼り付けてそのまま使える形に修正",

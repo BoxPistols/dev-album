@@ -134,7 +134,7 @@ $ claude
 > 3. 根本的な修正案を提示して
 
 # パイプで直接エラーログを渡す
-$ npm run dev 2>&1 | claude "このエラーの根本原因を調査して修正して"`}
+$ npm test 2>&1 | claude -p "この失敗の根本原因を調べて説明して"`}
               language="bash"
             />
             <div className="mt-6 space-y-3">
@@ -220,8 +220,8 @@ model: sonnet
                 <p className="text-xs text-muted-foreground leading-relaxed">スクリーンショットをクリップボードからターミナルにペーストすると、画像として認識されます。</p>
               </div>
               <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <h4 className="font-bold text-sm mb-3 text-[var(--claude-primary)]">MCP スクリーンショットツール</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">Puppeteer 等の MCP サーバを接続すれば、ブラウザのスクリーンショットを自動取得できます。</p>
+                <h4 className="font-bold text-sm mb-3 text-[var(--claude-primary)]">ブラウザ操作ツール</h4>
+                <p className="text-xs text-muted-foreground leading-relaxed">Claude in ChromeやPlaywrightのMCPサーバーをつなぐと、ブラウザの画面をClaude Codeが自分で確かめられます。</p>
               </div>
             </div>
             <CodeBlock
@@ -230,7 +230,10 @@ model: sonnet
 > このモーダルのレイアウトが崩れている。
 > ボタンが画面外にはみ出しているので修正して。
 
-# MCP (Puppeteer) を使った自動スクリーンショット
+# PlaywrightのMCPサーバーを追加（最初の1回）
+$ claude mcp add playwright -- npx -y @playwright/mcp@latest
+
+# 自動スクリーンショット
 > http://localhost:3000/dashboard のスクリーンショットを撮って、
 > デザインモック（@designs/dashboard.png）と比較して、
 > 差異があれば修正して。

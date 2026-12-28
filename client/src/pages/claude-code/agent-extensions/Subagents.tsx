@@ -122,7 +122,7 @@ model: haiku
               バックグラウンド実行と監視
             </h2>
             <p className="leading-relaxed mb-4 text-muted-foreground">
-              サブエージェントはバックグラウンドで実行可能です。<code>/tasks</code> コマンドで実行中のタスク一覧を確認できます。別のターミナルタブで <code>git diff</code> を実行すれば、ファイル変更をリアルタイムに監視できます。
+              サブエージェントは、既定でバックグラウンドで始まります。<code>/tasks</code> コマンドで実行中のタスク一覧を確認できます。別のターミナルタブで <code>git diff</code> を実行すれば、ファイル変更をリアルタイムに監視できます。
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -143,9 +143,8 @@ model: haiku
             initialCode={`# refactor-advisor.md\n\n---\nname: refactor-advisor\ndescription: リファクタリング提案が必要な時に使用\ntools: ___, ___, Grep  # ← ここを埋める（ファイル読み取りとファイル検索）\nmodel: sonnet\n---\n\nコードのリファクタリング提案を行うエージェントです。\n\n## 手順\n1. 対象ディレクトリのファイル構造を把握する\n2. コードの重複、複雑度の高い関数を検出する\n3. リファクタリングの優先順位を付けて提案する\n4. 各提案について期待される改善効果を説明する\n\n## 出力形式\n- 優先度（High/Medium/Low）\n- 対象ファイルと関数名\n- 提案内容と改善効果`}
             answer={`# refactor-advisor.md\n\n---\nname: refactor-advisor\ndescription: リファクタリング提案が必要な時に使用\ntools: Read, Glob, Grep\nmodel: sonnet\n---\n\nコードのリファクタリング提案を行うエージェントです。\n\n## 手順\n1. 対象ディレクトリのファイル構造を把握する\n2. コードの重複、複雑度の高い関数を検出する\n3. リファクタリングの優先順位を付けて提案する\n4. 各提案について期待される改善効果を説明する\n\n## 出力形式\n- 優先度（High/Medium/Low）\n- 対象ファイルと関数名\n- 提案内容と改善効果`}
             hints={[
-              'frontmatter で name, description, tools, model を指定します（name と description は必須）',
-              '読み取り専用のツール（Read, Glob, Grep）のみに制限すると安全です',
-              '手順と出力形式を明確に定義するとエージェントの精度が向上します',
+              'ファイルの中身を読むツールです',
+              'ファイル名のパターンでファイルを探すツールです。並びのGrepは、中身を検索します',
             ]}
             keywords={['Read', 'Glob']}
           />

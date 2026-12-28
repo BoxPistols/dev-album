@@ -21,7 +21,7 @@ export default function SlashCommands() {
             スラッシュコマンド
           </h1>
           <p className="text-xl text-muted-foreground mb-8 leading-relaxed font-medium">
-            Claude CodeのREPL内で使用できるビルトインコマンドの全一覧。
+            Claude CodeのREPL内で使用できる主なコマンドの一覧。すべてのコマンドは、/を入力すると確かめられます。
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function SlashCommands() {
                   { cmd: '/rename [name]', desc: 'セッションに識別名を付与。引数なしで会話履歴から自動生成。プロンプトバーに表示。' },
                   { cmd: '/export [filename]', desc: '対話履歴をプレーンテキストで書き出し。引数なしでクリップボード/ファイル選択ダイアログ。' },
                   { cmd: '/copy [N]', desc: '最後のアシスタント応答をクリップボードへ。N で N 番目以前を指定可能（例: /copy 2 で 2 つ前）。コードブロック単位の選択も可能。' },
-                  { cmd: '/diff', desc: '未コミット差分とターン毎の差分をインタラクティブに表示。左右で git diff と各ターンを切替、上下でファイル間移動。' },
+                  { cmd: '/diff', desc: '未コミットの差分とターンごとの差分を表示。全画面表示では会話の横にパネルが開き、従来の表示ではダイアログが開く。ダイアログではTabでsourceに移り、上下とEnterで表示するターンを選ぶ。' },
                 ].map(item => (
                   <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
                     <code className="text-[var(--claude-primary)] font-bold text-sm sm:min-w-[160px] sm:shrink-0">{item.cmd}</code>
@@ -130,7 +130,7 @@ export default function SlashCommands() {
                   { cmd: '/status', desc: 'バージョン / モデル / アカウント / 接続を Status タブに表示。応答中でも開ける。' },
                   { cmd: '/theme', desc: 'カラーテーマを変更。auto / light / dark / 色覚サポート / ANSI / カスタムテーマから選択。' },
                   { cmd: '/keybindings', desc: 'キーバインド設定ファイルを開く（または新規作成）。' },
-                  { cmd: '/terminal-setup', desc: 'Shift+Enter 等のキーバインドをターミナルへインストール。設定が必要なターミナルでのみ表示される（VS Code / Cursor / Devin Desktop（旧 Windsurf）/ Kitty / Alacritty / Zed / Warp / WezTerm など）。' },
+                  { cmd: '/terminal-setup', desc: 'Shift+Enterで改行するキーバインドを設定する。対象はVS Code / Cursor / Devin Desktop（旧Windsurf）/ Alacritty / Zed。iTerm2 / WezTerm / Ghostty / Kitty / Warpは設定なしで使える。' },
                   { cmd: '/heapdump', desc: 'JS ヒープスナップショットとメモリ内訳を ~/Desktop に書き出し（高メモリ使用時の診断用）。' },
                 ].map(item => (
                   <div key={item.cmd} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0">
@@ -150,15 +150,15 @@ export default function SlashCommands() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { cmd: '/review [PR]', desc: 'カレントセッション内で PR をローカルレビュー。深いクラウドレビューには /ultrareview。' },
+                { cmd: '/code-review [level] [対象]', desc: '現在の差分のバグを調べる。PR番号・ブランチ・パスも渡せる（例: /code-review high 1234）。--fixで指摘を反映し、--commentでPRに投稿する。エイリアス: /review。' },
                 { cmd: '/security-review', desc: 'カレントブランチの差分を解析し、injection / 認証問題 / データ露出などのセキュリティリスクを検出。' },
-                { cmd: '/plan [description]', desc: 'プロンプトから直接プランモードに突入。説明を渡すと即そのタスクで開始（例: /plan fix the auth bug）。' },
+                { cmd: '/plan [description]', desc: '編集の前に計画を作る。説明を渡すとそのタスクで始まる（例: /plan fix the auth bug）。v2.1.346以降、全画面表示で110桁以上の端末ではサイドバーに計画が開き、パーミッションモードは変わらない。' },
                 { cmd: '/agents', desc: 'subagent 設定の案内を表示。v2.1.198 で対話ウィザードは廃止され、作成・編集は .claude/agents/ の直接編集か Claude への依頼で行う。' },
                 { cmd: '/skills', desc: '利用可能な skill 一覧を表示。t キーでトークン数ソート。' },
                 { cmd: '/tasks', desc: 'バックグラウンドタスクを一覧・管理。エイリアス: /bashes。' },
                 { cmd: '/simplify [focus]', desc: 'バンドル skill。変更コードの再利用性 / 単純化 / 効率 / 抽象度を 4 つの review agent で並列分析し修正を適用。' },
                 { cmd: '/loop [interval] [prompt]', desc: 'バンドル skill。プロンプトをセッション内で繰り返し実行（例: /loop 5m check if the deploy finished）。エイリアス: /proactive。' },
-                { cmd: '/ultrareview [PR]', desc: 'クラウドサンドボックスで多 agent コードレビューを実行。' },
+                { cmd: '/code-review ultra [PR]', desc: 'クラウドのサンドボックスで、複数のagentによる深いレビューを実行。エイリアス: /ultrareview。' },
                 { cmd: '/insights', desc: 'これまでのセッションを分析し、領域 / インタラクションパターン / 摩擦点をレポート化。' },
               ].map(item => (
                 <div key={item.cmd} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
@@ -179,14 +179,15 @@ export default function SlashCommands() {
               <div className="grid grid-cols-1 gap-4">
                 {[
                   { cmd: '/login (/logout)', desc: 'Anthropic アカウントの認証 / サインアウト。' },
-                  { cmd: '/desktop', desc: '現在のセッションを Claude Code Desktop アプリで継続（macOS / Windows のみ）。エイリアス: /app。' },
+                  { cmd: '/desktop', desc: '現在のセッションをClaude Code Desktopアプリで継続（macOS / Windows / Linux。LinuxはWSLを除き、v2.1.335以降とデスクトップ環境が必要）。エイリアス: /app。' },
                   { cmd: '/teleport', desc: 'Claude Code on the web のセッションを現在のターミナルへ取り込み、ブランチと会話を取得。エイリアス: /tp。要 claude.ai サブスク。' },
                   { cmd: '/remote-control', desc: 'claude.ai からこのセッションを遠隔操作可能に。エイリアス: /rc。' },
                   { cmd: '/ide', desc: 'IDE 統合の管理とステータス表示。' },
                   { cmd: '/add-dir <path>', desc: '現セッションのファイルアクセス対象ディレクトリを追加。大半の .claude/ 設定は読み込まれないが、.claude/skills/（ライブリロード付き）・.claude/commands/（同名はプロジェクト側が優先）・.claude/agents/ などは例外として読み込まれる。' },
                   { cmd: '/recap', desc: '現セッションの 1 行サマリをオンデマンド生成。' },
-                  { cmd: '/feedback (/bug)', desc: 'Claude Code に関するフィードバックを送信。' },
-                  { cmd: '/release-notes', desc: 'チェンジログをバージョンピッカー UI で表示。' },
+                  { cmd: '/feedback', desc: 'Claude Codeに関するフィードバックを送信。' },
+                  { cmd: '/bug [report]', desc: '不具合を報告、または会話を共有。送る履歴の範囲を選び、確認してから送信する。エイリアス: /share。' },
+                  { cmd: '/changelog', desc: 'バージョンごとの変更点を閲覧・検索（v2.1.345以降）。エイリアス: /release-notes。' },
                   { cmd: '/fast [on|off]', desc: 'fast mode の切替（応答高速化）。' },
                   { cmd: '/btw <question>', desc: '会話に追加せず、サイド質問だけを投げる。' },
                   { cmd: '/focus', desc: 'フォーカスビュー（最新プロンプト + ツール呼び出し要約 + 最終応答のみ表示）の切替。fullscreen モード時のみ。' },
@@ -253,7 +254,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                     </thead>
                     <tbody className="text-muted-foreground">
                       <tr className="border-b border-slate-100 dark:border-slate-900">
-                        <td className="p-2 font-mono">Total cost</td>
+                        <td className="p-2 font-mono">Estimated cost</td>
                         <td className="p-2">セッションのトークン課金見積（ローカル計算、実請求と差が出る可能性あり）</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-slate-900">
@@ -265,7 +266,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                         <td className="p-2">セッション総経過時間</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-slate-900">
-                        <td className="p-2 font-mono">Code changes</td>
+                        <td className="p-2 font-mono">Total code changes</td>
                         <td className="p-2">追加 / 削除行数</td>
                       </tr>
                       <tr>
@@ -276,7 +277,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                   </table>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  <strong>注意</strong>: Claude Max / Pro はサブスクに含まれるため、Session タブの $ 表示は課金には関係しない。プラン残量を見るには Plan タブのバーを参照する。権威ある請求情報は <code>console.anthropic.com</code> の Usage ページ。
+                  <strong>注意</strong>: Pro / Max / Ultraでは、Estimated costの金額は請求額ではない。プランの残量は、同じ画面の使用バーで確かめる。APIの請求額は、ConsoleのCostページ（<code>platform.claude.com/cost</code>）で確かめる。
                 </p>
               </div>
 
@@ -286,7 +287,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                   <code className="text-[var(--claude-primary)]">/effort [level|auto]</code>
                 </h3>
                 <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
-                  モデルの effort level（adaptive reasoning の強度）を切替。引数なしでスライダー、<code>auto</code> でモデル既定値にリセット。<strong>応答完了を待たず即時反映</strong>。<code>/model</code> 内でも左右キーで調整可能。
+                  モデルのeffort level（adaptive reasoningの強度）を切替。引数なしでスライダー、<code>auto</code>でモデル既定値にリセット。応答中でも変更でき、次に送るメッセージから新しい段階になる。<code>/model</code>内でも左右キーで調整可能。
                 </p>
                 <p className="text-xs text-muted-foreground mb-3">
                   対応モデル（2026年12月時点）: Fable、Opus 4.6以降、Sonnet 4.6以降、Haiku 5.5（既定は<code>high</code>。Fable 5.2・Opus 5.5以降・Sonnet 5.5以降・Haiku 5.5は<code>medium</code>、Opus 4.7は<code>xhigh</code>）
@@ -323,7 +324,7 @@ claude --continue --fork-session  # 分岐`}</code></pre>
                       </tr>
                       <tr>
                         <td className="p-2 font-mono">max</td>
-                        <td className="p-2">最深推論。出力トークンに上限なし。<strong>セッション限定</strong>（環境変数経由を除く）。過剰思考になりがちなので採用前に検証</td>
+                        <td className="p-2">最も深い推論。難しい問題を任せるとき向け。<strong>セッション限定</strong>（環境変数経由を除く）。考えすぎることがあるので、広く使う前に試す</td>
                         <td className="p-2">全対応</td>
                       </tr>
                     </tbody>

@@ -85,7 +85,7 @@ $ claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp
 # 使い方: プロンプトに "use context7" を含めるだけ
 > Next.js 15のApp Routerでページを作って (use context7)`} language="bash" />
               <InfoBox type="info" title="APIキー">
-                APIキーなしでも動作しますが、レート制限が厳しいため <a href="https://context7.com/sign-in?redirect_url=https%3A%2F%2Fcontext7.com%2Fdashboard" target="_blank" rel="noopener noreferrer" className="underline">context7.com/dashboard</a> での無料取得を推奨します。
+                APIキーがあると、使える回数の上限が上がります。<a href="https://context7.com/sign-in?redirect_url=https%3A%2F%2Fcontext7.com%2Fdashboard" target="_blank" rel="noopener noreferrer" className="underline">context7.com/dashboard</a>で無料で取得できます。
               </InfoBox>
             </div>
           </section>
@@ -105,7 +105,7 @@ $ claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp
                 <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">LSPベース</span>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
-                Language Server Protocol（LSP）を活用し、30+言語に対してシンボルレベルのコード理解を提供します。ファイル全体を読まずにシンボル単位で精密にコードを操作可能。
+                Language Server Protocol（LSP）を活用し、40を超える言語に対してシンボルレベルのコード理解を提供します。ファイル全体を読まずにシンボル単位で精密にコードを操作可能。
               </p>
               <CodeBlock code={`# セットアップ（uvが必要）
 $ uv tool install -p 3.13 serena-agent
@@ -234,17 +234,17 @@ $ claude mcp add --scope user serena -- \\
             <CodeBlock code={`# セッション内で /plugin を実行
 > /plugin
 
-# マーケットプレイスが表示される
-# カテゴリ別にサーバを検索
-# 選択するだけでインストール完了`} language="bash" />
+# Discoverタブに、マーケットプレイスのプラグインが並ぶ
+# 文字を打って絞り込み、Enterで詳細を開く
+# 内容を確かめ、スコープを選んでインストール`} language="bash" />
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-muted-foreground">
-                <span className="font-bold block mb-1">カテゴリ検索</span>
-                デザイン、DB、モニタリング等のカテゴリからサーバを探せる
+                <span className="font-bold block mb-1">文字で絞り込み</span>
+                名前などを打って、一覧からプラグインを探せる
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-muted-foreground">
-                <span className="font-bold block mb-1">ワンクリック設定</span>
-                サーバの追加・認証設定を自動で処理
+                <span className="font-bold block mb-1">内容の確認</span>
+                詳細画面で、追加されるMCPサーバやHookを確かめられる
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-muted-foreground">
                 <span className="font-bold block mb-1">スコープ選択</span>

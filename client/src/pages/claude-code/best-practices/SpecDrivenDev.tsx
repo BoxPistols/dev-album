@@ -186,17 +186,18 @@ export default function SpecDrivenDev() {
               Claude Code のモード切替と機能を活用して SDD を実践する具体的な手順です。
             </p>
             <CodeBlock
-              code={`# Step 1: Plan Mode で仕様書を作成
-# Shift+Tab → Plan Mode に切替
-> ユーザー登録機能の仕様を specs/user-registration.md に作成して。
+              code={`# Step 1: Plan Modeで仕様の案を固める（ファイルの編集は承認まで止まる）
+$ claude --permission-mode plan
+> ユーザー登録機能の仕様書を、specs/user-registration.mdに書く計画を立てて。
 > 入力バリデーション、処理フロー、エッジケース、出力を含めて。
 
-# Step 2: 仕様レビュー（引き続き Plan Mode）
-> @specs/user-registration.md をレビューして。
+# 計画を承認するとPlan Modeを抜け、仕様書が書き出される
+
+# Step 2: 仕様レビュー
+> @specs/user-registration.mdをレビューして。まだ実装はしないで。
 > セキュリティ上の懸念やエッジケースの漏れを指摘して。
 
-# Step 3: 通常モードに戻して実装
-# Shift+Tab → 通常モードに切替
+# Step 3: 仕様が固まったら実装
 > @specs/user-registration.md の仕様に基づいて実装して。
 > テストも書いて、全てパスすることを確認して。
 
@@ -252,7 +253,7 @@ export default function SpecDrivenDev() {
               {[
                 { step: '1', text: 'specs/ ディレクトリを作成し、仕様書のテンプレートを用意する' },
                 { step: '2', text: 'CLAUDE.md に仕様駆動の開発規約を記載する' },
-                { step: '3', text: '新機能は Plan Mode で仕様書を作成してから実装する習慣をつける' },
+                { step: '3', text: '新機能はPlan Modeで仕様の案を固め、承認して仕様書に書き出してから実装する' },
                 { step: '4', text: '実装後に仕様との整合性を検証するステップを組み込む' },
                 { step: '5', text: 'チーム内で仕様書レビューのプロセスを確立する' },
               ].map(item => (

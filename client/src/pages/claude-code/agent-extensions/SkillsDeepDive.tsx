@@ -140,7 +140,7 @@ export default function SkillsDeepDive() {
                   user-invocable: false
                 </code>
                 <p className="text-xs text-muted-foreground mt-2">
-                  <code>/</code> メニューから隠す。ユーザーが直接呼ぶ意味のない
+                  <code>/</code>メニューから隠し、<code>/名前</code>と打っても動かなくする。ユーザーが直接呼ぶ意味のない
                   <strong>背景知識スキル</strong>に付ける。
                 </p>
               </div>

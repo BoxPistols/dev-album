@@ -191,7 +191,7 @@ node --version
 
           <CodeBlock
             code={`# ネイティブインストーラ（公式推奨）
-curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash`}
+curl -fsSL https://claude.ai/install.sh | bash`}
             language="bash"
             title="bash"
           />

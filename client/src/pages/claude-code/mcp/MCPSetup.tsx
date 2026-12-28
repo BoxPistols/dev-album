@@ -180,7 +180,7 @@ $ MAX_MCP_OUTPUT_TOKENS=50000 claude`} language="bash" />
               トランスポートプロトコル
             </h2>
             <p className="leading-relaxed mb-6 text-muted-foreground">
-              主な通信方式は stdio と HTTP の2種類です。SSE トランスポートは公式に非推奨（deprecated）で、SSE エンドポイントしか無いサーバに限り <code>--transport sse</code> を使います。サーバの種類に応じて使い分けます。
+              主な通信方式はstdioとHTTPの2種類です。SSEトランスポートは公式に非推奨（deprecated）で、SSEしか無いサーバも<code>--transport http</code>で追加すれば、自動でSSEに切り替わります（v2.1.265以降。それより前は<code>--transport sse</code>を使います）。サーバの種類に応じて使い分けます。
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
