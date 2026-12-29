@@ -66,9 +66,6 @@ export default defineConfig({
   plugins: [
     react({
       jsxImportSource: '@emotion/react',  // Emotion の JSX 変換を使用
-      babel: {
-        plugins: ['@emotion/babel-plugin'],  // オプション: 追加最適化
-      },
     }),
   ],
 });`}
@@ -692,8 +689,11 @@ function App() {
             <CodeBlock
               language="bash"
               title="インストール"
-              code={`npm install -D @emotion/babel-plugin`}
+              code={`npm install -D @emotion/babel-plugin @rolldown/plugin-babel @babel/core@7 @types/babel__core`}
             />
+            <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
+              Vite 8ではBabelを<code>@rolldown/plugin-babel</code>で動かします。<code>@emotion/babel-plugin</code> 11.13は<code>@babel/core</code> 8ではビルドエラーになるため、7を指定します（2026年12月時点）。
+            </p>
 
             <div className="mt-4" />
 
@@ -724,24 +724,23 @@ function App() {
               title="vite.config.ts での設定"
               code={`import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 
 export default defineConfig({
   plugins: [
-    react({
-      jsxImportSource: '@emotion/react',
-      babel: {
-        plugins: [
-          [
-            '@emotion/babel-plugin',
-            {
-              sourceMap: true,        // ソースマッピング（開発時に有用）
-              autoLabel: 'dev-only',  // ラベルは開発時のみ付与
-              labelFormat: '[dirname]--[filename]--[local]',
-              // → 例: components--Card--cardStyle
-            },
-          ],
+    react({ jsxImportSource: '@emotion/react' }),
+    babel({
+      plugins: [
+        [
+          '@emotion/babel-plugin',
+          {
+            sourceMap: true,        // ソースマッピング（開発時に有用）
+            autoLabel: 'dev-only',  // ラベルは開発時のみ付与
+            labelFormat: '[dirname]--[filename]--[local]',
+            // → 例: components--Card--cardStyle
+          },
         ],
-      },
+      ],
     }),
   ],
 });`}
@@ -785,7 +784,7 @@ export default defineConfig({
                   <tr>
                     <td className="border border-border px-4 py-2 font-medium">MUI との関係</td>
                     <td className="border border-border px-4 py-2">MUI v4 で代替オプション（デフォルトは JSS）</td>
-                    <td className="border border-border px-4 py-2">MUI v5 のデフォルト</td>
+                    <td className="border border-border px-4 py-2">MUI v5以降のデフォルト</td>
                   </tr>
                   <tr className="bg-muted/20">
                     <td className="border border-border px-4 py-2 font-medium">SSR</td>
@@ -943,7 +942,7 @@ function Portfolio() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-primary mt-1 font-bold">5.</span>
-                  <span><strong>MUI v5</strong> が Emotion をデフォルトのスタイリングエンジンとして採用しているため、MUI と組み合わせる場合に特に有力</span>
+                  <span><strong>MUI v5以降</strong>はEmotionをデフォルトのスタイリングエンジンとして採用しているため、MUIと組み合わせる場合に特に有力</span>
                 </li>
               </ul>
             </div>
@@ -1067,8 +1066,8 @@ function ResponsiveCard({ children }) {
                   answer: 'いいえ、css prop と className は共存できます。css prop で生成されたクラス名と、既存の className が両方とも要素に適用されます。例えば Tailwind CSS のクラスと Emotion のスタイルを同じ要素に使うことも技術的には可能です。',
                 },
                 {
-                  question: 'MUI v5 で Emotion の知識は必須ですか？',
-                  answer: 'MUI v5 は Emotion をスタイリングエンジンとして内蔵していますが、MUI の sx prop や styled() ユーティリティ経由で使うため、Emotion を直接意識する場面は少ないです。ただし、MUI のテーマをカスタマイズする際やカスタムコンポーネントを作る際には、Emotion の仕組みを理解していると役立ちます。',
+                  question: 'MUIを使うのにEmotionの知識は必須ですか？',
+                  answer: 'MUI v5以降はEmotionをデフォルトのスタイリングエンジンにしていますが、MUIのsx propやstyled()ユーティリティ経由で使うため、Emotionを直接意識する場面は少ないです。ただし、MUIのテーマをカスタマイズする際やカスタムコンポーネントを作る際には、Emotionの仕組みを理解していると役立ちます。',
                 },
                 {
                   question: 'Emotion のスタイルはキャッシュされますか？',

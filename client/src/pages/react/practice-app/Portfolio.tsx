@@ -78,17 +78,35 @@ export default function Portfolio() {
               language="bash"
               title="プロジェクトのセットアップ"
               code={`# Vite + React + TypeScript で新規プロジェクト作成
-pnpm create vite@latest my-portfolio -- --template react-ts
+pnpm create vite@latest my-portfolio --template react-ts
 
 cd my-portfolio
 
 # 必要なパッケージをインストール
-pnpm add react-router
+pnpm add react-router@7
 pnpm add -D tailwindcss @tailwindcss/vite
 
 # 開発サーバー起動
 pnpm dev`}
             />
+
+            <div className="mt-4" />
+
+            <CodeBlock
+              language="tsx"
+              title="vite.config.ts — Tailwind CSSを使う設定"
+              code={`import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});`}
+            />
+
+            <p className="text-muted-foreground my-4 leading-relaxed">
+              <code>src/index.css</code>の中身は、<code>@import "tailwindcss";</code>の1行に置き換えます。
+            </p>
 
             <div className="mt-4" />
 

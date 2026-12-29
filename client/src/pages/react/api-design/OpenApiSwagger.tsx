@@ -409,8 +409,8 @@ export default defineConfig({
       target: './openapi.yaml',  // OpenAPI 定義の場所
     },
     output: {
-      target: './src/api/generated',  // 生成先
-      client: 'react-query',          // TanStack Query のフックを生成
+      target: './src/api/generated.ts',  // 生成先
+      client: 'react-query',             // TanStack Queryのフックを生成
     },
   },
 });`}
@@ -447,7 +447,8 @@ const { data, isLoading } = useGetTodos({
   status: 'pending',
   limit: 10,
 });
-// → data の型は自動で Todo[]
+// → data?.dataの型は自動でTodo[]
+//   （ほかにstatusとheadersが入る）
 // → API が変わったら再生成するだけ`}</pre>
                 </div>
               </div>

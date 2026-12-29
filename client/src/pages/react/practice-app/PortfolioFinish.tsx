@@ -249,7 +249,7 @@ export default function Contact() {
   };
 
   // 送信ハンドラー
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!validate()) return;
@@ -576,6 +576,17 @@ export default function App() {
     </Suspense>
   );
 }`}
+            />
+
+            <div className="mt-4" />
+
+            <CodeBlock
+              language="css"
+              title="src/index.css — dark:をクラスで切り替える設定"
+              code={`@import "tailwindcss";
+
+/* この行が無いと、dark:はOSの設定に従い、ボタンでは切り替わらない */
+@custom-variant dark (&:where(.dark, .dark *));`}
             />
 
             <div className="mt-4" />
