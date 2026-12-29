@@ -42,7 +42,7 @@ export default function NuxtApi() {
             Nuxt での API 連携
           </h1>
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed font-medium">
-            Nuxt 3 / 4 には、SSR とクライアントの両方で動くデータ取得の仕組みが
+            Nuxt 4には、SSRとクライアントの両方で動くデータ取得の仕組みが
             最初から組み込まれています。useFetch・useAsyncData・$fetch
             の使い分けと、 server/api（Nitro）を自前の BFF にして外部 API
             をプロキシする方法を、 実際のコードで整理します。
@@ -138,7 +138,7 @@ export default function NuxtApi() {
 
             <CodeBlock
               language="html"
-              title="pages/users.vue — useFetch で一覧を取得"
+              title="app/pages/users.vue — useFetchで一覧を取得"
               code={`<script setup lang="ts">
 // SSR で実行され、結果は HTML と一緒にクライアントへ渡る。
 // 同じ key のリクエストは重複排除されるため、ハイドレーション後に再取得されない。
@@ -468,6 +468,11 @@ export default defineEventHandler(async (event): Promise<User[]> => {
               code={`pnpm gen:api
 # = openapi-typescript http://localhost:8000/openapi.json -o app/types/api.ts`}
             />
+            <p className="text-sm text-muted-foreground mt-3 mb-6 leading-relaxed">
+              <code>openapi-typescript</code>の7.13.0は、TypeScript 5系を前提にしています（2026年12月時点）。
+              TypeScript 7のプロジェクトでは開発依存に入れず、
+              <code>pnpm dlx openapi-typescript</code>で単発実行します。
+            </p>
             <CodeBlock
               language="ts"
               title="app/stores/memos.ts — 生成型をそのまま使う"
@@ -513,7 +518,7 @@ export type Memo = components['schemas']['MemoRead']
             </h3>
             <CodeBlock
               language="ts"
-              title="pages/bff.vue — useFetch: 宣言的・SSR 対応・表示データ向け"
+              title="app/pages/bff.vue — useFetch: 宣言的・SSR対応・表示データ向け"
               code={`const { data: memos, pending, error } = await useFetch<Memo[]>('/api/memos')`}
             />
             <CodeBlock
