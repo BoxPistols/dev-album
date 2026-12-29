@@ -148,7 +148,7 @@ jobs:
       contents: read
       pull-requests: write   # ラベルを付けるため
     steps:
-      - uses: actions/labeler@v5`}
+      - uses: actions/labeler@v7`}
             />
 
             <InfoBox
@@ -205,7 +205,7 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: actions/stale@v9
+      - uses: actions/stale@v11
         with:
           days-before-stale: 30
           days-before-close: 7
