@@ -263,8 +263,9 @@ CREATE TABLE post_tag (
             <CodeBlock
               language="sql"
               title="3NF の例 — city は zip に従属するので分離"
-              code={`-- Before: user に city が混ざっている（city は zip で決まる）
-CREATE TABLE user (
+              code={`-- userはPostgreSQLの予約語なので、二重引用符で囲む
+-- Before: userにcityが混ざっている（cityはzipで決まる）
+CREATE TABLE "user" (
   id   INT PRIMARY KEY,
   name TEXT,
   zip  TEXT,
@@ -277,7 +278,7 @@ CREATE TABLE zip_area (
   city TEXT NOT NULL
 );
 
-CREATE TABLE user (
+CREATE TABLE "user" (
   id   INT PRIMARY KEY,
   name TEXT,
   zip  TEXT REFERENCES zip_area(zip)

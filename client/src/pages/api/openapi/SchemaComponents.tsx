@@ -397,18 +397,22 @@ deletedAt:
           {/* example で例示 */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              example / examples で具体値を示す
+              examplesで具体値を示す
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               型と制約だけでは「実際にどんな値が入るのか」が伝わりにくいことがあります。
-              <code>example</code>（単一の例）や <code>examples</code>
-              （名前付きの複数例）を
+              <code>examples</code>に例を配列で
               添えると、ドキュメントの読み手が一目で具体像を掴め、モックサーバの応答にも使われます。
+            </p>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              スキーマの中の<code>example</code>（単一の例）は3.0の書き方で、3.1では非推奨です。
+              なお、<code>application/json</code>などメディアタイプの直下にも
+              <code>examples</code>を書けますが、そちらは配列ではなく、名前を付けた例を並べる形です。
             </p>
 
             <CodeBlock
               language="yaml"
-              title="スキーマに example を添える"
+              title="スキーマにexamplesを添える（OpenAPI 3.1）"
               code={`components:
   schemas:
     User:
@@ -417,15 +421,15 @@ deletedAt:
         id:
           type: string
           format: uuid
-          example: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+          examples: ["9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"]
         email:
           type: string
           format: email
-          example: "hanako@example.com"
+          examples: ["hanako@example.com"]
         status:
           type: string
           enum: [active, suspended, deleted]
-          example: "active"`}
+          examples: ["active"]`}
             />
 
             <InfoBox

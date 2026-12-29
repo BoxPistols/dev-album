@@ -417,7 +417,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       # error があると終了コードが非ゼロになり、ジョブが失敗する
       - run: npx @stoplight/spectral-cli lint openapi.yaml`}
             />

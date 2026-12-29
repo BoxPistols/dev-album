@@ -167,7 +167,7 @@ export default function SpecDrivenDev() {
 
 ## エッジケース
 - 既存メールアドレスでの登録 → 409 Conflict
-- 弱いパスワード → 422 Unprocessable Entity
+- 弱いパスワード → 422 Unprocessable Content
 - メール送信失敗 → ユーザー作成は成功、リトライキュー登録
 
 ## 出力

@@ -125,4 +125,33 @@ export const API_SOURCES: Source[] = [
       "/api/openapi/swagger-ui",
     ],
   },
+  {
+    id: "openapi-3-2-0",
+    title: "OpenAPI Specification 3.2.0",
+    url: "https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.2.0.md",
+    kind: "official-repo",
+    verifiedAt: "2026-12-29",
+    quotes: [
+      "Release of the OpenAPI Specification 3.2.0",
+      "at least one of the `components`, `paths`, or `webhooks` fields MUST be present",
+      "The `example` field has been deprecated in favor of the JSON Schema `examples` keyword.",
+    ],
+    usedBy: [
+      "/api/openapi/what-is-openapi",
+      "/api/openapi/document-structure",
+      "/api/openapi/schema-components",
+    ],
+  },
+  {
+    id: "ratelimit-headers-draft",
+    title: "IETF Internet-Draft: RateLimit header fields for HTTP（ドラフト）",
+    url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+    kind: "standard",
+    verifiedAt: "2026-12-29",
+    quotes: [
+      "quota policies defined by the server.",
+      "This REQUIRED parameter value conveys the available quota under the identified policy",
+    ],
+    usedBy: ["/api/build/rate-limiting", "/api/quality/security"],
+  },
 ];

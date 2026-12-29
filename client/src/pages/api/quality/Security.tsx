@@ -286,9 +286,8 @@ app.get("/orders/:id", requireAuth, async (req, res) => {
               code={`HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
 Retry-After: 30
-RateLimit-Limit: 100
-RateLimit-Remaining: 0
-RateLimit-Reset: 30
+RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";a=0;w=30
 
 {
   "error": "rate_limited",
@@ -299,12 +298,12 @@ RateLimit-Reset: 30
             <p className="text-muted-foreground mt-6 leading-relaxed">
               <code>Retry-After</code>{" "}
               は秒数または日時で再試行可能なタイミングを示す標準ヘッダーです。
-              <code>RateLimit-*</code>{" "}
-              系のヘッダーは上限・残数・リセットまでの時間を伝えるもので、 IETF
-              で標準化が進められています。仕様で定義された名称と、
-              個々のサービスが独自に使う <code>X-RateLimit-*</code>{" "}
-              のような名前が混在するため、利用する API
-              のドキュメントで実際のヘッダー名を確認してください。
+              <code>RateLimit-Policy</code>は「60秒に100回まで」という決まりを、
+              <code>RateLimit</code>
+              は「この先30秒間に使える残りは0回」という今の状態を伝えます。
+              どちらもIETFで標準化が進められているInternet-Draftの名前と書き方で、確定までに変わることがあります（2026年12月時点）。
+              慣習の<code>X-RateLimit-*</code>
+              を返すサービスも多いため、利用するAPIのドキュメントで実際のヘッダー名を確認してください。
             </p>
           </section>
 

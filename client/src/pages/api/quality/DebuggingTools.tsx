@@ -52,7 +52,7 @@ const toolMap = [
   },
   {
     purpose: "スキーマ準拠テスト",
-    tool: "schemathesis / Dredd",
+    tool: "schemathesis",
     when: "実装が OpenAPI 定義どおり応答するかを自動生成テストで突く。",
   },
   {
@@ -299,8 +299,8 @@ export default function DebuggingTools() {
 
             <InfoBox type="info" title="Bruno はリクエストを git 管理できる">
               Postman がコレクションをクラウド側に持ちがちなのに対し、Bruno は
-              各リクエストを <code>.bru</code>{" "}
-              形式のローカルファイルで保持します。
+              各リクエストをローカルのテキストファイルで保持します。形式はYAML（OpenCollection）で、以前からの
+              <code>.bru</code>形式のコレクションもあります。
               リポジトリにコミットすれば、エンドポイント定義の変更履歴を
               <strong>diff として追え、PR レビューの対象にできます</strong>。
               チームで API の使い方を共有・監査したいときに向いています。

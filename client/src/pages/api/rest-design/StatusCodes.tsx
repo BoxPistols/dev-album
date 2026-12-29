@@ -495,7 +495,7 @@ Content-Type: application/json
                 { label: "200 OK（とりあえず受理する）" },
                 {
                   label:
-                    "422 Unprocessable Entity（構文は正しいが意味的に不正なため）",
+                    "422 Unprocessable Content（構文は正しいが意味的に不正なため）",
                   correct: true,
                 },
                 {

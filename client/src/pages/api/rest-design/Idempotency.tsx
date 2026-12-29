@@ -385,7 +385,7 @@ async function handleCreateOrder(req: Request): Promise<Response> {
                 </span>{" "}
                 同じキーで内容の違うリクエストが来たら、矛盾です。
                 保存済みの結果を誤って返さないよう、
-                <code>422 Unprocessable Entity</code> または
+                <code>422 Unprocessable Content</code>または
                 <code>409 Conflict</code> で拒否します。
               </li>
               <li className="rounded-lg border border-border bg-card p-4">
