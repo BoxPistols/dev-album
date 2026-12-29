@@ -315,12 +315,12 @@ servers:                       # API サーバーの URL
         id:
           type: string
           format: uuid     # UUID 形式であることを示す
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          examples: ["550e8400-e29b-41d4-a716-446655440000"]
         title:
           type: string
           minLength: 1     # バリデーション: 1文字以上
           maxLength: 200   # バリデーション: 200文字以下
-          example: "牛乳を買う"
+          examples: ["牛乳を買う"]
         completed:
           type: boolean
           default: false
