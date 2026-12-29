@@ -220,17 +220,33 @@ export default function ModifyReact() {
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">
-                プロジェクトが Git で管理されていない場合、以下のコマンドで初期化してください。
+                プロジェクトがGitで管理されていない場合は、以下のコマンドで初期化し、いまの状態を最初のコミットに記録してください。
               </p>
 
               <CodeBlock
-                code={`git init`}
+                code={`git init\ngit add .\ngit commit -m "Initial commit"\ngit branch -M main`}
                 language={selectedOS === 'mac' ? 'bash' : 'powershell'}
-                title="Git リポジトリを初期化"
+                title="Gitリポジトリを初期化して、最初のコミットを作る"
               />
 
               <p className="text-muted-foreground mt-4">
-                すでに Git で管理されている場合は、このステップをスキップしてください。
+                「git branch -M main」は、最初のブランチの名前をmainにそろえるコマンドです。Gitの設定によっては、masterという名前で始まるためです。
+              </p>
+              <p className="text-muted-foreground mt-4 mb-4">
+                続けて、GitHubで空のリポジトリ「my-react-app」を作ります。手元のファイルを送るので、「Add README」はOffのままにします。作成できたら、以下のコマンドでmainを送ってください。「your-username」は、自分のユーザー名に置き換えます。
+              </p>
+
+              <CodeBlock
+                code={`git remote add origin git@github.com:your-username/my-react-app.git\ngit push -u origin main`}
+                language={selectedOS === 'mac' ? 'bash' : 'powershell'}
+                title="GitHubのリポジトリを登録して、mainをPush"
+              />
+
+              <p className="text-muted-foreground mt-4">
+                先ほど編集したApp.jsxも、最初のコミットに入ります。見出しの文をもう一度書き換えて保存してから、次のステップに進んでください。
+              </p>
+              <p className="text-muted-foreground mt-4">
+                すでにGitで管理していて、GitHubにも送ってある場合は、このステップをスキップしてください。
               </p>
             </div>
 
@@ -258,7 +274,7 @@ export default function ModifyReact() {
                 「modified: src/App.jsx」のように、変更されたファイルが表示されます。
               </p>
               <p className="text-muted-foreground mt-4">
-                「git init」をしたばかりのときは、まだ何も記録していないので、すべてのファイルが「Untracked files」に並びます。先に「git add .」と「git commit -m "Initial commit"」で最初の状態を記録しておくと、次の編集から変更として表示されます。
+                「nothing to commit」と表示されたときは、最初のコミットのあとにApp.jsxを書き換えて保存したか確認してください。
               </p>
             </div>
 
@@ -319,17 +335,17 @@ export default function ModifyReact() {
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">
-                Commit 前に、変更内容を確認することが重要です。以下のコマンドで差分を確認してください。
+                Pushする前に、変更内容を確認することが重要です。以下のコマンドで、mainとの差分と、最新のコミットを確認してください。
               </p>
 
               <CodeBlock
-                code={`git log --oneline -n 3`}
+                code={`git diff main\ngit log --oneline -n 3`}
                 language={selectedOS === 'mac' ? 'bash' : 'powershell'}
-                title="最新の Commit を確認"
+                title="mainとの差分と、最新のコミットを確認"
               />
 
               <p className="text-muted-foreground mt-4">
-                または、GitHub で確認することもできます。
+                Pushしたあとは、GitHubで確認することもできます。
               </p>
 
               <InfoBox type="info">

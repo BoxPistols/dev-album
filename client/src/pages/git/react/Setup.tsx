@@ -122,7 +122,11 @@ export default function ReactSetup() {
               )}
 
               <p className="text-muted-foreground mt-4">
-                このコマンドは、「my-react-app」という名前の React プロジェクトを作成します。テンプレートの生成自体はすぐ終わり、時間がかかるのは後続の依存インストールです（回線とマシン次第）。
+                このコマンドは、「my-react-app」という名前のReactプロジェクトを作成します。テンプレートの生成自体はすぐ終わり、時間がかかるのは次のステップの依存インストールです（回線とマシン次第）。
+              </p>
+
+              <p className="text-muted-foreground mt-4">
+                途中で、使うlinter、Vite DevToolsの追加、「Install with npm and start now?」を順に聞かれます（2026年12月時点）。最初の2つはEnterで既定のまま進み、最後は「No」を選んでください。インストールと起動は、このあとの手順で行います。
               </p>
 
               <InfoBox type="info">
@@ -139,17 +143,17 @@ export default function ReactSetup() {
                 <h3 className="text-xl sm:text-2xl font-semibold text-foreground self-center">
                   プロジェクト
                   <wbr />
-                  フォルダに移動
+                  フォルダに移動して、依存をインストール
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">
-                作成されたプロジェクトフォルダに移動します。
+                作成されたプロジェクトフォルダに移動し、Reactなどの依存パッケージをインストールします。
               </p>
 
               <CodeBlock
-                code={`cd my-react-app`}
+                code={`cd my-react-app\nnpm install`}
                 language={selectedOS === 'mac' ? 'bash' : 'powershell'}
-                title="プロジェクトフォルダに移動"
+                title="フォルダに移動してインストール"
               />
             </div>
 
@@ -286,13 +290,14 @@ export default function ReactSetup() {
         <section className="mb-12">
           <CodingChallenge
             title="React プロジェクトの作成と起動コマンドを書いてみよう"
-            description="React プロジェクトを作成し、フォルダに移動して開発サーバーを起動するまでのコマンドを書いてください。"
-            initialCode={`# 1. React プロジェクトを作成\nnpm ___ vite@latest my-react-app -- --template react  # ← ここを埋める\n\n# 2. プロジェクトフォルダに移動\ncd my-react-app\n\n# 3. 開発サーバーを起動\nnpm run ___  # ← ここを埋める`}
-            answer={`# 1. React プロジェクトを作成\nnpm create vite@latest my-react-app -- --template react\n\n# 2. プロジェクトフォルダに移動\ncd my-react-app\n\n# 3. 開発サーバーを起動\nnpm run dev`}
-            keywords={['create', 'dev']}
+            description="Reactプロジェクトを作成し、フォルダに移動して依存をインストールし、開発サーバーを起動するまでのコマンドを書いてください。"
+            initialCode={`# 1. React プロジェクトを作成\nnpm ___ vite@latest my-react-app -- --template react  # ← ここを埋める\n\n# 2. プロジェクトフォルダに移動\ncd my-react-app\n\n# 3. 依存パッケージをインストール\nnpm ___  # ← ここを埋める\n\n# 4. 開発サーバーを起動\nnpm run ___  # ← ここを埋める`}
+            answer={`# 1. React プロジェクトを作成\nnpm create vite@latest my-react-app -- --template react\n\n# 2. プロジェクトフォルダに移動\ncd my-react-app\n\n# 3. 依存パッケージをインストール\nnpm install\n\n# 4. 開発サーバーを起動\nnpm run dev`}
+            keywords={['create', ['npm install', 'npm i'], 'dev']}
             hints={[
               'npm create vite@latest でプロジェクトを作成します',
-              'cd でフォルダに移動してから npm run dev で起動します',
+              'package.jsonに書かれた依存は、npm installでまとめて入れます',
+              '開発サーバーは、npm run devで起動します',
             ]}
             preview
           />
