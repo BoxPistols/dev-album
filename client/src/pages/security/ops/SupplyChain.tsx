@@ -217,7 +217,8 @@ export default function SupplyChain() {
             <ExampleCode
               code={`# pnpm-workspace.yaml（minimumReleaseAgeはpnpm 10.16.0以降）
 # 公開から1日（分単位）たっていないバージョンを入れない
-# pnpm 11以降はこの値が既定。延ばすときに書き換える
+# pnpm 11以降は書かなくても1440だが、合うバージョンが無いと新しい物を入れる
+# 自分で書いておくと、合うバージョンが無いときは失敗して止まる
 minimumReleaseAge: 1440
 # インストール時のスクリプトを動かしてよい依存をtrueにする（pnpm 11以降はこの書き方だけ）
 allowBuilds:

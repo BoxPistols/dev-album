@@ -148,7 +148,8 @@ export default function Supabase() {
               code={`-- テーブルに RLS を有効化する
 alter table posts enable row level security;
 
--- ログイン済みの役割に、表の読み取りと挿入を許可する
+-- 自動で付いた許可を外してから、ログイン済みの役割に読み取りと挿入だけを許可する
+revoke all on table posts from anon, authenticated;
 grant select, insert on posts to authenticated;
 
 -- 読み取り: 自分が所有する行だけを返す
@@ -172,7 +173,7 @@ create policy "insert own posts"
               に集約されるため、クライアントを信用しすぎずに済みます。
             </p>
             <p className="text-muted-foreground mt-4 leading-relaxed">
-              PostgreSQLは、表への<code>grant</code>を先に調べ、次にポリシーで行を絞ります。<code>grant</code>が無いと、ポリシーが正しくても<code>42501</code>のエラーになります。Supabaseは新しい表へ自動で許可を付ける既定をやめる方向なので、マイグレーションに両方を書いておきます（2026年12月時点）。
+              PostgreSQLは、表への<code>grant</code>を先に調べ、次にポリシーで行を絞ります。<code>grant</code>が無いと、ポリシーが正しくても<code>42501</code>のエラーになります。Supabaseは新しい表へ自動で許可を付ける既定をやめる方向なので、マイグレーションに両方を書いておきます（2026年12月時点）。いまも自動で許可が付くプロジェクトでは、ポリシーを足しても元の許可は残るので、先に<code>revoke</code>で外します。
             </p>
 
             <InfoBox type="warning" title="RLS の有効化を忘れると素通しになる">
