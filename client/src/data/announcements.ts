@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-storybook-11",
+    date: "2026-12-29",
+    title: "StorybookのページをStorybook 11に対応",
+    description:
+      "導入の手順、Next.jsでの使い方、MSWでのAPIのモックを、Storybook 11で動く書き方に替えた。",
+    category: "update",
+    link: "/react/storybook/setup",
+  },
+  {
+    id: "2026-12-29-design-qa-vitest-addon",
+    date: "2026-12-29",
+    title: "デザインQAのCIの例を更新",
+    description:
+      "アクセシビリティの自動チェックをVitest addonで、Storyの撮影をPlaywrightで行う手順に替えた。",
+    category: "update",
+    link: "/react/cdd-flow/design-qa",
+  },
+  {
+    id: "2026-12-29-react-design-tokens-format",
+    date: "2026-12-29",
+    title: "デザイントークンの例を標準の書き方に",
+    description:
+      "$valueと$typeの形式にそろえ、Style Dictionary 5で動く実行の手順に替えた。",
+    category: "update",
+    link: "/react/cdd-flow/design-code-sync",
+  },
+  {
     id: "2026-12-29-react-setup-mise",
     date: "2026-12-29",
     title: "環境構築の手順をmiseに変更",
