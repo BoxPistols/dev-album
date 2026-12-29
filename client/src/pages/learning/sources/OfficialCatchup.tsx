@@ -164,7 +164,7 @@ git --version`}
                 },
                 {
                   label: "npm Docs: npm ls",
-                  url: "https://docs.npmjs.com/cli/v11/commands/npm-ls",
+                  url: "https://docs.npmjs.com/cli/commands/npm-ls",
                 },
                 {
                   label: "Semantic Versioning 2.0.0",

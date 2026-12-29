@@ -214,7 +214,7 @@ export default function DesignSystem() {
 
             <InfoBox type="success" title="トークンの利点">
               <p>
-                デザインツール（Figma）とコード（CSS 変数 / Tailwind config）で同じトークン名を共有すると、
+                デザインツール（Figma）とコード（CSS変数 / Tailwindの@theme）で同じトークン名を共有すると、
                 デザインと実装のズレを防げます。ダークモード対応も Alias レイヤーの値を切り替えるだけで実現できます。
               </p>
             </InfoBox>
