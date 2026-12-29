@@ -373,27 +373,27 @@ export { spacing } from './spacing';`}
               code={`{
   "color": {
     "primary": {
-      "value": "#2563eb",
-      "type": "color",
-      "description": "ブランドのメインカラー"
+      "$value": "#2563eb",
+      "$type": "color",
+      "$description": "ブランドのメインカラー"
     },
     "primary-hover": {
-      "value": "#1d4ed8",
-      "type": "color"
+      "$value": "#1d4ed8",
+      "$type": "color"
     },
     "background": {
-      "value": "#ffffff",
-      "type": "color"
+      "$value": "#ffffff",
+      "$type": "color"
     }
   },
   "spacing": {
-    "sm": { "value": "8px", "type": "spacing" },
-    "md": { "value": "16px", "type": "spacing" },
-    "lg": { "value": "24px", "type": "spacing" }
+    "sm": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": "16px", "$type": "dimension" },
+    "lg": { "$value": "24px", "$type": "dimension" }
   },
   "borderRadius": {
-    "sm": { "value": "4px", "type": "borderRadius" },
-    "md": { "value": "8px", "type": "borderRadius" }
+    "sm": { "$value": "4px", "$type": "dimension" },
+    "md": { "$value": "8px", "$type": "dimension" }
   }
 }`}
             />
@@ -401,8 +401,8 @@ export { spacing } from './spacing';`}
             <CodeBlock
               language="javascript"
               title="Style Dictionary 設定"
-              code={`// style-dictionary.config.js
-module.exports = {
+              code={`// style-dictionary.config.mjs
+export default {
   source: ['tokens/**/*.json'],
   platforms: {
     css: {
@@ -424,7 +424,7 @@ module.exports = {
   },
 };
 
-// 実行: npx style-dictionary build
+// 実行: npx style-dictionary build --config style-dictionary.config.mjs
 // → build/css/variables.css と build/js/tokens.ts が自動生成`}
             />
 
@@ -596,46 +596,43 @@ function Button<T extends ElementType = 'button'>({
 <Button as={Link} to="/about">RouterLink</Button>  {/* <Link> */}`}
             />
 
-            <h3 className="text-lg font-semibold text-foreground mt-6 mb-3">forwardRef の使い方</h3>
+            <h3 className="text-lg font-semibold text-foreground mt-6 mb-3">refの受け取り方</h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               デザインシステムのコンポーネントは、外部から ref を受け取れるようにするのがベストプラクティスです。
               ツールチップの位置計算やフォーカス管理など、ref が必要なケースは多いためです。
+              React 19では、refをほかのpropsと同じように受け取れます。
             </p>
 
             <CodeBlock
               language="tsx"
-              title="forwardRef の実装"
-              code={`import { forwardRef, ComponentPropsWithRef } from 'react';
+              title="refをpropsで受け取る実装"
+              code={`import { useEffect, useRef, type ComponentPropsWithRef } from 'react';
 
+// ComponentPropsWithRefの型には、refも含まれる
 interface InputProps extends ComponentPropsWithRef<'input'> {
   label: string;
   error?: string;
 }
 
-// forwardRef で ref を受け取れるようにする
-const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className, ...props }, ref) => {
-    return (
-      <div>
-        <label className="text-sm font-medium">{label}</label>
-        <input
-          ref={ref}             // 外部からrefを渡せる
-          className={\`input \${error ? 'input-error' : ''} \${className ?? ''}\`}
-          aria-invalid={!!error}
-          aria-describedby={error ? \`\${props.id}-error\` : undefined}
-          {...props}
-        />
-        {error && (
-          <p id={\`\${props.id}-error\`} className="text-sm text-error mt-1">
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  }
-);
-
-Input.displayName = 'Input'; // DevTools でのデバッグ用
+function Input({ label, error, className, ref, ...props }: InputProps) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <input
+        ref={ref}             // 外部からrefを渡せる
+        className={\`input \${error ? 'input-error' : ''} \${className ?? ''}\`}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? \`\${props.id}-error\` : undefined}
+        {...props}
+      />
+      {error && (
+        <p id={\`\${props.id}-error\`} className="text-sm text-error mt-1">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 // 使用例: ref でフォーカスを制御
 function LoginForm() {
@@ -646,11 +643,11 @@ function LoginForm() {
 }`}
             />
 
-            <InfoBox type="info" title="React 19 と ref">
+            <InfoBox type="info" title="React 18以前とforwardRef">
               <p>
-                React 19 では、関数コンポーネントが直接 ref を props として受け取れるようになりました。
-                forwardRef を使わずに <code>{'({ ref, ...props })'}</code> と書けます。
-                ただし、React 18 以前との互換性が必要な場合は forwardRef を使い続けてください。
+                React 18以前では、関数コンポーネントがrefを受け取るには<code>forwardRef</code>で包む必要がありました。
+                React 19では不要になり、将来のバージョンで非推奨になる予定です。
+                React 18以前にも対応するライブラリでは、<code>forwardRef</code>を使います。
               </p>
             </InfoBox>
           </section>
@@ -746,7 +743,7 @@ function LoginForm() {
               language="tsx"
               title="Button コンポーネントの実装例"
               code={`// components/Button/Button.tsx
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
 // バリアントのスタイルマッピング
@@ -764,45 +761,51 @@ const sizeStyles = {
   lg: 'h-12 px-6 text-base',
 } as const;
 
-interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
+interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: keyof typeof variantStyles;
   size?: keyof typeof sizeStyles;
   loading?: boolean;
   children: ReactNode;
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', loading, disabled, className, children, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        disabled={disabled || loading}
-        className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium',
-          'transition-colors focus-visible:outline-none focus-visible:ring-2',
-          'focus-visible:ring-primary focus-visible:ring-offset-2',
-          'disabled:pointer-events-none disabled:opacity-50',
-          variantStyles[variant],
-          sizeStyles[size],
-          className
-        )}
-        {...props}
-      >
-        {loading && (
-          <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10"
-              stroke="currentColor" strokeWidth="4" fill="none" />
-            <path className="opacity-75" fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-        )}
-        {children}
-      </button>
-    );
-  }
-);
+function Button({
+  variant = 'primary',
+  size = 'md',
+  loading,
+  disabled,
+  className,
+  children,
+  ref,
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      ref={ref}
+      disabled={disabled || loading}
+      className={cn(
+        'inline-flex items-center justify-center rounded-md font-medium',
+        'transition-colors focus-visible:outline-none focus-visible:ring-2',
+        'focus-visible:ring-primary focus-visible:ring-offset-2',
+        'disabled:pointer-events-none disabled:opacity-50',
+        variantStyles[variant],
+        sizeStyles[size],
+        className
+      )}
+      {...props}
+    >
+      {loading && (
+        <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10"
+            stroke="currentColor" strokeWidth="4" fill="none" />
+          <path className="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+      )}
+      {children}
+    </button>
+  );
+}
 
-Button.displayName = 'Button';
 export { Button, type ButtonProps };`}
             />
 
@@ -832,7 +835,7 @@ cn('px-4 py-2', condition && 'bg-blue-500', 'px-8')
             <CodeBlock
               language="tsx"
               title="Button.stories.tsx"
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -1209,7 +1212,7 @@ describe('Button', () => {
                 {
                   title: 'shadcn/ui',
                   url: 'https://ui.shadcn.com/',
-                  description: 'Radix + Tailwind ベースのコンポーネント集',
+                  description: 'Base UI（またはRadix UI）とTailwind CSSをベースにしたコンポーネント集',
                 },
               ]}
             />
