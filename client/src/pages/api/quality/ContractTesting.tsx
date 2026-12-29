@@ -12,7 +12,7 @@ import MermaidDiagram from "@/components/MermaidDiagram";
 const approaches = [
   {
     title: "スキーマベース",
-    examples: "Schemathesis、Dredd",
+    examples: "Schemathesis",
     description:
       "実際のレスポンスを OpenAPI などのスキーマに照合する。provider 側を起点に「仕様どおりの形で返しているか」を検証する。既存の OpenAPI があれば導入しやすい。",
   },
@@ -334,7 +334,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install schemathesis

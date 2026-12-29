@@ -192,7 +192,8 @@ export default config;`}
                   Storybook がどのフレームワーク・ビルドツールで動作するかを指定します。
                   React + Vite なら <code>@storybook/react-vite</code>、
                   React + Webpack なら <code>@storybook/react-webpack5</code>、
-                  Next.js なら <code>@storybook/nextjs</code> を使います。
+                  Next.jsなら<code>@storybook/nextjs-vite</code>を使います。
+                  <code>Meta</code>や<code>Preview</code>などの型も、ここで指定したパッケージから読み込みます。
                 </p>
               </div>
             </div>
@@ -239,12 +240,6 @@ const config: StorybookConfig = {
 
   // 静的ファイルのディレクトリ
   staticDirs: ['../public'],
-
-  // TypeScript の設定
-  typescript: {
-    // 既定は react-docgen。react-docgen-typescript を使う場合は明示する
-    reactDocgen: 'react-docgen-typescript',
-  },
 };
 
 export default config;`}
@@ -256,7 +251,7 @@ export default config;`}
                 Storybook 側にも同じエイリアスを設定する必要があります。
                 <code>viteFinal</code> で Vite の設定をマージするか、
                 <code>vite.config.ts</code> を自動的に読み込む設定にしましょう。
-                Storybook 8 + Vite では通常、<code>vite.config.ts</code> が自動的に読み込まれます。
+                <code>@storybook/react-vite</code>では、<code>vite.config.ts</code>が自動的に読み込まれます。
               </p>
             </InfoBox>
           </section>
@@ -273,7 +268,7 @@ export default config;`}
               language="tsx"
               title=".storybook/preview.ts（デフォルト）"
               showLineNumbers
-              code={`import type { Preview } from '@storybook/react';
+              code={`import type { Preview } from '@storybook/react-vite';
 
 const preview: Preview = {
   parameters: {
@@ -296,9 +291,9 @@ export default preview;`}
 
             <CodeBlock
               language="tsx"
-              title=".storybook/preview.ts（実践的なカスタマイズ例）"
+              title=".storybook/preview.tsx（実践的なカスタマイズ例。JSXを書くので拡張子はtsx）"
               showLineNumbers
-              code={`import type { Preview } from '@storybook/react';
+              code={`import type { Preview } from '@storybook/react-vite';
 import React from 'react';
 
 // グローバル CSS の読み込み
@@ -358,7 +353,7 @@ const preview: Preview = {
   },
 
   // グローバルの初期値。背景色・ビューポートの初期選択もここで指定する
-  // （globalTypes の defaultValue は 9 で撤去されたため initialGlobals を使う）
+  // （globalTypesのdefaultValueはStorybook 11で読まれなくなったため、initialGlobalsを使う）
   initialGlobals: {
     locale: 'ja',
     backgrounds: { value: 'light' },
@@ -421,7 +416,8 @@ export default preview;`}
               title="Storybook の起動"
               code={`pnpm storybook
 
-# ブラウザで http://localhost:6006 が自動的に開く
+# 表示されたURL（http://localhost:6006）をブラウザで開く
+# 自動で開きたいときは、pnpm storybook --openで起動する
 # 初回起動時はオンボーディングガイドが表示される`}
             />
 
@@ -535,7 +531,7 @@ export default preview;`}
               title="サンプルの Button.stories.ts を読んでみよう"
               showLineNumbers
               code={`// src/stories/Button.stories.ts
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Button } from './Button';
 
@@ -723,8 +719,8 @@ export const Small: Story = {
               code={`# Next.js プロジェクトでも同じコマンド
 npx storybook@latest init
 
-# Storybook が Next.js を検出し、自動的に
-# @storybook/nextjs フレームワークを使用する`}
+# Next.jsを検出すると、使うフレームワークを選ぶ質問が出る
+# 推奨は、@storybook/nextjs-vite（Next.js 15以上が必要）`}
             />
 
             <div className="mt-4" />
@@ -733,7 +729,7 @@ npx storybook@latest init
               language="tsx"
               title=".storybook/main.ts（Next.js 版）"
               showLineNumbers
-              code={`import type { StorybookConfig } from '@storybook/nextjs';
+              code={`import type { StorybookConfig } from '@storybook/nextjs-vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
@@ -742,8 +738,8 @@ const config: StorybookConfig = {
   ],
   framework: {
     // React + Vite の場合: '@storybook/react-vite'
-    // Next.js の場合: '@storybook/nextjs'
-    name: '@storybook/nextjs',
+    // Next.jsの場合: '@storybook/nextjs-vite'
+    name: '@storybook/nextjs-vite',
     options: {},
   },
 };
@@ -766,7 +762,7 @@ export default config;`}
                   <tr className="border-b border-border">
                     <td className="p-3">framework</td>
                     <td className="p-3"><code>@storybook/react-vite</code></td>
-                    <td className="p-3"><code>@storybook/nextjs</code></td>
+                    <td className="p-3"><code>@storybook/nextjs-vite</code></td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3">next/image</td>
@@ -786,7 +782,7 @@ export default config;`}
                   <tr className="border-b border-border">
                     <td className="p-3">Server Components</td>
                     <td className="p-3">--</td>
-                    <td className="p-3">Storybook 8 で実験的サポート</td>
+                    <td className="p-3">実験的サポート</td>
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3">CSS Modules</td>
@@ -803,7 +799,15 @@ export default config;`}
                 Storybook はブラウザ（クライアント）で動作するため、
                 Server Components を Story にするには Client Component として扱うか、
                 データをモック化する必要があります。
-                <code>@storybook/nextjs</code> の RSC サポートは Storybook 8 で改善されつつあります。
+                <code>@storybook/nextjs-vite</code>には、<code>main.ts</code>の<code>features.experimentalRSC</code>を有効にして
+                Server Componentsを描画する実験的な機能もあります。
+              </p>
+            </InfoBox>
+
+            <InfoBox type="info" title="@storybook/nextjsを使っている場合">
+              <p>
+                webpackで動く<code>@storybook/nextjs</code>はStorybook 11で非推奨になり、12で削除される予定です。
+                <code>npx storybook automigrate nextjs-to-nextjs-vite</code>で<code>@storybook/nextjs-vite</code>へ移行できます。
               </p>
             </InfoBox>
           </section>
@@ -820,7 +824,7 @@ export default config;`}
               language="tsx"
               title="Story ファイルの型定義パターン"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MyButton } from './MyButton';
 
 // パターン1: satisfies を使う（推奨）
@@ -851,7 +855,7 @@ export const Default: Story = {
               language="tsx"
               title="パターン2: 型注釈を使う場合"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MyButton } from './MyButton';
 
 // パターン2: 型注釈を使う
@@ -873,12 +877,12 @@ export const Default: Story = {
 };`}
             />
 
-            <InfoBox type="info" title="react-docgen-typescript について">
+            <InfoBox type="info" title="Propsテーブルの型情報（docgen）について">
               <p>
-                Storybook 8 の既定の docgen は <code>react-docgen</code>（<code>@storybook/react</code> がインストールされている場合）です。
-                このページの <code>main.ts</code> のように <code>typescript.reactDocgen: 'react-docgen-typescript'</code> を明示すると、
-                <code>react-docgen-typescript</code> が TypeScript のインターフェースから Props テーブルを生成します。
-                どちらの場合も Props に JSDoc コメントをつけておくと、Docs ページの説明文として表示されます。
+                Storybook 11は、TypeScriptの型からPropsテーブルを生成します（<code>features.docgenServer</code>。既定で有効）。
+                プロジェクトに<code>typescript</code>（5.9以上。7系なら7.1以上）が入っていれば、設定は不要です。
+                10以前で使われていた<code>typescript.reactDocgen</code>の指定は非推奨で、12で削除される予定です。
+                PropsにJSDocコメントをつけておくと、Docsページの説明文として表示されます。
                 <code>/** ボタンのラベル */</code> のようなコメントを積極的に書きましょう。
               </p>
             </InfoBox>
@@ -900,8 +904,8 @@ pnpm storybook
 # ポートを指定して起動
 npx storybook dev -p 6007
 
-# ブラウザを自動で開かない
-npx storybook dev --no-open
+# ブラウザを自動で開く（Storybook 11の既定は開かない）
+npx storybook dev --open
 
 # CI 用: ビルドしてから静的ファイルとして提供
 pnpm build-storybook
@@ -946,13 +950,12 @@ pnpm build-storybook
                   <code>.storybook/preview.ts</code> でグローバル CSS を import
                 </li>
                 <li>
-                  <strong>Node.js バージョン: </strong>
-                  Storybook 10 は Node.js 20.19 以上または 22.12 以上が必要（Storybook 9 は 20 以上）
+                  <strong>Node.jsなどのバージョン: </strong>
+                  Storybook 11はNode.js 22.12以上が必要（TypeScriptは5.9以上、Viteは6.3以上）
                 </li>
                 <li>
                   <strong>キャッシュの問題: </strong>
-                  <code>npx storybook@latest upgrade --force</code> または
-                  <code>node_modules/.cache/storybook</code> を削除
+                  <code>node_modules/.cache/storybook</code>を削除して起動し直す
                 </li>
               </ul>
             </InfoBox>
@@ -985,7 +988,7 @@ echo "storybook-static" >> .gitignore`}
                 <li>設定ファイルは <code>.storybook/main.ts</code> と <code>preview.ts</code> の2つ</li>
                 <li><code>main.ts</code> で Story の場所・アドオン・フレームワークを設定</li>
                 <li><code>preview.ts</code> でグローバルなデコレーター・パラメータを設定</li>
-                <li>Next.js では <code>@storybook/nextjs</code> フレームワークが使われる</li>
+                <li>Next.jsでは<code>@storybook/nextjs-vite</code>フレームワークを使う</li>
                 <li>静的ビルドでチームに共有でき、Chromatic でホスティングもできる</li>
                 <li>次のステップでは、自分のコンポーネントに Story を書く方法を学びます</li>
               </ul>

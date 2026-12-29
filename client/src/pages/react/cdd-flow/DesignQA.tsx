@@ -179,7 +179,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -406,7 +406,39 @@ const preview: Preview = {
               上でも視覚的な確認を行いたい場合は、 GitHub Actions
               でスクリーンショットを撮影して PR
               コメントに添付する方法もあります。
+              ここでは、ビルドしたStorybookの各StoryをPlaywrightで撮影します。
             </p>
+
+            <CodeBlock
+              language="bash"
+              title="撮影に使うパッケージのインストール"
+              code={`npm install --save-dev playwright http-server wait-on`}
+            />
+
+            <CodeBlock
+              language="js"
+              title="scripts/capture-stories.mjs - 全Storyの撮影"
+              code={`import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+// ビルドしたStorybookのindex.jsonに、Storyの一覧が入っている
+const { entries } = JSON.parse(
+  await readFile('storybook-static/index.json', 'utf8')
+);
+const stories = Object.values(entries).filter((entry) => entry.type === 'story');
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+for (const { id } of stories) {
+  await page.goto(\`http://localhost:6006/iframe.html?id=\${id}&viewMode=story\`);
+  // Storyが表示されると、bodyにsb-show-mainクラスが付く
+  await page.locator('body.sb-show-main').waitFor();
+  await page.screenshot({ path: \`__screenshots__/\${id}.png\` });
+}
+
+await browser.close();`}
+            />
 
             <CodeBlock
               language="yaml"
@@ -420,13 +452,16 @@ on:
 jobs:
   screenshot:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write  # PRへのコメントに必要
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -436,16 +471,20 @@ jobs:
         run: npm run build-storybook
 
       - name: Capture screenshots
-        run: npx storycap --serverCmd "npx http-server storybook-static -p 6006" http://localhost:6006
+        run: |
+          npx playwright install --with-deps chromium
+          npx http-server storybook-static -p 6006 --silent &
+          npx wait-on http://localhost:6006
+          node scripts/capture-stories.mjs
 
       - name: Upload screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: __screenshots__/
 
       - name: Comment on PR
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: screenshots
           message: |
@@ -553,39 +592,33 @@ export default config;`}
               CI での a11y チェック
             </h3>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              Storybook のテストランナーと a11y addon を組み合わせると、 CI
-              でアクセシビリティ違反を自動検出して PR をブロックできます。
+              Vitest addonとa11y addonを組み合わせると、各Storyがブラウザで描画されたあとにaxe-coreのチェックが走り、
+              CIでアクセシビリティ違反を自動検出してPRをブロックできます。
             </p>
 
             <CodeBlock
               language="bash"
-              title="テストランナーのインストール"
-              code={`npm install --save-dev @storybook/test-runner axe-playwright`}
+              title="Vitest addonの導入"
+              code={`npx storybook add @storybook/addon-vitest`}
             />
 
             <CodeBlock
               language="tsx"
-              title=".storybook/test-runner.ts"
-              code={`import type { TestRunnerConfig } from '@storybook/test-runner';
-import { injectAxe, checkA11y } from 'axe-playwright';
+              title=".storybook/preview.ts"
+              code={`import type { Preview } from '@storybook/react-vite';
 
-const config: TestRunnerConfig = {
-  async preVisit(page) {
-    // 各 Story の表示前に axe-core を注入
-    await injectAxe(page);
-  },
-  async postVisit(page) {
-    // Story の表示後に a11y チェックを実行
-    await checkA11y(page, '#storybook-root', {
-      detailedReport: true,
-      detailedReportOptions: {
-        html: true,
-      },
-    });
+const preview: Preview = {
+  parameters: {
+    a11y: {
+      // 'error': 違反があればテストを失敗させる
+      // 'todo': StorybookのUIに警告だけを出す
+      // 'off': チェックしない
+      test: 'error',
+    },
   },
 };
 
-export default config;`}
+export default preview;`}
             />
 
             <CodeBlock
@@ -606,7 +639,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -615,23 +648,17 @@ jobs:
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Build Storybook
-        run: npm run build-storybook
-
       - name: Run a11y tests
-        run: |
-          npx concurrently -k -s first -n "SB,TEST" \\
-            "npx http-server storybook-static -p 6006 --silent" \\
-            "npx wait-on http://localhost:6006 && npm run test-storybook"`}
+        run: npx vitest run --project=storybook`}
             />
 
             <InfoBox type="warning" title="a11y 違反の優先度">
               <p>
                 axe-core は違反を「critical」「serious」「moderate」「minor」の
                 4 段階で分類します。
-                すべての違反を一度に修正するのは現実的ではないため、 まず
-                critical と serious を PR ブロック対象にし、 moderate
-                以下は警告として段階的に対応する運用を推奨します。
+                すべての違反を一度に修正するのは現実的ではないため、criticalとseriousから直します。
+                修正が残っているコンポーネントだけ<code>{"a11y: { test: 'todo' }"}</code>
+                にしておくと、ほかのコンポーネントの違反でPRをブロックしながら段階的に対応できます。
               </p>
             </InfoBox>
 
@@ -683,17 +710,17 @@ jobs:
 
           {/* Quiz 2 */}
           <Quiz
-            question="Storybook の a11y addon と CI を連携する際、axe-playwright の checkA11y はどのタイミングで実行しますか？"
+            question="Vitest addonでStorybookのテストをCIで動かすとき、a11yの違反でテストを失敗させる設定はどれですか？"
             options={[
-              { label: "Storybook のビルド前（preVisit）" },
+              { label: "parameters.a11y.testを'off'にする" },
               {
-                label: "Storybook の各 Story が表示された後（postVisit）",
+                label: "parameters.a11y.testを'error'にする",
                 correct: true,
               },
-              { label: "GitHub Actions のワークフローの最初のステップ" },
-              { label: "npm install の直後" },
+              { label: "parameters.a11y.testを'todo'にする" },
+              { label: "@storybook/addon-a11yをaddonsに加えるだけでよい" },
             ]}
-            explanation="axe-core による a11y チェックは、Story がレンダリングされた後に実行する必要があります。test-runner の postVisit フックで checkA11y を呼び出すことで、各 Story の表示完了後にアクセシビリティを検証します。preVisit では axe-core の注入（injectAxe）を行います。"
+            explanation="'error'にすると、a11yの違反があるStoryのテストが失敗し、CIも失敗します。'todo'はStorybookのUIに警告を出すだけでCIは失敗させず、'off'は自動のチェックを行いません。アドオンを加えるとAccessibilityタブで違反を確認できますが、CIを失敗させるには'error'の指定が必要です。"
           />
 
           {/* 参考リンク */}
@@ -717,10 +744,10 @@ jobs:
                 description: "axe-core が検出するルールの全一覧と説明。",
               },
               {
-                title: "Storybook Test RunnerからVitestアドオンへの移行ガイド",
+                title: "Storybook Test RunnerからVitest addonへの移行ガイド",
                 url: "https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide",
                 description:
-                  "テストランナーの公式ドキュメントの移設先。Vitestアドオンへ移る手順。",
+                  "Storybook 10以前のtest-runnerを使っている場合に、Vitest addonへ移る手順。",
               },
             ]}
           />

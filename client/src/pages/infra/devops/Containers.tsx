@@ -261,7 +261,7 @@ RUN npm run build
 
 # runtime ステージ: 成果物だけを軽量イメージへ
 FROM nginx:alpine AS runtime
-// build ステージの /app/dist だけをコピーする
+# buildステージの/app/distだけをコピーする
 COPY ___ /app/dist /usr/share/nginx/html
 EXPOSE 80
 ___ ["nginx", "-g", "daemon off;"]`}

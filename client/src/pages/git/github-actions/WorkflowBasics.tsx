@@ -111,7 +111,7 @@ jobs:
       - name: Node をセットアップ
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: 依存をインストール
@@ -272,7 +272,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: Install
         ___: npm ci
       - name: Lint
@@ -286,7 +286,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: Install
         run: npm ci
       - name: Lint

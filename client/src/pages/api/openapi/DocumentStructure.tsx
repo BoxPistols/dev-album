@@ -246,9 +246,8 @@ export default function DocumentStructure() {
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               <code>parameters</code> の各要素は <code>in</code> で
-              「リクエストのどの場所に値を渡すか」を宣言します。取れる値は 4
-              種類です。<code>name</code> と <code>in</code> の組み合わせで 1
-              つのパラメータが一意に決まり、<code>schema</code> で型を、
+              「リクエストのどの場所に値を渡すか」を宣言します。3.1で取れる値は4種類です（3.2では
+              <code>querystring</code>が加わりました）。<code>name</code>と<code>in</code>の組み合わせで1つのパラメータが一意に決まり、<code>schema</code> で型を、
               <code>required</code> で必須かどうかを定義します。
             </p>
 
@@ -344,9 +343,9 @@ export default function DocumentStructure() {
               </div>
             </div>
 
-            <InfoBox type="info" title="description は省略できない">
+            <InfoBox type="info" title="3.1ではdescriptionを省略できない">
               各レスポンスの <code>description</code>{" "}
-              は仕様上の必須フィールドです。
+              は、3.1の仕様で必須のフィールドです（3.2では任意になりました）。
               「成功」「リクエストが不正」など、そのステータスが何を意味するかを
               人間向けに一言書きます。空にするとドキュメントの検証で弾かれます。
             </InfoBox>
@@ -518,7 +517,7 @@ components:
                 { label: "header" },
                 { label: "cookie" },
               ]}
-              explanation="?page=2 のようなクエリ文字列の値は in: query で宣言します。URL パステンプレートの {id} は path、リクエストヘッダーは header、Cookie 値は cookie です。in は path / query / header / cookie の 4 種類です。"
+              explanation="?page=2のようなクエリ文字列の値はin: queryで宣言します。URLパステンプレートの{id}はpath、リクエストヘッダーはheader、Cookie値はcookieです。3.1のinはpath / query / header / cookieの4種類です。"
             />
           </section>
 

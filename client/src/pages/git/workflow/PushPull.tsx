@@ -149,7 +149,7 @@ export default function PushPull() {
               />
 
               <p className="text-muted-foreground mt-4">
-                「origin」は GitHub 上のリモートリポジトリを指し、「main」はブランチ名です。
+                「origin」はGitHub上のリモートリポジトリを指し、「main」はブランチ名です。手元で「git init」して始めたリポジトリでは、設定によってブランチ名が「master」のことがあります。「git branch」で確かめられます。
               </p>
 
               <InfoBox type="info">

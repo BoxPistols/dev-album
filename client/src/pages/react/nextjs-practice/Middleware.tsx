@@ -21,7 +21,7 @@ export default function Middleware() {
           認証チェック、リダイレクト、ヘッダー操作など、実務で必須のパターンを理解しましょう。
         </p>
 
-        <WhyNowBox tags={['middleware.ts', '認証', 'リダイレクト', 'NextResponse', 'matcher']}>
+        <WhyNowBox tags={['proxy.ts', '認証', 'リダイレクト', 'NextResponse', 'matcher']}>
           <p>
             ミドルウェアは、ユーザーのリクエストがページに到達する前に実行される「門番」のような機能です。
             ログインしていないユーザーをログインページに誘導したり、特定の条件でリダイレクトしたり、
@@ -33,7 +33,7 @@ export default function Middleware() {
           <h2 className="text-2xl font-bold text-foreground mb-4">ページより先に、通り道を決める</h2>
           <p className="text-foreground/80 mb-4 leading-relaxed">
             ログインしているかどうかをCookieで見分け、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">/dashboard</code>に来た人の行き先を変えます。
-            この機能は、Next.js 16で<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code>から<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>に名前が変わりました。枠の中は新しい名前の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy.ts</code>、本文のコードは15までの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code>です。
+            この機能は、Next.js 16で<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code>から<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>に名前が変わりました。このページでは、機能をミドルウェアと呼び、ファイルと関数は新しい名前の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>で書きます。15までは、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code>に<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code>という関数を書いていました。
           </p>
           <NextPlayground sample={PROXY_GUARD} />
         </section>
@@ -44,16 +44,16 @@ export default function Middleware() {
             <h2 className="text-2xl font-bold text-foreground mb-4">ミドルウェアの基本</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
               ミドルウェアは、プロジェクトのルートに
-              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code> ファイルを配置して定義します。
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy.ts</code>を置いて定義します。
               すべてのリクエストに対して実行され、レスポンスを返す前に処理を挟むことができます。
             </p>
 
             <CodeBlock
-              code={`// middleware.ts（プロジェクトのルート or src/ 直下に配置）
+              code={`// proxy.ts（プロジェクトのルートかsrc/の直下に置く）
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // リクエストの情報を確認
   console.log('リクエスト URL:', request.url);
   console.log('メソッド:', request.method);
@@ -71,7 +71,7 @@ export const config = {
   ],
 };`}
               language="tsx"
-              title="middleware.ts の基本構造"
+              title="proxy.tsの基本構造"
             />
 
             <CodeBlock
@@ -81,25 +81,22 @@ my-app/
 │   ├── app/
 │   │   ├── layout.tsx
 │   │   └── page.tsx
-│   └── middleware.ts    ← ここ（src を使う場合）
-├── middleware.ts         ← または ここ（src を使わない場合）
+│   └── proxy.ts         ← ここ（srcを使う場合）
+├── proxy.ts              ← またはここ（srcを使わない場合）
 ├── next.config.ts
 └── package.json
 
-// 注意: middleware.ts はプロジェクト内に1つだけ
+// 注意: proxy.tsはプロジェクト内に1つだけ
 // app/ ディレクトリの中ではなく、その上の階層に配置する`}
               language="plaintext"
-              title="middleware.ts の配置場所"
+              title="proxy.tsの配置場所"
             />
 
-            <InfoBox type="warning" title="実行環境はバージョンで変わる">
+            <InfoBox type="warning" title="ランタイムはNode.jsで固定">
               <p>
-                Edge Runtime 固定だったのは Next.js 15.2 より前です。15.2 で Node.js ランタイムが experimental として選べるようになり、15.5 で stable になりました。
-                さらに 16.0 で <code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware</code> は非推奨となり
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code> に改称され、既定が Node.js ランタイムになっています
-                （移行は <code className="text-sm bg-muted px-1.5 py-0.5 rounded">npx @next/codemod@canary middleware-to-proxy .</code>）。
-                Edge Runtime を選ぶ場合は Node.js のすべての API が使えるわけではなく、ファイルシステムアクセスや一部の Node.js モジュールは対象外です。
-                Web 標準の API（fetch、Response、URL など）は使用可能です。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">proxy</code>はNode.jsランタイムで動き、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">runtime</code>の設定を書くとエラーになります。
+                Edge Runtimeを使い続けるには、非推奨の<code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code>を残しますが、Edge Runtime自体も非推奨です。Edge Runtimeで使えるのはfetchなどのWeb標準のAPIが中心で、ファイルの読み書きのようなNode.jsのAPIは対象外です。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">middleware.ts</code>からの移行は、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">npx @next/codemod@canary middleware-to-proxy .</code>でまとめて行えます。
               </p>
             </InfoBox>
           </section>
@@ -132,8 +129,8 @@ export const config = {
   ],
 };
 
-// パターン 4: middleware 内で条件分岐（matcher を使わない場合）
-export function middleware(request: NextRequest) {
+// パターン4: proxyの中で条件分岐（matcherを使わない場合）
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 静的ファイルをスキップ
@@ -181,7 +178,7 @@ import type { NextRequest } from 'next/server';
 // 他のホスティングではプロバイダが付与するヘッダを読む
 import { geolocation } from '@vercel/functions';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // リダイレクト: URL が変わる（ブラウザのアドレスバーも変わる）
@@ -241,26 +238,24 @@ export function middleware(request: NextRequest) {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">認証パターン</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              ミドルウェアの最も重要な用途の一つが認証チェックです。
+              ミドルウェアの代表的な用途の一つが、入口での認証チェックです。
               ログインしていないユーザーを保護されたページからリダイレクトする実装を見てみましょう。
             </p>
 
             <CodeBlock
-              code={`// middleware.ts - JWT トークンベースの認証
+              code={`// proxy.ts - Cookieの有無を見る、入口の認証チェック
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // 保護するパスのリスト
 const protectedPaths = ['/dashboard', '/settings', '/profile'];
 
-// 認証不要のパス（ログインページなど）
-const authPaths = ['/login', '/register', '/forgot-password'];
-
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Cookie からセッショントークンを取得
   const token = request.cookies.get('session-token')?.value;
+  // 有無だけを見ている。中身が正しいかは、データを読む側で確かめる
   const isAuthenticated = !!token;
 
   // 保護されたページへのアクセス
@@ -275,18 +270,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // ログイン済みユーザーがログインページにアクセス
-  const isAuthPath = authPaths.some(
-    (path) => pathname === path || pathname.startsWith(path + '/')
-  );
-
-  if (isAuthPath && isAuthenticated) {
-    // ダッシュボードにリダイレクト
-    return NextResponse.redirect(
-      new URL('/dashboard', request.url)
-    );
-  }
-
   return NextResponse.next();
 }
 
@@ -295,9 +278,6 @@ export const config = {
     '/dashboard/:path*',
     '/settings/:path*',
     '/profile/:path*',
-    '/login',
-    '/register',
-    '/forgot-password',
   ],
 };`}
               language="tsx"
@@ -305,10 +285,16 @@ export const config = {
               showLineNumbers
             />
 
+            <p className="text-foreground/80 my-4 leading-relaxed">
+              「ログイン済みの人が<code className="text-sm bg-muted px-1.5 py-0.5 rounded">/login</code>を開いたらダッシュボードへ送る」という処理は、ここには入れていません。
+              Cookieの有無だけで送り返すと、期限切れのCookieが残っている人は、ダッシュボードとログイン画面の間を往復し続けます。
+              この処理は、ログイン画面の側で、セッションが有効だと確かめてから行います。
+            </p>
+
             <CodeBlock
-              code={`// NextAuth.js (Auth.js) を使う場合はもっとシンプル
-// middleware.ts
-export { default } from 'next-auth/middleware';
+              code={`// NextAuth.js v4を使う場合はもっとシンプル
+// proxy.ts
+export { default as proxy } from 'next-auth/middleware';
 
 export const config = {
   matcher: ['/dashboard/:path*', '/settings/:path*'],
@@ -317,10 +303,11 @@ export const config = {
 // → NextAuth が自動的に認証チェックとリダイレクトを行う
 
 // カスタマイズする場合
+import { NextResponse } from 'next/server';
 import { withAuth } from 'next-auth/middleware';
 
 export default withAuth(
-  function middleware(request) {
+  function proxy(request) {
     // 追加のロジック
     const { pathname } = request.nextUrl;
     const role = request.nextauth.token?.role;
@@ -337,15 +324,20 @@ export default withAuth(
       authorized: ({ token }) => !!token,
     },
   }
-);`}
+);
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/settings/:path*', '/admin/:path*'],
+};`}
               language="tsx"
-              title="NextAuth.js との連携"
+              title="NextAuth.js v4との連携"
             />
 
-            <InfoBox type="success" title="ミドルウェア認証のメリット">
+            <InfoBox type="success" title="入口のチェックと、データの側の確認">
               <p>
-                ミドルウェアで認証チェックを行うと、保護されたページのコンポーネントが実行される前にリダイレクトできます。
-                各ページに認証チェックのコードを書く必要がなく、一箇所で管理できるのが大きなメリットです。
+                ミドルウェアで確かめると、保護されたページのコンポーネントが実行される前にリダイレクトできます。
+                ただし、ここは入口の簡易チェックです。セッションが有効か、その人に見せてよいデータかは、
+                データを読むServer Component・Server Action・Route Handlerの側でも確かめます。
               </p>
             </InfoBox>
           </section>
@@ -366,7 +358,7 @@ export default withAuth(
               code={`import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // リクエストヘッダーを追加（Server Componentで読める）
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-pathname', request.nextUrl.pathname);
@@ -423,11 +415,11 @@ export function middleware(request: NextRequest) {
             </p>
 
             <CodeBlock
-              code={`// middleware.ts - 実践的な構成
+              code={`// proxy.ts - 実践的な構成
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const response = NextResponse.next();
 
@@ -491,7 +483,7 @@ export const config = {
                 <ul className="space-y-2 text-sm text-foreground/80">
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">&#9679;</span>
-                    <span>認証チェックとリダイレクト</span>
+                    <span>入口での認証チェックとリダイレクト</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">&#9679;</span>
@@ -516,7 +508,7 @@ export const config = {
                 <ul className="space-y-2 text-sm text-foreground/80">
                   <li className="flex items-start gap-2">
                     <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
-                    <span>Edge Runtime を選んだ場合は API の制約がある</span>
+                    <span>ランタイムはNode.jsで固定され、runtimeの設定は書けない</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
@@ -532,7 +524,7 @@ export const config = {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-amber-700 mt-1 dark:text-amber-400">&#9679;</span>
-                    <span>Edge Runtime での DB アクセスは HTTP ベースのドライバに限られる（公式は middleware での直接の DB 操作を推奨していない）</span>
+                    <span>セッションと権限の確認は、データを読む側でも行う</span>
                   </li>
                 </ul>
               </div>
@@ -572,14 +564,14 @@ export const config = {
             <ReferenceLinks
               links={[
                 {
-                  title: 'Middleware - Next.js',
+                  title: 'Proxy（旧Middleware） - Next.js',
                   url: 'https://nextjs.org/docs/app/api-reference/file-conventions/proxy',
                   description: 'ミドルウェアの設定と使い方',
                 },
                 {
                   title: 'Edge Runtime - Next.js',
                   url: 'https://nextjs.org/docs/app/api-reference/edge',
-                  description: 'Edge Runtime の制約と利点',
+                  description: 'middleware.tsを残す場合に使うEdge RuntimeのAPIと制約',
                 },
               ]}
             />

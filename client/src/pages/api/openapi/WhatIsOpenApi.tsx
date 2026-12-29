@@ -193,7 +193,7 @@ export default function WhatIsOpenApi() {
           {/* バージョン */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              バージョン: 3.0 系と 3.1
+              バージョン: 3.0系・3.1系・3.2系
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               現在広く使われているのは 3.0 系と 3.1
@@ -202,6 +202,11 @@ export default function WhatIsOpenApi() {
               JSON Schema の Draft 2020-12
               と完全互換になりました。これにより、JSON Schema の表現をそのまま
               OpenAPI のスキーマとして使えるようになっています。
+            </p>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              2026年12月時点の最新は、2025年9月に公開された3.2.0です。
+              一方、この講座で使うPrismとopenapi-typescriptは、READMEで対応を3.1までとしています。
+              そのため、この講座では3.1を基準にします。
             </p>
 
             <div className="rounded-xl border border-border bg-card p-5 mb-6 overflow-x-auto">
@@ -227,7 +232,7 @@ export default function WhatIsOpenApi() {
                     </td>
                     <td className="py-2">3.1 に未対応のツールでも読める</td>
                   </tr>
-                  <tr>
+                  <tr className="border-b border-border">
                     <td className="py-2 pr-4 font-medium text-foreground">
                       3.1.x
                     </td>
@@ -236,6 +241,17 @@ export default function WhatIsOpenApi() {
                     </td>
                     <td className="py-2">
                       スキーマ資産を共有しやすい。新規はこちら推奨
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium text-foreground">
+                      3.2.x
+                    </td>
+                    <td className="py-2 pr-4">
+                      3.1と同じくJSON Schema 2020-12がベース
+                    </td>
+                    <td className="py-2">
+                      ストリーミングの応答などを書ける。使うツールの対応を確かめてから選ぶ
                     </td>
                   </tr>
                 </tbody>
@@ -260,10 +276,11 @@ export default function WhatIsOpenApi() {
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               OpenAPI ドキュメントには、必須のトップレベル項目があります。
-              バージョンを示す <code>openapi</code>、API のメタ情報を書く{" "}
-              <code>info</code>、 そしてエンドポイントを定義する{" "}
-              <code>paths</code> です。 下は「ユーザーを 1
-              件取得する」だけを定義した最小例です。
+              バージョンを示す<code>openapi</code>と、APIのメタ情報を書く
+              <code>info</code>です。エンドポイントを定義する
+              <code>paths</code>は3.0では必須で、3.1では<code>paths</code>・
+              <code>components</code>・<code>webhooks</code>
+              のどれか1つがあれば足ります。下は「ユーザーを1件取得する」だけを定義した最小例です。
             </p>
 
             <CodeBlock

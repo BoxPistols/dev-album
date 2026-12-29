@@ -359,6 +359,14 @@ export default function DesignCodeSync() {
 }`}
             />
 
+            <p className="text-foreground/80 mb-4 leading-relaxed">
+              Design Tokensの標準は、2025年10月に最初の安定したバージョン（2025.10）が公開されました。標準では寸法を
+              <code>{'{ "value": 8, "unit": "px" }'}</code>
+              、色を<code>colorSpace</code>と<code>components</code>
+              を持つオブジェクトで書きます。上の例のような文字列の値も、Style
+              Dictionary 5はそのまま変換できます。
+            </p>
+
             <InfoBox type="warning" title="Tokens Studio の GitHub 連携設定">
               <p>
                 GitHub リポジトリとの直接連携（Git sync provider）は有料ライセンス限定ではなく、
@@ -449,7 +457,7 @@ await sd.buildAllPlatforms();`}
             <p className="text-foreground/80 mb-4 leading-relaxed">
               上記の設定で{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
-                pnpm style-dictionary build
+                node style-dictionary.config.mjs
               </code>{" "}
               を実行すると、 以下のようなファイルが生成されます。
             </p>
@@ -533,14 +541,14 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
 
       # Style Dictionary でトークンをビルド
       - name: Build design tokens
-        run: pnpm style-dictionary build
+        run: node style-dictionary.config.mjs
 
       # 変更がある場合のみ PR を作成
       - name: Check for changes
@@ -550,7 +558,7 @@ jobs:
 
       - name: Create Pull Request
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           token: \${{ secrets.GITHUB_TOKEN }}
           commit-message: 'design tokens: Figma の変更を反映'
@@ -905,14 +913,14 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
 
       # Style Dictionary でビルド
       - name: Build design tokens
-        run: pnpm style-dictionary build
+        run: node style-dictionary.config.mjs
 
       # 差分チェック
       - name: Check for changes
@@ -924,7 +932,7 @@ jobs:
       - name: Create Pull Request
         id: create-pr
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           token: \${{ secrets.GITHUB_TOKEN }}
           commit-message: 'design tokens: Figma の変更を反映'
@@ -943,6 +951,9 @@ jobs:
     needs: build-and-pr
     if: needs.build-and-pr.outputs.has-changes == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write  # PRへのコメントに必要
 
     steps:
       - uses: actions/checkout@v7
@@ -956,7 +967,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
@@ -978,7 +989,7 @@ jobs:
       # テスト結果を PR にコメント
       - name: Comment on PR
         if: needs.build-and-pr.outputs.pr-number
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const prNumber = \${{ needs.build-and-pr.outputs.pr-number }};
@@ -1013,17 +1024,18 @@ jobs:
               title="package.json - scripts 抜粋"
               code={`{
   "scripts": {
-    "tokens:build": "style-dictionary build",
+    "tokens:build": "node style-dictionary.config.mjs",
     "tokens:watch": "nodemon --watch tokens/ --ext json --exec 'pnpm tokens:build'",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "chromatic": "chromatic --project-token=$CHROMATIC_PROJECT_TOKEN"
   },
   "devDependencies": {
-    "style-dictionary": "^4.0.0",
+    "style-dictionary": "^5.8.1",
     "nodemon": "^3.1.0",
-    "@storybook/react-vite": "^8.4.0",
-    "chromatic": "^11.0.0"
+    "storybook": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
+    "chromatic": "^19.0.3"
   }
 }`}
             />
@@ -1308,9 +1320,9 @@ await Promise.all([
               },
               {
                 title: "Design Tokens W3C Community Group",
-                url: "https://www.designtokens.org/tr/drafts/format/",
+                url: "https://www.designtokens.org/TR/2025.10/format/",
                 description:
-                  "Design Tokens の標準フォーマット仕様。$value、$type などのプロパティ名の仕様を定義。",
+                  "Design Tokensの標準フォーマット仕様（バージョン2025.10）。$value、$typeなどのプロパティ名を定義。",
               },
               {
                 title: "Figma Variables - 公式ドキュメント",

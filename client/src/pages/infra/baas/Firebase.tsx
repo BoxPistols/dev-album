@@ -131,7 +131,8 @@ export default function Firebase() {
               Firestore と Realtime Database（NoSQL ドキュメント）
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              Firebase には DB が二種類あります。新しめの
+              FirebaseにはNoSQLのDBが二種類あります（ほかに、PostgreSQLを使うSQL
+              Connectもあります）。新しめの
               <strong>Cloud Firestore</strong>
               は、コレクションの中にドキュメントを置く ドキュメント指向の NoSQL
               です。クエリやスケールに優れ、多くの新規アプリの第一候補になります。

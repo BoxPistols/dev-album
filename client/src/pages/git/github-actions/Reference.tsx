@@ -75,7 +75,7 @@ export default function Reference() {
             GitHub Actions リファレンス（パラメータ一覧）
           </h1>
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed font-medium">
-            ここまでの5ページで扱ったトリガー・コンテキスト・アクション・権限・
+            この編で扱ったトリガー・コンテキスト・アクション・権限・
             ランナーを、日常的に引ける早見表としてまとめます。書きながら都度
             検索する代わりに、このページをブックマークして参照してください。
           </p>
@@ -127,7 +127,7 @@ export default function Reference() {
                   "他のワークフローから呼び出される「部品」として定義",
                   "—",
                 ],
-                ["schedule", "cron 式で定期実行。時刻は常に UTC", "—"],
+                ["schedule", "cron式で定期実行。時刻は既定でUTC。timezoneで変えられる", "—"],
                 [
                   "issues",
                   "Issue の opened/labeled 等で起動。自動アサイン等に使う",
@@ -284,16 +284,16 @@ export default function Reference() {
                   "Node.js のセットアップ。cache: npm で依存キャッシュも兼ねる",
                 ],
                 [
-                  "actions/cache@v4",
+                  "actions/cache@v6",
                   "任意のパスを自前でキャッシュ（setup-node で足りない場合）",
                 ],
                 [
-                  "actions/upload-artifact@v4 / download-artifact@v4",
+                  "actions/upload-artifact@v7 / download-artifact@v8",
                   "ジョブ間・実行間で成果物を受け渡す",
                 ],
-                ["actions/labeler@v5", "変更パスに応じてラベルを自動付与"],
+                ["actions/labeler@v7", "変更パスに応じてラベルを自動付与"],
                 [
-                  "actions/stale@v9",
+                  "actions/stale@v11",
                   "放置された Issue / PR にラベル付け・自動クローズ",
                 ],
                 [
@@ -301,15 +301,15 @@ export default function Reference() {
                   "Issue / PR を GitHub Projects へ自動追加（v1 系は @v1.0.2 のようにパッチ版まで指定する。@v1 という浮動タグは存在しない）",
                 ],
                 [
-                  "dependabot/fetch-metadata@v2",
+                  "dependabot/fetch-metadata@v3",
                   "Dependabot PR の更新種別（patch/minor/major）を取得",
                 ],
                 [
-                  "actions/github-script@v7",
+                  "actions/github-script@v9",
                   "JS を直接書いて GitHub API を叩く（gh CLI で足りないとき）",
                 ],
                 [
-                  "aws-actions/configure-aws-credentials@v4",
+                  "aws-actions/configure-aws-credentials@v6",
                   "OIDC で AWS への一時認証情報を取得",
                 ],
               ]}
@@ -381,9 +381,13 @@ export default function Reference() {
             <CheatTable
               headers={["ラベル", "OS", "1分あたりの単価（2026-11-07時点）"]}
               rows={[
-                ["ubuntu-latest（24.04相当）", "Linux", "$0.006（2-core）"],
                 [
-                  "ubuntu-22.04 / ubuntu-24.04 / ubuntu-26.04（public preview）",
+                  "ubuntu-latest（2026年12月時点で26.04。移行中は24.04のこともある）",
+                  "Linux",
+                  "$0.006（2-core）",
+                ],
+                [
+                  "ubuntu-22.04 / ubuntu-24.04 / ubuntu-26.04",
                   "Linux（バージョン固定）",
                   "$0.006（2-core）",
                 ],
@@ -463,7 +467,7 @@ export default function Reference() {
       - run: npm ci && npm test
       - name: 失敗時にログを保存
         if: ___()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs
           path: logs/`}
@@ -476,7 +480,7 @@ export default function Reference() {
       - run: npm ci && npm test
       - name: 失敗時にログを保存
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs
           path: logs/`}

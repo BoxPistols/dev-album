@@ -305,7 +305,7 @@ export default function ComponentDriven() {
               language="tsx"
               title="CSF3 で Story を書く例: Button コンポーネント"
               code={`// Button.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 
 // Meta: コンポーネントの基本情報
@@ -439,7 +439,7 @@ export const AllSizes: Story = {
               code={`// Step 2: まず Story を書く（この時点で Button.tsx はまだない）
 // Button.stories.tsx
 
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 // import { Button } from './Button';  // まだ存在しない
 
 // 仮の Button を使って Story の構造を先に決める
@@ -657,22 +657,22 @@ interface ButtonProps {
               code={`// tokens.json（Figma からエクスポートしたデザイントークン）
 {
   "color": {
-    "primary": { "value": "#6366F1", "type": "color" },
-    "secondary": { "value": "#64748B", "type": "color" },
-    "danger": { "value": "#EF4444", "type": "color" },
-    "background": { "value": "#FFFFFF", "type": "color" },
-    "text": { "value": "#1E293B", "type": "color" }
+    "primary": { "$value": "#6366F1", "$type": "color" },
+    "secondary": { "$value": "#64748B", "$type": "color" },
+    "danger": { "$value": "#EF4444", "$type": "color" },
+    "background": { "$value": "#FFFFFF", "$type": "color" },
+    "text": { "$value": "#1E293B", "$type": "color" }
   },
   "spacing": {
-    "xs": { "value": "4px", "type": "spacing" },
-    "sm": { "value": "8px", "type": "spacing" },
-    "md": { "value": "16px", "type": "spacing" },
-    "lg": { "value": "24px", "type": "spacing" }
+    "xs": { "$value": "4px", "$type": "dimension" },
+    "sm": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": "16px", "$type": "dimension" },
+    "lg": { "$value": "24px", "$type": "dimension" }
   },
   "radius": {
-    "sm": { "value": "4px", "type": "borderRadius" },
-    "md": { "value": "8px", "type": "borderRadius" },
-    "lg": { "value": "16px", "type": "borderRadius" }
+    "sm": { "$value": "4px", "$type": "dimension" },
+    "md": { "$value": "8px", "$type": "dimension" },
+    "lg": { "$value": "16px", "$type": "dimension" }
   }
 }`}
             />
@@ -780,7 +780,7 @@ Style Dictionary:
 Figma の Variant Property は variant（info / success / warning / error）と size（sm / md）です。
 穴埋め部分を埋めて、全VariantのStoryを定義してください。sizeは、どのStoryもmdにそろえます。`}
               preview={false}
-              initialCode={`import type { Meta, StoryObj } from '@storybook/react';
+              initialCode={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './Badge';
 
 const meta: Meta<typeof Badge> = {
@@ -806,7 +806,7 @@ export const Warning: Story = {
 export const Error: Story = {
   args: { variant: '___', size: 'md', children: 'エラー' },
 };`}
-              answer={`import type { Meta, StoryObj } from '@storybook/react';
+              answer={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './Badge';
 
 const meta: Meta<typeof Badge> = {

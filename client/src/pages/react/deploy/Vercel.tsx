@@ -76,7 +76,8 @@ export default function Vercel() {
                 月間 100GB の Fast Data Transfer と自動 HTTPS が含まれます。
                 デプロイ回数には上限があり、1 日 100 デプロイ、1 時間 100 ビルド、同時デプロイは 1 件までです。
                 また Hobby は fair use guidelines により非商用・個人利用に限られます。
-                チームで使う場合や商用利用では Pro プラン（月 $20/メンバー）が必要です。
+                チームで使う場合や商用利用ではProプランが必要です。2026年12月時点で月額$20の基本料に1人分の席と$20分の利用枠が付き、
+                デプロイできる席を増やすごとに月額$20かかります。閲覧だけの席は無料です。
               </p>
             </InfoBox>
           </section>
@@ -148,7 +149,7 @@ git add .
 git commit -m "初回コミット"
 
 # GitHub にリポジトリを作成して接続
-gh repo create my-nextjs-app --public --push
+gh repo create my-nextjs-app --public --source=. --push
 
 # これだけ！あとは Vercel のダッシュボードから操作
 
@@ -459,7 +460,7 @@ const nextConfig: NextConfig = {
       {
         source: '/old-page',
         destination: '/new-page',
-        permanent: true, // 301 リダイレクト
+        permanent: true, // 308リダイレクト
       },
     ];
   },

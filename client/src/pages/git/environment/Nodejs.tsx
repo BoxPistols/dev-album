@@ -129,7 +129,7 @@ export default function NodejsInstall() {
                 />
 
                 <p className="text-muted-foreground mt-4">
-                  実行結果に「v18.x.x」や「v20.x.x」のようにバージョン番号が表示されれば、インストール成功です。
+                  実行結果に「v26.x.x」のようにバージョン番号が表示されれば、インストール成功です（26は2026年12月時点のLTS）。
                 </p>
               </div>
             </div>
@@ -201,7 +201,7 @@ export default function NodejsInstall() {
                 />
 
                 <p className="text-muted-foreground mt-4">
-                  実行結果に「v18.x.x」や「v20.x.x」のようにバージョン番号が表示されれば、インストール成功です。
+                  実行結果に「v26.x.x」のようにバージョン番号が表示されれば、インストール成功です（26は2026年12月時点のLTS）。
                 </p>
               </div>
             </div>

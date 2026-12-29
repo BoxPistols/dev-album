@@ -342,8 +342,8 @@ export async function GET(request: Request) {
               を書くと、その関数はサーバ上でだけ実行される関数になります。
               フォームの <code>action</code> に直接渡せるため、クライアント側に
               <code>fetch</code> のハンドラを書かずに送信を組めます。送信後は
-              <code>revalidatePath</code> / <code>revalidateTag</code>{" "}
-              で再検証し、 画面を最新にします。
+              <code>revalidatePath</code>か<code>updateTag</code>
+              で再検証し、画面を最新にします。
             </p>
 
             <CodeBlock
@@ -379,11 +379,17 @@ export default function NewProductPage() {
             <p className="text-muted-foreground mt-6 leading-relaxed">
               再検証には 2 つの方法があります。パスを指定する{" "}
               <code>revalidatePath("/products")</code> と、 タグを指定する{" "}
-              <code>revalidateTag("products")</code> です。
-              後者を使うときは、取得側の <code>fetch</code> に{" "}
-              <code>{`{ next: { tags: ["products"] } }`}</code>{" "}
-              を付けてタグを結び付けておきます。 mutation
-              後に同じタグを無効化すれば、そのタグが付いた取得だけがまとめて再生成されます。
+              <code>updateTag("products")</code>です。
+              後者を使うときは、取得側の<code>fetch</code>に
+              <code>{`{ cache: "force-cache", next: { tags: ["products"] } }`}</code>
+              を付け、キャッシュする取得にタグを結び付けておきます。mutationのあとに同じタグを無効化すれば、そのタグが付いた取得だけがまとめて再生成されます。
+            </p>
+
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              <code>updateTag</code>
+              はServer Actionの中だけで使えます。Route Handlerなどでは
+              <code>revalidateTag("products", "max")</code>
+              を使います。この書き方では、次のリクエストには古い内容を返し、その裏で新しくします。
             </p>
 
             <InfoBox type="warning" title="Server Action は実質エンドポイント">
@@ -480,8 +486,8 @@ export function ProductSearch() {
                 <span className="font-bold text-foreground">
                   作成・更新・削除:
                 </span>{" "}
-                Server Action でフォームから呼び、<code>revalidatePath</code> /{" "}
-                <code>revalidateTag</code> で表示を更新する。
+                Server Actionでフォームから呼び、<code>revalidatePath</code>か
+                <code>updateTag</code>で表示を更新する。
               </li>
               <li className="rounded-lg border border-border bg-card p-4">
                 <span className="font-bold text-foreground">
@@ -550,7 +556,7 @@ export function ProductSearch() {
                   title: "Next.js Docs - Server Actions and Mutations",
                   url: "https://nextjs.org/docs/app/getting-started/mutating-data",
                   description:
-                    "'use server' によるフォーム mutation と revalidatePath / revalidateTag",
+                    "'use server'によるフォームmutationと、更新後の再検証（revalidatePathなど）",
                 },
                 {
                   title: "TanStack Query - useQuery",

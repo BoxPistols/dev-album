@@ -188,8 +188,7 @@ export default function Dora() {
               Elite 〜 Low のベンチマーク
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              DORA は調査結果をもとに、組織を Elite / High / Medium / Low の 4
-              段階に分類します。下の表は
+              DORAは2024年版の調査で、組織をElite / High / Medium / Lowの4段階に分類しました。下の表は
               <strong>Accelerate State of DevOps Report 2024（v.2024.3）</strong>
               のクラスタ分析の値です。
               年次調査ごとに区分やクラスタリングは見直されるため、
@@ -258,7 +257,8 @@ export default function Dora() {
               段階」とされても、 実測の年次レポートでは区分が 3
               つになる年もあります。
               理由は、回答データの分布に合わせてクラスタリングし直すからです。
-              数値は最新の State of DevOps レポートで確認するのが確実です。
+              2025年版は「State of AI-assisted Software Development」に改題され、チームの傾向を型に分けて見るteam profilesを載せています。
+              最新の数値は、DORAの年次レポートで確認するのが確実です。
             </InfoBox>
           </section>
 
@@ -429,7 +429,7 @@ export default function Dora() {
                   title: "DORA - Capabilities & Research",
                   url: "https://dora.dev/",
                   description:
-                    "DORA 公式。Four Keys の定義や年次 State of DevOps レポートの一次情報",
+                    "DORA公式。Four Keysの定義や年次レポートの一次情報",
                 },
                 {
                   title: "Google Cloud - Use Four Keys metrics",

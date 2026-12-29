@@ -79,7 +79,7 @@ export default config;`}
                 language="tsx"
                 title="特定のルールを無効化する例"
                 showLineNumbers
-                code={`import type { Meta, StoryObj } from '@storybook/react';
+                code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import IconButton from './IconButton';
 
 const meta: Meta<typeof IconButton> = {
@@ -185,7 +185,7 @@ export default meta;`}
               language="ts"
               title=".storybook/preview.ts - カスタムビューポートの設定"
               showLineNumbers
-              code={`import type { Preview } from '@storybook/react';
+              code={`import type { Preview } from '@storybook/react-vite';
 
 const customViewports = {
   iPhoneSE: {
@@ -280,7 +280,7 @@ export default preview;`}
                 language="tsx"
                 title="擬似状態のストーリー例"
                 showLineNumbers
-                code={`import type { Meta, StoryObj } from '@storybook/react';
+                code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import Button from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -391,7 +391,7 @@ export default create({
                 language="ts"
                 title=".storybook/manager.ts - テーマの適用"
                 showLineNumbers
-                code={`import { addons } from '@storybook/manager-api';
+                code={`import { addons } from 'storybook/manager-api';
 import customTheme from './customTheme';
 
 addons.setConfig({
@@ -522,9 +522,9 @@ const config: StorybookConfig = {
     config.resolve = config.resolve || {};
     config.resolve.alias = {
       ...config.resolve.alias,
-      '@': path.resolve(__dirname, '../src'),
-      '@components': path.resolve(__dirname, '../src/components'),
-      '@hooks': path.resolve(__dirname, '../src/hooks'),
+      '@': path.resolve(import.meta.dirname, '../src'),
+      '@components': path.resolve(import.meta.dirname, '../src/components'),
+      '@hooks': path.resolve(import.meta.dirname, '../src/hooks'),
     };
 
     // 環境変数の定義
@@ -647,12 +647,12 @@ pnpm test-storybook
               language="bash"
               title="Vitest 連携のセットアップ"
               code={`# アドオンの登録・vitest.config.ts の storybookTest プラグイン・
-# browser mode・setupFiles まで一括で設定される
+# browser modeまで一括で設定される
 npx storybook add @storybook/addon-vitest
 
 # パッケージを入れるだけでは play 関数はテストとして走らない。
-# 手で設定する場合は vitest.config.ts に storybookTest と browser の
-# project を足し、.storybook/vitest.setup.ts を setupFiles に指定する
+# 手で設定する場合はvitest.config.tsにstorybookTestとbrowserの
+# projectを足す。.storybook/previewの設定はアドオンが読み込む
 
 # 実験版から移行する場合
 # pnpm remove @storybook/experimental-addon-test`}
@@ -664,7 +664,7 @@ npx storybook add @storybook/addon-vitest
                 title="ストーリーをテストとして活用する例"
                 showLineNumbers
                 code={`// src/components/LoginForm/LoginForm.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { within, userEvent, expect } from 'storybook/test';
 import LoginForm from './LoginForm';
 
@@ -723,7 +723,8 @@ export const ValidationError: Story = {
               language="bash"
               title="MSW のセットアップ"
               code={`# インストール
-pnpm add -D msw msw-storybook-addon
+# （2026年12月時点のmsw-storybook-addon 3はmsw 2系に対応しているので、2を指定する）
+pnpm add -D msw@2 msw-storybook-addon
 
 # Service Worker ファイルを生成
 npx msw init public/ --save`}
@@ -732,17 +733,36 @@ npx msw init public/ --save`}
             <div className="mt-4">
               <CodeBlock
                 language="ts"
-                title=".storybook/preview.ts - MSW の初期化"
+                title=".storybook/main.ts - アドオンの登録"
                 showLineNumbers
-                code={`import type { Preview } from '@storybook/react';
-import { initialize, mswLoader } from 'msw-storybook-addon';
+                code={`import type { StorybookConfig } from '@storybook/react-vite';
 
-// MSW を初期化
-initialize();
+const config: StorybookConfig = {
+  stories: ['../src/**/*.stories.@(js|jsx|ts|tsx)'],
+  addons: [
+    'msw-storybook-addon',  // 追加
+  ],
+  framework: {
+    name: '@storybook/react-vite',
+    options: {},
+  },
+};
+
+export default config;`}
+              />
+            </div>
+
+            <div className="mt-4">
+              <CodeBlock
+                language="ts"
+                title=".storybook/preview.ts - MSWの初期化"
+                showLineNumbers
+                code={`import type { Preview } from '@storybook/react-vite';
+import { mswLoader } from 'msw-storybook-addon/csf3';
 
 const preview: Preview = {
-  // MSW のローダーを設定
-  loaders: [mswLoader],
+  // MSWのローダーを設定（MSWの起動もここで行われる）
+  loaders: [mswLoader()],
   parameters: {
     controls: {
       matchers: {
@@ -762,7 +782,7 @@ export default preview;`}
                 language="tsx"
                 title="API モックを使ったストーリー"
                 showLineNumbers
-                code={`import type { Meta, StoryObj } from '@storybook/react';
+                code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import UserProfile from './UserProfile';
 
@@ -988,7 +1008,7 @@ export default config;`}
                   Babel なら <code>@storybook/addon-webpack5-compiler-babel</code> を
                   <code>storybook add</code> で明示的に足します。
                   <code>@storybook/nextjs</code> は例外で、Next.js 14 以上かつ <code>.babelrc</code> が無い場合は
-                  自動で SWC を使います。Vite ビルダーは esbuild / Rollup で変換するため、この選択自体が不要です。
+                  自動でSWCを使います。Viteビルダーは変換をViteに任せるため、この選択自体が不要です。
                 </p>
               </div>
               <div className="rounded-lg border border-border p-5">
@@ -1117,7 +1137,7 @@ npx storybook doctor`}
                   {[
                     'カスタムテーマ（ブランディング）',
                     'MSW による API モック',
-                    'test-runner / Vitest 連携',
+                    'Vitest addonによるテスト',
                     'Composition（複数 Storybook 統合）',
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2">

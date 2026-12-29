@@ -140,13 +140,13 @@ const { data, status, error, refresh } = useFetch('/api/members', {
     },
     {
       id: "error",
-      text: "`members.get.ts`の`return`の上に`throw createError({ statusCode: 503 })`を足す。`error`になり、画面が替わる",
+      text: "`members.get.ts`の`return`の上に`throw createError({ status: 503 })`を足す。`error`になり、画面が替わる",
       done: ({ text }) => text.includes("失敗しました"),
       solve: [
         {
           edit: "server/api/members.get.ts",
           find: "  return",
-          to: "  throw createError({ statusCode: 503 })\n  return",
+          to: "  throw createError({ status: 503 })\n  return",
         },
         { wait: 800 },
       ],
@@ -246,8 +246,8 @@ export const serverApiSample: VueSample = {
 
   if (!body?.name) {
     throw createError({
-      statusCode: 400,
-      statusMessage: 'name is required',
+      status: 400,
+      statusText: 'name is required',
     })
   }
 
@@ -332,7 +332,7 @@ export const serverApiExercise: VueExercise = {
   const price = Number(amount)
 
   if (Number.isNaN(price)) {
-    throw ___({ statusCode: 400, statusMessage: 'amount must be a number' })
+    throw ___({ status: 400, statusText: 'amount must be a number' })
   }
 
   return { total: Math.round(price * 1.1) }
@@ -369,7 +369,7 @@ async function calculate() {
   const price = Number(amount)
 
   if (Number.isNaN(price)) {
-    throw createError({ statusCode: 400, statusMessage: 'amount must be a number' })
+    throw createError({ status: 400, statusText: 'amount must be a number' })
   }
 
   return { total: Math.round(price * 1.1) }
