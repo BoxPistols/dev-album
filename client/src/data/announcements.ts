@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-next-ppr-cache-components",
+    date: "2026-12-29",
+    title: "PPRのページをNext.js 16の書き方に",
+    description:
+      "cacheComponentsでの有効化と、paramsをSuspenseの内側で待つ書き方に直した。動的なデータを外側で待つとビルドが止まることも、クイズで確かめられる。",
+    category: "update",
+    link: "/react/nextjs-advanced/next15-ppr",
+  },
+  {
+    id: "2026-12-29-next-proxy",
+    date: "2026-12-29",
+    title: "ミドルウェアのページをproxy.tsに対応",
+    description:
+      "コード例をproxy.tsに替えた。認証は、proxyを入口のチェックとし、データを読む側でも確かめる形で説明している。",
+    category: "update",
+    link: "/react/nextjs-practice/middleware",
+  },
+  {
+    id: "2026-12-29-nuxt-get-cached-data",
+    date: "2026-12-29",
+    title: "NuxtのgetCachedDataの例を更新",
+    description:
+      "refresh()で新しい値を取り直せるように、最初の取得のときだけキャッシュを使う書き方にした。",
+    category: "fix",
+    link: "/vue/nuxt-basics/data-fetching",
+  },
+  {
     id: "2026-12-29-storybook-11",
     date: "2026-12-29",
     title: "StorybookのページをStorybook 11に対応",
