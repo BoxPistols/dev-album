@@ -274,6 +274,13 @@ X-RateLimit-Reset: 1782547680
                     <code>RateLimit-Policy</code> 系の標準化が Internet-Draft
                     として進行中。仕様は更新されうるため固定値として扱わない。
                   </p>
+                  <p className="text-muted-foreground mt-2">
+                    2026年12月時点のドラフトでは、
+                    <code>RateLimit-Policy: "default";q=100;w=60</code>
+                    で「60秒に100回まで」を、
+                    <code>RateLimit: "default";a=0;w=30</code>
+                    で「この先30秒間に使える残りは0回」を表す。
+                  </p>
                 </div>
               </div>
             </div>
