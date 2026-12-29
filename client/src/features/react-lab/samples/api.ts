@@ -307,7 +307,7 @@ export const API_POST: ReactSample = {
   files: {
     "src/main.tsx": MAIN,
     "src/App.tsx": `import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 interface Todo {
   id: number;
@@ -332,7 +332,7 @@ export default function App() {
     load();
   }, []);
 
-  const addTodo = async (event: FormEvent) => {
+  const addTodo = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     // ここで、titleをPOSTで送る
     setTitle('');
@@ -412,7 +412,7 @@ export default function App() {
   ],
   answer: {
     "src/App.tsx": `import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 interface Todo {
   id: number;
@@ -437,7 +437,7 @@ export default function App() {
     load();
   }, []);
 
-  const addTodo = async (event: FormEvent) => {
+  const addTodo = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
     try {

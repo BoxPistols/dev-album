@@ -97,7 +97,7 @@ function UncontrolledInput() {
   // useRef で DOM 要素への参照を作成
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // DOM から直接値を取得
     const value = inputRef.current?.value;
@@ -526,7 +526,7 @@ function ProfileForm() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log(formData);
   };
@@ -702,7 +702,7 @@ function ValidatedForm() {
   };
 
   // 送信時にバリデーション
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // 全フィールドを touched にする
@@ -964,7 +964,7 @@ function PracticalForm() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // バリデーション → 送信 → 状態管理
     const newErrors: Record<string, string> = {};

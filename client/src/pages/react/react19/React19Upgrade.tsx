@@ -152,10 +152,10 @@ function Greeting({ name, age = 20 }: GreetingProps) {
 }`}
             />
 
-            <h3 className="text-lg font-semibold text-foreground mt-8 mb-3">defaultProps の非推奨（関数コンポーネント）</h3>
+            <h3 className="text-lg font-semibold text-foreground mt-8 mb-3">defaultPropsの削除（関数コンポーネント）</h3>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              関数コンポーネントの <code className="text-sm bg-muted px-1.5 py-0.5 rounded">defaultProps</code> は
-              非推奨になりました。代わりにデフォルト引数（ES2015）を使用します。
+              関数コンポーネントの<code className="text-sm bg-muted px-1.5 py-0.5 rounded">defaultProps</code>は
+              削除されました。書いてあっても警告なしで無視され、省略したpropsは<code>undefined</code>になります。代わりにデフォルト引数（ES2015）を使用します。
               クラスコンポーネントの defaultProps は引き続きサポートされます。
             </p>
 
@@ -163,7 +163,7 @@ function Greeting({ name, age = 20 }: GreetingProps) {
               language="tsx"
               title="defaultProps → デフォルト引数"
               showLineNumbers
-              code={`// 旧: defaultProps（関数コンポーネントでは非推奨）
+              code={`// 旧: defaultProps（React 19の関数コンポーネントでは無視される）
 function Button({ variant, size }: ButtonProps) {
   // ...
 }
@@ -305,7 +305,7 @@ class NewFormClass extends React.Component {
                   </tr>
                   <tr>
                     <td className="border border-border px-4 py-2"><code className="text-sm bg-muted px-1 rounded">defaultProps</code>（関数）</td>
-                    <td className="border border-border px-4 py-2 text-yellow-700 font-semibold dark:text-yellow-400">非推奨</td>
+                    <td className="border border-border px-4 py-2 text-red-700 font-semibold dark:text-red-300">削除</td>
                     <td className="border border-border px-4 py-2">ES2015 デフォルト引数</td>
                   </tr>
                   <tr>
@@ -469,11 +469,12 @@ const timerRef = useRef<number | null>(null); // OK`}
               code={`// React 18: useRef(null) は RefObject（.current が readonly）
 // useRef(initialValue) は MutableRefObject
 
-// React 19: useRef の戻り値が統一された
-// useRef<T>(null) → RefObject<T | null>（.current は readonly）
-// useRef<T>(value) → RefObject<T>（.current は readonly に見えるが書き換え可能）
+// React 19: 戻り値はRefObjectに統一され、.currentは常に書き換えられる
+// useRef<T>(null) → RefObject<T | null>
+// useRef<T>(value) → RefObject<T>
+// MutableRefObjectは非推奨
 
-// DOM 要素への ref（readonly でOK）
+// DOM要素へのref（.currentはReactが設定する）
 const divRef = useRef<HTMLDivElement>(null);
 // divRef.current は HTMLDivElement | null
 
