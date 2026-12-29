@@ -23,7 +23,7 @@ export default function Next15Ppr() {
           革新的なレンダリング手法です。従来の SSR / SSG / ISR を超える、新しいレンダリング手法を確認しましょう。
         </p>
 
-        <WhyNowBox tags={['PPR', 'Partial Pre-rendering', 'Suspense', 'dynamicIO', 'Next.js 16', 'React Compiler']}>
+        <WhyNowBox tags={['PPR', 'Partial Pre-rendering', 'Suspense', 'cacheComponents', 'Next.js 16', 'React Compiler']}>
           <p>
             従来の Next.js では、ページ単位で「静的」か「動的」かを選ぶ必要がありました。
             PPR はこの制約を取り除き、ページの一部を静的に事前レンダリングしつつ、
@@ -111,11 +111,10 @@ export default function Next15Ppr() {
               </div>
             </div>
 
-            <InfoBox type="info" title="PPR は実験的機能">
+            <InfoBox type="info" title="Next.js 15までは実験的機能">
               <p>
                 PPR は Next.js 15 時点では実験的（experimental）な機能でした。当時の公式ドキュメントは
                 「It is not ready for production use.」と明記し、安定版ではなく canary チャンネルでのみ利用できるとしていました。
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code> で明示的に有効化する必要があります。
                 Next.js 16 では <code className="text-sm bg-muted px-1.5 py-0.5 rounded">experimental.ppr</code> フラグ自体が削除され、
                 トップレベルの <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents</code> に置き換わっています。
               </p>
@@ -151,9 +150,8 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ProductPage({ params }: Props) {
-  const { id } = await params;
-
+export default function ProductPage({ params }: Props) {
+  // paramsはここでawaitせず、Promiseのまま子へ渡す
   return (
     <div className="max-w-4xl mx-auto p-8">
       {/* ===== 静的シェル部分 ===== */}
@@ -165,7 +163,7 @@ export default async function ProductPage({ params }: Props) {
       {/* ===== 動的コンテンツ 1 ===== */}
       {/* Suspense の中は動的に生成される */}
       <Suspense fallback={<ProductInfoSkeleton />}>
-        <ProductInfo id={id} />
+        <ProductInfo params={params} />
       </Suspense>
 
       {/* ===== 静的シェル部分 ===== */}
@@ -173,7 +171,7 @@ export default async function ProductPage({ params }: Props) {
 
       {/* ===== 動的コンテンツ 2 ===== */}
       <Suspense fallback={<ReviewsSkeleton />}>
-        <ProductReviews productId={id} />
+        <ProductReviews params={params} />
       </Suspense>
 
       {/* ===== 静的シェル部分 ===== */}
@@ -181,7 +179,7 @@ export default async function ProductPage({ params }: Props) {
 
       {/* ===== 動的コンテンツ 3 ===== */}
       <Suspense fallback={<RecommendedSkeleton />}>
-        <RecommendedProducts productId={id} />
+        <RecommendedProducts params={params} />
       </Suspense>
     </div>
   );
@@ -231,7 +229,14 @@ function RecommendedSkeleton() {
 
 // このコンポーネントは動的データを取得するため、
 // PPR では動的コンテンツとして扱われる
-export async function ProductInfo({ id }: { id: string }) {
+export async function ProductInfo({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  // Suspenseの内側なので、ここでawaitできる
+  const { id } = await params;
+
   // 動的なデータ取得（cookies、headers を使う場合も動的になる）
   const product = await fetch(
     \`https://api.example.com/products/\${id}\`,
@@ -258,16 +263,18 @@ export async function ProductInfo({ id }: { id: string }) {
 import { cookies } from 'next/headers';
 
 export async function ProductReviews({
-  productId,
+  params,
 }: {
-  productId: string;
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
+
   // cookies() を使うと自動的に動的レンダリングになる
   const cookieStore = await cookies();
   const userId = cookieStore.get('userId')?.value;
 
   const reviews = await fetch(
-    \`https://api.example.com/products/\${productId}/reviews\`
+    \`https://api.example.com/products/\${id}/reviews\`
   ).then((res) => res.json());
 
   return (
@@ -313,8 +320,7 @@ export async function ProductReviews({
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">PPR の設定と使い方</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              PPR を使うには、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code> で
-              実験的機能として有効化し、ページ単位またはアプリ全体で適用を選択します。
+              PPRを使うには、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next.config.ts</code>に<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents: true</code>を書きます。アプリ全体で有効になり、ページごとの設定は要りません。
             </p>
 
             <CodeBlock
@@ -322,36 +328,29 @@ export async function ProductReviews({
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  experimental: {
-    // PPR を有効化（incremental モード）
-    ppr: 'incremental',
-  },
+  // PPRを含むCache Componentsを、アプリ全体で有効にする
+  cacheComponents: true,
+  // 16.3以降。公式はcacheComponentsと一緒に明示するよう案内している
+  partialPrefetching: true,
 };
 
 export default nextConfig;
 
-// 'incremental' を指定すると、ページ単位で PPR を有効にできる
-// true を指定するとアプリ全体で PPR が有効になる`}
+// Next.js 15のcanaryでは、experimental.pprと、ページごとの
+// export const experimental_ppr = trueで有効にしていた。どちらも16で削除された`}
               language="typescript"
               title="next.config.ts での PPR 有効化"
             />
 
             <CodeBlock
-              code={`// ページ単位で PPR を有効にする場合
-// app/products/[id]/page.tsx
-
-// このルートセグメントで PPR を有効化
-export const experimental_ppr = true;
-
+              code={`// app/products/[id]/page.tsx
 import { Suspense } from 'react';
 
-export default async function ProductPage({
+export default function ProductPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-
   return (
     <div>
       {/* 静的シェル */}
@@ -361,17 +360,26 @@ export default async function ProductPage({
 
       {/* 動的コンテンツ */}
       <Suspense fallback={<p>読み込み中...</p>}>
-        <ProductDetail id={id} />
+        <ProductDetail params={params} />
       </Suspense>
     </div>
   );
 }
 
-// レイアウトでも PPR を設定可能
-// app/dashboard/layout.tsx
-export const experimental_ppr = true;
+async function ProductDetail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  // paramsは、Suspenseの内側でawaitする
+  const { id } = await params;
+  const product = await getProduct(id);
 
-// このレイアウト配下の全ページで PPR が有効になる
+  return <h2>{product.name}</h2>;
+}
+
+// app/dashboard/layout.tsx
+// レイアウトの固定部分も、静的シェルに入る
 export default function DashboardLayout({
   children,
 }: {
@@ -392,17 +400,16 @@ export default function DashboardLayout({
   );
 }`}
               language="tsx"
-              title="ページ・レイアウト単位での PPR 設定"
+              title="PPRが効くページとレイアウトの書き方"
               showLineNumbers
             />
 
-            <InfoBox type="warning" title="動的関数に注意">
+            <InfoBox type="warning" title="動的なデータはSuspenseの内側で待つ">
               <p>
-                PPR では、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cookies()</code>、
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">headers()</code>、
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">searchParams</code> などの
-                動的関数を Suspense の外側で使うと、ページ全体が動的レンダリングになり PPR の効果が失われます。
-                動的関数は必ず Suspense の内側のコンポーネントで使用してください。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents</code>を有効にすると、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">cookies()</code>・<code className="text-sm bg-muted px-1.5 py-0.5 rounded">headers()</code>・<code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>・<code className="text-sm bg-muted px-1.5 py-0.5 rounded">searchParams</code>や、
+                キャッシュしない<code className="text-sm bg-muted px-1.5 py-0.5 rounded">fetch</code>をSuspenseの外側で待つページは、プリレンダーのエラーになり、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next build</code>が止まります。
+                Suspenseの内側のコンポーネントで待つか、使い回せるデータなら<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use cache'</code>を付けます。
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">params</code>は、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">generateStaticParams</code>で値の例を渡す方法もあります。
               </p>
             </InfoBox>
           </section>
@@ -427,15 +434,13 @@ import { FeaturedProducts } from '@/components/FeaturedProducts';
 import { PersonalizedRecommendations } from '@/components/PersonalizedRecommendations';
 import { CartSummary } from '@/components/CartSummary';
 
-export const experimental_ppr = true;
-
 export default function HomePage() {
   return (
     <div>
       {/* 静的: ヒーローバナーは全ユーザー共通 */}
       <HeroSection />
 
-      {/* 静的: おすすめ商品はビルド時に生成可能 */}
+      {/* 静的: 商品の取得に'use cache'を付け、ビルド時に生成する */}
       <FeaturedProducts />
 
       {/* 動的: ユーザーごとのパーソナライズされたおすすめ */}
@@ -493,8 +498,6 @@ export async function PersonalizedRecommendations() {
 // ダッシュボード: 固定UI（静的）+ リアルタイムデータ（動的）
 
 import { Suspense } from 'react';
-
-export const experimental_ppr = true;
 
 export default function DashboardPage() {
   return (
@@ -563,8 +566,6 @@ async function RecentOrders() {
               code={`// 複数の動的部分を段階的にストリーミング
 import { Suspense } from 'react';
 
-export const experimental_ppr = true;
-
 export default function ArticlePage({
   params,
 }: {
@@ -601,9 +602,9 @@ export default function ArticlePage({
             />
           </section>
 
-          {/* セクション 5: dynamicIO */}
+          {/* cacheComponents */}
           <section>
-            <h2 className="text-2xl font-bold text-foreground mb-4">dynamicIO</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-4">cacheComponents（旧dynamicIO）</h2>
 
             <InfoBox type="warning" title="Next.js 16 で cacheComponents に統合された">
               公式ドキュメントの Version History は「16.0.0 で <code>cacheComponents</code> を導入。
@@ -633,7 +634,7 @@ export default nextConfig;
             />
 
             <CodeBlock
-              code={`// dynamicIO が有効な場合の挙動
+              code={`// cacheComponentsが有効な場合の挙動
 
 // NG: Suspense なしで動的データにアクセス → ビルドエラー
 export default async function Page() {
@@ -675,14 +676,13 @@ async function CachedContent() {
   return <div>{json.siteName}</div>;
 }`}
               language="tsx"
-              title="dynamicIO の動作例"
+              title="cacheComponentsの動作例"
               showLineNumbers
             />
 
             <InfoBox type="info" title="'use cache' ディレクティブ">
               <p>
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">dynamicIO</code> と共に導入された
-                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use cache'</code> ディレクティブは、
+                <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheComponents</code>を有効にすると使える<code className="text-sm bg-muted px-1.5 py-0.5 rounded">'use cache'</code>ディレクティブは、
                 コンポーネントや関数のレンダリング結果をキャッシュするための仕組みです。
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheLife()</code> でキャッシュの有効期間を、
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">cacheTag()</code> でタグベースの無効化を制御できます。
@@ -813,7 +813,7 @@ const ExpensiveList = memo(function ExpensiveList({
   onSelect: (id: string) => void;
 }) {
   const sorted = useMemo(
-    () => items.sort((a, b) => a.name.localeCompare(b.name)),
+    () => items.toSorted((a, b) => a.name.localeCompare(b.name)),
     [items]
   );
 
@@ -846,7 +846,7 @@ function ExpensiveList({
   items: Item[];
   onSelect: (id: string) => void;
 }) {
-  const sorted = items.sort((a, b) =>
+  const sorted = items.toSorted((a, b) =>
     a.name.localeCompare(b.name)
   );
 
@@ -930,7 +930,7 @@ export default nextConfig;
                   <span>ページ内の静的部分と動的部分を自動分離。Suspense ベースでベストな組み合わせを実現</span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
-                  <span className="font-semibold text-foreground sm:w-40 shrink-0">dynamicIO + use cache</span>
+                  <span className="font-semibold text-foreground sm:w-40 shrink-0">cacheComponents + use cache</span>
                   <span>コンポーネント・関数単位の細粒度キャッシュ制御。PPR と組み合わせて最適なパフォーマンスを実現</span>
                 </div>
               </div>
@@ -954,14 +954,14 @@ export default nextConfig;
           {/* Quiz 2 */}
           <section>
             <Quiz
-              question="PPR を有効にしたページで、動的データの取得が Suspense の外側にある場合、何が起こりますか？"
+              question="Next.js 16でcacheComponentsを有効にしました。キャッシュしないデータの取得がSuspenseの外側にあるページは、next buildでどうなりますか？"
               options={[
                 { label: '動的データが無視され、空の値が表示される' },
                 { label: '自動的に Suspense が挿入されて問題なく動作する' },
-                { label: 'ページ全体が動的レンダリングになり、PPR の恩恵が失われる', correct: true },
-                { label: 'ビルドが失敗してデプロイできない' },
+                { label: 'ページ全体が動的レンダリングに切り替わり、ビルドは成功する' },
+                { label: 'プリレンダーのエラーになり、ビルドが失敗する', correct: true },
               ]}
-              explanation="PPR は Suspense の境界で静的部分と動的部分を分離します。動的な処理（cookies()、headers()、キャッシュなしの fetch など）が Suspense の外側にある場合、ページ全体が動的レンダリングとなり、静的シェルの事前生成が行われません。dynamicIO を有効にすると、このケースでビルドエラーが発生し、問題を早期に検出できます。"
+              explanation="cacheComponentsを有効にすると、cookies()やheaders()、キャッシュしないfetchなどをSuspenseの外側で待つページは、静的シェルを作れないためビルドが止まります。Suspenseの内側のコンポーネントへ移すか、使い回せるデータなら'use cache'を付けて直します。"
             />
           </section>
 
