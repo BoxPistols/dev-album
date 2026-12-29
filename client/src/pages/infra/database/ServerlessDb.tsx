@@ -19,9 +19,9 @@ const services = [
   },
   {
     title: "PlanetScale",
-    sub: "MySQL / Vitess",
+    sub: "MySQL / PostgreSQL",
     description:
-      "Vitess をベースにした MySQL 互換サービス。スキーマ変更をブランチとデプロイリクエストで運用する設計。",
+      "VitessをベースにしたMySQL互換サービスで、PostgreSQLも選べる。MySQLではスキーマ変更をブランチとデプロイリクエストで運用する。",
   },
   {
     title: "Turso",
@@ -91,7 +91,7 @@ export default function ServerlessDb() {
             <p className="text-muted-foreground mb-6 leading-relaxed">
               サーバーレス DB
               と一口に言っても、土台のエンジンと得意分野はそれぞれ違います。
-              PostgreSQL 系（Neon・Supabase）、MySQL 系（PlanetScale）、 SQLite
+              PostgreSQL系（Neon・Supabase）、MySQL系（PlanetScale。PostgreSQLも選べる）、SQLite
               系（Turso）といった軸で捉えると、選定の見通しが立てやすくなります。
             </p>
 
@@ -275,11 +275,11 @@ export async function getUser(id: number) {
                 preview
                 previewType="config"
                 title="プール済みエンドポイントを指す接続文字列を書こう"
-                description="サーバーレス関数の接続枯渇を避けるには、ダイレクト接続ではなくプーラー(PgBouncer)経由のホストを指定します。ここでは Prisma Client を使う前提で、Prisma が解釈する pgbouncer=true を付けた接続文字列を完成させてください。"
-                initialCode={`# .env — Prisma Client からプール経由で接続する
+                description="サーバーレス関数の接続枯渇を避けるには、ダイレクト接続ではなくプーラー(PgBouncer)経由のホストを指定します。ここではPrisma 7のPrisma Clientを使う前提で、Prismaが解釈するpgbouncer=trueを付けた接続文字列を完成させてください。"
+                initialCode={`# .env — Prisma 7のPrisma Clientからプール経由で接続する
 # ダイレクト接続ではなく、プーラー経由のホストを指定する
 DATABASE_URL="postgres://user:pass@db.pooler.example.com:6543/app?___=true"`}
-                answer={`# .env — Prisma Client からプール経由で接続する
+                answer={`# .env — Prisma 7のPrisma Clientからプール経由で接続する
 # ダイレクト接続ではなく、プーラー経由のホストを指定する
 DATABASE_URL="postgres://user:pass@db.pooler.example.com:6543/app?pgbouncer=true"`}
                 hints={["Prisma にプーラー経由だと伝えるクエリパラメータは pgbouncer"]}
@@ -292,9 +292,9 @@ DATABASE_URL="postgres://user:pass@db.pooler.example.com:6543/app?pgbouncer=true
                   title="pgbouncer=true は Prisma が解釈するフラグ"
                 >
                   <code>pgbouncer=true</code> は PostgreSQL や PgBouncer
-                  共通の接続パラメータではなく、Prisma Client
-                  が読むフラグです。他のドライバや ORM
-                  では設定の書き方が変わります。 また Prisma は PgBouncer{" "}
+                  共通の接続パラメータではなく、Prisma 7までのPrisma
+                  Clientが読むフラグです。Prisma
+                  8にこのフラグはなく、他のドライバやORMでも設定の書き方が変わります。またPrismaは、PgBouncer
                   <code>1.21.0</code> 以降を使う場合、このフラグを
                   <strong>付けないこと</strong>を推奨しています。
                 </InfoBox>
