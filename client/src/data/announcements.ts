@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-orm-prisma-8",
+    date: "2026-12-29",
+    title: "ORMのページをPrisma 8の流れに",
+    description:
+      "型の生成、マイグレーションの作成と適用までのコマンドと、クエリの書き方をPrisma 8に合わせた。Prisma 7との違いも載せた。",
+    category: "update",
+    link: "/infra/database/orm",
+  },
+  {
+    id: "2026-12-29-edge-next-proxy",
+    date: "2026-12-29",
+    title: "エッジ関数のページをNext.jsのproxyに対応",
+    description:
+      "middleware.tsの例と演習をproxy.tsに替え、使えるNode.jsのAPIをVercelとCloudflare Workersで分けて説明した。",
+    category: "update",
+    link: "/infra/edge/edge-functions",
+  },
+  {
+    id: "2026-12-29-supabase-rls-grant",
+    date: "2026-12-29",
+    title: "SupabaseのRLSの例にgrantを追加",
+    description:
+      "表への許可とポリシーを組で書く例にし、APIキーを新しいpublishable keyに替えた。",
+    category: "update",
+    link: "/infra/baas/supabase",
+  },
+  {
     id: "2026-12-29-next-ppr-cache-components",
     date: "2026-12-29",
     title: "PPRのページをNext.js 16の書き方に",
