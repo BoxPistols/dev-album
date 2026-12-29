@@ -107,7 +107,7 @@ jobs:
       id-token: write
       actions: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
@@ -149,7 +149,7 @@ if: |
     types: [opened, synchronize]
 
 steps:
-  - uses: actions/checkout@v6
+  - uses: actions/checkout@v7
     with:
       fetch-depth: 1
   - uses: anthropics/claude-code-action@v1
@@ -304,7 +304,7 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
@@ -342,7 +342,7 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
@@ -368,8 +368,8 @@ jobs:
             previewType="terminal"
             title="GitHub Actions ワークフローを書こう"
             description="Claude Codeのclaude-code-actionを使ったGitHub Actionsワークフローファイルの基本構成をYAMLで書いてください。IssueやPRへのコメントとIssueのラベルで動くトリガーと、GitHub Appでの認証に必要な権限を含めましょう。"
-            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（IssueやPRへのコメント）\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      ___: write  # ← ここを埋める（GitHub Appでの認証に使うトークン）\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
-            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      id-token: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 1\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            initialCode={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  ___:  # ← ここを埋める（IssueやPRへのコメント）\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      ___: write  # ← ここを埋める（GitHub Appでの認証に使うトークン）\n      actions: read\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 1\n      - uses: anthropics/___@v1  # ← ここを埋める\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
+            answer={`# .github/workflows/claude.yml\nname: Claude Code\n\non:\n  issue_comment:\n    types: [created]\n  issues:\n    types: [opened, labeled]\n\njobs:\n  claude:\n    if: |\n      contains(github.event.comment.body, '@claude') ||\n      (github.event.action == 'opened' &&\n       contains(github.event.issue.body, '@claude')) ||\n      (github.event.action == 'labeled' &&\n       github.event.label.name == 'claude')\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n      id-token: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 1\n      - uses: anthropics/claude-code-action@v1\n        with:\n          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}`}
             hints={[
               'IssueにもPRにも、会話欄へのコメントで起きるイベントは同じです。名前は、issueとcommentをつなげます',
               'GitHub Appで認証するために、OIDCのトークン（id-token）を発行する権限です。書き忘れると、認証で失敗します',
