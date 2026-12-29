@@ -42,7 +42,7 @@ export default function SbStructure() {
               language="tsx"
               title="CSF3 の基本構造"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 
 // 1. Meta（デフォルトエクスポート）: ファイル全体の設定
@@ -152,7 +152,7 @@ export const Secondary: Story = {
               language="tsx"
               title="Meta の主要プロパティ"
               showLineNumbers
-              code={`import type { Meta } from '@storybook/react';
+              code={`import type { Meta } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Button } from './Button';
 
@@ -708,7 +708,7 @@ export const Mobile: Story = {
               language="tsx"
               title="Button.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn, within, userEvent, expect } from 'storybook/test';
 import { Button } from './Button';
 
@@ -793,7 +793,7 @@ export const ClickTest: Story = {
               language="tsx"
               title="Card.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Card } from './Card';
 

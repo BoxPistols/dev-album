@@ -125,7 +125,7 @@ export default config;`}
               language="tsx"
               title="src/components/Button/Button.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import Button from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -297,6 +297,7 @@ export const Secondary: Story = {
             <p className="text-foreground/80 mb-4 leading-relaxed">
               Tokens Studio は Figma のプラグインで、デザイントークンを JSON 形式でエクスポートできます。
               GitHub と直接連携して、トークンの変更を自動的にリポジトリにプッシュすることも可能です。
+              下の例の<code>fontFamilies</code>・<code>fontWeights</code>・<code>fontSizes</code>は、Tokens Studio独自の<code>$type</code>です。
             </p>
 
             <CodeBlock
@@ -306,49 +307,49 @@ export const Secondary: Story = {
               code={`{
   "color": {
     "primary": {
-      "value": "#3b82f6",
-      "type": "color",
-      "description": "メインブランドカラー"
+      "$value": "#3b82f6",
+      "$type": "color",
+      "$description": "メインブランドカラー"
     },
     "secondary": {
-      "value": "#8b5cf6",
-      "type": "color",
-      "description": "アクセントカラー"
+      "$value": "#8b5cf6",
+      "$type": "color",
+      "$description": "アクセントカラー"
     },
     "text": {
       "default": {
-        "value": "#1e293b",
-        "type": "color"
+        "$value": "#1e293b",
+        "$type": "color"
       },
       "muted": {
-        "value": "#64748b",
-        "type": "color"
+        "$value": "#64748b",
+        "$type": "color"
       }
     }
   },
   "spacing": {
-    "xs": { "value": "4px", "type": "spacing" },
-    "sm": { "value": "8px", "type": "spacing" },
-    "md": { "value": "16px", "type": "spacing" },
-    "lg": { "value": "24px", "type": "spacing" },
-    "xl": { "value": "32px", "type": "spacing" }
+    "xs": { "$value": "4px", "$type": "dimension" },
+    "sm": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": "16px", "$type": "dimension" },
+    "lg": { "$value": "24px", "$type": "dimension" },
+    "xl": { "$value": "32px", "$type": "dimension" }
   },
   "borderRadius": {
-    "sm": { "value": "4px", "type": "borderRadius" },
-    "md": { "value": "8px", "type": "borderRadius" },
-    "lg": { "value": "16px", "type": "borderRadius" },
-    "full": { "value": "9999px", "type": "borderRadius" }
+    "sm": { "$value": "4px", "$type": "dimension" },
+    "md": { "$value": "8px", "$type": "dimension" },
+    "lg": { "$value": "16px", "$type": "dimension" },
+    "full": { "$value": "9999px", "$type": "dimension" }
   },
   "typography": {
     "heading": {
-      "fontFamily": { "value": "Inter", "type": "fontFamilies" },
-      "fontWeight": { "value": "700", "type": "fontWeights" },
-      "fontSize": { "value": "24px", "type": "fontSizes" }
+      "fontFamily": { "$value": "Inter", "$type": "fontFamilies" },
+      "fontWeight": { "$value": "700", "$type": "fontWeights" },
+      "fontSize": { "$value": "24px", "$type": "fontSizes" }
     },
     "body": {
-      "fontFamily": { "value": "Inter", "type": "fontFamilies" },
-      "fontWeight": { "value": "400", "type": "fontWeights" },
-      "fontSize": { "value": "16px", "type": "fontSizes" }
+      "fontFamily": { "$value": "Inter", "$type": "fontFamilies" },
+      "fontWeight": { "$value": "400", "$type": "fontWeights" },
+      "fontSize": { "$value": "16px", "$type": "fontSizes" }
     }
   }
 }`}
@@ -622,7 +623,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -637,8 +638,8 @@ jobs:
             />
 
             <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
-              アクションのメジャーバージョンと Node のバージョンは 2026 年 8
-              月時点の値です。Node 20 は 2026-04-30 に EOL のため、サポート中の LTS（22）を指定しています。
+              アクションのメジャーバージョンとNodeのバージョンは2026年12月時点の値です。
+              Nodeはサポート期間中のLTS（24）を指定しています。
               採用時は各アクションの README と{' '}
               <a href="https://nodejs.org/en/about/previous-releases" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                 Node.js のリリース一覧
@@ -950,20 +951,20 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build-storybook
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: storybook-static
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4`}
+        uses: actions/deploy-pages@v5`}
               />
             </div>
 

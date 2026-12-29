@@ -21,7 +21,7 @@ export default function SbIntro() {
         </p>
 
         <p className="text-sm text-muted-foreground mb-8 leading-relaxed">
-          このマニュアルは <code>npx storybook@latest init</code> で導入される最新系（Storybook 9 以降）を前提にしています。
+          このマニュアルは<code>npx storybook@latest init</code>で導入される最新系（2026年12月時点でStorybook 11）を前提にしています。
           Storybook 9 で <code>@storybook/addon-essentials</code> は廃止され、Controls / Actions / Viewport / Backgrounds / Measure / Outline はコアに統合されました。
           Docs だけは <code>@storybook/addon-docs</code> として別パッケージのままです。8 以前を扱う記事とは設定例が異なります。
         </p>
@@ -257,7 +257,7 @@ export const Loading = {
 // Storybook では、Props だけでコンポーネントを描画
 
 // UserProfile.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { UserProfile } from './UserProfile';
 
 const meta: Meta<typeof UserProfile> = {
@@ -523,7 +523,7 @@ npx storybook add @storybook/addon-docs   # ドキュメント自動生成
 # storybook add はインストールと main.ts の addons への追加をまとめて行う
 npx storybook add @storybook/addon-a11y      # アクセシビリティチェック
 npx storybook add @storybook/addon-designs   # Figma デザイン埋め込み
-npx storybook add storybook-dark-mode        # ダークモード切り替え`}
+npx storybook add @storybook/addon-themes    # テーマの切り替え`}
                 />
               </div>
 
@@ -552,7 +552,7 @@ npx storybook add storybook-dark-mode        # ダークモード切り替え`}
               language="tsx"
               title="Figma デザイン埋め込みの例"
               code={`// Button.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -738,7 +738,7 @@ export default meta;
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">バージョン前提と対応フレームワーク</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              このマニュアルは <code>npx storybook@latest init</code> で入る最新系（Storybook 9 以降）を前提に解説します。
+              このマニュアルは<code>npx storybook@latest init</code>で入る最新系（2026年12月時点でStorybook 11）を前提に解説します。
               Storybook は React 専用ではなく、多くのフレームワークをサポートしています。
             </p>
 
@@ -746,7 +746,8 @@ export default meta;
               <div className="p-4 rounded-lg border border-border bg-card">
                 <h3 className="font-bold text-foreground mb-2">Storybook 8 以降の主な改善点</h3>
                 <ul className="text-sm text-muted-foreground space-y-1 list-disc pl-4">
-                  <li>ビルド・起動の高速化（--test フラグによるテストビルド、React の docgen を react-docgen に変更）</li>
+                  <li>ビルド・起動の高速化（--testフラグによるテストビルドなど）</li>
+                  <li>TypeScriptの型からPropsテーブルを生成する仕組みが既定に（Storybook 11）</li>
                   <li>React Server Components 対応</li>
                   <li>ビジュアルテストの組み込みサポート</li>
                   <li>モバイル UI の改善</li>
