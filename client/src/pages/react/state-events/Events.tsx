@@ -104,8 +104,8 @@ const handleDivClick = (e: React.MouseEvent<HTMLDivElement>) => {
   // HTMLDivElement を指定すると div 固有のプロパティにもアクセス可
 };
 
-// フォームイベント
-const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+// フォームの送信イベント
+const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
   e.preventDefault();
 };
 

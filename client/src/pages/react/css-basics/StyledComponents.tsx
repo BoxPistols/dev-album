@@ -64,7 +64,7 @@ npm install -D @types/styled-components`}
             <CodeBlock
               language="bash"
               title="Babel プラグイン（推奨）"
-              code={`npm install -D babel-plugin-styled-components`}
+              code={`npm install -D babel-plugin-styled-components @rolldown/plugin-babel @babel/core`}
             />
 
             <div className="mt-4" />
@@ -74,25 +74,28 @@ npm install -D @types/styled-components`}
               title="vite.config.ts"
               code={`import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 
 export default defineConfig({
   plugins: [
-    react({
-      babel: {
-        plugins: [
-          [
-            'babel-plugin-styled-components',
-            {
-              displayName: true,  // コンポーネント名をクラス名に含める（デバッグ用）
-              fileName: false,    // ファイル名は含めない
-            },
-          ],
+    react(),
+    babel({
+      plugins: [
+        [
+          'babel-plugin-styled-components',
+          {
+            displayName: true,  // コンポーネント名をクラス名に含める（デバッグ用）
+            fileName: false,    // ファイル名は含めない
+          },
         ],
-      },
+      ],
     }),
   ],
 });`}
             />
+            <p className="text-sm text-muted-foreground mt-3 mb-4 leading-relaxed">
+              Vite 8での書き方です。Babelは<code>@rolldown/plugin-babel</code>で動かします。
+            </p>
 
             <InfoBox type="info" title="displayName の効果">
               <p>
@@ -407,7 +410,7 @@ function App() {
                   v6 は Node.js 16 以上を要求します（package.json の
                   <code className="bg-muted px-1 rounded">{`engines: { node: '>= 16' }`}</code>）。
                   React 側の peer 要件は <code className="bg-muted px-1 rounded">{`react / react-dom >= 16.8.0`}</code> で、
-                  v6.0.0 から現行の 6.5.3 まで同じです。React 17 の環境でもそのまま v6 を使えます。
+                  v6.0.0から2026年12月時点の6.7.0まで同じです。React 17の環境でもそのままv6を使えます。
                 </p>
               </div>
             </div>
@@ -1261,7 +1264,7 @@ function App() {
               items={[
                 {
                   question: 'styled-components と Emotion のどちらを選べばいいですか？',
-                  answer: 'API はほぼ同じなので、どちらを選んでも大きな差はありません。styled API のみで統一したいなら styled-components、css prop も活用したいなら Emotion がおすすめです。MUI v5 を使う場合は Emotion が内蔵されています。',
+                  answer: 'APIはほぼ同じなので、どちらを選んでも大きな差はありません。styled APIのみで統一したいならstyled-components、css propも活用したいならEmotionがおすすめです。MUI v5以降ではEmotionがデフォルトです。',
                 },
                 {
                   question: 'styled-components は React Server Components で使えますか？',

@@ -423,8 +423,8 @@ function ProductCard({ product, onSort }: CardProps) {
             <CodeBlock
               language="bash"
               title="インストール"
-              code={`# Babel プラグインをインストール
-npm install -D babel-plugin-react-compiler
+              code={`# コンパイラと、ViteでBabelを動かすためのパッケージ
+npm install -D babel-plugin-react-compiler @rolldown/plugin-babel @babel/core
 
 # ESLint プラグイン（推奨）
 npm install -D eslint-plugin-react-hooks@latest`}
@@ -436,22 +436,19 @@ npm install -D eslint-plugin-react-hooks@latest`}
               showLineNumbers
               code={`// vite.config.ts
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 
 export default defineConfig({
   plugins: [
-    react({
-      babel: {
-        plugins: [
-          ['babel-plugin-react-compiler', {
-            // オプション設定
-          }],
-        ],
-      },
-    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 });`}
             />
+            <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
+              Vite 8と<code>@vitejs/plugin-react</code> 6での書き方です。バージョン6で<code>react()</code>の<code>babel</code>オプションはなくなり、渡しても無視されます。
+            </p>
 
             <div className="mt-6 mb-6">
               <InfoBox type="warning" title="React Compiler の現状">

@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-react-setup-mise",
+    date: "2026-12-29",
+    title: "環境構築の手順をmiseに変更",
+    description:
+      "Node.jsとpnpmの導入を、保守が続いているmiseを使う手順に替えた。",
+    category: "update",
+    link: "/react/intro/setup",
+  },
+  {
+    id: "2026-12-29-shadcn-base-ui",
+    date: "2026-12-29",
+    title: "shadcn/uiの導入手順を更新",
+    description:
+      "Tailwind CSSと@/の別名の設定を足し、Dialogの例を既定のBase UIの書き方に合わせた。",
+    category: "update",
+    link: "/react/tailwind/shadcn",
+  },
+  {
+    id: "2026-12-29-react-compiler-vite-8",
+    date: "2026-12-29",
+    title: "React Compilerの設定をVite 8に対応",
+    description:
+      "@vitejs/plugin-react 6で効く書き方に替えた。Emotionとstyled-componentsのBabelの設定も同じ形にそろえた。",
+    category: "update",
+    link: "/react/react19/features",
+  },
+  {
     id: "2026-12-29-git-react-push-flow",
     date: "2026-12-29",
     title: "Reactの実践編を、GitHubへのPushまで通る手順に",

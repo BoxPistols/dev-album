@@ -218,6 +218,11 @@ DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc`}
               を付けると、最初に接続したときにSQLiteのファイルが作られます。続けてマイグレーションを実行し、ユーザー・セッション・キューのテーブルを作ります。
             </p>
             <CodeBlock code={`laravel migrate`} language="bash" title="テーブルを作る" />
+            <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
+              laravel-rust 0.2のころのstepで作ったデータベースが残っている場合は、
+              <code className={code}>storage/app/database.sqlite</code>
+              を消してから実行します。セッションのテーブルを作るファイルが分かれたため、同じテーブルをもう一度作ろうとして止まるからです。消すと、登録したデータも無くなります。
+            </p>
 
             <InfoBox type="error" title="つまずき：Cargo.tomlだけ替えて500になった">
               <p>

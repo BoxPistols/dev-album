@@ -481,7 +481,7 @@ function Layout() {
             <InfoBox type="success" title="Container クエリのブラウザ対応">
               <p>
                 Container クエリは 2023年以降すべてのモダンブラウザ（Chrome, Firefox, Safari, Edge）で
-                サポートされています。IE は非対応ですが、2025年現在 IE のサポートはほぼ不要です。
+                サポートされています。IEは非対応ですが、現在IEのサポートはほぼ不要です。
                 React のコンポーネント設計と自然に組み合わせられる、非常に強力な CSS 機能です。
               </p>
             </InfoBox>
@@ -583,9 +583,9 @@ function Layout() {
 }`}
             />
 
-            <InfoBox type="info" title="Tailwind CSS v3.4+ は @layer を活用">
+            <InfoBox type="info" title="Tailwind CSS v4は@layerを活用">
               <p>
-                Tailwind CSS は内部的に <code className="bg-muted px-1 rounded">@layer base</code>、
+                Tailwind CSS v4は、CSS標準の<code className="bg-muted px-1 rounded">@layer base</code>、
                 <code className="bg-muted px-1 rounded">@layer components</code>、
                 <code className="bg-muted px-1 rounded">@layer utilities</code> を使っています。
                 これにより、ユーティリティクラスが常にコンポーネントスタイルより優先されることが保証されています。
@@ -942,7 +942,7 @@ function Layout() {
                   <tr>
                     <td className="border border-border px-3 py-2">MUI を使う</td>
                     <td className="border border-border px-3 py-2 font-medium">Emotion（MUI 内蔵）</td>
-                    <td className="border border-border px-3 py-2">MUI v5 のデフォルト</td>
+                    <td className="border border-border px-3 py-2">MUI v5以降のデフォルト</td>
                   </tr>
                   <tr className="bg-muted/20">
                     <td className="border border-border px-3 py-2">デザイナーが CSS を書く</td>
