@@ -287,7 +287,7 @@ seabed.receiveShadow = true;         // 4. 影を受ける物（地形は、落�
       </p>
       <InfoBox type="warning" title="仕様では描いた数が分かる、実測では影の分が入らない">
         <p>
-          仕様では、<code>renderer.info.render.triangles</code>で、描いた三角形の数が分かります。影を撮るフレームで実際に読むと、影の分が入っていませんでした。このデモで使っているr160は、影を撮り終えた所で数を0に戻すためです。新しい0.187は、影を撮る前に戻すので、影の分も入ります。
+          仕様では、<code>renderer.info.render.triangles</code>で、描いた三角形の数が分かります。影を撮るフレームで実際に読むと、影の分が入っていませんでした。このデモで使っているr160は、影を撮り終えた所で数を0に戻すためです。新しい0.188は、影を撮る前に戻すので、影の分も入ります。
           r160で影も含めて数えるときは、<code>renderer.info.autoReset = false</code>にして、描く前に自分で<code>renderer.info.reset()</code>を呼びます。上の44万枚は、この方法で数えた値です。
         </p>
       </InfoBox>
