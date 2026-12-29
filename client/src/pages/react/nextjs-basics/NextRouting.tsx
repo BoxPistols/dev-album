@@ -372,6 +372,27 @@ export default function NavigationExample() {
               title="ナビゲーション用 Hooks"
             />
 
+            <p className="text-foreground/80 mt-6 mb-4 leading-relaxed">
+              <code className="text-sm bg-muted px-1.5 py-0.5 rounded">useSearchParams</code>を使うコンポーネントは、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">Suspense</code>で包んで置きます。
+              静的に生成されるページで包み忘れると、開発中は動いていても、<code className="text-sm bg-muted px-1.5 py-0.5 rounded">next build</code>がエラーで止まります。
+            </p>
+
+            <CodeBlock
+              code={`// app/search/page.tsx
+import { Suspense } from 'react';
+import NavigationExample from './NavigationExample';
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<p>読み込み中...</p>}>
+      <NavigationExample />
+    </Suspense>
+  );
+}`}
+              language="tsx"
+              title="useSearchParamsを使うコンポーネントをSuspenseで包む"
+            />
+
             <div className="my-6">
               <NextPlayground sample={ROUTING_HOOKS} />
             </div>

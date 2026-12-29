@@ -51,9 +51,6 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
-      # .cargo/config.tomlのbuild-dirは手元で複数のアプリが共有する場所を指す。
-      # CIではキャッシュの対象になるtarget/へ戻す
-      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
       # .envはコミットしないので、教材の.envと同じ接続先をここで渡す
       DB_CONNECTION: sqlite
       DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc

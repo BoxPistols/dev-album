@@ -15,10 +15,10 @@ export default function Shadcn() {
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-6">shadcn/ui</h1>
         <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-          コピー&ペーストで使える美しい UI コンポーネント集。Tailwind CSS と Radix UI をベースにした、完全にカスタマイズ可能なコンポーネントを学びましょう。
+          コピー&ペーストで使える美しいUIコンポーネント集。Tailwind CSSとBase UI（またはRadix UI）をベースにした、完全にカスタマイズ可能なコンポーネントを学びましょう。
         </p>
 
-        <WhyNowBox tags={['shadcn/ui', 'Radix UI', 'コンポーネントライブラリ', 'カスタマイズ']}>
+        <WhyNowBox tags={['shadcn/ui', 'Base UI', 'コンポーネントライブラリ', 'カスタマイズ']}>
           <p>
             shadcn/ui は「ライブラリ」ではなく「コピー&ペーストで使うコンポーネント集」です。
             npm でインストールする従来のライブラリと違い、コードが自分のプロジェクトに直接コピーされるため、
@@ -55,7 +55,7 @@ import { Button } from '@/components/ui/button';`}
             <InfoBox type="info" title="shadcn/ui の特徴">
               <ul className="list-disc pl-4 space-y-1">
                 <li>Tailwind CSS でスタイリングされている</li>
-                <li>Radix UI をベースにアクセシビリティ対応済み</li>
+                <li>Base UI（既定）かRadix UIをベースにアクセシビリティ対応済み</li>
                 <li>コードが自分のプロジェクトにコピーされるため完全カスタマイズ可能</li>
                 <li>必要なコンポーネントだけを追加できる（バンドルサイズが小さい）</li>
                 <li>TypeScript で型安全</li>
@@ -82,7 +82,50 @@ npm install`}
 
             <CodeBlock
               language="bash"
-              title="2. shadcn/ui の初期化"
+              title="2. Tailwind CSSの導入（導入済みならスキップ）"
+              code={`npm install tailwindcss @tailwindcss/vite
+
+# src/index.cssの中身を、次の1行に置き換える
+# @import "tailwindcss";`}
+            />
+
+            <div className="mt-4" />
+
+            <CodeBlock
+              language="tsx"
+              title="3. vite.config.ts — Tailwind CSSと@/の別名"
+              code={`import path from 'node:path';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': path.resolve(import.meta.dirname, './src') },
+  },
+});`}
+            />
+
+            <p className="text-muted-foreground my-4 leading-relaxed">
+              TypeScriptにも同じ別名を教えます。<code>tsconfig.json</code>と<code>tsconfig.app.json</code>の両方の<code>compilerOptions</code>に、次の<code>paths</code>を足します（<code>tsconfig.json</code>に<code>compilerOptions</code>が無ければ作ります）。
+            </p>
+
+            <CodeBlock
+              language="json"
+              title="4. tsconfig.jsonとtsconfig.app.json"
+              code={`"compilerOptions": {
+  "paths": {
+    "@/*": ["./src/*"]
+  }
+}`}
+            />
+
+            <div className="mt-4" />
+
+            <CodeBlock
+              language="bash"
+              title="5. shadcn/uiの初期化"
               code={`npx shadcn@latest init`}
             />
 
@@ -92,18 +135,16 @@ npm install`}
 
             <CodeBlock
               language="bash"
-              title="初期化時の質問と推奨回答"
-              code={`# shadcn/ui の最新 CLI では質問が簡略化されています
-# プロジェクトに応じて設定が自動検出されます
-? Which color would you like to use as the base color? → Neutral
-? Would you like to use CSS variables for theming? → Yes`}
+              title="初期化時の質問と回答の例（2026年12月時点）"
+              code={`? Select a component library → Base UI (Recommended)
+? Which preset would you like to use? → Nova`}
             />
 
             <div className="mt-4" />
 
             <CodeBlock
               language="bash"
-              title="3. コンポーネントの追加"
+              title="6. コンポーネントの追加"
               code={`# 個別にコンポーネントを追加
 npx shadcn@latest add button
 npx shadcn@latest add card
@@ -299,8 +340,9 @@ function DeleteConfirmDialog() {
   return (
     <Dialog>
       {/* トリガー（モーダルを開くボタン） */}
-      <DialogTrigger asChild>
-        <Button variant="destructive">アカウント削除</Button>
+      {/* Radix UI版では、renderの代わりにasChildを付けてButtonを子に置く */}
+      <DialogTrigger render={<Button variant="destructive" />}>
+        アカウント削除
       </DialogTrigger>
 
       {/* モーダルの中身 */}
@@ -390,11 +432,11 @@ function DeleteConfirmDialog() {
               title="ブランドカラーにカスタマイズする例"
               code={`:root {
   /* プライマリカラーをブランドカラーに変更 */
-  --primary: 250 80% 55%;         /* 紫系のブランドカラー */
-  --primary-foreground: 0 0% 100%;
+  --primary: oklch(0.487 0.253 278.9);  /* 紫系のブランドカラー */
+  --primary-foreground: oklch(1 0 0);
 
   /* 角丸をブランドに合わせる */
-  --radius: 0.75rem;              /* 少し大きめの角丸 */
+  --radius: 0.75rem;                    /* 少し大きめの角丸 */
 }
 
 /* これだけで Button, Card, Dialog 全てのプライマリカラーが変わる */`}
@@ -617,9 +659,14 @@ function App() {
                   description: 'コンポーネントの一覧と使い方',
                 },
                 {
+                  title: 'Base UI',
+                  url: 'https://base-ui.com/',
+                  description: 'shadcn/uiの既定の基盤となるヘッドレスUI',
+                },
+                {
                   title: 'Radix UI Primitives',
                   url: 'https://www.radix-ui.com/primitives',
-                  description: 'shadcn/ui の基盤となるヘッドレス UI',
+                  description: 'shadcn/uiの基盤として選べるヘッドレスUI',
                 },
               ]}
             />

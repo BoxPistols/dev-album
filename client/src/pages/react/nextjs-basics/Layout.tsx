@@ -452,9 +452,10 @@ export default function RootLayout({
   );
 }
 
-// tailwind.config.ts で CSS 変数をフォントとして設定
-// fontFamily: {
-//   sans: ['var(--font-noto-sans-jp)', 'var(--font-inter)', 'sans-serif'],
+// app/globals.css（Tailwind CSS 4）で、CSS変数をフォントとして設定
+// @import 'tailwindcss';
+// @theme inline {
+//   --font-sans: var(--font-noto-sans-jp), var(--font-inter), sans-serif;
 // }`}
               language="tsx"
               title="Google Fonts の最適化読み込み"

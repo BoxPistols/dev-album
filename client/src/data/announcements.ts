@@ -20,6 +20,123 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-next-ppr-cache-components",
+    date: "2026-12-29",
+    title: "PPRのページをNext.js 16の書き方に",
+    description:
+      "cacheComponentsでの有効化と、paramsをSuspenseの内側で待つ書き方に直した。動的なデータを外側で待つとビルドが止まることも、クイズで確かめられる。",
+    category: "update",
+    link: "/react/nextjs-advanced/next15-ppr",
+  },
+  {
+    id: "2026-12-29-next-proxy",
+    date: "2026-12-29",
+    title: "ミドルウェアのページをproxy.tsに対応",
+    description:
+      "コード例をproxy.tsに替えた。認証は、proxyを入口のチェックとし、データを読む側でも確かめる形で説明している。",
+    category: "update",
+    link: "/react/nextjs-practice/middleware",
+  },
+  {
+    id: "2026-12-29-nuxt-get-cached-data",
+    date: "2026-12-29",
+    title: "NuxtのgetCachedDataの例を更新",
+    description:
+      "refresh()で新しい値を取り直せるように、最初の取得のときだけキャッシュを使う書き方にした。",
+    category: "fix",
+    link: "/vue/nuxt-basics/data-fetching",
+  },
+  {
+    id: "2026-12-29-storybook-11",
+    date: "2026-12-29",
+    title: "StorybookのページをStorybook 11に対応",
+    description:
+      "導入の手順、Next.jsでの使い方、MSWでのAPIのモックを、Storybook 11で動く書き方に替えた。",
+    category: "update",
+    link: "/react/storybook/setup",
+  },
+  {
+    id: "2026-12-29-design-qa-vitest-addon",
+    date: "2026-12-29",
+    title: "デザインQAのCIの例を更新",
+    description:
+      "アクセシビリティの自動チェックをVitest addonで、Storyの撮影をPlaywrightで行う手順に替えた。",
+    category: "update",
+    link: "/react/cdd-flow/design-qa",
+  },
+  {
+    id: "2026-12-29-react-design-tokens-format",
+    date: "2026-12-29",
+    title: "デザイントークンの例を標準の書き方に",
+    description:
+      "$valueと$typeの形式にそろえ、Style Dictionary 5で動く実行の手順に替えた。",
+    category: "update",
+    link: "/react/cdd-flow/design-code-sync",
+  },
+  {
+    id: "2026-12-29-react-setup-mise",
+    date: "2026-12-29",
+    title: "環境構築の手順をmiseに変更",
+    description:
+      "Node.jsとpnpmの導入を、保守が続いているmiseを使う手順に替えた。",
+    category: "update",
+    link: "/react/intro/setup",
+  },
+  {
+    id: "2026-12-29-shadcn-base-ui",
+    date: "2026-12-29",
+    title: "shadcn/uiの導入手順を更新",
+    description:
+      "Tailwind CSSと@/の別名の設定を足し、Dialogの例を既定のBase UIの書き方に合わせた。",
+    category: "update",
+    link: "/react/tailwind/shadcn",
+  },
+  {
+    id: "2026-12-29-react-compiler-vite-8",
+    date: "2026-12-29",
+    title: "React Compilerの設定をVite 8に対応",
+    description:
+      "@vitejs/plugin-react 6で効く書き方に替えた。Emotionとstyled-componentsのBabelの設定も同じ形にそろえた。",
+    category: "update",
+    link: "/react/react19/features",
+  },
+  {
+    id: "2026-12-29-git-react-push-flow",
+    date: "2026-12-29",
+    title: "Reactの実践編を、GitHubへのPushまで通る手順に",
+    description:
+      "依存のインストールと、GitHubのリポジトリを登録してmainを送る手順を足した。プロジェクトの作成からPull Requestまで、順に進められる。",
+    category: "update",
+    link: "/git/react/modify",
+  },
+  {
+    id: "2026-12-29-github-actions-refresh",
+    date: "2026-12-29",
+    title: "GitHub Actionsの例を今のバージョンに",
+    description:
+      "actionのバージョン、Node.js 24、ubuntu-latestの中身、cronのタイムゾーンを2026年12月時点の仕様に合わせた。合成アクションを$/で呼ぶ例も足した。",
+    category: "update",
+    link: "/git/github-actions/reference",
+  },
+  {
+    id: "2026-12-29-designops-handoff-tokens",
+    date: "2026-12-29",
+    title: "デザイントークンとCode Connectの例を現行の書き方に",
+    description:
+      "DTCG 2025.10の色と寸法の形式と、Code Connectのテンプレートファイルの例に差し替えた。",
+    category: "update",
+    link: "/devflow/designops/handoff",
+  },
+  {
+    id: "2026-12-29-laravel-rust-0-7",
+    date: "2026-12-29",
+    title: "Laravel Rust講座を0.7に対応",
+    description:
+      "データベースの設定とマイグレーションの書き方を、いま作られるアプリに合わせた。2つのstepのアプリも0.7に上げ、テストと画面の動きを確かめ直した。",
+    category: "update",
+    link: "/laravel-rust/build/hello-world",
+  },
+  {
     id: "2026-12-28-three-cli-flow",
     date: "2026-12-28",
     title: "「Claude Code・Codex・agyの連携フロー」を追加",

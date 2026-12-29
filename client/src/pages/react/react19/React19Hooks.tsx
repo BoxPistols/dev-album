@@ -189,7 +189,7 @@ function LoginForm() {
   const [success, setSuccess] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsPending(true);
     setError(null);
@@ -276,7 +276,7 @@ const [optimisticState, addOptimistic] = useOptimistic(
               language="tsx"
               title="useOptimistic を使ったいいねボタン"
               showLineNumbers
-              code={`import { useOptimistic, useActionState } from 'react';
+              code={`import { startTransition, useOptimistic } from 'react';
 
 interface Post {
   id: number;
@@ -296,12 +296,15 @@ function LikeButton({ post, onLike }: { post: Post; onLike: (postId: number) => 
     })
   );
 
-  async function handleLike() {
-    // 1. UI を即座に更新（楽観的更新）
-    addOptimisticLike(null);
+  function handleLike() {
+    // 楽観的更新は、startTransitionかフォームのactionの中で呼ぶ
+    startTransition(async () => {
+      // 1. UIを即座に更新（楽観的更新）
+      addOptimisticLike(null);
 
-    // 2. サーバーに送信（失敗したら自動で元に戻る）
-    await onLike(post.id);
+      // 2. サーバーに送信（失敗したら自動で元に戻る）
+      await onLike(post.id);
+    });
   }
 
   return (
@@ -558,7 +561,10 @@ function SearchPage() {
       // 非同期処理（API呼び出し）も transition として扱える
       const data = await fetch(\`/api/search?q=\${query}\`);
       const json = await data.json();
-      setResults(json.results);
+      // awaitの後のstate更新は、もう一度startTransitionで包む
+      startTransition(() => {
+        setResults(json.results);
+      });
       // isPending は async 関数が完了するまで true のまま
     });
   }
@@ -607,7 +613,10 @@ function TabContainer() {
     startTransition(async () => {
       // タブ切り替え時にデータを事前に取得
       await prefetchTabData(tab);
-      setActiveTab(tab);
+      // awaitの後なので、もう一度startTransitionで包む
+      startTransition(() => {
+        setActiveTab(tab);
+      });
     });
   }
 

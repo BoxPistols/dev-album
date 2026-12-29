@@ -359,12 +359,12 @@ export async function POST(request: NextRequest) {
               code={`// app/contact/page.tsx（フォームの UI）
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 export default function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus('sending');
 

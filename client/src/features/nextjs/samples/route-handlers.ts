@@ -191,7 +191,7 @@ export default function ContactPage() {
   const [status, setStatus] = useState("idle");
   const [errors, setErrors] = useState<string[]>([]);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending");
     setErrors([]);

@@ -34,9 +34,9 @@ export default function HelloWorld() {
         </p>
 
         <VerifiedBox
-          verifiedAt="2026-12-08"
-          verifiedVersion="laravel-rust 0.2.0 / Laravel CLI 0.5.1 / Rust 1.100.1 / Node.js 24.22.1"
-          platform="macOS 27.2 (Apple Silicon)"
+          verifiedAt="2026-12-29"
+          verifiedVersion="laravel-rust 0.7.0 / Rust 1.101.0 / Node.js 24.22.3（laravel newなどのCLIの操作は2026-12-08に、laravel-rust 0.2.0・Laravel CLI 0.5.1・macOS 27.2で確認）"
+          platform="Linux (x86_64)"
           officialDocs="https://laravel.com/rust/docs/installation"
         />
 
@@ -58,9 +58,9 @@ export default function HelloWorld() {
             </p>
             <CodeBlock
               code={`rustc --version
-# rustc 1.100.1 (20ddd0171 2026-11-25)  ← このページで使ったバージョン
+# rustc 1.101.0 (4fe83d837 2026-12-22)  ← このページで使ったバージョン
 node --version
-# v24.22.1`}
+# v24.22.3`}
               language="bash"
               title="バージョンを確かめる"
             />
@@ -198,10 +198,12 @@ cd example-app`}
               に替えます。もう1か所は
               <code className={code}>.env</code>
               の接続先です。
+              <code className={code}>version</code>
+              の数字は、アプリを作ったときに入っていた値のままにします。
             </p>
             <CodeBlock
               code={`[dependencies]
-laravel-rust = { version = "0.2", features = ["database-sqlite", "redis", "sqs"] }`}
+laravel-rust = { version = "0.7", features = ["database-sqlite", "redis", "sqs"] }`}
               language="toml"
               title="Cargo.toml"
             />
@@ -216,6 +218,11 @@ DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc`}
               を付けると、最初に接続したときにSQLiteのファイルが作られます。続けてマイグレーションを実行し、ユーザー・セッション・キューのテーブルを作ります。
             </p>
             <CodeBlock code={`laravel migrate`} language="bash" title="テーブルを作る" />
+            <p className="text-muted-foreground mt-4 mb-4 leading-relaxed">
+              laravel-rust 0.2のころのstepで作ったデータベースが残っている場合は、
+              <code className={code}>storage/app/database.sqlite</code>
+              を消してから実行します。セッションのテーブルを作るファイルが分かれたため、同じテーブルをもう一度作ろうとして止まるからです。消すと、登録したデータも無くなります。
+            </p>
 
             <InfoBox type="error" title="つまずき：Cargo.tomlだけ替えて500になった">
               <p>
@@ -270,8 +277,7 @@ DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc`}
               を返すとそのまま本文になります。
             </p>
             <CodeBlock
-              code={`use laravel::http::middleware::PreventRequestForgery;
-use laravel::prelude::*;
+              code={`use laravel::prelude::*;
 
 use crate::http::handlers::welcome;
 
@@ -279,9 +285,7 @@ pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/hello", async || "Hello, World!");
 
-    route
-        .fallback(async || laravel::abort(404))
-        .without_middleware::<PreventRequestForgery>();
+    route.fallback(async || laravel::abort(404));
 }`}
               language="rust"
               title="src/routes/web.rs"

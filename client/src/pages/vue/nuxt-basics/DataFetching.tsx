@@ -463,20 +463,22 @@ async function createPost() {
               <code>getCachedData</code>{" "}
               オプションを渡すと、すでにキャッシュに値があるときに再取得をスキップでき、
               画面遷移で戻ってきたときの再取得を避けられます。
+              <code>getCachedData</code>は<code>refresh()</code>や<code>watch</code>による再取得でも呼ばれ、値を返すと取得しません。
+              呼ばれた理由は<code>ctx.cause</code>に入るので、最初の取得（<code>initial</code>）のときだけ値を返します。
             </p>
 
             <CodeBlock
               language="ts"
               title="getCachedData でキャッシュ済みなら再取得をスキップ（script setup の一部）"
-              code={`const nuxtApp = useNuxtApp()
-
-const { data: user } = await useAsyncData(
+              code={`const { data: user } = await useAsyncData(
   'current-user',
   () => $fetch('/api/me'),
   {
-    // すでに payload / static にキャッシュがあればそれを使い、再取得を抑える
-    getCachedData: (key) =>
-      nuxtApp.payload.data[key] ?? nuxtApp.static.data[key],
+    // 最初の取得のときだけ、payload / staticにある値を使う
+    getCachedData: (key, nuxtApp, ctx) =>
+      ctx.cause === 'initial'
+        ? (nuxtApp.payload.data[key] ?? nuxtApp.static.data[key])
+        : undefined,
   },
 )`}
             />

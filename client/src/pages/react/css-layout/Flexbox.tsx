@@ -385,7 +385,7 @@ export default function Flexbox() {
               <p>
                 Flexbox の gap は Chrome 84+、Firefox 63+、Safari 14.1+、Edge 84+ でサポートされています。
                 古い記事では margin による方法が紹介されていることがありますが、
-                2025年現在は gap を使いましょう。
+                現在はgapを使いましょう。
               </p>
             </InfoBox>
           </section>
@@ -556,7 +556,7 @@ export default function Flexbox() {
             <div className="bg-muted/30 border border-border rounded-lg p-6 mb-4">
               <p className="text-foreground/80 text-sm leading-relaxed mb-3">
                 IE11 は Flexbox をサポートしていましたが、多くのバグがありました。
-                2025年現在 IE11 サポートはほぼ不要ですが、レガシーコードの理解に役立ちます。
+                現在IE11のサポートはほぼ不要ですが、レガシーコードの理解に役立ちます。
               </p>
               <ul className="space-y-1 text-foreground/80 text-sm">
                 <li><strong>flex ショートハンドのバグ:</strong> <code className="bg-muted px-1 rounded">flex: 1</code> の解釈が異なり、個別指定が必要だった</li>

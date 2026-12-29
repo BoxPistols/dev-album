@@ -70,7 +70,7 @@ npm --version`}
                   title="Node.js と npm 確認"
                 />
                 <p className="text-lg text-muted-foreground mt-3">
-                  実行結果例：<code className="bg-muted px-2 py-1 rounded text-primary">v18.17.0</code> と <code className="bg-muted px-2 py-1 rounded text-primary">9.6.7</code>
+                  実行結果例：<code className="bg-muted px-2 py-1 rounded text-primary">v26.15.1</code>と<code className="bg-muted px-2 py-1 rounded text-primary">11.21.3</code>
                 </p>
               </div>
 
@@ -151,6 +151,9 @@ cd my-first-project`}
             />
             <p className="text-lg text-muted-foreground leading-relaxed">
               実行結果に「Initialized empty Git repository」と表示されれば成功です。
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              最初のブランチの名前は、Gitの設定によってmainかmasterになります。GitHubに送るときは、最初のコミットのあとに「git branch -M main」を実行すると、mainにそろいます。
             </p>
           </div>
 

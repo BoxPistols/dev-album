@@ -148,10 +148,10 @@ export default function RenderingModes() {
               language="bash"
               title="全ルートを静的生成する"
               code={`# 全ルートをクロールしてプリレンダー → .output/public に静的ファイルを出力
-npx nuxi generate
+npx nuxt generate
 
 # 生成結果をローカルで確認
-npx nuxi preview
+npx nuxt preview
 # → 出力された静的ファイルはそのまま CDN / 静的ホスティングに置ける`}
             />
 
@@ -334,7 +334,7 @@ npx nuxi preview
               <code>routeRules</code> で <code>prerender</code> や
               <code>isr</code>{" "}
               を足していく進め方が現実的です。全ルートを静的にできると
-              判断できたら <code>nuxi generate</code> に切り替えます。
+              判断できたら<code>nuxt generate</code>に切り替えます。
             </InfoBox>
           </section>
 
@@ -381,7 +381,7 @@ npx nuxi preview
                     "ルート単位で prerender / isr / ssr を指定するハイブリッドレンダリング",
                 },
                 {
-                  title: "Nuxt 公式 - nuxi generate",
+                  title: "Nuxt公式 - nuxt generate",
                   url: "https://nuxt.com/docs/4.x/api/commands/generate",
                   description: "全ルートをプリレンダーして静的化するコマンド",
                 },
