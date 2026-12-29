@@ -87,7 +87,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: 依存をインストール
@@ -134,7 +134,7 @@ jobs:
               language="yaml"
               title="自前でキャッシュを組む場合のキー設計"
               code={`      - name: 依存キャッシュ
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: npm-\${{ runner.os }}-\${{ hashFiles('**/package-lock.json') }}
@@ -174,7 +174,7 @@ jobs:
 
       - name: レポートを保存
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -275,7 +275,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           ___: npm
       - name: Install
         run: npm ___
@@ -290,7 +290,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - name: Install
         run: npm ci

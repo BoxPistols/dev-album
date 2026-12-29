@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-git-react-push-flow",
+    date: "2026-12-29",
+    title: "Reactの実践編を、GitHubへのPushまで通る手順に",
+    description:
+      "依存のインストールと、GitHubのリポジトリを登録してmainを送る手順を足した。プロジェクトの作成からPull Requestまで、順に進められる。",
+    category: "update",
+    link: "/git/react/modify",
+  },
+  {
+    id: "2026-12-29-github-actions-refresh",
+    date: "2026-12-29",
+    title: "GitHub Actionsの例を今のバージョンに",
+    description:
+      "actionのバージョン、Node.js 24、ubuntu-latestの中身、cronのタイムゾーンを2026年12月時点の仕様に合わせた。合成アクションを$/で呼ぶ例も足した。",
+    category: "update",
+    link: "/git/github-actions/reference",
+  },
+  {
+    id: "2026-12-29-designops-handoff-tokens",
+    date: "2026-12-29",
+    title: "デザイントークンとCode Connectの例を現行の書き方に",
+    description:
+      "DTCG 2025.10の色と寸法の形式と、Code Connectのテンプレートファイルの例に差し替えた。",
+    category: "update",
+    link: "/devflow/designops/handoff",
+  },
+  {
     id: "2026-12-29-laravel-rust-0-7",
     date: "2026-12-29",
     title: "Laravel Rust講座を0.7に対応",

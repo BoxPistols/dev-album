@@ -134,22 +134,34 @@ export default function Handoff() {
               title="書き出したデザイントークンの例（DTCG 形式 / Design Tokens Community Group）"
               code={`{
   "color": {
-    "primary": { "$value": "#2563EB", "$type": "color" },
-    "foreground": { "$value": "#3F3F46", "$type": "color" }
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.145, 0.388, 0.922],
+        "hex": "#2563EB"
+      }
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.247, 0.247, 0.275],
+        "hex": "#3F3F46"
+      }
+    }
   },
   "spacing": {
-    "sm": { "$value": "8px", "$type": "dimension" },
-    "md": { "$value": "16px", "$type": "dimension" }
+    "sm": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } },
+    "md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } }
   }
 }`}
             />
 
             <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
-              DTCG は W3C の Community Group ですが、この <code>$value</code> /{" "}
-              <code>$type</code>{" "}
-              の仕様は W3C 標準でも標準化トラックでもありません（Design Tokens
-              Format Module 2025.10
-              の時点でドラフト）。「W3C 形式」ではなく「DTCG 形式」と呼ぶのが正確です。
+              色と寸法の<code>$value</code>は、文字列ではなくオブジェクトで書きます。
+              この仕様の2025.10は、W3CのCommunity GroupであるDTCGが2025年10月に公開した報告書です。状態はドラフトではなくStableですが、W3C標準でも標準化トラックでもありません。
+              「W3C形式」ではなく「DTCG形式」と呼ぶのが正確です。
             </p>
 
             <CodeBlock
@@ -158,13 +170,23 @@ export default function Handoff() {
               code={`// トークンを CSS カスタムプロパティへ変換する最小例
 import tokens from "./design-tokens.json";
 
-function toCssVariables(group: Record<string, { $value: string }>, prefix: string) {
+type TokenValue = { hex: string } | { value: number; unit: string };
+
+// 色はhex、寸法は数値と単位をつないだ文字列にする
+function toCssValue(value: TokenValue) {
+  return "hex" in value ? value.hex : \`\${value.value}\${value.unit}\`;
+}
+
+function toCssVariables(group: Record<string, { $value: TokenValue }>, prefix: string) {
   return Object.entries(group)
-    .map(([name, token]) => \`  --\${prefix}-\${name}: \${token.$value};\`)
+    .map(([name, token]) => \`  --\${prefix}-\${name}: \${toCssValue(token.$value)};\`)
     .join("\\n");
 }
 
-const css = \`:root {\\n\${toCssVariables(tokens.color, "color")}\\n}\`;`}
+const css = \`:root {
+\${toCssVariables(tokens.color, "color")}
+\${toCssVariables(tokens.spacing, "spacing")}
+}\`;`}
             />
 
             <div className="mt-6">
@@ -175,16 +197,30 @@ const css = \`:root {\\n\${toCssVariables(tokens.color, "color")}\\n}\`;`}
                 description="color.primary トークンを DTCG（Design Tokens Community Group）形式で定義します。色を表す $type の値を埋めてください。"
                 initialCode={`{
   "color": {
-    "primary": { "$value": "#2563EB", "$type": "___" }
+    "primary": {
+      "$type": "___",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.145, 0.388, 0.922],
+        "hex": "#2563EB"
+      }
+    }
   }
 }`}
                 answer={`{
   "color": {
-    "primary": { "$value": "#2563EB", "$type": "color" }
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.145, 0.388, 0.922],
+        "hex": "#2563EB"
+      }
+    }
   }
 }`}
                 hints={["色を表す $type の値は color"]}
-                keywords={["color"]}
+                keywords={['"$type": "color"']}
               />
             </div>
           </section>
@@ -224,7 +260,7 @@ const css = \`:root {\\n\${toCssVariables(tokens.color, "color")}\\n}\`;`}
             <CodeBlock
               language="tsx"
               title="Storybook のストーリー例"
-              code={`import type { Meta, StoryObj } from "@storybook/react";
+              code={`import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "./Button";
 
 const meta: Meta<typeof Button> = {
@@ -266,21 +302,39 @@ export const Disabled: StoryObj<typeof Button> = {
 
             <CodeBlock
               language="ts"
-              title="Code Connect の対応づけ例"
-              code={`import figma from "@figma/code-connect";
-import { Button } from "./Button";
+              title="Button.figma.ts（Code Connectのテンプレートファイル）"
+              code={`// url=https://www.figma.com/design/xxx/DesignSystem?node-id=1-23
+// source=src/components/Button.tsx
+// component=Button
+import figma from "figma";
 
-figma.connect(Button, "https://figma.com/file/xxx?node-id=1:23", {
-  props: {
-    label: figma.string("Label"),
-    variant: figma.enum("Variant", {
-      Primary: "primary",
-      Secondary: "secondary",
-    }),
-  },
-  example: ({ label, variant }) => <Button variant={variant}>{label}</Button>,
-});`}
+const instance = figma.selectedInstance;
+const label = instance.getString("Label");
+const variant = instance.getEnum("Variant", {
+  Primary: "primary",
+  Secondary: "secondary",
+});
+
+export default {
+  id: "button",
+  example: figma.code\`<Button variant="\${variant}">\${label}</Button>\`,
+  imports: ['import { Button } from "./Button"'],
+};`}
             />
+
+            <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
+              <code>figma.connect()</code>で書く形式は、2026年8月のCode Connect v2から公開に使えません。
+              既存のファイルは<code>figma connect migrate</code>でテンプレートファイルに変換できます（
+              <a
+                href="https://developers.figma.com/docs/code-connect/templates-migration-guide/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                移行ガイド
+              </a>
+              ）。
+            </p>
           </section>
 
           {/* 実装ギャップを減らす工夫 */}

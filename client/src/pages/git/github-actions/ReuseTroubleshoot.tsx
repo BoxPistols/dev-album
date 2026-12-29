@@ -135,7 +135,7 @@ on:
     inputs:
       node-version:
         type: string
-        default: "20"
+        default: "24"
 
 jobs:
   verify:
@@ -160,7 +160,7 @@ jobs:
   call-ci:
     uses: ./.github/workflows/reusable-ci.yml
     with:
-      node-version: "20"`}
+      node-version: "24"`}
             />
           </section>
 
@@ -186,10 +186,31 @@ runs:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
       with:
-        node-version: 20
+        node-version: 24
         cache: npm
     - run: npm ci
       shell: bash`}
+            />
+
+            <p className="text-muted-foreground mt-6 mb-6 leading-relaxed">
+              同じリポジトリのワークフローからは、<code>$/</code>で始まるパスで呼びます。
+              実行中のコミットにあるアクションを直接指すので、呼ぶ側に先にcheckoutを書く必要はありません。
+              <code>./</code>で始まるパスでも呼べますが、その場合は呼ぶ側のcheckoutが先に要ります。
+              GitHub Enterprise Serverでは<code>$/</code>を使えません。
+            </p>
+
+            <CodeBlock
+              language="yaml"
+              title=".github/workflows/ci.yml（合成アクションを呼ぶ側）"
+              code={`name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/setup
+      - run: npm test`}
             />
 
             <InfoBox
@@ -328,7 +349,7 @@ jobs:
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               <code>uses</code> でサードパーティのアクションを呼ぶとき、
-              <code>@v4</code> のようなタグは後から中身が差し替わる可能性が
+              <code>@v7</code>のようなタグは後から中身が差し替わる可能性が
               あります。供給元を信頼しきれない場合は、コミット SHA で
               固定すると、指定した時点のコードに固定できます。
             </p>
@@ -340,7 +361,7 @@ jobs:
 - uses: actions/checkout@v7
 
 # SHA 固定（中身が変わらない・監査しやすい）
-- uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1`}
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`}
             />
 
             <Quiz
@@ -379,14 +400,14 @@ jobs:
   call-ci:
     ___: ./.github/workflows/reusable-ci.yml
     ___:
-      node-version: "20"`}
+      node-version: "24"`}
               answer={`name: CI
 on: [push, pull_request]
 jobs:
   call-ci:
     uses: ./.github/workflows/reusable-ci.yml
     with:
-      node-version: "20"`}
+      node-version: "24"`}
               hints={[
                 "別のワークフローを呼び出すジョブレベルのキーは uses",
                 "呼び出し先へ入力値を渡すキーは with",
