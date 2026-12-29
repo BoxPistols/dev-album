@@ -618,7 +618,7 @@ const invalidCount = (html: string) => html.split('aria-invalid="true"').length 
 
 /** sendは、「送信中」にしたあとの、送って結果を画面に出す部分 */
 const contactForm = (send: string) => `import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { validate, type ContactForm } from './lib/validate';
 
 const empty: ContactForm = { name: '', email: '', message: '' };
@@ -630,7 +630,7 @@ export default function App() {
   const [errors, setErrors] = useState<Partial<ContactForm>>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const found = validate(form);
     setErrors(found);

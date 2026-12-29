@@ -618,7 +618,7 @@ function Parent() {
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">React Compiler: メモ化の自動化</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              React チームは <strong>React Compiler</strong> を開発しています。
+              <strong>React Compiler</strong>は、2025年10月にv1.0が正式にリリースされました。
               これはビルド時にコードを解析し、useMemo や useCallback を自動的に挿入してくれるコンパイラです。
             </p>
 
@@ -686,7 +686,7 @@ function TodoList({ todos, onToggle }: TodoListProps) {
             <div className="mt-6 mb-6">
               <InfoBox type="info" title="今 useMemo/useCallback を学ぶべき？">
                 <p>
-                  React Compiler が普及すれば手動のメモ化は減りますが、今学ぶ価値は十分あります。
+                  React Compilerを導入すると手動のメモ化は減りますが、学ぶ価値は十分あります。
                   (1) 多くの既存プロジェクトではまだ手動メモ化が必要、
                   (2) コンパイラが何をしているかを理解するには基礎知識が必要、
                   (3) 「なぜメモ化が必要か」を理解することで React の再レンダーの仕組みが深く理解できます。
@@ -945,7 +945,7 @@ function ProductCatalog({ products }: { products: Product[] }) {
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-primary font-bold text-lg">6</span>
-                <p className="text-muted-foreground"><strong>React Compiler</strong> が将来的に自動メモ化を実現する。今の知識は基礎として重要</p>
+                <p className="text-muted-foreground"><strong>React Compiler</strong>を導入すると、メモ化を自動化できる。ここで学んだ知識は基礎として重要</p>
               </div>
             </div>
           </section>
@@ -991,8 +991,8 @@ function ProductCatalog({ products }: { products: Product[] }) {
                   answer: 'memo の第2引数に比較関数を渡せます。例えば memo(Component, (prevProps, nextProps) => prevProps.id === nextProps.id) のように書くと、id が同じなら再レンダーをスキップします。ただし、カスタム比較は複雑になりがちなので、通常はデフォルトの浅い比較 + useMemo/useCallback で十分です。',
                 },
                 {
-                  question: 'React Compiler はいつ使えるようになりますか？',
-                  answer: 'React Compiler は React 17 / 18 / 19 に対応していて、既にオープンソースとして公開されています。babel-plugin-react-compiler をインストールすることで導入できます。React 17・18 では target オプション（\'17\' / \'18\'）の指定と react-compiler-runtime パッケージの追加が必要で、React 19 では追加のランタイムは不要です。React 公式ブログやドキュメントで最新の状況を確認してください。',
+                  question: 'React Compilerはもう使えますか？',
+                  answer: 'はい。2025年10月にv1.0が正式にリリースされ、React 17 / 18 / 19で使えます。babel-plugin-react-compilerをインストールし、使っているビルドツールで有効にします。React 17・18ではtargetオプション（\'17\' / \'18\'）の指定とreact-compiler-runtimeパッケージの追加が必要で、React 19では追加のランタイムは不要です。導入の手順は、React公式ドキュメントで確認してください。',
                 },
               ]}
             />

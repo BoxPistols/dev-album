@@ -465,23 +465,25 @@ type Mutation {
             <CodeBlock
               language="bash"
               title="インストール"
-              code={`pnpm add @apollo/client graphql`}
+              code={`pnpm add @apollo/client graphql rxjs`}
             />
 
             <p className="text-muted-foreground my-4 leading-relaxed">
-              アプリ全体を <code>ApolloProvider</code> でラップして、GraphQL サーバーの URL を設定します。
+              アプリ全体を<code>ApolloProvider</code>でラップして、GraphQLサーバーのURLを設定します。
               REST で言うところの「ベース URL の設定」に相当します。
+              Reactで使う部品（<code>ApolloProvider</code>や<code>useQuery</code>など）は、<code>@apollo/client/react</code>から読み込みます。
             </p>
 
             <CodeBlock
               language="tsx"
               title="Apollo Client のセットアップ"
               showLineNumbers
-              code={`import { ApolloClient, InMemoryCache, ApolloProvider } from '@apollo/client';
+              code={`import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 
 // クライアントを作成（GraphQL サーバーの URL を指定）
 const client = new ApolloClient({
-  uri: 'https://api.example.com/graphql',
+  link: new HttpLink({ uri: 'https://api.example.com/graphql' }),
   cache: new InMemoryCache(), // レスポンスをキャッシュして高速化
 });
 
@@ -506,7 +508,8 @@ function App() {
               language="tsx"
               title="useQuery: loading / error / data を自動管理"
               showLineNumbers
-              code={`import { gql, useQuery } from '@apollo/client';
+              code={`import { gql } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 
 // GraphQL クエリを定義
 const GET_USERS = gql\`
@@ -519,16 +522,21 @@ const GET_USERS = gql\`
   }
 \`;
 
+// レスポンスの型（後で自動生成に置き換える）
+interface UsersData {
+  users: { id: string; name: string; email: string }[];
+}
+
 function UserList() {
   // REST のように useState + useEffect を書く必要がない！
-  const { loading, error, data } = useQuery(GET_USERS);
+  const { loading, error, data } = useQuery<UsersData>(GET_USERS);
 
   if (loading) return <p>読み込み中...</p>;
   if (error) return <p>エラー: {error.message}</p>;
 
   return (
     <ul>
-      {data.users.map((user) => (
+      {data?.users.map((user) => (
         <li key={user.id}>{user.name} ({user.email})</li>
       ))}
     </ul>
@@ -580,7 +588,8 @@ useEffect(() => {
               title="useMutation: データの作成"
               showLineNumbers
               code={`import { useState } from 'react';
-import { gql, useMutation } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 
 const CREATE_USER = gql\`
   mutation CreateUser($name: String!, $email: String!) {
@@ -598,7 +607,7 @@ function CreateUserForm() {
   // createUser は実行関数、loading と error は状態
   const [createUser, { loading, error }] = useMutation(CREATE_USER);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     await createUser({
       variables: { name, email }, // クエリの変数に値を渡す
@@ -702,7 +711,7 @@ export default config;`}
               language="tsx"
               title="自動生成された型を使う"
               showLineNumbers
-              code={`import { useQuery } from '@apollo/client';
+              code={`import { useQuery } from '@apollo/client/react';
 import { graphql } from '../generated'; // 自動生成された型付き関数
 
 // graphql() でクエリを書くと、変数とレスポンスの型が自動推論される

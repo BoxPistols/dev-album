@@ -695,16 +695,17 @@ describe('useToggle', () => {
               title="useDebounce のテスト（タイマーを使う場合）"
               showLineNumbers
               code={`import { renderHook, act } from '@testing-library/react';
+import { vi } from 'vitest';
 import { useDebounce } from './useDebounce';
 
 describe('useDebounce', () => {
-  // Jest のフェイクタイマーを使う
+  // Vitestのフェイクタイマーを使う
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test('指定時間後に値が更新されること', () => {
@@ -724,7 +725,7 @@ describe('useDebounce', () => {
 
     // 300ms 経過させる
     act(() => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
 
     // 更新されている
@@ -738,7 +739,7 @@ describe('useDebounce', () => {
                 <p>
                   <strong>renderHook</strong> で Hook を描画し、<strong>result.current</strong> で現在の戻り値にアクセスします。
                   state を更新する操作は <strong>act()</strong> でラップする必要があります。
-                  rerender で props を変更したテストや、jest.useFakeTimers() でタイマーを制御したテストも可能です。
+                  rerenderでpropsを変更したテストや、vi.useFakeTimers()でタイマーを制御したテストも可能です。
                 </p>
               </InfoBox>
             </div>
