@@ -452,7 +452,7 @@ export async function POST(request: Request) {
                   </tr>
                   <tr>
                     <th scope="row" className="text-left font-normal p-3">Jevを使わないとき</th>
-                    <td className="p-3">数値としきい値の比較で正解が一意に決まるとき。判定のために外へ送ること自体が目的と衝突するとき。材料が足りずconfidenceが上がらないとき。画像を渡したいとき</td>
+                    <td className="p-3">数値としきい値の比較で正解が一意に決まるとき。判定のために外へ送ること自体が目的と衝突するとき。材料が足りずconfidenceが上がらないとき。画像の判定を本番で使いたいとき（画像の入力は2026年12月時点で実験的な機能）</td>
                     <td className="p-3">STEP 23・24</td>
                   </tr>
                 </tbody>

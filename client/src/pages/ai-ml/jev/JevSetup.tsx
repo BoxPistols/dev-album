@@ -267,15 +267,14 @@ console.log(usage);                 // { input_tokens, output_tokens }`}
               はESモジュールとして扱われるので、そのまま動きます。
             </p>
             <p className="text-muted-foreground mt-3 leading-relaxed">
-              公式ドキュメントのModelsページは、応答のmodelには答えたモデルのバージョン付きID（2026-09-20
-              時点では{" "}
+              公式ドキュメントのModelsページは、応答のmodelには答えたモデルのバージョン付きID（2026年12月時点のjev-latestでは{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
-                jev-1.13.0
+                jev-1.14.0
               </code>
               ）が入るとしています。同じページによると、バージョン付きIDはリクエストのmodel
-              にも指定できます。版を固定したいときは、systemOneの引数に{" "}
+              にも指定できます。バージョンを固定したいときは、systemOneの引数に{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
-                {'model: "jev-1.13.0"'}
+                {'model: "jev-1.16.0"'}
               </code>{" "}
               を足すか、後述の環境変数TYPESAFE_DEFAULT_MODELに同じ値を入れます。
             </p>

@@ -240,7 +240,7 @@ return findFaqAnswer(query);`}
                   </tr>
                   <tr>
                     <td className="p-3 border-b border-border">画像の採点</td>
-                    <td className="p-3 border-b border-border">Jevに画像は渡せない</td>
+                    <td className="p-3 border-b border-border">画像の入力は実験的な機能で、公式が本番向けの水準にはまだ達していないとしている（2026年12月時点）</td>
                   </tr>
                   <tr>
                     <td className="p-3">秘密の検出</td>

@@ -258,8 +258,8 @@ urgent: noul("Does this need attention today?")`}
             />
             <p className="text-muted-foreground mt-4 leading-relaxed">
               1リクエストの大きさには上限があります。公式ドキュメントのModels
-              のページは、Jev 1.14とJev 1.13のContext lengthを「64k per-request / 32k per-question」としています（2026-11-07時点）。64kはstate
-              と全質問の合計、32kはstateと最も長い質問1つの合計に掛かります。
+              のページは、Jev 1.16・1.14・1.13のContext lengthを「64k per-request / 32k per-question」としています（2026年12月時点）。64kはstate
+              と全質問の合計、32kはstateと最も長い質問1つの合計に掛かります。専用のヘッダーを付けると、どちらも262kまで広げられますが、こちらは実験的な機能です。
             </p>
             <p className="text-muted-foreground mt-4 leading-relaxed">
               複数の入力を評価する形は、公式ドキュメントに2つ出てきます。jaggedness

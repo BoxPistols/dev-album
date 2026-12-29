@@ -92,14 +92,13 @@ export default function JevOverview() {
                   <ul className="text-sm text-muted-foreground space-y-1.5">
                     <li>
                       <span className="font-mono text-foreground">state</span>:
-                      判断の対象。テキスト、JSONオブジェクト、配列のいずれか
+                      判断の対象。テキスト、JSONオブジェクト、配列のいずれか（画像も入れられるが、2026年12月時点では実験的な機能）
                     </li>
                     <li>
                       <span className="font-mono text-foreground">
                         questions
                       </span>
-                      : 名前付きの質問の集まり。型はnoul / choice / scoreの3
-                      つ
+                      : 名前付きの質問の集まり。この講座で使う型はnoul / choice / scoreの3つ
                     </li>
                     <li>
                       <span className="font-mono text-foreground">model</span>:
