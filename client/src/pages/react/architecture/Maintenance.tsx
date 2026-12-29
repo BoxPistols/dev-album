@@ -541,6 +541,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: npm ci
       - uses: chromaui/action@latest
         with:

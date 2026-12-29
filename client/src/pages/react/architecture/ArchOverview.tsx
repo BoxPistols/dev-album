@@ -829,7 +829,7 @@ export function ProductFilter() {
                 </p>
                 <p className="text-sm text-foreground/80">
                   <strong>向いているケース:</strong> 迅速な開発、プロトタイピング、チームでの統一性。
-                  デザインシステムのトークンを tailwind.config で一元管理できる。
+                  デザインシステムのトークンをCSSの<code>@theme</code>で一元管理できる。
                 </p>
               </div>
 
@@ -859,7 +859,7 @@ export function ProductFilter() {
                 </p>
                 <p className="text-sm text-foreground/80">
                   <strong>向いているケース:</strong> 独自デザインとの統合、Tailwind CSS 前提のプロジェクト、
-                  Radix UI ベースのアクセシブルなコンポーネントが欲しい場合。
+                  Base UI（既定）やRadix UIをベースにしたアクセシブルなコンポーネントが欲しい場合。
                 </p>
               </div>
 
@@ -916,7 +916,7 @@ Q4. チームで統一的なスタイリングをしたい？
             <InfoBox type="info" title="生徒の疑問: 「結局どれを使えばいいの？」">
               <p>
                 正直なところ、「正解」はありません。プロジェクトの要件によって最適解は変わります。
-                ただし、2025年現在の実務的なおすすめとしては:
+                ただし、2026年12月時点の実務的なおすすめとしては:
               </p>
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li><strong>個人プロジェクト・学習:</strong> Tailwind CSS + shadcn/ui</li>

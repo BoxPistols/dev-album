@@ -707,25 +707,25 @@ Dark                          .dark { ... }`}
 {
   "color": {
     "primary": {
-      "value": "#2563EB",
-      "type": "color",
-      "description": "主要なアクションカラー"
+      "$value": "#2563EB",
+      "$type": "color",
+      "$description": "主要なアクションカラー"
     },
     "surface": {
-      "value": "#FFFFFF",
-      "type": "color"
+      "$value": "#FFFFFF",
+      "$type": "color"
     }
   },
   "spacing": {
     "4": {
-      "value": "16px",
-      "type": "spacing"
+      "$value": "16px",
+      "$type": "dimension"
     }
   },
   "borderRadius": {
     "md": {
-      "value": "8px",
-      "type": "borderRadius"
+      "$value": "8px",
+      "$type": "dimension"
     }
   }
 }

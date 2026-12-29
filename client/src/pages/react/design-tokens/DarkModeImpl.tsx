@@ -665,22 +665,25 @@ input:-webkit-autofill {
               language="tsx"
               title="Storybook のデコレータでテーマを切替"
               code={`// .storybook/preview.tsx
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/react-vite';
 
 const preview: Preview = {
   parameters: {
     backgrounds: {
-      default: 'light',
-      values: [
-        { name: 'light', value: '#FFFFFF' },
-        { name: 'dark', value: '#151D2B' },
-      ],
+      options: {
+        light: { name: 'Light', value: '#FFFFFF' },
+        dark: { name: 'Dark', value: '#151D2B' },
+      },
     },
+  },
+  // 初期表示の背景色
+  initialGlobals: {
+    backgrounds: { value: 'light' },
   },
   decorators: [
     (Story, context) => {
-      const bg = context.globals.backgrounds?.value;
-      const isDark = bg === '#151D2B';
+      // valueには、選んだ背景のキー（lightかdark）が入る
+      const isDark = context.globals.backgrounds?.value === 'dark';
 
       // <html> にクラスを付与してテーマを切替
       document.documentElement.classList.toggle(
