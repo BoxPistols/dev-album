@@ -126,13 +126,13 @@ export const API_SOURCES: Source[] = [
     ],
   },
   {
-    id: "openapi-3-2-0",
-    title: "OpenAPI Specification 3.2.0",
-    url: "https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.2.0.md",
+    id: "openapi-3-2-1",
+    title: "OpenAPI Specification 3.2.1",
+    url: "https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.2.1.md",
     kind: "official-repo",
     verifiedAt: "2026-12-29",
     quotes: [
-      "Release of the OpenAPI Specification 3.2.0",
+      "Patch release of the OpenAPI Specification 3.2.1",
       "at least one of the `components`, `paths`, or `webhooks` fields MUST be present",
       "The `example` field has been deprecated in favor of the JSON Schema `examples` keyword.",
     ],

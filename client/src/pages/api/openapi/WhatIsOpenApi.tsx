@@ -204,7 +204,7 @@ export default function WhatIsOpenApi() {
               OpenAPI のスキーマとして使えるようになっています。
             </p>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              2026年12月時点の最新は、2025年9月に公開された3.2.0です。
+              2026年12月時点の最新は、2026年9月に公開された3.2.1です。
               一方、この講座で使うPrismとopenapi-typescriptは、READMEで対応を3.1までとしています。
               そのため、この講座では3.1を基準にします。
             </p>
