@@ -195,7 +195,8 @@ export default async function Blog() {
 
             <InfoBox type="success" title="レンダリング方式の決まり方">
               <p>
-                App Router では、動的 API（<code>cookies</code> / <code>headers</code> / <code>connection</code> /
+                ここでの説明は、このページの例と同じく、Cache Componentsを無効にしたプロジェクトでの動きです（有効なときの動きは、応用編のPPRのページで扱います）。
+                App Routerでは、動的API（<code>cookies</code> / <code>headers</code> / <code>connection</code> /
                 <code>draftMode</code> / <code>searchParams</code> prop）を使わないルートは
                 <code>next build</code> の時点で静的に生成されます。これらの API を使うルートは動的レンダリングに切り替わります。
                 <code>fetch</code>を何も指定せずに使ったルートも静的に生成され、ビルド時に1回取得した内容で固定されます。

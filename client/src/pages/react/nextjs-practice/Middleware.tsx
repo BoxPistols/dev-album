@@ -250,9 +250,6 @@ import type { NextRequest } from 'next/server';
 // 保護するパスのリスト
 const protectedPaths = ['/dashboard', '/settings', '/profile'];
 
-// 認証不要のパス（ログインページなど）
-const authPaths = ['/login', '/register', '/forgot-password'];
-
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -273,18 +270,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // ログイン済みユーザーがログインページにアクセス
-  const isAuthPath = authPaths.some(
-    (path) => pathname === path || pathname.startsWith(path + '/')
-  );
-
-  if (isAuthPath && isAuthenticated) {
-    // ダッシュボードにリダイレクト
-    return NextResponse.redirect(
-      new URL('/dashboard', request.url)
-    );
-  }
-
   return NextResponse.next();
 }
 
@@ -293,15 +278,18 @@ export const config = {
     '/dashboard/:path*',
     '/settings/:path*',
     '/profile/:path*',
-    '/login',
-    '/register',
-    '/forgot-password',
   ],
 };`}
               language="tsx"
               title="認証ミドルウェアの実装"
               showLineNumbers
             />
+
+            <p className="text-foreground/80 my-4 leading-relaxed">
+              「ログイン済みの人が<code className="text-sm bg-muted px-1.5 py-0.5 rounded">/login</code>を開いたらダッシュボードへ送る」という処理は、ここには入れていません。
+              Cookieの有無だけで送り返すと、期限切れのCookieが残っている人は、ダッシュボードとログイン画面の間を往復し続けます。
+              この処理は、ログイン画面の側で、セッションが有効だと確かめてから行います。
+            </p>
 
             <CodeBlock
               code={`// NextAuth.js v4を使う場合はもっとシンプル
@@ -315,6 +303,7 @@ export const config = {
 // → NextAuth が自動的に認証チェックとリダイレクトを行う
 
 // カスタマイズする場合
+import { NextResponse } from 'next/server';
 import { withAuth } from 'next-auth/middleware';
 
 export default withAuth(
@@ -335,7 +324,11 @@ export default withAuth(
       authorized: ({ token }) => !!token,
     },
   }
-);`}
+);
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/settings/:path*', '/admin/:path*'],
+};`}
               language="tsx"
               title="NextAuth.js v4との連携"
             />

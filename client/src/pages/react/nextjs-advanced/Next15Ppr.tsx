@@ -269,7 +269,7 @@ export async function ProductReviews({
 }) {
   const { id } = await params;
 
-  // cookies() を使うと自動的に動的レンダリングになる
+  // cookies()の値はリクエストのときに決まるので、Suspenseの内側で読む
   const cookieStore = await cookies();
   const userId = cookieStore.get('userId')?.value;
 
@@ -306,12 +306,11 @@ export async function ProductReviews({
               showLineNumbers
             />
 
-            <InfoBox type="success" title="PPR の最大のメリット">
+            <InfoBox type="success" title="PPRで決めること">
               <p>
-                PPR では、開発者がページの分割方法を意識する必要がほとんどありません。
-                通常通り <code className="text-sm bg-muted px-1.5 py-0.5 rounded">Suspense</code> を配置するだけで、
-                Next.js が自動的に静的部分と動的部分を判別してくれます。
-                これまで SSG と SSR のどちらを選ぶか悩んでいた場面で、PPR が最適解を提供してくれます。
+                決めるのは、どこを<code className="text-sm bg-muted px-1.5 py-0.5 rounded">Suspense</code>で包むかです。
+                リクエストごとに変わる部分を包むと、残りが静的シェルになります。包み忘れは、ビルドのエラーで分かります。
+                ページ全体をSSGとSSRのどちらかに決める代わりに、部分ごとに選べます。
               </p>
             </InfoBox>
           </section>
