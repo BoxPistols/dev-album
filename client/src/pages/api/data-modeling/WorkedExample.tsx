@@ -489,10 +489,10 @@ Content-Type: application/json
       properties:
         id:
           type: integer
-          example: 42
+          examples: [42]
         title:
           type: string
-          example: "API 設計入門"
+          examples: ["API設計入門"]
         body:
           type: string
         authorId:
