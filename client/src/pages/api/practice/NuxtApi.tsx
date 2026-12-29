@@ -470,8 +470,8 @@ export default defineEventHandler(async (event): Promise<User[]> => {
             />
             <p className="text-sm text-muted-foreground mt-3 mb-6 leading-relaxed">
               <code>openapi-typescript</code>の7.13.0は、TypeScript 5系を前提にしています（2026年12月時点）。
-              TypeScript 7のプロジェクトでは開発依存に入れず、
-              <code>pnpm dlx openapi-typescript</code>で単発実行します。
+              TypeScript 7のプロジェクトでは開発依存に入れず、scriptsの
+              <code>gen:api</code>を<code>pnpm dlx openapi-typescript</code>から始まる形にして、単発で実行します（後ろの引数は同じです）。
             </p>
             <CodeBlock
               language="ts"

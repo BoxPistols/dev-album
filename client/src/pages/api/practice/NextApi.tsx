@@ -380,10 +380,9 @@ export default function NewProductPage() {
               再検証には 2 つの方法があります。パスを指定する{" "}
               <code>revalidatePath("/products")</code> と、 タグを指定する{" "}
               <code>updateTag("products")</code>です。
-              後者を使うときは、取得側の <code>fetch</code> に{" "}
-              <code>{`{ next: { tags: ["products"] } }`}</code>{" "}
-              を付けてタグを結び付けておきます。 mutation
-              後に同じタグを無効化すれば、そのタグが付いた取得だけがまとめて再生成されます。
+              後者を使うときは、取得側の<code>fetch</code>に
+              <code>{`{ cache: "force-cache", next: { tags: ["products"] } }`}</code>
+              を付け、キャッシュする取得にタグを結び付けておきます。mutationのあとに同じタグを無効化すれば、そのタグが付いた取得だけがまとめて再生成されます。
             </p>
 
             <p className="text-muted-foreground mt-4 leading-relaxed">
