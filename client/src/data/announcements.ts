@@ -20,6 +20,15 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-laravel-rust-0-7",
+    date: "2026-12-29",
+    title: "Laravel Rust講座を0.7に対応",
+    description:
+      "データベースの設定とマイグレーションの書き方を、いま作られるアプリに合わせた。2つのstepのアプリも0.7に上げ、テストと画面の動きを確かめ直した。",
+    category: "update",
+    link: "/laravel-rust/build/hello-world",
+  },
+  {
     id: "2026-12-28-three-cli-flow",
     date: "2026-12-28",
     title: "「Claude Code・Codex・agyの連携フロー」を追加",
