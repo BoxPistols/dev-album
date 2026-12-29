@@ -305,7 +305,7 @@ agy`}
               {[
                 { tool: 'Claude Code', reason: 'メインとして使う。無料枠はなく、Pro 等の契約か Console でのクレジット購入が必要' },
                 { tool: 'Antigravity CLI', reason: 'ターミナルで続けたい時。個人のGoogleアカウントの無料枠で始められる' },
-                { tool: 'Cursor', reason: 'エディタ内で AI を使いたい時。月50回のプレミアムリクエスト' },
+                { tool: 'Cursor', reason: 'エディタ内でAIを使いたい時。Hobbyプランで、制限付きのエージェントリクエストを使える' },
                 { tool: 'Cline + Gemini API', reason: 'VS Code 内で Gemini の無料枠を活用できる' },
                 { tool: 'Warp', reason: 'ターミナル自体のAI補助。AI 利用にはクレジット購入か BYOK が必要' },
                 { tool: 'Antigravity', reason: '各 PC にインストールして使う。個人利用は無料（週単位のレート制限つき）' },

@@ -181,9 +181,9 @@ export default function FirstRepo() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-foreground mb-2">Initialize this repository with:</h4>
+                  <h4 className="font-semibold text-foreground mb-2">Add README</h4>
                   <p className="text-muted-foreground text-sm mb-2">
-                    「Add a README file」にチェックを入れてください。
+                    「Add README」をOnにしてください。
                   </p>
                 </div>
               </div>

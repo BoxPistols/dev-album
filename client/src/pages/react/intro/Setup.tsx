@@ -61,7 +61,7 @@ export default function Setup() {
           </button>
         </div>
 
-        <WhyNowBox tags={['Terminal', 'Node.js', 'Volta', 'pnpm', 'VS Code']}>
+        <WhyNowBox tags={['Terminal', 'Node.js', 'mise', 'pnpm', 'VS Code']}>
           <p>
             料理をする前にキッチンを整えるように、コードを書く前に開発環境を整えます。
             デザイナーにとって最大の難所は「ターミナル（黒い画面）」かもしれませんが、
@@ -194,7 +194,7 @@ Ctrl + C`}
             <h2 className="text-3xl font-bold text-foreground mb-6">3. Node.js のインストール</h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
               React を動かすためのエンジンです。
-              <strong>Volta（ボルタ）</strong> という管理ツールを使うと、後の作業が非常に楽になります。
+              <strong>mise（ミーズ）</strong>という管理ツールを使うと、Node.jsのバージョンを後から切り替えられます。
             </p>
 
             <div className="space-y-6">
@@ -202,48 +202,48 @@ Ctrl + C`}
                 <div className="p-6 rounded-xl border border-primary/20 bg-primary/5">
                   <h3 className="font-bold text-foreground mb-4 flex items-center gap-2">
                     <Apple size={18} />
-                    macOS: Volta のインストール
+                    macOS: miseのインストール
                   </h3>
                   <ol className="text-sm text-muted-foreground space-y-4 list-decimal pl-5">
                     <li>
-                      <p className="font-medium text-foreground mb-1">Homebrew をインストール（未導入の場合）</p>
+                      <p className="font-medium text-foreground mb-1">miseをインストール</p>
                       <CodeBlock
-                        code={`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`}
+                        code={`curl -fsSL https://mise.run | sh`}
                         language="bash"
                         title="ターミナル"
                       />
                     </li>
                     <li>
-                      <p className="font-medium text-foreground mb-1">Volta をインストール</p>
+                      <p className="font-medium text-foreground mb-1">ターミナルを開いたときにmiseが有効になるように設定</p>
                       <CodeBlock
-                        code={`brew install volta`}
+                        code={`echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshrc`}
                         language="bash"
                         title="ターミナル"
                       />
                     </li>
                   </ol>
+                  <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                    2つとも実行したら、ターミナルを開き直してください。
+                  </p>
                 </div>
               ) : (
                 <div className="p-6 rounded-xl border border-primary/20 bg-primary/5 shadow-sm">
                   <h3 className="font-bold text-foreground mb-4 flex items-center gap-2">
                     <Monitor size={18} />
-                    Windows: Volta のインストール
+                    Windows: miseのインストール
                   </h3>
                   <div className="bg-white dark:bg-slate-900 rounded-lg p-5 border border-primary/10 mb-4">
                     <p className="text-sm text-muted-foreground mb-4">
-                      公式が推奨する方法は winget です。PowerShell で <code>winget install Volta.Volta</code> を実行します。
-                      インストーラーをダウンロードして実行する方法も公式に用意されています。
+                      PowerShellで次の2行を実行します。1行目は、miseで入れたツールをどのターミナルからも使えるようにする指定です。
                     </p>
-                    <a
-                      href="https://volta.sh/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-block px-4 py-2 bg-slate-800 text-white text-xs font-bold rounded hover:bg-slate-700 transition-colors"
-                    >
-                      Volta 公式サイト (volta.sh)
-                    </a>
+                    <CodeBlock
+                      code={`$env:MISE_INSTALL_SHIMS_PATH = 1
+irm https://mise.run/powershell | iex`}
+                      language="bash"
+                      title="PowerShell"
+                    />
                     <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-                      インストーラーを使う場合は "Windows Installer" をダウンロードして実行します。完了後は、必要に応じてターミナルを開き直してください。
+                      完了したら、PowerShellを開き直してください。
                     </p>
                   </div>
                 </div>
@@ -252,11 +252,11 @@ Ctrl + C`}
               <div className="p-6 rounded-xl border border-border bg-card">
                 <h3 className="text-lg font-bold text-foreground mb-4">Node.js を有効化する</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Volta が入ったら、以下のコマンドを 1 行打つだけで Node.js が使えるようになります。
+                  miseが入ったら、以下のコマンドでNode.jsが使えるようになります。
                 </p>
                 <CodeBlock
-                  code={`# 最新の安定版を固定
-volta install node@lts
+                  code={`# LTS（長期サポート版）をインストール
+mise use --global node@lts
 
 # インストール確認
 node --version`}
@@ -276,7 +276,7 @@ node --version`}
 
             <CodeBlock
               code={`# pnpm をインストール
-volta install pnpm
+mise use --global pnpm@latest
 
 # インストール確認
 pnpm --version`}
@@ -365,7 +365,7 @@ pnpm dev`}
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-primary font-bold">✓</span>
-                  <span>Git、Node.js (Volta)、pnpm をインストールした</span>
+                  <span>Git、Node.js（mise）、pnpmをインストールした</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-primary font-bold">✓</span>
@@ -386,9 +386,9 @@ pnpm dev`}
                   description: 'Node.js のダウンロードとドキュメント',
                 },
                 {
-                  title: 'Volta - JavaScript ツールマネージャー',
-                  url: 'https://volta.sh/',
-                  description: 'Node.js バージョン管理ツール',
+                  title: 'mise公式ドキュメント',
+                  url: 'https://mise.jdx.dev/',
+                  description: 'Node.jsやpnpmなどのバージョン管理ツール',
                 },
                 {
                   title: 'Vite 公式ドキュメント',

@@ -111,9 +111,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: \${{ github.head_ref }}   # PRのブランチを取り出す（pushに必要）
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: 整形と自動修正
@@ -121,7 +123,7 @@ jobs:
           npm run format
           npm run lint -- --fix
       - name: 修正があればコミット
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "style: 自動整形"`}
             />
@@ -138,14 +140,13 @@ jobs:
               という詰まりを生みます。回避するには、専用のトークン（PAT や
               GitHub App）で push するか、整形は「修正する」のではなく
               「差分があれば失敗させて知らせる」方式にします。
-              なお、フォークからの PR では <code>on: pull_request</code> に
-              書き込み権限のあるトークンはそもそも渡らないため、
-              <code>permissions: contents: write</code> を付けても
-              push 自体が失敗します。フォーク PR も対象にするなら、
-              <code>pull_request_target</code>
-              を検討します（その場合はフォーク側のコードを実行しない構成にします）。
-              公開リポジトリでは2026年12月2日からこのイベントが既定で止められているので、
-              Actionsのイベントポリシーでの許可も要ります。
+              なお、フォークからのPRでは<code>on: pull_request</code>に
+              書き込み権限のあるトークンが渡らないため、
+              <code>permissions: contents: write</code>を付けても、
+              修正をコミットし返せません。フォークからのPRも対象にするなら、
+              「差分があれば失敗させて知らせる」方式を選びます。
+              整形ではPRのコードを取り出して<code>npm ci</code>などを動かすので、
+              書き込み権限やシークレットが渡る<code>pull_request_target</code>は、この用途には向きません。
             </InfoBox>
           </section>
 
@@ -194,11 +195,11 @@ permissions:
 jobs:
   automerge:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: 更新情報を取得
         id: meta
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
       - name: パッチ・マイナーは自動マージ
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
         run: gh pr merge --auto --squash "$PR_URL"

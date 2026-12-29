@@ -319,7 +319,7 @@ describe("matchers", () => {
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                   client/src/lib/
                 </code>{" "}
-                の純ロジック 5 ファイル ー{" "}
+                の純ロジックが中心です。例えば{" "}
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                   preview.test.ts
                 </code>
@@ -339,7 +339,7 @@ describe("matchers", () => {
                 <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                   editor-validation.test.ts
                 </code>{" "}
-                です。
+                があります。
               </li>
               <li>
                 CI（

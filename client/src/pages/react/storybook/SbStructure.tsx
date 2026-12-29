@@ -42,7 +42,7 @@ export default function SbStructure() {
               language="tsx"
               title="CSF3 の基本構造"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 
 // 1. Meta（デフォルトエクスポート）: ファイル全体の設定
@@ -152,7 +152,7 @@ export const Secondary: Story = {
               language="tsx"
               title="Meta の主要プロパティ"
               showLineNumbers
-              code={`import type { Meta } from '@storybook/react';
+              code={`import type { Meta } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Button } from './Button';
 
@@ -507,8 +507,8 @@ await expect(mockFn).toHaveBeenCalledWith(arg);`}
               <p>
                 play 関数は Storybook 上でブラウザレンダリングされたコンポーネントをテストします。
                 視覚的な確認とテストを同時に行えるのが利点です。
-                CI では <code>@storybook/test-runner</code> で play 関数を自動実行できます。
-                Storybook 11では<code>@storybook/test-runner</code>を使えず、Vitest addon（<code>@storybook/addon-vitest</code>）への移行が案内されています。
+                CIでは、Vitest addon（<code>@storybook/addon-vitest</code>）でplay関数を自動実行できます。
+                Storybook 10以前で使われていた<code>@storybook/test-runner</code>は、11では使えません。
               </p>
             </InfoBox>
 
@@ -708,7 +708,7 @@ export const Mobile: Story = {
               language="tsx"
               title="Button.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn, within, userEvent, expect } from 'storybook/test';
 import { Button } from './Button';
 
@@ -793,7 +793,7 @@ export const ClickTest: Story = {
               language="tsx"
               title="Card.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Card } from './Card';
 

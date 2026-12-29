@@ -1172,7 +1172,7 @@ export const card = style({
                 },
                 {
                   question: 'styled-components と Emotion、どちらを選べばいいですか？',
-                  answer: 'どちらも非常に似た機能を持っています。styled API だけで統一したいなら styled-components、css prop も活用したいなら Emotion がおすすめです。MUI（Material UI）v5 を使う場合は Emotion がデフォルトのスタイリングエンジンとして内蔵されています。次のステップで両方を詳しく学びます。',
+                  answer: 'どちらも非常に似た機能を持っています。styled APIだけで統一したいならstyled-components、css propも活用したいならEmotionがおすすめです。MUI（Material UI）v5以降ではEmotionがデフォルトのスタイリングエンジンです。次のステップで両方を詳しく学びます。',
                 },
                 {
                   question: 'vanilla-extract や Panda CSS はなぜ「ゼロランタイム」と呼ばれるのですか？',

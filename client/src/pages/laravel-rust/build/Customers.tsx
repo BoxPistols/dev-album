@@ -41,9 +41,9 @@ export default function Customers() {
         </p>
 
         <VerifiedBox
-          verifiedAt="2026-12-08"
-          verifiedVersion="laravel-rust 0.2.0 / Laravel CLI 0.5.1 / Rust 1.100.1 / Node.js 24.22.1"
-          platform="macOS 27.2 (Apple Silicon)"
+          verifiedAt="2026-12-29"
+          verifiedVersion="laravel-rust 0.7.0 / Rust 1.101.0 / Node.js 24.22.3（laravel newなどのCLIの操作は2026-12-08に、laravel-rust 0.2.0・Laravel CLI 0.5.1・macOS 27.2で確認）"
+          platform="Linux (x86_64)"
           officialDocs="https://laravel.com/rust/docs/models"
         />
 
@@ -91,9 +91,9 @@ export default function Customers() {
               マイグレーションもRustの関数で書きます。状態は3つの値だけを取る列にし、絞り込みに使うのでインデックスを付けます。
             </p>
             <CodeBlock
-              code={`use laravel::db::AnyTransaction;
+              code={`use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("customers", |table| {
             table.id();
@@ -199,8 +199,7 @@ impl CustomerFactory {
               は顧客一覧へ転送します。
             </p>
             <CodeBlock
-              code={`use laravel::http::middleware::PreventRequestForgery;
-use laravel::prelude::*;
+              code={`use laravel::prelude::*;
 use laravel::routing::resource;
 
 use crate::http::handlers::customers;
@@ -210,9 +209,7 @@ pub fn routes(route: &mut Router) {
     route.redirect("/", "/customers");
     resource!(customers);
 
-    route
-        .fallback(async || laravel::abort(404))
-        .without_middleware::<PreventRequestForgery>();
+    route.fallback(async || laravel::abort(404));
 }`}
               language="rust"
               title="src/routes/web.rs"
@@ -227,7 +224,7 @@ POST           /customers                  customers::store
 GET|HEAD       /customers/{customer}/edit  customers::edit
 PUT|PATCH      /customers/{customer}       customers::update
 DELETE         /customers/{customer}       customers::destroy
-（api・broadcasting・workflowの行は省略）`}
+（api・broadcasting・workflow・fallbackの行は省略）`}
               language="bash"
               title="登録されたルート（実際の出力）"
             />
@@ -347,9 +344,19 @@ pub async fn store(Valid(input): Valid<NewCustomer>) -> laravel::Result<Redirect
 
             <InfoBox type="info" title="エラー文を日本語にする方法">
               <p>
-                PHPのLaravelでは翻訳ファイルを置いてエラー文を日本語にします。laravel-rust 0.2.0の公式文書には翻訳ファイルの仕組みが載っておらず、組み込みのエラー文は英語です。そこで、ルールごとに
+                組み込みのエラー文は英語です。
+                <code className={code}>laravel lang:publish ja</code>
+                で翻訳ファイル
+                <code className={code}>lang/ja.json</code>
+                を作って訳を書き、
+                <code className={code}>.env</code>
+                の
+                <code className={code}>APP_LOCALE</code>
+                を
+                <code className={code}>ja</code>
+                にすると、アプリ全体の文をまとめて日本語にできます。このページでは欄ごとに文を決めたいので、ルールに
                 <code className={code}>.message()</code>
-                で文を書きました。
+                を付けて直接書きました。
                 <code className={code}>:max</code>
                 はルールの値に置き換わります。
               </p>

@@ -439,7 +439,7 @@ function ControlledForm() {
 
 // 非制御コンポーネント: DOM が値を管理
 function UncontrolledForm() {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     console.log(Object.fromEntries(formData));

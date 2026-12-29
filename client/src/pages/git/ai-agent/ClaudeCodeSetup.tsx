@@ -94,7 +94,7 @@ export default function ClaudeCodeSetup() {
                     rel="noopener noreferrer"
                     className="text-primary underline underline-offset-2 font-medium"
                   >
-                    console.anthropic.com
+                    platform.claude.com
                   </a>
                   {' '}を開きます。
                 </p>
@@ -149,7 +149,7 @@ export default function ClaudeCodeSetup() {
           <p className="text-lg text-muted-foreground leading-relaxed">
             公式の System requirements（OS / Hardware / Network / Shell / Location）に Node.js の項目はありません。
             npm 版も、インストール時にネイティブバイナリを取得して実行時はそれを使う作りです。
-            Node.jsが要るのはnpm経由でインストールする場合だけで、その要件はNode.js 18以上です（古いバージョンでは警告が出るもののインストールは完了します）。
+            Node.jsが要るのはnpm経由でインストールする場合だけで、その要件はNode.js 18以上です（古いバージョンでは警告が出るもののインストールは完了します）。18と20はNode.js側のサポートが終わっているので、22以上を勧めます。
             このマニュアルの「環境準備」で既にインストール済みの方はそのままでOKです。
           </p>
 
@@ -157,7 +157,7 @@ export default function ClaudeCodeSetup() {
             <CodeBlock
               code={`# Node.js のバージョンを確認
 node --version
-# v22.0.0 以上が表示されればOK`}
+# v18以上なら要件を満たす（v22以上を推奨）`}
               language="bash"
               title="ターミナル"
             />
@@ -165,14 +165,14 @@ node --version
             <CodeBlock
               code={`# Node.js のバージョンを確認
 node --version
-# v22.0.0 以上が表示されればOK`}
+# v18以上なら要件を満たす（v22以上を推奨）`}
               language="powershell"
               title="PowerShell"
             />
           )}
 
           <InfoBox type="warning" title="Node.js が未インストールの場合">
-            バージョンが表示されない、またはv22未満の場合は、次のステップのネイティブインストーラを使うか、
+            バージョンが表示されない、またはv18未満の場合は、次のステップのネイティブインストーラを使うか、
             先に「<a href="/git/environment/nodejs" className="text-primary underline underline-offset-2">Node.js インストール</a>」ページの手順を完了してください。
           </InfoBox>
         </div>
