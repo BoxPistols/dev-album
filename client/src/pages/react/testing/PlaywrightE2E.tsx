@@ -102,11 +102,11 @@ export default function PlaywrightE2E() {
                 baseURL
               </code>
               、そして動かすブラウザの指定です。
-              このサイトが実際に使っている設定を見てみます。
+              このサイトが使っている設定から、要点を抜粋して見てみます。
             </p>
             <CodeBlock
               language="ts"
-              title="playwright.config.ts（このサイトの実設定）"
+              title="playwright.config.ts（このサイトの設定から抜粋）"
               code={`import { defineConfig } from "@playwright/test";
 import { parsePort } from "./client/src/lib/port";
 
@@ -149,12 +149,11 @@ export default defineConfig({
                 webServer
               </code>{" "}
               があるので、テストを走らせる前に手動で dev
-              サーバーを起動しておく必要はありません。Playwright がポート 3000
-              の起動を待ってからテストを始めます。
+              サーバーを起動しておく必要はありません。Playwrightが、PORTで決めたポート（既定は3400）の起動を待ってからテストを始めます。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
-                reuseExistingServer: true
+                reuseExistingServer: !process.env.CI
               </code>
-              は、すでにサーバーが動いていればそれを使い回す指定です。
+              は、手元ではすでに動いているサーバーを使い回し、CIでは毎回新しく起動する指定です。
             </p>
             <InfoBox type="info" title="ブラウザは複数選べる">
               このサイトは chromium のみですが、

@@ -297,8 +297,8 @@ dialog.addEventListener('cancel', (e) => {
 });
 
 // 3. backdrop クリックで閉じる（light dismiss）
-// closedby="any" を付ければブラウザが閉じてくれる（Chrome / Edge 134+、Firefox 141+）
-// Safari は Technology Preview のみの対応なので、下のフォールバックを併用する
+// closedby="any" を付ければブラウザが閉じてくれる（Chrome / Edge 134+、Firefox 141+、Safari 27.3+）
+// Safari 27.3は2026年12月に出たばかりなので、古いSafariのために下のフォールバックを併用する
 // closedby を省いた showModal() は closerequest 相当（ESC は効くが backdrop では閉じない）
 dialog.addEventListener('click', (e) => {
   // dialog 要素自体がクリックされた場合（= backdrop 領域）
@@ -629,7 +629,7 @@ function DeleteButton() {
                 { label: 'アニメーション付きの表示・非表示' },
                 { label: 'レスポンシブなサイズ調整' },
               ]}
-              explanation="showModal() で表示した dialog は、ブラウザが ESC キーによる閉じ機能（cancel イベント）とフォーカストラップ（Tab キーが dialog 内に閉じ込められる）を自動的に提供します。backdrop クリックによる閉じ機能は、closedby='any' を指定するとブラウザ側で提供されます（Safari は Technology Preview のみの対応なので、当面はフォールバックの自前実装を併用します）。"
+              explanation="showModal()で表示したdialogは、ブラウザがESCキーによる閉じ機能（cancelイベント）とフォーカストラップ（Tabキーがdialog内に閉じ込められる）を自動的に提供します。backdropクリックによる閉じ機能は、closedby='any'を指定するとブラウザ側で提供されます（Safariの対応は27.3からなので、当面はフォールバックの自前実装を併用します）。"
             />
           </section>
 
