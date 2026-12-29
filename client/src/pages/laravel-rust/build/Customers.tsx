@@ -42,7 +42,7 @@ export default function Customers() {
 
         <VerifiedBox
           verifiedAt="2026-12-29"
-          verifiedVersion="laravel-rust 0.7.0 / Rust 1.101.0 / Node.js 24.22.3（laravelコマンドの操作は2026-12-08に、Laravel CLI 0.5.1とmacOS 27.2で確認）"
+          verifiedVersion="laravel-rust 0.7.0 / Rust 1.101.0 / Node.js 24.22.3（laravel newなどのCLIの操作は2026-12-08に、laravel-rust 0.2.0・Laravel CLI 0.5.1・macOS 27.2で確認）"
           platform="Linux (x86_64)"
           officialDocs="https://laravel.com/rust/docs/models"
         />
@@ -224,7 +224,7 @@ POST           /customers                  customers::store
 GET|HEAD       /customers/{customer}/edit  customers::edit
 PUT|PATCH      /customers/{customer}       customers::update
 DELETE         /customers/{customer}       customers::destroy
-（api・broadcasting・workflowの行は省略）`}
+（api・broadcasting・workflow・fallbackの行は省略）`}
               language="bash"
               title="登録されたルート（実際の出力）"
             />
