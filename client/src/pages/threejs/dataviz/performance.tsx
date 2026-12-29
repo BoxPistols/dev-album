@@ -108,7 +108,7 @@ export default function DatavizPerformancePage() {
       </p>
       <InfoBox type="warning" title="仕様では「1回のrender()で描いた分」、r160の実測では影の分が抜ける">
         <p>
-          <code>renderer.info.render</code>の値は、<code>render()</code>を呼ぶたびに0から数え直します。ほかのページのプレビューで使っているr160では、影を撮り終えた後に0へ戻すので、影のドローコールが入りません。このページで使っているnpmの0.187は、影を撮る前に0へ戻すので、影の分も入ります。違うバージョンで取った値は、そのまま比べられません。
+          <code>renderer.info.render</code>の値は、<code>render()</code>を呼ぶたびに0から数え直します。ほかのページのプレビューで使っているr160では、影を撮り終えた後に0へ戻すので、影のドローコールが入りません。このページで使っているnpmの0.188は、影を撮る前に0へ戻すので、影の分も入ります。違うバージョンで取った値は、そのまま比べられません。
         </p>
       </InfoBox>
 
@@ -164,7 +164,7 @@ export default function DatavizPerformancePage() {
         </table>
       </div>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        画像を読む回数は、npmの0.187が組み立てるシェーダーを数えたもので、バージョンによって変わります。画素ごとの計算は、画素の数だけ繰り返されるので、画面が大きく、密度が高いほど効いてきます。
+        画像を読む回数は、npmの0.188が組み立てるシェーダーを数えたもので、バージョンによって変わります。画素ごとの計算は、画素の数だけ繰り返されるので、画面が大きく、密度が高いほど効いてきます。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
         影の仕事は、撮ることと読むことに分かれます。動かない物の影は1回撮れば済むので、撮る仕事は無くせます。残るのは、画素ごとに影の画像を読む仕事だけです。

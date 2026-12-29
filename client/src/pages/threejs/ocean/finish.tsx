@@ -197,9 +197,9 @@ renderer.setAnimationLoop((ms) => {
         FFTの海は、Jerry Tessendorfが2001年の講義資料「Simulating Ocean Water」でまとめた方法で、映画やゲームで広く使われています。
         波の式の考え方はGerstner波と同じで、足し合わせる本数と計算の方法が違います。
       </p>
-      <InfoBox type="info" title="このサイトのプレビューでは、addonsを読み込めない">
+      <InfoBox type="info" title="このサイトのプレビューでは、WaterとSkyを読み込めない">
         <p>
-          このサイトのプレビューは、Three.js 0.160.1の本体だけを読み込んでいます。<code>Water</code>・<code>Sky</code>・<code>OrbitControls</code>などのaddonsは入っていないので、この編ではすべてシェーダーを自分で書きました。
+          このサイトのプレビューは、Three.js 0.160.1の本体と、<code>OrbitControls</code>など一部のaddonsを読み込んでいます。<code>Water</code>と<code>Sky</code>は入っていないので、この編ではすべてシェーダーを自分で書きました。
           自分のプロジェクトでは、次のように読み込めます。
         </p>
       </InfoBox>

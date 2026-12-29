@@ -142,7 +142,7 @@ export default function FigmaPrototype() {
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   React コンポーネントと同じ概念。
-                  マスターコンポーネントを変更するとインスタンスに反映される。
+                  Main Componentを変更するとインスタンスに反映される。
                   props で見た目を切り替えるのがバリアント。
                 </p>
               </div>

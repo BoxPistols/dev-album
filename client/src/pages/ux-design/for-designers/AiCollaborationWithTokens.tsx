@@ -546,7 +546,7 @@ export default function AiCollaborationWithTokens() {
                   title: "W3C Design Tokens Community Group",
                   url: "https://www.w3.org/community/design-tokens/",
                   description:
-                    "トークンをツール間で共有するための標準仕様。AI ツールもこの語彙に寄っていく流れにある",
+                    "トークンをツール間で共有するための共通仕様。2025年10月に初の安定したバージョン（2025.10）が公開された。AIツールもこの語彙に寄っていく流れにある",
                 },
                 {
                   title: "Figma: Guide to variables",

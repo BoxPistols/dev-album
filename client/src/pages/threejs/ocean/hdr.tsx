@@ -163,7 +163,7 @@ export default function OceanHdrPage() {
         <code>UnrealBloomPass</code>は、にじみを元の絵に足す方式です。画面全体の光をにじませて足すと絵が明るくなりすぎるので、見本では最後の値を1.0にして、1を超えた所だけをにじませています。このページのデモは、にじみを5％だけ混ぜる方式なので、この切り分けを使いません。
       </p>
       <p className="text-muted-foreground mb-4 leading-relaxed">
-        自動露出のパスは、いまのaddons（three@0.187で確認）には入っていません。必要なら、このページの処理を1つのパスとして足します。React Three Fiberでは<code>@react-three/postprocessing</code>が同じ役割を持ちます。
+        自動露出のパスは、いまのaddons（three@0.188で確認）には入っていません。必要なら、このページの処理を1つのパスとして足します。React Three Fiberでは<code>@react-three/postprocessing</code>が同じ役割を持ちます。
       </p>
 
       <div className="mt-8">

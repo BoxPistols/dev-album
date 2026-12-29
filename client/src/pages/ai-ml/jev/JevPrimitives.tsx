@@ -29,8 +29,7 @@ export default function JevPrimitives() {
           3つの質問型と確率の読み方
         </h1>
         <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-          Jevに投げられる質問はnoul / choice / scoreの3
-          種類だけです。それぞれの質問の書き方と、返ってくる答えの形を、 公式
+          この講座で使うJevの質問は、noul / choice / scoreの3種類です。それぞれの質問の書き方と、返ってくる答えの形を、 公式
           SDKの型定義とAPI
           スキーマから起こして確認します。最後に、確率をどう行動に変換するかを扱います。
         </p>
@@ -39,8 +38,7 @@ export default function JevPrimitives() {
           tags={["noul", "choice", "score", "confidence", "probabilities"]}
         >
           <p>
-            3
-            つしかないので覚えるのは簡単ですが、答えに含まれる数値の意味を取り違えると設計を誤ります。
+            3つを覚えるのは簡単ですが、答えに含まれる数値の意味を取り違えると設計を誤ります。
             特にchoiceのconfidenceとprobabilities、score
             の期待値は、最初に正確に押さえる価値があります。
           </p>
@@ -53,7 +51,7 @@ export default function JevPrimitives() {
               質問に共通する形
             </h2>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-              どの質問も{" "}
+              3つの質問は、どれも{" "}
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                 type
               </code>
@@ -72,6 +70,9 @@ export default function JevPrimitives() {
                 null
               </code>{" "}
               にでき、その場合はラベル名だけで解釈されます。
+            </p>
+            <p className="text-muted-foreground mb-4 leading-relaxed">
+              Jev 1.14からは、画像の中の位置を返すboxという型も使えます。画像の入力とboxは専用のヘッダーを付けて使う実験的な機能なので（2026年12月時点）、この講座では扱いません。
             </p>
             <CodeBlock
               language="json"
@@ -470,6 +471,11 @@ console.log(answers.urgency.score);`}
                   url: "https://docs.typesafe.ai/primitives/score",
                   description:
                     "scoreの解説。同じscoreになる分布の違いと、丸めの使い道。",
+                },
+                {
+                  title: "TypeSafe AI Docs — Images",
+                  url: "https://docs.typesafe.ai/images",
+                  description: "画像の渡し方と、必要なヘッダー、大きさの上限。",
                 },
                 {
                   title: "TypeSafe AI Docs — Confidence",

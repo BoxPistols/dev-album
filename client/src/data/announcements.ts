@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-jev-116-images",
+    date: "2026-12-29",
+    title: "Jev講座を1.16と画像入力に対応",
+    description:
+      "長期サポートの対象になったJev 1.16の単価・上限・固定のしかたと、実験的な画像入力・boxの位置づけを加えた。",
+    category: "update",
+    link: "/ai-ml/jev/jev-primitives",
+  },
+  {
+    id: "2026-12-29-prompt-thinking-models",
+    date: "2026-12-29",
+    title: "思考するモデルへのプロンプトの書き方を追加",
+    description:
+      "「ステップごとに考えて」が役立つ場面と、思考が常にオンのモデルへの伝え方を分けて説明した。",
+    category: "update",
+    link: "/ai-ml/lmops/llm-basics",
+  },
+  {
+    id: "2026-12-29-pandas-stringio",
+    date: "2026-12-29",
+    title: "pandasで表を読み込む例を更新",
+    description:
+      "HTMLやJSONの文字列をStringIOで包んで渡す、今のpandasで動く書き方にした。",
+    category: "fix",
+    link: "/ai-ml/python-ml/python-practice",
+  },
+  {
     id: "2026-12-29-api-openapi-32",
     date: "2026-12-29",
     title: "OpenAPI 3.2の位置づけと、3.1での例の書き方を追加",

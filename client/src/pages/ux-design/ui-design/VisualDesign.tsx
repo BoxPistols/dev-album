@@ -487,7 +487,7 @@ export default function VisualDesign() {
                     <tr>
                       <td className="px-4 py-3 font-medium text-foreground">1 行の文字数</td>
                       <td className="px-4 py-3 text-foreground/80">80 文字以内（CJK は 40 文字）</td>
-                      <td className="px-4 py-3 text-foreground/80">WCAG 2.2 の達成基準 1.4.8 が定める上限。max-width で制御する</td>
+                      <td className="px-4 py-3 text-foreground/80">WCAG 2.2の達成基準1.4.8（レベルAAA）が定める上限。max-widthで制御する</td>
                     </tr>
                   </tbody>
                 </table>

@@ -218,7 +218,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 # Embedding モデルの初期化
 embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
+    model_name="BAAI/bge-m3"
 )
 
 # チャンクをベクトル化して Chroma に保存
@@ -231,7 +231,8 @@ vectorstore = Chroma.from_documents(
               title="ベクトル DB へのデータ格納"
             />
             <p className="text-muted-foreground mt-3 mb-8 leading-relaxed">
-              各チャンクを Embedding モデルでベクトル化し、Chroma に保存します。
+              各チャンクをEmbeddingモデルでベクトル化し、Chromaに保存します。
+              文書も質問も日本語なので、例では多言語に対応したbge-m3を使っています。Embeddingモデルは、扱う言語に対応したものを選びます。
               <code className="text-sm bg-muted px-1.5 py-0.5 rounded">persist_directory</code> を指定するとディスクに永続化されます。
             </p>
 
@@ -517,7 +518,7 @@ print(f"合計トークン: {message.usage.input_tokens + message.usage.output_t
             <Quiz
               question="コストを抑えつつ十分な精度を得るためのアプローチとして適切なのは？"
               options={[
-                { label: '常に Opus（最高性能モデル）を使用する' },
+                { label: '常にOpusを使用する' },
                 { label: 'ファインチューニングから始める' },
                 { label: 'まず軽量モデル + RAG で試し、必要に応じてモデルを上げる', correct: true },
                 { label: 'max_tokens を最小限に設定する' },

@@ -183,7 +183,7 @@ export default function JevAccount() {
                   {
                     step: "5",
                     label: "公式ドキュメントのModelsページで単価を確認する",
-                    desc: "Modelsページ（https://docs.typesafe.ai/models）は「You pay per input token. Output tokens are free.」としている。2026-11-07時点の単価は、Jev 1.14とJev 1.13が入力100万トークンあたり$0.042。単価は改定されるので、使う前に同じページで確かめる",
+                    desc: "Modelsページ（https://docs.typesafe.ai/models）は「You pay per input token. Output tokens are free.」としている。2026年12月時点の標準の単価は、Jev 1.16・1.14・1.13のどれも入力100万トークンあたり$0.042（Jev 1.16は2026-12-31（UTC）まで$0.021）。単価は改定されるので、使う前に同じページで確かめる",
                   },
                 ].map((item) => (
                   <div key={item.step} className="flex items-start gap-3">

@@ -647,7 +647,7 @@ export default function DesignTokensForDesigners() {
                   title: "W3C Design Tokens Community Group",
                   url: "https://www.w3.org/community/design-tokens/",
                   description:
-                    "デザイントークンの標準仕様を策定しているコミュニティグループ。Figma や Adobe も参加",
+                    "デザイントークンの共通仕様を策定しているコミュニティグループ。2025年10月に初の安定したバージョン（2025.10）を公開した。FigmaやAdobeも参加",
                 },
                 {
                   title: "Figma: Guide to variables",

@@ -58,7 +58,7 @@ React Three Fiberのコードは、2通りの枠で動く。どちらで動く�
 
 | 枠 | 使う所 | 中身 |
 |---|---|---|
-| `R3fDemo.tsx` | 完成した場面 | iframeを使わず、ページの中で描く。サイトと同じReact 19・fiber 9・drei 10・Three.js 0.187 |
+| `R3fDemo.tsx` | 完成した場面 | iframeを使わず、ページの中で描く。サイトと同じReact 19・fiber 9・drei 10・Three.js 0.188 |
 | `CodePreview.tsx`・`CodingChallenge.tsx` | 書き換えられる短いコードと課題 | iframeの中で描く。React 18.3.1・fiber 8・dreiの一部・Three.js 0.160.1 |
 
 - `R3fDemo`の場面は部品ごとにファイルを分け（`house/`・`buoys/`・`island/`）、同じファイルを`?raw`で読んで本文に載せる

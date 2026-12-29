@@ -195,13 +195,13 @@ export default function DatavizReactPage() {
       </p>
       <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label="プレビューとnpmのthreeの違い">
         <table className="w-full text-sm border border-border">
-          <thead className="bg-muted"><tr><th className="p-2 text-left">項目</th><th className="p-2 text-left">プレビュー（r160）</th><th className="p-2 text-left">このページ（npmの0.187）</th></tr></thead>
+          <thead className="bg-muted"><tr><th className="p-2 text-left">項目</th><th className="p-2 text-left">プレビュー（r160）</th><th className="p-2 text-left">このページ（npmの0.188）</th></tr></thead>
           <tbody>
             <tr className="border-t border-border"><td className="p-2">読み込み</td><td className="p-2">グローバルの<code>THREE</code></td><td className="p-2"><code>import * as THREE from "three"</code></td></tr>
             <tr className="border-t border-border"><td className="p-2">視点の操作</td><td className="p-2">土台のコードに自分で書く</td><td className="p-2"><code>three/addons</code>の<code>OrbitControls</code></td></tr>
             <tr className="border-t border-border"><td className="p-2">環境光の部屋</td><td className="p-2">球と窓を自分で置く</td><td className="p-2"><code>three/addons</code>の<code>RoomEnvironment</code></td></tr>
             <tr className="border-t border-border"><td className="p-2">やわらかい影</td><td className="p-2"><code>PCFSoftShadowMap</code>を選ぶ</td><td className="p-2">初期値のまま（r182から、<code>PCFShadowMap</code>がやわらかい影になった）</td></tr>
-            <tr className="border-t border-border"><td className="p-2">2枚の画像へ一度に描く（海に潜るデモの波）</td><td className="p-2"><code>WebGLMultipleRenderTargets</code>で作り、<code>texture[0]</code>で読む</td><td className="p-2"><code>WebGLRenderTarget</code>を<code>{"{ count: 2 }"}</code>付きで作り、<code>textures[0]</code>で読む（r162で、前のクラスは無くなった）</td></tr>
+            <tr className="border-t border-border"><td className="p-2">2枚の画像へ一度に描く（海に潜るデモの波）</td><td className="p-2"><code>WebGLMultipleRenderTargets</code>で作り、<code>texture[0]</code>で読む</td><td className="p-2"><code>WebGLRenderTarget</code>を<code>{"{ count: 2 }"}</code>付きで作り、<code>textures[0]</code>で読む（前のクラスはr162で非推奨になり、r172で削除された）</td></tr>
             <tr className="border-t border-border"><td className="p-2">影の画像を、自分のシェーダーで読む（影のデモ）</td><td className="p-2"><code>shadow.map.texture</code>から、<code>unpackRGBAToDepth</code>で深さを取り出す</td><td className="p-2">深さは<code>shadow.map.depthTexture</code>に入る。<code>texture</code>を読むままだと、貼った画像の明暗が逆になる</td></tr>
           </tbody>
         </table>

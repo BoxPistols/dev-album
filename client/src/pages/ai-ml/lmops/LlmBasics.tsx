@@ -339,7 +339,8 @@ for block in message.content:
               <h3 className="text-lg font-bold text-foreground mb-3">Chain-of-Thought（思考の連鎖）</h3>
               <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
                 「ステップごとに考えてください」と指示することで、推論を段階的に行わせるテクニックです。
-                複雑な問題で精度が向上します。
+                回答の前に考える機能（思考）を使わないモデルで、複雑な問題を解かせるときに役立ちます。
+                Claude Sonnet 5.6のように思考が常にオンのモデルでは、手順を細かく指示する代わりに、目標・制約・出力形式を伝えます。思考の量は、APIのeffortで調整します（2026年12月時点）。
               </p>
               <CodeBlock
                 code={`以下の問題をステップごとに考えて回答してください。
