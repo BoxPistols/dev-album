@@ -373,8 +373,8 @@ export default function handler() {
                 セクションで既定のメモリ / CPU サイズを設定します。
               </p>
               <p>
-                なお Vercel は現在、edge から Node.js への移行を推奨しています。Next.js 16.3
-                以降では <code>runtime = 'edge'</code> 自体がサポートされません。
+                なお、Vercelは現在、edgeからNode.jsへの移行を推奨しています。Next.js
+                16.3で<code>runtime = 'edge'</code>の指定は非推奨になりました。
               </p>
             </InfoBox>
           </section>

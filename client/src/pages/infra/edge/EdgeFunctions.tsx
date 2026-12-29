@@ -67,12 +67,12 @@ export default function EdgeFunctions() {
             "エッジ関数",
             "V8 isolate",
             "WinterTC",
-            "Middleware",
+            "Proxy",
             "Web標準",
           ]}
         >
           <p>
-            Next.js の Middleware や Vercel・Cloudflare のエッジ実行は、
+            Vercel・Cloudflareのエッジ実行は、
             「サーバレス関数の一種」に見えて、実は
             <strong>動く土台が違います</strong>。
             この違いを知らないと、ローカルでは動いたコードがエッジで
@@ -94,8 +94,8 @@ export default function EdgeFunctions() {
               <strong>V8 isolate</strong> という軽量な実行単位で動きます。
               isolate は OS プロセスより起動が速く、メモリも軽いため、
               コールドスタートをほぼ意識せず世界中のエッジで走らせられます。
-              代わりに Node の
-              API（ファイルシステムやネイティブモジュール）は使えません。
+              代わりに、使えるNode.jsのAPIは基盤によって異なります。VercelのEdgeランタイムではファイルシステムなどが使えず、Cloudflare
+              Workersは<code>node:fs</code>や<code>node:net</code>を含む多くのAPIに対応しています（2026年12月時点）。ネイティブモジュールはどちらでも使えません。
             </p>
 
             <div className="overflow-x-auto mb-6">
@@ -128,7 +128,10 @@ export default function EdgeFunctions() {
                   </tr>
                   <tr className="border-b border-border">
                     <td className="py-2 px-3">ファイル/ネイティブ</td>
-                    <td className="py-2 px-3">fs・net・ネイティブ拡張は不可</td>
+                    <td className="py-2 px-3">
+                      fs・netは基盤による（Vercel
+                      Edgeは不可、Workersは対応）。ネイティブ拡張は不可
+                    </td>
                     <td className="py-2 px-3">利用可能</td>
                   </tr>
                   <tr>
@@ -154,8 +157,8 @@ export default function EdgeFunctions() {
               WinterTC と Web 標準 API
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              エッジランタイムが Node API
-              を持たないなら、何を頼りにコードを書くのか。 答えが
+              エッジランタイムのNode
+              API対応が基盤ごとに違うなら、何を頼りにコードを書くのか。答えが
               <strong>Web 標準 API</strong>です。 <code>fetch</code>・
               <code>Request</code>・<code>Response</code>・<code>URL</code>・
               <code>Headers</code>・<code>crypto.subtle</code>{" "}
@@ -202,34 +205,33 @@ export default async function handler(req: Request): Promise<Response> {
                 { label: "OS 固有のネイティブ拡張" },
                 { label: "child_process によるプロセス起動" },
               ]}
-              explanation="エッジランタイムは Node API のフルセットを持たず、Web 標準 API を中心に提供します。fetch・Request・Response・URL・crypto.subtle などブラウザ互換の API を使えば、複数のエッジ環境で同じコードが動きやすくなります。fs や net、ネイティブ拡張、child_process は使えません。"
+              explanation="エッジランタイムはWeb標準APIを中心に提供し、Node APIへの対応は基盤ごとに違います。fetch・Request・Response・URL・crypto.subtleなどブラウザ互換のAPIを使えば、複数のエッジ環境で同じコードが動きやすくなります。fsやnetはVercelのEdgeランタイムでは使えず、Cloudflare Workersでは使えます。ネイティブ拡張やchild_processによるプロセス起動は、どちらでも使えません。"
             />
           </section>
 
-          {/* Next.js Middleware / Edge Runtime */}
+          {/* Next.js Proxy / Edge Runtime */}
           <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              Next.js の Middleware と Edge Runtime
+              Next.jsのProxyとEdge Runtime
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              Next.js でエッジ実行に触れる代表例が <code>middleware.ts</code>{" "}
-              です。 これはリクエストがページやルートに届く<strong>前</strong>
-              に走り、 リダイレクト・リライト・ヘッダ付与などを行えます。
-              ルートやページ自体も <code>runtime: "edge"</code>{" "}
-              を指定すればエッジで動かせますが、 その場合は前述の制約（Node API
-              不可）を受けます。Next.js 16.3からは<code>runtime: "edge"</code>の指定が非推奨になり、指定を外してNode.jsランタイムで動かすよう案内されています。
+              Next.jsでリクエストの入口に処理を挟むのが<code>proxy.ts</code>です。リクエストがページやルートに届く<strong>前</strong>に走り、リダイレクト・リライト・ヘッダ付与などを行えます。
+              Next.js
+              16.0で<code>middleware.ts</code>から改名され、エッジではなくNode.jsランタイムで動きます。
+              ルートやページ自体も<code>runtime = "edge"</code>を指定すればエッジで動かせますが、その場合は前述のNode
+              APIの制約を受けます。Next.js 16.3からは<code>runtime = "edge"</code>の指定が非推奨になり、指定を外してNode.jsランタイムで動かすよう案内されています。
             </p>
 
             <CodeBlock
               language="ts"
-              title="middleware.ts — 認証チェックの例"
+              title="proxy.ts — 認証チェックの例"
               code={`import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const token = req.cookies.get("session")?.value;
 
-  // 未認証ならログインへ。ページに到達する前にエッジで弾く
+  // 未認証ならログインへ。ページを描画する前に弾く
   if (!token) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
@@ -238,22 +240,22 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-// /dashboard 以下にだけ適用する
+// /dashboard以下にだけ適用する
 export const config = { matcher: ["/dashboard/:path*"] };`}
             />
 
-            <InfoBox type="success" title="Middleware は「門番」">
-              Middleware は全リクエストの入口に立つ門番です。
+            <InfoBox type="success" title="Proxyは「門番」">
+              Proxyは全リクエストの入口に立つ門番です。
               ここで認証・リダイレクト・国別振り分けをまとめて処理すると、
               個々のページに同じ判定を書かずに済みます。matcher
               で適用範囲を絞るのがコツです。
             </InfoBox>
 
             <MermaidDiagram
-              title="図: リクエストが middleware を通ってページに届くまで"
+              title="図: リクエストがproxyを通ってページに届くまで"
               chart={`sequenceDiagram
     participant U as "利用者"
-    participant M as "middleware(エッジ)"
+    participant M as "proxy(Node.js)"
     participant P as "ページ / ルート"
     U->>M: "リクエスト"
     alt "未認証"
@@ -268,7 +270,7 @@ export const config = { matcher: ["/dashboard/:path*"] };`}
               エッジ実行の API は標準化が進む一方で、各プラットフォームの「推奨」は
               変わり続けています。たとえば Vercel は、単独の Edge Functions より
               Node.js ランタイム（Fluid compute）を既定として案内する方向に動いており、
-              Next.js でも <code>middleware</code> の呼び名や位置づけが見直されています。
+              Next.jsでも<code>middleware</code>が非推奨になり、<code>proxy</code>へ改名されました。既存のファイルは<code>npx @next/codemod@canary middleware-to-proxy .</code>で書き換えられます。
               ここで重要なのは個別の名前ではなく、「ユーザーに近い場所で軽い処理を素早く返す」
               というモデルです。具体的な設定名・既定値は、必ず利用時点の公式ドキュメントで確認してください。
             </InfoBox>
@@ -280,10 +282,8 @@ export const config = { matcher: ["/dashboard/:path*"] };`}
               制約：使えない API と CPU 時間
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              エッジ関数には明確な制約があります。Node の <code>fs</code>・
-              <code>net</code>{" "}
-              などは使えず、ネイティブ依存のライブラリも動きません。 さらに、1
-              リクエストあたりの<strong>CPU 時間</strong>に上限があります。
+              エッジ関数には明確な制約があります。ネイティブ依存のライブラリは動かず、VercelのEdgeランタイムでは<code>fs</code>や<code>net</code>なども使えません。Cloudflare
+              Workersは多くのNode.js APIに対応しますが、<code>node:fs</code>はメモリ上の仮想ファイルシステムです。さらに、1リクエストあたりの<strong>CPU時間</strong>に上限があります。
               長い計算や重い処理は、エッジではなく通常のサーバレス関数（Node
               ランタイム）に寄せるのが基本です。
             </p>
@@ -343,12 +343,12 @@ export const config = { matcher: ["/dashboard/:path*"] };`}
               <CodingChallenge
                 preview
                 previewType="config"
-                title="ハンズオン: middleware の matcher を埋めよう"
-                description="middleware を /dashboard 以下のパスにだけ適用する matcher を書いてください。:path* で配下のパスをまとめて指定します。"
-                initialCode={`// middleware.ts の末尾。/dashboard 以下にだけ適用する
+                title="ハンズオン: proxyのmatcherを埋めよう"
+                description="proxyを/dashboard以下のパスにだけ適用するmatcherを書いてください。:path*で配下のパスをまとめて指定します。"
+                initialCode={`// proxy.tsの末尾。/dashboard以下にだけ適用する
 // /dashboard とその配下すべてにマッチさせる
 export const config = { matcher: ["___"] };`}
-                answer={`// middleware.ts の末尾。/dashboard 以下にだけ適用する
+                answer={`// proxy.tsの末尾。/dashboard以下にだけ適用する
 // /dashboard とその配下すべてにマッチさせる
 export const config = { matcher: ["/dashboard/:path*"] };`}
                 hints={[
@@ -385,10 +385,10 @@ export const config = { matcher: ["/dashboard/:path*"] };`}
             <ReferenceLinks
               links={[
                 {
-                  title: "Next.js - Middleware",
+                  title: "Next.js - Proxy",
                   url: "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
                   description:
-                    "middleware.ts でリクエスト前にリダイレクト・リライトを行う公式ガイド",
+                    "proxy.tsでページの描画前にリダイレクト・リライトを行う公式ガイド",
                 },
                 {
                   title: "Vercel - Edge Functions",
