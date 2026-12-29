@@ -289,8 +289,8 @@ npm install @mui/icons-material`}
 
             <CodeBlock
               code={`// app/layout.tsx - MUI の App Router 対応設定
-// Next.jsのメジャーに合わせてv15-appRouter / v16-appRouterのように選ぶ
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
+// Next.jsのメジャーバージョンに合わせて選ぶ（15ならv15-appRouter）
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '@/lib/theme';

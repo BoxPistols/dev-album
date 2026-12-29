@@ -118,7 +118,7 @@ export default function WhatIsNextjs() {
                 </p>
                 <CodeBlock
                   code={`// app/dashboard/page.tsx
-// デフォルトで SSR（動的レンダリング）
+// no-storeを付けると、リクエストごとに作るページ（SSR）になる
 export default async function Dashboard() {
   // サーバーで実行される
   const data = await fetch('https://api.example.com/stats', {
@@ -195,12 +195,13 @@ export default async function Blog() {
 
             <InfoBox type="success" title="レンダリング方式の決まり方">
               <p>
-                App Router では、動的 API（<code>cookies</code> / <code>headers</code> / <code>connection</code> /
+                ここでの説明は、このページの例と同じく、Cache Componentsを無効にしたプロジェクトでの動きです（有効なときの動きは、応用編のPPRのページで扱います）。
+                App Routerでは、動的API（<code>cookies</code> / <code>headers</code> / <code>connection</code> /
                 <code>draftMode</code> / <code>searchParams</code> prop）を使わないルートは
                 <code>next build</code> の時点で静的に生成されます。これらの API を使うルートは動的レンダリングに切り替わります。
-                ただし Next.js 15 以降は <code>fetch</code> の結果が既定でキャッシュされないため、
-                データ取得を伴うルートを静的に保つには <code>cache: 'force-cache'</code> や
-                <code>next: {'{'} revalidate {'}'}</code> を明示します。
+                <code>fetch</code>を何も指定せずに使ったルートも静的に生成され、ビルド時に1回取得した内容で固定されます。
+                ときどき更新するなら<code>next: {'{'} revalidate: 60 {'}'}</code>のように秒数を書き、
+                リクエストごとに取得するなら<code>cache: 'no-store'</code>を付けます。
               </p>
             </InfoBox>
 

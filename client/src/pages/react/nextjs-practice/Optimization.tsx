@@ -570,9 +570,10 @@ export default function RootLayout({
   );
 }
 
-// tailwind.config.ts で CSS 変数を使う
-// fontFamily: {
-//   sans: ['var(--font-noto)', 'var(--font-inter)', 'sans-serif'],
+// app/globals.css（Tailwind CSS 4）で、CSS変数を使う
+// @import 'tailwindcss';
+// @theme inline {
+//   --font-sans: var(--font-noto), var(--font-inter), sans-serif;
 // }`}
               language="tsx"
               title="next/font による Google Fonts の最適化"

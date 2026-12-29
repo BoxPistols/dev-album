@@ -119,7 +119,7 @@ export default function Supabase() {
             <MermaidDiagram
               title="図: クライアントから PostgreSQL へ届くまで（RLS の関所）"
               chart={`flowchart LR
-    C["クライアント<br/>(supabase-js)"] -->|"anon key"| AU["Auth"]
+    C["クライアント<br/>(supabase-js)"] -->|"publishable key"| AU["Auth"]
     AU -->|"auth.uid() を付与"| RLS{"RLS ポリシー"}
     RLS -->|"許可された行のみ"| PG["PostgreSQL"]
     RLS -.->|"許可外は<br/>存在しない扱い"| X["遮断"]
@@ -148,15 +148,21 @@ export default function Supabase() {
               code={`-- テーブルに RLS を有効化する
 alter table posts enable row level security;
 
+-- 自動で付いた許可を外してから、ログイン済みの役割に読み取りと挿入だけを許可する
+revoke all on table posts from anon, authenticated;
+grant select, insert on posts to authenticated;
+
 -- 読み取り: 自分が所有する行だけを返す
 create policy "read own posts"
   on posts for select
-  using ( auth.uid() = user_id );
+  to authenticated
+  using ( (select auth.uid()) = user_id );
 
--- 書き込み: 自分の user_id を持つ行だけ挿入できる
+-- 書き込み: 自分のuser_idを持つ行だけ挿入できる
 create policy "insert own posts"
   on posts for insert
-  with check ( auth.uid() = user_id );`}
+  to authenticated
+  with check ( (select auth.uid()) = user_id );`}
             />
 
             <p className="text-muted-foreground mt-6 leading-relaxed">
@@ -166,12 +172,15 @@ create policy "insert own posts"
               認可ロジックがアプリ側ではなく DB
               に集約されるため、クライアントを信用しすぎずに済みます。
             </p>
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              PostgreSQLは、表への<code>grant</code>を先に調べ、次にポリシーで行を絞ります。<code>grant</code>が無いと、ポリシーが正しくても<code>42501</code>のエラーになります。Supabaseは新しい表へ自動で許可を付ける既定をやめる方向なので、マイグレーションに両方を書いておきます（2026年12月時点）。いまも自動で許可が付くプロジェクトでは、ポリシーを足しても元の許可は残るので、先に<code>revoke</code>で外します。
+            </p>
 
             <InfoBox type="warning" title="RLS の有効化を忘れると素通しになる">
               テーブルに RLS を有効化しないまま公開キーでアクセスを許すと、
               ポリシーが効かず誰でも読み書きできてしまうことがあります。
               「公開するテーブルには必ず RLS
-              を有効化し、明示的に許可を書く」を基本にしてください。
+              を有効化し、必要な<code>grant</code>とポリシーを明示的に書く」を基本にしてください。
             </InfoBox>
 
             <div className="mt-8">
@@ -183,11 +192,13 @@ create policy "insert own posts"
                 initialCode={`-- 読み取り: 自分が所有する行だけを返す
 create policy "read own posts"
   on posts for select
-  using ( ___ = user_id );`}
+  to authenticated
+  using ( (select ___) = user_id );`}
                 answer={`-- 読み取り: 自分が所有する行だけを返す
 create policy "read own posts"
   on posts for select
-  using ( auth.uid() = user_id );`}
+  to authenticated
+  using ( (select auth.uid()) = user_id );`}
                 hints={[
                   "ログイン中ユーザーの ID を返す関数は auth.uid()",
                 ]}
@@ -231,7 +242,7 @@ create policy "read own posts"
               title="supabase-js のクエリ例"
               code={`import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 // 投稿を作成する（RLS により自分の行だけ挿入が許可される）
 const { data, error } = await supabase
@@ -249,10 +260,15 @@ const { data: posts } = await supabase
             />
 
             <p className="text-muted-foreground mt-6 leading-relaxed">
-              anon key（公開キー）はクライアントに置けますが、それでも安全なのは
+              publishable
+              key（<code>sb_publishable_</code>で始まる公開キー）はクライアントに置けますが、それでも安全なのは
               RLS が行レベルでアクセスを絞るからです。逆に言えば、RLS
               を書かないと 公開キーで素通しになるため、クライアント直アクセスと
               RLS はセットで考えます。
+            </p>
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              以前からのプロジェクトで使われる<code>anon</code>キーは、publishable
+              keyに置き換わる旧方式です。Supabaseは<code>anon</code>と<code>service_role</code>のキーを2027年初めに非推奨にすると案内しています（2026年12月時点）。
             </p>
           </section>
 

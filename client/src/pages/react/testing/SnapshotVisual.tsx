@@ -50,8 +50,8 @@ export default function SnapshotVisual() {
 
         <InfoBox type="info" title="このサイト自体はスナップショットを持たない">
           <p>
-            Dev Album のテストは Vitest の単体アサートと Playwright の E2E
-            で構成されており、 スナップショットテスト（
+            Dev AlbumのテストはVitestの単体テストとコンポーネントテスト、PlaywrightのE2E
+            で構成されており、スナップショットテスト（
             <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
               toMatchSnapshot
             </code>

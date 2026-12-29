@@ -38,7 +38,7 @@ const h3Utils = [
     role: "レスポンスのステータスコードを設定する",
   },
   {
-    util: "createError({ statusCode, statusMessage })",
+    util: "createError({ status, statusText })",
     role: "エラーを投げる（クライアントに JSON エラーが返る）",
   },
 ];
@@ -224,11 +224,11 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<{ name?: string }>(event)
 
   if (!body?.name) {
-    // statusCode を付けて投げると、その status の JSON エラーになる
+    // statusを付けて投げると、その状態コードのJSONエラーになる
     throw createError({
-      statusCode: 400,
+      status: 400,
       // HTTPの応答の1行目に入るので、半角の英数字で書く
-      statusMessage: 'Bad Request',
+      statusText: 'Bad Request',
       // 日本語の説明は、こちらに書く
       message: 'nameは必須です',
     })

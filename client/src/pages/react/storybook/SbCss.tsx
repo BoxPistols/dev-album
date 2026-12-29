@@ -117,7 +117,7 @@ body {
                 language="ts"
                 title=".storybook/preview.ts - グローバル CSS 読み込み"
                 showLineNumbers
-                code={`import type { Preview } from '@storybook/react';
+                code={`import type { Preview } from '@storybook/react-vite';
 
 // アプリと同じグローバル CSS をインポート
 import '../src/styles/global.css';
@@ -209,7 +209,7 @@ export default function Button({
                 language="tsx"
                 title="src/components/Button/Button.stories.tsx"
                 showLineNumbers
-                code={`import type { Meta, StoryObj } from '@storybook/react';
+                code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import Button from './Button';
 
 const meta: Meta<typeof Button> = {
@@ -426,7 +426,7 @@ export default config;`}
                 language="ts"
                 title=".storybook/preview.ts - Tailwind CSS の読み込み"
                 showLineNumbers
-                code={`import type { Preview } from '@storybook/react';
+                code={`import type { Preview } from '@storybook/react-vite';
 
 // Tailwind のエントリー CSS をインポート
 import '../src/styles/app.css';
@@ -457,7 +457,7 @@ export default preview;`}
               language="tsx"
               title=".storybook/preview.tsx - ダークモード decorator"
               showLineNumbers
-              code={`import type { Preview, Decorator } from '@storybook/react';
+              code={`import type { Preview, Decorator } from '@storybook/react-vite';
 import '../src/styles/app.css';
 
 // ダークモード切替用の decorator
@@ -615,7 +615,7 @@ export const darkTheme = createTheme({
                 language="tsx"
                 title=".storybook/preview.tsx - MUI decorator"
                 showLineNumbers
-                code={`import type { Preview, Decorator } from '@storybook/react';
+                code={`import type { Preview, Decorator } from '@storybook/react-vite';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { lightTheme, darkTheme } from '../src/theme';
@@ -673,7 +673,7 @@ export default preview;`}
               language="tsx"
               title="src/stories/ThemeShowcase.stories.tsx"
               showLineNumbers
-              code={`import type { Meta, StoryObj } from '@storybook/react';
+              code={`import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box, Typography, Button, Stack, Chip } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 
@@ -840,7 +840,7 @@ export const darkTheme = {
                 language="tsx"
                 title=".storybook/preview.tsx - styled-components decorator"
                 showLineNumbers
-                code={`import type { Preview, Decorator } from '@storybook/react';
+                code={`import type { Preview, Decorator } from '@storybook/react-vite';
 import { ThemeProvider } from 'styled-components';
 import GlobalStyle from '../src/styles/GlobalStyle';
 import { lightTheme, darkTheme } from '../src/styles/theme';
@@ -888,7 +888,7 @@ export default preview;`}
               language="tsx"
               title=".storybook/preview.tsx - Emotion decorator"
               showLineNumbers
-              code={`import type { Preview, Decorator } from '@storybook/react';
+              code={`import type { Preview, Decorator } from '@storybook/react-vite';
 import { ThemeProvider, Global, css } from '@emotion/react';
 import { lightTheme, darkTheme } from '../src/styles/theme';
 
@@ -943,7 +943,7 @@ export default preview;`}
 
             <InfoBox type="info" title="styled-components と Emotion の選び方">
               <p>
-                API はほぼ同じですが、Emotion は MUI v5 の内部でも使われているため、
+                APIはほぼ同じですが、EmotionはMUI（v5以降）の内部でも使われているため、
                 MUI と併用する場合は Emotion を選ぶのが自然です。
                 styled-components はエコシステムが成熟しており、独立したスタイリングライブラリとしての実績があります。
               </p>
@@ -1440,7 +1440,7 @@ export default preview;`}
                 showLineNumbers
                 code={`// .storybook/preview.tsx の共通構造
 
-import type { Preview, Decorator } from '@storybook/react';
+import type { Preview, Decorator } from '@storybook/react-vite';
 
 // 1. グローバル CSS の import（CSS ファイル型の場合）
 import '../src/styles/global.css';

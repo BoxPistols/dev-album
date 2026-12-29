@@ -104,17 +104,14 @@ export default function CloudflarePages() {
                 <div className="rounded-lg bg-primary/5 border border-primary/20 p-4">
                   <p className="font-bold text-primary mb-1">Workers</p>
                   <p className="text-muted-foreground">
-                    エッジで動く汎用サーバレス関数。bindings で ストレージや DB
-                    を結び付ける
+                    エッジで動く汎用サーバレス関数。静的アセットも配信でき、bindingsでストレージやDBを結び付ける
                   </p>
                 </div>
               </div>
             </div>
 
             <p className="text-muted-foreground leading-relaxed">
-              ざっくり言えば「サイトを置きたいなら Pages、エッジで動く API
-              やロジックを書きたいなら Workers」が出発点で、両者を
-              組み合わせて一つのアプリにできます。
+              新しく作るなら、静的サイトもフルスタックのアプリもWorkersから始めます。Workersは静的アセットの配信とGit連携のビルドにも対応し、公式もこの始め方を案内しています（2026年12月時点）。既存のPagesのプロジェクトはそのまま使えます。Workersへ移すときは公式の移行ガイドがあります。
             </p>
           </section>
 
@@ -126,16 +123,14 @@ export default function CloudflarePages() {
             <p className="text-muted-foreground mb-6 leading-relaxed">
               <code>wrangler</code> は Cloudflare の公式 CLI で、Workers や
               Pages の開発・デプロイ・bindings
-              管理を担います。ローカルでの実行、 設定ファイル{" "}
-              <code>wrangler.toml</code> の管理、KV や D1
-              の作成までをコマンドで行えます。下は Worker の最小構成です。
+              管理を担います。ローカルでの実行、設定ファイル<code>wrangler.jsonc</code>にもとづくデプロイ、KVやD1の作成までをコマンドで行えます。下はWorkerの最小構成です。
             </p>
 
             <CodeBlock
               language="ts"
               title="src/index.ts（Worker の fetch ハンドラ）"
               code={`export interface Env {
-  // wrangler.toml で宣言した binding が型として渡る
+  // wrangler.jsoncで宣言したbindingが型として渡る
   MY_KV: KVNamespace;
 }
 
@@ -255,7 +250,7 @@ npx wrangler kv namespace create MY_KV`}
                   label: "ビルドの前後にフックを差し込む拡張",
                 },
               ]}
-              explanation="bindings は KV / D1 / R2 / Durable Objects などのリソースを Worker に結び付ける仕組みです。wrangler.toml で宣言すると、実行時に env オブジェクトのプロパティとしてリソースが渡されます。接続情報をハードコードせず、型付きで安全に扱える点が利点です。"
+              explanation="bindingsはKV / D1 / R2 / Durable ObjectsなどのリソースをWorkerに結び付ける仕組みです。wrangler.jsoncで宣言すると、実行時にenvオブジェクトのプロパティとしてリソースが渡されます。接続情報をハードコードせず、型付きで安全に扱える点が利点です。"
             />
           </section>
 
@@ -316,39 +311,42 @@ npx wrangler kv namespace create MY_KV`}
             </p>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Workers のランタイムは Node.js そのものではなく、Web 標準 API
-              を基本とした独自ランタイムです。 そのため Node.js
-              固有のモジュール（<code>node:buffer</code> など）に依存する
-              ライブラリは、互換フラグ <code>nodejs_compat</code>{" "}
-              を有効にすると一部が動くようになります。
+              を基本とした独自ランタイムです。そのうえで、互換機能の<code>nodejs_compat</code>が有効なら、<code>node:buffer</code>・<code>node:fs</code>・<code>node:net</code>など多くのNode.js
+              APIを使えます。<code>compatibility_date</code>が2026-08-04以降なら既定で有効です。それより前の日付では、<code>compatibility_flags</code>に<code>nodejs_compat</code>を加えます。
             </p>
 
             <CodeBlock
-              language="toml"
-              title="wrangler.toml"
-              code={`name = "my-worker"
-main = "src/index.ts"
-compatibility_date = "2026-06-01"
+              language="json"
+              title="wrangler.jsonc"
+              code={`{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "my-worker",
+  "main": "src/index.ts",
+  // 2026-08-04以降の日付なら、Node.js互換APIが既定で有効
+  "compatibility_date": "2026-12-01",
 
-# Node.js 互換 API を有効化
-compatibility_flags = ["nodejs_compat"]
+  // KVをbindingとして結び付ける
+  "kv_namespaces": [
+    { "binding": "MY_KV", "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+  ],
 
-# KV を binding として結び付ける
-[[kv_namespaces]]
-binding = "MY_KV"
-id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-
-# D1 データベースを binding として結び付ける
-[[d1_databases]]
-binding = "DB"
-database_name = "app-db"
-database_id = "yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"`}
+  // D1データベースをbindingとして結び付ける
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-db",
+      "database_id": "yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"
+    }
+  ]
+}`}
             />
 
+            <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
+              既存のプロジェクトの<code>wrangler.toml</code>もそのまま使えます。公式は新しいプロジェクトに<code>wrangler.jsonc</code>を勧めていて、新しい機能の一部はJSON形式の設定だけに対応します。
+            </p>
+
             <p className="text-muted-foreground mt-6 leading-relaxed">
-              <code>nodejs_compat</code> はあくまで一部 API
-              の互換であり、Node.js の全機能が動くわけではありません。「仕様では
-              Web 標準 ランタイム、実測では一部 Node API も使える」と捉え、依存
-              ライブラリがエッジ環境で動くかは事前に確認するのが安全です。
+              <code>nodejs_compat</code>が有効でも、Node.jsの全機能が動くわけではありません。読み込めても、呼び出すとエラーになるAPIがあります。依存ライブラリがWorkersで動くかは、事前に確認するのが安全です。
             </p>
           </section>
 
@@ -362,7 +360,7 @@ database_id = "yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"`}
                 },
                 {
                   label:
-                    "Web 標準 API を基本とする独自ランタイムで、nodejs_compat で一部の Node API を補える",
+                    "Web標準APIを基本とする独自ランタイムで、nodejs_compatでNode APIを補える",
                   correct: true,
                 },
                 {
@@ -372,7 +370,7 @@ database_id = "yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"`}
                   label: "Deno のランタイムをそのまま採用している",
                 },
               ]}
-              explanation="Workers は Web 標準 API を基本とする独自のエッジランタイムで、Node.js そのものではありません。Node 固有モジュールに依存するライブラリは compatibility_flags に nodejs_compat を加えると一部が動きますが、全機能の互換ではないため事前検証が必要です。"
+              explanation="WorkersはWeb標準APIを基本とする独自のエッジランタイムで、Node.jsそのものではありません。nodejs_compatが有効なら多くのNode APIを使えます（compatibility_dateが2026-08-04以降なら既定で有効）。全機能の互換ではないため、依存ライブラリの事前検証が必要です。"
             />
           </section>
 
@@ -396,7 +394,7 @@ database_id = "yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"`}
                   title: "Wrangler CLI リファレンス",
                   url: "https://developers.cloudflare.com/workers/wrangler/",
                   description:
-                    "wrangler のコマンドと wrangler.toml 設定の公式リファレンス",
+                    "wranglerのコマンドと設定ファイルの公式リファレンス",
                 },
                 {
                   title: "Bindings（KV / D1 / R2 / Durable Objects）",

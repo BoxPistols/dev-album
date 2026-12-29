@@ -309,9 +309,9 @@ const newVDOM = {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
+    <title>my-app</title>
   </head>
   <body>
     <div id="root"></div>
@@ -331,15 +331,15 @@ const newVDOM = {
 
             <h3 className="text-xl font-bold text-foreground mt-8 mb-4">main.tsx - React のエントリーポイント</h3>
             <CodeBlock
-              code={`import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
+              code={`import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 import './index.css'
+import App from './App.tsx'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
     <App />
-  </React.StrictMode>,
+  </StrictMode>,
 )`}
               language="tsx"
               title="src/main.tsx"
@@ -354,9 +354,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             </ul>
 
             <div className="mt-4">
-              <InfoBox type="info" title="React.StrictMode とは？">
+              <InfoBox type="info" title="StrictModeとは？">
                 <p>
-                  <code className="bg-muted px-1 py-0.5 rounded text-xs">React.StrictMode</code> は開発時のみ有効なチェック機能です。
+                  <code className="bg-muted px-1 py-0.5 rounded text-xs">StrictMode</code>は開発時のみ有効なチェック機能です。
                   潜在的な問題（非推奨APIの使用、副作用のバグなど）を検出して警告を出してくれます。
                   本番環境では自動的に無効化されるため、パフォーマンスに影響はありません。
                   開発中に「なぜか2回レンダリングされる」と感じたら、それは StrictMode の仕様です。
@@ -367,8 +367,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <h3 className="text-xl font-bold text-foreground mt-8 mb-4">App.tsx - メインのコンポーネント</h3>
             <CodeBlock
               code={`import { useState } from 'react'
+import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
@@ -376,30 +377,34 @@ function App() {
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={reactLogo} className="framework" alt="React logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Get started</h1>
+          <p>
+            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+          </p>
+        </div>
+        <button
+          type="button"
+          className="counter"
+          onClick={() => setCount((count) => count + 1)}
+        >
+          Count is {count}
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
+      </section>
+      {/* このあとに、ドキュメントやSNSへのリンク集が続く */}
     </>
   )
 }
 
 export default App`}
               language="tsx"
-              title="src/App.tsx"
+              title="src/App.tsx（抜粋）"
               showLineNumbers
             />
             <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
@@ -483,7 +488,7 @@ export default App`}
                 <div>
                   <h4 className="font-bold text-foreground text-sm mb-1">main.tsx が実行される</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    <code className="bg-muted px-1 py-0.5 rounded">ReactDOM.createRoot</code> で root 要素を取得し、App コンポーネントを描画
+                    <code className="bg-muted px-1 py-0.5 rounded">createRoot</code>にroot要素を渡し、Appコンポーネントを描画
                   </p>
                 </div>
               </div>

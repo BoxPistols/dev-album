@@ -172,7 +172,7 @@ jobs:
       - name: Node のセットアップ
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: 依存をインストール
@@ -199,8 +199,8 @@ jobs:
               <code>uses</code> に書くアクションのメジャーバージョンは更新されます。
               ここでの <code>actions/checkout@v7</code> と{" "}
               <code>actions/setup-node@v7</code> は 2026 年 8
-              月時点で公式 README が使用例に採用している版です。
-              Node は 20 が 2026-04-30 に EOL のため、サポート中の LTS（22）を指定しています。
+              月時点で公式READMEが使用例に採用しているバージョンです。
+              Node.jsは、サポートが2028-04-30まで続くLTSの24を指定しています（2026年12月時点。22は2027-04-30まで）。
               採用時は各アクションの README で現行の版を確認してください。
             </p>
           </section>
@@ -245,7 +245,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [22, 24]
+        node-version: [24, 26]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -320,7 +320,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       # 依存のインストールとテスト
       - name: Install
         run: ___
@@ -337,7 +337,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       # 依存のインストールとテスト
       - name: Install
         run: npm ci

@@ -1168,7 +1168,7 @@ function StatusBadge({ status }: { status: 'active' | 'inactive' | 'pending' }) 
 
             <InfoBox type="success" title="自動テストツールとの組み合わせ">
               <ul className="list-disc pl-4 space-y-1">
-                <li><strong>axe-core / @axe-core/react</strong>: 開発中にコンソールでアクセシビリティ違反を検出</li>
+                <li><strong>axe DevTools</strong>: ブラウザの拡張機能で、開いているページのアクセシビリティ違反を検出（<code>@axe-core/react</code>はReact 18以降に対応していません）</li>
                 <li><strong>eslint-plugin-jsx-a11y</strong>: JSX 記述時にリアルタイムで問題を警告</li>
                 <li><strong>Lighthouse</strong>: Chrome DevTools でアクセシビリティスコアを測定</li>
                 <li><strong>Storybook addon-a11y</strong>: Story ごとにアクセシビリティチェックを実行</li>
@@ -1445,9 +1445,9 @@ function StatusBadge({ status }: { status: 'active' | 'inactive' | 'pending' }) 
                 description: 'Web コンテンツアクセシビリティガイドライン',
               },
               {
-                title: 'axe-core/react',
-                url: 'https://github.com/dequelabs/axe-core-npm/tree/develop/packages/react',
-                description: 'React アプリのアクセシビリティ自動チェックライブラリ',
+                title: 'axe-core',
+                url: 'https://github.com/dequelabs/axe-core',
+                description: 'axe DevToolsが使っているアクセシビリティ検査エンジン',
               },
             ]}
           />

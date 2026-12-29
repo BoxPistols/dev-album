@@ -66,7 +66,8 @@ export default function Comparison() {
             ですが、出発点が違います。 Supabase は PostgreSQL
             を中心にしたリレーショナル、Firebase は Firestore を中心にした
             ドキュメント型 NoSQL
-            です。この違いがデータ設計・認可・移行のしやすさへ波及します。
+            です（FirebaseにはPostgreSQLを使うSQL
+            Connectもありますが、ここではFirestoreと比べます）。この違いがデータ設計・認可・移行のしやすさへ波及します。
             ここでは軸ごとに並べて、用途に応じた選び方を整理します。
           </p>
         </div>

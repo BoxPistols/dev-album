@@ -191,7 +191,7 @@ export const searchIndex: Record<string, string[]> = {
     'revalidatePath', 'TODO アプリ', 'セキュリティ',
   ],
   '/react/nextjs-practice/middleware': [
-    'ミドルウェア', 'middleware.ts', 'matcher', 'リダイレクト', 'リライト',
+    'ミドルウェア', 'proxy.ts', 'middleware.ts', 'matcher', 'リダイレクト', 'リライト',
     '認証', 'ヘッダー', 'Cookie',
   ],
   '/react/nextjs-practice/optimization': [
