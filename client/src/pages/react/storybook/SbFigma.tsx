@@ -412,8 +412,8 @@ await sd.buildAllPlatforms();`}
                 language="css"
                 title="出力例: src/styles/tokens/variables.css"
                 code={`:root {
-  --color-primary: #3b82f6;
-  --color-secondary: #8b5cf6;
+  --color-primary: #3b82f6; /** メインブランドカラー */
+  --color-secondary: #8b5cf6; /** アクセントカラー */
   --color-text-default: #1e293b;
   --color-text-muted: #64748b;
   --spacing-xs: 4px;
@@ -425,6 +425,12 @@ await sd.buildAllPlatforms();`}
   --border-radius-md: 8px;
   --border-radius-lg: 16px;
   --border-radius-full: 9999px;
+  --typography-heading-font-family: Inter;
+  --typography-heading-font-weight: 700;
+  --typography-heading-font-size: 24px;
+  --typography-body-font-family: Inter;
+  --typography-body-font-weight: 400;
+  --typography-body-font-size: 16px;
 }`}
               />
             </div>
@@ -433,19 +439,25 @@ await sd.buildAllPlatforms();`}
               <CodeBlock
                 language="ts"
                 title="出力例: src/styles/tokens/tokens.ts"
-                code={`export const ColorPrimary = '#3b82f6';
-export const ColorSecondary = '#8b5cf6';
-export const ColorTextDefault = '#1e293b';
-export const ColorTextMuted = '#64748b';
-export const SpacingXs = '4px';
-export const SpacingSm = '8px';
-export const SpacingMd = '16px';
-export const SpacingLg = '24px';
-export const SpacingXl = '32px';
-export const BorderRadiusSm = '4px';
-export const BorderRadiusMd = '8px';
-export const BorderRadiusLg = '16px';
-export const BorderRadiusFull = '9999px';`}
+                code={`export const ColorPrimary = "#3b82f6"; // メインブランドカラー
+export const ColorSecondary = "#8b5cf6"; // アクセントカラー
+export const ColorTextDefault = "#1e293b";
+export const ColorTextMuted = "#64748b";
+export const SpacingXs = "4px";
+export const SpacingSm = "8px";
+export const SpacingMd = "16px";
+export const SpacingLg = "24px";
+export const SpacingXl = "32px";
+export const BorderRadiusSm = "4px";
+export const BorderRadiusMd = "8px";
+export const BorderRadiusLg = "16px";
+export const BorderRadiusFull = "9999px";
+export const TypographyHeadingFontFamily = "Inter";
+export const TypographyHeadingFontWeight = "700";
+export const TypographyHeadingFontSize = "24px";
+export const TypographyBodyFontFamily = "Inter";
+export const TypographyBodyFontWeight = "400";
+export const TypographyBodyFontSize = "16px";`}
               />
             </div>
 

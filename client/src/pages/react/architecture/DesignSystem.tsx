@@ -606,7 +606,7 @@ function Button<T extends ElementType = 'button'>({
             <CodeBlock
               language="tsx"
               title="refをpropsで受け取る実装"
-              code={`import { useEffect, useRef, type ComponentPropsWithRef } from 'react';
+              code={`import { useEffect, useId, useRef, type ComponentPropsWithRef } from 'react';
 
 // ComponentPropsWithRefの型には、refも含まれる
 interface InputProps extends ComponentPropsWithRef<'input'> {
@@ -614,19 +614,23 @@ interface InputProps extends ComponentPropsWithRef<'input'> {
   error?: string;
 }
 
-function Input({ label, error, className, ref, ...props }: InputProps) {
+function Input({ id, label, error, className, ref, ...props }: InputProps) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;  // idが渡されなくても、labelと結び付ける
+
   return (
     <div>
-      <label className="text-sm font-medium">{label}</label>
+      <label htmlFor={inputId} className="text-sm font-medium">{label}</label>
       <input
+        id={inputId}
         ref={ref}             // 外部からrefを渡せる
         className={\`input \${error ? 'input-error' : ''} \${className ?? ''}\`}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? \`\${props.id}-error\` : undefined}
+        aria-describedby={error ? \`\${inputId}-error\` : undefined}
         {...props}
       />
       {error && (
-        <p id={\`\${props.id}-error\`} className="text-sm text-error mt-1">
+        <p id={\`\${inputId}-error\`} className="text-sm text-error mt-1">
           {error}
         </p>
       )}
