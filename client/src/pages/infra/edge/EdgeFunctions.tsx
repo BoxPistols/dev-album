@@ -246,9 +246,8 @@ export const config = { matcher: ["/dashboard/:path*"] };`}
 
             <InfoBox type="success" title="Proxyは「門番」">
               Proxyは全リクエストの入口に立つ門番です。
-              ここで認証・リダイレクト・国別振り分けをまとめて処理すると、
-              個々のページに同じ判定を書かずに済みます。matcher
-              で適用範囲を絞るのがコツです。
+              未ログインの人をログイン画面へ送る、国別に振り分けるといった最初の振り分けを、ここにまとめられます。matcherで適用範囲を絞るのがコツです。
+              データを守る認可はproxyだけに頼らず、データを読む所とServer Functionの中でも確かめます。
             </InfoBox>
 
             <MermaidDiagram
