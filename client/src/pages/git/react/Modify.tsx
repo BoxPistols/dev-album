@@ -220,6 +220,9 @@ export default function ModifyReact() {
                 </h3>
               </div>
               <p className="text-muted-foreground mb-4">
+                開発サーバーは動かしたままにします。Cursorのメニューの「ターミナル」から「新しいターミナル」を選び、開いたほうのターミナルでGitのコマンドを実行します。
+              </p>
+              <p className="text-muted-foreground mb-4">
                 プロジェクトがGitで管理されていない場合は、以下のコマンドで初期化し、いまの状態を最初のコミットに記録してください。
               </p>
 
@@ -473,8 +476,8 @@ export default function ModifyReact() {
             keywords={[['checkout -b', 'switch -c'], 'add', 'commit']}
             hints={[
               'git checkout -b でブランチ作成と切り替えを同時に行います',
-              'git add でファイルをステージング、git commit -m でコミットします',
-              'git push -u origin ブランチ名 で GitHub に Push します',
+              '変更したファイルは、git addでステージングします',
+              'ステージングした変更は、git commit -mで記録します',
             ]}
             preview
           />

@@ -75,7 +75,7 @@ export default function Reference() {
             GitHub Actions リファレンス（パラメータ一覧）
           </h1>
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed font-medium">
-            ここまでの5ページで扱ったトリガー・コンテキスト・アクション・権限・
+            この編で扱ったトリガー・コンテキスト・アクション・権限・
             ランナーを、日常的に引ける早見表としてまとめます。書きながら都度
             検索する代わりに、このページをブックマークして参照してください。
           </p>
