@@ -15,7 +15,7 @@ const extensionPoints = [
     name: "ルートミドルウェア",
     place: "app/middleware/",
     role: "ページ遷移の前に走る。認証ガード・リダイレクトなどナビゲーション制御",
-    next: "Next.js の middleware.ts に近い（ただし Nuxt はクライアント側でも動く）",
+    next: "Next.jsのproxy.ts（旧middleware.ts）に近い（ただしNuxtはクライアント側でも動く）",
   },
   {
     name: "プラグイン",

@@ -407,7 +407,8 @@ export default function Summary() {
                 <div className="flex flex-wrap gap-2">
                   <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">Prisma</span>
                   <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">Drizzle ORM</span>
-                  <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">NextAuth.js (Auth.js)</span>
+                  <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">Better Auth</span>
+                  <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">Auth.js（旧NextAuth.js）</span>
                   <span className="text-xs bg-muted text-foreground/80 px-2 py-0.5 rounded-full">Supabase</span>
                 </div>
               </div>
@@ -462,7 +463,7 @@ export default function Summary() {
                     <div className="flex flex-wrap gap-2">
                       <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Next.js</span>
                       <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Tailwind</span>
-                      <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Framer Motion</span>
+                      <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Motion</span>
                     </div>
                   </div>
                 </div>
@@ -496,7 +497,7 @@ export default function Summary() {
                     <div className="flex flex-wrap gap-2">
                       <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">Server Actions</span>
                       <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">Prisma</span>
-                      <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">Auth.js</span>
+                      <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">Better Auth</span>
                     </div>
                   </div>
                 </div>

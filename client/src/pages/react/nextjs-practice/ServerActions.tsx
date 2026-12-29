@@ -644,7 +644,7 @@ export async function createPost(formData: FormData) {
   if (!result.success) {
     // バリデーションエラーを返す
     return {
-      errors: result.error.flatten().fieldErrors,
+      errors: z.flattenError(result.error).fieldErrors,
     };
   }
 
