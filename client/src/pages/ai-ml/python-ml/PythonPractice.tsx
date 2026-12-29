@@ -570,12 +570,21 @@ for article in articles:
     print(f"記事: {article.text}")
 
 # テーブルデータの抽出 -> DataFrame
+from io import StringIO
 import pandas as pd
 
-tables = pd.read_html(response.text)
-if tables:
-    print(f"\\nテーブル数: {len(tables)}")
-    print(tables[0].head())`}
+table_html = """
+<table>
+  <tr><th>商品</th><th>価格</th></tr>
+  <tr><td>ノート</td><td>200</td></tr>
+  <tr><td>ペン</td><td>120</td></tr>
+</table>
+"""
+
+# HTMLの文字列は、StringIOで包んで渡す
+tables = pd.read_html(StringIO(table_html))
+print(f"\\nテーブル数: {len(tables)}")
+print(tables[0])`}
               language="python"
               title="BeautifulSoup によるスクレイピング"
               showLineNumbers
@@ -585,7 +594,9 @@ if tables:
               <code className="bg-muted px-1 py-0.5 rounded text-xs">soup.select()</code> は
               CSS セレクタで要素を検索できるため、フロントエンド開発者には馴染みやすい API です。
               <code className="bg-muted px-1 py-0.5 rounded text-xs">pd.read_html()</code> を使えば、
-              HTML 内のテーブルを自動的に DataFrame に変換することもできます。
+              HTML内のテーブルを自動的にDataFrameに変換することもできます。
+              取得したページから取り出すときは、<code className="bg-muted px-1 py-0.5 rounded text-xs">StringIO(response.text)</code>を渡します。
+              必要なライブラリは<code className="bg-muted px-1 py-0.5 rounded text-xs">pip install requests beautifulsoup4 pandas lxml</code>で入ります（lxmlは<code className="bg-muted px-1 py-0.5 rounded text-xs">read_html()</code>がHTMLの解析に使います）。
             </p>
 
             <InfoBox type="error" title="スクレイピングの注意事項">
@@ -685,7 +696,7 @@ print(f"エンジニア: {engineers}")`}
                 { label: 'response.to_dataframe() を呼ぶ' },
                 { label: 'json.loads() の結果を直接 print() する' },
               ]}
-              explanation="requests の response.json() でまず Python の辞書/リストに変換し、それを pd.DataFrame() に渡すのが標準的な手順です。pd.read_json() でも可能ですが、レスポンスオブジェクトから直接渡せるのは文字列版なので、response.text を使う必要があります。"
+              explanation="requestsのresponse.json()でまずPythonの辞書/リストに変換し、それをpd.DataFrame()に渡すのが標準的な手順です。pd.read_json()を使う場合は、文字列をそのまま渡すとファイルのパスとして扱われるので、pd.read_json(StringIO(response.text))のように包んで渡します。"
             />
 
             <Quiz

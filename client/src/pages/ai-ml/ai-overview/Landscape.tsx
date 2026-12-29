@@ -69,7 +69,7 @@ const webDevAiCards = [
     title: "画像生成 AI",
     examples: "UI デザイン支援、プロトタイプ素材",
     description:
-      "Stable Diffusion、DALL-E、Midjourney などを使って画像を生成する。UI モックアップの素材作成やプレースホルダー画像の生成に活用できる。",
+      "Stable Diffusion、GPT Image、Midjourneyなどを使って画像を生成する。UIモックアップの素材作成やプレースホルダー画像の生成に活用できる。",
   },
 ];
 
@@ -273,7 +273,7 @@ export default function Landscape() {
                     <span className="font-medium text-foreground">
                       テキスト生成:
                     </span>{" "}
-                    GPT-4、Claude、Gemini
+                    GPT、Claude、Gemini
                   </li>
                   <li>
                     <span className="font-medium text-foreground">
