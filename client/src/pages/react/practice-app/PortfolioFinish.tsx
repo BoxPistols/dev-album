@@ -678,7 +678,7 @@ npx netlify deploy --prod --dir dist`}
   ├── テスト — Vitest, React Testing Library
   ├── 状態管理ライブラリ — Zustand, Jotai, TanStack Query
   ├── フォームライブラリ — React Hook Form + Zod
-  ├── アニメーション — Framer Motion
+  ├── アニメーション — Motion
   └── デプロイ・CI/CD — Vercel, GitHub Actions
 
 [将来的に] 発展編
