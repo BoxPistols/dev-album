@@ -195,7 +195,8 @@ export default function SupplyChain() {
                   やDependabotのcooldownで、公開から一定時間たったバージョンだけを候補にする。悪意あるバージョンの多くは公開から数時間で見つかって削除される
                 </>,
                 <>
-                  インストール時のスクリプト（postinstallなど）を、許可したパッケージだけで動かす
+                  インストール時のスクリプト（postinstallなど）を、許可したパッケージだけで動かす。npm
+                  12は依存のスクリプトを既定で止め、<Code>npm install-scripts approve</Code>で許可した物だけを動かす
                 </>,
                 <>
                   GitHub
@@ -216,10 +217,11 @@ export default function SupplyChain() {
             <ExampleCode
               code={`# pnpm-workspace.yaml（minimumReleaseAgeはpnpm 10.16.0以降）
 # 公開から1日（分単位）たっていないバージョンを入れない
+# pnpm 11以降はこの値が既定。延ばすときに書き換える
 minimumReleaseAge: 1440
-# インストール時のスクリプトを動かしてよい依存を列挙する
-onlyBuiltDependencies:
-  - esbuild`}
+# インストール時のスクリプトを動かしてよい依存をtrueにする（pnpm 11以降はこの書き方だけ）
+allowBuilds:
+  esbuild: true`}
               language="yaml"
               title="pnpmの設定例"
               kind="project"
