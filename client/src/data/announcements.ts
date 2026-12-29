@@ -20,6 +20,33 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    id: "2026-12-29-api-openapi-32",
+    date: "2026-12-29",
+    title: "OpenAPI 3.2の位置づけと、3.1での例の書き方を追加",
+    description:
+      "3.0・3.1・3.2の違いと、この講座が3.1を基準にする理由を整理した。スキーマの例はexamplesの配列で書く。",
+    category: "update",
+    link: "/api/openapi/what-is-openapi",
+  },
+  {
+    id: "2026-12-29-api-ratelimit-draft",
+    date: "2026-12-29",
+    title: "レート制限のヘッダーを現行のドラフトの書き方に",
+    description:
+      "429の応答例をRateLimit-PolicyとRateLimitの書き方に直し、それぞれが何を伝えるかを説明した。",
+    category: "update",
+    link: "/api/quality/security",
+  },
+  {
+    id: "2026-12-29-api-next-update-tag",
+    date: "2026-12-29",
+    title: "Next.jsの再検証をupdateTagに",
+    description:
+      "Server ActionではupdateTag、Route Handlerなどでは第2引数付きのrevalidateTagを使う。Next.js 16での使い分けを載せた。",
+    category: "update",
+    link: "/api/practice/nextjs",
+  },
+  {
     id: "2026-12-29-orm-prisma-8",
     date: "2026-12-29",
     title: "ORMのページをPrisma 8の流れに",
