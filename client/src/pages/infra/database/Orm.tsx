@@ -129,17 +129,24 @@ export default function Orm() {
               スキーマ定義とマイグレーション
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              ORM ではテーブル定義を「スキーマ」として1か所にまとめます。Prisma
-              は専用の <code>schema.prisma</code> ファイルに、Drizzle は
-              TypeScript のコードとして定義します。スキーマを変更したら、
+              ORMではテーブル定義を「スキーマ」として1か所にまとめます。Prisma
+              8は<code>contract.prisma</code>（Prisma 7までは
+              <code>schema.prisma</code>）に、DrizzleはTypeScriptのコードとして定義します。スキーマを変更したら、
               その差分から<strong>マイグレーション</strong>を生成し、
               開発・本番に同じ順序で適用します。これにより環境間のスキーマのずれを抑えられます。
             </p>
 
             <CodeBlock
               language="ts"
-              title="Prisma — schema.prisma（スキーマ駆動）"
-              code={`// schema.prisma
+              title="Prisma 8 — src/prisma/contract.prisma（スキーマ駆動）"
+              code={`// use prisma-8
+
+// 1行目の指示とこの一覧は、npx prisma orm initのひな形に入っている
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
@@ -157,15 +164,34 @@ model Order {
             />
 
             <p className="text-muted-foreground mt-6 leading-relaxed">
-              Prisma では <code>prisma migrate dev</code>{" "}
-              を実行すると、スキーマの差分から SQL
-              マイグレーションが生成され、型付きのクライアントも同時に再生成されます。
+              Prisma 8では、型の生成・マイグレーションの作成・適用を別々のコマンドで進めます。
             </p>
+
+            <CodeBlock
+              language="bash"
+              title="Prisma 8 — スキーマを変えたあとの流れ"
+              code={`# スキーマから型（contract.d.tsとcontract.json）を作る
+npx prisma contract emit
+
+# スキーマの差分からマイグレーションを作る（DBには接続しない）
+npx prisma migration plan --name add-orders
+
+# 未適用のマイグレーションを確かめて、DBへ適用する
+npx prisma migration status
+npx prisma db migrate`}
+            />
+
+            <InfoBox type="info" title="Prisma 7のコマンドとの違い">
+              <code>prisma migrate dev</code>と<code>prisma generate</code>はPrisma
+              7のコマンドで、Prisma
+              8にはありません。Prisma 7のプロジェクトでは、<code>migrate dev</code>でマイグレーションを作って適用し、<code>generate</code>でクライアントを生成します（2026年12月時点。Prisma
+              8.0.1と7.10.1で確認）。
+            </InfoBox>
 
             <MermaidDiagram
               title="図: スキーマ駆動のワークフロー（定義 → マイグレート → 型付きクエリ）"
               chart={`flowchart LR
-    S["スキーマを定義<br/>(schema.prisma / pgTable)"] --> M["マイグレーション生成<br/>(差分から SQL)"]
+    S["スキーマを定義<br/>(contract.prisma / pgTable)"] --> M["マイグレーション生成<br/>(差分からSQL)"]
     M --> A["DB へ適用<br/>(開発・本番に同順で)"]
     S --> G["型を生成"]
     G --> Q["型付きクエリ<br/>(列名・型をコンパイル時に検査)"]`}
@@ -204,17 +230,18 @@ model Order {
 
             <CodeBlock
               language="ts"
-              title="N+1 を避ける（関連をまとめて取得する）"
-              code={`// NG: ループ内で都度クエリ -> 1 + N 回
-const users = await prisma.user.findMany();
+              title="N+1を避ける（関連をまとめて取得する。Prisma 8）"
+              code={`import { db } from "./prisma/db";
+
+// NG: ループ内で都度クエリ -> 1 + N回
+const users = await db.orm.public.User.all();
 for (const u of users) {
-  const orders = await prisma.order.findMany({ where: { userId: u.id } });
+  const orders = await db.orm.public.Order.where({ userId: u.id }).all();
 }
 
-// OK: include で関連をまとめて取得 -> クエリ回数を抑える
-const usersWithOrders = await prisma.user.findMany({
-  include: { orders: true },
-});`}
+// OK: includeで関連をまとめて取得 -> クエリ回数を抑える
+// Prisma 7までの書き方: prisma.user.findMany({ include: { orders: true } })
+const usersWithOrders = await db.orm.public.User.include("orders").all();`}
             />
 
             <InfoBox type="warning" title="便利さの裏でクエリが増えていないか">
@@ -233,7 +260,8 @@ const usersWithOrders = await prisma.user.findMany({
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Prisma は<strong>スキーマ駆動</strong>で、専用 DSL
-              にスキーマを書き、型付きクライアントを生成する方式です。Drizzle は
+              にスキーマを書き、そこから型を生成する方式です（Prisma
+              8ではTypeScriptでも書けます）。Drizzleは
               <strong>TS スキーマ・SQL 寄り</strong>で、TypeScript
               でスキーマを定義し、SQL に近い書き味のクエリビルダを提供します。
             </p>
@@ -258,7 +286,7 @@ const usersWithOrders = await prisma.user.findMany({
                     <td className="p-3 text-foreground font-medium">
                       スキーマ定義
                     </td>
-                    <td className="p-3">専用 DSL（schema.prisma）</td>
+                    <td className="p-3">専用DSL（contract.prisma）</td>
                     <td className="p-3">TypeScript コード</td>
                   </tr>
                   <tr className="border-b border-border">
@@ -272,7 +300,9 @@ const usersWithOrders = await prisma.user.findMany({
                     <td className="p-3 text-foreground font-medium">
                       生成ステップ
                     </td>
-                    <td className="p-3">クライアント生成が必要</td>
+                    <td className="p-3">
+                      <code>prisma contract emit</code>で型を生成
+                    </td>
                     <td className="p-3">型はコードから直接導出</td>
                   </tr>
                   <tr className="border-b border-border">
@@ -393,7 +423,7 @@ const stats = await db.execute(sql\`
                   label: "Drizzle だけが PostgreSQL に対応している",
                 },
               ]}
-              explanation="Prisma はスキーマ駆動で、専用 DSL（schema.prisma）に定義し型付きクライアントを生成します。Drizzle は TypeScript でスキーマを定義し、SQL に近い書き味のクエリビルダを提供します。どちらもマイグレーションと型安全を備え、複数の DB に対応します。"
+              explanation="Prismaはスキーマ駆動で、専用DSL（contract.prisma）に定義し、そこから型を生成します。DrizzleはTypeScriptでスキーマを定義し、SQLに近い書き味のクエリビルダを提供します。どちらもマイグレーションと型安全を備え、複数のDBに対応します。"
             />
           </section>
 
@@ -405,7 +435,7 @@ const stats = await db.execute(sql\`
                   title: "Prisma 公式ドキュメント",
                   url: "https://www.prisma.io/docs",
                   description:
-                    "schema.prisma の書き方・マイグレーション・include の使い方",
+                    "スキーマの書き方・マイグレーション・includeの使い方",
                 },
                 {
                   title: "Drizzle ORM 公式ドキュメント",

@@ -245,8 +245,8 @@ export default function Overview() {
             <CodeBlock
               language="bash"
               title="AWS CLI の基本（設定〜確認）"
-              code={`# 認証情報とデフォルトリージョンを対話的に設定
-aws configure
+              code={`# ブラウザでサインインし、短期の認証情報を受け取る（AWS CLI 2.32.0以降）
+aws login
 
 # 自分がどの権限で操作しているかを確認
 aws sts get-caller-identity

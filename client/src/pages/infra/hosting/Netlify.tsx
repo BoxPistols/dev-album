@@ -315,13 +315,9 @@ export default async (request: Request, context: Context) => {
               language="js"
               title="netlify/functions/hello.js"
               code={`// /.netlify/functions/hello でアクセスできる
-export const handler = async (event) => {
-  const name = event.queryStringParameters?.name ?? "world";
-  return {
-    statusCode: 200,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ message: \`Hello, \${name}\` }),
-  };
+export default async (req) => {
+  const name = new URL(req.url).searchParams.get("name") ?? "world";
+  return Response.json({ message: \`Hello, \${name}\` });
 };`}
             />
           </section>
