@@ -435,10 +435,10 @@ collaboration:
                     "契約の正本に据える OpenAPI の最新仕様。設計を始める前に一読しておきたい",
                 },
                 {
-                  title: "Microsoft REST API Guidelines",
-                  url: "https://github.com/microsoft/api-guidelines",
+                  title: "Microsoft Azure REST API Guidelines",
+                  url: "https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md",
                   description:
-                    "命名・エラー・ページネーション・バージョニングを網羅した実務寄りのガイドライン",
+                    "Azureのサービス向けの指針。URL・エラー・一覧の返し方・バージョニングの決め方を確認できる",
                 },
                 {
                   title: "Google API Design Guide（AIP）",
