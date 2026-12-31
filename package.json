@@ -96,7 +96,7 @@
     "playwright": "^1.66.1",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "storybook": "^11.0.7",
+    "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "textlint": "^16.2.0",
     "textlint-rule-ux-writing-dead-cliche": "^0.23.3",
