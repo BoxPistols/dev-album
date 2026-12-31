@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 24
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 24
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -81,7 +81,7 @@ jobs:
           pip install bpy==5.3.1
 
       # リポジトリの外に置く。受け取った物で、検査や記録を上書きさせない
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: models
           path: ${{ runner.temp }}/models
